@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Sandbox: agentes, incrustación y presets',
   sidebarTitle: 'Agentes, incrustación y presets',
-  description: 'Qué herramientas WebMCP ofrece el Sandbox a los agentes de IA, cómo integrar el componente PostextSandbox en tu propia aplicación (sus props y su CSS) y cómo es el formato de los paquetes de preset.',
+  description: 'Conoce las herramientas WebMCP que el Sandbox expone a los agentes de IA, cómo incrustar el componente React PostextSandbox en tu aplicación y cómo estructurar paquetes de preset.',
   lang: 'es',
   lastUpdated: '2026-11-12',
   readingTime: '13 min',
   order: 49,
   parent: 'sandbox',
-  plainSummary: "Esta página es para quienes crean sitios web o usan asistentes de IA. Un asistente que funciona en el navegador puede leer y cambiar el libro del Sandbox con un conjunto de herramientas. Puedes poner el Sandbox dentro de tu propia web como un solo componente, y esta página enumera sus opciones y los estilos que necesita. La última sección describe los archivos de un libro de ejemplo, que el Sandbox puede abrir.",
+  plainSummary: "Esta página está dirigida a desarrolladores web y a quienes trabajan con asistentes de IA integrados en el navegador. Explica las herramientas WebMCP que permiten a un agente inspeccionar páginas, ajustar el diseño y editar texto directamente dentro del Sandbox. También detalla cómo incrustar PostextSandbox como un componente React en tu propia aplicación, repasando sus props y variables CSS obligatorias. Por último, documenta la estructura de archivos y manifiestos de un paquete de preset.",
 };
 
 # Sandbox: agentes, incrustación y presets
@@ -17,26 +17,26 @@ export const metadata = {
 
 ## Agentes: WebMCP
 
-El Sandbox ofrece a los agentes que trabajan en el navegador sus propias herramientas mediante [WebMCP](https://webmachinelearning.github.io/webmcp/) (`document.modelContext`), de modo que el asistente actúa directamente sobre el libro en lugar de ir haciendo clic por la interfaz. No hay nada que configurar: las herramientas se registran mientras el Sandbox está en pantalla, y el resto de este sitio registra unas cuantas propias en cada página (buscar en la documentación y en el Recetario, leer una página como Markdown, abrir una receta en el Sandbox, cambiar de idioma y de tema).
+El Sandbox expone sus capacidades directamente a los agentes de IA que operan en el navegador mediante [WebMCP](https://webmachinelearning.github.io/webmcp/) (`document.modelContext`). En lugar de hacer clic a ciegas por menús y formularios, el asistente trabaja sobre el libro con herramientas estructuradas y fiables. No hace falta configurar nada: las herramientas se registran automáticamente mientras el Sandbox está abierto (además, el resto de esta web registra sus propias herramientas en cada página para buscar en la documentación y el Recetario, leer páginas como Markdown, abrir recetas en el Sandbox o cambiar de idioma y tema).
 
-Están pensadas para el ciclo que sigue un diseñador cuando trabaja a ojo: cambiar algo, mirar la página y volver a cambiar.
+El catálogo de herramientas reproduce el mismo ciclo iterativo con el que trabaja un diseñador editorial: ajustar, inspeccionar la página resultante y afinar de nuevo.
 
-- **Ver** (`sandbox_get_state`, `sandbox_render_page`, `sandbox_inspect_pages`, `sandbox_inspect_point`, `sandbox_inspect_comic`, `sandbox_get_warnings`): el libro con sus capítulos y sus intervalos de páginas, y lo que ocurre en la interfaz (la selección, un aviso, una pregunta pendiente de respuesta); cualquier página como imagen JPEG, PNG o WebP al ancho que se pida, o un recorte para verla de cerca, con la vista previa de impresión si se solicita; esa misma página como datos (sus bloques y líneas, lo llena que está cada columna, qué líneas quedan flojas o terminan con una palabra cortada); lo que hay en un punto de la página (la línea del Markdown de origen, un enlace y adónde lleva, la celda de una tabla); las viñetas y los bocadillos de una página de cómic, y lo que encuentran las comprobaciones en cualquier capítulo o en todo el libro, sean cuales sean el capítulo y el visor que haya en pantalla.
-- **Cambiar** (`sandbox_set_config`, `sandbox_get_config`, `sandbox_find_setting`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template`, `sandbox_edit_text`, `sandbox_write_text`, `sandbox_read_text`, `sandbox_search_text`, `sandbox_replace_text`, `sandbox_select_text`, `sandbox_undo_text`, `sandbox_manage_chapters`, `sandbox_save_resource`, `sandbox_save_font`, `sandbox_edit_comic`, `sandbox_import_word`, `sandbox_apply_word_edits`): cualquier ajuste a partir de su ruta (`bodyText.fontSize`, `page.margins.top`, `headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic`); el texto, con búsquedas y sustituciones exactas que se pueden deshacer; los capítulos, las imágenes, los dibujos SVG, los vídeos, las tablas con su formato, las fuentes, las viñetas y los bocadillos de un cómic, y la importación de un documento de Word con la correspondencia de sus estilos. Cada cambio devuelve los valores de antes y de después y el número de páginas de cada capítulo; en el caso de un ajuste, indica además el valor que ha resuelto el motor y qué otros ajustes han cambiado con él. Si el motor no puede resolver un valor, lo rechaza y no cambia nada. En un libro en varios idiomas, `scope` indica si un ajuste se lee o se escribe en los ajustes generales de todos los idiomas o solo en la edición en pantalla.
-- **Mostrar** (`sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`): la pestaña del visor, el panel lateral, el capítulo o el libro entero, el zoom, el encaje y las páginas enfrentadas, el tamaño de letra del lector, la vista previa de impresión, las guías dibujadas sobre las páginas, la lupa del Folio y la página que hay en pantalla (por su número, por un pasaje, por un ancla o por una entrada del índice de un EPUB); también generar de nuevo el PDF o el EPUB, imprimir y reproducir un vídeo de una página.
-- **Guardar** (`sandbox_list_books`, `sandbox_open_book`, `sandbox_save_book`, `sandbox_import_book`, `sandbox_import_chapters`, `sandbox_import_idml`, `sandbox_export`, `sandbox_word_templates`, `sandbox_answer`): los libros de ejemplo y tus proyectos con sus portadas; la importación de un archivo `.postext`; un documento de InDesign (IDML) leído como libro nuevo; la exportación del libro (o de otro que no esté abierto) a PDF, EPUB, HTML, `.postext`, Word, IDML o Markdown, o de sus ajustes a JSON; las plantillas de la importación de Word, y la respuesta a una pregunta del Sandbox.
-- **Diseños** — `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`: la galería del panel Diseño, un diseño guardado, probado y conservado o descartado, aplicado de una vez o como estilo de capítulo, y archivos de diseño leídos y escritos.
+- **Ver** (`sandbox_get_state`, `sandbox_render_page`, `sandbox_inspect_pages`, `sandbox_inspect_point`, `sandbox_inspect_comic`, `sandbox_get_warnings`): consulta la estructura de capítulos, intervalos de páginas y estado de la interfaz (selección, avisos o confirmaciones pendientes); renderiza cualquier página —o un recorte de detalle— como JPEG, PNG o WebP al ancho deseado (incluso con simulación de impresión); inspecciona la maquetación como datos estructurados (bloques, líneas, llenado de columnas, líneas abiertas o palabras partidas); identifica qué hay bajo cualquier coordenada (línea de Markdown, enlace o celda de tabla); lee viñetas y bocadillos de cómics; y recoge los avisos de **Revisión** de cualquier capítulo o del libro entero, sin depender de la pestaña activa.
+- **Cambiar** (`sandbox_set_config`, `sandbox_get_config`, `sandbox_find_setting`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template`, `sandbox_edit_text`, `sandbox_write_text`, `sandbox_read_text`, `sandbox_search_text`, `sandbox_replace_text`, `sandbox_select_text`, `sandbox_undo_text`, `sandbox_manage_chapters`, `sandbox_save_resource`, `sandbox_save_font`, `sandbox_edit_comic`, `sandbox_import_word`, `sandbox_apply_word_edits`): modifica cualquier ajuste por su ruta (`bodyText.fontSize`, `page.margins.top`, `headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic`); edita el texto con búsquedas y reemplazos precisos y deshacibles; gestiona capítulos, imágenes, SVG, vídeos, tablas, fuentes, cómics e importaciones de Word. Cada operación devuelve los valores previos y nuevos junto a la paginación actualizada —y en los ajustes muestra el valor efectivo resuelto por el motor y cualquier efecto colateral—, rechazando sin cambios los valores inválidos. En libros multilingües, el parámetro `scope` elige entre los ajustes generales de todos los idiomas o solo la edición en pantalla.
+- **Mostrar** (`sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`): controla la pestaña activa, el panel lateral, el alcance (capítulo o libro), el zoom, el encaje, las páginas enfrentadas, la escala del visor HTML, la simulación de impresión, las guías visuales, la lupa de Folio y la navegación por número de página, pasaje, ancla o entrada del índice EPUB, además de regenerar PDF o EPUB, imprimir o reproducir vídeos.
+- **Guardar** (`sandbox_list_books`, `sandbox_open_book`, `sandbox_save_book`, `sandbox_import_book`, `sandbox_import_chapters`, `sandbox_import_idml`, `sandbox_export`, `sandbox_word_templates`, `sandbox_answer`): administra presets, proyectos y portadas; importa paquetes `.postext` y archivos IDML de InDesign; exporta el libro abierto (o cualquier otro proyecto guardado) a PDF, EPUB, HTML, `.postext`, Word, IDML, Markdown o JSON; gestiona plantillas de importación de Word y responde a diálogos pendientes del Sandbox.
+- **Diseños** (`sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`): opera sobre la galería del panel **Diseño** para guardar, probar, conservar, descartar, aplicar (globalmente o como estilo de capítulo) e intercambiar archivos de diseño.
 
-Una herramienta que cambia el libro espera a que termine la maquetación, así que la imagen siguiente siempre muestra las páginas nuevas; la página se maqueta y se pinta para la herramienta sea cual sea la pestaña que haya en pantalla. Lo que no se puede deshacer (borrar un capítulo, un recurso o un proyecto, restaurar el original, importar un documento de Word sobre el texto, sustituir tu copia de un libro) se marca como acción con consecuencias, para que el navegador pueda pedirte confirmación antes. Igual que con la interfaz, todo se queda en tu navegador: las herramientas no llegan a nada a lo que no llegue el propio Sandbox.
+Cada herramienta que modifica el libro espera a que concluya la maquetación antes de responder, garantizando que la siguiente captura refleje siempre los cambios reales sin importar qué pestaña esté visible. Las acciones irreversibles (eliminar capítulos, recursos o proyectos, restaurar originales, sobrescribir texto al importar Word o reemplazar una copia local) se marcan explícitamente como destructivas para que el navegador pueda solicitarte confirmación. Y, al igual que la interfaz manual, todo se ejecuta en tu navegador: un agente jamás accede a nada fuera del propio Sandbox.
 
-WebMCP es todavía un borrador: Chrome lo ofrece como prueba de origen y tras la marca `chrome://flags/#enable-webmcp-testing`. En un navegador que no lo admita, las mismas herramientas están en `window.postextWebMcp` (`listTools()`, `executeTool(name, args)`), para los agentes que puedan ejecutar código en la página. Al integrar el Sandbox en tu aplicación, `webmcp={false}` deja fuera las herramientas (véase [Props](#props)).
+WebMCP está aún en fase de borrador (disponible en Chrome como prueba de origen o activando `chrome://flags/#enable-webmcp-testing`). En navegadores que todavía no lo soporten, las mismas herramientas quedan accesibles en `window.postextWebMcp` (`listTools()`, `executeTool(name, args)`) para agentes capaces de ejecutar JavaScript en la página. Si incrustas el Sandbox en tu aplicación y prefieres desactivarlas, pasa `webmcp={false}` (véase [Props](#props)).
 
-La página [WebMCP](/es/docs/webmcp) explica, con ejemplos, qué se le puede pedir a un agente y cómo se llama cada herramienta.
+Encontrarás ejemplos prácticos de peticiones y la referencia completa de cada herramienta en [WebMCP](/es/docs/webmcp).
 
 
 ## Incrustar el Sandbox
 
-El Sandbox es un paquete React, `postext-sandbox`, que vive en el repositorio de postext y no se publica en npm. Una aplicación React del mismo espacio de trabajo de pnpm depende de él como lo hace el sitio web (`apps/web`), con `"postext-sandbox": "workspace:*"`; sus dependencias de pares son React y React DOM (18 o posterior) y `postext`:
+El Sandbox se distribuye como el paquete React interno `postext-sandbox` dentro del monorepo de Postext (no se publica en npm). Cualquier aplicación React del mismo espacio de trabajo de pnpm puede añadirlo tal como hace el sitio web (`apps/web`), con `"postext-sandbox": "workspace:*"`. Sus dependencias de pares (*peer dependencies*) son React y React DOM (18 o superior) y `postext`:
 
 ```bash
 pnpm add postext-sandbox@workspace:* postext@workspace:*
@@ -71,7 +71,7 @@ function App() {
     <tr>
       <td><code>initialMarkdown</code></td>
       <td><code>string</code></td>
-      <td>Contenido Markdown inicial</td>
+      <td>Contenido Markdown inicial del documento</td>
     </tr>
     <tr>
       <td><code>initialConfig</code></td>
@@ -81,107 +81,107 @@ function App() {
     <tr>
       <td><code>className</code></td>
       <td><code>string</code></td>
-      <td>Clase CSS del contenedor raíz</td>
+      <td>Clase CSS aplicada al contenedor raíz</td>
     </tr>
     <tr>
       <td><code>labels</code></td>
       <td><code>Partial&lt;SandboxLabels&gt;</code></td>
-      <td>Textos de la interfaz que sustituyen a los predeterminados en inglés y se combinan con ellos. Para integrar el Sandbox en otro idioma, pasa las etiquetas traducidas junto con <code>locale</code></td>
+      <td>Textos de interfaz que sobrescriben y se combinan con las etiquetas predeterminadas en inglés. Para mostrar el Sandbox en otro idioma, pásalas junto con <code>locale</code></td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
-      <td>Idioma de la interfaz (<code>'en'</code> por defecto). Elige los tipos de recurso y los recursos de ejemplo traducidos (un preset o un archivo en un solo idioma recibe los tipos de recurso de su propio idioma) y fija el idioma de separación silábica que usan las vistas previas cuando no hay ninguno configurado</td>
+      <td>Idioma de la interfaz (<code>'en'</code> por defecto). Selecciona los tipos de recurso y ejemplos traducidos (los presets y archivos monolingües conservan los de su propio idioma) y sirve de idioma de separación silábica por defecto cuando la configuración no indica ninguno</td>
     </tr>
     <tr>
       <td><code>presetSources</code></td>
       <td><code>&#123; url: string; private?: boolean &#125;[]</code></td>
-      <td>Orígenes remotos de presets, que se consultan por orden después del preset integrado. Cada <code>url</code> es una URL base que sirve un <code>index.json</code> (véase <a href="#formato-de-paquete-de-preset">Formato de paquete de preset</a>); <code>private: true</code> marca como privados los presets de ese origen y permite que su indicador <code>default</code> los cargue automáticamente. Un origen que no responde, sencillamente, no aporta nada</td>
+      <td>Lista ordenada de orígenes remotos de presets consultados tras el preset integrado. Cada <code>url</code> apunta a una base que sirve un <code>index.json</code> (véase <a href="#formato-de-paquete-de-preset">Formato de paquete de preset</a>); <code>private: true</code> etiqueta los presets como privados y habilita la carga automática de <code>default</code>. Si un origen no responde, simplemente se omite</td>
     </tr>
     <tr>
       <td><code>hashBundles</code></td>
       <td><code>Record&lt;string, (id: string, lang: string | null) =&gt; string | string[] | null&gt;</code></td>
-      <td>Libros enlazados mediante una clave de fragmento propia de la aplicación anfitriona: <code>&#123; recipe: (slug, lang) =&gt; `/cookbook/$&#123;slug&#125;/$&#123;lang&#125;/$&#123;slug&#125;.postext` &#125;</code> hace que <code>#recipe=&lt;slug&gt;&amp;lang=es</code> abra ese paquete. La función devuelve la URL de un archivo <code>.postext</code> del mismo origen que la página, varias URL que se prueban por orden (gana la primera que responde) o <code>null</code> para un id que la aplicación no sirve. En la primera visita, el archivo se importa como un proyecto asociado al enlace (<code>recipe:&lt;slug&gt;:&lt;lang&gt;</code>); en las siguientes, se pregunta si abrir ese proyecto, con sus cambios, o sustituirlo por el archivo tal como se sirve ahora. Después, el fragmento se reescribe como <code>#project=&lt;id&gt;</code></td>
+      <td>Permite abrir paquetes propios mediante claves de fragmento URL: <code>&#123; recipe: (slug, lang) =&gt; `/cookbook/$&#123;slug&#125;/$&#123;lang&#125;/$&#123;slug&#125;.postext` &#125;</code> hace que <code>#recipe=&lt;slug&gt;&amp;lang=es</code> cargue ese paquete. La función devuelve una URL del mismo origen a un archivo <code>.postext</code>, varias URL probadas en orden (gana la primera válida) o <code>null</code> si el id no existe. La primera visita importa el archivo como proyecto vinculado (<code>recipe:&lt;slug&gt;:&lt;lang&gt;</code>); en visitas posteriores pregunta si abrir tu copia o sustituirla por la versión servida actualmente, y reescribe el fragmento a <code>#project=&lt;id&gt;</code></td>
     </tr>
     <tr>
       <td><code>hashBundleEditions</code></td>
       <td><code>Record&lt;string, (id: string) =&gt; string[] | null | Promise&lt;string[] | null&gt;&gt;</code></td>
-      <td>Los idiomas en los que se publica cada tipo de libro enlazado, con las mismas claves que <code>hashBundles</code>; cada uno es un paquete que el mismo enlace abre con <code>lang=</code>. Un libro abierto con un enlace así los muestra en el carril de ediciones del Canvas y en <strong>En paralelo</strong>; al cambiar de idioma se abre el enlace en ese idioma. El sitio web devuelve los idiomas en los que se capturó una receta del Recetario. <code>null</code> cuando no se conocen (desde postext 1.44)</td>
+      <td>Declara los idiomas disponibles para cada clave de <code>hashBundles</code> (abiertos con <code>lang=</code>), mostrándolos en el carril de ediciones del Canvas y en <strong>En paralelo</strong>. En el sitio web devuelve los idiomas capturados para cada receta del Recetario, o <code>null</code> si no se conocen (desde postext 1.44)</td>
     </tr>
     <tr>
       <td><code>outputProfileBaseUrl</code></td>
       <td><code>string</code></td>
-      <td>De dónde se descargan los perfiles de salida de imprenta, como <code>&lt;base&gt;/&lt;id&gt;.icc</code> (los archivos de la carpeta <code>icc/</code> del paquete <code>postext</code>). Por defecto, la copia de la CDN de npm, <code>https://cdn.jsdelivr.net/npm/postext/icc/</code>; el sitio web sirve los suyos desde <code>/icc/</code></td>
+      <td>URL base desde la que se descargan los perfiles ICC de imprenta como <code>&lt;base&gt;/&lt;id&gt;.icc</code> (archivos de la carpeta <code>icc/</code> de <code>postext</code>). Por defecto apunta a <code>https://cdn.jsdelivr.net/npm/postext/icc/</code>; el sitio web sirve los suyos desde <code>/icc/</code></td>
     </tr>
     <tr>
       <td><code>designUrls</code></td>
       <td><code>readonly string[]</code></td>
-      <td>Los archivos de diseño que trae la galería <strong>Diseños</strong> del panel Diseño: URL del mismo origen de archivos de diseño <code>.postext</code>, leídos como un diseño que importa el lector. La web pasa los cuatro que escribe en <code>public/designs/</code>. Si se omite, la galería muestra solo los diseños guardados y los de los libros de ejemplo</td>
+      <td>Archivos de diseño <code>.postext</code> del mismo origen que alimentan la galería <strong>Diseños</strong> del panel Diseño. La web pasa los cuatro archivos de <code>public/designs/</code>; si se omite, la galería muestra solo tus diseños guardados y los de los libros de ejemplo</td>
     </tr>
     <tr>
       <td><code>onConfigChange</code></td>
       <td><code>(config) =&gt; void</code></td>
-      <td>Función a la que se llama cuando cambia la configuración</td>
+      <td>Callback invocado cada vez que cambia la configuración</td>
     </tr>
     <tr>
       <td><code>onMarkdownChange</code></td>
       <td><code>(markdown) =&gt; void</code></td>
-      <td>Función a la que se llama cuando cambia el Markdown</td>
+      <td>Callback invocado cada vez que cambia el Markdown</td>
     </tr>
     <tr>
       <td><code>webmcp</code></td>
       <td><code>boolean</code></td>
-      <td>Mientras el Sandbox está montado, registra sus <a href="#agentes-webmcp">herramientas WebMCP</a> para los agentes del navegador. Por defecto, <code>true</code></td>
+      <td>Registra automáticamente las <a href="#agentes-webmcp">herramientas WebMCP</a> mientras el componente está montado. Por defecto es <code>true</code></td>
     </tr>
     <tr>
       <td><code>themeToggle</code></td>
       <td><code>ReactNode</code></td>
-      <td>Componente propio para cambiar de tema, que se coloca al pie de la barra de actividades</td>
+      <td>Control personalizado para alternar el tema visual, ubicado al pie de la barra de actividades</td>
     </tr>
     <tr>
       <td><code>languageSwitcher</code></td>
       <td><code>ReactNode</code></td>
-      <td>Componente propio para cambiar de idioma, que se coloca al pie de la barra de actividades</td>
+      <td>Selector personalizado de idioma, ubicado al pie de la barra de actividades</td>
     </tr>
     <tr>
       <td><code>homeUrl</code></td>
       <td><code>string</code></td>
-      <td>Si se indica, muestra en la parte superior de la barra de actividades un logotipo que enlaza con esta URL</td>
+      <td>Si se especifica, muestra en lo alto de la barra de actividades el logotipo predeterminado enlazado a esta URL</td>
     </tr>
     <tr>
       <td><code>homeLink</code></td>
       <td><code>ReactNode</code></td>
-      <td>Nodo propio para el enlace de inicio, que sustituye al logotipo enlazado predeterminado (tiene prioridad sobre <code>homeUrl</code>)</td>
+      <td>Componente propio para el enlace al inicio en la parte superior de la barra de actividades (prevalece sobre <code>homeUrl</code>)</td>
     </tr>
   </tbody>
 </table>
 
 ### Requisitos de CSS
 
-El paquete usa clases utilitarias de Tailwind CSS que remiten a propiedades personalizadas de CSS. La aplicación anfitriona debe definir estas variables:
+`postext-sandbox` utiliza clases utilitarias de Tailwind CSS enlazadas a propiedades personalizadas (*CSS custom properties*). Para que la interfaz adopte los colores y tipografías de tu aplicación, define estas variables:
 
-- `--background`, `--foreground`: colores base.
-- `--surface`: color de las superficies elevadas; `--surface-2`: filas bajo el puntero y opciones resaltadas (si falta, se usa `--background`).
-- `--slate`: color del texto atenuado.
-- `--rule`: color de los bordes y separadores; `--rule-strong`: filete más marcado para los controles bajo el puntero (si falta, se usa `--slate`).
-- `--brand`: color de acento, que se usa en el indicador del panel activo, los anillos de foco, los interruptores y las opciones seleccionadas.
+- `--background`, `--foreground`: colores de fondo y texto principales.
+- `--surface`: color de las superficies elevadas; `--surface-2`: fondo de filas al pasar el puntero y opciones destacadas (si se omite, recurre a `--background`).
+- `--slate`: color para texto secundario o atenuado.
+- `--rule`: bordes y divisores; `--rule-strong`: bordes reforzados en controles al pasar el puntero (si se omite, usa `--slate`).
+- `--brand`: color de acento principal (indicador del panel activo, anillos de foco, interruptores y elementos seleccionados).
 - `--brand-hover`: color de acento al pasar el puntero.
-- `--brand-soft`: relleno translúcido del color de acento detrás de las opciones seleccionadas (si falta, se usa `--surface`).
-- `--brand-contrast`: botón de un interruptor activado (si falta, se usa `--background`).
-- `--destructive`: color de las acciones destructivas y de los errores.
-- `--accent-blue`: color de los enlaces y de acento.
-- `--font-sans`: familia tipográfica de la interfaz.
-- `--font-mono`: familia monoespaciada (para el editor de código).
-- `--font-display`, `--brand-blue`, `--brand-gilt`: tipo de letra y colores, opcionales, del logotipo predeterminado de la barra de actividades (si faltan, se usan Georgia, `#2b4acb` y `#d8a21a`).
+- `--brand-soft`: tinte suave de fondo tras elementos seleccionados (si se omite, usa `--surface`).
+- `--brand-contrast`: contraste sobre el botón de un interruptor activado (si se omite, usa `--background`).
+- `--destructive`: color reservado a errores y acciones destructivas.
+- `--accent-blue`: color para enlaces y acentos secundarios.
+- `--font-sans`: familia tipográfica principal de la interfaz.
+- `--font-mono`: familia monoespaciada para el editor de Markdown y código.
+- `--font-display`, `--brand-blue`, `--brand-gilt`: tipografía y colores opcionales del logotipo predeterminado de la barra de actividades (por defecto Georgia, `#2b4acb` y `#d8a21a`).
 
-El sitio web asigna a `--brand` el dorado en el tema oscuro y el azul en el claro. Las versiones anteriores leían `--gilt` y `--gilt-hover`; el Sandbox ya no las usa.
+En el sitio web de Postext, `--brand` toma dorado en tema oscuro y azul en tema claro (las antiguas variables `--gilt` y `--gilt-hover` ya no se utilizan).
 
-Los paneles emergentes, los menús y los textos emergentes se dibujan en un portal dentro de `document.body`, así que define las variables en `:root` (o en `body`), no solo en el elemento que envuelve el Sandbox. La compilación de Tailwind de la aplicación anfitriona debe analizar el código del paquete (`@source "…/postext-sandbox/src/**/*.tsx"` en Tailwind 4) para que se generen las clases utilitarias que este usa.
+Dos detalles importantes de integración: como los menús, paneles emergentes y tooltips se montan mediante portales en `document.body`, declara estas variables en `:root` (o en `body`), no solo en el contenedor que envuelve `<PostextSandbox />`. Además, asegúrate de incluir las fuentes del paquete en el escaneo de Tailwind de tu aplicación (`@source "…/postext-sandbox/src/**/*.tsx"` en Tailwind 4) para que se compilen todas sus clases utilitarias.
 
 
 ## Formato de paquete de preset
 
-Apéndice. Un origen de presets es un directorio (servido por HTTP) con un `index.json` en la raíz que enumera los directorios de los presets; cada uno de ellos contiene un manifiesto `preset.json` y los archivos de Markdown, recursos y fuentes a los que remite. Las herramientas de `scripts/presets/` del repositorio generan paquetes exactamente con esta estructura, y un archivo `.postext` exportado desde el Sandbox es uno de estos directorios comprimido en un zip (sin el `index.json`).
+Un origen de presets es simplemente un directorio servido por HTTP con un archivo `index.json` en la raíz que enumera las carpetas de cada libro de ejemplo. Dentro de cada carpeta viven el manifiesto `preset.json` y los archivos de capítulos, recursos y fuentes que referencia. Las herramientas de `scripts/presets/` generan exactamente esta estructura, y un archivo `.postext` exportado desde el Sandbox es una de estas carpetas comprimida en zip (sin `index.json`).
 
 ```
 <raíz-de-presets>/
@@ -279,19 +279,17 @@ Apéndice. Un origen de presets es un directorio (servido por HTTP) con un `inde
 }
 ```
 
-Notas:
+Aspectos clave a tener en cuenta al crear un paquete:
 
-- El `id` de `preset.json` debe coincidir con el de la entrada de `index.json`. Una vez cargado el preset, `description`, `locale` y `default` del manifiesto prevalecen sobre los valores del índice, igual que los campos de escaparate `locales`, `openLocale`, `license`, `credits` y `tags`. `openLocale`, que debe ser uno de los `locales`, es el idioma en que se abre el libro cuando un enlace o un clic no piden ninguno (la estantería de la página de inicio también enlaza con él). Fíjalo cuando el original no esté en el idioma del lector, como hace el escaparate de 紅樓夢 con `zh-Hant`, para que no se abra la traducción inglesa a todos los lectores de habla inglesa. Si falta, decide el idioma de la interfaz. El selector muestra como etiquetas todos los idiomas de `locales` (o `locale`) y la licencia; los créditos, bajo la descripción, y `thumbnail` (una pequeña imagen de página, con una ruta relativa al directorio del preset), en lugar de la columna de la marca de verificación. Un libro copiado del preset (**Hacer una copia propia**) conserva esa imagen como portada. Los presets públicos de escaparate de `apps/web/public/presets/` usan todos los campos e incluyen un `CREDITS.md` con la licencia y la procedencia de cada texto e imagen.
-- `configVersion` (opcional) indica las reglas de configuración para las que se escribieron `config` y las configuraciones de `localized`. Todo lo que lo escribe lo fija en el `CONFIG_VERSION` del motor, 21 en esta versión. Un manifiesto sin este campo se escribió con postext 1.4 o anterior, y en él se leen tal como los maquetaba la 1.4 los saltos de encabezado, el tamaño de las fórmulas, el espacio en torno a las figuras en línea (en el texto y en los recuadros), las marcas de los títulos, las letras capitulares, el espacio bajo una línea que termina en dos puntos, los cortes de los recuadros, los cortes tras una raya y tras el guion de un compuesto, el texto en bandera, las divisiones bajo un título y el espacio bajo los contenedores de párrafos (véase *Saltos de encabezado guardados con postext 1.4 o anterior*, *Tamaño de las fórmulas guardado antes de postext 1.5*, *Figuras en línea guardadas antes de postext 1.5*, *Figuras en línea de los recuadros guardadas antes de postext 1.5*, *Marcas de los títulos y letras capitulares guardadas antes de postext 1.5*, *Listas tras dos puntos guardadas antes de postext 1.5*, *Cortes de los recuadros guardados antes de postext 1.5*, *Rayas y texto en bandera guardados antes de postext 1.5*, *Compuestos guardados antes de postext 1.5*, *Divisiones bajo un título guardadas antes de postext 1.5* y *Contenedores de párrafos guardados antes de postext 1.5* en [Persistencia](/es/docs/sandbox-books-saving#persistencia)). A un manifiesto marcado con un valor de 3 a 7 (una versión preliminar de la 1.5) solo se le aplican las fijaciones de las reglas posteriores: con 3, el tamaño de las fórmulas, el espacio de las figuras en línea, las cinco fijaciones de las reglas 6, las dos de las reglas 7 y las tres de las reglas 8; con 4, el espacio de las figuras en línea y las fijaciones de las reglas 6, 7 y 8; con 5, las de las reglas 6, 7 y 8; con 6, las de las reglas 7 y 8; con 7, solo las de las reglas 8. Un manifiesto marcado con un valor de 8 a 20, escrito con postext 1.5 a 1.57, recibe las fijaciones de las reglas posteriores a su marca, que se enumeran en [Paquetes escritos por postext 1.4 o anterior](/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior), y uno marcado con 20 o menos lee cada configuración de `localized` clave a clave, de modo que sus claves de primer nivel sustituyen enteras a las compartidas. Fíjalo en 21 cuando escribas a mano un manifiesto para las reglas actuales.
-- `view` (opcional) indica cómo abre el Sandbox el paquete: `{ "canvasScope": "book" }` maqueta todo el libro en el canvas (véase [Libros y capítulos](/es/docs/sandbox-books-saving#libros-y-capítulos)); si falta, el canvas muestra los capítulos de uno en uno. Los libros exportados lo incluyen cuando está definido. Un libro de más de 200 capítulos se abre de capítulo en capítulo, pida lo que pida.
-- `start` (opcional) indica dónde empieza el libro cuando el paquete contiene solo una parte de otro más largo: `{ "pageIndexOffset": 57, "pageNumbering": { "startAt": 58 }, "headings": { "h1": 3 } }` lo abre en la página 58, que es par, en el capítulo 4. Equivale a la `continuation` del primer capítulo (`buildDocument`): el Sandbox maqueta el libro a partir de ahí, conserva este valor con el libro cuando se guarda como proyecto y lo vuelve a escribir al exportar. Ningún panel permite editarlo. Una entrada de `localized` puede tener su propio `start` para su edición.
-- `localized` (opcional) contiene los cambios por idioma de un paquete bilingüe: `{ "es": { "config": { … }, "resources": [ { "id": "fig-1", "caption": "…", "note": "…", "altText": "…" } ] } }`. Los cambios del idioma del que se tomaron los capítulos se aplican sobre el `config` compartido (los campos que el idioma fija de otro modo, combinados campo a campo con `configVersion` 21: véase [Ajustes generales y ajustes propios de cada idioma](/es/docs/configuration-bundles#ajustes-generales-y-ajustes-propios-de-cada-idioma)) y sobre `resources` (pie, nota, texto alternativo y celdas de tabla, que se combinan por id); un idioma sin entrada conserva los textos compartidos. Una entrada también puede tener su propia `view`, que se aplica a esa edición por encima de la compartida: 紅樓夢 abre sus ediciones chinas con el libro entero, y la inglesa de Joly, mucho más lenta de pintar completa, de capítulo en capítulo (`"en": { "view": { "canvasScope": "chapter" } }`).
-- `chapters` (versión 2) es una lista de `{ title, file }` en el orden del libro, o un mapa idioma → lista; `markdown` (versión 1) es un nombre de archivo o un mapa idioma → archivo. En ambos casos, el Sandbox elige la entrada que corresponde al idioma pedido (primero, la etiqueta exacta, sin distinguir mayúsculas; luego, el mismo idioma con la misma escritura, de modo que `zh-TW` lee `zh-Hant` antes que `zh-Hans`; luego, el mismo idioma con la otra escritura, de modo que quien pide `zh-TW` a un paquete con la clave `zh` a secas recibe el chino; después, el `locale` del propio preset y, por último, la primera entrada), y solo lee los archivos de capítulo de ese idioma. Si el `title` de un capítulo está vacío, se toma del primer encabezado de nivel 1 del archivo. El Sandbox siempre escribe la versión 2.
-- `width` / `height` son opcionales para los recursos `svg` y `bitmap`: si faltan, se leen del archivo al cargarlo. Un mapa de bits también puede tener `resolution` (su resolución en ppp a su tamaño natural de impresión) y `fileResolution` (la que declara el propio archivo, que se lee al cargarlo cuando la configuración fija `layout.bitmapResolution: 'file'`).
-- `pdfFile` (solo para recursos `svg`) apunta a un PDF de una sola página con la misma figura en vectores; normalmente, el original de Illustrator o la exportación a PDF de la que salió el SVG. La exportación a PDF incrusta esa página tal cual (con las fuentes, los degradados y los espacios de color intactos) en lugar del SVG; las vistas previas en canvas y HTML siguen usando el SVG. Se ignora en el modo de tinta única, porque el recoloreado solo actúa sobre el código SVG, y si el archivo falta solo se pierde el original, nunca la figura. Al editar el código del SVG en el detalle del recurso, el original se desvincula (se hizo para el código tal como estaba), de modo que a partir de entonces la exportación a PDF sigue el SVG editado; para recuperarlo, restaura el original (**Restaurar el original…** en el panel Libros). Los SVG sin original se emiten como trazados vectoriales si no salen del subconjunto que admite el generador de PDF (formas básicas, trazados, grupos, `use`, trazados de recorte, rellenos y trazos lisos, opacidad, y textos `text` / `tspan` compuestos con fuentes que el documento puede cargar: primero las personalizadas y después las familias alojadas en Google); en caso contrario, se rasterizan a 600 ppp.
-- El `text` de un SVG se dibuja con las fuentes del libro en todas partes. Antes de mostrar el SVG, las vistas previas y el EPUB incrustan en él las variantes que usa su texto (un `<img>` no ve las fuentes de la página): las familias personalizadas, tal como se subieron, y las de Google, con los archivos de Fontsource que contienen esos caracteres. La exportación a PDF compone los textos como texto real y seleccionable, con las mismas fuentes incrustadas. Escribe el nombre de la familia en `font-family` exactamente como aparece en el panel Fuentes. Un recurso puede desactivar este comportamiento con `"inlineFonts": false` en su entrada del manifiesto (`svg.inlineFonts`).
-- El editor de código SVG solo deja escribir dentro de los nodos de texto (resaltados en color), para que una figura no se rompa por accidente; el botón del candado de su cabecera desbloquea todo el código (coordenadas, colores, estructura), y al volver a bloquearlo se vuelven a detectar los nodos de texto.
-- `table.model` es un `TableModel` de Postext: `rows` es un array de celdas ordenado por filas (`content` y, si se quiere, `colSpan`, `rowSpan`, `isHeader`, `align`, `verticalAlign`), `headerRowCount` es el número de filas de cabecera del principio y `columnWidths`, un array opcional con el peso relativo de cada columna. `table.styleId` indica, si se quiere, uno de los `tableStyles` de la configuración.
-- Los archivos de fuente se guardan en IndexedDB con ids derivados del id del preset y de la ruta del archivo, y las familias se añaden a `config.customFonts` al aplicar el preset. Si `index.json` falta o está mal formado, no se produce ningún error: sencillamente, no hay presets.
-- Una familia que el paquete no puede redistribuir aparece con `"redistributable": false` y `variants` vacío. Añade `"fallback"` con el nombre de una familia abierta de ancho parecido, y el Sandbox, la línea de comandos y los anfitriones del motor compondrán sus estilos con esa familia (desde postext 1.42). Sin este campo, el libro recurre a la fuente predeterminada y sus líneas se cortan en otros puntos.
-- `<directorio-del-preset>/fingerprint.json` es opcional y, en la ruta de desarrollo, **virtual**: si el archivo no existe, `GET` responde con `{ "fingerprint": "<sha1 hex>", "files": <n> }`, calculado a partir de los metadatos de los archivos del directorio (ruta relativa, fecha de modificación y tamaño de cada archivo, hasta cuatro niveles de profundidad, sin los archivos ocultos ni `node_modules`) y nunca de su contenido, con `Cache-Control: no-store`. El Sandbox lo consulta periódicamente para seguir los cambios del paquete (véase [Panel de libros](/es/docs/sandbox#panel-de-libros)). Un servidor estático puede servir un `fingerprint.json` real con la misma estructura, o no servir ninguno; en ese caso, sus presets no se siguen.
+- **Coincidencia con el índice y escaparate**: el `id` de `preset.json` debe coincidir con el de `index.json`. Al cargar el preset, sus campos (`description`, `locale`, `default`, `locales`, `openLocale`, `license`, `credits` y `tags`) prevalecen sobre los del índice. Usa `openLocale` (uno de los idiomas de `locales`) cuando la obra original no esté en el idioma de la interfaz —como hace 紅樓夢 con `zh-Hant` para no abrir la traducción inglesa por defecto—; si se omite, decide el idioma de la interfaz. El selector muestra las etiquetas de idioma, la licencia, los créditos y la miniatura `thumbnail` (heredada como portada al hacer una copia propia). Los presets públicos en `apps/web/public/presets/` rellenan todos estos campos e incluyen un `CREDITS.md`.
+- **Versionado de reglas (`configVersion`)**: indica para qué versión de las reglas del motor se escribieron `config` y las entradas de `localized` (en esta versión, el `CONFIG_VERSION` es 21). Un manifiesto sin `configVersion` se interpreta como escrito con postext 1.4 o anterior y recibe las fijaciones de compatibilidad descritas en [Persistencia](/es/docs/sandbox-books-saving#persistencia) (*Saltos de encabezado guardados con postext 1.4 o anterior*, *Tamaño de las fórmulas guardado antes de postext 1.5*, *Figuras en línea guardadas antes de postext 1.5*, *Figuras en línea de los recuadros guardadas antes de postext 1.5*, *Marcas de los títulos y letras capitulares guardadas antes de postext 1.5*, *Listas tras dos puntos guardadas antes de postext 1.5*, *Cortes de los recuadros guardados antes de postext 1.5*, *Rayas y texto en bandera guardados antes de postext 1.5*, *Compuestos guardados antes de postext 1.5*, *Divisiones bajo un título guardadas antes de postext 1.5* y *Contenedores de párrafos guardados antes de postext 1.5*). Los valores entre 3 y 7 (preliminares de la 1.5) reciben solo las fijaciones posteriores a su número; los valores entre 8 y 20 (postext 1.5 a 1.57) aplican las listadas en [Paquetes escritos por postext 1.4 o anterior](/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior), y hasta la versión 20 las claves de primer nivel de `localized` sustituyen enteras a las compartidas en lugar de combinarse campo a campo. Si escribes un manifiesto a mano para las reglas actuales, fíjalo en `21`.
+- **Vista inicial (`view`)**: `{ "canvasScope": "book" }` abre el paquete mostrando el libro entero en el Canvas (véase [Libros y capítulos](/es/docs/sandbox-books-saving#libros-y-capítulos)); si se omite, se muestra capítulo a capítulo. Se conserva al exportar, aunque libros de más de 200 capítulos se abren siempre capítulo a capítulo.
+- **Extractos de obras mayores (`start`)**: cuando el paquete contiene un fragmento intermedio de un libro, `{ "pageIndexOffset": 57, "pageNumbering": { "startAt": 58 }, "headings": { "h1": 3 } }` lo abre en la página par 58 y el capítulo 4 (equivalente a `continuation` en `buildDocument`). Se conserva al guardar y exportar sin exponerse en los paneles, y cada idioma en `localized` puede definir su propio `start`.
+- **Ediciones multilingües (`localized`)**: guarda las variaciones por idioma (`{ "es": { "config": { … }, "resources": [ { "id": "fig-1", "caption": "…", "note": "…", "altText": "…" } ] } }`), combinando `config` campo a campo sobre el compartido con `configVersion` 21 (véase [Ajustes generales y ajustes propios de cada idioma](/es/docs/configuration-bundles#ajustes-generales-y-ajustes-propios-de-cada-idioma)) y `resources` por id (pies, notas, textos alternativos y celdas de tabla). Cada idioma puede definir también su propia `view`, como hace 紅樓夢 al abrir las ediciones chinas en libro completo y la inglesa de Joly capítulo a capítulo (`"en": { "view": { "canvasScope": "chapter" } }`).
+- **Resolución de capítulos por idioma**: `chapters` (v2) acepta una lista `{ title, file }` o un mapa `idioma → lista`, y `markdown` (v1) un archivo o mapa `idioma → archivo`. El Sandbox busca primero coincidencia exacta (sin distinguir mayúsculas), luego igual idioma y escritura (`zh-TW` → `zh-Hant` antes que `zh-Hans`), luego igual idioma con otra escritura (`zh-TW` → `zh`), después el `locale` del preset y por último la primera entrada, cargando únicamente ese idioma. Si `title` está vacío, usa el primer H1. Al exportar, el Sandbox escribe siempre versión 2.
+- **Dimensiones y resolución de recursos**: `width` y `height` son opcionales para `svg` y `bitmap` (se leen del archivo si faltan). Los mapas de bits admiten además `resolution` (ppp naturales) y `fileResolution` (leída del archivo cuando `layout.bitmapResolution: 'file'`).
+- **Originales vectoriales en PDF (`pdfFile`)**: en recursos `svg`, permite adjuntar un PDF de una página (por ejemplo, el original de Illustrator) que la exportación a PDF incrusta tal cual conservando fuentes, degradados y espacios de color, mientras Canvas y HTML muestran el SVG. Se omite en modo tinta única y, si falta el archivo, se sigue usando el SVG sin romper la figura. Editar el código del SVG desvincula este original (recuperable con **Restaurar el original…**). Los SVG sin `pdfFile` se exportan como vectores nativos si entran en el subconjunto soportado por el generador PDF (formas básicas, trazados, grupos, `use`, recortes, rellenos/trazos lisos, opacidad y `<text>`/`<tspan>` con fuentes cargables); en caso contrario, se rasterizan a 600 ppp.
+- **Tipografías y edición en SVG**: el texto de cualquier SVG se compone con las fuentes del libro —las vistas previas y el EPUB incrustan las variantes necesarias dentro del SVG (porque `<img>` no hereda fuentes de la página), y el PDF lo emite como texto seleccionable—. Escribe `font-family` exactamente como figura en el panel **Fuentes**, o desactívalo por recurso con `"inlineFonts": false` (`svg.inlineFonts`). En el editor de código SVG solo son editables por defecto los nodos de texto (resaltados), protegiendo la geometría; el botón del candado en la cabecera desbloquea el código completo y vuelve a detectar nodos de texto al bloquearlo de nuevo.
+- **Tablas (`table.model`)**: sigue el tipo `TableModel` de Postext (`rows` con celdas `{ content, colSpan, rowSpan, isHeader, align, verticalAlign }`, `headerRowCount`, `columnWidths` opcional y `table.styleId` opcional).
+- **Fuentes y licencias**: los archivos de fuente se guardan en IndexedDB con ids derivados del preset y se añaden a `config.customFonts` al cargar (si `index.json` falta o es inválido, no hay error: simplemente no se muestran presets). Cuando un paquete omite fuentes no redistribuibles (`"redistributable": false` y `variants` vacío), añade `"fallback"` con una familia abierta de ancho parecido para conservar saltos de línea similares en el Sandbox, la CLI y el motor (desde postext 1.42).
+- **Seguimiento en vivo (`fingerprint.json`)**: archivo opcional junto a `preset.json`. En desarrollo local se genera virtualmente por `GET` como `{ "fingerprint": "<sha1 hex>", "files": <n> }` con `Cache-Control: no-store`, usando solo metadatos del directorio (ruta, fecha y tamaño hasta cuatro niveles, excluyendo ocultos y `node_modules`). El Sandbox lo consulta periódicamente para detectar cambios (véase [Panel de libros](/es/docs/sandbox#panel-de-libros)); los servidores estáticos que no lo sirvan simplemente desactivan el seguimiento en vivo.

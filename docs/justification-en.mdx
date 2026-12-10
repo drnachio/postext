@@ -3,42 +3,42 @@
 export const metadata = {
   title: 'Hyphenation & Justification',
   sidebarTitle: 'Hyphenation & Justification',
-  description: 'How Postext breaks lines, justifies text, and controls word spacing using the Knuth-Plass algorithm',
+  description: 'How Postext breaks lines, justifies text across scripts, controls word spacing and hyphenation with Knuth-Plass, and balances columns',
   lang: 'en',
   lastUpdated: '2026-10-19',
   readingTime: '40 min',
   order: 25,
-  plainSummary: "This page explains how Postext spreads words along each line. When both edges of a paragraph are straight, the gaps between words can grow too wide and look bad. Postext looks at the whole paragraph before it decides where each line ends, so the gaps stay even. It can also split long words with a hyphen in the right place. You can set how wide the gaps may grow and mark the lines that still look loose. The page also shows how Postext makes columns end at the same height.",
+  plainSummary: "This page explains how Postext breaks lines and evens out the spaces between words. When both edges of a paragraph align straight, careless line breaks can stretch the gaps between words until they distract the reader. Postext weighs the entire paragraph before committing to any line ending, keeping word spacing steady from top to bottom. It also hyphenates long words where each language allows, lets you bound how far spaces may stretch, and highlights lines that still run loose. Finally, it shows how Postext balances columns so every page ends cleanly on the same baseline.",
 };
 
 # Hyphenation & Justification
 
-**The difference between amateur and professional typesetting lives in the spaces between words.**
+**The difference between amateur and publication-grade typesetting lives in the spaces between words.**
 
-Open any paperback novel. The text is justified — both edges of every paragraph are perfectly aligned. But look closer. The spaces between words are nearly uniform, line after line. No rivers of white space running down the page. No lines where two words sit marooned with a vast ocean between them. Achieving this is far harder than it looks, and it is the single problem that has consumed more typographic engineering effort than any other.
+Open any well-set paperback novel. Both edges of every paragraph run flush, yet the texture of the page feels calm and even. Line after line, word spaces stay consistent—no distracting white rivers snaking down the column, no pairs of words marooned across a wide gulf. Achieving that quiet regularity is surprisingly difficult, and solving it cleanly has occupied generations of typographic engineers.
 
-Postext solves it with the same algorithm that TeX has used since 1981: **Knuth-Plass optimal line breaking**. Combined with TeX-quality hyphenation patterns, configurable word-spacing bounds, and a visual debug system for identifying problem lines, the engine produces justified text that meets publication standards.
+Postext uses the same line-breaking engine that has powered TeX since 1981: **Knuth-Plass optimal line breaking**. Paired with TeX-grade hyphenation patterns, configurable spacing bounds, column balancing, and a visual debugger for loose lines, it delivers justified text built for real books.
 
 <YouTubeVideo film="justification" />
 
 ## The Problem
 
-When text is set with `textAlign: 'justify'`, every line except the last must be stretched or compressed to fill the exact column width. The engine distributes the difference between the natural content width and the column width across the inter-word spaces on that line. (The last line is left ragged at its natural width — with one exception covered in [The Final Line](#the-final-line).)
+When a paragraph uses `textAlign: 'justify'`, every line except the last must expand or contract to match the exact column width. The engine spreads the difference between the line's natural width and the column width across its inter-word spaces. (The final line stays ragged at its natural width, with one narrow exception covered in [The Final Line](#the-final-line).)
 
-If a line has many words, each space absorbs a tiny adjustment — invisible to the reader. But if a line has few words (because one long word forced an early break), each space must stretch dramatically. The result is a **loose line**: a line where the word spacing is so wide that it disrupts reading rhythm and creates ugly visual gaps.
+On a line with plenty of words, each space absorbs only a subtle tweak—invisible as you read. On a line with just a few words, often because a long word forced an early wrap, each space has to stretch dramatically. That produces a **loose line**: wide gaps that break reading rhythm and punch holes in the page's grey texture.
 
-The opposite problem exists too. If the engine packs too many words onto a line, the spaces shrink below their natural width, producing a **tight line** where words feel cramped together.
+The reverse failure is just as distracting. Pack too many words onto a line and the spaces collapse below their natural width, producing a **tight line** where words crowd together.
 
-A naive line-breaking algorithm — the kind CSS uses — makes decisions one line at a time. It fills the current line with as many words as possible, breaks, and moves on. This **greedy first-fit** approach has a fundamental weakness: it cannot see the future. A decision that looks optimal for line 5 might force line 6 into a terrible break. By the time the algorithm reaches line 6, it is too late — line 5 is already committed.
+A naive line breaker—the greedy approach browsers use for CSS—decides one line at a time. It packs as many words onto the current line as fit, breaks, and moves on. Because this **greedy first-fit** method cannot look ahead, a break that looks tidy on line 5 can trap line 6 in a terrible gap. By the time the breaker reaches line 6, line 5 is already locked in.
 
 
 ## Knuth-Plass: Seeing the Whole Paragraph
 
-The Knuth-Plass algorithm, published by Donald Knuth and Michael Plass in 1981, takes a radically different approach. Instead of breaking one line at a time, it considers **every possible way to break the entire paragraph** and picks the combination that minimizes the total "badness" across all lines. It is the algorithm that powers TeX, and it is why TeX-typeset documents have been the gold standard for justified text for over four decades.
+Published by Donald Knuth and Michael Plass in 1981, the Knuth-Plass algorithm steps back and looks at the entire paragraph at once. Instead of committing line by line, it evaluates **every feasible sequence of line breaks** and picks the one with the lowest overall "badness." That global view is why TeX has set the benchmark for justified typography for more than four decades.
 
 ### The Box-Glue-Penalty Model
 
-Knuth-Plass does not think in terms of words and spaces. It models text as a sequence of three primitives:
+Rather than thinking in words and spaces, Knuth-Plass represents a paragraph as a stream of three primitives:
 
 <table>
   <thead>
@@ -52,111 +52,122 @@ Knuth-Plass does not think in terms of words and spaces. It models text as a seq
     <tr>
       <td><strong>Box</strong></td>
       <td>A word or text fragment</td>
-      <td>Has a fixed width. Cannot be stretched or compressed. Cannot be broken.</td>
+      <td>Fixed width. Cannot stretch, shrink, or break internally.</td>
     </tr>
     <tr>
       <td><strong>Glue</strong></td>
-      <td>Inter-word space</td>
-      <td>Has a <em>natural</em> width, a <em>stretch</em> capacity, and a <em>shrink</em> capacity. The engine can adjust glue within these bounds to fill the line.</td>
+      <td>An inter-word space</td>
+      <td>Carries a <em>natural</em> width, a <em>stretch</em> limit, and a <em>shrink</em> limit. The engine adjusts glue within those bounds to justify the line.</td>
     </tr>
     <tr>
       <td><strong>Penalty</strong></td>
-      <td>A potential break point</td>
-      <td>Has a cost. Low penalty = cheap break. High penalty = expensive break. A <em>flagged</em> penalty means a hyphenation point (adds a visible hyphen if used).</td>
+      <td>A candidate break point</td>
+      <td>Carries a cost. Low penalties invite breaks; high penalties discourage them. A <em>flagged</em> penalty marks a hyphenation point that appends a visible hyphen if chosen.</td>
     </tr>
   </tbody>
 </table>
 
-A paragraph becomes a sequence like:
+A plain sentence becomes a stream like this:
 
 ```
 [box "The"] [glue] [box "quick"] [glue] [box "brown"] [glue] [box "fox"]
 [penalty -∞]  ← forced break at paragraph end
 ```
 
-When hyphenation is active, long words are split into fragments separated by penalties:
+With hyphenation enabled, long words split into fragments joined by flagged penalties:
 
 ```
 [box "ty"] [penalty 50, flagged] [box "pog"] [penalty 50, flagged] [box "raphy"]
 ```
 
-Each flagged penalty carries a cost of 50 — not free, but cheaper than producing a loose line.
+Each hyphenation point costs 50—not free, so the engine avoids unnecessary hyphens, yet far cheaper than leaving a loose line.
 
 <Illustration name="BoxGluePenalty" data='{"title": "Boxes, glue and penalties", "desc": "The three primitives: a box for a word fragment, glue for the space between words, and a penalty for a possible break. The example paragraph shows how a hyphenation point becomes a flagged penalty.", "caption": "Every paragraph becomes a sequence of boxes, glues, and penalties.", "box": "Box", "glue": "Glue", "penalty": "Penalty", "boxDesc": "fixed word", "glueDesc": "stretchable space", "penaltyDesc": "possible break", "exampleLabel": "Example: “The art of typography is old.”"}' />
 
 ### How It Finds the Optimum
 
-The algorithm uses dynamic programming. It maintains a set of **active nodes** — potential breakpoints that could start new lines — and evaluates every feasible break from each active node. For each candidate break, it computes:
+Knuth-Plass solves the paragraph with dynamic programming. It tracks a set of **active nodes**—candidate breakpoints that could begin a new line—and scores every legal line ending from each one using four metrics:
 
-1. **Adjustment ratio (r)**: how much the glue on this line needs to stretch or shrink. `r = 0` means the line fits perfectly. `r > 0` means stretching (loose). `r < 0` means shrinking (tight).
+1. **Adjustment ratio (`r`)**: How far the line's glue must stretch or shrink to meet the column width. `r = 0` is a perfect natural fit; `r > 0` means stretched (loose); `r < 0` means compressed (tight).
 
-2. **Badness**: a measure of how uneven the spacing is, computed as `100 × |r|³`. The cubic growth means that a slightly loose line is tolerable, but a very loose line is severely penalized. A line with `r = 2` has badness 800; a line with `r = 0.5` has badness 12.
+2. **Badness**: A measure of spacing distortion calculated as `100 × |r|³`. Because badness grows cubically, minor adjustments barely register while extreme stretches are heavily punished: `r = 0.5` scores only 12, whereas `r = 2` jumps to 800.
 
-3. **Fitness class**: each line is classified as tight (`r < -0.5`), normal (`-0.5 ≤ r < 0.5`), loose (`0.5 ≤ r < 1.0`), or very loose (`r ≥ 1.0`). If a tight line sits next to a very loose line, the contrast is jarring — so adjacent lines whose classes are more than one step apart are penalized.
+3. **Fitness class**: Each line falls into one of four buckets—tight (`r < -0.5`), normal (`-0.5 ≤ r < 0.5`), loose (`0.5 ≤ r < 1.0`), or very loose (`r ≥ 1.0`). Setting a tight line directly next to a very loose one looks jarring, so neighboring lines separated by more than one class incur an extra penalty.
 
-4. **Demerits**: the total cost of breaking here. Following TeX, badness and the break-point penalty are combined in a squared formula — `demerits = (1 + badness + penalty)²` when the penalty is non-negative; a negative penalty (a *desirable* break) instead subtracts its square: `(1 + badness)² − penalty²`. Two flat demerits are then added on top:
-   - **Consecutive hyphen demerit** (default 3000): penalizes two hyphenated lines in a row, because stacked hyphens are visually distracting.
-   - **Fitness class demerit** (default 100): added when this line's fitness class is more than one step away from the previous line's.
+4. **Demerits**: The combined cost of ending a line at a given breakpoint. Following TeX, badness and the breakpoint penalty combine in a squared formula: `demerits = (1 + badness + penalty)²` when the penalty is non-negative, or `(1 + badness)² − penalty²` when a negative penalty rewards a desirable break. Two flat surcharges are then added:
+   - **Consecutive-hyphen demerit** (default `3000`): Strongly discourages hyphenating two adjacent lines, preventing visual "ladders" down the right margin.
+   - **Fitness-class demerit** (default `100`): Applied whenever a line's fitness class sits more than one step away from the previous line's.
 
-   The runt penalty described below also enters this formula, injected as extra badness; the orphan and widow penalties act at a later stage, when a paragraph is split across columns.
+   The runt penalty described next enters this same formula as equivalent badness; orphan and widow penalties are evaluated later, when a paragraph crosses a column boundary.
 
-The algorithm picks the sequence of breaks with the lowest total demerits across the whole paragraph — that is the entire advantage over greedy.
+By summing demerits across every reachable sequence of lines, Knuth-Plass trades small local compromises for an even paragraph overall.
 
 <Illustration name="BadnessCurve" data='{"title": "Badness as a function of adjustment ratio", "desc": "Badness grows as 100 times the absolute value of r cubed. Small stretches or compressions are cheap, but extreme stretches become extremely costly, which is why the algorithm avoids them.", "caption": "Badness grows with the cube: a slightly uneven line is tolerable, a very uneven one is heavily penalized.", "xAxis": "r", "yAxis": "badness", "zero": "0", "tight": "tight (r < 0)", "loose": "loose (r > 0)", "formula": "badness(r) = 100 · |r|³"}' />
 
 <Illustration name="FitnessClasses" data='{"title": "Fitness classes", "desc": "Every line is classified as tight, normal, loose, or very loose based on its adjustment ratio. Adjacent lines whose classes differ by more than one step are penalized.", "caption": "Adjacent lines more than one class apart incur the fitness demerit.", "classes": [{"name": "Tight", "range": "r < -0.5", "example": "squeezed"}, {"name": "Normal", "range": "-0.5 ≤ r < 0.5", "example": "just right"}, {"name": "Loose", "range": "0.5 ≤ r < 1.0", "example": "a bit airy"}, {"name": "Very loose", "range": "r ≥ 1.0", "example": "very airy"}], "adjacentNote": "The fitness demerit applies when neighbouring lines are more than one class apart."}' />
 
-The algorithm traces back through the active nodes to find the path with the lowest total demerits — the globally optimal set of breakpoints for the entire paragraph.
+Once the forward pass reaches the end of the paragraph, the solver traces back through the active nodes along the minimum-demerit path to recover the globally optimal breaks.
 
 #### Orphan, widow, and runt penalties
 
-Postext extends the standard cost model with three editorial penalties that steer the engine away from layouts with visually poor paragraph and column ends:
+Postext extends TeX's cost model with three editorial safeguards that guard against awkward paragraph and column endings:
 
-- **Orphan penalty** applies when a candidate split would leave fewer than `orphanMinLines` lines at the top of the next column. Default `orphanPenalty` is `1000`.
-- **Widow penalty** applies when the split would leave fewer than `widowMinLines` lines at the bottom of the current column. Default `widowPenalty` is `1000`.
-- **Runt penalty** applies when the paragraph's final line would be shorter than roughly `runtMinCharacters × normalSpaceWidth` pixels — a count of word spaces, not letters: the default 20 is a last line of roughly 8 to 12 letters. Default `runtPenalty` is `1000`, the same for every runt; with `gradedRuntPenalty` it is scaled by the line's shortfall, `runtPenalty × (1 − width / threshold)`, so a two-word ending costs less than a one-word one and wins when a line above can give a word up. Unlike orphan/widow (which add linearly to the split demerit), runt is injected as equivalent *badness* inside the Knuth–Plass squared formula so it competes on the same scale as line badness (which saturates at 10000) rather than being dwarfed by it.
+- **Orphan penalty** (`orphanPenalty`, default `1000`): Applied when splitting a paragraph across columns would strand fewer than `orphanMinLines` lines at the top of the next column.
+- **Widow penalty** (`widowPenalty`, default `1000`): Applied when a split would leave fewer than `widowMinLines` lines at the bottom of the current column.
+- **Runt penalty** (`runtPenalty`, default `1000`): Applied when a paragraph's last line falls shorter than roughly `runtMinCharacters × normalSpaceWidth` pixels. Because the threshold counts normal word spaces rather than letters, the default of `20` corresponds to roughly 8 to 12 letters. With `gradedRuntPenalty` enabled, the cost scales with how short the line is—`runtPenalty × (1 − width / threshold)`—so a two-word ending costs less than a single stranded syllable and wins whenever an upper line can spare a word. Unlike orphan and widow penalties (which add linearly during column splitting), the runt penalty is injected as equivalent *badness* inside Knuth-Plass's squared formula so it competes on equal footing with line badness (which saturates at `10000`).
 
-When the penalty loses anyway — every alternative break is infeasible — the engine falls back on what a compositor does by hand: it sets the paragraph one line shorter (`tightenRunts`). The word spaces of every line tighten, never past `minWordSpacing`, and when that alone cannot carry the stranded words a little negative tracking joins in, the smallest step that works and never more than `maxRuntTracking` thousandths of an em. The shorter setting has to respect `maxWordSpacing` too. Fitting the words into one line fewer tightens most lines, but it can move a break so that another line has to stretch far. A setting that would stretch a line past `maxWordSpacing` (or, if the paragraph already has a looser line, past that line) is no fix, and the runt stays. Only lines that stay justified count: a line the paragraph sets ragged because it would stretch past 3× the normal space (see [Lines the Breaker Cannot Fill](#lines-the-breaker-cannot-fill)) does not raise the bar, and the shorter setting may not set more lines ragged than the paragraph had. Nor does the fix trade a ragged line for justified lines past that bar: the paragraph keeps its ragged line and its runt. Column balancing plays by the same rule in the other direction: a paragraph it would run one line long to fill a short column is left alone when that extra line would end in a runt — filling a column is no reason to strand a syllable.
+Because the runt penalty lives inside the line breaker, the solver can trade a slightly looser upper line for a fuller closing line—without ever violating `maxWordSpacing`. Any line stretched past `maxWordSpacing` carries a penalty larger than any runt or hyphen cost, so the breaker will accept a short last line (or hyphenate the final word) rather than blow out word spacing.
 
-A block set shorter this way says so: `VDTBlock.runtFix` holds `{ tracking }`, the negative tracking used in thousandths of an em, 0 when the word spaces alone carried the line. No renderer reads it; it is there for whoever fits the copy, since a paragraph at the cap reads tight beside its neighbours and a few words less would have set it without tracking.
+When no alternative break can absorb a runt on its own, Postext reaches for a classic hand-compositor's remedy: setting the paragraph one line shorter (`tightenRunts`). It tightens inter-word spaces across the paragraph (never below `minWordSpacing`), and if space compression alone isn't enough, adds the smallest step of negative tracking that pulls the stranded word up—never exceeding `maxRuntTracking` thousandths of an em.
 
-The runt penalty is added to the candidate node's demerits inside the line breaker, so the solver is free to trade a slightly looser line for a longer final one — but only within `maxWordSpacing`: a line stretched beyond that limit carries an extra badness larger than any runt or hyphen penalty, so the breaker prefers a short last line, or a hyphenated last word, over word spacing that overshoots the limit. Orphan and widow penalties enter a separate optimisation that runs when a paragraph crosses a column boundary: every candidate split is scored — slack, orphan, and widow demerits summed — and the cheapest split wins, so the engine will naturally prefer splits that avoid both whenever possible. Tune the trade-off by adjusting `orphanPenalty`, `widowPenalty`, or `runtPenalty`; set any of them to `0` to disable that rule entirely, or switch a rule off with `avoidOrphans`, `avoidWidows` or `avoidRunts` (all `true` by default). List items opt in via `avoidOrphansInLists`, `avoidWidowsInLists`, and `avoidRuntsInLists` (all `true` by default). Those rules keep the lines of one item together; `shortListSplit` keeps the items of a short list together (off by default, see [Body text](/en/docs/configuration-text#body-text)).
+That tightening still plays by strict quality gates:
+- The shorter setting may not push any justified line past `maxWordSpacing` (or past the paragraph's existing loosest justified line, if one already exceeded it).
+- Lines the paragraph fell back to setting ragged (because they would have stretched beyond 3× normal space—see [Lines the Breaker Cannot Fill](#lines-the-breaker-cannot-fill)) do not raise that ceiling. The tighter version may neither introduce additional ragged lines nor trade a ragged line for justified lines that exceed the ceiling; if it would, the original layout and its runt remain.
+- Column balancing follows the mirror rule: it will never lengthen a paragraph by one line to fill a short column if that extra line would end in a runt. Filling a column is never worth stranding a syllable.
+
+When `tightenRunts` pulls a paragraph in, the block records `VDTBlock.runtFix = { tracking }` (the negative tracking applied in thousandths of an em, or `0` when word-space tightening alone did the job). Renderers ignore this field; it exists for editors and copyfitters inspecting tight paragraphs that a quick two-word trim could relax.
+
+Orphan and widow penalties run during a separate pass whenever a paragraph crosses a column break. Every candidate split is scored by summing its slack, orphan, and widow demerits, and the lowest-cost split wins. Tune the balance with `orphanPenalty`, `widowPenalty`, and `runtPenalty`, set any penalty to `0` to neutralize it, or switch rules off directly with `avoidOrphans`, `avoidWidows`, and `avoidRunts` (all `true` by default). List items obey their own toggles—`avoidOrphansInLists`, `avoidWidowsInLists`, and `avoidRuntsInLists` (all `true` by default)—which keep a single item's lines intact, while `shortListSplit` (off by default; see [Body text](/en/docs/configuration-text#body-text)) keeps the items of a short list together.
 
 ### Why It Matters
 
 <Illustration name="GreedyVsKnuthPlass" data='{"title": "Greedy first-fit vs Knuth-Plass optimal", "desc": "Side by side: the greedy algorithm takes the first line that fits, which spoils the lines after it and leaves the paragraph unevenly spaced. Knuth-Plass weighs the whole paragraph at once and produces even lines.", "caption": "Deciding one line at a time loses where planning the whole paragraph wins.", "greedyTitle": "Greedy first-fit", "greedyLead": "Decides line by line, no look-ahead", "greedyCons": ["One bad break poisons the next line", "Uneven spacing across the paragraph", "Rivers of white space", "No cost model for adjacent lines"], "greedyEquals": "= What CSS does", "kpTitle": "Knuth-Plass optimal", "kpLead": "Evaluates every possible break set", "kpPros": ["Globally minimal demerits", "Even spacing throughout", "Consecutive-hyphen penalty", "Fitness-class smoothness"], "kpEquals": "= What Postext does"}' />
 
-The practical difference is visible. In a greedy layout, you will find paragraphs where one line is noticeably looser than its neighbors — and if you look carefully, you will see it happened because the *previous* line grabbed one word too many. Knuth-Plass avoids this by trading a slightly worse current line for a much better next one, because it can see the consequences.
+You can spot the difference at a glance. In a greedy layout, a single line often gapes wider than the lines above and below it—and on closer inspection, the fault lies one line *higher*, where the breaker grabbed one word too many. Knuth-Plass prevents that cascade by taking a slightly looser break earlier so the following line stays crisp.
 
 ### Postext's Implementation
 
-Postext implements the full Knuth-Plass algorithm in the core package's `knuthPlass/` module: a dynamic-programming core (active nodes, demerits, traceback) plus two adapter paths that convert text into the box-glue-penalty model:
+Postext houses its Knuth-Plass implementation in the core package's `knuthPlass/` module: a dynamic-programming solver (active nodes, demerits, traceback) fed by two adapter paths that turn text into boxes, glue, and penalties:
 
-- **Plain text path**: uses `@chenglou/pretext` for DOM-free text measurement. Pretext provides segment widths and discretionary-hyphen widths; Postext converts them to KP items.
-- **Rich text path**: handles bold and italic spans using Canvas-based measurement. Each styled token becomes one or more boxes, with hyphenation break points inserted as penalties.
+- **Plain-text path**: Uses `@chenglou/pretext` for DOM-free text measurement, converting its segment widths and discretionary-hyphen widths directly into Knuth-Plass items.
+- **Rich-text path**: Measures bold, italic, and mixed inline spans via Canvas, turning each styled token into boxes separated by hyphenation penalties.
 
-The dynamic-programming core exists twice and the two choose the same breaks: in TypeScript, and, since postext 1.33, in Rust compiled to WebAssembly, which answers by default and is faster. The TypeScript breaker answers until the module is compiled and wherever WebAssembly is unavailable, so which one set a paragraph never changes the layout (see [The line breaker (WebAssembly)](/en/docs/configuration-programmatic-usage#the-line-breaker-webassembly)).
+The dynamic-programming core has two identical implementations: one in TypeScript and, since postext 1.33, a faster Rust core compiled to WebAssembly. WebAssembly runs by default once compiled, while the TypeScript solver steps in during startup or in environments without WebAssembly. Both produce the exact same line breaks, so the active backend never changes your pagination (see [The line breaker (WebAssembly)](/en/docs/configuration-programmatic-usage#the-line-breaker-webassembly)).
 
-Both paths compute per-line `justifiedSpaceRatio`: the width every space of the line is painted at, divided by the space of the regular face. A line's spaces are all painted alike, whatever face each comes from. The limits bound something a little different: the change of each space from its own width, counted in regular spaces. An italic or a bold space is narrower or wider than the regular one, so a line that holds one is painted a little under `minWordSpacing` or over `maxWordSpacing` though it was broken within them. Such a line also carries `justifiedSpaceLimitRatio`, the number the limits bound: 1 plus the line's slack over its spaces, each at its own width. `lineWordSpacing(line)` returns it, or `justifiedSpaceRatio` on a line whose spaces are all regular, where the two are the same number. It feeds the loose-line debug system described below; the layout itself (the ragged fallback, the runt fix, the loose-paragraph lever) goes on reading the painted ratio. The ratios are only computed for non-last lines; how the final line is set is covered in [The Final Line](#the-final-line).
+Both adapter paths report per-line spacing ratios on every non-last line (final-line rules are in [The Final Line](#the-final-line)):
 
-Around the line breaker, text measurement lives in the `measure/` module — the plain and rich measurement paths, Canvas glyph metrics, and font-string handling — behind an explicit measurement cache. When the faces of a family arrive or leave, the engine drops what it measured in that family, in its width caches and in the measurement cache a host keeps, so measurements stay accurate after web fonts finish loading without the host clearing anything (see [Loading fonts before layout](/en/docs/configuration-programmatic-usage#loading-fonts-before-layout)). Parsing, the stage that turns source text into blocks and inline spans, lives in the `parse/` module. See the [Architecture](/en/docs/architecture) page for the file-level layout of these modules.
+- **`justifiedSpaceRatio`**: The painted width of each inter-word space on the line, divided by the natural space width of the regular font face. Every space on a justified line is painted at the same width, regardless of whether it belongs to a regular, italic, or bold run.
+- **`justifiedSpaceLimitRatio`**: Because italic and bold spaces can be naturally narrower or wider than a regular space, `minWordSpacing` and `maxWordSpacing` bound how much each space deviates from *its own* face's natural width (measured in regular-space units). As a result, a line containing italic or bold spaces may paint slightly below `minWordSpacing` or slightly above `maxWordSpacing` even though the breaker respected both limits. Those mixed-face lines carry `justifiedSpaceLimitRatio` (`1` plus the line's slack divided by the sum of its spaces at their own natural widths).
+- **`lineWordSpacing(line)`**: Returns `justifiedSpaceLimitRatio` when present, or `justifiedSpaceRatio` when all spaces use the regular face (where the two values match). The loose-line debugger reads `lineWordSpacing(line)`, while layout internals—the ragged fallback, the runt fix, and loose-paragraph column balancing—continue reading the painted `justifiedSpaceRatio`.
 
-Line breaking also interacts with the newer content kinds. Resource floats claim the top or bottom band of a column or page, shortening the column extents that the orphan, widow, and slack penalties react to. Captions and table cells are measured as wrapped rich-text runs using the caption and table fonts. Display math lines are centred and atomic — never justified or broken. See [Document format › Resources](/en/docs/document-format-resources#resources) and [Configuration › Table style](/en/docs/configuration-resources#table-style) / [Caption style](/en/docs/configuration-resources#caption-style) for details.
+Supporting modules surround the line breaker: text measurement (plain and rich paths, Canvas glyph metrics, font-string parsing, and an explicit measurement cache) lives in `measure/`, while source parsing into blocks and inline spans lives in `parse/`. Whenever web font faces finish loading or unload, Postext automatically invalidates cached metrics for that family—both internally and in any host-held measurement cache—so layout stays accurate with zero manual cache clearing (see [Loading fonts before layout](/en/docs/configuration-programmatic-usage#loading-fonts-before-layout)). For the full module map, see [Architecture](/en/docs/architecture).
 
-**Fallback behavior**: if Knuth-Plass produces no valid breaks (which can happen with extremely narrow columns or very long words), the engine falls back to Pretext's greedy `layoutNextLine()`. This ensures the layout always completes.
+Line breaking also coordinates with non-body content: resource floats claim the top or bottom band of a column or page (shortening the column height evaluated by orphan, widow, and slack penalties), captions and table cells wrap as rich-text runs in their own fonts, and display math lines remain centered and atomic—never broken or justified. See [Document format › Resources](/en/docs/document-format-resources#resources), [Configuration › Table style](/en/docs/configuration-resources#table-style), and [Caption style](/en/docs/configuration-resources#caption-style).
+
+**Fallback behavior**: If Knuth-Plass cannot find a feasible break set (for instance, in an ultra-narrow column or around an exceptionally long word), Postext falls back to Pretext's greedy `layoutNextLine()` so pagination always finishes cleanly.
 
 
 ## Hyphenation
 
-Hyphenation and justification are inseparable. Without hyphenation, the engine's only way to avoid a loose line is to move a word to the next line — which often just shifts the problem. Hyphenation gives the engine a much larger set of break points to consider, dramatically improving the quality of justified text.
+Hyphenation and justification are two halves of the same craft. Without hyphenation, the only way to rescue a loose line is to push an entire word down to the next line—which often just moves the gap one line lower. Hyphenation multiplies the solver's candidate breakpoints, keeping word spacing remarkably even even in narrow columns.
 
 <Illustration name="HyphenationExample" data='{"title": "Justified text with and without hyphenation", "desc": "The left column is set without hyphenation: line widths vary wildly because the engine can only move whole words. The right column is hyphenated: line widths are nearly even and one word is broken with a hyphen.", "caption": "Hyphenation makes the spacing of justified text far more even.", "withoutTitle": "Without hyphenation", "withTitle": "With hyphenation", "withoutCaption": "Uneven lines, long gaps, visible rivers.", "withCaption": "Even lines, one hyphen absorbs the variance."}' />
 
 ### TeX-Quality Patterns
 
-Postext uses **Hypher** (`hypher` v0.2.5) for hyphenation, powered by **TeX/Liang hyphenation patterns**. These are the same patterns that TeX has used since 1983 — a compact representation of syllable-boundary rules derived by Frank Liang's pattern-generation algorithm from large word corpora.
+Postext hyphenates with **Hypher** (`hypher` v0.2.5) backed by **TeX/Liang hyphenation patterns**. These are the same syllable-boundary tables TeX has relied on since 1983, generated by Frank Liang's pattern algorithm over large language corpora.
 
-The patterns encode a set of numbered rules that, when overlaid on a word, indicate where breaks are allowed (odd numbers) and forbidden (even numbers). The `leftmin` and `rightmin` parameters in each language's pattern file ensure a minimum number of characters before and after any break point. For English (`en-us`), these are typically 2 and 3 respectively — so a word must have at least 2 characters before the hyphen and 3 after.
+Each language table encodes numbered rules that overlap across a word: odd numbers allow a break, even numbers forbid one. The table's `leftmin` and `rightmin` values enforce a minimum number of characters before and after any hyphen—for English (`en-us`), typically 2 characters before and 3 after.
 
 ### Supported Locales
 
@@ -193,20 +204,20 @@ The patterns encode a set of numbered rules that, when overlaid on a word, indic
   </tbody>
 </table>
 
-Each locale loads its own pattern set. Hypher instances are lazily created and cached — the first call for a given locale pays the initialization cost; subsequent calls are instant. A region-tagged locale uses its language's patterns (`'es-ES'` hyphenates with `'es'`, `'en-GB'` with `'en-us'`). A language with no patterns here falls back to `en-us`, and the engine warns once on the console (see [Hyphenation](/en/docs/configuration-language#hyphenation) in the configuration reference). Chinese, Japanese and Korean are the exception: they are set without hyphenation and without the warning, and their lines break between characters (see [Chinese, Japanese and Korean](#chinese-japanese-and-korean) below).
+Each locale loads its own pattern set. Hypher instances are created lazily and cached, so only the first call for a locale pays initialization cost; subsequent calls are instant. Region-tagged locales resolve to their base language (`'es-ES'` uses `'es'`, `'en-GB'` uses `'en-us'`). Any language without bundled patterns falls back to `en-us` with a single console warning (see [Hyphenation](/en/docs/configuration-language#hyphenation)). Chinese, Japanese, and Korean are the exception: they set without hyphenation and without warning, breaking directly between characters (see [Chinese, Japanese and Korean](#chinese-japanese-and-korean)).
 
-**Catalan** follows the rules of the Institut d'Estudis Catalans (*Llibre d'estil*, chapter VI). This applies since postext 1.14:
+**Catalan** follows the rules of the Institut d'Estudis Catalans (*Llibre d'estil*, chapter VI; since postext 1.14):
 
-- A break leaves at least two letters on each side (`ter-ra`, `cai-xa`, `plu-ja`).
-- The *ela geminada* breaks between its two *l*, and the hyphen takes the place of the middle dot: *il·lusió* becomes `il-` | `lusió`. The line is measured without the dot, so justification and Knuth–Plass see its real width.
-- Two vowels in hiatus stay together (`cièn-cia`, `ca-mions`). An *i* or *u* between vowels counts as a consonant and opens its syllable (`fe-ia`, `ve-ient`).
-- No break follows an apostrophe (`s'ha-via`, never `s'-havia`). English, French and Italian have apostrophe rules of their own (see [Hyphenation](/en/docs/configuration-language#hyphenation)).
-- Common prefixed words break at the prefix (`vos-altres`, `cel-obert`, `ben-estar`).
-- To keep words with enclitic pronouns whole except at their own hyphen (`portar-` | `lo`), as the IEC prefers, set [`hyphenation.compounds`](/en/docs/configuration-language#hyphenation) to `false`.
+- Every break leaves at least two letters on each side (`ter-ra`, `cai-xa`, `plu-ja`).
+- The *ela geminada* breaks between its two *l*s, replacing the middle dot with the hyphen: *il·lusió* becomes `il-` | `lusió`. The line is measured without the dot, so justification and Knuth-Plass see its true width.
+- Two vowels in hiatus stay together (`cièn-cia`, `ca-mions`). An *i* or *u* between vowels acts as a consonant and opens its syllable (`fe-ia`, `ve-ient`).
+- No break follows an apostrophe (`s'ha-via`, never `s'-havia`). English, French, and Italian apply their own apostrophe rules (see [Hyphenation](/en/docs/configuration-language#hyphenation)).
+- Common prefixed words break cleanly at the prefix (`vos-altres`, `cel-obert`, `ben-estar`).
+- To keep words with enclitic pronouns whole except at their own hyphen (`portar-` | `lo`), following IEC preference, set [`hyphenation.compounds`](/en/docs/configuration-language#hyphenation) to `false`.
 
 ### Why Hypher (and Not a Custom Algorithm)
 
-The original Postext hyphenation system used a **custom vowel-based heuristic**: it detected syllable boundaries by finding vowel clusters, common prefixes (`over-`, `under-`, `inter-`), and common suffixes (`-tion`, `-ment`, `-sion`). It was simple and fast, but fundamentally limited:
+Early versions of Postext used a **custom vowel-based heuristic** that scanned for vowel clusters, common prefixes (`over-`, `under-`, `inter-`), and common suffixes (`-tion`, `-ment`, `-sion`). It was tiny and fast, but hit a hard ceiling:
 
 <table>
   <thead>
@@ -219,84 +230,93 @@ The original Postext hyphenation system used a **custom vowel-based heuristic**:
   <tbody>
     <tr>
       <td><strong>Accuracy</strong></td>
-      <td>Good for common words, unreliable for unusual ones. Vowel detection misses many valid break points and creates invalid ones.</td>
-      <td>Near-perfect. Patterns are generated from large corpora and have been refined for over 40 years.</td>
+      <td>Acceptable on common words, unreliable on unusual ones. Vowel scanning misses valid breaks and introduces wrong ones.</td>
+      <td>Near-perfect. Built from large corpora and refined for over 40 years.</td>
     </tr>
     <tr>
       <td><strong>Language coverage</strong></td>
-      <td>Had to manually define vowel sets, prefixes, and suffixes for each language — tedious and error-prone.</td>
-      <td>Pattern files exist for 50+ languages, maintained by the TeX community. Adding a language means adding one import.</td>
+      <td>Required hand-authoring vowel sets, prefixes, and suffixes per language—slow and error-prone.</td>
+      <td>Community-maintained TeX patterns cover 50+ languages. Supporting a new language is a single import.</td>
     </tr>
     <tr>
       <td><strong>Industry standard</strong></td>
-      <td>Not a recognized standard. No tooling or community support.</td>
-      <td>The same patterns used by TeX, LibreOffice, Firefox, Chrome, and virtually every professional typesetting system.</td>
+      <td>Proprietary heuristic with no ecosystem support.</td>
+      <td>The same patterns trusted by TeX, LibreOffice, Firefox, Chrome, and nearly every professional typesetting engine.</td>
     </tr>
     <tr>
       <td><strong>Maintenance</strong></td>
-      <td>Every edge case is a bug to fix manually.</td>
-      <td>Community-maintained pattern files. Bug fixes come from upstream.</td>
+      <td>Every edge case demands a manual bug fix.</td>
+      <td>Maintained upstream by the TeX community.</td>
     </tr>
     <tr>
       <td><strong>Bundle size</strong></td>
-      <td>~170 lines, no dependencies.</td>
-      <td>Hypher core is ~3 KB. Each language pattern file adds 20–80 KB (gzipped: 5–20 KB). All nine bundled languages (ten pattern files) add roughly 300 KB (gzipped: ~80 KB).</td>
+      <td>~170 lines, zero dependencies.</td>
+      <td>Hypher core is ~3 KB. Each pattern file adds 20–80 KB (5–20 KB gzipped). All nine bundled languages (ten pattern files) add roughly 300 KB (~80 KB gzipped).</td>
     </tr>
     <tr>
       <td><strong>Performance</strong></td>
-      <td>Very fast (simple string scanning).</td>
-      <td>Fast (trie lookup per character). Negligible in practice — hyphenation is never the bottleneck.</td>
+      <td>Very fast (linear string scan).</td>
+      <td>Fast (trie lookup per character)—never the layout bottleneck in practice.</td>
     </tr>
   </tbody>
 </table>
 
-The trade-off is clear: a larger bundle in exchange for dramatically better correctness and zero maintenance burden. For a layout engine targeting publication-grade output, correctness wins. A single bad hyphenation in a printed book is more expensive than a few extra kilobytes of patterns.
+The trade-off is straightforward: a modestly larger bundle in exchange for dramatically higher accuracy and zero ongoing maintenance. In print typography, one embarrassing hyphenation costs far more than a few kilobytes of pattern tables.
 
 ### How Hyphenation Integrates with Knuth-Plass
 
-Before text enters the Knuth-Plass algorithm, the engine pre-processes it with Hypher, inserting **soft hyphens** (Unicode `\u00AD`) at every legal break point. These invisible characters are then mapped to KP **penalties** with a cost of 50 and `flagged: true`.
+Before text reaches Knuth-Plass, Postext runs Hypher over it and inserts invisible **soft hyphens** (`\u00AD`) at every valid syllable boundary. The adapter maps each soft hyphen to a flagged Knuth-Plass penalty with a cost of `50`.
 
-The algorithm treats hyphenation breaks as just another option to evaluate alongside natural word boundaries (where glue allows a break). If using a hyphen produces a lower total demerits than leaving the line loose, the algorithm takes the hyphen. If not, it leaves the word intact.
+Knuth-Plass evaluates those hyphenation points right alongside normal word spaces. If breaking a word yields lower total demerits than stretching the line, it takes the hyphen; otherwise it keeps the word intact. The default consecutive-hyphen demerit (`3000`) strongly discourages hyphenating two lines in a row—matching virtually every print style guide.
 
-The consecutive-hyphen demerit (default 3000) ensures the algorithm strongly avoids placing hyphens on two adjacent lines — a typographic convention that virtually all style guides enforce.
+**Guarding column and page breaks.** Ending the last line of a column or page on a hyphen forces the reader's eye to jump columns—or turn a page—mid-word. Setting `bodyText.hyphenateAcrossColumns: false` prevents that: whenever a column-closing line ends in a hyphen, Postext re-breaks the paragraph while pricing a hyphen at that line like a runt. If the lines above can absorb the difference within `minWordSpacing` and `maxWordSpacing`, the column closes on a whole word; if not, the hyphen remains.
 
-A hyphen on the last line of a column or a page sends the reader to the next column mid-word. `bodyText.hyphenateAcrossColumns: false` keeps it off those lines: when the line that closes a column ends on a hyphen, the paragraph is broken again with a hyphen there priced like a runt, so the breaker ends that line on a whole word whenever the word spaces of the lines above can take the difference within `maxWordSpacing` and `minWordSpacing`. Where they cannot, the hyphen stays. It covers the first column break of a paragraph, and the later ones that fall where a full column ends. A later break that falls elsewhere — a column cut short to keep a widow off it, a closing band cut level — gets a second re-break from that column: the lines already set in the columns before keep their breaks, and only the rest of the paragraph is broken again. So a hyphen stays only where no setting within the limits avoids it, in practice at a paragraph's first column break. `hyphenateAcrossColumns: 'withinPage'` keeps the guard for the lines that close a page: the reader who turns the page, or crosses to the facing one, meets a whole word, while a word divided between two columns of the same page is allowed. In three columns that leaves two column ends out of three unguarded, so fewer paragraphs are broken again and fewer lines take wider or narrower spaces to pay for it. The breaker tells apart the ways of reaching a line only up to the last line it guards, so a retry costs about as much as the first measure: one more measure for every paragraph it breaks again.
+This guard protects both the first column break in a paragraph and any subsequent full-column break. If a later column breaks early—for instance, shortened to prevent a widow or leveled at a closing band—Postext runs a second re-break starting from that column while preserving the breaks already set in earlier columns. In practice, a hyphen survives at a column boundary only when no in-bounds setting can avoid it. If you want to guard page turns while allowing hyphens between columns on the *same* page, use `hyphenateAcrossColumns: 'withinPage'`. In a three-column layout, that leaves two of every three column ends unguarded, reducing both re-breaks and spacing compromises. Because the solver only distinguishes paths up to the last guarded line, each retry costs roughly one extra measurement pass for the paragraphs it re-breaks.
 
-By default, hyphenation is only applied when both `bodyText.hyphenation.enabled` is `true` **and** `bodyText.textAlign` is `'justify'`: a ragged edge is meant to vary. Ragged text can be hyphenated too, with `bodyText.hyphenation.ragged: true`. A ragged line has no word spacing to even out, so a **hyphenation zone** decides instead: a word that does not fit is divided only when sending it whole to the next line would leave a gap wider than `hyphenation.zone` (3 em by default). Knuth-Plass sets ragged running text too (`bodyText.optimalRagged`, on by default): its word spaces keep their width, each line pays for how far it falls short of the measure, and the zone decides which syllables it may take; two syllable ends in a row cost the consecutive-hyphen demerit. When the text is set line by line (`optimalRagged: false`), no more than two lines in a row end on a syllable. See [Ragged text](/en/docs/configuration-language#ragged-text).
+**Ragged text.** By default, hyphenation runs only when both `bodyText.hyphenation.enabled` is `true` **and** `bodyText.textAlign` is `'justify'`, because a ragged edge is meant to vary naturally. To hyphenate ragged text as well, set `bodyText.hyphenation.ragged: true`. Since ragged lines never stretch word spaces, a **hyphenation zone** (`hyphenation.zone`, `3 em` by default) governs breaks instead: a word is split only if pushing it whole to the next line would leave a gap wider than the zone. Knuth-Plass also sets ragged running text when `bodyText.optimalRagged` is enabled (the default): spaces keep their natural width, each line pays for how far it falls short of the measure, the zone filters eligible syllables, and consecutive hyphenated lines incur the consecutive-hyphen demerit. With line-by-line ragged composition (`optimalRagged: false`), Postext caps consecutive hyphenated lines at two. See [Ragged text](/en/docs/configuration-language#ragged-text).
 
-Two break opportunities exist regardless of that setting. A **hard hyphen between two letters** — `enseñanza-aprendizaje`, `físico-química` — is a place the line may end: the word already carries the hyphen, so nothing is added. Knuth-Plass takes it in every paragraph with `bodyText.breakAfterHyphens` (on by default), priced like a syllable; in a justified paragraph without inline formatting, only with two letters on each side of the hyphen, so no line ends on the `e-` of `e-mail`. With it off, as up to postext 1.4, a justified paragraph without inline formatting does not break right after such a hyphen, while the same paragraph with one italic word anywhere does; books saved before postext 1.5 read with it off. The line ends on the text's own hyphen, which the line records as `hardHyphen` beside `hyphenated`, so a reader that drops an added hyphen (the running heads, the Sandbox's caret) keeps this one. An **em or en dash set closed between words** — `say—that’s`, `riddles.—I`, `Hamburg–Berlin` — is a place the line may end too, on both breakers, with `bodyText.breakAfterDashes` (on by default): the line ends on the dash, nothing is added and nothing is charged. So is a dash that ends a run of one style before a word in another (`see—*and*`). The line is `hyphenated` then, without `hardHyphen`. No line ends after a dash that opens an aside or a line of dialogue (`—dijo`, `said "—Hola`; a quote that closes a word may stand before the dash, as in `"no"—and` or German `„nein“—und`), after a dash set before punctuation, a quotation mark or a bracket (`thinking—" and`, `says—“no”`), or inside a run of dashes or a range of numbers (`1914–1918`). And a **word wider than its whole measure** (a narrow table cell, a long compound in a narrow column) is never let run past it: the engine divides it at the last syllable that fits, with a hyphen, or at the last character that fits when the dictionary offers no syllable there; a cut next to a hyphen the word carries falls after that hyphen and adds none, so the word never shows two. The rest of the word keeps its own break points: a compound goes on breaking at its hyphens and a web address at its joints, where up to postext 1.4 the rest was divided at the dictionary's syllables. A paragraph without inline formatting is cut at the last character that fits, without a hyphen, unless it is hyphenated. No set of breaks around such a word is feasible for Knuth-Plass, so a justified paragraph that holds one is set line by line instead. A number is the exception (since postext 1.82): see **Inside a number** below.
+**Always-available break points.** Even without dictionary hyphenation, Postext recognizes several natural break opportunities inside words and punctuation:
 
-Such a cut is reported (since postext 1.52): a word cut between two of its letters as a `wordDividedByCharacter` warning, one divided at a syllable as a `wordDividedBySyllable` note, with the line's text. The line records it as `wordDivided` (`'character'` or `'syllable'`). The same holds in running heads, openers and the frames of a composed page, where a narrow frame is the usual cause: give the text more room or a smaller size. A cut at a no-break space divides no word and is not reported.
+- **Hard hyphens between letters** (`enseñanza-aprendizaje`, `físico-química`): Enabled by `bodyText.breakAfterHyphens` (on by default), these let a line end right on the word's own hyphen without adding a second one, priced like a syllable break in Knuth-Plass. In justified paragraphs without inline formatting, Postext requires at least two letters on each side so no line ends on `e-` in `e-mail`. (When turned off—the behavior up to postext 1.4, and preserved when opening books saved before postext 1.5—unformatted justified paragraphs skip breaks after hard hyphens while paragraphs containing even a single italic word still break there.) Lines broken this way record `hardHyphen` alongside `hyphenated`, so consumers that strip added hyphens (such as running heads or the Sandbox caret) preserve the original hyphen.
+- **Closed em and en dashes** (`say—that’s`, `riddles.—I`, `Hamburg–Berlin`): Enabled by `bodyText.breakAfterDashes` (on by default) on both breakers, a line may end directly on the dash at zero cost and with nothing added. This also covers a dash ending one styled run before a word in another (`see—*and*`), marking the line `hyphenated` without `hardHyphen`. Lines never break after a dash that opens dialogue or an aside (`—dijo`, `said "—Hola`; a closing quote after a word before the dash is fine, as in `"no"—and` or German `„nein“—und`), before punctuation, quotation marks, or brackets (`thinking—" and`, `says—“no”`), inside a run of dashes, or inside a number range (`1914–1918`).
+- **Slashes between words** (`entrada/salida`, `ACC/AHA/AAPA`): Enabled by `bodyText.breakAfterSlashes` (on by default since postext 1.53), formatted lines may break right after a slash at zero cost with nothing added, provided each side has at least three letters or digits and is not a pair of digits—keeping units (`km/h`, `kg/m³`, `mg/dL`), short pairs (`and/or`), fractions, and dates (`1/2`, `10/03/2026`) intact. If a word is wider than the full column, it breaks after any slash except the `//` of a URL before falling back to syllables or characters, and that slash break is not flagged as a warning. Unformatted paragraphs break after any slash marked by the hyphenation dictionary regardless of this setting. Configs saved before `configVersion` 19 read with `breakAfterSlashes: false` (matching postext 1.51, where formatted text broke after slashes only inside URLs).
+- **Zero-width space (`U+200B`)**: Any zero-width space typed in the source creates a silent break opportunity; nothing is added if taken, and the character itself is omitted from the laid-out line text.
+- **Words wider than the full measure**: A long compound in a narrow column or table cell is never allowed to overflow the margin (numbers are the sole exception since postext 1.82; see **Inside a number** below). Postext divides the word at the last fitting syllable with a hyphen—or at the last fitting character if no syllable fits. If the cut lands next to an existing hyphen, it breaks after that hyphen without doubling it. The remaining tail keeps its own natural break points—compounds keep breaking at hyphens and URLs at their separators (up to postext 1.4, the tail was divided by dictionary syllables instead). Unformatted, unhyphenated paragraphs break at the last fitting character without adding a hyphen. Because no Knuth-Plass break set is feasible around an overwide word, justified paragraphs containing one fall back to line-by-line breaking.
 
-**A slash between two words** (`entrada/salida`, `ACC/AHA/AAPA`) is a place where a line of formatted text may end too, with `bodyText.breakAfterSlashes` (on by default, since postext 1.53): the line ends on the slash and the next one opens with the word after it; nothing is added and nothing is charged. Each side of the slash must be a run of at least three letters or digits, and not two digits, so a unit (`km/h`, `kg/m³`, `mg/dL`), a short pair (`and/or`), a fraction and a date (`1/2`, `10/03/2026`) stay whole. A word wider than its whole measure is divided after a slash before a syllable or a letter, after any slash but the `//` of a web address, and that cut is not reported. A **zero-width space** (U+200B) typed in the text is a break as well: the line may end there, nothing is added, and the character does not reach the line's text. A paragraph without inline formatting breaks after any slash, where the hyphenation dictionary marks one, whatever the setting. Configurations stored before `configVersion` 19 read with `breakAfterSlashes: false`, the breaks of postext 1.51, which ended a line of formatted text after a slash only inside a web address.
-
+Since postext 1.52, emergency mid-word cuts are reported in diagnostics: a break between arbitrary letters emits a `wordDividedByCharacter` warning, and a forced syllable break emits a `wordDividedBySyllable` note along with the line text. The line itself records `wordDivided` (`'character'` or `'syllable'`). The same reporting covers running heads, openers, and composed-page frames, where a narrow frame is the usual culprit—widen the frame or reduce the font size to resolve it. Breaking at a no-break space does not split a word and triggers no warning.
 
 ### Compound words
 
-A compound joined by a hyphen (`after-dinner`, `teórico-práctico`) can break in two kinds of place: after its own hyphen, and at the dictionary's syllables of either part (`af-ter-dinner`). TeX, and the Chicago Manual of Style, keep the parts whole and break a compound only at its hyphen. `bodyText.hyphenation.compounds: false` does the same: the dictionary leaves every word with a hyphen between two letters alone, so it breaks only after that hyphen. A soft hyphen typed between two letters of the word still breaks, and a compound wider than the whole line is still divided where it must be. The default, `true`, keeps dividing the parts, which gives a justified narrow column more ways to fill its lines.
+A hyphenated compound (`after-dinner`, `teórico-práctico`) offers two kinds of break points: right after its own hyphen, and at dictionary syllables inside either half (`af-ter-dinner`). TeX and the *Chicago Manual of Style* keep each half intact and break only at the compound's hyphen. Setting `bodyText.hyphenation.compounds: false` enforces that rule—the dictionary skips every word containing a hyphen between letters, leaving only its existing hyphen as a break point. Explicit soft hyphens typed in the word still apply, and a compound wider than the column still splits where necessary. The default (`true`) continues hyphenating both halves, giving narrow justified columns more breathing room.
 
-Portuguese spelling asks for the hyphen of a compound broken at the end of a line to be repeated at the start of the next one (`vencer-` · `-se`), and so do the Spanish Academy's rules since 2010 (`léxico-` · `-semántico`), so the reader knows the hyphen belongs to the word. `bodyText.repeatHyphen: true` does it. The repeated hyphen is measured with its line, so the breaker leaves room for it, and it is painted like the rest of the text; in the PDF it carries a replacement text that leaves it out, so text copied or extracted from the PDF reads the word once (`vencer-se`). The line records it as `repeatedHyphen`, and its `plainStart` and `sourceStart` point past it, so the source mapping, links and running heads read the word as written. A web address never gets one. It applies to the running text, headings, lists, blockquotes and boxes; a paragraph without formatting that holds a compound is then broken by the breaker that sets formatted text.
+Portuguese orthography—and the Spanish Royal Academy's rules since 2010—call for repeating a broken compound's hyphen at the start of the next line (`vencer-` · `-se`, `léxico-` · `-semántico`) so readers know the hyphen belongs to the word itself. Enable this with `bodyText.repeatHyphen: true`. Postext measures the repeated hyphen into the continuation line so spacing stays accurate and paints it like body text, while tagging the PDF with replacement text that omits the duplicate so copying or extracting text yields `vencer-se`. The continuation line carries `repeatedHyphen`, and its `plainStart` and `sourceStart` point past the repeated hyphen so source mapping, links, and running heads stay aligned with the source text. URLs never repeat hyphens. This option applies to running text, headings, lists, blockquotes, and callout boxes (unformatted paragraphs containing a compound automatically switch to the formatted-text breaker when enabled).
 
 ### Words kept whole
 
-The dictionary can be told to leave words alone. `bodyText.hyphenation.exceptions` names them one by one: `'Alice'` is never divided, `'You-Tube'` only at the hyphen of its entry, as in TeX's `\hyphenation{…}`. `bodyText.hyphenation.capitalized: false` keeps every word that starts with a capital whole, and `citations.hyphenateNames: false` the family names of the authors the document cites. The breaker then has fewer places to end a line: where a name stood divided, the line before takes more or less space between its words instead, within `minWordSpacing` and `maxWordSpacing`. A word wider than its whole measure is still divided. See [Words kept whole](/en/docs/configuration-language#words-kept-whole) for how an entry is matched.
+You can exempt specific words or categories from hyphenation:
+
+- **`bodyText.hyphenation.exceptions`** lists individual words: `'Alice'` is never divided, while `'You-Tube'` breaks only where its hyphen sits, just like TeX's `\hyphenation{…}`.
+- **`bodyText.hyphenation.capitalized: false`** keeps every word beginning with a capital letter whole.
+- **`citations.hyphenateNames: false`** keeps cited authors' family names intact.
+
+Whenever a protected word can no longer split, the preceding line absorbs the difference through its word spaces within `minWordSpacing` and `maxWordSpacing`. Words wider than the entire column still divide as needed. See [Words kept whole](/en/docs/configuration-language#words-kept-whole) for matching rules.
 
 ### Where a Line Never Breaks
 
-Some places are never break opportunities, on either breaker:
+Both line breakers respect six strict no-break boundaries:
 
-- **A no-break space.** U+00A0, the narrow no-break space U+202F and the figure space U+2007 glue the words on either side: a number and its unit, a page reference, a group of thousands. The same holds in captions, table cells, boxes and design text (running heads, openers). Each keeps its own width, as it is measured; justification stretches the word spaces only. A face with no glyph for U+202F or U+2007 gets the width browsers give them, half a word space and a digit, in every output, the PDF included; practically every face has U+00A0. A group glued this way that is wider than the whole line is the exception, with or without inline formatting: it breaks at its last no-break space, rather than being cut inside a word. The word joiner U+2060 glues without taking any room, in Chinese text too: two characters with one between them stay on one line. (A circled number such as ① needs none: Chinese text keeps it with the character after it since postext 1.25.) So does U+FEFF, the zero-width no-break space, though the word joiner is the character meant for it.
-- **A reference label with a number.** An inline reference that prints a number or a page (`section 3.2`, `p. 112`, `Fig. 1.7`, `Theorem 2`) is one word: no line breaks between its word and its number, whatever space the template holds, and its space does not stretch. A reference that prints words (an anchor's text, a title, a `text="…"` override) is different since postext 1.28: it breaks at its own spaces, which stretch with the line (`crossRefs.breakLabels`); its words are still never hyphenated.
-- **Text that touches.** A bold or italic word and the punctuation after it (`**osmosis**.`), the brackets around an inline reference (`(:ref{id="fig-3"})`), a word set in two runs: text with no space in between is one unit, as if it were one word. When such a unit does not fit what is left of a line, it goes down whole. When it opens a line and still does not fit, its last word is hyphenated at a syllable so the punctuation goes down with the word's tail; only a unit with no syllable to break at leaves its punctuation to open the next line.
-- **At a soft hyphen that has no letter on one side.** A soft hyphen (U+00AD) typed in the text is a break only between two letters or digits: typed between `to` and `gether`, it lets a line end on `to-`. Typed at the edge of a word, after an opening bracket or quotation mark, or before closing punctuation, it breaks nothing and prints nothing, so no line ends on a hyphen after a whole word. And since the dictionary leaves alone a word that already carries a soft hyphen, one typed before the first letter keeps that occurrence of the word whole, in every language: with one before its `A`, `Alice` is never divided. InDesign writes its discretionary hyphen that way, and text exported from it keeps the meaning. Up to postext 1.27 such a soft hyphen was a break like any other (`said Alice-`), and under Catalan the rest of the word was still divided.
-- **Inside a number.** A number is never divided as a word, at a syllable or between two of its digits (since postext 1.82): `3,60-` over `0` reads as two numbers. A number is a word that starts with a digit, after an opening bracket or quotation mark, a sign or a currency sign if any, and holds only digits (of any script) and the marks that group and part them (`.` `,` `'` `’`, the no-break, narrow and thin spaces, the Arabic separators), with an exponent, a unit joined to it directly or by a no-break space (`kg`, `km/h`, `°C`, `%`, the `s` of `1990s`) and closing punctuation: `3,600`, `−12.5`, `(€1,250.00)`, `37 °C`. A date or a range (`2026-11-13`, `1914–1918`) and a word with a letter before its first digit (`COVID-19`) are not numbers. A number wider than its line, usually in a narrow table column, a caption or a note, runs past the measure whole, whether or not the text is hyphenated, and the build reports a `numberOverflow` content warning with the number and, in a caption, a note or a table cell, the resource and the part it lies in (the cell's row and column). It parts only at a no-break space between its groups, where nothing is added: write `4 356 000` with U+202F or U+00A0 to let a long figure turn over. Widen the column (its `columnWidths` weight) or set the text smaller otherwise. Up to postext 1.81 such a number was cut by characters with a hyphen added (`3,60-` | `0`), and reported as `wordDividedByCharacter`.
-- **Inside a word of a joining script.** An Arabic word (or a Syriac, N'Ko or Mongolian one) is never hyphenated, not even at a soft hyphen typed in it, and never cut between its letters: its letters join, and a piece set alone would take other letter forms and another width. Arabic and the other right-to-left languages default to hyphenation off; with it on (for the Latin words of an Arabic book, or in an English book that quotes Arabic), the dictionary skips such words. A word set in two styles (`كتا**ب**`) stays one word, measured whole. One wider than the whole line runs past the measure, and the build reports an `unbreakableWordOverflow` content warning.
+- **No-break spaces.** `U+00A0` (no-break space), `U+202F` (narrow no-break space), and `U+2007` (figure space) glue adjacent tokens together—ideal for numbers with units, page references, and thousands separators—across running text, captions, table cells, boxes, and design text (running heads and openers). Each keeps its measured width; justification stretches ordinary word spaces only. If a font lacks glyphs for `U+202F` or `U+2007`, Postext synthesizes browser-standard widths (half a word space and one digit width, respectively) across every backend, including PDF; virtually every font includes `U+00A0`. If a glued sequence is wider than the entire measure, Postext breaks at its last no-break space rather than slicing mid-word (with or without inline formatting). The word joiner `U+2060` glues with zero width—including in Chinese text, where two characters separated by `U+2060` stay on the same line. (Circled numbers such as ① need no joiner: Chinese text automatically keeps them with the following character since postext 1.25.) `U+FEFF` (zero-width no-break space) behaves identically, though `U+2060` is the recommended character.
+- **Numbered cross-references.** An inline reference that renders a label and a number or page (`section 3.2`, `p. 112`, `Fig. 1.7`, `Theorem 2`) acts as a single unbreakable unit: no line breaks between the label and its number regardless of the template's space, and that space never stretches. Since postext 1.28, references that render prose—an anchor's text, a title, or a `text="…"` override—behave differently: they can wrap at their internal spaces, which stretch with the line (`crossRefs.breakLabels`), though their individual words are still never hyphenated.
+- **Touching inline runs and punctuation.** Adjacent text with no intervening space—a bold or italic word followed by punctuation (`**osmosis**.`), parentheses wrapping a reference (`(:ref{id="fig-3"})`), or a single word styled across two runs—moves as one unit. If it doesn't fit at the end of a line, the whole unit drops to the next line. If it opens a line and still overflows, its final word hyphenates at a syllable so the trailing punctuation travels down with the word's tail; punctuation opens a line alone only if the unit has no valid syllable break.
+- **Edge soft hyphens.** A soft hyphen (`U+00AD`) typed in the source is only a break point when flanked by two letters or digits—placing one between `to` and `gether` allows `to-`. Placed at the edge of a word, after an opening bracket or quote, or before closing punctuation, it neither breaks nor prints. Because the hyphenation dictionary ignores any word that already contains a soft hyphen, placing `U+00AD` immediately before a word's first letter suppresses hyphenation for that single occurrence in every language (for example, protecting one instance of `Alice`). This matches InDesign's discretionary-hyphen convention, so exported InDesign text preserves its intent. (Up to postext 1.27, an edge soft hyphen acted as an ordinary break—yielding `said Alice-`—and Catalan still hyphenated the remainder of the word.)
+- **Inside a number.** Since postext 1.82, numbers are never split across lines by syllable or between digits—splitting `3,60-` over `0` turns one figure into two. Postext treats a token as a number when it begins with a digit (optionally preceded by an opening bracket, quote, sign, or currency symbol) and contains only digits (of any script) and numeric separators (`.` `,` `'` `’`, no-break/narrow/thin spaces, and Arabic separators), optionally followed by an exponent, an attached or no-break-spaced unit (`kg`, `km/h`, `°C`, `%`, or the `s` of `1990s`), and closing punctuation—such as `3,600`, `−12.5`, `(€1,250.00)`, or `37 °C`. Dates, numeric ranges (`2026-11-13`, `1914–1918`), and letter-prefixed codes (`COVID-19`) are excluded. A number wider than its measure (typically in a narrow table column, caption, or note) overflows intact whether or not hyphenation is active, and the build emits a `numberOverflow` warning identifying the number and—for captions, notes, and table cells—the resource and cell row/column. A long figure wraps only at a no-break space between digit groups, adding no hyphen (write `4 356 000` with `U+202F` or `U+00A0` if you want it to wrap); otherwise, widen the column via `columnWidths` or reduce the font size. (Up to postext 1.81, overwide numbers were split mid-digit with a hyphen—`3,60-` | `0`—and reported as `wordDividedByCharacter`.)
+- **Inside a joining-script word.** Words in Arabic, Syriac, N'Ko, and Mongolian are never hyphenated—not even at an explicit soft hyphen—and never split mid-word, because detaching joined letters changes their contextual glyph shapes and widths. Arabic and other right-to-left languages default to hyphenation off; if you enable hyphenation (for Latin passages inside an Arabic book, or in an English book quoting Arabic), the dictionary automatically skips joining-script words. A word styled across two runs (`كتا**ب**`) remains a single word measured whole. If a joining-script word exceeds the column width, it overflows intact and emits an `unbreakableWordOverflow` content warning.
 
-Up to postext 1.4, a paragraph with inline formatting or a `:ref` could break at a no-break space, and a ragged line could end on the `(` before a reference or open with the full stop after a bold word.
+(Note: up to postext 1.4, paragraphs containing inline formatting or `:ref` could still break at a no-break space, and ragged lines could end on an opening `(` before a reference or begin with a stray period after a bold word.)
 
 ## Word Spacing Bounds
 
-The glue model gives the engine explicit bounds on how much inter-word spaces can stretch or shrink. These bounds are controlled by two configuration properties on `bodyText`:
+The glue model bounds how far inter-word spaces may expand or contract, configured through two properties on `bodyText`:
 
 <table>
   <thead>
@@ -310,44 +330,54 @@ The glue model gives the engine explicit bounds on how much inter-word spaces ca
     <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>2</code></td>
-      <td>Upper bound for word spacing, as a multiplier of the normal space width. At the default value, spaces can stretch up to 200% of their natural width.</td>
+      <td>Maximum word-spacing multiplier relative to the natural space width. At the default value, spaces can stretch up to 200% of their natural width.</td>
     </tr>
     <tr>
       <td><code>minWordSpacing</code></td>
       <td><code>0.6</code></td>
-      <td>Lower bound for word spacing, as a multiplier of the normal space width. At the default value, spaces can shrink down to 60% of their natural width.</td>
+      <td>Minimum word-spacing multiplier relative to the natural space width. At the default value, spaces can shrink down to 60% of their natural width.</td>
     </tr>
   </tbody>
 </table>
 
-These multipliers translate directly to the glue's `stretch` and `shrink` values in the Knuth-Plass model:
+Those multipliers map directly to the glue's `stretch` and `shrink` capacities in Knuth-Plass:
 
 ```
 stretchPerSpace = normalSpaceWidth × (maxWordSpacing - 1)
 shrinkPerSpace  = normalSpaceWidth × (1 - minWordSpacing)
 ```
 
-At the defaults (2 / 0.6), if the normal space width is 4 px:
-- Each space can stretch by 4 px (from 4 px to 8 px)
-- Each space can shrink by 1.6 px (from 4 px to 2.4 px)
+With the defaults (`2` and `0.6`) and a natural space width of 4 px:
+- Each space can stretch by up to 4 px (from 4 px to 8 px).
+- Each space can shrink by up to 1.6 px (from 4 px to 2.4 px).
 
-**Tighter bounds** (e.g., `maxWordSpacing: 1.2`) produce more uniform spacing but give the algorithm less room to maneuver, which may result in more hyphenation or, in extreme cases, overflow. **Looser bounds** (e.g., `maxWordSpacing: 2.5`) give the algorithm more flexibility but allow visibly uneven spacing on some lines.
+**Tighter bounds** (such as `maxWordSpacing: 1.2`) keep spacing more uniform at the cost of less flexibility, which tends to increase hyphenation or trigger fallback lines in narrow columns. **Looser bounds** (such as `maxWordSpacing: 2.5`) give the solver more maneuvering room but allow noticeably airier lines.
 
-The defaults of 2 and 0.6 favor the algorithm's flexibility — giving Knuth-Plass enough room to avoid overflow, hyphenation, and runts across narrow columns, while still being well within ranges typographic literature considers acceptable.
+The defaults (`2` and `0.6`) strike a practical balance: wide enough for Knuth-Plass to prevent overflows, excessive hyphens, and runts even in narrow columns, yet comfortably within established typographic tolerances.
 
 ### Lines the Breaker Cannot Fill
 
-Knuth-Plass does not stretch a line past `maxWordSpacing` when it has a choice, and neither does the runt fix (see [Orphan, widow, and runt penalties](#orphan-widow-and-runt-penalties)). A line beyond the bound costs more than any other defect it weighs — a hyphen, a short last line, a line a little looser than its neighbours — from the moment it passes the bound, and the cost then grows with the square of its stretch ratio, so the breaker hyphenates a word, spreads the slack over the lines around it, or sets two lines slightly loose rather than one far too loose.
+Whenever a feasible break exists, neither Knuth-Plass nor the runt fix stretches a line past `maxWordSpacing` (see [Orphan, widow, and runt penalties](#orphan-widow-and-runt-penalties)). Crossing that threshold immediately incurs a penalty larger than any competing defect—a hyphen, a short final line, or a mild fitness mismatch—and grows quadratically with the stretch ratio. As a result, the breaker would rather hyphenate, rebalance surrounding lines, or set two lines mildly loose than let one line gape wide open.
 
-Sometimes no break set stays within the bounds. The line that cannot take the next word has too few spaces to share the slack: the first line under a paragraph indent, followed by a word too long to come up and too short to hyphenate; a line of long unbreakable terms; a long URL that breaks only at its own joints; a list item whose last word will not come up while every hyphenation would leave a runt. How often it happens depends on the measure, the face and the language. In an 83 mm column of English at 9.3 pt, 2 % to 8 % of the lines of a chapter went past `maxWordSpacing`, depending on the face (the widest the most); the same chapter in Spanish, whose hyphenation offers many more breaks, had none. Knuth-Plass then accepts the least bad line, and its spaces stretch past the bound. When they would stretch to more than 3× the normal space width, the engine sets the line **ragged** instead — it is drawn at its natural spacing and the right edge gives, like a paragraph's last line. The threshold is the same one the sandbox's loose-line warning uses. The line is set ragged and reported: a `raggedLine` content warning carries its text, its page and the ratio it would have needed (in the Sandbox, **Justified line set ragged**, among the typesetting warnings; a click selects the line), and `VDTLine.raggedSpaceRatio` keeps the ratio on the line. Reword the copy or give the line a place to break. Lines within the threshold are left as measured. The same holds inside callout boxes, whose narrow measures are where it happens most; up to postext 1.4 a box kept such a line justified however far its spaces stretched.
+Occasionally, no legal break sequence stays within bounds. Common culprits include an indented opening line followed by a word too long to fit and too short to hyphenate, a cluster of unbreakable technical terms, a long URL, or a list item whose final word cannot pull up without leaving a runt. Frequency depends on column width, typeface, and language: in an 83 mm English column at 9.3 pt, 2% to 8% of lines in a chapter may exceed `maxWordSpacing` (wider faces hit the ceiling most often), while the same chapter in Spanish—whose hyphenation offers far more break points—may have none at all.
 
-In narrow columns this is mostly the first line of a short paragraph, whose indent leaves it few spaces, followed by a monosyllable or an opening quote («„Beim Schwärmen stechen sie» + «nicht.»). The engine does not give the indent back to save such a line: indents that change from one paragraph to the next read as a fault down the column, which a single short line does not. In German magazine columns of 60 and 92 mm, `maxJustifyTracking: 12` (below) brought the lines past 2× from 8.8 % to 4.0 %; what is left is a copy edit.
+When forced past `maxWordSpacing`, Knuth-Plass picks the least disruptive break. If a line's spaces would still have to stretch beyond **3×** the normal space width, Postext sets that line **ragged** instead—at natural word spacing, letting the right edge fall short like a paragraph's final line. That 3× cutoff matches the Sandbox's default loose-line threshold. Postext emits a `raggedLine` content warning recording the line text, page, and required ratio (shown in the Sandbox under typesetting warnings as **Justified line set ragged**, where clicking selects the line) and stores the ratio on `VDTLine.raggedSpaceRatio`. The cleanest fix is to edit the copy or add a break opportunity. Lines below 3× remain justified as measured. This same safeguard applies inside callout boxes, where narrow measures trigger it most often (up to postext 1.4, boxes justified those lines no matter how wide the gaps grew).
 
-To get fewer of these lines, in this order: check that hyphenation is on and set to the language of the text; widen the measure or reduce the text size; let the lines take a little tracking (next section); or raise `maxWordSpacing`, which lets the same lines count as within the bound without setting them any differently.
+In narrow columns, ragged fallbacks occur most often on the indented first line of a short paragraph followed by a monosyllable or opening quote (`«„Beim Schwärmen stechen sie»` + `«nicht.»`). Postext deliberately never drops the paragraph indent to rescue such a line: shifting indents from paragraph to paragraph looks like a glaring structural error down the column, whereas one slightly short line does not. In German magazine columns of 60 and 92 mm, enabling `maxJustifyTracking: 12` (below) cut lines over 2× from 8.8% down to 4.0%; any stragglers beyond that are best resolved with a quick copy edit.
+
+To reduce over-stretched lines, try these steps in order:
+1. Confirm hyphenation is enabled and set to the text's true language.
+2. Widen the column measure or reduce the body font size slightly.
+3. Allow subtle justification tracking (see the next section).
+4. Raise `maxWordSpacing` if you want looser lines accepted as in-bounds (note that raising the bound changes what counts as over-limit without altering already-optimal breaks).
 
 ### Tracking as a Last Resort
 
-`bodyText.maxJustifyTracking` lets such a line take a little tracking — letter spacing — instead of more word space, up to that many thousandths of an em a character (10 = 0.01 em, the InDesign unit). It works both ways: a line whose spaces would stretch past `maxWordSpacing` spreads its letters until its spaces are back at the bound, and a line that would fit only with its spaces below `minWordSpacing` tightens its letters instead of sending a word down. Knuth-Plass weighs it when it chooses the breaks: a tracked line costs a little more than one within the bounds and much less than one past them, so tracking is taken only where word spacing alone would fail. Lines within the bounds, a paragraph's last line (unless it runs over), a line of one word and a line holding a chip never take any. The line records it as `VDTLine.letterSpacing`, on top of its block's own tracking, and the canvas, HTML and PDF paint it. Words of a joining script (Arabic…) never take tracking, this one or any other (a style's `letterSpacing`, column balancing, the runt fix): spacing their letters apart breaks the joins. A line counts none of their letters, and the renderers paint them untracked; a style that sets `letterSpacing` on such text gets a `joiningScriptLetterSpacing` content warning.
+Setting `bodyText.maxJustifyTracking` lets an otherwise over-stretched or overly cramped line absorb small adjustments in letter spacing—expressed in thousandths of an em per character (`10` = `0.01 em`, matching InDesign's tracking unit). It operates in both directions: a line whose word spaces would exceed `maxWordSpacing` adds gentle positive tracking to bring spaces back within the ceiling, while a line that would compress below `minWordSpacing` applies slight negative tracking instead of pushing a word down.
+
+Knuth-Plass factors tracking directly into its cost model: a tracked line costs slightly more than an untracked in-bounds line, but far less than an out-of-bounds line—so tracking kicks in only where word spacing alone falls short. Tracking is never applied to in-bounds lines, a paragraph's final line (unless it overflows), single-word lines, or lines containing a chip. The adjustment is stored on `VDTLine.letterSpacing` (on top of the block's base tracking) and rendered identically across Canvas, HTML, and PDF.
+
+Joining scripts (Arabic and others) never receive tracking from any feature—not justification tracking, not a style's `letterSpacing`, not column balancing, and not the runt fix—because separating characters breaks their ligatures and joins. Their characters are excluded from line tracking counts and painted untracked; setting `letterSpacing` on a joining-script style emits a `joiningScriptLetterSpacing` warning.
 
 ```ts
 bodyText: {
@@ -356,15 +386,21 @@ bodyText: {
 }
 ```
 
-It is off by default, so documents keep their lines unless they ask for it. In the English chapter above, 10‰ brought the lines past `maxWordSpacing` down to one or none per face, and 20‰ to none in three faces out of four. Keep it small: past 20‰ or so the tracking starts to show as a lighter or darker line.
+`maxJustifyTracking` is off by default so existing documents never shift unexpectedly. In the 83 mm English benchmark above, `10` (10‰ em) cut lines exceeding `maxWordSpacing` down to one or zero per typeface, and `20` eliminated them completely in three of four faces. Keep the cap conservative: past roughly 20‰, tracked lines begin to stand out as visibly lighter or darker bands.
 
 ### Kashida in Arabic Text
 
-A justified line of Arabic is not letter-spaced: its letters join, and spacing them apart breaks the joins. It is stretched in two places instead, its word spaces and its kashidas, the elongated joins a calligrapher draws between two connected letters (كتاب → كتـاب). Postext inserts them as tatweels (U+0640, ـ), whole ones, which the font draws as one stroke; Amiri turns a run of one to seven into a curved kashida.
+Because Arabic letters connect into continuous strokes, justified Arabic text cannot rely on letter spacing. Instead, Arabic typography stretches lines in two places: inter-word spaces and **kashidas**—calligraphic elongations drawn between connected letters (`كتاب` → `كتـاب`). Postext inserts whole tatweels (`U+0640`, `ـ`), which the font shapes into seamless strokes (in Amiri, runs of one to seven tatweels render as curved calligraphic kashidas).
 
-`bodyText.kashida` is `'auto'` by default in a document whose language is written in the Arabic script (`ar`, `fa`, `ur`…) and `'none'` in any other; set `'auto'` to elongate the Arabic words quoted in another language's book. On each line except a paragraph's last, the word spaces are first opened by up to a quarter of their width; kashidas then take the rest of the slack, one tatweel at a time, best places first, round after round, each word measured again whole with its tatweels. What is left, less than one tatweel, goes back to the spaces. Knuth-Plass counts each word's possible elongation as stretch, so it chooses the breaks knowing a line of Arabic words can widen there.
+`bodyText.kashida` defaults to `'auto'` in documents written in Arabic script (`ar`, `fa`, `ur`, and others) and `'none'` everywhere else; set `'auto'` explicitly if you want quoted Arabic passages in another language's book to justify with kashidas. On every non-last justified line, Postext first opens word spaces by up to 25% of their natural width, then distributes remaining slack as kashidas—one tatweel at a time across the highest-priority positions in successive rounds, re-measuring each elongated word whole. Any leftover slack smaller than a single tatweel returns to the word spaces. Knuth-Plass accounts for each word's maximum elongation as stretchable glue, so line breaks take kashida capacity into account from the start.
 
-Where a kashida may go comes from the rules of [raqim-kashida](https://github.com/aliftype/raqim-kashida) (MIT): only between two letters that join, never after a letter that does not join onward (ا د ذ ر ز و ة), never at the end of a word, never inside lām-alif, after the marks of the letter before it. `kashidaPatterns: 'naskh'` follows the classical Naskh rules (Benatia's matrix with Afifi's prohibitions: nothing after kāf or lām, nothing before ṣād, ʿayn or wāw, a final pronoun hāʾ stretched just before it); `'simple'` the Microsoft priorities for simple modern faces; `'nastaliq'` the Naskh rules tailored for Nastaʿlīq. The default `'auto'` reads the body font: no kashida in a Ruqʿa or Dīwānī face such as Aref Ruqaa, Nastaʿlīq rules in a Nastaʿlīq face, Naskh otherwise. A word takes `kashidaPerWord` elongations (1 by default) at most `kashidaMaxLength` em long (0.6, three tatweels of Amiri). A word that holds a tatweel the author typed is elongated there. Latin words, digits, headings, ragged lines and a paragraph's last line never take any.
+Legal elongation points follow [raqim-kashida](https://github.com/aliftype/raqim-kashida) (MIT): strictly between two joining letters, never after non-connecting letters (`ا د ذ ر ز و ة`), never at word end, never inside *lām-alif*, and always placed after the preceding letter's diacritics. The `kashidaPatterns` option selects the stylistic rule set:
+- **`'naskh'`**: Classical Naskh rules (Benatia's priority matrix with Afifi's prohibitions: no elongation after *kāf* or *lām*, none before *ṣād*, *ʿayn*, or *wāw*, and final pronoun *hāʾ* elongated right before it).
+- **`'simple'`**: Microsoft's simplified priorities for modern sans and clean Naskh typefaces.
+- **`'nastaliq'`**: Naskh rules adapted for Nastaʿlīq script.
+- **`'auto'`** (default): Inspects the body typeface—disabling kashida in Ruqʿa or Dīwānī faces like Aref Ruqaa, selecting Nastaʿlīq rules for Nastaʿlīq faces, and using Naskh otherwise.
+
+Each word accepts up to `kashidaPerWord` elongations (default `1`), each capped at `kashidaMaxLength` em (default `0.6`, roughly three Amiri tatweels). If the author typed an explicit tatweel inside a word, elongation happens there. Latin words, digits, headings, ragged lines, and paragraph-ending lines never receive kashidas.
 
 ```ts
 bodyText: {
@@ -374,63 +410,67 @@ bodyText: {
 }
 ```
 
-The tatweels are part of the painted text (each segment lists them in `VDTLineSegment.kashida`, and the line counts them in `VDTLine.kashida`); the plain text, the source map, links and the text copied from the PDF leave them out.
+Inserted tatweels appear in the painted output (listed per segment on `VDTLineSegment.kashida` and counted on `VDTLine.kashida`), while plain-text extraction, source maps, links, and text copied from PDFs cleanly omit them.
 
 ### The Final Line
 
-In the box-glue-penalty model, every paragraph ends with a width-0, infinitely stretchable glue followed by a forced break. That trailing glue absorbs whatever space remains on the last line at zero cost, so last lines come out naturally ragged: they are rendered at their natural width, and `justifiedSpaceRatio` is only computed for non-last lines.
+In the box-glue-penalty model, every paragraph terminates with zero-width, infinitely stretchable glue followed by a forced break. That finishing glue absorbs any leftover width on the final line at zero cost, leaving the last line naturally ragged—so `justifiedSpaceRatio` is only computed for preceding lines.
 
-There is one exception. Knuth-Plass may accept a final line whose natural content is *wider* than the measure, on the assumption that its inter-word glue will shrink — this is standard TeX glue-setting semantics. All three backends detect this case (the line's natural content width exceeds the effective measure) and compress the inter-word spaces of that last line so it fits the measure exactly instead of overflowing. The check is applied identically in the canvas, PDF, and HTML backends.
+There is one edge case: following standard TeX glue semantics, Knuth-Plass may accept a final line whose natural width slightly *exceeds* the column measure, relying on inter-word glue shrinkage to fit. Canvas, PDF, and HTML backends all catch this condition (natural content width greater than the effective measure) and compress that final line's word spaces so it sits flush without overflowing.
 
 ### Optimal vs. Greedy Line Breaking
 
-The `bodyText.optimalLineBreaking` property (default: `true`) controls which line-breaking algorithm the engine uses:
+The `bodyText.optimalLineBreaking` option (default `true`) chooses the line-breaking strategy:
 
-- **`true`**: Knuth-Plass dynamic-programming algorithm. Evaluates all possible break sets and picks the globally optimal one. This is the recommended setting for any justified text. Ragged running text takes it too with `bodyText.optimalRagged` (on by default): the word spaces keep their width and the breaker weighs how far each line falls short of the measure instead, a line 3 em short costing what a justified line at `maxWordSpacing` does, so the ragged edge comes out more even and the runt rules apply.
-- **`false`**: Greedy first-fit, powered by Pretext's `layoutNextLine()`. Faster but produces lower-quality results. Use this only when performance matters more than typographic quality (e.g., real-time preview at very high character counts).
+- **`true`**: Runs the Knuth-Plass dynamic-programming solver to find the globally optimal breaks for each paragraph. Always recommended for justified typography. When `bodyText.optimalRagged` is also enabled (the default), Knuth-Plass sets ragged running text as well: word spaces keep their natural width while each line is penalized for how far it falls short of the measure (a line 3 em short carries the same cost as a justified line at `maxWordSpacing`), producing a calmer rag and honoring runt rules.
+- **`false`**: Switches to greedy first-fit via Pretext's `layoutNextLine()`. Faster, but visually rougher—reserve it for extreme real-time editing workloads where raw throughput outweighs print quality.
 
-When Knuth-Plass is active and produces no valid breaks (which can happen with extremely narrow columns or words longer than the column width), the engine automatically falls back to greedy breaking for that paragraph.
+Whenever Knuth-Plass finds no valid break set (such as an ultra-narrow column or a word wider than the measure), Postext falls back to greedy breaking for that paragraph automatically.
 
 ### Tabbed lines
 
-A paragraph that holds a tab (see [Document format › Tabs and tab stops](/en/docs/document-format-inline#tabs-and-tab-stops)) is set line by line, as word processors and InDesign set tabbed text, never with Knuth–Plass, whatever `optimalLineBreaking` says. Where a tab lands depends on where its line has got to, and the optimal search adds up the widths of each candidate line as if they did not. The same holds for Chinese and Japanese text: a paragraph with a tab is broken between characters under the document's line-breaking rules, without punctuation compression or justification between characters.
+Any paragraph containing a tab (see [Document format › Tabs and tab stops](/en/docs/document-format-inline#tabs-and-tab-stops)) is composed line by line—just as word processors and InDesign handle tabbed text—regardless of `optimalLineBreaking`. Because a tab's width depends on the exact horizontal position reached so far on its line, global Knuth-Plass width summation cannot evaluate it ahead of time. Chinese and Japanese paragraphs containing a tab follow the same rule, breaking between characters under the document's line-breaking rules without punctuation compression or inter-character justification.
 
-In a justified paragraph, a line that holds a tab is not stretched before its last tab, since the stops fix where each part of it starts. Only the word spaces after the last tab take the slack, and only when the line is not the paragraph's last; a line with no word space after its last tab is set as it falls. Ragged lines are not affected. The line records that it holds a tab (`VDTLine.tabbed`); each tab is a space segment that carries its stop (`VDTLineSegment.tab`), and each leader a segment of its own (`VDTLineSegment.leader`, `'text'` or `'rule'`).
+Inside a justified paragraph, a tabbed line never stretches spaces *before* its final tab, keeping every tab stop locked in place. Only word spaces *after* the last tab absorb justification slack (and only on non-final lines); if no word spaces follow the last tab, the line renders at its natural width. Ragged lines are unaffected. Tabbed lines set `VDTLine.tabbed`; each tab is stored as a space segment carrying its stop (`VDTLineSegment.tab`), and each leader as its own segment (`VDTLineSegment.leader`, `'text'` or `'rule'`).
 
-Column balancing never re-breaks such a paragraph looser and never tracks it: it stays as measured, so its stops do not move.
+Column balancing never re-breaks or tracks a tabbed paragraph, so its aligned columns never drift.
 
 
 ### Chinese, Japanese and Korean
 
-A paragraph that holds more CJK characters than word spaces is set by the CJK composer, not by Knuth-Plass. Every gap between two characters is a place a line may break (except where the line-break rules of `cjk.lineBreak` forbid it), so there is nothing for an optimal search to weigh; the lines are filled one after the other. When a character does not fit, the line first tries to take it in by giving up punctuation blank (the empty part of a punctuation mark's cell) and space (push-in: word spaces down to a quarter em, then interpuncts, brackets, pause marks, Han–Latin spaces down to an eighth of an em, and stop marks, as `cjk.punctuationWidth` allows); only when that is not enough does a character that may not open a line take the one before it down with it. See [East Asian typography](/en/docs/configuration-east-asian#east-asian-typography) for the rules. [Chinese layout](/en/docs/chinese-layout) covers the rest of Chinese composition: punctuation widths by region, the character grid and vertical text. A Japanese document follows JLReq instead (see [Japanese layout](/en/docs/japanese-layout#justification-and-the-last-line)): its kinsoku levels, a line that gives space back in the order of JLReq §3.8.3 (the half em after the mark ending the line first, all or nothing, the space after 。 never inside the line), and no space added after an opening bracket, before a closing one or next to 、。・：；？！ when a line is spread.
+Paragraphs with more CJK characters than word spaces are typeset by Postext's CJK composer rather than Knuth-Plass. Because almost any boundary between adjacent characters is a valid line break (except where `cjk.lineBreak` forbids one), there is no global word-spacing trade-off to search—lines fill sequentially.
 
-A justified line of such a paragraph, except its last, is spread to the measure in the order clreq sets (§6.2.2.4):
+When a character won't fit at the end of a line, the composer first tries **push-in** compression, reclaiming empty space inside punctuation cells and inter-script gaps in priority order: word spaces down to a quarter em, then interpuncts, brackets, pause marks, Han–Latin spaces down to an eighth em, and full stops, as `cjk.punctuationWidth` permits. Only if compression cannot bring the character onto the line does a line-start-forbidden character pull the preceding character down with it. See [East Asian typography](/en/docs/configuration-east-asian#east-asian-typography) for the full configuration, and [Chinese layout](/en/docs/chinese-layout) for regional punctuation widths, character grids, and vertical setting. Japanese documents follow JLReq instead (see [Japanese layout](/en/docs/japanese-layout#justification-and-the-last-line)): JLReq kinsoku levels, line-end compression ordered per JLReq §3.8.3 (reclaiming the trailing half em on a line-ending mark first, all-or-nothing, never compressing the space after `。` mid-line), and zero expansion after opening brackets, before closing brackets, or adjacent to `、。・：；？！`.
 
-1. The spaces between Western words, equally, up to half an em each.
-2. The spaces between Han and Latin (`cjk.latinSpacing`), equally, up to half an em each.
-3. Every gap between characters, equally, the Han–Latin spaces too: between Han characters, between Han and punctuation, between Han and a Latin word. Never inside a Latin word, a number or a two-em dash or ellipsis, and never next to a connector (～, –, a single —) or a solidus. A mark hung past the end of the line (`cjk.hangingPunctuation`) stays out of the measure.
+On every non-last justified line of a CJK paragraph, expansion follows the priority sequence defined in clreq §6.2.2.4:
 
-The last line of a paragraph is set solid. The spacing is recorded per segment of the line (`VDTLineSegment.tracking`), so the canvas, HTML and PDF paint the same positions, and the sandbox places the cursor on the character clicked.
+1. **Spaces between Western words**, expanded equally up to half an em each.
+2. **Han–Latin spaces** (`cjk.latinSpacing`), expanded equally up to half an em each.
+3. **All remaining inter-character gaps** (including Han–Latin spaces again): between Han characters, between Han and punctuation, and between Han and Latin runs. Expansion never inserts space inside a Latin word, a number, a two-em dash, or an ellipsis, nor beside a connector (`～`, `–`, a single `—`) or a solidus. Punctuation hung outside the margin (`cjk.hangingPunctuation`) stays outside the measure.
 
-A line that would need more than half an em between its characters — or more than `bodyText.maxJustifyTracking`, when that is set — is set with that much, short of the measure, and reported as a `cjkLooseLine` content warning (in the Sandbox, **CJK line set short**). The usual cause is a long Latin word or web address that could not come up to it. A line with no CJK character on it, such as the head of a long web address, is set ragged without the warning.
+The final line of a CJK paragraph always sets solid. Per-segment expansion is recorded on `VDTLineSegment.tracking`, keeping Canvas, HTML, and PDF positions identical and ensuring the Sandbox caret lands on the exact character clicked.
 
-For the loose-line highlight, a CJK line counts as loose by its spacing: its ratio is 1 plus its spacing in eighths of an em, so at the default threshold of 3 a line whose characters are spread by more than a quarter of an em is flagged (`lineLooseness(line, fontSizePx)` gives the ratio). Column balancing can run a CJK paragraph one line longer: it breaks the lines a little short of the measure, an eighth of an em at a time up to two ems, and spreads them back to it. On a character grid it may spread them no more than `headings.balancing.maxTracking` between two characters, so the characters keep their cells (see [Vertical Justification: Column Balancing](#vertical-justification-column-balancing)).
+If a line would need more than half an em between characters—or more than `bodyText.maxJustifyTracking` when set—Postext caps the spacing there, leaves the line short of the measure, and emits a `cjkLooseLine` content warning (shown in the Sandbox as **CJK line set short**). A long unbreakable Latin word or URL is the most common trigger. Lines with no CJK characters at all (such as the opening line of a long URL) fall back to ragged without emitting the warning.
+
+In loose-line debugging, a CJK line's looseness ratio is `1` plus its inter-character spacing measured in eighths of an em (`lineLooseness(line, fontSizePx)`), so at the default threshold of `3`, lines spread wider than a quarter em are flagged. During column balancing, Postext can also lengthen a CJK paragraph by one line by breaking slightly short of the measure (in eighth-em steps up to two ems) and expanding back out; on a character grid, expansion stays within `headings.balancing.maxTracking` between characters so every character respects its grid cell (see [Vertical Justification: Column Balancing](#vertical-justification-column-balancing)).
 
 ## Loose-Line Debugging
 
-Even with Knuth-Plass and hyphenation, some lines will be looser than ideal — especially in narrow columns with long words, or in languages with few hyphenation opportunities. The **loose-line highlight** debug feature helps you find these problem lines instantly.
+Even with Knuth-Plass and TeX hyphenation working together, tight columns, long technical terms, or sparse hyphenation locales can still produce occasional loose lines. The **loose-line highlight** overlay makes those spots jump off the page during review.
 
 ### How It Works
 
-Every justified line in the Virtual Document Tree carries a `justifiedSpaceRatio`: the width its spaces are painted at, divided by the regular face's space. A value of 1.0 means the regular space; 2.5 means spaces 2.5 times as wide. A line with spaces from another face (an italic phrase, a bold word) carries a second number, `justifiedSpaceLimitRatio`, its word spacing as `minWordSpacing` and `maxWordSpacing` bound it. `lineWordSpacing(line)` gives the number to compare with the limits: the second when the line has one, else the first.
+Every justified line in the Virtual Document Tree stores `justifiedSpaceRatio` (its painted space width divided by the regular face's natural space: `1.0` is natural, `2.5` is two and a half times wider). Lines containing spaces from an italic or bold face also carry `justifiedSpaceLimitRatio`, representing spacing relative to each space's own natural width—the metric bounded by `minWordSpacing` and `maxWordSpacing`. Calling `lineWordSpacing(line)` returns `justifiedSpaceLimitRatio` when present and `justifiedSpaceRatio` otherwise.
 
-When `debug.looseLineHighlight.enabled` is `true`, the Sandbox paints a semi-transparent overlay over its Canvas preview on every line whose word spacing (`lineWordSpacing`) exceeds the configured `threshold`. A line set right at `maxWordSpacing` that holds a bold space is painted a few hundredths of a space past it and is not counted: the breaker kept the limit. The default threshold is 3.0 — meaning only lines with spaces three times wider than normal are highlighted. This is a deliberately high bar; lines this loose are genuine typographic problems. It is also the width past which the engine sets a justified line ragged instead of stretching it (see [Lines the Breaker Cannot Fill](#lines-the-breaker-cannot-fill)), so at the default the highlight and the `looseLines` warning find almost nothing in running text: such a line is set ragged and reported as a `raggedLine` warning instead. Lower the threshold, to 1.5 or 2, to find the lines that are loose but still justified.
+When `debug.looseLineHighlight.enabled` is `true`, the Sandbox paints a translucent band across its Canvas preview over every line whose `lineWordSpacing` exceeds `threshold`. Because it reads `lineWordSpacing`, a line sitting right at `maxWordSpacing` that happens to contain a bold space (and therefore paints a few hundredths wider) isn't falsely flagged.
 
-The overlay is not part of the page, so exported pages never show it. To draw it on a canvas of your own, call `drawLooseLines(ctx, page, doc, { threshold })` right after `renderPageToCanvas`; `findLooseLines(doc, { threshold })` returns the same lines as data (see [Loose lines in your own canvas](/en/docs/configuration-fonts-colors-viewers#loose-lines-in-your-own-canvas)).
+The default threshold is `3.0`—flagging only lines stretched to more than triple their natural word space. Because Postext already sets lines past `3×` ragged and reports them as `raggedLine` warnings (see [Lines the Breaker Cannot Fill](#lines-the-breaker-cannot-fill)), the default threshold catches almost nothing in running text via `looseLines`. Lower `threshold` to `1.5` or `2` to inspect lines that remain justified yet feel noticeably airy.
+
+The highlight is purely a viewport overlay and never appears in exported files. To paint the same overlay on a custom canvas, call `drawLooseLines(ctx, page, doc, { threshold })` immediately after `renderPageToCanvas`; use `findLooseLines(doc, { threshold })` to query the matching lines programmatically (see [Loose lines in your own canvas](/en/docs/configuration-fonts-colors-viewers#loose-lines-in-your-own-canvas)).
 
 ### Configuration
 
-The loose-line highlight is part of the `debug` section of `PostextConfig`:
+Loose-line highlighting lives under the `debug` section of `PostextConfig`:
 
 <table>
   <thead>
@@ -446,19 +486,19 @@ The loose-line highlight is part of the `debug` section of `PostextConfig`:
       <td><code>looseLineHighlight.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Whether to highlight loose lines.</td>
+      <td>Enables the loose-line highlight overlay.</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#ff000040</code></td>
-      <td>Color of the highlight overlay. The default is a semi-transparent red.</td>
+      <td>Fill color for the highlight band (semi-transparent red by default).</td>
     </tr>
     <tr>
       <td><code>looseLineHighlight.threshold</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Multiplier of the normal space width above which a line is considered loose. Lower values catch more lines; higher values highlight only the worst offenders. At 3 or above, running text shows next to nothing, since lines past 3× are set ragged.</td>
+      <td>Word-spacing multiplier above which a line is flagged. Lower values surface milder looseness; at <code>3</code> or higher, running text triggers rarely because lines past 3× already fall back to ragged.</td>
     </tr>
   </tbody>
 </table>
@@ -475,7 +515,7 @@ debug: {
 
 ### Interpreting the Results
 
-When you enable loose-line highlighting and see red bands across certain lines, it means the engine could not find a way to set those lines without excessive word spacing. Start at the top: causes are ordered from most to least likely.
+Red bands across a page tell you the solver ran out of clean break points on those lines. Work down this checklist from most common to least:
 
 <table>
   <thead>
@@ -487,27 +527,27 @@ When you enable loose-line highlighting and see red bands across certain lines, 
   <tbody>
     <tr>
       <td>Column is too narrow for the font size</td>
-      <td>Increase column width, decrease font size, or switch to a single-column layout.</td>
+      <td>Widen the column, step down the font size, or move to a single-column grid.</td>
     </tr>
     <tr>
-      <td>Long words with few hyphenation points</td>
-      <td>Verify hyphenation is enabled and the correct locale is set. Some technical terms or proper nouns have no valid break points.</td>
+      <td>Long words with few legal break points</td>
+      <td>Check that hyphenation is enabled and matches the document's language; specialized terminology or proper nouns may simply have no valid breaks.</td>
     </tr>
     <tr>
-      <td>Hyphenation is disabled</td>
-      <td>Enable <code>bodyText.hyphenation.enabled</code>. Justification without hyphenation is almost always worse.</td>
+      <td>Hyphenation is turned off</td>
+      <td>Turn on <code>bodyText.hyphenation.enabled</code>—justified text without hyphenation almost always suffers.</td>
     </tr>
     <tr>
-      <td>A few lines stay loose whatever the face</td>
-      <td>Let those lines take a little tracking: <code>bodyText.maxJustifyTracking: 10</code>. See <a href="#tracking-as-a-last-resort">Tracking as a last resort</a>.</td>
+      <td>A handful of lines stay loose regardless of typeface</td>
+      <td>Allow subtle justification tracking with <code>bodyText.maxJustifyTracking: 10</code>. See <a href="#tracking-as-a-last-resort">Tracking as a last resort</a>.</td>
     </tr>
     <tr>
-      <td>Word spacing bounds are too tight</td>
-      <td>Increase <code>maxWordSpacing</code> slightly (e.g., from 2 to 2.4). This gives the algorithm more room.</td>
+      <td>Word-spacing bounds are overly restrictive</td>
+      <td>Relax <code>maxWordSpacing</code> modestly (for example, from <code>2</code> to <code>2.4</code>) to give Knuth-Plass more options.</td>
     </tr>
     <tr>
-      <td>Language has long compound words (e.g., German)</td>
-      <td>Ensure the correct locale is set. German hyphenation patterns handle compound words well, but only if the engine knows it is German.</td>
+      <td>Language uses long compound words (such as German)</td>
+      <td>Verify the hyphenation locale matches the text—German patterns split compounds cleanly, but only when the German locale is active.</td>
     </tr>
   </tbody>
 </table>
@@ -515,30 +555,30 @@ When you enable loose-line highlighting and see red bands across certain lines, 
 
 ## Vertical Justification: Column Balancing
 
-Knuth-Plass solves the *horizontal* problem — where each line breaks. Column balancing solves its *vertical* counterpart: where each column ends. Publishers expect every column of a page to start at the top and end flush with the page bottom, line for line across the whole spread. The very rules that protect text quality work against this: orphan/widow protection, `keepWithNext` headings, and unsplittable figures all push content to the next column before the current one is completely full, leaving one or more empty baseline-grid lines at its bottom.
+Knuth-Plass solves *horizontal* justification—where each line ends. Column balancing solves its *vertical* twin—where each column ends. Readers and publishers expect columns across a spread to start together at the top margin and finish together on the final baseline at the foot. Yet the very safeguards that protect editorial polish—orphan and widow rules, `keepWithNext` headings, and unbreakable figures—regularly push blocks to the next column early, leaving one or more empty grid lines behind.
 
-When `headings.balancing` is enabled (the default, except in vertical text and on a character grid), the engine closes those gaps the way a human compositor would, applying its levers in strict editorial priority order — each lever only acts on what the previous one could not absorb:
+With `headings.balancing` enabled (on by default everywhere except vertical text and character-grid layouts), Postext absorbs those trailing gaps the way a skilled compositor does, applying five levers in strict editorial priority order. Each lever touches only the slack left behind by the ones above it:
 
-1. **A box closing the column.** A callout box that ends a short column moves down by the exact room under its foot, so its bottom edge meets the last grid line, level with the column beside it; the room may be a fraction of a line. It runs first and takes the whole gap unless `closingBox` says otherwise: `'last'` lets the levers below take the whole lines first and gives the box only what they leave, so a box that annotates the paragraph above it stays close to it; `'off'` never moves the box.
-2. **Pictures with a safe area.** A picture whose resource marks a safe area (`Resource.safeArea`, the part that must always show; see [Document format › Safe area](/en/docs/document-format-resources#safe-area)) grows by whole grid lines when it is set inline in the short column, or floated at its head or its foot over that column alone: the engine crops what lies outside the safe area to make it taller, at its full width. A taller picture leaves no hole anywhere on the page, so it goes before any space is added. A float heading a column on a closing page or band, whose column heads stay level, does not grow.
-3. **Space above headings.** Whole baseline-grid lines are added to the top margin of the headings inside the short column. When several lines are needed and the column holds several headings, the lines are distributed round-robin in importance order, so the most important heading always receives the largest share — 3 lines over an `h2` and an `h3` become +2 above the `h2` and +1 above the `h3`. Headings at the very top of a column never receive extra space (columns keep starting at the page top), and a trailing heading is never pushed toward the column bottom. A heading takes at most `maxLinesBeforeLoose` lines this way (two by default) before the levers below are tried, and its further lines, up to `maxLinesPerHeading`, only when they have nothing left to give.
-4. **Space after list ends.** A grid line is added where a list or enumeration ends — air after a list reads naturally. Capped per list end (`maxLinesAfterList`, default 1). Then a grid line under a display formula or a box after which the text resumes (`stretchAfterDisplays`), and one under a figure or table that heads the column (`stretchAfterFloats`, `maxLinesAfterFloat`). The text under the figure may be the rest of a paragraph begun on the page before; it moves down all the same, by the line the break rules left free at the foot of the column (a line the widow rule kept empty, a paragraph space with no room for text after it). Under a figure across several columns the line is added only when every column under the figure takes it, so the heads stay level, or when it ends its column flush (`stretchAfterWideFloats`).
-5. **Loose paragraphs.** As a last resort, paragraphs of the column are re-broken one line longer — TeX's `\looseness=+1` — up to `maxLooseParagraphs` of them (two by default), one extra line each. The breaker re-runs Knuth-Plass asking for exactly one extra line and accepts the result only when **every line of the loose solution stays below `maxWordSpacing`**: type colour never exceeds the limit you already configured. The engine prefers the longest paragraphs in the column, where the extra space dilutes across the most inter-word glue and becomes invisible. Requires `optimalLineBreaking` (the default); paragraphs split across columns are excluded. A paragraph the runt fix set a line shorter counts its extra line from that setting: it may win back the line the fix took out, but only at a setting with no runt and no line past `maxWordSpacing` (up to postext 1.4 it could come back with a line far past the limit).
+1. **A box closing the column.** If a callout box sits at the foot of a short column, Postext drops it down by the exact remaining gap (even a fraction of a line) so its bottom edge aligns flush with the last baseline across the spread. By default (`closingBox: 'first'`), this runs first and absorbs the full gap. Set `closingBox: 'last'` to let the other levers absorb whole grid lines first and nudge the box only by the remainder (keeping a commentary box close to the paragraph it explains), or `'off'` to leave closing boxes anchored in place.
+2. **Images with a safe area.** When an image declares a `Resource.safeArea`—the essential region that must never be cropped (see [Document format › Safe area](/en/docs/document-format-resources#safe-area))—and sits inline in the short column or floated at its top or bottom spanning that single column, Postext grows the image taller by whole grid lines at full width by cropping outside the safe area. Growing an image fills the column with zero extra whitespace anywhere on the page, so it takes priority over adding space. Floats at the top of a closing page or band (whose column heads must stay level) are never grown.
+3. **Extra space above headings.** Whole baseline-grid lines are added above headings inside the short column. When multiple lines are distributed across multiple headings, Postext allocates them round-robin by heading importance—so 3 extra lines across an `h2` and an `h3` become +2 above the `h2` and +1 above the `h3`. Headings at the very top of a column never receive extra top space (keeping column heads flush), and trailing headings are never pushed down. Each heading absorbs up to `maxLinesBeforeLoose` lines (default `2`) before lower levers run, and only takes additional lines up to `maxLinesPerHeading` if later levers cannot finish the job.
+4. **Extra space after lists, displays, and top floats.** Postext next adds a grid line after lists or enumerations (`maxLinesAfterList`, default `1`), where a touch of breathing room feels completely natural; then a line beneath display formulas or boxes when body text resumes underneath (`stretchAfterDisplays`); and finally a line beneath a figure or table heading the column (`stretchAfterFloats`, `maxLinesAfterFloat`). Even if the text under a top float is the continuation of a paragraph from the prior page, it still shifts down into the spare baseline left by widow rules or trailing paragraph gaps. Under a multi-column float, extra space is added only when every column underneath can take it (keeping heads aligned) or when doing so finishes the column flush (`stretchAfterWideFloats`).
+5. **Loose paragraphs.** As a last resort, Postext re-breaks up to `maxLooseParagraphs` paragraphs in the column (default `2`) one line longer—the equivalent of TeX's `\looseness=+1`—picking the longest paragraphs first so the extra space dilutes invisibly across the most word spaces. Each candidate runs through Knuth-Plass requesting one extra line and is accepted **only if every line stays within `maxWordSpacing`**, preserving your configured page color. This lever requires `optimalLineBreaking` (the default) and skips paragraphs split across columns. If `tightenRunts` had previously compressed a paragraph by one line, its extra line counts from that shortened state—it may reclaim that line only if the restored version has no runt and keeps every line within `maxWordSpacing` (up to postext 1.4, reclaiming could reintroduce a line past the limit).
 
-   When word spacing alone cannot gain the line, the paragraph may also take a little positive **tracking** — the compositor's classic fix. The engine tries the smallest amount first (half of `maxTracking`, then `maxTracking`, in thousandths of an em per character; 10 = 0.01 em by default) and keeps the first that gains the line, still under the same word-spacing gate. The tracking is measured into the paragraph's lines and painted by every backend (canvas `letterSpacing`, CSS `letter-spacing`, PDF character spacing). Turn it off with `trackParagraphs: false`.
+   When word spacing alone cannot stretch a paragraph onto one more line, Postext can add a touch of positive **tracking**—a traditional compositor's trick. It tries half of `maxTracking` first, then `maxTracking` (in thousandths of an em per character; default `10` = `0.01 em`), accepting the smallest step that gains the line while still respecting `maxWordSpacing`. The tracking is measured into the lines and rendered identically across Canvas (`letterSpacing`), CSS (`letter-spacing`), and PDF. Disable it with `trackParagraphs: false`.
 
 ### Why the fix is local
 
-Column breaks are *element-bound*: the element that opens the next column is there because it did not fit in the gap. Pushing a column's tail down by at most its own gap therefore never moves content into the next column or page — each column is fixed in place, without cascading reflows. The engine still verifies this empirically: it re-runs placement with the proposed adjustments (up to 8 passes), measures the total leftover gap, and always keeps the best layout found. A loose paragraph that fails to gain its line within the spacing limit, at any tracking, is blacklisted and the next candidate is tried.
+Because column breaks are *element-bound*—whatever opens the next column is there precisely because it couldn't fit in the trailing gap—pushing a column's contents down by at most its own remaining gap can never spill content into the next column or trigger cascading reflows across the book. Postext verifies this empirically anyway: it runs up to 8 placement passes with proposed adjustments, measures the remaining slack, and keeps the cleanest layout. Any paragraph that fails to gain a line within `maxWordSpacing` at every allowed tracking step is blacklisted so the solver moves on to the next candidate.
 
 ### When a short column is left alone
 
-A short column is sometimes the *correct* output, and balancing knows to step aside:
+Sometimes a short column is exactly right, and column balancing knows when to stay out of the way:
 
-- The **last column of a page** is only balanced when the page flows naturally into the next one. Pages ended by `:::pagebreak`, a heading's `breakBefore`, or a chapter opener keep their short last column — a chapter legitimately ends mid-page.
-- The **last page of the document** is never balanced.
-- A column with **no usable stretch point** (no eligible heading, list end, or loosenable paragraph) keeps its gap rather than degrade the typography.
-- A **paragraph that holds a tab** is never loosened or tracked (see [Tabbed lines](#tabbed-lines)).
+- **Natural stops**: A page's final column balances only when text flows smoothly onto the next page. Columns ended by `:::pagebreak`, a heading's `breakBefore`, or an upcoming chapter opener stay short—chapters are supposed to end mid-page.
+- **The final page of the document** is never balanced.
+- **No clean stretch point**: A column lacking any eligible heading, list end, or loosenable paragraph keeps its gap rather than compromising typography.
+- **Tabbed paragraphs** are never loosened or tracked (see [Tabbed lines](#tabbed-lines)).
 
 ```js
 const doc = buildDocument(content, {
@@ -560,11 +600,11 @@ const doc = buildDocument(content, {
 });
 ```
 
-In the Sandbox these live in the *Headings* section of **Design → Headings & contents** ("Balance Columns", with "Stretch After Lists", "Stretch Under Figures", "Box Closing a Column" and "Loose Paragraphs" nested under it). Turn on the baseline grid (**Design → Advanced → On-screen aids**) and look at the Canvas view to see the effect: with balancing off, short columns end above the last grid line; with it on, every balanceable column closes on the same line. See the [Configuration](/en/docs/configuration-page-flow#column-balancing) page for the full option reference.
+In the Sandbox, these controls live under **Design → Headings & contents** inside the *Headings* section (**Balance Columns**, with **Stretch After Lists**, **Stretch Under Figures**, **Box Closing a Column**, and **Loose Paragraphs** nested beneath it). To see the effect live, enable the baseline grid under **Design → Advanced → On-screen aids** in the Canvas view and toggle balancing on and off: every eligible column snaps flush to the bottom baseline. See [Configuration](/en/docs/configuration-page-flow#column-balancing) for the complete option reference.
 
 ## Complete Example
 
-A full configuration showcasing all hyphenation and justification settings:
+Here is a full configuration bringing together Knuth-Plass line breaking, hyphenation, word-spacing bounds, and loose-line debugging:
 
 ```ts
 import { buildDocument } from 'postext';
@@ -600,4 +640,4 @@ const vdt = buildDocument(content, {
 });
 ```
 
-For the complete list of body text configuration options, see the [Configuration](/en/docs/configuration-text#body-text) page. For how the layout pipeline uses these settings during text measurement, see the [Architecture](/en/docs/architecture) page.
+For every body-text option, see [Configuration](/en/docs/configuration-text#body-text). To see where line breaking and measurement fit inside the layout pipeline, read [Architecture](/en/docs/architecture).

@@ -3,27 +3,29 @@
 export const metadata = {
   title: 'Arabic layout',
   sidebarTitle: 'Arabic layout',
-  description: 'How Postext sets Arabic: text direction and the bidirectional algorithm, right-bound books, joined words that are never cut or spaced, kashida justification, vowel marks, emphasis, digits and numeral styles, ordinal words, footnotes, classical verse, contents, index, citations and fonts',
+  description: 'How Postext typesets Arabic: bidirectional text, right-bound books, unbroken joined words, kashida justification, vowel marks, emphasis, regional digits and numeral styles, ordinal words, footnotes, classical verse, contents, index, citations, and fonts',
   lang: 'en',
   lastUpdated: '2026-10-19',
   readingTime: '29 min',
   order: 33,
-  plainSummary: "This page explains how Postext lays out Arabic. Arabic is read from right to left, so the lines, the columns and the pages of the book run that way, while numbers and English words inside the text still read from left to right. The letters of a word join each other, so Postext never splits a word, never spreads its letters apart and stretches a line by lengthening some joins instead. The page also covers the vowel signs above and below the letters, the digits used in each region, notes and poems. It ends with two complete examples and the limits that remain.",
+  plainSummary: "This page explains how Postext typesets Arabic books. Because Arabic reads from right to left, Postext reverses lines, columns, margins, and page turns automatically while keeping embedded numbers and Latin phrases reading left to right. Because Arabic letters join into continuous strokes, the engine never hyphenates or letter-spaces words, using kashida elongation instead to justify lines. It also covers vowel marks, regional digit systems, footnotes, classical two-hemistich verse, indexes, and recommended fonts. The guide concludes with two complete book configurations and a summary of current limits.",
 };
 
 # Arabic layout
 
-**An Arabic book runs from right to left, from its letters to its spreads, and its words are joined strokes that cannot be cut.**
+**An Arabic book runs from right to left — from individual letterforms to two-page spreads — and its words are joined strokes that cannot be broken apart.**
 
-Postext sets Modern Standard Arabic and Classical Arabic from the same Markdown and configuration as any other language. One setting, the document language, turns the whole book around: the lines start on the right, the first column is the right one, the book is bound on the right edge and its spreads read from right to left, while Latin words and numbers inside a line keep reading from left to right. Words are measured and painted whole, shaped by the font, and a justified line is stretched at its spaces and by elongating the joins between letters (kashida), never by spacing the letters apart. This page explains what the engine does and which settings control it. The [configuration reference](/en/docs/configuration-language#text-direction) lists every key with its default, and the [document format](/en/docs/document-format-inline#text-direction-in-the-markup) describes the markup.
+Postext typesets Modern Standard Arabic and Classical Arabic from the exact same Markdown and configuration model as any other language. Setting the document language turns the whole book around: lines begin on the right, column 1 sits on the right, the spine moves to the right edge, and spreads turn leftward — while embedded Latin phrases and numbers continue to read left to right. Every word is shaped and measured whole by the font, and justified lines expand through word spaces and elongated letter joins (kashida) rather than letter-spacing.
 
-The rules follow the W3C *Arabic & Persian Layout Requirements* ([alreq](https://www.w3.org/TR/alreq/)) and the Unicode Bidirectional Algorithm ([UAX #9](https://www.unicode.org/reports/tr9/)), and, for the book conventions, the printed books of Cairo, Beirut and the Būlāq press. The sources are listed at the end.
+This guide explains how the engine handles Arabic typography and which settings shape the result. For every key and default value, see the [configuration reference](/en/docs/configuration-language#text-direction); for inline and block markup, see the [document format](/en/docs/document-format-inline#text-direction-in-the-markup).
+
+Postext's rules follow the W3C *Arabic & Persian Layout Requirements* ([alreq](https://www.w3.org/TR/alreq/)) and the Unicode Bidirectional Algorithm ([UAX #9](https://www.unicode.org/reports/tr9/)), alongside the bookmaking traditions of Cairo, Beirut, and the Būlāq press. Full references are listed at the end of this page.
 
 <YouTubeVideo film="everyScript" />
 
 ## Starting an Arabic book
 
-Set the document language and the face; everything else on this page follows from them or has a default for Arabic:
+Set the document language and choose an Arabic typeface. Everything else on this page either follows automatically from `locale` or ships with sensible Arabic defaults:
 
 ```ts
 const config: PostextConfig = {
@@ -33,30 +35,30 @@ const config: PostextConfig = {
 };
 ```
 
-`locale` takes `ar`, `ar-EG`, `ar-MA` or any other Arabic tag. The language gives the book:
+`locale` accepts `ar`, `ar-EG`, `ar-MA`, or any other Arabic BCP 47 tag. Setting it automatically configures:
 
-- **the direction**, right to left (`direction: 'auto'` reads it from the script of the language);
-- **the binding**, on the right edge (`page.binding: 'auto'`);
-- **the digits** of generated numbers, ٠–٩ in the Mashriq and 0–9 in the Maghreb (`numerals: 'auto'`, below);
-- **no hyphenation**, no letter-spacing and no tracking of Arabic words, and kashida justification;
-- **bold emphasis** instead of italics, upright blockquotes;
-- **the built-in words**: شكل and جدول for figures and tables, numbered by chapter (شكل ٢-٣), الفصل and ص in cross-references, المراجع over the bibliography, انظر and انظر أيضًا in the index, (تابع) after a continued table caption;
-- **the index order**, alphabetical (hijāʾī), with the article ال ignored;
-- **the language tag** in the HTML (`lang="ar" dir="rtl"`) and in the PDF (`/Lang`), so the font's language forms apply. The canvas and the contexts the layout measures with take it too, on a page in any language and in a layout worker ([`bodyText.shapingLanguage: 'document'`](/en/docs/configuration-text#body-text), the default since postext 1.30); with `'host'`, which a book stored before 1.30 keeps, they take the language of the page that hosts the layout.
+- **Text direction**: right to left (`direction: 'auto'` infers direction from the language's script).
+- **Binding edge**: right-hand spine (`page.binding: 'auto'`).
+- **Generated digits**: Arabic-Indic digits (٠–٩) in the Mashriq and European digits (0–9) in the Maghreb (`numerals: 'auto'`, detailed below).
+- **Word integrity and justification**: hyphenation, letter-spacing, and tracking disabled on Arabic words, with kashida justification active.
+- **Emphasis**: bold emphasis in place of italics, and upright blockquotes.
+- **Built-in labels**: شكل and جدول for figures and tables numbered by chapter (شكل ٢-٣), الفصل and ص in cross-references, المراجع for the bibliography heading, انظر and انظر أيضًا in the index, and (تابع) on continued table captions.
+- **Index collation**: alphabetical (hijāʾī) ordering with the definite article ال ignored.
+- **Language metadata and shaping**: `lang="ar" dir="rtl"` in HTML and `/Lang` in PDF so OpenType language-specific forms activate. Canvas rendering and layout measurement inherit the document language too — regardless of the host page's language or Web Worker context ([`bodyText.shapingLanguage: 'document'`](/en/docs/configuration-text#body-text), default since postext 1.30; older books saved before 1.30 retain `'host'`, which inherits the hosting page's language).
 
-The Sandbox does this in one step: pick العربية under **Design › Writing system** and press **Arabic defaults › Review…** (see [In the Sandbox](#in-the-sandbox)).
+In the Sandbox, you can apply all of this in one step: pick العربية under **Design › Writing system** and click **Arabic defaults › Review…** (see [In the Sandbox](#in-the-sandbox)).
 
 ## Direction and the bidirectional algorithm
 
-An Arabic paragraph runs from right to left, but numbers, Latin words and quotations in it run from left to right. The Unicode Bidirectional Algorithm decides the order of these pieces on each line from the characters themselves; Postext implements it in full (UAX #9, Unicode 18, every case of the conformance tests). The text is stored and searched in logical order, the order it is typed in; only the painting is reordered.
+Arabic prose flows right to left, yet numbers, Latin terms, and foreign quotations embedded inside it still run left to right. The Unicode Bidirectional Algorithm determines visual ordering on every line directly from the characters themselves. Postext implements UAX #9 (Unicode 18) in full and passes every official conformance test. Text always stays in logical (typing) order for storage, search, and copy-paste; only visual rendering reorders it.
 
 ### Document, block and inline direction
 
-Direction is set at three levels:
+You can control reading direction at three levels:
 
-- **The document**: `direction: 'auto' | 'ltr' | 'rtl'`. `'auto'`, the default, is right to left when the script of `locale` is written right to left (Arabic, Persian, Urdu, Hebrew, Syriac, Thaana, N'Ko, Adlam…) and left to right otherwise. Set it only to force one: an English book does not need it, and an Arabic book set left to right is almost always a mistake.
-- **A block**: `{dir=ltr}` or `{dir=rtl}` after a heading, or on any `:::` container: `:::paragraphs{dir=ltr}`, `:::callout{dir=ltr}`, `:::columns`, `:::part`. Everything inside the container takes that direction, down to a nested block that sets another. Plain paragraphs, list items and quotes have no attribute of their own: wrap them in `:::paragraphs{dir=…}`. A table resource takes `table.direction`.
-- **A run of text**: `:ltr[…]` and `:rtl[…]` isolate their text, with an optional `{lang=…}` that tags the run in the HTML and the PDF.
+- **Document level**: `direction: 'auto' | 'ltr' | 'rtl'`. The default `'auto'` chooses right to left whenever `locale` uses a right-to-left script (Arabic, Persian, Urdu, Hebrew, Syriac, Thaana, N'Ko, Adlam…) and left to right otherwise. Override it only when you intentionally need to force a direction — an English book never needs it, and forcing an Arabic book left to right is almost always an error.
+- **Block level**: attach `{dir=ltr}` or `{dir=rtl}` to a heading or any `:::` container (`:::paragraphs{dir=ltr}`, `:::callout{dir=ltr}`, `:::columns`, `:::part`). Everything inside inherits that direction until a nested block specifies another. Plain paragraphs, list items, and blockquotes do not take attributes directly, so wrap them in `:::paragraphs{dir=…}`. For tables, use `table.direction` on the table resource.
+- **Inline runs**: wrap mixed-direction phrases in `:ltr[…]` or `:rtl[…]` to isolate them, optionally adding `{lang=…}` to tag the run in HTML and PDF output.
 
 ```markdown
 # Introduction {dir=ltr}
@@ -68,53 +70,57 @@ An English paragraph quoted in an Arabic book, set left to right with its indent
 نشر الكتاب في :ltr[The Arabian Nights, vol. 2]{lang=en} سنة ١٨٣٥.
 ```
 
-A block set against the document's direction keeps its own start side: its first-line indent, its list markers and the flush end of its last line move to the side its text starts on, and its lines are aligned within the column as its text expects. In an Arabic book an English quotation should be `{dir=ltr}`: without it its full stop, a neutral character, belongs to the right-to-left paragraph and prints at the left end of the line, as a browser would show it. A container may also name its language, `:::paragraphs{dir=ltr lang=en}`: the ordered lists inside it number in that language's digits (1. 2. in an Arabic book, ١. ٢. under `lang=ar` in an English one). Footnote, figure, table and heading numbers in the block keep the document's digits: they belong to the book's own sequences.
+A block set opposite the document's direction keeps its own logical start side: first-line indents, list markers, and the flush end of a justified paragraph's last line all move to the side where that block's text begins, and lines align naturally inside the column. Always wrap an English quotation in an Arabic book with `{dir=ltr}`; otherwise its trailing full stop (a neutral character) attaches to the surrounding right-to-left paragraph and jumps to the left edge of the line, just as it would in a browser.
+
+A container can also declare its own language, such as `:::paragraphs{dir=ltr lang=en}`. Ordered lists inside it then number using that language's digits (1., 2. inside an Arabic book, or ١.، ٢. under `lang=ar` inside an English book). Footnote, figure, table, and heading counters still keep the document's digits because they belong to the book's shared numbering sequences.
 
 ### Isolates
 
-`:ltr[…]` and `:rtl[…]` are bidi isolates (the LRI…PDI and RLI…PDI of UAX #9): their text is ordered inside them and the paragraph sees each one as a single neutral character. Use one when a Latin title ends in a neutral character (a full stop, a closing bracket, a question mark) that would otherwise be read with the Arabic around it, or when a run opens with a digit or a Latin letter that would mislead a first-strong algorithm (one that guesses the direction from the first strong letter). A footnote, a `:ref` or a formula inside an isolate is part of it. The Unicode control characters themselves (U+2066–2069, U+202A–202E, U+200E and U+200F, the Arabic letter mark U+061C) are honoured when the source holds them, but the directives are easier to read and to edit.
+`:ltr[…]` and `:rtl[…]` insert Unicode bidirectional isolates (the `LRI…PDI` and `RLI…PDI` pairs of UAX #9): text inside is ordered independently, while the surrounding paragraph treats the whole isolate as a single neutral character. Use an isolate whenever a Latin title ends in neutral punctuation (a full stop, closing parenthesis, or question mark) that would otherwise migrate to the wrong side, or when a phrase starts with a digit or Latin letter that could mislead first-strong direction detection. Footnotes, `:ref` citations, and formulas placed inside an isolate stay part of it. Raw Unicode control characters (U+2066–2069, U+202A–202E, U+200E, U+200F, and the Arabic letter mark U+061C) are also honoured if present in your source, though Postext's directives are much easier to read and maintain.
 
 ### Numbers
 
-A number reads from left to right in every digit system, its most significant digit on the left: ١٤٤٥ and 1445 alike. European digits after Arabic letters are read as Arabic numbers (rule W2), so `سنة 1835م` and `سنة ١٨٣٥م` order the same way. A number that opens a paragraph, with no letter before it, is read the same way in a right-to-left book written in the Arabic script: the section number `3-1` of a heading and the caption `شكل 3-1` of a Maghreb edition both print the 3 on the right, as `٣-١` does. Two numbers joined by a solidus, as in a volume and page or a sūra and verse (`١٣/٩٠`), stay one run; a range written with a hyphen (`١٢-١٥`) reads from right to left, 12 on the right, as Arabic readers expect. The percent sign ٪ (U+066A) is typed after the number and displays on its left. The text the author types is never rewritten: only the numbers the engine generates take the document's digits ([Digits](#digits-and-numeral-styles)).
+Numbers always read left to right regardless of numeral system, with the most significant digit on the left — ١٤٤٥ and 1445 alike. Under UAX #9 rule W2, European digits following Arabic letters behave as Arabic numbers, so `سنة 1835م` and `سنة ١٨٣٥م` lay out identically. In a right-to-left book set in the Arabic script, a number at the very start of a paragraph (with no preceding letter) receives the same treatment: a heading number like `3-1` or a Maghreb caption like `شكل 3-1` places the `3` on the right, matching `٣-١`.
+
+Two numbers separated by a slash — such as a volume and page or a sūra and verse (`١٣/٩٠`) — stay together as one run, whereas a hyphenated range (`١٢-١٥`) reads right to left with 12 on the right, as Arabic readers expect. Type the Arabic percent sign `٪` (U+066A) after the digits; it renders on their left. Postext never alters digits you type in your manuscript — only engine-generated numbers adopt the document's numeral system (see [Digits and numeral styles](#digits-and-numeral-styles)).
 
 ### Brackets and quotation marks
 
-Parentheses, square brackets, braces and guillemets are mirrored in right-to-left runs: `(` typed before an Arabic word opens it on its right. Type them in logical order, the opening one first, as you would in English; the canvas, the HTML and the PDF draw the mirrored glyph (the font's `rtlm` feature, or the mirrored code point). « » open and close an Arabic quotation in the same way. The text behind the glyphs stays the text you typed. A mirrored bracket is drawn with the glyph of the opposite bracket, and the PDF marks each bracket whose glyph the font already reads as the other one, so `(Brill, 2017)` in a note numbered `(١)` is copied, searched and read aloud with both brackets as written.
+Parentheses, square brackets, braces, and guillemets mirror automatically in right-to-left text: typing `(` before an Arabic word opens it on the right. Always type delimiters in logical order (opening mark first, just as in English); canvas, HTML, and PDF render the mirrored glyph via the font's `rtlm` feature or its mirrored code point. Guillemets (`« »`) wrap Arabic quotations in the same way. Underlying characters stay untouched: when a mirrored bracket is drawn using the opposite bracket's glyph, the PDF tags it with its original character so `(Brill, 2017)` inside a footnote numbered `(١)` copies, searches, and reads aloud accurately.
 
-The ornate parentheses of Qurʾān quotations, ﴿ (U+FD3F) and ﴾ (U+FD3E), are not mirrored: since Unicode 14 ﴿ is the opening one and ﴾ the closing one, and their glyphs are drawn for right-to-left text. Type ﴿ first: `﴿بسم الله الرحمن الرحيم﴾` prints with ﴿ on the right. They are not paired brackets either, so in a left-to-right paragraph (an Arabic verse quoted in an English book) the brackets next to a Latin word take the paragraph's direction: ﴿ lands on the left of the verse and the pair reads reversed, as it does in a browser. Set the quotation as a right-to-left isolate, `:rtl[﴿بسم الله الرحمن الرحيم﴾]`, and both brackets go with the verse, ﴿ on its right.
+The ornate Qurʾānic parentheses — `﴿` (U+FD3F) and `﴾` (U+FD3E) — are **not** mirrored. Since Unicode 14, `﴿` is the opening mark and `﴾` the closing mark, already drawn for right-to-left text. Type `﴿` first so `﴿بسم الله الرحمن الرحيم﴾` opens with `﴿` on the right. Because they are not paired bidi brackets, quoting them directly inside a left-to-right English paragraph lets adjacent Latin words pull `﴿` to the left and invert the pair (just as in a web browser). Wrap the quotation in a right-to-left isolate — `:rtl[﴿بسم الله الرحمن الرحيم﴾]` — to keep `﴿` firmly on the right of the verse.
 
 ### Words with no letter
 
-A word made only of digits, punctuation or symbols (`46.`, `1367)`, `».`) has no script of its own, and a face may draw its marks by script. Amiri sets a Latin full stop, brackets and guillemets in Latin text and Arabic ones otherwise: its stop is 0.20 em wide against 0.32, a bracket 0.26 against 0.46. Handed such a word alone, each shaper picks a script by a rule of its own: one version of Chrome takes the font's default forms, a later one the Latin ones, the PDF the default. The same note then broke its lines differently from one browser to the next, and its PDF set marks of another width in the measured places.
+Tokens made solely of digits, punctuation, or symbols (`46.`, `1367)`, `».`) carry no intrinsic script, yet many typefaces draw different glyphs depending on script context. Amiri, for example, renders narrower Latin punctuation in Latin text and wider Arabic forms elsewhere: its full stop is 0.20 em vs. 0.32 em, and its parenthesis is 0.26 em vs. 0.46 em. Left to its own devices, every text shaper resolves scriptless tokens differently — one Chrome release picks the font's default forms, another picks Latin, and the PDF engine picks the default — causing the exact same footnote to break lines differently across browsers and misalign in PDF.
 
-Postext decides instead (`bodyText.scriptContext`, on by default). Such a word takes the script of the text around it:
+Postext eliminates that inconsistency by resolving script context explicitly (`bodyText.scriptContext`, enabled by default). Each scriptless token inherits the script of its surrounding text:
 
-- painted left to right, the script of the nearest letter before it in its isolate, else of the nearest after it: `46.` at the end of an English note is Latin, the `1367` of `(1367)` in an Arabic sentence is Arabic;
-- painted right to left (a bracket or a full stop at a right-to-left level), the script of the nearest right-to-left letter: the brackets of `(1367)` in an Arabic sentence stay Arabic;
-- with no letter near it (a paragraph or an isolate of numbers alone), the script of the document's language.
+- **When painted left to right**, it takes the script of the nearest preceding letter in the same isolate, or the nearest following letter if none precedes it: `46.` at the end of an English note shapes as Latin, while `1367` inside `(1367)` in an Arabic sentence shapes as Arabic.
+- **When painted right to left** (such as a bracket or full stop at an RTL level), it takes the script of the nearest right-to-left letter, keeping the parentheses of `(1367)` in Arabic forms inside an Arabic sentence.
+- **When no letter appears nearby** (a paragraph or isolate containing only numbers), it falls back to the script of the document's language.
 
-The layout measures the word in that script, and the canvas, the HTML, the fixed-layout EPUB and the PDF paint those forms at that width, the same in every browser. A Latin note, a citation or a bibliography entry in an Arabic book needs no no-break space to keep `46.` or `(d. 1367)` in their Latin forms: write them with ordinary spaces. A word shaped in the Arabic script takes no letter-spacing, like the Arabic words around it.
+The layout engine measures the token in that resolved script, and canvas, HTML, fixed-layout EPUB, and PDF all paint the exact same glyph forms at the exact same width in every browser. You never need non-breaking spaces to keep `46.` or `(d. 1367)` in Latin punctuation inside an Arabic bibliography — ordinary spaces work cleanly. Any token shaped in the Arabic script also suppresses letter-spacing, matching the Arabic words beside it.
 
-A word that has a letter is one script run, and so are the pieces it is painted in. A DOI or a web address may end a line at each of its joints, and a word wider than its line is cut where the line ends; a piece left with no letter (`10.1006/` and `.2001` of `10.1006/ijhc.2001.0458`) takes the script it has inside its word: that of the letter before it in the word, else that of the word's first letter. It is measured and painted in that script, so the address sets solid in a face whose digits change with the script (Noto Serif SC draws them 0.55 em wide in Latin text and 0.47 em otherwise).
+A word containing a letter forms a single script run, and so do any fragments created if it breaks across lines. When a DOI, URL, or overlong token splits at a line edge, any letterless fragment (`10.1006/` or `.2001` from `10.1006/ijhc.2001.0458`) inherits the script of the preceding letter inside the word (or the word's first letter if none precedes it). That keeps technical strings visually uniform even in fonts whose digits vary by script, such as Noto Serif SC (0.55 em digits in Latin text vs. 0.47 em otherwise).
 
-In a Chinese or Japanese document (`locale` `zh` or `ja`) a doubled ellipsis or dash (`……`, `——`, `――`) is the document's own mark wherever it is cited. A word with no letter that holds one, as `…….` at the end of an English sentence of the colophon, sets the pair in the forms of Han text (six centred dots, a dash two ems long) and what stands with it, the full stop or a quote, in the script of the sentence. It needs no `:ltr[…]` and no span of another style.
+In Chinese or Japanese documents (`locale` `zh` or `ja`), doubled ellipses and dashes (`……`, `——`, `――`) always retain the document's own Han forms wherever they appear. A letterless token containing one — such as `…….` closing an English colophon sentence — sets the doubled mark in Han forms (six centred dots or a two-em dash) while setting the adjacent full stop or quote in the sentence's own script, with no `:ltr[…]` wrapper or style override required.
 
-The rule acts in Latin, Greek, Cyrillic, Arabic and Hebrew contexts, and only in a face whose punctuation or digits change with the script; every other face is laid out as before. It covers the running text, headings, lists, captions, notes, table cells and the line of dots of a contents entry. A right-to-left word is measured as it is painted, so a bracket or a stop at its edge takes its width in every browser. A configuration stored by postext 1.27 or earlier is read with `scriptContext: false` and keeps the forms its browser gave it. See [`bodyText.scriptContext`](/en/docs/configuration-text#body-text).
+Script-context resolution applies across Latin, Greek, Cyrillic, Arabic, and Hebrew contexts, and activates only when a font's punctuation or digits actually vary by script; all other fonts lay out identically to before. It covers body text, headings, lists, captions, footnotes, table cells, and table-of-contents dot leaders. Right-to-left tokens are also measured exactly as painted so trailing brackets and stops keep consistent widths across browsers. Configurations saved by postext 1.27 or earlier default to `scriptContext: false` to preserve their original line breaks. See [`bodyText.scriptContext`](/en/docs/configuration-text#body-text).
 
 ## Page order and right binding
 
-An Arabic book is bound on its right edge. Its first page is a left-hand page, its spreads read from the right page to the left one, and its columns fill from right to left. Postext lays such a page out as a left-to-right page seen in a mirror: everything in the flow of the text (columns, lines, indents, list markers, floats, notes, boxes, tables) is placed by the same code as in an English book, and the page is then mirrored as a whole, with each word, image and formula painted the right way round.
+An Arabic book is bound along its right edge. Page 1 sits on the left-hand side, spreads flow from the right-hand page to the left-hand page, and multi-column pages fill from right to left. Internally, Postext lays out an Arabic page as the mirror image of a left-to-right page: columns, lines, indents, list markers, floats, footnotes, callout boxes, and tables are all positioned by the same engine, and the finished page is mirrored as a whole while every word, image, and formula paints right way round.
 
 <Illustration name="ArabicSpread" data='{"title": "An Arabic spread, bound on the right", "desc": "A spread of two pages meeting at the spine. Page 2 is on the right, page 3 on the left. On each page the first column is the right one and the lines run from right to left; the inner margin is next to the spine and the outer margin on the fore-edge. An arrow shows the reading order from page 2 to page 3.", "caption": "Page 2 on the right, page 3 on the left; column 1 on the right of each page.", "spine": "spine", "pageOrder": "next page", "columnOrder": "column 1 on the right", "lineDirection": "lines run right to left", "inner": "inner", "outer": "outer", "sample": "كان في قديم الزمان"}' />
 
-- **Binding.** `page.binding: 'auto'` is the right edge for a right-to-left document. Page 1 is still odd and still the recto, so `breakBefore.parity`, `:::pagebreak{parity="odd"}` and page counts keep their meaning; the recto is the left page of the spread, and a chapter that opens on a recto opens on a left page. With `margins.mirror`, the inner margin of odd pages is on their right. The PDF asks viewers for right-to-left spreads (`/Direction /R2L`, `/PageLayout /TwoPageRight`), the Sandbox shows the spreads as 3 | 2 and its HTML viewer runs the pages right to left. See [Binding](/en/docs/configuration-page-layout#binding).
-- **Columns.** In a two-column page the first column is the right one; a column rule, a side column and the gutter follow. A top float spans from the right, footnotes sit at the foot of each column with their separator rule on the right.
-- **Running heads and folios** stay on the sheet: the header and footer slots are physical, and their `left` and `right` are the sheet's sides, as in any book. Set them for the right edge: the chapter title on the left (odd) page, the book title on the right (even) page, the folio in the outer corner (the left of odd pages) or centred, as most Arabic books do.
+- **Binding.** `page.binding: 'auto'` places the spine on the right for any right-to-left document. Page 1 remains odd and remains the recto, so `breakBefore.parity`, `:::pagebreak{parity="odd"}`, and page numbering keep their usual meaning — the recto simply sits on the left of the spread, so chapters opening on a recto start on a left-hand page. With `margins.mirror` enabled, the inner margin of odd pages sits on the right. Exported PDFs declare right-to-left spread viewing (`/Direction /R2L`, `/PageLayout /TwoPageRight`), the Sandbox renders spreads as `3 | 2`, and its HTML viewer flows pages right to left. See [Binding](/en/docs/configuration-page-layout#binding).
+- **Columns.** On a two-column page, column 1 is on the right, followed by the gutter, optional column rule, and any side column to the left. Top floats anchor from the right, and footnotes sit at the bottom of each column beneath a right-aligned separator rule.
+- **Running heads and folios.** Header and footer slots remain physical positions on the sheet: `left` and `right` refer to the left and right edges of the paper, just as in any book. Arrange them for right-edge binding: place the chapter title on the left (odd) page, the book title on the right (even) page, and the folio either in the outer corner (left of odd pages) or centred, following standard Arabic book design.
 
 ### What left, right, start and end mean
 
-A setting that names a side means a side of the text, not of the sheet, so a design made for an English book works unchanged when the book is switched to Arabic. `start` and `end` are accepted everywhere as explicit names for the start and the end of the text.
+Flow-level settings name sides relative to reading direction rather than the physical sheet, so a layout designed for an English book adapts seamlessly when switched to Arabic. You can also write `start` and `end` anywhere to make logical intent explicit.
 
 <table>
   <thead>
@@ -125,36 +131,36 @@ A setting that names a side means a side of the text, not of the sheet, so a des
     </tr>
   </thead>
   <tbody>
-    <tr><td>Text alignment: <code>bodyText.textAlign</code>, headings, paragraph and part styles, footnotes, caption <code>align</code>, callout body</td><td>The sides of the text: <code>left</code> is the side a line starts on, the right of an Arabic paragraph. A justified paragraph's last line goes there.</td><td>Synonyms of <code>left</code> and <code>right</code>.</td></tr>
-    <tr><td>Table cells (<code>TableCell.align</code>)</td><td>The sides of the cell's text, read in the table's direction (<code>table.direction</code>).</td><td>Synonyms, read in the table's direction.</td></tr>
-    <tr><td><code>placement.align</code> of a float or a narrow figure</td><td>The sides of the body flow: in an Arabic book <code>left</code> is the sheet's right.</td><td>Synonyms of <code>left</code> and <code>right</code>.</td></tr>
-    <tr><td><code>placement.wrap</code> of a picture or a box the text runs beside</td><td>The sides of the body flow, as for <code>align</code>: in an Arabic book <code>left</code> sets it at the sheet's right, the text on its left.</td><td>Synonyms of <code>left</code> and <code>right</code>.</td></tr>
-    <tr><td>Callout <code>stripe.side</code>, <code>icon.cornerSide</code>, label <code>position</code></td><td>The sides of the body flow, the same for every box of the page.</td><td>The box's own direction: the start of a <code>:::callout&#123;dir=ltr&#125;</code> in an Arabic book is the sheet's left.</td></tr>
-    <tr><td>Header and footer slots, design elements on the sheet</td><td>The sheet's sides.</td><td>Text elements only: the start and end of the element's own direction.</td></tr>
+    <tr><td>Text alignment: <code>bodyText.textAlign</code>, headings, paragraph and part styles, footnotes, caption <code>align</code>, callout body</td><td>Logical text sides: <code>left</code> means the line-start side (the right edge in Arabic), where a justified paragraph's final line aligns.</td><td>Synonyms of <code>left</code> and <code>right</code>.</td></tr>
+    <tr><td>Table cells (<code>TableCell.align</code>)</td><td>Logical cell-text sides resolved in the table's direction (<code>table.direction</code>).</td><td>Synonyms resolved in the table's direction.</td></tr>
+    <tr><td><code>placement.align</code> of a float or narrow figure</td><td>Body-flow sides: in an Arabic book, <code>left</code> places it on the right of the sheet.</td><td>Synonyms of <code>left</code> and <code>right</code>.</td></tr>
+    <tr><td><code>placement.wrap</code> of a picture or box wrapped by text</td><td>Body-flow sides, matching <code>align</code>: in an Arabic book, <code>left</code> anchors it on the right with text flowing on its left.</td><td>Synonyms of <code>left</code> and <code>right</code>.</td></tr>
+    <tr><td>Callout <code>stripe.side</code>, <code>icon.cornerSide</code>, label <code>position</code></td><td>Body-flow sides, consistent across every box on the page.</td><td>The callout's own direction: the start of a <code>:::callout&#123;dir=ltr&#125;</code> inside an Arabic book sits on the physical left.</td></tr>
+    <tr><td>Header and footer slots, page-level design elements</td><td>Physical sides of the sheet.</td><td>Text elements only: the start and end edges of the element's own text direction.</td></tr>
   </tbody>
 </table>
 
-Design elements laid out in the flow, such as a chapter opener band or a heading design, are mirrored with it: their `left` and `right` are its start and end sides, as in the body text. A text element takes `direction: 'ltr' | 'rtl' | 'auto'` (the document's direction by default; `'auto'` reads the first strong letter of its text), and its `align: 'start'` and `'end'` follow it. `placement.rotate` keeps its physical meaning: a figure turned clockwise is turned clockwise on the sheet.
+Flow-bound design elements — such as chapter-opener bands or decorative heading blocks — mirror along with the text, so their `left` and `right` represent start and end. Text design elements accept `direction: 'ltr' | 'rtl' | 'auto'` (defaulting to the document's direction; `'auto'` inspects the first strong letter), and `align: 'start'` / `'end'` follow that direction. `placement.rotate` stays physical: a clockwise rotation always turns clockwise on the sheet.
 
 ## Shaping and whole words
 
-The letters of an Arabic word join, and each takes the form its neighbours ask for: initial, medial, final or isolated, with ligatures such as lām-alif. Postext measures and paints a word as one shaped string, never letter by letter. The canvas and the HTML leave the shaping to the browser; the PDF shapes with HarfBuzz, loaded only when a document holds Arabic or another script that needs it, and maps each glyph back to its characters, so the text copied from the PDF and read by a screen reader is the text that was typed. When HarfBuzz cannot be loaded the PDF is still written, its marks misplaced, and `renderToPdf` reports a `complexShapingUnavailable` warning; its `harfbuzzWasm` option points at the file when a host serves it from somewhere of its own.
+Arabic letters join into continuous cursives, changing shape — initial, medial, final, or isolated — based on their neighbours and forming mandatory ligatures such as lām-alif. Postext therefore measures and paints every word as a single shaped unit, never character by character. Canvas and HTML rely on the browser's text shaper, while PDF output shapes with HarfBuzz (loaded lazily only when a document contains Arabic or another complex script) and maps glyphs back to source characters so copied and screen-read PDF text matches what you wrote. If HarfBuzz cannot load, the PDF still generates (with unshaped marks) and emits a `complexShapingUnavailable` warning; pass `harfbuzzWasm` to `renderToPdf` if you host the WASM binary at a custom path.
 
-Three rules follow from the joins, and apply to every word that contains an Arabic-script letter, in an Arabic book or quoted in an English one:
+Three strict typographic rules follow from Arabic letter joining and apply to any word containing an Arabic-script character — whether in an Arabic book or quoted inside an English one:
 
-- **No hyphenation.** Arabic is not divided at line ends, and hyphenation is off in an Arabic-script document. Turning it on with a Latin pattern language (`hyphenation: { enabled: true, locale: 'en-us' }`) hyphenates the Latin words of the book and leaves the Arabic ones whole.
-- **No letter-spacing.** Spacing joined letters apart breaks the joins. A style's `letterSpacing` and the tracking of justification skip Arabic words; the build reports a body or heading style that sets letter-spacing on Arabic text (`joiningScriptLetterSpacing`).
-- **No cuts.** A word wider than the line is never cut between its letters. It overflows the measure, the line is marked (`VDTLine.wordOverflow`) and the build reports it (`unbreakableWordOverflow`). This happens in narrow table cells and side columns; widen them or rewrite the text.
+- **No hyphenation.** Arabic words are never broken across lines, so hyphenation is disabled in Arabic-script documents. If you enable hyphenation with a Latin locale (`hyphenation: { enabled: true, locale: 'en-us' }`), only Latin words hyphenate while Arabic words stay intact.
+- **No letter-spacing.** Inserting space between joined letters shatters the script. Both `letterSpacing` and justification tracking skip Arabic words automatically, and the build emits a `joiningScriptLetterSpacing` warning if a body or heading style applies letter-spacing to Arabic text.
+- **No mid-word cuts.** A word wider than its column is never severed between letters. Instead, it overflows the measure, flags `VDTLine.wordOverflow`, and triggers an `unbreakableWordOverflow` warning. This usually occurs in narrow table cells or side columns — widen the column or tighten the wording to resolve it.
 
-A style change inside a word, such as a coloured letter or a bold vowel mark (`كتا**ب**`), does not break the word in two: it is measured and shaped whole, and the styled part is painted over it. The PDF and the HTML colour the exact letters; the canvas estimates where the letter falls inside the shaped word, and a colour may reach its neighbour by a hair. A design text never cuts an Arabic word while wrapping or truncating, and a drop cap, in a design text or opening a paragraph, is not drawn when the first letter joins the next one: such a paragraph raises a `dropCap` warning (see [Drop caps](/en/docs/configuration-text#drop-caps)). A letter that does not join the next (ا, د, ر, و) and a Hebrew letter are set as initials on the right, the lines shortened on that side.
+Inline styling inside a word — such as a coloured letter or a bold vowel mark (`كتا**ب**`) — never breaks shaping: the word is shaped and measured whole, and the styled portion paints cleanly over it. PDF and HTML colour the exact glyphs, while canvas estimates the sub-word span and may bleed by a hairline into an adjacent letter. Design text never splits an Arabic word during wrapping or truncation, and drop caps (in paragraphs or design text) are skipped whenever the opening letter joins the next, raising a `dropCap` warning (see [Drop caps](/en/docs/configuration-text#drop-caps)). Non-joining initial Arabic letters (ا, د, ر, و) and Hebrew letters can still set as drop caps on the right, indenting the opening lines along that edge.
 
 ## Justification and kashida
 
-Arabic books are justified. A line is not stretched by spacing its letters; it is stretched at its word spaces and by kashida, the elongated joins a calligrapher draws between two connected letters (كتاب → كتـاب). Postext inserts kashidas as whole tatweels (U+0640, ـ), which the font draws as one stroke; Amiri turns a run of them into a curved join.
+Arabic books are traditionally justified. Because joined letters cannot be spaced apart, lines expand through word spaces and *kashida* — the calligraphic elongation of a stroke between two connecting letters (كتاب → كتـاب). Postext inserts kashidas using whole tatweel characters (`U+0640`, `ـ`), which the font renders as a single fluid stroke; typefaces like Amiri even turn runs of tatweels into curved strokes.
 
-`bodyText.kashida` is `'auto'` in an Arabic-script document and `'none'` in any other. Every justified line except the last of a paragraph first widens its word spaces by up to a quarter of their width, then takes the rest of its slack in kashidas, one tatweel at a time, at the best joins first; what is left, less than a tatweel, goes back to the spaces. Knuth–Plass counts each word's possible elongation as stretch, so it chooses the breaks knowing that a line of Arabic words can widen there. Latin words, digits, headings, ragged lines and a paragraph's last line never take a kashida.
+`bodyText.kashida` defaults to `'auto'` in Arabic-script documents and `'none'` in all others. On every justified line except the final line of a paragraph, Postext first stretches word spaces by up to 25% of their width, then absorbs the remaining slack with kashidas — one tatweel at a time, favouring the highest-priority joins — and distributes any leftover remainder smaller than one tatweel back across the spaces. The Knuth–Plass line breaker accounts for each word's available kashida stretch when choosing breaks, producing noticeably even colour across the page. Latin words, digits, headings, ragged lines, and paragraph-ending lines never receive kashidas.
 
-Where a kashida may go follows the rules of [raqim-kashida](https://github.com/aliftype/raqim-kashida): only between two letters that join, never after a letter that does not join onward (ا د ذ ر ز و ة), never at the end of a word, never inside lām-alif. `kashidaPatterns` picks the rule set: `'naskh'` for the classical Naskh rules, `'simple'` for the priorities of simple modern faces, `'nastaliq'` for Nastaʿlīq, and `'auto'` reads the body face (no kashida at all in a Ruqʿa face such as Aref Ruqaa, whose style forbids it). `kashidaPerWord` (1 by default) and `kashidaMaxLength` (0.6 em) limit how much one word stretches; a word that holds a tatweel the author typed is lengthened there. The inserted tatweels are painted but left out of the plain text, the source map and the text copied from the PDF. [Kashida in Arabic text](/en/docs/justification#kashida-in-arabic-text) has the details of the rule sets.
+Eligible join positions follow the rules of [raqim-kashida](https://github.com/aliftype/raqim-kashida): only between two connected letters, never after a right-joining-only letter (ا د ذ ر ز و ة), never at word end, and never inside lām-alif. Choose a rule set with `kashidaPatterns`: `'naskh'` for classical Naskh priorities, `'simple'` for simpler modern faces, `'nastaliq'` for Nastaʿlīq, or `'auto'` to match the body typeface (automatically disabling kashida in Ruqʿa faces such as Aref Ruqaa, where elongation is unidiomatic). `kashidaPerWord` (default `1`) and `kashidaMaxLength` (default `0.6 em`) cap how far any single word can stretch, and if you type an explicit tatweel inside a word, Postext extends it right there. Inserted tatweels are purely visual — they are omitted from plain text, source maps, and text copied from PDFs. For full rule-set details, see [Kashida in Arabic text](/en/docs/justification#kashida-in-arabic-text).
 
 ```ts
 bodyText: {
@@ -166,7 +172,7 @@ bodyText: {
 
 ## Vowel marks
 
-The vowel marks (ḥarakāt: fatḥa, ḍamma, kasra, sukūn, shadda, tanwīn, the dagger alef) and the Qurʾānic signs stack over and under the letters, in the leading. Modern prose marks a shadda or a vowel here and there; a classical edition vocalises its verse fully and its prose lightly; the Qurʾān is always fully vocalised. The leading never grows by itself for the marks, so choose it for the most vocalised text the book holds:
+Arabic vowel marks (*ḥarakāt* — fatḥa, ḍamma, kasra, sukūn, shadda, tanwīn, and the dagger alef) along with Qurʾānic annotations stack above and below the letters inside the interlinear space. Modern prose marks only an occasional shadda or vowel; classical editions lightly vocalise prose and fully vocalise verse; Qurʾānic text is always fully vocalised. Because leading never expands automatically to accommodate marks, pick a `lineHeight` generous enough for your book's heaviest vocalisation:
 
 <table>
   <thead>
@@ -182,13 +188,15 @@ The vowel marks (ḥarakāt: fatḥa, ḍamma, kasra, sukūn, shadda, tanwīn, t
   </tbody>
 </table>
 
-Each line that holds marks records how far their ink reaches above and below the baseline (`VDTLine.markInk`), and the column clip of the canvas and the PDF takes in the marks of a column's first and last lines. When a mark over a word meets the letters or marks hanging under the word above it, the build reports the paragraph (`arabicMarksExceedLeading`, in the Sandbox's Checks panel) with the leading it would need. Only words standing over each other are compared, so a vocalised word under a short one passes. Give vocalised passages, verse in particular, a paragraph style with more leading.
+Every vocalised line records how far its marks extend above and below the baseline (`VDTLine.markInk`), and canvas and PDF column clipping expands to preserve marks on a column's top and bottom lines. Whenever a mark rising above one word collides with descenders or marks hanging from the word directly above it, the build flags the paragraph with an `arabicMarksExceedLeading` warning (shown in the Sandbox's Checks panel) along with the minimum leading required to clear it. Collisions are tested per horizontally overlapping word, so a tall vocalised word sitting beneath a short word passes cleanly. Give heavily vocalised passages — especially poetry — a dedicated paragraph style with extra leading.
 
-`bodyText.tashkil` takes marks out of the text the layout sets, for an unvocalised edition made from a vocalised source: `'strip'` removes the vowels, the tanwīn, sukūn, shadda, the dagger alef (هٰذا is set هذا) and the Qurʾānic signs; `'strip-vowels'` keeps the shadda, as most modern books print it. Hamza and madda stay: أ إ آ are letters. The source keeps its marks; paragraphs, headings and the contents are set without them.
+To publish an unvocalised reading edition from a vocalised manuscript without editing the source, set `bodyText.tashkil`: `'strip'` strips vowels, tanwīn, sukūn, shadda, dagger alef (هٰذا renders as هذا), and Qurʾānic signs, while `'strip-vowels'` strips vowels but keeps shadda — the convention of most modern Arabic books. Letter-level hamza and madda remain intact (أ إ آ are letters, not marks). Your Markdown source keeps all its marks while paragraphs, headings, and the table of contents render stripped.
 
 ## Emphasis
 
-Arabic type has no italics, and a slanted Arabic face is a distortion. In an Arabic-script document `*…*` is set in the bold face by default (`bodyText.emphasis: 'auto'`); `'color'` sets it upright in `italicColor`, and `'overline'` draws a rule over the words, the overline of older Arabic books. Whatever is chosen, the engine never slants Arabic letters: in a run set in italics the Arabic words stand upright and the Latin words keep their italics, so `*Kitāb al-ʿIbar كتاب العبر*` prints the transliteration in italics and the Arabic title upright. Blockquotes are upright by default in an Arabic book; a style whose own face is italic (`blockquote.italic: true`, a heading level set in italics) sets its Arabic words upright too, in its face without the slant, and its Latin words in italics. Captions, table cells, the contents and the index keep their own italic settings.
+Traditional Arabic typography has no italics, and mechanically slanting Arabic letterforms distorts their calligraphic stroke structure. In Arabic-script documents, `*…*` therefore defaults to bold (`bodyText.emphasis: 'auto'`). You can alternatively choose `'color'` to set emphasized text upright in `italicColor`, or `'overline'` to draw a traditional rule above the words, as seen in older Arabic printings.
+
+Whatever option you choose, Postext never slants Arabic letters. Inside an italicized run, Arabic words remain upright while Latin words take their true italics — so `*Kitāb al-ʿIbar كتاب العبر*` prints the transliteration in italics and the Arabic title upright. Blockquotes are upright by default in Arabic books, and even if a style explicitly requests italics (`blockquote.italic: true`, or an italic heading level), its Arabic words stay upright while Latin words italicise. Captions, table cells, the table of contents, and the index continue to respect their own italic settings.
 
 ```ts
 bodyText: { emphasis: 'overline', italicColor: { hex: '#8a1c1c', model: 'hex' } }
@@ -196,7 +204,7 @@ bodyText: { emphasis: 'overline', italicColor: { hex: '#8a1c1c', model: 'hex' } 
 
 ## Digits and numeral styles
 
-Arabic is written with three sets of digits, chosen by region:
+Arabic-script publishing uses three regional sets of decimal digits:
 
 <table>
   <thead>
@@ -207,15 +215,15 @@ Arabic is written with three sets of digits, chosen by region:
     </tr>
   </thead>
   <tbody>
-    <tr><td>The Mashriq: Egypt, Sudan, the Levant, Iraq, the Arabian Peninsula (<code>ar</code>, <code>ar-EG</code>, <code>ar-SA</code>…)</td><td>٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ (Arabic-Indic)</td><td><code>'arab'</code></td></tr>
-    <tr><td>The Maghreb: Morocco, Algeria, Tunisia, Libya, Mauritania (<code>ar-MA</code>, <code>ar-DZ</code>, <code>ar-TN</code>…)</td><td>0 1 2 3 4 5 6 7 8 9 (European)</td><td><code>'latn'</code></td></tr>
-    <tr><td>Persian, Pashto, Urdu of India (<code>fa</code>, <code>ps</code>, <code>ur-IN</code>)</td><td>۰ ۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ (Persian forms)</td><td><code>'arabext'</code></td></tr>
+    <tr><td>The Mashriq: Egypt, Sudan, the Levant, Iraq, and the Arabian Peninsula (<code>ar</code>, <code>ar-EG</code>, <code>ar-SA</code>…)</td><td>٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ (Arabic-Indic)</td><td><code>'arab'</code></td></tr>
+    <tr><td>The Maghreb: Morocco, Algeria, Tunisia, Libya, and Mauritania (<code>ar-MA</code>, <code>ar-DZ</code>, <code>ar-TN</code>…)</td><td>0 1 2 3 4 5 6 7 8 9 (European)</td><td><code>'latn'</code></td></tr>
+    <tr><td>Persian, Pashto, and Urdu of India (<code>fa</code>, <code>ps</code>, <code>ur-IN</code>)</td><td>۰ ۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ (Persian forms)</td><td><code>'arabext'</code></td></tr>
   </tbody>
 </table>
 
-The top-level `numerals` sets the digits of every number the engine writes: folios and the page numbers of the contents and the index, list and footnote numbers, heading and chapter counters, figure numbers and the references to them, `{totalPages}`. `'auto'` takes the region's digits from `locale` (`ar` without a region, and `ar-AE`, are Mashriqi, as Arabic books there print them); a tag can name its own (`ar-MA-u-nu-arab`). Numbers the author types are never changed, and are read in any system: a list item `٣.` starts at 3, and `{startAt=٥}` is 5. See [Document digits](/en/docs/configuration-language#document-digits).
+The top-level `numerals` option controls the digit set used for every engine-generated number: page folios, table-of-contents and index page numbers, list and footnote markers, heading and chapter counters, figure numbers and cross-references, and `{totalPages}`. With `'auto'`, Postext picks the regional standard from `locale` (bare `ar` and `ar-AE` default to Mashriqi digits, matching Arabic book convention there), and you can also embed a Unicode extension directly in the tag (`ar-MA-u-nu-arab`). Digits you type in prose are never altered, and parser inputs accept any numeral system — a list item written `٣.` starts at 3, and `{startAt=٥}` sets the counter to 5. See [Document digits](/en/docs/configuration-language#document-digits).
 
-A format named in the configuration prints as named, so a book can mix systems. The Arabic numeral styles:
+Explicit numeral formats named in configuration always render as requested, letting you mix systems cleanly within one book:
 
 <table>
   <thead>
@@ -229,13 +237,13 @@ A format named in the configuration prints as named, so a book can mix systems. 
     <tr><td>Arabic-Indic digits</td><td>١، ٢، ٣ … ١١، ١٤٤٦</td><td><code>arabic-indic</code>, <code>١</code></td></tr>
     <tr><td>Persian digits</td><td>۱، ۲، ۳ … ۱۱، ۱۴۴۶</td><td><code>persian</code>, <code>۱</code></td></tr>
     <tr><td>Abjad numerals (additive, Mashriqi values)</td><td>ا، ب، ج … يا، غتمو</td><td><code>arabic-abjad</code></td></tr>
-    <tr><td>Abjad numerals, Maghrebi values</td><td>ا، ب، ج … يا (ص 60، ش 1000)</td><td><code>arabic-abjad-maghrebi</code></td></tr>
+    <tr><td>Abjad numerals (Maghrebi values)</td><td>ا، ب، ج … يا (ص 60، ش 1000)</td><td><code>arabic-abjad-maghrebi</code></td></tr>
     <tr><td>Letters in abjad order</td><td>أ، ب، ج، د، هـ، و …</td><td><code>abjad</code>, <code>أبجد</code></td></tr>
     <tr><td>Letters in alphabetical (hijāʾī) order</td><td>أ، ب، ت، ث، ج …</td><td><code>hijai</code>, <code>أبتث</code></td></tr>
   </tbody>
 </table>
 
-The abjad numerals add up the values of their letters, the highest first, as manuscripts and chronograms count: 11 is يا, 1446 غتمو, 2000 بغ and 1002 غب. The two lettering styles number list items and front-matter pages one letter per item; both write the first letter with its hamza (أ) and a heh standing alone as هـ, so neither is read as the digits ١ and ٥. A classical edition paginates its front matter in abjad order and starts the digits at the text:
+Additive abjad numerals sum letter values from highest to lowest, just as in manuscripts and chronograms (11 is يا, 1446 is غتمو, 2000 is بغ, and 1002 is غب). The two alphabetic lettering styles number list items and front-matter pages one letter per entry; both add hamza to the first letter (أ) and write standalone heh as هـ so neither can be misread as the digits ١ or ٥. A classical edition typically numbers its front matter in abjad letters and switches to decimal digits for the main text:
 
 ```markdown
 :::numbering{format="abjad" startAt=1}
@@ -248,7 +256,7 @@ The abjad numerals add up the values of their letters, the highest first, as man
 :::numbering{format="decimal" startAt=1}
 ```
 
-Ordered lists follow the same names. A usual Arabic hierarchy is ١- , then أ- , then (١):
+Ordered lists accept the same format names. A classic Arabic hierarchy uses `١-`, then `أ-`, then `(١)`:
 
 ```ts
 orderedLists: {
@@ -260,11 +268,11 @@ orderedLists: {
 },
 ```
 
-`arabic` is the decimal format, written in the document's digits.
+Here `arabic` means decimal numbering formatted in the document's active digit set.
 
 ### Ordinal and cardinal words
 
-`{1:ordinal}` in a heading template writes the definite ordinal in Arabic words and `{1:words}` the cardinal. Arabic ordinals agree with the noun they number, so the template takes the gender after a hyphen: `-feminine` (or `-f`) for a feminine noun such as الليلة, the masculine by default for الفصل or الباب. `-classical` writes مائة for مئة, as Būlāq prints do. A night has no title of its own: `numberPosition: 'replace'` prints the number as the whole title, so `# Night` (or any title written in the source) prints الليلة الثانية, and the contents, the running heads and the PDF bookmarks read the same.
+Inside a heading template, `{1:ordinal}` spells out the definite Arabic ordinal and `{1:words}` spells out the cardinal. Because Arabic ordinals agree in grammatical gender with the noun they qualify, append `-feminine` (or `-f`) for feminine nouns such as الليلة; masculine is the default (for الفصل or الباب). Append `-classical` to spell 100 as مائة instead of مئة, matching Būlāq press orthography. When a section has no separate title — like the nights of the *Arabian Nights* — set `numberPosition: 'replace'` so the generated label replaces the heading text completely: `# Night` prints as الليلة الثانية in the page heading, table of contents, running heads, and PDF bookmarks alike.
 
 ```ts
 headings: {
@@ -272,11 +280,11 @@ headings: {
 },
 ```
 
-That prints الليلة الأولى, الليلة الحادية عشرة, الليلة الخامسة والأربعون بعد الثلاثمئة and, at 1001, الليلة الحادية بعد الألف; `'الفصل {1:ordinal}'` prints الفصل الأول, الفصل الحادي عشر. Ordinals are written up to 9 999 and cardinals up to 99 999; past them the number prints in digits. The design placeholders `{numberWords}` and `{numberOrdinalWords}` give the masculine forms. See [Spelled-out numbers](/en/docs/configuration-headings#spelled-out-numbers).
+This produces الليلة الأولى, الليلة الحادية عشرة, الليلة الخامسة والأربعون بعد الثلاثمئة, and at 1001, الليلة الحادية بعد الألف; likewise, `'الفصل {1:ordinal}'` produces الفصل الأول and الفصل الحادي عشر. Postext spells out ordinals up to 9,999 and cardinals up to 99,999, falling back to digits beyond those bounds. In design elements, `{numberWords}` and `{numberOrdinalWords}` output the masculine forms. See [Spelled-out numbers](/en/docs/configuration-headings#spelled-out-numbers).
 
 ## Footnotes
 
-An Arabic book marks its notes with the number in parentheses, «(١)», raised in the text and on the line at the head of the note, and most classical editions number them again on every page. The separator rule and the note numbers stand on the start side, the right, by themselves.
+Arabic books customarily enclose footnote markers in parentheses — «(١)» — raised in body text and set inline on the baseline at the start of the note itself, with most classical editions resetting numbering on every page. Both the separator rule and note numbers align automatically to the right-hand start side.
 
 ```ts
 footnotes: {
@@ -286,15 +294,15 @@ footnotes: {
 }
 ```
 
-`markerTemplate` writes the marker in the text and the number that opens the note alike, in the document's digits. A note's number depends on the page it lands on, so a book numbered by page is laid out, numbered where its notes fell and laid out again. Place the marker before a following punctuation mark, as Arabic books do: the `[^id]` goes right after the word, before the comma or full stop. See [Footnotes](/en/docs/configuration-notes-references#footnotes).
+`markerTemplate` formats both the inline reference and the note prefix using the document's active digits. Because per-page numbering depends on where notes actually land, Postext runs a two-pass layout when `numbering: 'page'` is enabled. Following Arabic editorial convention, place `[^id]` immediately after the word, before any following comma or full stop. See [Footnotes](/en/docs/configuration-notes-references#footnotes).
 
 ## Classical verse
 
-A classical Arabic poem (qaṣīda, qiṭʿa) is set one verse, the *bayt*, to a line, in two halves: the first hemistich, the *ṣadr*, on the right, the second, the *ʿajuz*, on the left, with a gap between them. Every hemistich of the poem is brought to one width, so each ṣadr starts on the same vertical and each ʿajuz ends on another, and the rhyme letters line up down the poem.
+A classical Arabic poem (*qaṣīda* or *qiṭʿa*) is set one verse (*bayt*) per line, split into two balanced halves separated by a central gap: the opening hemistich (*ṣadr*) on the right, and the closing hemistich (*ʿajuz*) on the left. Every hemistich in the poem is justified to a single shared width so every *ṣadr* begins on one crisp vertical axis, every *ʿajuz* ends on another, and the rhyme letters align cleanly down the column.
 
 <Illustration name="BaytLayout" data='{"title": "A bayt in two hemistichs", "desc": "Three verses of a poem. Each line has a first half on the right and a second half on the left, separated by a gap. All halves have the same width w, so the right halves start on one vertical and the left halves end on another, where the rhyme letters line up.", "caption": "Each hemistich is set to the common width w; the rhyme letters line up on the left.", "sadr": "ṣadr (first)", "ajuz": "ʿajuz (second)", "gap": "gap", "width": "w", "rhyme": "rhyme", "lines": [["يا حرقة الدهر كفي", "إن لم تكفي فعفي"], ["فلا بحظي أعطي", "ولا بصنعة كفي"], ["كم جاهل في الثريا", "وعالم متخفي"]]}' />
 
-Write the poem in a `:::verse` block, one bayt a line, its hemistichs separated by `||` (a `\\` with a space on each side, as in Wikisource transcriptions, works too). A line without a separator is a single hemistich, centred on the poem.
+Enclose the poem in a `:::verse` block, one bayt per line, dividing its hemistichs with `||` (a `\\` surrounded by spaces, as used in Wikisource transcriptions, is also accepted). A line with no separator sets as a single centred hemistich.
 
 ```markdown
 فأنشد يقول:
@@ -305,20 +313,20 @@ Write the poem in a `:::verse` block, one bayt a line, its hemistichs separated 
 :::
 ```
 
-- **The common width** is that of the widest hemistich, at most half of the measure minus the gap; `width` fixes it. Each hemistich reaches it with kashidas first, which verse takes more freely than prose, then with its word spaces.
-- **The gap** is 2 em by default (`gap`); `ornament` prints a mark in its middle, such as ٭.
-- **An overlong hemistich** first tightens its spaces; if it still does not fit, its bayt is set staggered: the ṣadr flush right on its own line, the ʿajuz flush left on the next.
-- **Keeping together.** A bayt is never split between columns or pages, a poem follows the paragraphs' orphan and widow rules, and the line that introduces it («فأنشد يقول:») stays with its first bayts.
-- **Type.** The poem takes the body's face and size; `style` names a paragraph style, which is how a vocalised poem gets the leading its marks need. A poem in Latin transliteration in an English book is set the same way, its ṣadr on the left.
-- **Line numbers.** With `lineNumbers` on, a poem counts one number per bayt, printed in the margin beside it; the ʿajuz of a staggered bayt, on a line of its own, takes no number. `position: 'start'` puts the numbers on the right of every page of an Arabic book. See [Configuration › Line numbers](/en/docs/configuration-notes-references#line-numbers).
+- **Shared hemistich width.** By default, Postext computes the width of the widest hemistich, capped at half the column measure minus the central gap (or set an explicit `width`). Shorter hemistichs stretch to match it — using kashidas first, which poetry permits more generously than prose, and then word spaces.
+- **Central gap and ornament.** The gap defaults to `2 em` (`gap`), and `ornament` places a decorative mark such as `٭` at its centre.
+- **Overlong hemistichs.** If a hemistich exceeds the available half-measure, Postext tightens its word spaces first; if it still will not fit, the bayt sets staggered — the *ṣadr* flush right on one line and the *ʿajuz* flush left on the next.
+- **Pagination integrity.** A bayt never splits across columns or pages, poems obey paragraph widow and orphan limits, and an introductory lead-in line («فأنشد يقول:») stays glued to the opening bayts.
+- **Typography.** Poems inherit the body typeface and size; pass `style` to apply a paragraph style (the cleanest way to give vocalised verse extra leading). Transliterated classical verse in an English book works identically, placing the *ṣadr* on the left.
+- **Line numbering.** When `lineNumbers` is active, Postext counts one number per bayt in the margin (the second line of a staggered bayt does not receive its own number). `position: 'start'` puts line numbers along the right edge on every page of an Arabic book. See [Configuration › Line numbers](/en/docs/configuration-notes-references#line-numbers).
 
-The plain text keeps the poem as written, one bayt per line, and leaves out the kashidas and the ornament. See [`:::verse`](/en/docs/document-format-directives#verse) in the document format.
+Plain-text extraction preserves the poem as written, one bayt per line, omitting inserted kashidas and gap ornaments. See [`:::verse`](/en/docs/document-format-directives#verse) in the document format reference.
 
-**Free verse and Latin poems.** A poem whose lines carry no `||` — modern free verse, or a Latin poem quoted in an Arabic book (`:::verse{dir=ltr lang=en}`) — is set line by line instead: each source line a line of verse, blank lines between stanzas, leading spaces an indent measured from the poem's own start side, a line a little too wide tightened onto one line (`bodyText.verse.tighten`), a longer one turned over with a hanging indent. `bodyText.verse.layout: 'bayt'` sets such a poem as centred single hemistichs instead, as up to postext 1.22. See [`:::verse` › Line by line](/en/docs/document-format-directives#line-by-line).
+**Free verse and Latin poems.** A poem whose lines contain no `||` — modern Arabic free verse, or a quoted Latin poem (`:::verse{dir=ltr lang=en}`) — automatically switches to line-by-line mode: each source line renders as a verse line, blank lines separate stanzas, leading spaces indent from the poem's own start side, slightly overlong lines tighten to fit (`bodyText.verse.tighten`), and longer lines wrap with a hanging indent. Set `bodyText.verse.layout: 'bayt'` if you want separator-free lines centred as single hemistichs, matching behavior up to postext 1.22. See [`:::verse` › Line by line](/en/docs/document-format-directives#line-by-line).
 
 ## Contents and index
 
-**Contents.** Many Arabic books, classical editions above all, print their contents (فهرس or فهرس المحتويات) at the end. `:::toc` prints the contents wherever it stands, so put it in the last chapter under a heading that is left out of it:
+**Contents.** Many Arabic books — especially classical editions — place the table of contents (فهرس or فهرس المحتويات) at the back of the volume. Because `:::toc` renders wherever you place it, simply put it in the final chapter beneath a heading excluded from the contents itself:
 
 ```markdown
 # فهرس المحتويات {toc="false"}
@@ -326,53 +334,53 @@ The plain text keeps the poem as written, one bayt per line, and leaves out the 
 :::toc
 ```
 
-A contents row is set right to left: the number and title on the right, the leader, the page number on the left. A Latin title in an Arabic book keeps its page number on the left, and its own words read left to right.
+Table-of-contents rows flow right to left: chapter number and title on the right, dot leader across the middle, and page number on the left. A Latin chapter title inside an Arabic book still keeps its page number on the left while its own words read left to right.
 
-**Tab stops.** Tab stops in body text work the same way (see [Tabs and tab stops](/en/docs/document-format-inline#tabs-and-tab-stops)): a stop's position is measured from the right edge of the measure, an `end` stop sits at the left, and a leader runs between the parts in visual order. A price list or a list of contents typed as paragraphs, `الفصل الأول :tab 12` under a style whose stop is `{ position: 'end', align: 'end', leader: '.' }`, sets the title on the right and the number on the left, behind dots.
+**Tab stops.** Inline tab stops follow the same mirrored logic (see [Tabs and tab stops](/en/docs/document-format-inline#tabs-and-tab-stops)): positions measure inward from the right edge of the measure, an `end` stop anchors on the left, and leaders bridge the visual gap cleanly. A custom contents row or price list such as `الفصل الأول :tab 12` using `{ position: 'end', align: 'end', leader: '.' }` aligns the title on the right and the number on the left with dots between them.
 
-**Index.** A back-of-book index of an Arabic book sorts its entries in alphabetical (hijāʾī) order and groups them under their first letter. It ignores the definite article: البصرة files under ب, between بدر and بغداد, and prints as written (`index.ignoreArticle`, on by default when the index language is Arabic; الله keeps its article). It also ignores the vowel marks and the tatweel, files أ إ آ ٱ under ا, and sorts ة with ه and ى with ي. The page numbers are joined with the Arabic comma (، ) and a cross-reference reads انظر or انظر أيضًا. An entry with its own `sort` key keeps that key's article. See [Back-of-book index](/en/docs/configuration-notes-references#back-of-book-index).
+**Index.** Arabic back-of-book indexes sort alphabetically in *hijāʾī* order and group entries under their opening letter. Definite articles are ignored during collation (`index.ignoreArticle`, enabled automatically for Arabic indexes, with الله keeping its article): البصرة files under ب between بدر and بغداد while printing with its article intact. Collation also ignores vowel marks and tatweels, normalises أ إ آ ٱ under ا, and sorts ة with ه and ى with ي. Page numbers separate with the Arabic comma (`، `), and cross-references print as انظر or انظر أيضًا. Entries with an explicit `sort` key preserve that key verbatim. See [Back-of-book index](/en/docs/configuration-notes-references#back-of-book-index).
 
-**Citations.** A bibliography in an Arabic book takes the Arabic terms of the citation style language (CSL `ar` locale: ص for a page, مج for a volume, و between two authors, وآخرون for et al.). A numbered marker that the configuration sets (`citations.marker: 'brackets'` or `'parentheses'`) separates with the Arabic comma, `[2، ص 12]`, and keeps its numbers in European digits. The bibliography's title is المراجع. Commas and semicolons written into a CSL style stay as the style has them. A work in another script keeps its own order: a Latin reference in an Arabic note or bibliography is set as an isolate of its direction, so its URL, its quotation marks and its full stop stay with it, and the note stays a right-to-left paragraph. See [Citations](/en/docs/configuration-notes-references#citations).
+**Citations.** Bibliographies in Arabic books adopt the CSL `ar` locale (ص for page, مج for volume, و between two authors, وآخرون for *et al.*) and use المراجع as the bibliography heading. Configured numeric markers (`citations.marker: 'brackets'` or `'parentheses'`) separate locators with an Arabic comma (`[2، ص 12]`) while keeping European digits. Punctuation hardcoded into a CSL style remains untouched. Works in other scripts keep their native reading order: a Latin reference inside an Arabic footnote or bibliography is automatically wrapped as a directional isolate so its URL, quotation marks, and trailing period stay bound to the Latin entry inside a right-to-left paragraph. See [Citations](/en/docs/configuration-notes-references#citations).
 
 ## Fonts
 
-Postext sets each style in one family and does not fall back to another for a missing character, so the face must hold every Arabic letter, mark and digit the book prints. Free faces for books (all under the SIL Open Font License):
+Postext renders each style in a single font family without per-character fallback, so your chosen face must include every Arabic letter, diacritic, and digit your book requires. High-quality open-source book faces (all licensed under the SIL Open Font License) include:
 
 <table>
   <thead>
     <tr>
       <th>Face</th>
       <th>Style</th>
-      <th>Use</th>
+      <th>Best suited for</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td>Amiri</td><td>Naskh after the Būlāq and Amīriyya press type of the early twentieth century; curved kashida, full vocalisation, a matching Latin.</td><td>Classical editions, vocalised text, verse. Regular and bold.</td></tr>
-    <tr><td>Noto Naskh Arabic</td><td>Neutral modern Naskh.</td><td>Modern prose, notes, tables. A variable font: bundle one static file per weight.</td></tr>
-    <tr><td>Scheherazade New</td><td>Simplified traditional Naskh with very clear marks, tall default leading.</td><td>Fully vocalised text, language teaching.</td></tr>
-    <tr><td>Reem Kufi</td><td>Kufi after Fatimid inscriptions.</td><td>Display headings, night and chapter titles.</td></tr>
-    <tr><td>Aref Ruqaa</td><td>Ruqʿa.</td><td>Short display headings and title pages. No kashida: Ruqʿa is not elongated.</td></tr>
+    <tr><td>Amiri</td><td>Classical Naskh inspired by early twentieth-century Būlāq and Amīriyya press types; curved kashidas, full vocalisation, and a harmonised Latin companion.</td><td>Classical editions, vocalised prose, and verse (regular and bold).</td></tr>
+    <tr><td>Noto Naskh Arabic</td><td>Clean, neutral modern Naskh.</td><td>Modern prose, notes, and tables. Note that it ships as a variable font — bundle one static file per weight.</td></tr>
+    <tr><td>Scheherazade New</td><td>Simplified traditional Naskh with exceptionally legible marks and generous vertical metrics.</td><td>Fully vocalised text and language-learning materials.</td></tr>
+    <tr><td>Reem Kufi</td><td>Geometric Kufi inspired by Fatimid inscriptions.</td><td>Display headings, chapter titles, and night headings.</td></tr>
+    <tr><td>Aref Ruqaa</td><td>Expressive Ruqʿa script.</td><td>Short display headings and title pages. Disables kashida automatically, since Ruqʿa is never elongated.</td></tr>
   </tbody>
 </table>
 
-Markazi Text and Noto Kufi Arabic serve modern books (text and headings), and El Messiri modern display. At one nominal size a Naskh face looks smaller than a Latin one: Arabic book text is commonly 13–15 pt where Latin text would be 10–11 pt.
+Markazi Text and Noto Kufi Arabic also pair nicely for contemporary body text and headings, while El Messiri works well for modern display type. Keep optical size in mind: at the same point size, Naskh faces appear smaller than Latin type, so Arabic body text is typically set at 13–15 pt where Latin prose would be 10–11 pt.
 
-- **In the browser and the Sandbox**, Google Fonts and Fontsource serve each family as a file per subset: `latin`, `latin-ext` and `arabic`. The browser loads the `arabic` file only once a character needs it, and a layout measured before it arrives is measured in a fallback face. The Sandbox loads it before the first layout; a host checks it with a sample that holds an Arabic letter (`document.fonts.load('16px Amiri', 'ب')`). The PDF font provider must hand `renderToPdf` the `arabic` file for Arabic text; the provider in [Browser font provider](/en/docs/configuration-pdf-output#browser-font-provider-fontsource--woff2) picks the slice by code point.
-- **In a bundle**, ship the faces whole or subset to the book's characters, keeping the OpenType layout tables (`GSUB`, `GPOS`): the joining forms, ligatures, mark positions and the mirrored brackets live there. A subset without them prints isolated letters.
-- **Missing glyphs** print as the font's empty box; `renderToPdf` reports them per face (`missingGlyph`), and the Sandbox lists them in the Checks panel.
-- **Latin inside Arabic text** is set in the same family. Amiri carries its own Latin; with a Naskh face whose Latin is poor, set long Latin passages in a paragraph style with a Latin face.
+- **Browser and Sandbox font loading.** Google Fonts and Fontsource split each family into script subsets (`latin`, `latin-ext`, `arabic`). Browsers fetch the `arabic` subset lazily only once an Arabic character renders, meaning an early layout pass can accidentally measure a fallback font. The Sandbox preloads the Arabic subset before first layout; custom hosts should await a sample containing an Arabic character (`document.fonts.load('16px Amiri', 'ب')`). Similarly, your PDF font provider must supply the `arabic` slice to `renderToPdf` — see the slice-aware [Browser font provider](/en/docs/configuration-pdf-output#browser-font-provider-fontsource--woff2).
+- **Bundled fonts.** Ship complete font files or preserve OpenType layout tables (`GSUB` and `GPOS`) when subsetting. Contextual joining forms, ligatures, mark positioning, and mirrored brackets all depend on those tables; stripping them reduces Arabic text to disconnected isolated letters.
+- **Missing glyphs.** Uncovered characters render as the font's tofu box. `renderToPdf` flags them per face via `missingGlyph`, and the Sandbox surfaces them in the Checks panel.
+- **Mixed Latin text.** Inline Latin phrases render in the same font family. Amiri includes a well-matched Latin cut; if you choose an Arabic Naskh face whose Latin glyphs feel weak, apply a paragraph style with a dedicated Latin typeface to extended Latin passages.
 
 ## In the Sandbox
 
-Under **Design › Writing system**, the Document language select offers العربية, العربية (مصر) and العربية (المغرب), and **Text direction** and **Digits** show what *Auto* resolves to. **Arabic defaults › Review…** lists what setting the book up for Arabic changes before applying it, with a choice of faces (*Classical*, Amiri; *Modern*, Noto Naskh Arabic with Noto Kufi Arabic headings): the direction and the binding back to *Auto*, running heads and folios in a face with Arabic letters, a leading of 1.75 em, justified text, the region's digits, شكل and جدول numbered by chapter, captions set شكل ١-١: العنوان, chapters numbered الفصل الأول, lists numbered ١- أ- (١) and notes numbered on every page. Every font picker lists the Arabic families first. An Arabic edition added to a book with **Add a language…** gets the same changes, except the settings the book had already set itself (see [Sandbox: books, Word files and saving](/en/docs/sandbox-books-saving)).
+Under **Design › Writing system**, the Document language menu offers العربية, العربية (مصر), and العربية (المغرب), while **Text direction** and **Digits** show what *Auto* resolves to. Clicking **Arabic defaults › Review…** previews every change before applying it and lets you choose a typeface pairing (*Classical* using Amiri, or *Modern* pairing Noto Naskh Arabic with Noto Kufi Arabic headings): resetting direction and binding to *Auto*, switching running heads and folios to an Arabic-capable face, setting 1.75 em leading, justifying body copy, selecting regional digits, numbering شكل and جدول by chapter with colon-separated captions (شكل ١-١: العنوان), numbering chapters as الفصل الأول, configuring `١-` / `أ-` / `(١)` lists, and resetting footnotes on every page. Every font picker surfaces Arabic families first. Adding an Arabic translation with **Add a language…** applies the same defaults without overwriting settings you have already customized (see [Sandbox: books, Word files and saving](/en/docs/sandbox-books-saving)).
 
-The editor gives each line the direction of its first letter: a line of Arabic runs from the right, and the caret and the arrow keys follow the visual order, while the markup inside it (`{…}` attributes, `[^id]`, a `:ref[…]`, maths, link targets) stays left to right. See [Sandbox](/en/docs/sandbox-design-checks#design-panel).
+In the Markdown editor, each line adopts the base direction of its first strong letter: Arabic lines flow from the right with visual caret and arrow-key motion, while embedded markup (`{…}` attributes, `[^id]`, `:ref[…]`, math, and link targets) stays neatly left to right. See [Sandbox](/en/docs/sandbox-design-checks#design-panel).
 
 ## Two complete configurations
 
 ### A modern book in Modern Standard Arabic
 
-A 14 × 21 cm book in Noto Naskh Arabic at 13 pt, headings in Noto Kufi Arabic, chapters numbered الفصل الأول, notes «(١)» numbered on every page, the folio centred at the foot. The direction, the right binding, the digits ٠–٩, the kashida and the bold emphasis come from `locale: 'ar-EG'`:
+A 14 × 21 cm trade book set in 13 pt Noto Naskh Arabic with Noto Kufi Arabic headings, chapters numbered الفصل الأول, parenthesised «(١)» footnotes reset per page, and centred foot folios. Direction, right-hand binding, Mashriqi digits (٠–٩), kashida justification, and bold emphasis all activate automatically from `locale: 'ar-EG'`:
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -418,11 +426,11 @@ const config: PostextConfig = {
 };
 ```
 
-`parity: 'odd'` opens each chapter on a recto, which in this book is a left-hand page. A colon separates a caption's label from its text (شكل ١-٢: …), since the default full stop after Arabic-Indic digits reads as a decimal point.
+Here `parity: 'odd'` starts every chapter on a recto, which in a right-bound book is a left-hand page. Using a colon between caption labels and titles (`شكل ١-٢: …`) avoids visual confusion, since a full stop after Arabic-Indic digits can read like a decimal point.
 
 ### A vocalised classical edition
 
-A 17 × 24 cm edition of a classical text in Amiri at 14 pt, its nights numbered in words, its verse fully vocalised, its folio at the head of the page between dashes, its front matter paginated in abjad letters and its contents at the end:
+A 17 × 24 cm classical edition set in 14 pt Amiri, featuring spelled-out night numbers, fully vocalised verse with generous leading, dashed head folios, abjad-lettered front matter, and a back-of-book table of contents:
 
 ```ts
 const config: PostextConfig = {
@@ -458,22 +466,22 @@ const config: PostextConfig = {
 };
 ```
 
-The chapters start with `:::numbering{format="abjad" startAt=1}` before the introduction and `:::numbering{format="decimal" startAt=1}` before the first night; the poems are `:::verse{style="verse"}` blocks; the last chapter is `# فهرس المحتويات {toc="false"}` followed by `:::toc`. The index needs no setting to ignore the article ال: `index.ignoreArticle` is on for an Arabic index. For an unvocalised reading edition from the same source, add `tashkil: 'strip'` to `bodyText`.
+Start the introduction with `:::numbering{format="abjad" startAt=1}` and switch to `:::numbering{format="decimal" startAt=1}` before the first night; wrap poems in `:::verse{style="verse"}`; and close with a final chapter containing `# فهرس المحتويات {toc="false"}` followed by `:::toc`. The index already ignores ال automatically because `index.ignoreArticle` defaults to on for Arabic. To produce an unvocalised reading edition from the exact same manuscript, simply add `tashkil: 'strip'` to `bodyText`.
 
 ## Known limits
 
-- **Persian, Urdu and Hebrew** get the direction, the digits, the whole-word rules and the right binding, but no built-in words of their own (figures, tables and the index print in English) and no Nastaʿlīq composition: a Nastaʿlīq face is set on a flat baseline.
-- **Block direction** is set on headings and containers; a plain paragraph needs a `:::paragraphs{dir=…}` around it, and there is no `{dir=auto}`.
-- **Opposite-direction islands.** In a block set against the book's direction, captions, contents and index lines follow the document's direction, and a box's icon, marker column and title stay on the flow's start side.
-- **Design text** (running heads, openers, box titles) resolves the bidirectional order line by line, and a text that holds an Arabic letter loses all its letter-spacing, its Latin words included.
-- **Italic design text.** A running head or an opener text set in italics still slants Arabic letters.
-- **Vowel marks** may reach past the edge of a box or a table cell, whose clip does not grow for them; `tashkil` does not remove the marks of captions, table cells and design text.
-- **Numbers.** Citation numbers print in European digits; ordinal words are written in the nominative, definite form that headings use.
-- **Index**: ة is filed under ه, and names are not sorted past ابن or أبو; there are no rhyme or root indexes.
-- **Verse**: no run-in verse inside prose, no strophic forms with a centred refrain beyond single centred lines; a hemistich wider than the measure wraps from the start side, without a hanging indent.
-- **Kashida**: the text copied from the HTML output still holds the inserted tatweels, and kashidas on neighbouring lines are not kept from stacking up one above the other.
-- **Code listings** read left to right in a right-to-left book: each line is set from the box's far side, as an English quotation is, its line numbers in the gutter on its left, its copied text in logical order. Inline code reads left to right too, whatever letter it opens with, and sets its Arabic letters in the face of the text around it (`codeStyle.inline.otherScripts: 'text'`, the default), since few code faces have them. See [Code listings](/en/docs/configuration-styles#code-listings).
-- **Words with no letter** take the script of their context in the running text, headings, lists, captions, notes and cells. A list marker, the label of a cross-reference, a note marker, design text (a folio, a running head of numbers), comic lettering and a paragraph set by the CJK composer are shaped alone, as each browser shapes them.
+- **Persian, Urdu, and Hebrew** inherit right-to-left direction, regional digits, unbroken joined-word rules, and right-edge binding, but do not yet ship localised built-in labels (figure, table, and index terms default to English) or sloped Nastaʿlīq composition — Nastaʿlīq fonts currently set on a flat baseline.
+- **Block direction** applies to headings and `:::` containers; plain paragraphs require wrapping in `:::paragraphs{dir=…}`, and `{dir=auto}` is not supported.
+- **Opposite-direction blocks.** Inside a block running opposite the book's direction, captions, table-of-contents rows, and index lines still follow the document's direction, and a callout box's icon, marker column, and title stay anchored to the main flow's start side.
+- **Design text** (running heads, openers, box titles) resolves bidirectional ordering line by line, and any design text containing an Arabic letter disables letter-spacing across the entire string, including Latin words inside it.
+- **Italic design text.** Running heads or opener elements configured as italic still slant Arabic letters.
+- **Vowel marks** can protrude slightly outside a callout box or table cell whose clip box does not expand for them, and `tashkil` does not strip marks inside captions, table cells, or design text.
+- **Numbers.** Numeric citation markers always render in European digits, and spelled-out ordinals use the nominative definite form suited to headings.
+- **Index collation.** ة files under ه, personal names do not skip prefixes such as ابن or أبو, and specialised rhyme or root indexes are not built in.
+- **Verse.** Run-in verse inside prose and strophic forms with centred refrains (beyond single centred lines) are not supported; a hemistich wider than the measure wraps flush from the start side without a hanging indent.
+- **Kashida.** Text copied from HTML output still includes the inserted tatweel characters, and consecutive lines do not yet suppress vertically stacked kashidas.
+- **Code listings** always read left to right inside right-to-left books: lines align from the left edge (like an English quotation), line numbers sit in the left gutter, and copied text stays in logical order. Inline code also reads left to right regardless of its opening letter, rendering any Arabic letters inside it in the surrounding text face (`codeStyle.inline.otherScripts: 'text'`, default) because most monospace faces omit Arabic glyphs. See [Code listings](/en/docs/configuration-styles#code-listings).
+- **Scriptless tokens** inherit surrounding script context in body text, headings, lists, captions, footnotes, and table cells. List markers, cross-reference labels, footnote markers, design text (folios and numeric running heads), comic lettering, and CJK-composed paragraphs are still shaped in isolation according to each browser's default rules.
 
 ## Sources
 

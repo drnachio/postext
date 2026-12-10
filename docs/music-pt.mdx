@@ -3,21 +3,25 @@
 export const metadata = {
   title: 'Notação musical',
   sidebarTitle: 'Notação musical',
-  description: 'Como o Postext compõe música num livro: notação escrita como texto em ABC, MusicXML, MEI ou Humdrum, gravada na largura da coluna e dividida em sistemas que continuam por colunas e páginas, exemplos musicais numerados como recursos, o estilo de partitura, as saídas e como uma editora de música traz suas partituras',
+  description: 'Como compor partituras com o Postext: notação em texto puro (ABC, MusicXML, MEI ou Humdrum) gravada na largura da coluna, quebra entre sistemas, exemplos numerados e estilo de partitura.',
   lang: 'pt',
   lastUpdated: '2026-10-22',
   readingTime: '12 min',
   order: 37,
-  plainSummary: "Esta página explica como colocar música num livro do Postext. A música é escrita como texto, num dos formatos que músicos e programas de notação já usam, e o Postext desenha a partir dele as pautas, as notas e a letra. Uma peça longa é cortada em linhas de música que continuam na coluna ou na página seguinte, como um parágrafo. Um exemplo musical também pode ser numerado e ter legenda, como uma figura. O visual de todas as partituras (o tamanho da pauta, a fonte musical, os números de compasso) é definido uma vez na configuração. A página termina com o jeito de uma editora de música trabalhar com o Postext e os limites que ainda existem.",
+  plainSummary: "Aqui você vê como incluir partituras e exemplos musicais em um livro feito no Postext. Em vez de inserir imagens estáticas, você escreve ou importa a notação em texto puro — em ABC, MusicXML, MEI ou Humdrum — e o motor grava pautas, notas e letras com nitidez vetorial. Se uma peça for longa, ela se divide automaticamente em sistemas que fluem de uma coluna ou página para a seguinte, sem jamais partir um sistema ao meio. Você também pode numerar e legendar exemplos musicais como figuras, além de centralizar o tamanho da pauta, a fonte musical e os números de compasso na configuração. Por fim, mostramos o fluxo de trabalho recomendado para editoras musicais e as limitações atuais do recurso.",
 };
 
 # Notação musical
 
-**A música é texto no livro; o visual dela é uma configuração.**
+**A música vive como texto no livro; o visual dela vem da configuração.**
 
-No Postext uma partitura é escrita como notação, não desenhada. Um bloco delimitado do capítulo contém a música num de quatro formatos de texto, e o motor a grava com o [Verovio](https://www.verovio.org), a biblioteca de gravação da Music Encoding Initiative. A partitura é gravada na largura da sua coluna e cortada em **sistemas**, as linhas de música que o leitor acompanha da esquerda para a direita. Cada sistema é colocado como um bloco próprio: uma partitura mais longa que o espaço que sobra numa página continua no topo da coluna seguinte e nunca é cortada dentro de um sistema. Tamanho da pauta, fonte musical, números de compasso e espaçamento vêm da [seção `scoreStyle` da configuração](/pt/docs/configuration-resources#estilo-de-partitura), e assim um livro inteiro muda de visual mudando uma configuração.
+No Postext, você não desenha partituras: você escreve a notação. Basta abrir um bloco delimitado no capítulo usando um dos quatro formatos em texto puro suportados para que o motor grave a música com o [Verovio](https://www.verovio.org), a biblioteca de gravação da *Music Encoding Initiative*.
 
-A música é opcional: um documento sem blocos de notação é composto como antes, e o gravador (cerca de 3,7 MB) só é carregado por livros que têm música.
+A partitura é gravada na largura exata da coluna e dividida em **sistemas** — as linhas de pauta que o leitor percorre da esquerda para a direita. Cada sistema funciona como um bloco independente: se a peça ultrapassar o espaço restante da página, ela continua naturalmente no topo da coluna seguinte, sem nunca partir um sistema ao meio.
+
+Tamanho da pauta, fonte musical, numeração de compassos e espaçamento vêm da [seção `scoreStyle` da configuração](/pt/docs/configuration-resources#estilo-de-partitura). Assim, você padroniza ou altera o visual de todas as partituras do livro em um único lugar. O recurso também é totalmente opcional: documentos sem blocos musicais são compostos normalmente, e o gravador (cerca de 3,7 MB) só é carregado quando há música no projeto.
+
+<Illustration name="MusicNotationFlow" data='{"title":"De notação musical em texto a partitura gravada na página","desc":"O Postext lê código ABC, MusicXML, MEI ou Humdrum, grava em vetores nítidos e integra a partitura ao texto e às letras do livro.","caption":"Escreva música em texto puro e o Postext a grava e integra às suas páginas com nitidez vetorial.","sourceTitle":"1. Notação em texto","sourceFormats":"ABC · MusicXML · MEI","engraveTitle":"2. Gravação vetorial","engraveSub":"Pautas e compassos nítidos","pageTitle":"3. Integrada ao livro","pageSub":"Flui com o texto e a letra"}' />
 
 <YouTubeVideo film="music" />
 
@@ -32,14 +36,14 @@ A música é opcional: um documento sem blocos de notação é composto como ant
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>&#96;&#96;&#96;abc</code></td><td>ABC 2.1</td><td>Melodias e exemplos a uma voz, canções com a letra sob as notas. Compacto e fácil de escrever à mão. O gravador lê <strong>uma voz</strong> de uma peça em ABC: escreva as partes num dos outros formatos.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;musicxml</code></td><td>MusicXML 4.0</td><td>Qualquer coisa exportada do Dorico, Sibelius, Finale ou MuseScore. É longo, então é melhor guardá-lo num arquivo de recurso.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;mei</code></td><td>MEI</td><td>Edições críticas e acadêmicas, música antiga.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;humdrum</code>, <code>&#96;&#96;&#96;kern</code></td><td>Humdrum (kern)</td><td>Corais e harmonia a quatro vozes, exemplos de análise: uma coluna separada por tabulações por voz, a mais grave primeiro.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;abc</code></td><td>ABC 2.1</td><td>Melodias, exemplos a uma voz e canções com letra sob as notas. É compacto e prático para digitar direto no texto. Como o gravador lê apenas <strong>uma voz</strong> em ABC, use os outros formatos quando precisar de várias partes ou pautas.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;musicxml</code></td><td>MusicXML 4.0</td><td>Partituras exportadas do Dorico, Sibelius, Finale ou MuseScore. Por ser mais verboso, vale guardá-lo em um arquivo de recurso separado.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;mei</code></td><td>MEI</td><td>Edições críticas, publicações acadêmicas e música antiga.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;humdrum</code>, <code>&#96;&#96;&#96;kern</code></td><td>Humdrum (kern)</td><td>Corais, harmonia a quatro vozes e exemplos analíticos: uma coluna separada por tabulação para cada voz, começando pela mais grave.</td></tr>
   </tbody>
 </table>
 
-Um bloco <code>&#96;&#96;&#96;xml</code> continua sendo uma listagem de código. Um bloco de notação com `{listing}` também fica como listagem, para mostrar o código de uma peça num tutorial.
+Blocos marcados como <code>&#96;&#96;&#96;xml</code> continuam sendo tratados como listagens de código comuns. Se você quiser exibir o código-fonte da própria notação em um tutorial, basta acrescentar `{listing}` ao bloco de música.
 
 ## Uma partitura no texto
 
@@ -76,16 +80,16 @@ w: Já se vai a tar-de, vem che-gan-do a noi-te, a som-bra do dia co-bre to-do o
 ```
 ````
 
-O bloco aceita dois atributos:
+O bloco aceita dois atributos opcionais:
 
-- `alt="…"`: o que é a partitura, para leitores de tela, o PDF etiquetado e o EPUB. Sem ele, leem-se o título e o compositor escritos na notação (`T:` e `C:` em ABC; `<work-title>` e `<creator type="composer">` em MusicXML). O título não é impresso: coloque-o no texto ou numa legenda.
-- `style="…"`: um estilo de partitura com nome do livro (`scoreStyles`), por exemplo um de pauta menor para os exemplos de um quadro.
+- `alt="…"`: descrição da partitura para leitores de tela, PDF etiquetado e EPUB. Quando omitido, o Postext aproveita o título e o compositor declarados na própria notação (`T:` e `C:` em ABC; `<work-title>` e `<creator type="composer">` em MusicXML). Vale lembrar que esse título não é impresso na página: se quiser exibi-lo ao leitor, inclua-o no texto corrido ou em uma legenda.
+- `style="…"`: identificador de um estilo de partitura nomeado do livro (`scoreStyles`) — útil, por exemplo, para compor exemplos com pauta menor dentro de um quadro.
 
-Uma partitura no texto não é numerada nem leva legenda, como uma fórmula em destaque. Ela recebe as margens do seu estilo acima e abaixo, o espaço entre sistemas entre dois sistemas, e o texto que vem depois volta à grade de linhas de base.
+Uma partitura inserida diretamente no fluxo do texto não recebe número nem legenda, funcionando como uma fórmula destacada. Ela respeita as margens superior e inferior do seu estilo, aplica o espaçamento configurado entre os sistemas e, logo após o último sistema, devolve o texto à grade de linhas de base.
 
 ## Exemplos musicais numerados
 
-Um exemplo musical citado no texto («veja o exemplo 3.2») é um recurso do tipo `score`, composto como uma figura: numerado, com legenda, flutuante ou no seu lugar, e citado com `:ref`.
+Quando você precisa citar um trecho na explicação («veja o exemplo 3.2»), o ideal é cadastrá-lo como um recurso do tipo `score`. Ele se comporta como uma figura: ganha numeração automática, legenda, posicionamento flutuante ou fixo no fluxo, e pode ser citado com `:ref`.
 
 ```json
 {
@@ -103,19 +107,19 @@ A cadência de :ref{id="ex-cadencia"} fecha a frase.
 ::resource{id="ex-cadencia"}
 ```
 
-Um recurso do tipo `example` é numerado com o tipo **Exemplo** que vem com o Postext, no idioma do documento: Example, Ejemplo, Exemple, Notenbeispiel, Esempio, Exemplo, 谱例, 譜例, مثال. O tipo é adicionado aos [tipos de recurso](/pt/docs/configuration-resources#tipos-de-recurso) do livro quando um recurso o usa; defina um tipo próprio para outro nome. Num pacote (`preset.json`), o recurso pode apontar para um arquivo de notação em vez de levar o texto:
+Recursos com `typeId: "example"` usam automaticamente o tipo **Exemplo** que acompanha o Postext, já traduzido no idioma do documento: Example, Ejemplo, Exemple, Notenbeispiel, Esempio, Exemplo, 谱例, 譜例, مثال. Esse tipo é adicionado aos [tipos de recurso](/pt/docs/configuration-resources#tipos-de-recurso) do livro assim que um recurso o utiliza; se preferir outro rótulo, basta definir um tipo personalizado. Em um pacote (`preset.json`), o recurso também pode apontar para um arquivo externo em vez de embutir a notação no JSON:
 
 ```json
 { "id": "ex-cadencia", "typeId": "example", "kind": "score", "file": "resources/ex-cadencia.musicxml" }
 ```
 
-Um arquivo terminado em `.abc`, `.musicxml`, `.mei` ou `.krn` é lido como partitura seja qual for o `kind`. A [linha de comando](/pt/docs/command-line) lê esses mesmos arquivos de uma pasta `--resources` como exemplos musicais, e o painel Recursos do Sandbox cria um com **Novo › Nova partitura** ou a partir de um arquivo arrastado para ele.
+Qualquer arquivo terminado em `.abc`, `.musicxml`, `.mei` ou `.krn` é interpretado como partitura, independentemente do `kind`. Na [linha de comando](/pt/docs/command-line), esses arquivos em uma pasta `--resources` são carregados automaticamente como exemplos musicais; no Sandbox, você cria um no painel **Recursos** clicando em **Novo › Nova partitura** ou simplesmente arrastando o arquivo para lá.
 
-Um recurso de partitura fica inteiro: flutua ou é colocado como um único bloco. Uma peça mais longa que uma página vai num bloco de notação, que é cortado entre sistemas.
+Um recurso de partitura nunca é quebrado: ele flutua ou entra na página como um único bloco indivisível. Para peças mais longas que uma página, use um bloco de notação diretamente no capítulo, pois ele sabe dividir a música entre sistemas.
 
 ## O visual de uma partitura
 
-Todas as partituras seguem `scoreStyle`; um estilo com nome por cima muda só o que define:
+Todas as partituras herdam a configuração base de `scoreStyle`, enquanto estilos nomeados sobrescrevem apenas o que você precisar variar:
 
 ```ts
 const config: PostextConfig = {
@@ -131,35 +135,35 @@ const config: PostextConfig = {
 };
 ```
 
-- **Tamanho da pauta**: a altura das cinco linhas. Livros escolares usam de 6 a 7 mm; livros didáticos e métodos, de 5 a 6 mm; exemplos no texto corrido, de 4 a 5 mm.
-- **Fonte musical**: Bravura (o visual gravado tradicional), Leland (mais leve), Petaluma (manuscrita), Leipzig e Gootville.
-- **Fonte do texto**: letra, indicações de andamento e de expressão, na fonte do texto principal se nenhuma outra for definida. Uma palavra mais larga nessa fonte do que na Times do gravador é composta menor, e assim as sílabas nunca se sobrepõem.
+- **Tamanho da pauta**: define a altura das cinco linhas. Livros escolares costumam usar de 6 a 7 mm; métodos e livros didáticos gerais, de 5 a 6 mm; exemplos inseridos no texto corrido ficam confortáveis entre 4 e 5 mm.
+- **Fonte musical**: escolha entre Bravura (o padrão clássico da gravação editorial), Leland (traço mais leve), Petaluma (estilo manuscrito), Leipzig e Gootville.
+- **Fonte do texto**: letras de canções, andamentos e indicações de expressão usam a fonte do texto principal, salvo indicação em contrário. Se uma palavra ficar mais larga nessa fonte do que na Times usada internamente pelo gravador, o Postext reduz ligeiramente o corpo para evitar que as sílabas se sobreponham.
 - **Espaçamento**, **números de compasso**, **espaço entre sistemas**, **margens** e **tinta**.
-- **Sistemas mantidos juntos** (`minSystemsAtBreak`): o mínimo de sistemas que uma partitura deixa no pé de uma coluna ou leva para a seguinte. Com 2, um sistema nunca fica sozinho; uma partitura com menos de quatro sistemas passa inteira.
+- **Sistemas mantidos juntos** (`minSystemsAtBreak`): número mínimo de sistemas que a partitura deixa no pé de uma coluna ou leva para a seguinte. Com `2`, nenhum sistema fica isolado na quebra; partituras com menos de quatro sistemas passam inteiras.
 
-Todos os campos, com tipo e valor padrão, estão em [Configuração › Estilo de partitura](/pt/docs/configuration-resources#estilo-de-partitura). O Sandbox os edita em **Design › Figuras e tabelas › Partituras** e **Estilos de partitura**.
+Você encontra todos os campos, com tipos e padrões, em [Configuração › Estilo de partitura](/pt/docs/configuration-resources#estilo-de-partitura). No Sandbox, esses ajustes ficam em **Design › Figuras e tabelas › Partituras** e **Estilos de partitura**.
 
 ## Em todas as saídas
 
-- **Canvas e HTML**: cada sistema é pintado como traçados vetoriais e texto na tinta da partitura; o visualizador HTML nomeia a partitura com o texto alternativo.
-- **PDF**: desenhos vetoriais, com o texto nas fontes incorporadas do livro. Num PDF etiquetado cada partitura é uma `Figure` com o texto alternativo.
-- **EPUB**: um EPUB fluido mostra os sistemas como SVG em linha, tão largos quanto a coluna de leitura e lidos como uma só imagem; um EPUB de layout fixo mantém as páginas impressas.
-- **Word**: um documento exportado mantém o bloco de notação como foi escrito, como uma listagem de código, e a partitura volta quando o documento é importado de novo.
+- **Canvas e HTML**: cada sistema é renderizado em traços vetoriais e texto na tinta configurada para a partitura; no visualizador HTML, o leitor de tela recebe o texto alternativo.
+- **PDF**: gravação vetorial pura, com os textos compostos nas fontes incorporadas ao livro. Em PDFs etiquetados, cada partitura recebe a tag `Figure` com o texto alternativo.
+- **EPUB**: em edições refluíveis, os sistemas são inseridos como SVGs em linha ajustados à largura da coluna e lidos como uma única imagem; no layout fixo, mantêm exatamente a paginação impressa.
+- **Word**: o documento exportado preserva o bloco de notação tal como foi escrito (como uma listagem de código), permitindo que a partitura volte a ser gravada quando o arquivo for reimportado.
 
 ## Trabalhar com uma editora de música
 
-O Postext compõe o livro em volta da música; o programa de notação continua sendo onde a música é escrita.
+O Postext cuida da diagramação do livro ao redor da música; o software de notação continua sendo o melhor lugar para escrevê-la.
 
-1. Grave ou corrija a música no Dorico, Sibelius, Finale ou MuseScore e exporte cada exemplo como MusicXML (`.musicxml`, sem compressão).
-2. Coloque os arquivos entre os recursos do livro com o tipo `example`. Exemplos curtos a uma voz podem ser escritos em ABC direto no capítulo.
-3. Meça o tamanho da pauta e ajuste a fonte musical do estilo da casa em `scoreStyle`; exemplos em quadros ou margens recebem um estilo com nome.
-4. Componha o livro e confira as quebras de página. Os compassos por sistema dependem da largura da coluna, do tamanho da pauta e do espaçamento.
+1. Edite e revise a música no Dorico, Sibelius, Finale ou MuseScore e exporte cada exemplo em MusicXML sem compressão (`.musicxml`).
+2. Adicione os arquivos aos recursos do livro com o tipo `example`. Exemplos curtos a uma voz podem ser escritos em ABC diretamente no capítulo.
+3. Defina o tamanho da pauta e a fonte musical do projeto editorial em `scoreStyle`, reservando estilos nomeados para exemplos em quadros ou marginais.
+4. Componha o livro e revise as quebras de página — a quantidade de compassos por sistema depende da largura da coluna, do tamanho da pauta e do espaçamento.
 
-A [skill postext-port](/pt/docs/skill) segue esses mesmos passos quando adapta um livro didático de música, um método ou um cancioneiro.
+A [skill postext-port](/pt/docs/skill) segue exatamente esses passos ao adaptar um livro didático de música, um método ou um cancioneiro.
 
 ## Limites
 
-- Os sistemas são preenchidos até a largura da coluna: as quebras de sistema escritas na notação ainda não são respeitadas.
-- O leitor de ABC lê uma só voz.
-- O MusicXML comprimido (`.mxl`) precisa ser descompactado antes.
-- A edição completa de uma partitura (partitura de orquestra, partes cavadas, viradas de página planejadas compasso a compasso) é trabalho de um programa de notação, não de um compositor de livros.
+- Os sistemas preenchem automaticamente a largura da coluna: quebras de sistema manuais marcadas dentro do arquivo de notação ainda não são obedecidas.
+- O leitor de ABC suporta apenas uma única voz.
+- Arquivos MusicXML compactados (`.mxl`) precisam ser descompactados antes da importação.
+- A editoração completa de partituras (grades de orquestra, partes cavadas ou viradas de página planejadas compasso a compasso) continua sendo tarefa de um software de notação, não de um diagramador de livros.

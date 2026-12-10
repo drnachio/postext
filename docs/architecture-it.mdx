@@ -3,35 +3,34 @@
 export const metadata = {
   title: 'Architettura di Postext',
   sidebarTitle: 'Architettura',
-  description: 'Architettura tecnica del motore di impaginazione Postext: i concetti, l’albero del documento, il ritmo verticale, i backend e le prestazioni',
+  description: 'Come funziona il motore di impaginazione Postext: l’albero virtuale del documento, il ritmo verticale, i backend di rendering e la strategia per le prestazioni',
   lang: 'it',
   lastUpdated: '2026-12-07',
   readingTime: '29 min',
   order: 2,
-  plainSummary: "Questa pagina spiega come funziona Postext al suo interno ed è scritta per chi programma. Per prima cosa Postext misura ogni parola senza disegnare nulla sullo schermo, e per questo è molto veloce. Poi calcola dove va ogni riga, ogni immagine e ogni colonna, e tiene questo piano in memoria. Infine disegna le pagine finite come pagina web, come immagine su canvas o come file PDF. Quando cambi una parola, reimpagina le pagine e riusa le misure dei paragrafi che non sono cambiati. La pagina successiva spiega, passo per passo, come vengono collocate le righe e le immagini.",
+  plainSummary: "Questa pagina ti porta dentro Postext per spiegarti come lavora il motore di impaginazione. Prima di disegnare un solo pixel sullo schermo, Postext misura ogni parola in memoria, ed è proprio questo a renderlo così rapido. Sulla base di quelle misure costruisce una mappa completa del documento, dove ogni riga, colonna, immagine e pagina ha già la propria posizione esatta. A quel punto entra in gioco il backend di rendering, che trasforma la mappa in un’anteprima su canvas, in una pagina HTML, in un PDF pronto per la stampa o in un e-book EPUB. Quando modifichi il testo, il motore reimpagina riutilizzando le misure dei paragrafi invariati; nella pagina successiva vedremo questa catena di lavoro passo dopo passo.",
 };
 
 # Architettura di Postext
 
-Se hai lavorato con React, il trucco di fondo lo conosci già. React costruisce in memoria un DOM virtuale, ne calcola le differenze e solo allora tocca il DOM reale del browser. Postext fa la stessa cosa, ma invece di componenti di interfaccia costruisce un albero di **pagine, colonne, blocchi di testo e riquadri di delimitazione**. L’intera geometria di un documento di molte pagine e più colonne, calcolata prima di disegnare un solo pixel. Ogni paragrafo, titolo, immagine, nota a piè di pagina e citazione in evidenza collocato a coordinate esatte, nel rispetto di regole tipografiche secolari che il CSS semplicemente non sa esprimere.
+Se hai già lavorato con React, il principio di fondo ti sarà familiare. React costruisce in memoria un DOM virtuale, calcola ciò che è cambiato e solo allora tocca il DOM reale del browser. Postext applica la stessa idea alla composizione editoriale: costruisce in memoria un albero di **pagine, colonne, blocchi di testo e riquadri di delimitazione**, risolvendo l’intera geometria di un documento multipagina e multicolonna prima ancora di disegnare un solo pixel. Ogni paragrafo, titolo, immagine, nota a piè di pagina e citazione in evidenza raggiunge le proprie coordinate esatte, nel rispetto di regole tipografiche secolari che il CSS non sa esprimere.
 
-Tutto questo è possibile grazie a [`@chenglou/pretext`](https://github.com/chenglou/pretext), una libreria di misurazione del testo che non usa il DOM ed è da 300 a 600 volte più veloce del reflow del browser. Per la storia del progetto (un decennio di tentativi falliti, il collo di bottiglia che li aveva bloccati tutti e la libreria che finalmente lo ha tolto di mezzo), leggi l’[Introduzione](/it/docs/introduction).
+Tutto questo diventa praticabile in JavaScript grazie a [`@chenglou/pretext`](https://github.com/chenglou/pretext), una libreria di misurazione del testo priva di DOM che gira da 300 a 600 volte più veloce del reflow del browser. Se vuoi conoscere la storia del progetto — un decennio di tentativi falliti, il collo di bottiglia della misurazione che li bloccava e come Pretext lo ha eliminato — parti dall’[Introduzione](/it/docs/introduction).
 
 ## L’idea di fondo
 
-Pensa a un documento di 74 pagine su due colonne. Il bilancio annuale di un’azienda, per esempio, o un manuale scolastico fitto di illustrazioni. Lo consegni a Postext e il motore costruisce in memoria l’intera impaginazione: ogni pagina, ogni colonna, la posizione esatta e le dimensioni in pixel di ogni paragrafo. Vuoi sapere che cosa c’è a pagina 72, colonna 2? La risposta è già lì, senza bisogno di disegnare nulla. Il motore ha già deciso dove spezzare ogni paragrafo, dove collocare ogni immagine, come evitare vedove e orfane e come allineare le linee di base tra colonne affiancate.
+Immagina un documento di 74 pagine su due colonne: il bilancio annuale di un’azienda, per esempio, o un manuale scolastico fitto di illustrazioni. Lo affidi a Postext e il motore calcola in memoria l’intera gabbia: ogni pagina, ogni colonna, la posizione esatta e le dimensioni in pixel di ciascun paragrafo. Vuoi sapere che cosa si trova a pagina 72, colonna 2? La risposta è già pronta, senza dover disegnare nulla. Il motore ha già stabilito dove spezzare ogni capoverso, dove far flottare le immagini, come evitare vedove e orfane e come tenere allineate le linee di base tra colonne affiancate.
 
-Ecco perché questo conta così tanto.
+Questo calcolo anticipato non è un semplice trucco per guadagnare velocità: è una necessità tipografica.
 
-Le regole tipografiche dipendono le une dalle altre in modo profondo ed esasperante. Correggi una vedova a pagina 5 (un’ultima riga isolata in fondo a una colonna) riportandola nella colonna precedente. Bene. Ma la modifica accorcia la colonna di pagina 5, il che sposta in avanti il contenuto, il che potrebbe creare un’orfana a pagina 6: una prima riga spinta in una nuova colonna, staccata dal suo paragrafo. Anche solo per *accorgerti* di aver creato un nuovo problema ti serve l’impaginazione dell’intero documento a disposizione per esaminarla. E per *risolverlo* senza crearne un altro altrove devi poter regolare, rimisurare e ricontrollare tutto quanto.
+Le regole editoriali sono legate tra loro da una fitta rete di dipendenze. Immagina di correggere una vedova a pagina 5 — una sola riga finale rimasta isolata in cima a una colonna — richiamando una riga dalla colonna precedente. Così facendo accorci quella colonna, fai scorrere in avanti la prosa attorno e rischi di generare un’orfana a pagina 6: una prima riga lasciata sola al piede della colonna, staccata dal resto del paragrafo. Anche solo per *accorgerti* di questo effetto a catena ti serve l’intera geometria del documento a portata di mano. E per *risolverlo* senza introdurre nuovi difetti altrove devi poter regolare, rimisurare e ricontrollare da una pagina all’altra.
 
-È questa la filosofia del «prima calcola tutto, poi disegna». Non è un espediente per le prestazioni. È l’unico modo di applicare le decine di regole tipografiche interconnesse che i compositori professionisti usano da secoli.
+Prima calcola tutto, poi disegna. È l’unico modo per far rispettare le decine di regole interdipendenti su cui i compositori professionisti lavorano da secoli.
 
 
 ## Concetti fondamentali
 
-Un breve glossario. Il resto del documento dà per scontati questi termini: torna qui ogni volta che uno
-ti sembra poco chiaro.
+Prima di entrare nella pipeline, ecco un breve glossario dei termini che incontrerai nel resto di questa guida. Torna qui ogni volta che vuoi chiarire un concetto al volo.
 
 <table>
   <thead>
@@ -43,67 +42,67 @@ ti sembra poco chiaro.
   <tbody>
     <tr>
       <td><strong>VDT</strong></td>
-      <td>Virtual Document Tree, l’albero virtuale del documento. La struttura dati mutabile, modificata sul posto, che rappresenta l’intero documento: pagine, colonne, blocchi, segmenti in linea e riquadri di delimitazione. È l’analogo di un DOM virtuale, ma per la geometria dell’impaginazione.</td>
+      <td>Virtual Document Tree, l’albero virtuale del documento. È la struttura dati mutabile in memoria che rappresenta l’intero documento impaginato: pagine, colonne, blocchi, segmenti in linea e riquadri di delimitazione. Puoi immaginarlo come un DOM virtuale progettato apposta per la geometria editoriale.</td>
     </tr>
     <tr>
       <td><strong>Pagina</strong></td>
-      <td>Un’area rettangolare di dimensioni fisse. Il motore ragiona per pagine fin dall’inizio. Un documento è una sequenza ordinata di pagine.</td>
+      <td>Un’area rettangolare di formato fisso. Postext ragiona per pagine fin dal primo blocco: un documento è una sequenza ordinata di pagine.</td>
     </tr>
     <tr>
       <td><strong>Colonna</strong></td>
-      <td>Una suddivisione verticale della pagina. Le colonne hanno una larghezza fissa e un’altezza massima. Il testo scorre da una colonna alla successiva, poi alla pagina seguente.</td>
+      <td>Una suddivisione verticale della pagina con giustezza fissa e altezza massima. Il testo scorre da una colonna alla successiva e poi alla pagina seguente.</td>
     </tr>
     <tr>
       <td><strong>Blocco</strong></td>
-      <td>Un’unità di contenuto che occupa spazio verticale in una colonna: paragrafo, titolo, immagine, tabella, citazione, citazione in evidenza o area delle note.</td>
+      <td>Un’unità di contenuto che occupa spazio verticale in una colonna: paragrafo, titolo, immagine, tabella, citazione in blocco, citazione in evidenza o area delle note.</td>
     </tr>
     <tr>
       <td><strong>Riga</strong></td>
-      <td>Una riga di testo misurata all’interno di un blocco, prodotta da Pretext. Ogni riga ha un riquadro di delimitazione e la posizione della sua linea di base.</td>
+      <td>Una singola riga di testo misurata all’interno di un blocco tramite Pretext. Ciascuna porta con sé il proprio riquadro di delimitazione e la coordinata della linea di base.</td>
     </tr>
     <tr>
       <td><strong>Riquadro di delimitazione</strong></td>
-      <td>{'{'}  <code>x, y, width, height</code>  {'}'} in pixel, relativo all’origine della pagina. Ogni nodo del VDT ne ha uno.</td>
+      <td>{'{'}  <code>x, y, width, height</code>  {'}'} in pixel, relativo all’origine della pagina. Ogni nodo del VDT ne possiede uno.</td>
     </tr>
     <tr>
       <td><strong>Risorsa</strong></td>
-      <td>Un elemento non testuale collegato alla prosa tramite id: una bitmap, un SVG, una tabella o un video (<code>Resource</code>, con <code>kind: 'bitmap' | 'svg' | 'table' | 'video'</code>). Le risorse sono numerate per tipo (Figura 1, Tabella 2.1…) al primo rimando e fatte flottare in una fascia in alto o in basso su una pagina vicina a quel rimando.</td>
+      <td>Un elemento non testuale collegato alla prosa tramite ID: una bitmap, un SVG, una tabella o un video (<code>Resource</code>, con <code>kind: 'bitmap' | 'svg' | 'table' | 'video'</code>). Le risorse vengono numerate automaticamente per tipo (Figura 1, Tabella 2.1…) al primo rimando e fatte flottare in una fascia in testa o al piede di una pagina vicina.</td>
     </tr>
     <tr>
       <td><strong>Nota</strong></td>
-      <td>Una nota a piè di pagina o una nota di fine capitolo, scritta nel markdown come marcatore <code>[^id]</code> e definizione <code>[^id]:</code> (vedi <a href="/it/docs/document-format-notes-references#note-a-piè-di-pagina">Note a piè di pagina</a>). Le note a margine, e l’elenco <code>PostextNote</code> che il modello di contenuto accetta, non sono implementate: il motore non legge <code>notes</code>.</td>
+      <td>Una nota a piè di pagina o di fine capitolo, scritta direttamente nel Markdown con il marcatore <code>[^id]</code> e la definizione <code>[^id]:</code> (vedi <a href="/it/docs/document-format-notes-references#note-a-piè-di-pagina">Note a piè di pagina</a>). Le note a margine non sono implementate, e il vecchio array <code>PostextNote</code> accettato dal modello di contenuto viene ignorato dal motore.</td>
     </tr>
     <tr>
       <td><strong>Griglia della linea di base</strong></td>
-      <td>Il reticolo verticale derivato dall’interlinea del corpo del testo (per esempio 24px per 16px/1,5). Ogni linea di base del testo corrente dovrebbe cadere su un suo multiplo, così le righe restano allineate tra colonne e tra pagine affiancate.</td>
+      <td>Il ritmo verticale ricavato dall’interlinea del testo corrente (per esempio 24px per un corpo di 16px con interlinea 1,5). Le linee di base del corpo si ancorano ai multipli di questo passo, così le righe restano allineate tra colonne e pagine affiancate.</td>
     </tr>
     <tr>
       <td><strong>Badness</strong></td>
-      <td>Quanto gli spazi tra le parole di una riga giustificata si allontanano dalla loro larghezza naturale: il quadrato del rapporto di aggiustamento, saturato a 10000. È il costo di base nella divisione in righe di Knuth–Plass.</td>
+      <td>Misura di quanto gli spazi tra le parole di una riga giustificata si tendano o si comprimano rispetto alla loro larghezza naturale: è il quadrato del rapporto di aggiustamento, saturato a 10000, e costituisce il costo base nella divisione in righe di Knuth–Plass.</td>
     </tr>
     <tr>
       <td><strong>Demerits</strong></td>
-      <td>Il costo totale di un possibile punto di a capo in Knuth–Plass: la badness più le penalità (sillabazione, riga finale troppo corta, discordanza di classe di idoneità). L’algoritmo sceglie l’insieme di a capo con il totale di demerits più basso. La divisione di un paragrafo tra due colonne si sceglie allo stesso modo, con la somma più bassa dei costi di vedova, orfana e spazio vuoto.</td>
+      <td>Il costo complessivo di un candidato punto di a capo in Knuth–Plass: la badness sommata alle penalità (sillabazione, riga finale troppo corta, cambio brusco di classe di idoneità). L’algoritmo sceglie la sequenza di interruzioni con il totale di demerits più basso. La divisione di un paragrafo tra due colonne si valuta allo stesso modo, minimizzando la somma dei costi di vedove, orfane e spazio residuo.</td>
     </tr>
     <tr>
       <td><strong>Classe di idoneità</strong></td>
-      <td>Una categoria approssimativa di quanto una riga è stretta o lasca. Righe adiacenti in classi molto diverse (una riga stretta accanto a una molto lasca) comportano un demerit in più, che uniforma la trama del paragrafo.</td>
+      <td>Una fascia approssimativa che indica quanto una riga è stretta o ariosa. Accostare due righe di classi molto distanti (una riga stipata accanto a una molto larga) aggiunge un demerit, mantenendo uniforme il colore tipografico del paragrafo.</td>
     </tr>
     <tr>
       <td><strong>Slack</strong></td>
-      <td>Righe lasciate vuote in fondo a una colonna quando un paragrafo viene spezzato lì o spostato in avanti per intero. Un costo di slack al quadrato (pesato con <code>slackWeight</code>) viene messo a confronto con le penalità di vedova e orfana quando il motore sceglie la divisione.</td>
+      <td>Lo spazio verticale che resta vuoto al piede di una colonna quando un paragrafo viene spezzato prima o spostato per intero nella colonna successiva. Il suo costo al quadrato (pesato da <code>slackWeight</code>) viene bilanciato contro le penalità di vedova e orfana nello scegliere i salti di colonna.</td>
     </tr>
     <tr>
       <td><strong>Backend</strong></td>
-      <td>Una destinazione di rendering che consuma il VDT finito. Oggi ce ne sono quattro: <strong>canvas</strong> (anteprima bitmap), <strong>HTML</strong> (lettura a schermo basata sul DOM), <strong>PDF</strong> (output pronto per la stampa con <code>postext-pdf</code>) ed <strong>EPUB</strong> (<code>postext-epub</code>, il libro come e-book). Tutti e quattro disegnano a partire dalla stessa misurazione (il modulo measure sopra Pretext). Il visualizzatore 3D <code>postext-folio</code> dipinge i suoi fogli con il backend canvas.</td>
+      <td>Una destinazione di rendering che trasforma il VDT finito in output. Oggi ce ne sono quattro: <strong>canvas</strong> (anteprima bitmap), <strong>HTML</strong> (lettura a schermo basata sul DOM), <strong>PDF</strong> (file pronti per la stampa con <code>postext-pdf</code>) ed <strong>EPUB</strong> (e-book con <code>postext-epub</code>). Tutti e quattro disegnano a partire dalle stesse misure prodotte dal modulo measure sopra Pretext; anche il visualizzatore 3D <code>postext-folio</code> dipinge i propri fogli tramite il backend canvas.</td>
     </tr>
     <tr>
       <td><strong>Passata di collocazione</strong></td>
-      <td>Un percorso del contenuto, dal primo all’ultimo blocco, che costruisce un VDT completo: analizza, misura attraverso la cache, colloca testo, elementi flottanti e riquadri, e applica le regole di interruzione e di tenuta.</td>
+      <td>Una scansione del contenuto dal primo all’ultimo blocco che costruisce un VDT completo: analizza, misura attraverso la cache, colloca testo, elementi flottanti e riquadri, e applica le regole di interruzione e di tenuta.</td>
     </tr>
     <tr>
       <td><strong>Round</strong></td>
-      <td>Una nuova esecuzione della passata di collocazione con indicazioni tratte dalla precedente: un limite di fascia, leve di bilanciamento, etichette di pagina o numeri di nota ormai stabili. Ogni tipo di round ha il proprio limite (vedi <a href="/it/docs/architecture-layout-pipeline#il-driver-delle-passate">Il driver delle passate</a>).</td>
+      <td>Una nuova esecuzione della passata di collocazione guidata dalle indicazioni raccolte nella passata precedente, come un limite di altezza delle fasce, leve di bilanciamento, etichette di pagina o numeri di nota ormai stabilizzati. Ogni tipo di round ha un tetto massimo esplicito (vedi <a href="/it/docs/architecture-layout-pipeline#il-driver-delle-passate">Il driver delle passate</a>).</td>
     </tr>
   </tbody>
 </table>
@@ -115,18 +114,18 @@ ti sembra poco chiaro.
 
 **Ecco il percorso che il tuo contenuto compie attraverso il motore:**
 
-1. Il **parser** legge il tuo markdown arricchito e lo trasforma in un elenco piatto di blocchi di contenuto tipizzati: contenuto e struttura, ancora nessuna posizione
-2. Una **passata di collocazione** percorre quell’elenco una volta e costruisce il VDT. Misura ogni blocco con Pretext alla larghezza della colonna in cui il blocco sta per entrare, colloca testo, elementi flottanti e riquadri in pagine e colonne, e applica strada facendo le regole di interruzione e di tenuta
-3. Il **driver** (`buildDocument`) ripete la passata quando una decisione richiede il risultato di un’impaginazione completa: un indice che stampa i numeri di pagina, un riquadro a tutta larghezza che deve pareggiare le colonne sopra di sé, una colonna rimasta corta. Ogni ripetizione prende indicazioni dalla passata precedente, e ogni tipo di ripetizione ha il proprio limite
-4. Il **VDT finale** è la geometria completa dell’impaginazione: ogni elemento conosce il suo numero di pagina, la colonna assegnata, la posizione e il riquadro di delimitazione. Il documento è interamente «composto» prima di qualsiasi rendering
-5. Un **backend** percorre il VDT finito e lo disegna nel formato di destinazione: una bitmap rasterizzata su canvas, un albero DOM di elementi HTML posizionati, un documento PDF con i font incorporati o un EPUB. Lo stesso VDT alimenta tutti e quattro; scegliere un backend è solo una decisione sull’output
+1. Il **parser** legge il Markdown arricchito e lo trasforma in una sequenza piatta di blocchi di contenuto tipizzati: puro testo e struttura semantica, senza ancora alcuna coordinata.
+2. Una **passata di collocazione** percorre quell’elenco una volta e costruisce il VDT. Misura ciascun blocco con Pretext esattamente alla giustezza della colonna in cui sta per entrare, colloca testo, elementi flottanti e riquadri in pagine e colonne, e applica lungo il cammino le regole di interruzione e di tenuta.
+3. Il **driver delle passate** (`buildDocument`) ripete la passata quando una decisione dipende dal risultato dell’impaginazione a valle: un indice che deve stampare i numeri di pagina definitivi, un riquadro a tutta larghezza le cui colonne superiori vanno pareggiate, o una colonna rimasta troppo corta. Ogni nuovo round eredita le indicazioni del precedente, e ogni tipo di round ha un limite rigoroso.
+4. Il **VDT finito** custodisce l’intera geometria della pubblicazione: ogni elemento conosce il proprio numero di pagina, la colonna, le coordinate e il riquadro di delimitazione. Il documento è interamente composto prima ancora che qualsiasi renderer entri in scena.
+5. Un **backend** legge il VDT finito e produce il formato scelto: una bitmap rasterizzata su canvas, un albero di elementi HTML posizionati, un PDF con i font incorporati oppure un pacchetto EPUB. Poiché tutti e quattro partono dallo stesso VDT, cambiare formato di esportazione non altera mai l’impaginazione.
 
 
 ## Livello di input
 
 ### Modello di contenuto
 
-Il modello di contenuto è una filosofia almeno quanto una struttura dati. Descrivi *che cosa* dire, non *come* impaginarlo. Le decisioni di impaginazione le prende il motore.
+Il modello di contenuto è una filosofia tanto quanto una struttura dati: descrivi *che cosa* dire, non *come* disporlo in pagina. Le scelte di impaginazione spettano al motore.
 
 <Illustration name="ContentModel" data='{"title": "Modello di contenuto: markdown, risorse, note", "desc": "L’input di Postext separa il markdown (ordine di lettura e struttura semantica) dalle risorse (bitmap, SVG, tabelle) e dalle note. Il motore risolve per ID i rimandi in linea :ref e gli inserimenti ::resource e produce il VDT.", "caption": "Il markdown possiede l’ordine di lettura; le risorse possiedono i dati visivi.", "contentTitle": "PostextContent", "markdown": "markdown", "markdownSub": "ordine di lettura + :ref / ::resource per id", "resources": "resources[]", "resourcesSub": "bitmap, SVG, tabelle", "notes": "metadata", "notesSub": "titolo, autore, date", "resolveMarker": "risolti per id: :ref{id=…}, ::resource{id=…}", "engineLabel": "motore", "vdtLabel": "VDT"}' />
 
@@ -163,10 +162,11 @@ interface Resource {
 }
 ```
 
-Le **risorse** portano i dati visivi: didascalie, testo alternativo e un contenuto specifico per tipo. I contenuti binari (bitmap, SVG) vivono *fuori banda*: la risorsa conserva solo un `fileId` e il renderer lo risolve al momento di disegnare (la Sandbox tiene i byte in IndexedDB). Le risorse tabella sono l’eccezione: il loro `TableModel` (una griglia di celle con unioni e allineamenti) viaggia in linea, perché sono dati strutturati, non byte.
-Le **note** si scrivono nel markdown: un marcatore `[^id]` dove la nota è citata e una definizione `[^id]:`, un paragrafo a sé in qualsiasi punto del capitolo. Il motore numera le note nell’ordine in cui vengono citate per la prima volta e compone ciascuna al piede della colonna che contiene la riga che la cita, sotto un breve filetto, oppure dopo l’ultimo blocco del capitolo con `footnotes.placement: 'chapterEnd'` (vedi [Note a piè di pagina](/it/docs/document-format-notes-references#note-a-piè-di-pagina) e [Configurazione → Note a piè di pagina](/it/docs/configuration-notes-references#note-a-piè-di-pagina)). Il modello di contenuto accetta ancora un array `notes`, ma nessuna fase della pipeline lo legge.
+Le **risorse** custodiscono i dati visivi: didascalie, testo alternativo e un contenuto specifico per ciascun tipo. I file binari (bitmap e SVG) vivono *fuori banda*: la risorsa conserva soltanto un `fileId`, che ogni renderer risolve al momento del disegno (la Sandbox, ad esempio, salva quei byte in IndexedDB). Fanno eccezione le risorse tabella: poiché un `TableModel` è una griglia strutturata di celle con unioni e allineamenti anziché byte grezzi, viaggia direttamente in linea.
 
-Questa separazione è una scelta progettuale precisa, e conta più di quanto sembri. Il markdown possiede l’*ordine di lettura* e la *struttura semantica*: che cosa viene prima, che cosa è un titolo, dove è citata una nota e che cosa dice. L’array delle risorse possiede i *dati visivi*: dimensioni delle immagini, testo delle didascalie, celle delle tabelle. Tenendoli separati, lo stesso markdown si può impaginare in modi del tutto diversi cambiando soltanto la configurazione. Un’impaginazione accademica a due colonne e un articolo di blog a una colonna possono condividere lo stesso contenuto di partenza. E il motore può prendere decisioni di collocazione (come rimandare un’immagine alla colonna successiva perché qui non entra) senza mai toccare il tuo contenuto sorgente.
+Le **note** si scrivono nel Markdown stesso: un marcatore `[^id]` indica il richiamo nella prosa e una definizione `[^id]:`, come paragrafo a sé stante in qualsiasi punto del capitolo, ne fornisce il testo. Il motore numera le note nell’ordine della prima citazione e le compone sotto un breve filetto al piede della colonna che le cita, oppure alla fine del capitolo con `footnotes.placement: 'chapterEnd'` (vedi [Note a piè di pagina](/it/docs/document-format-notes-references#note-a-piè-di-pagina) e [Configurazione → Note a piè di pagina](/it/docs/configuration-notes-references#note-a-piè-di-pagina)). Il modello di contenuto accetta ancora un array `notes` per compatibilità di tipo, ma nessuna fase della pipeline lo legge.
+
+Tenere separata la prosa dai media è una scelta progettuale precisa, e ripaga subito. Il Markdown governa l’*ordine di lettura* e la *struttura semantica* — che cosa viene prima, quali righe sono titoli, dove viene citata una nota — mentre l’array `resources` governa i *dati visivi*: dimensioni delle immagini, didascalie e celle delle tabelle. Grazie a questa separazione, lo stesso sorgente Markdown può fluire in un’impaginazione accademica a due colonne o in un articolo a colonna singola cambiando soltanto la configurazione. Altrettanto importante, il motore può far slittare una figura alla colonna o alla pagina successiva quando lo spazio scarseggia senza mai toccare il tuo testo sorgente.
 
 ```typescript
 // Example: a simple article with a referenced figure
@@ -196,13 +196,13 @@ Italy by 1465 and France by 1470.
 };
 ```
 
-Le risorse sono collegate alla prosa tramite id, e **fare riferimento a una risorsa basta per inserirla**. Il rimando in linea `:ref{id="printing-press"}` fa due cose insieme: mostra nel testo corrente il numero calcolato della risorsa («Fig. 1») e, al primo rimando nell’ordine di lettura, *fa flottare* la risorsa sulla pagina, riservando una fascia in alto o in basso vicino a quel rimando, esattamente come farebbe un compositore tipografico. Non devi mai collocare la figura una seconda volta. Per la risorsa occasionale che deve stare in un punto preciso del flusso, `::resource{id="…"}` su una riga a sé è un inserimento di blocco facoltativo: viene disegnato in linea solo quando il `placement.position` risolto della risorsa è `'here'` (che la esclude dagli elementi flottanti); per una risorsa flottante vale come un semplice rimando in più. Chi scrive non deve mai pensare alla collocazione. Ci pensa il motore.
+Le risorse si collegano alla prosa tramite ID e **citare una risorsa basta per collocarla**. Un rimando in linea `:ref{id="printing-press"}` svolge due compiti insieme: inserisce nel testo corrente l’etichetta numerata («Fig. 1») e, alla prima comparsa nell’ordine di lettura, *fa flottare* la risorsa in una fascia in testa o al piede di una pagina vicina, proprio come farebbe un compositore. Non dovrai mai inserire la figura una seconda volta. Quando invece un elemento deve apparire in un punto esatto del flusso, `::resource{id="…"}` su una riga a sé funziona come inserimento opzionale di blocco: viene reso in linea soltanto se il `placement.position` risolto della risorsa è `'here'` (che esclude il galleggiamento), mentre per una risorsa flottante si comporta come un normale rimando. Chi scrive si concentra sul testo; al posizionamento pensa il motore.
 
 <Illustration name="ReferenceResolution" data='{"title": "Risoluzione dei rimandi", "desc": "Il sorgente markdown rimanda a una figura, dentro il testo, con :ref{id=printing-press}. L’array delle risorse fornisce, per ID, il contenuto vero e proprio. Il motore risolve il rimando, mostra il numero calcolato nel testo e fa flottare la figura in una fascia in cima alla pagina.", "caption": "I rimandi nel markdown sono solo nomi. Il motore li cerca tra le risorse, li numera e fa flottare la figura vicino al rimando.", "markdownTitle": "markdown", "markdownLine1": "# The Art of Typography", "markdownLine2": "movable type, shown in", "markdownLine3": ":ref{id=printing-press} …", "resourcesTitle": "resources[]", "resourceLine": "{ id: &#39;printing-press&#39;, kind: &#39;bitmap&#39;, … }", "notesTitle": "::resource{id=…}", "noteLine": "inserimento facoltativo per la collocazione &#39;here&#39;", "resolveLabel": "risolvi", "outputTitle": "pagina impaginata", "outputFigure": "[ Figura 1 — flottante in una fascia ]", "outputFootnote": "…shown in Fig. 1…"}' />
 
 ### Configurazione
 
-Ogni aspetto della pipeline di impaginazione è controllato da `PostextConfig`. La rassegna completa delle sezioni (pagina, impaginazione, testo corrente, titoli, elenchi, matematica, intestazioni e piè di pagina…) si trova nella pagina <a href="/it/docs/configuration">Configurazione</a>; quelle più rilevanti per questo documento sono:
+Ogni fase della pipeline di impaginazione risponde a `PostextConfig`. La guida completa — formato pagina, gabbia, testo corrente, titoli, elenchi, matematica, intestazioni e piè di pagina — si trova nella pagina <a href="/it/docs/configuration">Configurazione</a>. Le sezioni che incidono più direttamente sull’architettura spiegata qui sono:
 
 <table>
   <thead>
@@ -215,27 +215,27 @@ Ogni aspetto della pipeline di impaginazione è controllato da `PostextConfig`. 
   <tbody>
     <tr>
       <td><code>bodyText</code> / <code>headings</code></td>
-      <td>Penalità per campo di vedove, orfane e righe finali troppo corte, regole di tenuta, limiti di giustificazione, sillabazione: vedi <a href="/it/docs/configuration-text#testo-corrente">Configurazione → Testo corrente</a></td>
+      <td>Penalità configurabili per campo per vedove, orfane e righe finali corte, regole di tenuta, margini di giustificazione e sillabazione: vedi <a href="/it/docs/configuration-text#testo-corrente">Configurazione → Testo corrente</a></td>
       <td>Misurazione, regole di interruzione e di tenuta, bilanciamento</td>
     </tr>
     <tr>
       <td><code>tableStyle</code></td>
-      <td>Tipografia delle celle, bordi, raggio degli angoli, riempimenti di intestazione e corpo per le risorse <code>kind: 'table'</code>, più le varianti con nome di <code>tableStyles</code> che una tabella sceglie con <code>table.styleId</code>: vedi <a href="/it/docs/configuration-resources#stile-delle-tabelle">Configurazione → Stile delle tabelle</a></td>
+      <td>Tipografia delle celle, bordi, raggio degli angoli e fondi di intestazione e corpo per le risorse <code>kind: 'table'</code>, oltre alle varianti con nome in <code>tableStyles</code> selezionate tramite <code>table.styleId</code>: vedi <a href="/it/docs/configuration-resources#stile-delle-tabelle">Configurazione → Stile delle tabelle</a></td>
       <td>Collocazione delle risorse</td>
     </tr>
     <tr>
       <td><code>captionStyle</code></td>
-      <td>Tipografia delle didascalie delle risorse: l’etichetta numerata e il testo descrittivo. Vedi <a href="/it/docs/configuration-resources#stile-delle-didascalie">Configurazione → Stile delle didascalie</a></td>
+      <td>Tipografia delle didascalie delle risorse, sia per l’etichetta numerata sia per il testo descrittivo: vedi <a href="/it/docs/configuration-resources#stile-delle-didascalie">Configurazione → Stile delle didascalie</a></td>
       <td>Collocazione delle risorse</td>
     </tr>
     <tr>
       <td><code>diagramStyle</code></td>
-      <td><code>singleInk</code> + <code>inkColor</code>: ricolora i diagrammi SVG con tinte di un solo inchiostro ricavate dalla luminanza, così le figure si riproducono fedelmente quando si stampa con un unico colore piatto. Vedi <a href="/it/docs/configuration-resources#stile-dei-diagrammi">Configurazione → Stile dei diagrammi</a></td>
+      <td><code>singleInk</code> e <code>inkColor</code>: ricolora i diagrammi SVG in tinte di un solo inchiostro ricavate dalla luminanza, così le illustrazioni risultano nitide nella stampa monocromatica a tinta piatta. Vedi <a href="/it/docs/configuration-resources#stile-dei-diagrammi">Configurazione → Stile dei diagrammi</a></td>
       <td>Backend</td>
     </tr>
     <tr>
       <td><code>resourceTypes</code></td>
-      <td>Numerazione delle risorse per tipo: modelli, formati dei contatori, ambiti di azzeramento, collocazione flottante predefinita. Vedi <a href="/it/docs/configuration-resources#tipi-di-risorsa">Configurazione → Tipi di risorsa</a></td>
+      <td>Numerazione tipizzata delle risorse: modelli, formati dei contatori, ambiti di azzeramento e collocazione flottante predefinita. Vedi <a href="/it/docs/configuration-resources#tipi-di-risorsa">Configurazione → Tipi di risorsa</a></td>
       <td>Strutturazione del contenuto, collocazione delle risorse</td>
     </tr>
   </tbody>
@@ -243,24 +243,24 @@ Ogni aspetto della pipeline di impaginazione è controllato da `PostextConfig`. 
 
 ### Strategia di parsing
 
-Il parsing è di proposito il passo più semplice della pipeline. Il markdown entra ed esce come elenco piatto di blocchi di contenuto tipizzati (`ContentBlock`, in `packages/postext/src/parse/`): un titolo, un paragrafo con i suoi segmenti in linea, una voce di elenco, una direttiva. Il risultato è memorizzato (`parseMarkdownMemo`), così le passate di una stessa costruzione analizzano il testo una volta sola, e lo stesso vale per una costruzione successiva dello stesso testo. I rimandi alle risorse si risolvono per ID sull’array `resources[]` all’inizio di ogni passata di collocazione. Anche le definizioni delle note (paragrafi che si aprono con `[^id]:`) lasciano il flusso in quel momento e vengono conservate per id per i marcatori che le citano; l’array `notes[]` non viene letto.
+Il parsing è volutamente la fase più semplice dell’intera pipeline. Il Markdown entra ed esce come sequenza piatta di blocchi di contenuto tipizzati (`ContentBlock`, in `packages/postext/src/parse/`): titoli, paragrafi con i rispettivi segmenti in linea, voci di elenco e direttive. Il risultato è memorizzato (`parseMarkdownMemo`), così le varie passate di una stessa elaborazione — e le ricostruzioni successive di un testo invariato — analizzano il sorgente una sola volta. All’inizio di ogni passata di collocazione i rimandi alle risorse vengono risolti per ID sull’array `resources[]`, mentre le definizioni delle note (i paragrafi che iniziano con `[^id]:`) escono dal flusso principale e restano indicizzate per ID a disposizione dei marcatori che le citano; il vecchio array `notes[]` viene ignorato.
 
-Consideralo un inventario: «c’è un titolo, poi un paragrafo di 200 parole, poi un rimando a una figura, poi un altro paragrafo». Nessuna misura. Nessun posizionamento. Nessuna decisione di impaginazione. Un `VDTBlock` esiste solo dopo che la passata di collocazione ha misurato un blocco e gli ha dato un posto.
+Pensa all’uscita del parser come a un semplice inventario strutturato: «c’è un titolo, poi un paragrafo di 200 parole, un rimando a una figura e un altro paragrafo». Nessuna misura, nessuna coordinata, nessuna decisione di gabbia. Un `VDTBlock` nasce soltanto quando la passata di collocazione misura un blocco e gli assegna un posto sulla pagina.
 
 
 ## Albero virtuale del documento (VDT)
 
-Immagina di chiedere a un compositore professionista di impaginare un libro intero, ma invece di consegnarti pagine stampate ti consegna un foglio di calcolo. Ogni riga è un elemento. Ogni cella è una misura precisa: «il titolo è a (40, 30), il primo paragrafo inizia a (40, 78) ed è alto 144px, l’immagine va in cima alla colonna 2 di pagina 3...». Quel foglio di calcolo è il VDT.
+Immagina di chiedere a un maestro compositore di impaginare un intero libro e, anziché consegnarti le bozze stampate, ti restituisca un foglio di calcolo. Ogni riga è un elemento; ogni cella registra coordinate esatte: «il titolo sta a (40, 30), il primo paragrafo parte a (40, 78) ed è alto 144px, la figura si ancora in cima alla colonna 2 di pagina 3…». Quel foglio di calcolo è il VDT.
 
-L’albero virtuale del documento è la struttura dati centrale di Postext: un albero mutabile, modificato sul posto, che rappresenta ogni pagina, colonna, blocco e riga, ciascuno con un riquadro di delimitazione preciso. Quando `buildDocument` restituisce il risultato, il VDT *è* la risposta. Puoi chiedere «che cosa c’è a pagina 72, colonna 2?» senza disegnare un solo pixel.
+L’albero virtuale del documento è la struttura dati portante di Postext: un albero mutabile, costruito sul posto, che rappresenta ogni pagina, colonna, blocco e riga con il relativo riquadro di delimitazione. Quando `buildDocument` restituisce il risultato, il VDT *è* l’impaginazione finita: puoi chiedergli «che cosa c’è a pagina 72, colonna 2?» senza aver disegnato un solo pixel.
 
 ### Perché mutabile
 
-È lo stesso approccio delle pipeline di rendering dei motori di gioco, dove uno stato del mondo condiviso e mutabile viene aggiornato da sistemi successivi in un ciclo serrato. E per la stessa ragione.
+Postext adotta lo stesso schema delle pipeline di rendering nei motori di gioco, dove uno stato condiviso e mutabile viene aggiornato da sistemi successivi dentro un ciclo serrato — e per la stessa identica ragione: evitare il costo delle allocazioni.
 
-Una passata di collocazione riempie l’albero sul posto. Apre una pagina, vi aggiunge colonne, sottrae l’altezza di un blocco dall’`availableHeight` della colonna in cui il blocco finisce e chiude le colonne di una fascia nel punto in cui un riquadro a tutta larghezza la taglia. Un libro ha migliaia di blocchi, e un albero immutabile (come il DOM virtuale di React) allocherebbe un oggetto nuovo per ciascuno di questi passi. Per questo i nodi sono oggetti semplici e la passata scrive direttamente su di essi.
+Una passata di collocazione popola l’albero sul posto. Apre una pagina, vi aggiunge le colonne, sottrae l’altezza di ogni blocco collocato dall’`availableHeight` della colonna e chiude le colonne superiori quando un riquadro a tutta larghezza taglia la pagina. Un libro intero racchiude migliaia di blocchi: un albero immutabile (come il DOM virtuale di React) allocherebbe nuovi oggetti contenitore a ogni singolo passo. Lavorare su oggetti semplici e mutabili mantiene ogni passata snella e velocissima.
 
-Una passata conclusa non viene ritoccata. Quando `buildDocument` ha bisogno di un altro tentativo (un limite di fascia, una leva di bilanciamento), ripete la passata a partire dal contenuto e ottiene un albero nuovo. L’albero della passata precedente resta com’era, così il driver può confrontare i due, tenere il migliore o prendere alcune pagine da ciascuno. La cache delle misure rende sostenibile la ripetizione: un paragrafo il cui testo, i cui font e la cui larghezza non sono cambiati si legge dalla cache invece di essere misurato di nuovo.
+Una volta terminata la passata, però, il suo albero non viene più ritoccato. Quando `buildDocument` ha bisogno di un altro tentativo — per limitare l’altezza di una fascia flottante o azionare una leva di bilanciamento — rilancia la passata di collocazione dal contenuto e costruisce un VDT nuovo di zecca. L’albero precedente resta intatto, permettendo al driver di confrontare le due soluzioni, tenere la migliore o persino scegliere pagine da entrambi. E grazie alla cache delle misure (indicizzata per testo, font e giustezza della colonna), ripetere una passata costa pochissimo.
 
 ### Struttura
 
@@ -268,7 +268,7 @@ Una passata conclusa non viene ritoccata. Quando `buildDocument` ha bisogno di u
 
 ### Definizioni dei tipi
 
-Le forme qui sotto sono **semplificate a scopo espositivo**: le definizioni reali in `packages/postext/src/vdt.ts` hanno molti altri campi orientati al rendering (stringhe di font, colori, punti elenco, rendering matematici, slot grafici). Qui conta la struttura:
+Le forme qui sotto sono **semplificate a scopo espositivo**: le definizioni reali in `packages/postext/src/vdt.ts` includono molti altri campi dedicati al rendering (stringhe di font, colori, marcatori di elenco, rendering matematici, slot grafici). Qui conta la struttura:
 
 ```typescript
 // Simplified — see packages/postext/src/vdt.ts for the full definitions
@@ -369,69 +369,69 @@ interface BoundingBox {
 }
 ```
 
-Alcuni di questi campi meritano una nota:
+Alcuni di questi campi meritano un’attenzione particolare:
 
-- **`isLastLine`** guida il rendering giustificato: le righe finali sono disegnate in bandiera anche quando il paragrafo è giustificato, tranne le righe finali *troppo piene*, i cui spazi tra le parole si comprimono per rientrare nella giustezza (la semantica di distribuzione della colla di TeX).
-- **`sourceStart`/`sourceEnd` e `plainStart`/`plainEnd`** sono mappe che riportano ogni riga al markdown originale e al testo semplice del blocco: rendono possibile la sincronizzazione di cursore e selezione nelle integrazioni con un editor.
-- **`VDTResourceTableLayout`** (con le sue voci `VDTResourceTableCell`) contiene la geometria completa di una risorsa tabella impaginata: i bordi x delle colonne, i bordi y delle righe e i rettangoli di ogni cella con le relative righe di contenuto misurate, così ogni backend disegna la stessa tabella.
-- **`dirty` e `snappedToGrid`** vengono scritti quando un blocco è collocato e non li legge nessuna fase né alcun backend. `dirty` parte da `true` su un blocco nuovo e passa a `false` quando il blocco viene collocato; il motore non tiene traccia delle modifiche sull’albero, ripete la passata di collocazione (vedi [Il driver delle passate](/it/docs/architecture-layout-pipeline#il-driver-delle-passate)). `snappedToGrid` vale `true` sulla prima parte di un blocco di testo dopo la quale il flusso torna sulla griglia (vedi [Sistema del ritmo verticale](#sistema-del-ritmo-verticale)).
-- **`balancing`** indica quali leve del bilanciamento delle colonne hanno spostato o allungato il blocco; un blocco che il bilanciamento ha lasciato stare non ne ha (vedi [Bilanciamento delle colonne](/it/docs/architecture-layout-pipeline#bilanciamento-delle-colonne)).
-- **`computePageTextExtent(page)`** è una piccola funzione pubblica che restituisce l’estensione verticale effettivamente occupata dal testo su una pagina (didascalie degli elementi flottanti comprese). Le sovrapposizioni di debug la usano perché le linee della griglia della linea di base coprano solo il testo reale, non il fondo vuoto della pagina.
+- **`isLastLine`** guida il rendering giustificato: le righe finali di un paragrafo vengono disegnate a bandiera anche quando il testo è giustificato, tranne le righe finali *troppo piene*, i cui spazi tra le parole si comprimono per rientrare nella giustezza (secondo la semantica di distribuzione della colla di TeX).
+- **`sourceStart`/`sourceEnd` e `plainStart`/`plainEnd`** mappano ogni riga impaginata al Markdown originale e al testo semplice del blocco, rendendo possibile la sincronizzazione di cursore e selezione negli editor interattivi.
+- **`VDTResourceTableLayout`** (con le relative voci `VDTResourceTableCell`) custodisce l’intera geometria di una risorsa tabella impaginata — i bordi x delle colonne, i bordi y delle righe e i riquadri di ciascuna cella con le rispettive righe misurate — affinché ogni backend disegni esattamente la stessa tabella.
+- **`dirty` e `snappedToGrid`** vengono registrati durante la collocazione e non sono letti da fasi successive o backend. `dirty` parte da `true` su un blocco nuovo e passa a `false` quando il blocco è collocato: anziché tracciare sottoalberi modificati, il motore ripete direttamente una passata pulita quando occorre (vedi [Il driver delle passate](/it/docs/architecture-layout-pipeline#il-driver-delle-passate)). `snappedToGrid` vale `true` sul primo frammento di testo dopo il quale la colonna torna sulla griglia (vedi [Sistema del ritmo verticale](#sistema-del-ritmo-verticale)).
+- **`balancing`** registra quali leve del bilanciamento delle colonne hanno spostato o esteso il blocco; i blocchi non toccati dal bilanciamento lo omettono (vedi [Bilanciamento delle colonne](/it/docs/architecture-layout-pipeline#bilanciamento-delle-colonne)).
+- **`computePageTextExtent(page)`** è una piccola funzione pubblica di supporto che restituisce l’estensione verticale effettivamente occupata dal testo su una pagina (comprese le didascalie degli elementi flottanti). Le sovrapposizioni di debug la usano per fermare le guide della griglia alla fine del contenuto reale, senza rigare il fondo vuoto della pagina.
 
 ## Sistema del ritmo verticale
 
-Tieni controluce un libro ben composto. Le righe della pagina di sinistra coincidono con quelle della pagina di destra. La linea di base della riga 5 nella colonna 1 sta esattamente alla stessa altezza della linea di base della riga 5 nella colonna 2. Questo è il ritmo verticale, ed è una delle prime cose che un occhio esperto controlla quando valuta la qualità tipografica. È anche uno dei tratti che distinguono Postext.
+Tieni controluce un libro ben stampato: vedrai le righe della pagina di sinistra coincidere con quelle della pagina di destra. Allo stesso modo, la linea di base della riga 5 nella colonna 1 sta esattamente alla stessa altezza della linea di base della riga 5 nella colonna 2. Questo è il ritmo verticale, uno dei primi dettagli che un occhio allenato controlla e uno dei tratti distintivi di Postext.
 
-Quando entrambe le colonne contengono solo testo corrente dello stesso corpo, l’allineamento è banale: ogni riga ha la stessa altezza, quindi le linee di base coincidono da sole. La difficoltà arriva nel momento in cui una colonna contiene un titolo di corpo maggiore, un’immagine di altezza arbitraria in pixel o dello spazio in più attorno a una citazione in blocco. Questi elementi «rompono» la griglia: il contenuto sotto di essi si sposta di una quantità che non è un multiplo dell’incremento della linea di base, e di colpo le linee di base di quella colonna non sono più allineate con quelle della colonna accanto. L’armonia visiva è perduta.
+Quando due colonne affiancate contengono soltanto testo corrente dello stesso corpo, far coincidere le linee di base è naturale: ogni riga avanza della stessa altezza. Le cose si complicano appena in una colonna compare un titolo di corpo maggiore, un’immagine alta un numero arbitrario di pixel o una citazione in blocco con il proprio margine interno. Questi elementi «escono» dalla griglia di una misura che non è multipla dell’interlinea, mandando fuori sincronia le linee di base rispetto alla colonna vicina e spezzando l’armonia della doppia pagina.
 
-L’obiettivo è recuperarla: le linee di base del testo corrente in colonne adiacenti devono allinearsi orizzontalmente, anche quando titoli, immagini o altri elementi di altezza non standard compaiono in una colonna e non nell’altra.
+Il compito di Postext è ristabilire quell’allineamento in automatico: le linee di base del testo corrente in colonne adiacenti e su pagine affrontate devono restare agganciate tra loro, anche quando titoli, immagini o riquadri compaiono su un lato solo.
 
 ### Griglia della linea di base
 
-Tutto si ancora a un solo numero. Il documento definisce un valore `baselineGrid` ricavato dall’interlinea del testo corrente: per esempio, un testo corrente composto a `16px` con una `line-height` di `1.5` produce una griglia della linea di base di `24px`. Ogni linea di base del testo corrente deve cadere su un multiplo di questo valore. Questo è il patto.
+Tutto ruota attorno a un unico passo. Ogni documento calcola un valore `baselineGrid` a partire dall’interlinea del corpo: per esempio, un testo composto a `16px` con `line-height` pari a `1.5` produce una griglia della linea di base di `24px`. Ogni linea di base del testo corrente dovrebbe cadere su un multiplo di questo intervallo. È il patto di fondo.
 
 ### Elementi che rompono la griglia
 
-Alcuni elementi rompono inevitabilmente la griglia perché la loro altezza non è un multiplo di `baselineGrid`:
+Alcuni blocchi escono inevitabilmente dalla griglia perché la loro altezza naturale non è un multiplo di `baselineGrid`:
 
-- **Titoli** (corpo maggiore, interlinea diversa)
+- **Titoli** (corpo maggiore e interlinea propria)
 - **Immagini** (altezza arbitraria in pixel)
-- **Tabelle** (altezza variabile)
-- **Citazioni in blocco** (possono usare un corpo o un padding diversi)
-- **Aree delle note** (le note al piede di una colonna e il loro filetto: l’area del testo della colonna finisce sopra di esse)
+- **Tabelle** (altezze di riga e spaziature variabili)
+- **Citazioni in blocco** (spesso con corpo o margini verticali dedicati)
+- **Aree delle note** (le note al piede di una colonna e il loro filetto, sopra cui si arresta l’area del testo)
 
 ### Come il flusso torna sulla griglia
 
 <Illustration name="VerticalRhythm" data='{"title": "Allineamento del ritmo verticale", "desc": "La colonna 1 contiene un titolo che sfasa di 12 pixel la griglia della linea di base. Mentre posiziona il titolo, il motore arrotonda per eccesso l’altezza usata nella colonna alla riga di griglia successiva, aggiungendo 12 pixel sotto il titolo, così la riga successiva di testo corrente ricade sulla griglia. La colonna 2 resta sempre allineata.", "caption": "Lo spazio sotto un elemento che rompe la griglia si arrotonda alla griglia quando l’elemento viene posizionato, così le linee di base delle colonne restano allineate.", "column1": "Colonna 1", "column2": "Colonna 2", "bodyLine": "Riga di testo corrente", "bodyBaseline": "Riga di testo corrente (linea di base: 24px)", "heading": "Titolo (alto 36px)", "adjustment": "+12px di spazio di correzione", "backOnGrid": "Testo corrente (di nuovo sulla griglia)", "aligned": "allineate", "legendTitle": "Allineamento alla griglia durante il posizionamento", "legendSteps": ["1. Componi il blocco: prima le righe, poi lo spazio sotto (marginBottom)", "2. Arrotonda per eccesso l’altezza usata nella colonna alla riga di griglia successiva", "3. Il blocco successivo comincia lì, quindi lo spazio sotto è un minimo", "4. snapToGrid: false mantiene lo spazio esatto fino al blocco successivo che si allinea"]}' />
 
-La griglia si mantiene al momento del posizionamento, blocco per blocco. Nessuna passata successiva percorre le colonne in cerca di scarti. Le righe del testo corrente sono alte una riga di griglia, quindi una serie di testo corrente che comincia sulla griglia ci resta. Quando la passata di posizionamento ha composto un blocco che può lasciare la griglia, arrotonda per eccesso l’altezza usata nella colonna alla riga di griglia successiva prima che cominci il blocco seguente. I blocchi che si allineano in questo modo sono:
+Postext mantiene la griglia al momento della collocazione, blocco per blocco, senza bisogno di una passata correttiva finale. Poiché ogni riga di testo corrente è alta esattamente un passo della griglia, qualsiasi sequenza di prosa che parte sulla griglia vi rimane. Quando la passata di collocazione chiude un blocco capace di uscire dalla griglia, arrotonda per eccesso l’altezza accumulata nella colonna fino alla riga di griglia successiva prima di collocare il blocco seguente. I blocchi che attivano questo riallineamento sono:
 
-- l’ultimo titolo di una serie di titoli (i titoli consecutivi si susseguono senza allineamento, e l’ultimo riallinea il testo che li segue);
+- l’ultimo titolo di una serie di titoli (i titoli consecutivi si impilano naturalmente senza riallinearsi tra loro, e l’ultimo riporta sulla griglia la prosa successiva);
 - l’ultima voce di un elenco, qualunque sia la spaziatura tra le voci;
-- una formula in evidenza;
-- un riquadro, un listato di codice, e una figura o tabella inserita in linea;
-- l’ultimo paragrafo di un contenitore `:::paragraphs` e una poesia `:::verse`, che hanno un’interlinea propria.
+- le formule matematiche in evidenza;
+- i riquadri, i listati di codice e le figure o tabelle inserite in linea;
+- l’ultimo paragrafo di un contenitore `:::paragraphs` e ogni poesia in `:::verse`, perché entrambi adottano un’interlinea propria.
 
-Lo spazio sotto il blocco (`marginBottom`) si conta prima dell’arrotondamento, quindi il margine è un minimo e la griglia decide il resto. Nella figura, la colonna 1 contiene un titolo alto 36px su una griglia di 24px, senza margine sotto. Il suo piede cade 12px oltre una riga di griglia, l’allineamento aggiunge 12px, e la riga successiva di testo corrente comincia sulla griglia, pari alla riga accanto nella colonna 2. Con un `marginBottom` di 16px il piede sarebbe a 52px, e l’allineamento lo arrotonderebbe a 72px.
+Lo spazio sotto il blocco (`marginBottom`) viene sommato *prima* dell’arrotondamento: il margine funge quindi da soglia minima e la griglia assorbe il resto. Nella figura qui sopra, un titolo alto 36px senza margine inferiore poggia su una griglia da 24px. Poiché supera di 12px una riga di griglia, il riallineamento aggiunge 12px sotto di esso, facendo cadere la prima riga di prosa sulla griglia, esattamente in pari con la colonna 2. Se lo stesso titolo avesse un `marginBottom` di 16px, il suo piede arriverebbe a 52px e l’arrotondamento lo porterebbe a 72px.
 
-Le fasce degli elementi flottanti mantengono la griglia a modo loro, come descritto nella [Fase 4](/it/docs/architecture-layout-pipeline#fase-4-posizionamento-delle-risorse): una fascia in alto si arrotonda per eccesso a righe di griglia intere, e un elemento flottante in basso si ancora in modo che l’ultima linea di base della sua didascalia stia sulla griglia. Il bilanciamento delle colonne aggiunge il suo spazio in righe di griglia intere, quindi anch’esso mantiene la griglia.
+Le fasce degli elementi flottanti preservano la griglia con regole dedicate (spiegate nella [Fase 4](/it/docs/architecture-layout-pipeline#fase-4-posizionamento-delle-risorse)): una fascia in testa si arrotonda per eccesso a multipli interi della griglia, mentre un elemento flottante al piede si ancora in modo che l’ultima linea di base della didascalia poggi su una riga di griglia. Anche il bilanciamento delle colonne distribuisce lo spazio in multipli interi, lasciando intatto il ritmo verticale.
 
-Niente confronta una colonna con un’altra. Ogni colonna comincia sulla griglia e ogni allineamento ci ritorna, quindi le righe di colonne adiacenti, e di pagine affiancate, coincidono senza una seconda passata.
+Aspetto decisivo: nessuna colonna ha bisogno di interrogare la sua vicina. Poiché ogni colonna parte sulla griglia e ogni blocco che la interrompe vi fa ritorno, le linee di base di colonne adiacenti e pagine affiancate restano sincronizzate in una sola passata.
 
-**Rinunciare.** `snapToGrid: false` mantiene invece lo spazio esatto sotto un blocco. Si può impostare su `headings` (per tutti i livelli, per un livello o per uno stile di titolo), su uno stile di paragrafo, su uno stile di riquadro e su `codeStyle`. Il testo dopo un blocco del genere può restare fuori griglia fino al blocco successivo che si allinea. Il testo dentro un riquadro segue l’interlinea propria del riquadro e non ha griglia.
+**Disattivare il riallineamento.** Impostando `snapToGrid: false` si mantiene invece lo spazio esatto sotto un blocco. Puoi configurarlo su `headings` (per tutti i livelli, per un singolo livello o per uno stile di titolo), su uno stile di paragrafo, su uno stile di riquadro e su `codeStyle`. La prosa che segue un blocco non riallineato può restare fuori griglia finché il successivo blocco agganciato non ristabilisce il passo. Il testo interno a un riquadro segue sempre l’interlinea del riquadro stesso e ignora la griglia di pagina.
 
 
 ## Interfaccia dei backend
 
-Esiste una sola fonte di verità per la misurazione del testo (il modulo di misura sopra le metriche dei font del canvas di Pretext), e ogni backend disegna a partire dallo stesso VDT finito che essa ha prodotto.
+Postext si appoggia a un’unica fonte di verità per la misurazione del testo — il modulo di misura costruito sopra le metriche dei font su canvas di Pretext — e ogni backend disegna a partire dal medesimo VDT finito.
 
-È una scelta deliberata, e ha una ragione decisiva: **il modo in cui misuri il testo deve corrispondere esattamente al modo in cui lo disegni.** Supponi che la misurazione usi le metriche dei font del canvas, ma che un backend di rendering usi una libreria PDF con tabelle di crenatura leggermente diverse. L’impaginazione non corrisponderebbe all’output. Righe che il motore ha misurato come contenute in 320px potrebbero eccedere o restare corte una volta disegnate. Ogni pixel di scarto è una bugia. Misurando una volta e disegnando ovunque a partire dalla geometria risultante, i backend non possono essere in disaccordo: divisioni di riga, altezze delle colonne e posizionamento delle risorse sono congelati nel VDT prima che qualunque backend entri in azione.
+Questo vincolo risponde a una necessità inderogabile: **misurazione e rendering devono concordare al pixel.** Se il motore misurasse il testo con le metriche del canvas mentre un backend PDF si affidasse alle tabelle di crenatura leggermente diverse di un’altra libreria, righe calcolate per entrare in 320px potrebbero andare a capo prima o sbordare sulla pagina stampata. Anche un solo pixel di scarto tradisce la tipografia. Misurando una volta sola e congelando a capo, altezze delle colonne e coordinate delle figure dentro il VDT prima che qualsiasi backend intervenga, Postext garantisce che ogni formato rispecchi fedelmente la stessa impaginazione.
 
-Per questo il backend PDF, per esempio, non rimisura il testo: consuma un VDT finito e traduce le sue coordinate in pixel in punti PDF. Le metriche del canvas sono la fonte di verità; il PDF è un mezzo di trasporto. Chi usa `renderToPdf` (dal pacchetto `postext-pdf`) passa lo stesso VDT che passerebbe a `renderToCanvas` o `renderToHtml`, e i tre output sono garantiti concordi.
+Ecco perché `renderToPdf` (nel pacchetto `postext-pdf`) non rimisura mai il testo: legge il VDT finito e converte direttamente le sue coordinate in pixel in punti PDF. Le metriche del canvas sono la fonte di verità; il PDF è un formato di trasporto. Passando lo stesso `VDTDocument` a `renderToCanvas`, `renderToHtml` e `renderToPdf`, otterrai identici a capo e identica divisione in pagine.
 
 ### Superficie dell’API
 
-I backend sono semplici funzioni su `VDTDocument`, non una gerarchia di classi. Non c’è un’interfaccia `PostextBackend`: solo i punti d’ingresso di rendering di ogni output e le funzioni di supporto che servono:
+I backend sono semplici funzioni su `VDTDocument`, non una gerarchia di classi. Non esiste un’interfaccia `PostextBackend`: trovi direttamente i punti d’ingresso di rendering per ciascun output e le relative funzioni di supporto:
 
 ```typescript
 // Canvas (from 'postext')
@@ -458,9 +458,15 @@ renderToEpub(docs, options): Promise<Uint8Array>;
 renderToScorm(docs, options): Promise<Uint8Array>;
 ```
 
-Poiché i dati binari delle risorse viaggiano fuori banda, ogni backend risolve i `fileId` a modo suo. Il backend canvas tiene un registro di `CanvasImageSource` decodificate: l’applicazione ospite registra ogni bitmap o SVG una volta con `registerResourceImage(fileId, image)` e il renderer lo cerca al momento del disegno. Il backend HTML riceve nelle opzioni un resolver `resourceImageUrl(fileId)` ed emette tag `<img>` che puntano a qualunque URL (URL di oggetti, data URI, percorsi di CDN) l’applicazione ospite restituisca. Il backend PDF riceve un fornitore `resourceBytes` e incorpora i byte veri e propri; anche il generatore EPUB ne riceve uno e salva ogni immagine una sola volta come file del libro. Una risorsa video si disegna come il suo fotogramma di copertina, una bitmap come le altre; il backend HTML riceve anche un resolver `resourceVideoUrl(fileId)` per i file video che riproduce, e il generatore EPUB salva quei file sotto `media/`. Il backend PDF disegna il segno di riproduzione e il codice QR come tracciati vettoriali sopra il fotogramma di copertina e, quando `video.linkPoster` è attivo, vi mette sopra un’annotazione di collegamento URI che apre `video.link`; in un PDF con tag il collegamento si unisce alla `Figure` del fotogramma, il cui testo alternativo comincia con il nome del tipo (*Video: …*). Le risorse tabella non hanno bisogno di niente di tutto questo: il loro modello è in linea, e ogni backend disegna le celle dalla geometria della tabella nel VDT.
+Poiché i dati binari delle risorse vivono fuori banda, ogni backend risolve i `fileId` nel modo più adatto al proprio formato:
 
-`renderToHtmlIndexed` merita una nota: oltre alla stringa HTML completa, restituisce una scomposizione per pagina e per blocco (`HtmlRenderIndex`), così chi la chiama può confrontarla con un rendering precedente e aggiornare solo i sottoalberi del DOM il cui HTML è davvero cambiato: è il percorso dell’anteprima dal vivo nella Sandbox.
+- **Canvas** mantiene un registro di oggetti `CanvasImageSource` decodificati: l’applicazione ospite registra ciascuna bitmap o SVG una volta sola con `registerResourceImage(fileId, image)` e il renderer la recupera al momento del disegno.
+- **HTML** riceve una callback `resourceImageUrl(fileId)` nelle opzioni ed emette tag `<img>` che puntano a qualunque URL (object URL, data URI o percorsi CDN) restituito dall’applicazione ospite, oltre a un resolver `resourceVideoUrl(fileId)` per i file video riproducibili.
+- **PDF ed EPUB** accettano entrambi un fornitore `resourceBytes`: il backend PDF incorpora direttamente i byte dell’immagine nel documento, mentre il generatore EPUB salva ogni immagine una sola volta nell’archivio e ripone i file video sotto `media/`.
+- **I video su carta** vengono disegnati tramite il loro fotogramma di copertina come normali bitmap. Il backend PDF traccia in vettoriale l’icona di riproduzione e l’eventuale codice QR sopra il fotogramma e, quando `video.linkPoster` è attivo, vi applica un’annotazione URI cliccabile verso `video.link`. Nei PDF accessibili con tag, quel collegamento entra nell’elemento `Figure` del fotogramma, il cui testo alternativo inizia con il nome del tipo (*Video: …*).
+- **Le tabelle** non richiedono alcun resolver: il loro `TableModel` viaggia in linea e ogni backend disegna le celle attingendo direttamente alla geometria della tabella nel VDT.
+
+Una menzione speciale va a `renderToHtmlIndexed`: oltre alla stringa HTML completa, restituisce una mappa per pagina e per blocco (`HtmlRenderIndex`), consentendo all’editor — come nella Sandbox di Postext — di confrontarla con il rendering precedente e aggiornare solo i sottoalberi del DOM realmente cambiati.
 
 ### Backend
 
@@ -519,90 +525,57 @@ Poiché i dati binari delle risorse viaggiano fuori banda, ogni backend risolve 
   </tbody>
 </table>
 
-I quattro backend e il visualizzatore Folio consumano lo stesso `VDTDocument`. La separazione tra `postext` (che esporta i backend canvas e HTML) e `postext-pdf` (che esporta il backend PDF) riguarda solo le dipendenze: il percorso PDF si porta dietro `pdf-lib` e `@pdf-lib/fontkit`, e la maggior parte delle integrazioni web non ne ha bisogno. Installa `postext-pdf` solo quando vuoi davvero produrre byte PDF. `postext-epub` è un pacchetto a sé per lo stesso motivo, e serve solo per gli e-book; `postext-scorm` si basa su di esso e impacchetta il contenuto del generatore EPUB per le piattaforme di apprendimento, quindi non è un backend a sé. La riga di comando non è un quinto backend: `postext-cli` esegue questi stessi generatori dove non c’è un browser. I file Word stanno accanto (`postext/word`): `semanticDocx` scrive i capitoli Markdown e i loro stili in un `.docx`, senza impaginazione; `formattedDocx` scrive le pagine della stessa catena di `VDTDocument` da cui nasce il PDF; e `applyDocxEdits` riporta nel Markdown le correzioni fatte nell’uno o nell’altro. `readDocx` con `wordToPostext` leggono come Markdown qualsiasi altro file Word.
+I quattro backend principali e il visualizzatore Folio consumano lo stesso `VDTDocument`. Separare `postext` (canvas e HTML) da `postext-pdf` alleggerisce i pacchetti web: l’esportazione PDF porta con sé `pdf-lib` e `@pdf-lib/fontkit`, quindi installi `postext-pdf` solo quando devi davvero generare file PDF. Lo stesso vale per `postext-epub`, dedicato agli e-book, mentre `postext-scorm` si appoggia direttamente su di esso per confezionare corsi destinati alle piattaforme LMS anziché costituire un backend indipendente. Analogamente, `postext-cli` non è un backend a parte: esegue gli stessi generatori fuori dal browser.
 
-**Dove gira l’impaginazione:** il motore misura il testo su un canvas, quindi gira ovunque gliene si dia uno. In un browser la pipeline gira sul thread principale (`buildDocument`) oppure dentro un Web Worker dedicato (`createLayoutWorker` da `postext/worker`); il percorso del worker è l’integrazione consigliata per le applicazioni guidate dall’interfaccia, perché tiene la misurazione e le passate di posizionamento fuori dal thread principale, supporta l’annullamento a favore dell’ultima richiesta tramite `AbortSignal`, e possiede una propria cache di misurazione e una propria cache di rasterizzazione della matematica, così le ricomposizioni successive restano economiche. Vedi [Configurazione → Eseguire l’impaginazione in un Web Worker](/it/docs/configuration-programmatic-usage#eseguire-limpaginazione-in-un-web-worker) per lo schema di integrazione completo. Fuori da un browser, la [riga di comando](/it/docs/command-line) esegue la stessa pipeline con Skia al posto del canvas del browser, così un libro si divide nelle stesse pagine in un terminale, in uno script o su un server di build.
+Accanto ai backend vive l’interoperabilità con Word in `postext/word`: `semanticDocx` esporta i capitoli Markdown e i relativi stili in un `.docx` non impaginato per la revisione editoriale; `formattedDocx` esporta le pagine impaginate dalla stessa catena di `VDTDocument` che genera il PDF; `applyDocxEdits` riporta nel Markdown le modifiche fatte in uno dei due; e `readDocx`, abbinata a `wordToPostext`, importa qualsiasi file Word convertendolo in Markdown.
+
+**Dove gira l’impaginazione:** poiché il motore misura il testo attraverso un’API canvas, può girare ovunque ne sia disponibile una. Nel browser la pipeline può girare sul thread principale (`buildDocument`) oppure in un Web Worker dedicato tramite `createLayoutWorker` (`postext/worker`). Per le applicazioni interattive il percorso del worker è caldamente consigliato: tiene misurazione e passate di collocazione fuori dal thread dell’interfaccia, supporta l’annullamento *last-wins* con `AbortSignal` e mantiene tra una ricomposizione e l’altra le proprie cache persistenti delle misure e dei raster matematici (vedi [Configurazione → Eseguire l’impaginazione in un Web Worker](/it/docs/configuration-programmatic-usage#eseguire-limpaginazione-in-un-web-worker)). Fuori dal browser, la [riga di comando](/it/docs/command-line) sostituisce il canvas del browser con Skia, così lo stesso libro si divide esattamente nelle stesse pagine da terminale, in uno script CI o su un server di build.
 
 ## Strategia delle prestazioni
 
-Tra uno strumento lento e uno che sembra magico c’è un fattore di circa 10. Un’impaginazione da 500 ms vuol dire che chi scrive vede uno scatto ogni volta che cambia una parola. Un’impaginazione da 50 ms sembra istantanea, come se il documento fosse sempre stato lì. Quel fattore non si recupera dopo con una toppa: va previsto nel progetto fin dal primo giorno.
+Nell’impaginazione interattiva, un fattore 10 nella velocità separa uno strumento frustrante da uno che sembra istantaneo. Un’impaginazione da 500 ms produce uno scatto visibile a ogni battitura; una da 50 ms scompare dietro la scrittura. Questo margine non si recupera con ritocchi tardivi: va progettato nel cuore dell’architettura.
 
-Pensa a che cosa deve affrontare il motore: migliaia di blocchi di testo su centinaia di pagine, impaginati di nuovo a ogni modifica, e più volte quando l’impaginazione ha bisogno dei suoi giri. I motori dei videogiochi hanno lo stesso tipo di problema (elaborare migliaia di oggetti, tra geometria, fisica, illuminazione e IA, 60 volte al secondo) e lo risolvono non ripetendo il lavoro già fatto. Postext applica questo principio a ciò che gli costa di più, cioè misurare il testo.
+La sfida è concreta: migliaia di blocchi distribuiti su centinaia di pagine, da reimpaginare potenzialmente dopo ogni modifica e su più round di convergenza. I motori dei videogiochi affrontano un problema analogo — aggiornare migliaia di entità 60 volte al secondo — evitando il lavoro ridondante. Postext applica lo stesso principio all’operazione più costosa: misurare il testo.
 
 ### Principi
 
-1. **Calcolo in memoria.** L’intero VDT sta in memoria. Durante l’impaginazione non si legge
-   il DOM. Il DOM si tocca solo alla fine, durante il rendering.
+1. **Calcolo in memoria.** L’intero VDT vive in memoria, senza alcuna lettura del DOM durante l’impaginazione. Il DOM viene toccato solo alla fine, in fase di rendering.
 
-2. **Passate complete su misure in cache.** Una nuova esecuzione della passata di collocazione non
-   cerca che cosa è cambiato: colloca di nuovo il documento a partire dal primo blocco. Ce lo si può
-   permettere perché la misurazione, la parte costosa, è in cache per paragrafo (principio 5). Una
-   passata che non cambia nulla del testo, dei font o della larghezza di un paragrafo legge le sue
-   righe dalla cache.
+2. **Passate complete su misure in cache.** Quando una passata di collocazione viene rilanciata, non cerca di calcolare un diff sul vecchio albero: ricostruisce il documento in modo pulito dal primo blocco. Resta velocissima perché la misurazione — la parte onerosa — è memorizzata in cache per singolo paragrafo (Principio 5). Qualsiasi paragrafo il cui testo, font e giustezza non siano cambiati recupera le proprie righe direttamente dalla cache.
 
-3. **Giri limitati.** Ogni tipo di nuova esecuzione ha un limite fisso (vedi
-   [Il driver delle passate](/it/docs/architecture-layout-pipeline#il-driver-delle-passate)), e il bilanciamento delle colonne ne ha uno per documento oltre a uno
-   per segmento, così un libro di molti capitoli non può consumare passate all’infinito. Il costo di una build
-   si può misurare passata per passata: `BuildDocumentOptions.onPass` riporta ogni passata e il suo tempo reale.
+3. **Round limitati.** Ogni tipo di ripetizione ha un tetto rigido di iterazioni (vedi [Il driver delle passate](/it/docs/architecture-layout-pipeline#il-driver-delle-passate)), e il bilanciamento delle colonne impone sia un limite per segmento sia un limite sull’intero documento, così un libro con molti capitoli non può mai innescare passate infinite. Puoi profilare ogni build passata per passata con `BuildDocumentOptions.onPass`, che registra ciascuna passata e il suo tempo effettivo.
 
+4. **Velocità di Pretext.** Misurare il testo da 300 a 600 volte più in fretta del reflow del browser permette al motore di tentare soluzioni speculative — confrontare giustezze di colonna, punti di sillabazione e lievi ritocchi di crenatura e tracking — senza mai bloccare il thread principale.
 
-4. **La velocità di Pretext.** Misurare il testo a 300–600 volte la velocità del DOM permette al motore di
-   rimisurare il testo in via speculativa (provando larghezze di colonna, punti di sillabazione e ritocchi
-   di tracking diversi) senza bloccare il thread principale.
+5. **Cache di misurazione a più livelli.** Il modulo di misura (`packages/postext/src/measure/`) mantiene una cache ad alto livello indicizzata per testo, font, giustezza e ogni opzione rilevante per l’impaginazione, stratificata sopra la cache di `prepare()` di Pretext e una cache delle larghezze grezze. Rimisurare un paragrafo invariato si riduce alla lettura da una mappa. Quando cambiano le varianti caricate di una famiglia di font, il motore invalida automaticamente le larghezze e le voci Pretext di quella famiglia, e ogni cache scarta i blocchi obsoleti al primo accesso tramite tracciamento generazionale: così le larghezze dei glifi si aggiornano appena i web font terminano il caricamento, senza alcun intervento da parte dell’applicazione ospite. Per svuotare esplicitamente tutte le famiglie puoi chiamare `clearMeasurementCache()`.
 
-5. **Cache di misurazione a più livelli.** Il modulo di misurazione (`packages/postext/src/measure/`) tiene
-   una cache di misurazione esplicita con chiave su testo, font, larghezza e ogni opzione che influisce
-   sull’impaginazione, sopra la cache di `prepare()` di Pretext e una cache delle larghezze del testo grezzo.
-   Rimisurare un paragrafo invariato costa una ricerca in una mappa. Quando cambiano le varianti di una famiglia,
-   il motore scarta le larghezze di quella famiglia e la cache di Pretext, e una cache di misurazione scarta i
-   blocchi composti in quella famiglia alla ricerca successiva (porta con sé la generazione in cui è stata
-   riempita), così le larghezze dei glifi sono corrette quando i font finiscono di caricarsi, senza alcuna
-   chiamata da parte dell’applicazione ospite; `clearMeasurementCache()` scarta tutte le famiglie.
+6. **Divisione in righe sul percorso critico.** Il ciclo dei nodi attivi di Knuth–Plass è stato ottimizzato per l’esecuzione serrata: i nodi attivi si compattano sul posto man mano che escono di scena, e i candidati vengono deduplicati per `(riga, classe di idoneità)` in modo che per ciascuna coppia sopravviva solo il percorso con il totale di demerits più basso. I punti di a capo risultanti sono matematicamente identici, solo calcolati molto più in fretta. Lo stesso algoritmo è implementato anche in Rust (`rust/crates/linebreak`) e distribuito come modulo WebAssembly incorporato che esegue esattamente la stessa aritmetica nello stesso ordine, da due a tre volte più veloce. Sul thread principale del browser, WebAssembly si compila in background; finché non è pronto — o negli ambienti in cui WebAssembly manca o è bloccato — subentra senza scarti la versione in TypeScript. Chiama `initLineBreaker()` per anticipare la compilazione, oppure `useWasmLineBreaker(false)` per restare sull’implementazione TypeScript.
 
-6. **Divisione in righe sul percorso critico.** La gestione dei nodi attivi di Knuth-Plass è stata riscritta
-   per la velocità: l’insieme attivo si compatta sul posto man mano che i nodi escono, e i candidati vengono
-   deduplicati per (riga, classe di idoneità), così per ogni chiave sopravvive solo il nodo con meno demerits.
-   I risultati dell’algoritmo sono identici: gli stessi insiemi di interruzioni, solo calcolati più in fretta.
-   Lo stesso algoritmo è scritto anche in Rust (`rust/crates/linebreak`) e compilato in WebAssembly,
-   incorporato nel pacchetto: fa la stessa aritmetica nello stesso ordine, da due a tre volte più
-   veloce, e risponde ovunque il modulo sia stato compilato. Sul thread principale di una pagina si
-   compila in background; fino ad allora, o dove WebAssembly manca o è rifiutato, risponde quello in
-   TypeScript. `initLineBreaker()` anticipa la compilazione; `useWasmLineBreaker(false)` lascia ogni
-   paragrafo a quello in TypeScript.
+7. **Build fuori dal thread principale.** Il punto d’ingresso `postext/worker` esegue l’intera pipeline di impaginazione dentro un Web Worker dedicato. Il thread principale invia `{ content, config }` con un `AbortSignal`; il worker registra i font (trasferiti come `ArrayBuffer`), esegue le passate di collocazione e restituisce il `VDTDocument` finito. Le build vengono eseguite in sequenza secondo l’ordine di richiesta. Annullare il segnale di una build interrompe in modo cooperativo un’elaborazione in corso (`buildDocumentAsync` controlla la cancellazione a ogni blocco e tra una passata e l’altra, lanciando `BuildCancelledError`), oppure rimuove una build in coda prima che parta. Un editor può così annullare le build superate a ogni battitura, evitando che la scrittura resti bloccata dietro lavoro già vecchio. Il worker conserva inoltre una propria cache persistente delle misure e una cache dei raster matematici indicizzata sul contenuto, così gli oggetti `MathRender` clonati con structured clone sopravvivono da una ricostruzione all’altra senza venire rasterizzati di nuovo.
 
-7. **Build fuori dal thread principale.** Il punto d’ingresso `postext/worker` esegue l’intera pipeline
-   dentro un Web Worker dedicato. Il thread principale invia `{ content, config }` e un
-   `AbortSignal`; il worker registra i font (trasferiti come `ArrayBuffer`), esegue le passate di
-   collocazione e restituisce il `VDTDocument` finito. Le generazioni girano una alla volta, nell’ordine in cui sono chieste. Annullare il segnale di una generazione la ferma in modo cooperativo (il worker esegue `buildDocumentAsync`, che interroga un hook di annullamento una volta per blocco e tra una passata e l’altra e lancia `BuildCancelledError`), o la toglie dalla coda se non è ancora partita. Un editor annulla la generazione del testo precedente quando arriva un tasto, così chi scrive non aspetta mai un’impaginazione superata. Il worker mantiene anche una propria cache di
-   misurazione persistente e una cache dei raster matematici con chiave sul contenuto, così gli oggetti
-   `MathRender` clonati con structured clone sopravvivono da una ricostruzione all’altra senza essere rasterizzati di nuovo.
-
-8. **VDT a doppio accesso.** L’albero (`pages > columns > blocks`) dà un accesso gerarchico per
-   il lavoro che procede pagina per pagina o colonna per colonna (il bilanciamento delle colonne misura il vuoto
-   al piede di ogni colonna). Un array piatto parallelo `blocks[]` dà accesso diretto a ogni blocco,
-   ovunque si trovi (il giro dei numeri delle note legge da lì il richiamo che ogni nota ha stampato). Entrambe
-   le viste fanno riferimento agli stessi oggetti blocco (non c’è duplicazione, solo due modi di percorrere
-   gli stessi dati).
+8. **VDT a doppio accesso.** La struttura gerarchica ad albero (`pages > columns > blocks`) rende naturali le operazioni per pagina o per colonna, ad esempio quando il bilanciamento misura lo spazio vuoto al piede di ciascuna colonna. In parallelo, un array piatto `blocks[]` offre accesso diretto sequenziale all’intero documento (usato ad esempio dal round di numerazione delle note per leggere il richiamo stampato da ciascuna nota). Entrambe le viste puntano agli stessi identici oggetti blocco, senza alcuna duplicazione in memoria.
 
 ### Impaginare di nuovo
 
-Quando cambia il contenuto o la configurazione (un tasto premuto, un altro formato di pagina), l’applicazione ospite chiama di nuovo `buildDocument` e ottiene un nuovo documento. Due cose passano da una build all’altra: la misurazione e, per un documento che si sta modificando, l’impaginazione precedente.
+Quando cambia il contenuto o la configurazione — da una singola battitura a un cambio di formato pagina — l’applicazione ospite richiama `buildDocument` per ottenere un nuovo `VDTDocument`. Tra una build e la successiva sopravvivono due tipi di stato per mantenere istantanea la modifica: le misure in cache e i punti di ripresa incrementali.
 
-**Nastri.** `createLayoutTapes(options?)` restituisce dei `LayoutTapes`, i punti di ripresa dell’impaginazione di un documento. Passali come `BuildDocumentOptions.tapes` a ogni build di quel documento. Dopo una modifica, ogni passata di collocazione parte dal suo ultimo punto di ripresa prima del blocco modificato e si ferma dove la sua impaginazione torna a coincidere con quella precedente; le pagine successive a quel punto vengono riprese con le loro posizioni nel Markdown spostate. Il documento è quello che dà una build senza nastri. Con `options.restBelowPages`, un documento con meno pagine di quel valore viene impaginato senza nastri finché non torna a raggiungerlo, perché in un capitolo breve registrarli costa più di quanto fa risparmiare. `tapes.stats` dice dove è partita ogni passata dell’ultima build e perché non è potuta partire prima. Un insieme di nastri serve un solo documento, di cui contenuto, configurazione e risorse non vanno modificati sul posto tra una build e l’altra. Il worker di impaginazione ne conserva uno, per la build il cui `tapesKey` indica il capitolo che si sta modificando, e invia solo le pagine cambiate.
+**Nastri (checkpoint incrementali).** `createLayoutTapes(options?)` crea un’istanza di `LayoutTapes` che registra i punti di ripresa dell’impaginazione di un documento: passala tramite `BuildDocumentOptions.tapes` a ogni build. Dopo una modifica, ogni passata di collocazione riparte dall’ultimo punto di ripresa prima del blocco modificato e si arresta appena il nuovo flusso torna a coincidere con quello precedente; tutte le pagine successive vengono riutilizzate aggiornandone gli offset nel Markdown. Il VDT finale è identico a quello di una build completa senza nastri. Su capitoli molto brevi, registrare checkpoint costa più di quanto faccia risparmiare: per questo `options.restBelowPages` sospende automaticamente la registrazione finché il documento non supera quella soglia. Puoi ispezionare `tapes.stats` per vedere da dove è ripartita ciascuna passata dell’ultima build e perché non ha potuto riprendere prima. Usa un’istanza di `LayoutTapes` per ogni singolo documento, senza mutare sul posto contenuto, configurazione o risorse tra una build e l’altra. Il layout worker gestisce automaticamente un set di nastri per il capitolo indicato da `tapesKey`, trasferendo poi solo le pagine effettivamente cambiate.
 
-**Solo per dipingere.** `BuildDocumentOptions.warnings: false` lascia fuori i controlli che producono solo avvisi sul contenuto: riferimenti e marcature che il testo nomina male, righe e parole che superano la loro misura, stili e caratteri che mancano ai font. Il `contentWarnings` del documento resta vuoto e le sue pagine sono le stesse. La build intera che `createLayoutAhead` fa per Invio o un’unione lo usa, perché gli avvisi arrivano con la build del worker dello stesso testo.
+**Build per il solo disegno.** Impostare `BuildDocumentOptions.warnings: false` salta i controlli diagnostici che popolano soltanto `contentWarnings`: riferimenti rotti, marcatura non valida, righe oltre la giustezza e glifi mancanti nei font. Le pagine prodotte sono identiche, mentre `contentWarnings` resta vuoto. Le build speculative lanciate da `createLayoutAhead` (per l’Invio o l’unione di righe) usano questo flag, poiché la build principale del worker sullo stesso testo calcola già gli avvisi.
 
-**Misurazione.** Crea una `MeasurementCache` una sola volta con `createMeasurementCache()` e passala come terzo argomento di ogni chiamata a `buildDocument`. Un paragrafo il cui testo, i cui font, la cui larghezza e le cui opzioni di divisione non sono cambiati viene letto dalla cache, così un editor che impagina il documento a ogni tasto misura solo il paragrafo in cui si sta scrivendo. Le righe lette dalla cache condividono con essa i segmenti di parola, quindi il codice che cambia un segmento di un documento impaginato (il colore, per esempio) mette una copia in `segments` della riga invece di scrivere su quello che ha trovato. Un cambio di formato della pagina o del numero di colonne cambia le larghezze, e quei paragrafi vengono misurati di nuovo; i risultati di `prepare()` di Pretext restano validi, perché dipendono dal font e dal testo e non dalla larghezza, quindi viene eseguita solo l’aritmetica economica di `layout()`. Anche il parsing è memoizzato. Passano da una build all’altra anche le pagine composte: una
-pagina composta il cui modello, il cui Markdown, i cui stili e i cui font non sono cambiati viene
-ripresa dalla build precedente (`composed/pageMemo.ts`), così una modifica su una pagina di un
-capitolo di pagine composte reimpagina solo quella pagina. Una pagina con una nota a piè di pagina,
-un rimando, una citazione, un indice o una striscia a fumetti viene sempre reimpaginata.
+**Riutilizzo delle misure.** Crea una `MeasurementCache` una sola volta con `createMeasurementCache()` e passala come terzo argomento a ogni chiamata di `buildDocument`. Qualsiasi paragrafo il cui testo, font, giustezza e opzioni di divisione siano invariati viene servito direttamente dalla cache: un editor dal vivo rimisura quindi soltanto il paragrafo in cui stai scrivendo. Poiché le righe in cache condividono gli array dei segmenti di parola, qualsiasi codice che modifichi un segmento su un documento già impaginato (ad esempio per cambiarne il colore) deve sostituire `segments` della riga con una copia anziché mutarlo sul posto.
 
-Per un editor dal vivo, `createLayoutWorker` (da `postext/worker`) fa tutto questo fuori dal thread principale: il worker possiede una cache di misurazione che vive quanto lui, e una `build()` più recente annulla quella in corso. Vedi [Configurazione → Cache delle misure](/it/docs/configuration-programmatic-usage#cache-delle-misure) e [Eseguire l’impaginazione in un Web Worker](/it/docs/configuration-programmatic-usage#eseguire-limpaginazione-in-un-web-worker).
+Cambiare il formato della pagina o il numero di colonne modifica la giustezza delle colonne e richiede una nuova misurazione; tuttavia i risultati di `prepare()` di Pretext restano validi — dipendono solo da testo e font, non dalla larghezza — e quindi viene rieseguita soltanto la parte leggera `layout()`. Anche il parsing del Markdown è memoizzato. Lo stesso vale per le pagine composte (`composed/pageMemo.ts`): una pagina composta il cui modello, Markdown, stili e font non siano cambiati viene riutilizzata in blocco dalla build precedente, così la modifica a una pagina composta reimpagina solo quella pagina (le pagine che ospitano note a piè di pagina, rimandi, citazioni, indici o strisce a fumetti vengono invece sempre ricomposte).
+
+Negli editor interattivi, `createLayoutWorker` (`postext/worker`) gestisce tutto questo fuori dal thread principale: mantiene una cache persistente delle misure e annulla in automatico le build superate. Vedi [Configurazione → Cache delle misure](/it/docs/configuration-programmatic-usage#cache-delle-misure) ed [Eseguire l’impaginazione in un Web Worker](/it/docs/configuration-programmatic-usage#eseguire-limpaginazione-in-un-web-worker).
 
 ### Benchmark
 
-In `packages/postext/src/__bench__/` ci sono tre benchmark. `pnpm test` li salta; `pnpm bench`, eseguito in `packages/postext`, li esegue. `chapter.bench.test.ts` impagina un capitolo delle dimensioni di un manuale (quaranta sezioni di titoli, paragrafi ed elenchi) cinque volte con una cache di misurazione vuota e cinque volte con una già calda, e riporta le due mediane e il numero di passate. `cjkChapter.bench.test.ts` impagina il capitolo 1 di 红楼梦 e conta i caratteri inviati a `measureText`, per tenere il compositore CJK a un costo lineare nella lunghezza del paragrafo. `composedPage.bench.test.ts` cronometra un capitolo di venti pagine composte: una build a freddo, una ricostruzione senza modifiche, il cambio di un attributo di una pagina e una modifica dentro una delle sue cornici, ognuna con la memoria delle pagine composte e senza.
+In `packages/postext/src/__bench__/` si trovano tre benchmark unitari. `pnpm test` li salta; per eseguirli lancia `pnpm bench` dentro `packages/postext`:
+
+- `chapter.bench.test.ts` impagina un capitolo delle dimensioni di un manuale (quaranta sezioni di titoli, paragrafi ed elenchi) cinque volte a cache vuota e cinque volte a cache calda, riportando le due mediane e il numero di passate.
+- `cjkChapter.bench.test.ts` impagina il capitolo 1 di 红楼梦 e conta i caratteri inviati a `measureText`, verificando che il compositore CJK resti lineare rispetto alla lunghezza del paragrafo.
+- `composedPage.bench.test.ts` misura un capitolo di venti pagine composte su quattro scenari — build a freddo, ricostruzione senza modifiche, modifica di un attributo di pagina e modifica dentro una cornice — confrontando i tempi con e senza memoizzazione delle pagine composte.
 
 ```typescript
 // From packages/postext/src/__bench__/chapter.bench.test.ts
@@ -619,10 +592,9 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 // [bench] chapter: … pages, … passes (… ms), iterationCount=…; cold median … ms, warm median … ms (5 rounds)
 ```
 
-Un’avvertenza, per onestà: in Node non c’è canvas, quindi i benchmark simulano la misurazione del testo e i loro tempi assoluti non sono quelli del browser. Lo sono invece il rapporto tra cache fredda e cache calda e il numero di passate, e una regressione in uno dei due si vede qui prima che nella Sandbox. I benchmark del capitolo e delle pagine composte riportano numeri e non fanno fallire la build; quello cinese verifica che i caratteri misurati restino sotto il triplo della lunghezza del paragrafo più lungo. Nessuno gira in CI: le regressioni si scoprono confrontando i numeri tra un’esecuzione e l’altra quando cambia un percorso critico (come si è fatto per la riscrittura dei nodi attivi di Knuth-Plass). Per ora nessuna build fallisce per un tempo più lento: un rallentamento si scopre misurando e in revisione.
+Una precisazione doverosa: in Node non esiste un vero canvas del browser, quindi questi tre benchmark simulano la misurazione del testo e i loro millisecondi assoluti non riflettono i tempi reali nel browser. Ciò che misurano fedelmente sono invece il rapporto tra cache fredda e cache calda e il numero di passate, intercettando eventuali regressioni ben prima che emergano nella Sandbox. I benchmark del capitolo e delle pagine composte sono puramente informativi, mentre quello cinese verifica che i caratteri misurati restino sotto il triplo della lunghezza del paragrafo più lungo. Nessuno dei tre gira in CI: le regressioni vengono verificate confrontando le esecuzioni prima e dopo ogni intervento su un percorso critico (come è stato fatto per la riscrittura dei nodi attivi di Knuth–Plass) e in fase di revisione del codice.
 
-
-Un quarto benchmark misura libri interi con la misura reale del testo (Skia, come misura la CLI). `bun scripts/bench-layout.ts --runs 3 --stages <book>`, lanciato in `packages/postext-cli`, compone un libro a freddo, capitolo per capitolo, e stampa il tempo di ogni esecuzione, la memoria, un hash delle pagine e la parte di ogni fase: misura, divisione delle righe, collocazione e il lavoro dopo le passate. Il workflow Layout timing lo esegue su cinque libri di esempio su un runner di GitHub dopo ogni versione e scrive la tabella nel riepilogo dell'esecuzione; riferisce e non fa fallire nulla. Ogni esecuzione compone anche il commit precedente al push sullo stesso runner, a turno con il nuovo: due runner differiscono più di quanto risparmi la maggior parte delle modifiche, quindi la differenza da leggere è quella dentro una stessa esecuzione. Questi sono i suoi numeri per la 1.88.1 (16 novembre 2026, mediana di tre esecuzioni, un thread); le ultime tre colonne sono parti dell'esecuzione.
+Un quarto benchmark misura libri interi con la misurazione reale del testo tramite Skia (esattamente come fa la CLI). Lanciando `bun scripts/bench-layout.ts --runs 3 --stages <book>` dentro `packages/postext-cli`, il comando impagina un libro a freddo capitolo per capitolo e stampa il tempo di ogni esecuzione, l’uso di memoria, un hash delle pagine prodotte e la quota di tempo di ciascuna fase: misurazione, divisione in righe, collocazione e lavoro successivo alle passate. Dopo ogni rilascio, il workflow *Layout timing* esegue questo benchmark su cinque libri di riferimento in un runner GitHub e pubblica la tabella riepilogativa senza far fallire la build. Poiché la variabilità tra macchine diverse supera spesso il risparmio di una singola ottimizzazione, ogni esecuzione alterna il commit precedente e il nuovo commit sullo stesso runner, così da rendere significativo lo scarto interno alla stessa corsa. Qui sotto trovi i dati relativi alla versione 1.88.1 (16 novembre 2026, mediana di tre esecuzioni su singolo thread), con le ultime tre colonne che mostrano la quota di ciascuna fase sul tempo totale.
 
 <table>
   <thead>
@@ -692,19 +664,18 @@ Un quarto benchmark misura libri interi con la misura reale del testo (Skia, com
 
 ## Fuori dagli obiettivi
 
-Ognuno di questi limiti è una scelta deliberata: il motore è già abbastanza complesso di suo, e
-farsi carico di responsabilità che spettano ad altri sarebbe il modo più rapido per non finire mai.
+Ogni confine elencato qui sotto è intenzionale. L’impaginazione editoriale è già abbastanza profonda di per sé: accollarsi responsabilità che spettano ad altri strati finirebbe solo per diluire il motore.
 
-- **Editing WYSIWYG.** Postext è un motore di impaginazione, non un editor. Contenuto in ingresso, geometria in uscita. Costruire una superficie di editing interattiva (gestione del cursore, selezione, annulla/ripeti, gestione dell’input) è un problema del tutto diverso. Postext può fare da backend di rendering per un editor, ma non offre di per sé funzioni di editing.
-- **Involucro per column-count di CSS.** Postext sostituisce il layout multicolonna di CSS, non lo avvolge. Calcola da zero una geometria posizionata con precisione, perché l’algoritmo di colonne del browser non dà controllo sulla collocazione delle risorse, sulla prevenzione di vedove e orfane e sulle regole tipografiche tra colonne. Ed è proprio questo il punto.
-- **Gestione dei breakpoint responsive.** Postext calcola l’impaginazione per un formato di pagina dato. È chi lo usa a decidere quando impaginare di nuovo (al ridimensionamento della finestra, al cambio di orientamento). Postext non gestisce breakpoint, media query né decisioni di design responsive. Quello è compito tuo.
-- **Editing collaborativo in tempo reale.** Postext è un calcolo di impaginazione senza stato (contenuto in ingresso, geometria in uscita), non un sistema di documenti collaborativo con risoluzione dei conflitti, trasformazioni operazionali o consapevolezza di più utenti.
-- **File dei font.** Il pacchetto `postext` carica i font, non li contiene. `prepareFonts` carica, prima della prima build, ogni variante richiesta da una configurazione e dal suo testo, e una variante che l’insieme di font non ha potuto fornire compare negli avvisi del documento come `fontFallback`. I file stessi vengono dall’applicazione ospite: una regola `@font-face` nella pagina, o una funzione `resolve` che dice dove si trova ogni variante. Vedi [Configurazione → Caricare i font prima dell’impaginazione](/it/docs/configuration-programmatic-usage#caricare-i-font-prima-dellimpaginazione).
+- **Editing WYSIWYG.** Postext è un motore di impaginazione, non un elaboratore di testi: entra contenuto, esce geometria. Gestione del cursore, selezione, annulla/ripeti e metodi di input appartengono a un’interfaccia di editing. Postext può alimentare il livello di rendering di un editor, ma non integra un’UI di scrittura propria.
+- **Involucro per `column-count` di CSS.** Postext sostituisce le colonne CSS, non le incapsula. Le colonne native dei browser non offrono alcun controllo sulle fasce degli elementi flottanti, sulla valutazione di vedove e orfane né sul ritmo verticale tra colonne: cioè esattamente i motivi per cui esiste Postext.
+- **Gestione dei breakpoint responsive.** Postext impagina un documento per il formato pagina che gli consegni. Sta alla tua applicazione decidere quando reimpaginare (al ridimensionamento della finestra o al cambio di orientamento); Postext non gestisce breakpoint né media query.
+- **Editing collaborativo in tempo reale.** Postext è un calcolo di impaginazione privo di stato, non un archivio documentale multiutente con CRDT, trasformazioni operazionali o tracciamento della presenza.
+- **File dei font.** Il pacchetto `postext` carica i font su richiesta, ma non include binari dei caratteri. `prepareFonts` assicura che ogni variante richiesta da una configurazione e dal testo venga caricata prima della prima build, segnalando eventuali mancanze come avviso `fontFallback`. I file veri e propri provengono dall’applicazione ospite, tramite regole `@font-face` nella pagina oppure una callback `resolve` che indica dove reperire ogni variante. Vedi [Configurazione → Caricare i font prima dell’impaginazione](/it/docs/configuration-programmatic-usage#caricare-i-font-prima-dellimpaginazione).
 
 
 ## Appendice: relazione con i tipi esistenti
 
-Ecco come i tipi principali definiti in `packages/postext/src/types.ts` corrispondono all’architettura descritta sopra:
+Ecco come i tipi principali definiti in `packages/postext/src/types.ts` corrispondono all’architettura descritta fin qui:
 
 <table>
   <thead>
@@ -716,36 +687,36 @@ Ecco come i tipi principali definiti in `packages/postext/src/types.ts` corrispo
   <tbody>
     <tr>
       <td><code>PostextContent</code></td>
-      <td>Punto d’ingresso: l’input del motore (strutturazione del contenuto)</td>
+      <td>L’oggetto di input principale passato al motore (strutturazione del contenuto)</td>
     </tr>
     <tr>
       <td><code>PostextConfig</code></td>
-      <td>Controlla ogni fase della passata di collocazione e dei giri che la circondano</td>
+      <td>Oggetto di configurazione che governa ogni fase della passata di collocazione e i relativi round di convergenza</td>
     </tr>
     <tr>
       <td><code>Resource</code></td>
-      <td>Una risorsa tipizzata bitmap/SVG/tabella/video. Durante la misurazione diventa un <code>ResolvedResourceBlock</code> e poi un <code>VDTBlock</code> in linea di tipo <code>'resource'</code> (collocazione <code>'here'</code>) oppure un elemento flottante in una fascia della pagina (collocazione delle risorse)</td>
+      <td>Una risorsa tipizzata bitmap, SVG, tabella o video. Durante la misurazione si risolve in un <code>ResolvedResourceBlock</code> e diventa un <code>VDTBlock</code> in linea di tipo <code>'resource'</code> (quando la collocazione è <code>'here'</code>) oppure un elemento flottante in una fascia della pagina</td>
     </tr>
     <tr>
       <td><code>ResourceType</code></td>
-      <td>Guida la numerazione per tipo, i prefissi delle didascalie, le etichette dei rimandi e la collocazione flottante predefinita (strutturazione del contenuto, collocazione delle risorse)</td>
+      <td>Definisce numerazione per tipo, prefissi delle didascalie, etichette dei rimandi in linea e collocazione flottante predefinita (strutturazione del contenuto e collocazione delle risorse)</td>
     </tr>
     <tr>
       <td><code>ResourcePlacement</code></td>
-      <td>Sostituzione per singola risorsa della collocazione flottante: <code>position</code> (<code>'auto'</code> / <code>'top'</code> / <code>'bottom'</code> / <code>'here'</code>) e <code>span</code> (<code>'column'</code> / <code>'page'</code> / <code>'side'</code>), più <code>rotate</code>, <code>width</code>, <code>align</code>, <code>columns</code>, <code>captionSide</code>, <code>shrink</code>, <code>minScale</code>, <code>captionMeasure</code>, <code>wrap</code>, <code>wrapGap</code> e <code>citingPage</code>; ogni campo ricade sul <code>defaultPlacement</code> del tipo, risolto durante la collocazione delle risorse</td>
+      <td>Sovrascrittura per singola risorsa della collocazione flottante: <code>position</code> (<code>'auto'</code> / <code>'top'</code> / <code>'bottom'</code> / <code>'here'</code>) e <code>span</code> (<code>'column'</code> / <code>'page'</code> / <code>'side'</code>), insieme a <code>rotate</code>, <code>width</code>, <code>align</code>, <code>columns</code>, <code>captionSide</code>, <code>shrink</code>, <code>minScale</code>, <code>captionMeasure</code>, <code>wrap</code>, <code>wrapGap</code> e <code>citingPage</code>. Ogni campo omesso eredita dal <code>defaultPlacement</code> del proprio tipo durante la collocazione delle risorse</td>
     </tr>
     <tr>
       <td><code>PostextNote</code></td>
-      <td>Il motore non lo legge. Le note a piè di pagina si scrivono nel markdown (<code>[^id]</code>) e si compongono al piede della colonna che le cita o dopo il capitolo; le note a margine non sono implementate</td>
+      <td>Ignorato dal motore. Le note a piè di pagina si scrivono nel Markdown con <code>[^id]</code> e si compongono al piede della colonna che le cita o a fine capitolo; le note a margine non sono implementate</td>
     </tr>
     <tr>
       <td><code>PostextResource</code></td>
-      <td><strong>Deprecato.</strong> La vecchia risorsa del modello di contenuto, mantenuta solo finché l’ultimo riferimento dei renderer (<code>VDTBlock.resource</code>) non passa al modello <code>Resource</code></td>
+      <td><strong>Deprecato.</strong> Vecchio formato di risorsa del modello di contenuto, mantenuto temporaneamente finché l’ultimo riferimento nei renderer (<code>VDTBlock.resource</code>) non completerà il passaggio a <code>Resource</code></td>
     </tr>
   </tbody>
 </table>
 
 ### Dove si trovano i tipi del VDT
 
-I tipi del VDT (`VDTDocument`, `VDTPage`, `VDTColumn`, `VDTBlock`, `VDTLine`, `VDTLineSegment`, `ResolvedResourceBlock`, `VDTResourceTableLayout`, `BoundingBox` e compagnia) si trovano in `packages/postext/src/vdt.ts`, insieme alle funzioni di fabbrica (`createVDTDocument`, `createVDTPage`, `createVDTBlock`, …) e a `computePageTextExtent`. Non c’è un modulo separato per l’interfaccia dei backend: i punti d’ingresso del rendering descritti in [Interfaccia dei backend](#interfaccia-dei-backend) sono esportati direttamente da `postext` (canvas, HTML), `postext-pdf` (PDF) e `postext-epub` (EPUB).
+Le definizioni del VDT (`VDTDocument`, `VDTPage`, `VDTColumn`, `VDTBlock`, `VDTLine`, `VDTLineSegment`, `ResolvedResourceBlock`, `VDTResourceTableLayout`, `BoundingBox` e tipi correlati) risiedono in `packages/postext/src/vdt.ts`, insieme alle funzioni di fabbrica (`createVDTDocument`, `createVDTPage`, `createVDTBlock`, …) e a `computePageTextExtent`. Non c’è un modulo separato per l’interfaccia dei backend: i punti d’ingresso di rendering elencati in [Interfaccia dei backend](#interfaccia-dei-backend) sono esportati direttamente da `postext` (canvas e HTML), `postext-pdf` (PDF) e `postext-epub` (EPUB).
 

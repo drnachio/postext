@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Конфигурация: использование из кода',
   sidebarTitle: 'Использование из кода',
-  description: 'Вызов Postext из кода: buildDocument и его предупреждения, значения по умолчанию, шрифты, кеши и Web Worker',
+  description: 'Вызов Postext из JavaScript и TypeScript: buildDocument, предупреждения вёрстки, значения по умолчанию, предзагрузка шрифтов, кеши и Web Worker',
   lang: 'ru',
   lastUpdated: '2026-12-07',
   readingTime: '28 мин',
   order: 21,
   parent: 'configuration',
-  plainSummary: "Эта страница — для тех, кто пишет код. Она показывает, как собрать книгу одним вызовом функции и как читать предупреждения, о которых та сообщает. Показывает, как подставить настройки по умолчанию, загрузить шрифты до начала работы и сохранить измерения на потом. Объясняет, как выполнять работу в фоне, чтобы страница не тормозила. Файлу PDF, веб-просмотру, трёхмерной книге, электронной книге EPUB и файлам книги посвящены отдельные страницы.",
+  plainSummary: "Этот раздел предназначен для разработчиков, встраивающих Postext в веб-приложение или сборочный конвейер. Вы узнаете, как сверстать документ одним вызовом функции, разобраться в предупреждениях движка и отрисовать страницы на холст или в компонент React. Мы также разберём подстановку и очистку настроек по умолчанию, предзагрузку шрифтов и кеширование измерений текста. В конце вы увидите, как перенести вёрстку в Web Worker, чтобы интерфейс оставался отзывчивым при наборе текста; выводу в PDF, веб-просмотру, трёхмерной книге, EPUB и файлам книги посвящены отдельные страницы документации.",
 };
 
 # Конфигурация: использование из кода
@@ -17,11 +17,11 @@ export const metadata = {
 
 ## Использование из кода
 
-> **Рекомендуемый путь: Web Worker.** В браузере управляйте вёрсткой через `createLayoutWorker()` из `postext/worker`, а не вызывайте `buildDocument` в основном потоке. С воркером страница не подвисает во время сборки, измерения текста сохраняются в кеше между пересборками, а сборки идут по порядку, и сборка, чей `signal` вы прервали, останавливается, так что нажатию клавиши не нужно ждать вёрстки старого текста. Как это сделать, описано в разделе [Вёрстка в Web Worker](#вёрстка-в-web-worker). Остальное в этом разделе (прямой вызов `buildDocument`, функции разрешения, функции очистки, кеши) по-прежнему применимо: воркер принимает те же данные и возвращает те же результаты. Вызывайте `buildDocument` в основном потоке только для разового экспорта, рендеринга на сервере (Node) или тестов.
+> **Рекомендуемый путь — Web Worker.** В браузере запускайте вёрстку через `createLayoutWorker()` из `postext/worker`, вместо того чтобы вызывать `buildDocument` в основном потоке. Воркер не даёт интерфейсу замирать во время сборки, бережёт кеш измерений между правками и выполняет задачи строго по очереди — прерывая любую текущую сборку, как только вы отмените её `signal`, чтобы новое нажатие клавиши не ждало вёрстки устаревшего текста. Подробная схема подключения описана в разделе [Вёрстка в Web Worker](#вёрстка-в-web-worker). Всё остальное на этой странице — прямой вызов `buildDocument`, функции разрешения и очистки настроек, кеши — остаётся в силе: воркер принимает те же аргументы и возвращает точно такой же результат. Прямой вызов в основном потоке стоит оставить для разового экспорта, рендеринга на сервере в Node и автоматических тестов.
 
 ### Установка
 
-Библиотеки есть в npm и в [JSR](https://jsr.io/@postext), с одинаковым кодом и одинаковыми номерами версий.
+Библиотеки доступны на npm и в [JSR](https://jsr.io/@postext) — с идентичным кодом и совпадающими номерами версий.
 
 <table>
   <thead>
@@ -52,10 +52,10 @@ npx jsr add @postext/postext    # npm
 bunx jsr add @postext/postext   # Bun
 ```
 
-Из JSR импортируют под именами JSR: `import { buildDocument } from '@postext/postext'`, а `postext/worker` становится `@postext/postext/worker`. В примерах документации используются имена npm. Профили ICC (`postext/icc/*`) есть только в npm.
+При установке из JSR используйте имена пакетов JSR: `import { buildDocument } from '@postext/postext'`, а `postext/worker` превращается в `@postext/postext/worker`. В примерах документации мы приводим имена npm. Обратите внимание: цветовые профили ICC (`postext/icc/*`) публикуются только на npm.
 
-- **Библиографические ссылки с npm и Bun.** `npx jsr add` и `bunx jsr add` устанавливают `@postext/postext` как псевдоним `@jsr/postext__postext`, от которого зависит и `@postext/citeproc`, и под двумя именами оказываются две копии движка. `@postext/citeproc/register` регистрирует обработку ссылок в той копии, которую использует citeproc, поэтому в документе, собранном другой копией, ссылки остаются неоформленными. Импортируйте там движок как `@jsr/postext__postext`. Deno и pnpm устанавливают одну копию, и им ничего не нужно.
-- **Вне браузера.** Движок измеряет текст на `OffscreenCanvas`. В Node, Bun и Deno его нет, поэтому дайте им его до первой сборки, например из `@napi-rs/canvas`, и зарегистрируйте шрифты, которыми набрана книга:
+- **Библиографические ссылки с npm и Bun.** Команды `npx jsr add` и `bunx jsr add` устанавливают `@postext/postext` как псевдоним для `@jsr/postext__postext`. Поскольку `@postext/citeproc` тоже зависит от `@jsr/postext__postext`, npm и Bun могут загрузить две отдельные копии движка. В этом случае `@postext/citeproc/register` подключит обработчик библиографических ссылок только к копии внутри `citeproc`, и при сборке документа другой копией ссылки останутся неоформленными. Чтобы избежать этого в npm и Bun, импортируйте движок напрямую из `@jsr/postext__postext`. Deno и pnpm дедуплицируют пакет автоматически и не требуют обходных путей.
+- **Работа вне браузера.** Для измерения текста Postext использует `OffscreenCanvas`. В Node, Bun и Deno его нет по умолчанию, поэтому до первого вызова вёрстки подключите подходящую реализацию — например, `@napi-rs/canvas` — и зарегистрируйте шрифты, которыми набирается книга:
 
 ```js
 import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
@@ -71,11 +71,11 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-`postext-folio` можно импортировать в Node, но самому трёхмерному просмотру книги нужен браузер.
+Пакет `postext-folio` можно без ошибок импортировать в Node, но для самого трёхмерного просмотра книги потребуется браузер.
 
 ### Сборка документа
 
-Функция `buildDocument` выполняет весь конвейер вёрстки и возвращает виртуальное дерево документа (VDT) с точными координатами каждого элемента. Это точка входа самого низкого уровня; коду интерфейса лучше брать [обёртку на Web Worker](#вёрстка-в-web-worker), которая вызывает `buildDocument` в отдельном потоке воркера с теми же аргументами.
+Функция `buildDocument` прогоняет текст через весь конвейер вёрстки и возвращает виртуальное дерево документа (VDT) с точными координатами каждого элемента на каждой странице. Это низкоуровневая точка входа в движок; для интерактивного интерфейса в браузере лучше использовать [обёртку на Web Worker](#вёрстка-в-web-worker), которая передаёт те же аргументы и вызывает `buildDocument` в фоновом потоке.
 
 ```ts
 import { buildDocument } from 'postext';
@@ -97,353 +97,355 @@ console.log(`Document has ${vdt.pages.length} pages`);
 
 ### Предупреждения в документе
 
-`buildDocument` не останавливается на неверной ссылке или неизвестном стиле: она ставит замену и записывает, что сделала, в `doc.contentWarnings`. Врезки, которые вёрстке пришлось поставить насильно, лежат в `doc.warnings`, сохранившем форму postext 1.4: каждая запись там — `calloutOverflow` с `pageIndex`, `columnIndex` и `overflowPx`. Каждого из этих полей нет, если сообщать не о чем. У каждой записи есть `kind`. Виды, относящиеся к содержимому, несут диапазон конструкции в исходнике — `sourceStart` / `sourceEnd`, смещения в переданном вами markdown вместе с метаданными (frontmatter), — а если конструкция попала на страницу, то и её `pageIndex`.
+`buildDocument` никогда не падает из-за битой ссылки, неизвестного стиля или слишком узкой колонки. Вместо этого движок подставляет запасной вариант и фиксирует проблему в `doc.contentWarnings`, чтобы ваш редактор, CI-проверка или предпечатный отчёт могли показать её пользователю. Принудительные переполнения врезок складываются отдельно в `doc.warnings` ради совместимости с форматом postext 1.4: каждая запись там имеет тип `calloutOverflow` и хранит `pageIndex`, `columnIndex` и `overflowPx`.
+
+Оба массива опускаются, если предупреждений нет. У каждой записи есть поле-дискриминатор `kind`, а предупреждения о содержимом дополнительно содержат диапазон конструкции в исходном Markdown (`sourceStart` и `sourceEnd` — смещения в переданной вами строке с учётом метаданных frontmatter) и индекс страницы `pageIndex`, если конструкция попала на полосу.
 
 <table>
   <thead>
     <tr>
       <th>Вид</th>
       <th>Когда возникает</th>
-      <th>Что делает вывод</th>
+      <th>Что происходит на выходе</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>calloutOverflow</code></td>
-      <td>Врезка <code>:::callout</code> не помещается ни в одну колонку, и разрезать её нельзя. Врезка <code>span: 'side'</code> выше пустой боковой колонки — тоже такой случай (начиная с postext 1.25).</td>
-      <td>Она всё равно ставится, выступая из колонки на <code>overflowPx</code> (на <code>pageIndex</code> / <code>columnIndex</code>). Единственный вид, который попадает в <code>doc.warnings</code>; виды ниже — в <code>doc.contentWarnings</code>.</td>
+      <td>Врезка <code>:::callout</code> не помещается ни в одну колонку и не может быть разорвана по колонкам. Сюда же относится врезка со <code>span: 'side'</code>, которая выше пустой боковой колонки (начиная с postext 1.25).</td>
+      <td>Врезка всё равно выводится, выступая за пределы колонки на <code>overflowPx</code> (на <code>pageIndex</code> / <code>columnIndex</code>). Это единственный тип, попадающий в <code>doc.warnings</code>; все остальные ниже записываются в <code>doc.contentWarnings</code>.</td>
     </tr>
     <tr>
       <td><code>invalidFrontmatter</code></td>
-      <td>Метаданные (frontmatter) — неверный YAML (незакрытая кавычка, текст после значения в кавычках). <code>message</code> — причина от парсера, со строкой и столбцом.</td>
-      <td>Документ набирается без метаданных; текст после закрывающей <code>---</code> верстается как обычно.</td>
+      <td>Метаданные YAML (frontmatter) содержат синтаксическую ошибку (например, незакрытую кавычку или лишний текст после значения в кавычках). Поле <code>message</code> хранит сообщение парсера со строкой и столбцом.</td>
+      <td>Документ верстается без метаданных; основной текст после закрывающей строки <code>---</code> набирается как обычно.</td>
     </tr>
     <tr>
       <td><code>unknownResourceId</code></td>
-      <td>Вставка <code>::resource</code> (<code>usage: 'embed'</code>), ссылка <code>:ref</code> в строке (<code>'ref'</code>) или изображение ячейки таблицы (<code>'cellImage'</code>) называет id, которого нет ни у одного ресурса.</td>
-      <td>Вставка пропускается, ссылка печатает <code>?</code> (или свою метку <code>text=</code>) без номера и без перехода, в ячейке остаётся только текст. <code>inResource</code> называет ресурс, в подписи, примечании или ячейке которого стоит ссылка.</td>
+      <td>Вставка <code>::resource</code> (<code>usage: 'embed'</code>), строковая ссылка <code>:ref</code> (<code>'ref'</code>) или изображение в ячейке таблицы (<code>'cellImage'</code>) обращаются к идентификатору, которого нет ни у одного объявленного ресурса.</td>
+      <td>Вставка пропускается, ссылка печатает <code>?</code> (или свою метку <code>text=</code>) без номера и перехода, а в ячейке остаётся только текст. Поле <code>inResource</code> называет ресурс, если ссылка встретилась в его подписи, примечании или ячейке.</td>
     </tr>
     <tr>
       <td><code>unknownDirective</code></td>
-      <td>Строка <code>:::name</code>, имя которой не директива и не контейнер.</td>
-      <td>Строка набирается как текст.</td>
+      <td>Строка вида <code>:::name</code> использует имя, которое не является ни встроенной директивой, ни известным контейнером.</td>
+      <td>Строка набирается как обычный текст.</td>
     </tr>
     <tr>
       <td><code>malformedEmbed</code></td>
-      <td>Строка <code>::name</code>, которая не является правильной отдельно стоящей вставкой: <code>::resource</code> с id без кавычек или в одинарных кавычках либо с другим атрибутом, или строка вплотную под абзацем, без пустой строки.</td>
-      <td>Строка набирается как текст.</td>
+      <td>Строка вида <code>::name</code> оформлена с ошибкой для отдельной вставки: например, <code>::resource</code> с id без кавычек или в одинарных кавычках, с неподдерживаемым атрибутом либо вплотную под абзацем без пустой строки.</td>
+      <td>Строка набирается как обычный текст.</td>
     </tr>
     <tr>
       <td><code>fullwidthMarkup</code></td>
-      <td>В строке разметка, введённая китайским или японским методом ввода: ограждение <code>：：：</code>, заголовок <code>＃</code>, маркер сноски <code>［＾…］</code>, атрибуты <code>｛…｝</code> после ограждения или заголовка либо полужирный <code>＊＊…＊＊</code>. <code>typed</code> — разметка как написано, <code>ascii</code> — форма, которую нужно ввести. По одному на строку.</td>
-      <td>Строка набирается как текст; ничего не преобразуется.</td>
+      <td>В строке использована полноширинная разметка из китайской или японской раскладки: ограждение <code>：：：</code>, заголовок <code>＃</code>, маркер сноски <code>［＾…］</code>, атрибуты <code>｛…｝</code> после ограждения или заголовка либо полужирный <code>＊＊…＊＊</code>. Поле <code>typed</code> хранит введённые знаки, а <code>ascii</code> — нужную ASCII-форму. Сообщается не более одного раза на строку.</td>
+      <td>Строка набирается как обычный текст без автоматической замены.</td>
     </tr>
     <tr>
       <td><code>attributeKeyInvalid</code></td>
-      <td>В ключе атрибута есть буквы вне ASCII (<code>作者=曹雪芹</code>); указывает на ключ.</td>
-      <td>Атрибут не учитывается.</td>
+      <td>Имя атрибута содержит символы вне ASCII (например, <code>作者=曹雪芹</code>); предупреждение указывает прямо на ключ.</td>
+      <td>Атрибут игнорируется.</td>
     </tr>
     <tr>
       <td><code>unknownParagraphStyle</code></td>
-      <td><code>:::paragraphs{'{'}style{'}'}</code> не называет ни одного стиля абзаца.</td>
-      <td>Абзацы набираются как основной текст.</td>
+      <td><code>:::paragraphs{'{'}style{'}'}</code> обращается к стилю абзаца, не объявленному в конфигурации.</td>
+      <td>Абзацы набираются стилем основного текста по умолчанию.</td>
     </tr>
     <tr>
       <td><code>chapterStyleUnknown</code>, <code>partStyleMidChapter</code></td>
-      <td><a href="/ru/docs/configuration-styles#стили-глав">Стили глав</a></td>
+      <td>См. <a href="/ru/docs/configuration-styles#стили-глав">Стили глав</a>.</td>
       <td>—</td>
     </tr>
     <tr>
       <td><code>unknownCalloutType</code></td>
-      <td><code>:::callout{'{'}type{'}'}</code> не называет ни одного из <code>calloutStyles</code> — только если хоть один настроен.</td>
-      <td>Врезка берёт первый стиль врезки.</td>
+      <td><code>:::callout{'{'}type{'}'}</code> не совпадает ни с одной записью в <code>calloutStyles</code> (возникает только если настроен хотя бы один стиль врезки).</td>
+      <td>Врезка берёт первый из настроенных стилей врезки.</td>
     </tr>
     <tr>
       <td><code>columnsFlowUnknown</code></td>
-      <td><code>:::columns{'{'}flow{'}'}</code> — не <code>snake</code> и не <code>parallel</code>; <code>value</code> — что там написано.</td>
-      <td>Группа берёт значение по умолчанию: <code>parallel</code> с <code>breaks</code>, <code>snake</code> без него.</td>
+      <td>В <code>:::columns{'{'}flow{'}'}</code> указано значение, отличное от <code>snake</code> и <code>parallel</code>; поле <code>value</code> хранит встреченное значение.</td>
+      <td>Используется значение по умолчанию: <code>parallel</code> при наличии разрывов колонок (<code>breaks</code>) и <code>snake</code> в остальных случаях.</td>
     </tr>
     <tr>
       <td><code>templateUnknown</code></td>
-      <td>Макетная страница (<code>::::page&#123;template&#125;</code>) не называет ни одной записи <code>pageTemplates</code> или вообще не называет шаблона; <code>template</code> — id как написано, <code>fenceIndex</code> — место страницы среди макетных страниц главы.</td>
-      <td>Её слоты не проверяются. Пока шаблон не свёрстан, её содержимое набирается в основном тексте на собственных страницах.</td>
+      <td>Макетная страница (<code>::::page&#123;template&#125;</code>) не указывает шаблон либо называет id, отсутствующий в <code>pageTemplates</code>; <code>template</code> хранит записанный id, а <code>fenceIndex</code> — порядковый номер среди макетных страниц главы.</td>
+      <td>Слоты страницы не проверяются. Пока шаблон не настроен, содержимое идёт обычным потоком на отдельных страницах.</td>
     </tr>
     <tr>
       <td><code>slotUnknown</code></td>
-      <td>Содержимое макетной страницы называет <code>slot</code>, который не соответствует ни одному фрейму её шаблона (<code>slot</code>, <code>template</code>, <code>fenceIndex</code>; <code>frame</code> — фрейм потока, который его принимает).</td>
-      <td>Содержимое уходит во фрейм потока шаблона.</td>
+      <td>Содержимое макетной страницы адресовано в <code>slot</code>, которого нет среди фреймов её шаблона (<code>slot</code>, <code>template</code>, <code>fenceIndex</code>; <code>frame</code> называет запасной фрейм потока).</td>
+      <td>Содержимое направляется во фрейм потока шаблона.</td>
     </tr>
     <tr>
       <td><code>slotEmpty</code></td>
-      <td>Фрейм шаблона на странице ничего не получает (<code>frame</code>, <code>template</code>, <code>fenceIndex</code>). Не возникает для фрейма с <code>optional</code> и для фрейма, который получает только продолжение другого.</td>
-      <td>Фрейм остаётся пустым. <code>postext check</code> перечисляет это как замечание.</td>
+      <td>Фрейм шаблона на странице остался без содержимого (<code>frame</code>, <code>template</code>, <code>fenceIndex</code>). Не возникает для фреймов с <code>optional</code> и для фреймов, принимающих только продолжение другого фрейма.</td>
+      <td>Фрейм остаётся пустым. Команда <code>postext check</code> выводит это как замечание.</td>
     </tr>
     <tr>
       <td><code>pageFenceLength</code></td>
-      <td><code>:::page</code> с тремя двоеточиями несёт <code>template=</code>.</td>
-      <td>Читается как страница комикса; макетной странице нужны четыре двоеточия.</td>
+      <td>Ограждение <code>:::page</code> из трёх двоеточий содержит атрибут <code>template=</code>.</td>
+      <td>Блок разбирается как страница комикса; для макетной страницы требуются четыре двоеточия (<code>::::page</code>).</td>
     </tr>
     <tr>
       <td><code>frameOverflow</code></td>
-      <td>Содержимое, свёрстанное во фрейм макетной страницы, не помещается в него после лестницы подгонки (исправлений, которые вёрстка пробует по очереди), и фрейма <code>next</code> у него не осталось (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>locale</code>; <code>overflowMm</code> — срезанная высота; <code>configPath</code> — указатель JSON на фрейм шаблона, например <code>/pageTemplates/0/frames/2</code>; <code>stepsTried</code>; <code>scale</code> и <code>imageScale</code> — на чём остановились его текст и иллюстрации; <code>proposals</code>, каждое — <code>{'{'} kind, path, value {'}'}</code>). Сообщает вёрстка, с <code>pageIndex</code> страницы.</td>
-      <td>Постраничный вывод срезает то, что не помещается, у низа фрейма; в документе, карте исходника и EPUB с перетекающим текстом оно остаётся.</td>
+      <td>Содержимое фрейма макетной страницы всё равно не помещается после прохождения всей «лестницы подгонки» (исправлений, которые вёрстка перебирает по очереди), и следующего фрейма <code>next</code> уже нет (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>locale</code>; <code>overflowMm</code> — срезанная высота; <code>configPath</code> — JSON-указатель на фрейм шаблона, например <code>/pageTemplates/0/frames/2</code>; <code>stepsTried</code>; <code>scale</code> и <code>imageScale</code> — итоговые масштабы текста и иллюстраций; <code>proposals</code> — массив предложений вида <code>{'{'} kind, path, value {'}'}</code>). Возникает при вёрстке с указанием <code>pageIndex</code>.</td>
+      <td>Постраничный вывод обрезает лишнее по нижней границе фрейма; в модели документа, карте исходника и перетекающем EPUB весь материал сохраняется.</td>
     </tr>
     <tr>
       <td><code>frameContinuationLimit</code></td>
-      <td>Содержимое фрейма продолжилось на страницах, добавленных после его макетной страницы (<code>overflow.continueIn: 'next-page'</code> или <code>'template:&lt;id&gt;'</code>), столько раз, сколько макетная страница может их добавить, — 16, и всё равно не помещается (<code>template</code> и <code>frame</code> последней добавленной страницы, <code>fenceIndex</code>, <code>pages</code>, <code>overflowMm</code>, <code>configPath</code>). Сообщает вёрстка, с <code>pageIndex</code> последней добавленной страницы.</td>
-      <td>Постраничный вывод срезает остаток у низа этого фрейма; в документе, карте исходника и EPUB с перетекающим текстом он остаётся.</td>
+      <td>Переполнение фрейма породило добавленные страницы продолжения (<code>overflow.continueIn: 'next-page'</code> или <code>'template:&lt;id&gt;'</code>) вплоть до лимита в 16 страниц на макетную страницу, но материал всё равно не уместился (<code>template</code> и <code>frame</code> последней добавленной страницы, <code>fenceIndex</code>, <code>pages</code>, <code>overflowMm</code>, <code>configPath</code>). Возникает при вёрстке с <code>pageIndex</code> последней добавленной страницы.</td>
+      <td>Постраничный вывод обрезает остаток по нижней границе этого фрейма; в модели документа, карте исходника и перетекающем EPUB он сохраняется.</td>
     </tr>
     <tr>
       <td><code>continueTargetMissing</code></td>
-      <td><code>overflow.continueIn: 'page:&lt;id&gt;'</code> фрейма не называет ни одного ограждения страницы после того, на котором стоит его материал (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>target</code>, <code>before</code>, если это ограждение идёт раньше, <code>configPath</code>). Сообщает вёрстка, с <code>pageIndex</code> отправляющей страницы.</td>
-      <td>Остаток продолжается на странице, добавленной после отправляющей, как при <code>'next-page'</code>.</td>
+      <td>Свойство фрейма <code>overflow.continueIn: 'page:&lt;id&gt;'</code> ссылается на ограждение страницы, которого нет после текущей страницы материала (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>target</code>, <code>before</code>, если такое ограждение встретилось раньше, <code>configPath</code>). Возникает при вёрстке с <code>pageIndex</code> отправляющей страницы.</td>
+      <td>Остаток переносится на новую страницу, добавленную следом за отправляющей, как при <code>'next-page'</code>.</td>
     </tr>
     <tr>
       <td><code>spreadMismatch</code></td>
-      <td>Ограждение макетной страницы и её шаблон расходятся насчёт разворотов (<code>template</code>, <code>fenceIndex</code>; <code>fence</code> — <code>spread</code> ограждения; <code>templateSpread</code> — шаблона).</td>
-      <td>Решает шаблон: шаблон разворота верстается на двух соседних страницах, любой другой — на одной.</td>
+      <td>Ограждение макетной страницы и её шаблон расходятся в том, является ли страница разворотом (<code>template</code>, <code>fenceIndex</code>; <code>fence</code> — значение <code>spread</code> у ограждения; <code>templateSpread</code> — у шаблона).</td>
+      <td>Побеждает шаблон: шаблон разворота верстается на двух смежных страницах, любой другой — на одной.</td>
     </tr>
     <tr>
       <td><code>labelAnchorUnknown</code></td>
-      <td><code>::label</code> в <code>:::figure</code> называет в <code>at</code> якорь, которого нет у ресурса рисунка (<code>resourceId</code>, <code>anchor</code>, <code>known</code> — якоря ресурса; <code>locale</code>).</td>
-      <td>Надпись не рисуется; EPUB с перетекающим текстом всё равно её перечисляет.</td>
+      <td>Метка <code>::label</code> внутри <code>:::figure</code> задаёт в <code>at</code> якорь, отсутствующий у ресурса рисунка (<code>resourceId</code>, <code>anchor</code>, <code>known</code> — известные якоря ресурса; <code>locale</code>).</td>
+      <td>Подпись на странице не рисуется, но в перетекающем EPUB всё равно попадает в перечень.</td>
     </tr>
     <tr>
       <td><code>anchorUnlabelled</code></td>
-      <td>Якорь ресурса рисунка называет стиль надписи, но ни один <code>::label</code> рисунка в этой локали у него не стоит (<code>resourceId</code>, <code>anchor</code>, <code>style</code>, <code>locale</code>). Замечание.</td>
-      <td>У якоря ничего не рисуется.</td>
+      <td>У якоря ресурса рисунка задан стиль подписи, но ни одна <code>::label</code> рисунка в текущей локали на него не ссылается (<code>resourceId</code>, <code>anchor</code>, <code>style</code>, <code>locale</code>). Информационное замечание.</td>
+      <td>У этого якоря ничего не выводится.</td>
     </tr>
     <tr>
       <td><code>labelOverflow</code></td>
-      <td>Надпись рисунка шире <code>width</code> своего якоря даже при наименьшем масштабе, который разрешает её стиль (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>widthPct</code>, <code>scale</code>, <code>locale</code>).</td>
-      <td>Надпись рисуется в этом масштабе и выходит за отведённую ширину.</td>
+      <td>Надпись на рисунке остаётся шире параметра <code>width</code> своего якоря даже при минимальном масштабе, разрешённом её стилем (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>widthPct</code>, <code>scale</code>, <code>locale</code>).</td>
+      <td>Надпись рисуется в минимальном масштабе и выходит за отведённую ширину.</td>
     </tr>
     <tr>
       <td><code>labelOverlap</code></td>
-      <td>Строки двух надписей одного рисунка встречаются (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>with</code>, <code>withAnchor</code>, <code>withSymbol</code>, <code>count</code>, <code>locale</code>). Предупреждение относится к той, что записана позже.</td>
-      <td>Обе надписи рисуются там, где стоят.</td>
+      <td>Две надписи на одном рисунке накладываются друг на друга (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>with</code>, <code>withAnchor</code>, <code>withSymbol</code>, <code>count</code>, <code>locale</code>). Предупреждение привязывается к надписи, записанной в исходнике позже.</td>
+      <td>Обе надписи рисуются на своих местах без сдвига.</td>
     </tr>
     <tr>
       <td><code>figureWordsShared</code></td>
-      <td><code>:::figure</code> задаёт слова (<code>alt</code>, <code>caption</code>, <code>note</code>) ресурсу, которому их уже дал более ранний рисунок главы, и они различаются (<code>resourceId</code>, <code>words</code>).</td>
-      <td>На страницах стоят слова первого рисунка; слова более позднего опускаются.</td>
+      <td>Блок <code>:::figure</code> задаёт тексты (<code>alt</code>, <code>caption</code>, <code>note</code>) для ресурса, которому их уже задал более ранний рисунок в этой же главе, и формулировки отличаются (<code>resourceId</code>, <code>words</code>).</td>
+      <td>На полосах печатаются формулировки первого рисунка; тексты последующего опускаются.</td>
     </tr>
     <tr>
       <td><code>frameCovered</code></td>
-      <td>Краска фрейма макетной страницы лежит под другим фреймом, который рисуется поверх (<code>template</code>, <code>frame</code>, <code>coveredBy</code>, <code>coveredByPath</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>overlapMm2</code>, <code>text</code> или <code>picture</code>, <code>locale</code>; <code>proposals</code>: <code>layer</code>, <code>exclude</code>, <code>move</code>). Сообщает вёрстка, с <code>pageIndex</code> страницы. Начиная с postext 1.48.</td>
-      <td>Оба фрейма рисуются так, как велит шаблон; закрытая краска не видна.</td>
+      <td>Краска фрейма макетной страницы перекрывается другим фреймом, который рисуется поверх него (<code>template</code>, <code>frame</code>, <code>coveredBy</code>, <code>coveredByPath</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>overlapMm2</code>, <code>text</code> или <code>picture</code>, <code>locale</code>; <code>proposals</code>: <code>layer</code>, <code>exclude</code>, <code>move</code>). Возникает при вёрстке с указанием <code>pageIndex</code>. Начиная с postext 1.48.</td>
+      <td>Оба фрейма рисуются согласно шаблону; закрытая часть остаётся скрытой снизу.</td>
     </tr>
     <tr>
       <td><code>frameOutsideArea</code></td>
-      <td>Фрейм макетной страницы выходит за обрез (текстом), за вылет (заливкой или иллюстрациями) либо за фрейм или группу, внутри которых закреплён (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>past</code>, <code>target</code>, <code>excessMm</code>, <code>sides</code>, <code>locale</code>; <code>proposals</code>: <code>maxHeight</code>, <code>minHeight</code>, <code>continueNextPage</code>, <code>move</code>). Сообщает вёрстка. Начиная с postext 1.48.</td>
-      <td>Фрейм рисуется там, где стоит; что выходит за обрез, срезается.</td>
+      <td>Фрейм макетной страницы выходит за линию обреза (текстом), за вылет (заливкой или иллюстрациями) либо за границы родительского фрейма или группы, в которых закреплён (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>past</code>, <code>target</code>, <code>excessMm</code>, <code>sides</code>, <code>locale</code>; <code>proposals</code>: <code>maxHeight</code>, <code>minHeight</code>, <code>continueNextPage</code>, <code>move</code>). Возникает при вёрстке. Начиная с postext 1.48.</td>
+      <td>Фрейм рисуется на своём месте; всё, что выступает за обрез, при печати срезается.</td>
     </tr>
     <tr>
       <td><code>folioMissing</code></td>
-      <td>Макетная страница не рисует колонцифру или колонтитул (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> или <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>), которые <code>drawnOn</code> из <code>siblings</code> других страниц её шаблона и её стороны рисуют: текст <code>header</code> или <code>footer</code> либо текст оформления, читающий <code>&#123;pageNumber&#125;</code>, текущее название или <code>&#123;attr.x&#125;</code>. Страница, ограждение которой выключает элемент (<code>when</code> / <code>unless</code>) или в слоте которой такого элемента нет, не считается; нужны две страницы, которые его рисуют. Сообщает вёрстка, с <code>pageIndex</code>, указывая на ограждение страницы. Начиная с postext 1.53.</td>
-      <td>Страница печатается без него. Задайте на этом ограждении атрибут, который читает элемент, или намеренно выключите элемент там через <code>when</code> или <code>unless</code>.</td>
+      <td>Макетная страница пропускает колонцифру или колонтитул (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> или <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>), которые выводятся на <code>drawnOn</code> из <code>siblings</code> других страниц того же шаблона и той же стороны: речь о текстовом элементе <code>header</code> или <code>footer</code> либо об элементе оформления, читающем <code>&#123;pageNumber&#125;</code>, текущий заголовок или <code>&#123;attr.x&#125;</code>. Страницы, чьё ограждение отключает элемент через <code>when</code> / <code>unless</code> или у которых такого элемента нет в слоте, не учитываются; для срабатывания нужны хотя бы две соседние страницы с этим элементом. Возникает при вёрстке с <code>pageIndex</code> и указывает на ограждение страницы. Начиная с postext 1.53.</td>
+      <td>Страница печатается без этого элемента. Задайте нужный атрибут на ограждении страницы или намеренно скройте элемент через <code>when</code> / <code>unless</code>.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>Повторяющаяся сетка макетной страницы вмещает <code>max</code> элементов, а страница даёт больше (<code>template</code>, <code>group</code>, <code>frame</code>, <code>item</code>, <code>max</code>, <code>flowFrame</code>, <code>fenceIndex</code>). По одному на каждый лишний элемент. Начиная с postext 1.48.</td>
-      <td>Элемент уходит во фрейм потока или за страницу.</td>
+      <td>Повторяющаяся сетка на макетной странице вмещает не более <code>max</code> элементов, а страница передаёт больше (<code>template</code>, <code>group</code>, <code>frame</code>, <code>item</code>, <code>max</code>, <code>flowFrame</code>, <code>fenceIndex</code>). Сообщается по разу на каждый лишний элемент. Начиная с postext 1.48.</td>
+      <td>Лишние элементы уходят во фрейм потока или переносятся за пределы страницы.</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td><code>:::module</code>, который страница не верстает (<code>template</code>, <code>module</code>, <code>name</code>, <code>fenceIndex</code>; <code>reason</code>: <code>'unknown'</code>, <code>'notModule'</code>, <code>'noGroup'</code>). Начиная с postext 1.48.</td>
-      <td>Его содержимое уходит во фрейм потока.</td>
+      <td>Блок <code>:::module</code> не удаётся разместить на странице (<code>template</code>, <code>module</code>, <code>name</code>, <code>fenceIndex</code>; <code>reason</code>: <code>'unknown'</code>, <code>'notModule'</code> или <code>'noGroup'</code>). Начиная с postext 1.48.</td>
+      <td>Его содержимое направляется во фрейм потока.</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>Ограждение страницы называет шаблон модуля (<code>template</code>, <code>fenceIndex</code>). Начиная с postext 1.48.</td>
-      <td>Содержимое ограждения набирается в потоке.</td>
+      <td>Ограждение страницы ссылается на шаблон модуля вместо шаблона страницы (<code>template</code>, <code>fenceIndex</code>). Начиная с postext 1.48.</td>
+      <td>Содержимое ограждения набирается в общем потоке.</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td><code>:::module</code> внутри другого модуля (<code>template</code>, <code>module</code>, <code>fenceIndex</code>). Начиная с postext 1.48.</td>
-      <td>Его блоки принадлежат внешнему модулю.</td>
+      <td>Блок <code>:::module</code> вложен внутрь другого модуля (<code>template</code>, <code>module</code>, <code>fenceIndex</code>). Начиная с postext 1.48.</td>
+      <td>Его блоки присоединяются к внешнему модулю.</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td><code>name</code> модуля уже занято на странице либо содержит пробел, <code>.</code>, <code>#</code>, <code>[</code> или <code>]</code> (<code>template</code>, <code>module</code>, <code>name</code>, <code>used</code>, <code>reason</code>: <code>'taken'</code>, <code>'invalid'</code>, <code>fenceIndex</code>). Начиная с postext 1.48.</td>
-      <td>Модуль получает имя <code>used</code>, и к его слотам обращаются по этому имени.</td>
+      <td>Имя <code>name</code> модуля уже занято на странице или содержит пробел, <code>.</code>, <code>#</code>, <code>[</code> или <code>]</code> (<code>template</code>, <code>module</code>, <code>name</code>, <code>used</code>, <code>reason</code>: <code>'taken'</code> или <code>'invalid'</code>, <code>fenceIndex</code>). Начиная с postext 1.48.</td>
+      <td>Модуль получает запасное имя <code>used</code>, и обращаться к его слотам нужно уже по нему.</td>
     </tr>
     <tr>
       <td><code>unknownChipStyle</code></td>
-      <td><code>:chip[…]{'{'}style{'}'}</code> не называет ни одного стиля плашки.</td>
-      <td>Плашка берёт первый стиль плашки.</td>
+      <td><code>:chip[…]{'{'}style{'}'}</code> называет стиль, не заданный в <code>chipStyles</code>.</td>
+      <td>Используется первый стиль плашки.</td>
     </tr>
     <tr>
       <td><code>unknownMarkStyle</code></td>
-      <td><code>:mark[…]{'{'}style{'}'}</code> не называет ни одного стиля выделения.</td>
-      <td>Метка берёт первый стиль выделения.</td>
+      <td><code>:mark[…]{'{'}style{'}'}</code> называет стиль, не заданный в <code>markStyles</code>.</td>
+      <td>Используется первый стиль выделения.</td>
     </tr>
     <tr>
       <td><code>undefinedFootnote</code></td>
-      <td>Маркер сноски <code>[^id]</code>, который не определён ни одним абзацем <code>[^id]:</code> (<code>id</code> — id сноски).</td>
-      <td>Номер печатается; сноска пуста.</td>
+      <td>Маркер сноски <code>[^id]</code> не имеет соответствующего определения <code>[^id]:</code> (<code>id</code> хранит недостающий идентификатор).</td>
+      <td>Номер сноски печатается, а её текст остаётся пустым.</td>
     </tr>
     <tr>
       <td><code>unusedFootnote</code></td>
-      <td>Определение сноски <code>[^id]:</code>, на которое не ссылается ни один маркер.</td>
-      <td>Сноска не набирается.</td>
+      <td>Определение сноски <code>[^id]:</code> ни разу не упоминается маркером в тексте.</td>
+      <td>Сноска в документ не включается.</td>
     </tr>
     <tr>
       <td><code>indexMarkInvalid</code></td>
-      <td>Метка указателя без термина: <code>:index{'{}'}</code> или атрибуты без <code>term</code> в метке без текста в скобках.</td>
-      <td>Метка ничего не вносит в указатель.</td>
+      <td>Метка предметного указателя не задаёт термин: либо <code>:index{'{}'}</code>, либо блок атрибутов без <code>term</code> у метки без текста в квадратных скобках.</td>
+      <td>Метка не добавляет запись в указатель.</td>
     </tr>
     <tr>
       <td><code>indexSeeUnknown</code></td>
-      <td>Цель <code>see</code> или <code>seealso</code> (<code>target</code>), которой нет среди записей её указателя (<code>index</code>, <code>''</code> для основного). Указывает на строку <code>:::index</code>.</td>
-      <td>Перекрёстная ссылка всё равно печатается.</td>
+      <td>Перекрёстная ссылка <code>see</code> или <code>seealso</code> (<code>target</code>) указывает на термин, которого нет в своём указателе (<code>index</code>, либо <code>''</code> для основного). Указывает на директиву <code>:::index</code>.</td>
+      <td>Перекрёстная ссылка всё равно печатается как есть.</td>
     </tr>
     <tr>
       <td><code>indexRangeUnclosed</code></td>
-      <td>Метка <code>range="start"</code> без соответствующей <code>range="end"</code> или наоборот (<code>missing</code> говорит, какого конца нет; <code>term</code> называет запись). Указывает на строку <code>:::index</code>.</td>
-      <td>Диапазон печатает одну свою страницу.</td>
+      <td>Метка <code>range="start"</code> не имеет парной <code>range="end"</code> или наоборот (<code>missing</code> подсказывает, какого края не хватает; <code>term</code> называет запись). Указывает на директиву <code>:::index</code>.</td>
+      <td>В указателе печатается только одна страница, где встретилась метка.</td>
     </tr>
     <tr>
       <td><code>unknownHeadingStyle</code></td>
-      <td><code>{'{'}style="…"{'}'}</code> заголовка не называет ни одного стиля заголовка (<code>level</code> — уровень заголовка).</td>
-      <td>Заголовок и его раздел сохраняют настройки самого уровня.</td>
+      <td>Атрибут <code>{'{'}style="…"{'}'}</code> у заголовка называет стиль, отсутствующий в <code>headingStyles</code> (<code>level</code> — уровень заголовка).</td>
+      <td>Заголовок и его раздел сохраняют базовые настройки для своего уровня.</td>
     </tr>
     <tr>
       <td><code>unknownTableStyle</code></td>
-      <td><code>table.styleId</code> ресурса-таблицы не называет ни одной записи <code>tableStyles</code>.</td>
-      <td>Таблица набирается по <code>tableStyle</code>.</td>
+      <td>Значение <code>table.styleId</code> ресурса-таблицы не совпадает ни с одной записью в <code>tableStyles</code>.</td>
+      <td>Таблица оформляется по базовому <code>tableStyle</code>.</td>
     </tr>
     <tr>
       <td><code>raggedTableGrid</code></td>
-      <td>Сетка таблицы не прямоугольна с учётом объединений (см. <a href="/ru/docs/configuration-resources#построение-моделей-таблиц">Построение моделей таблиц</a>).</td>
-      <td>Ячейки сдвигаются на объединение или оставляют дыру. <code>reason</code> (<code>'spanOverlap'</code> / <code>'missingCells'</code>), <code>row</code> и <code>col</code> указывают первое место; <code>count</code> — сколько их всего.</td>
+      <td>Сетка таблицы не образует прямоугольник с учётом объединённых ячеек (см. <a href="/ru/docs/configuration-resources#построение-моделей-таблиц">Построение моделей таблиц</a>).</td>
+      <td>Ячейки либо накладываются на объединённую область, либо оставляют пустые бреши. Поля <code>reason</code> (<code>'spanOverlap'</code> или <code>'missingCells'</code>), <code>row</code> и <code>col</code> указывают на первое проблемное место, а <code>count</code> сообщает общее число ошибок.</td>
     </tr>
     <tr>
       <td><code>lineNumberOverlap</code></td>
-      <td>При <code>lineNumbers.position: 'side'</code> номер строки накладывается на боковую врезку, боковую подпись или рисунок в боковой колонке. Указывает на нумерованную строку; <code>number</code> — номер, как он напечатан.</td>
-      <td>Номер всё равно рисуется, и ни один из двух не сдвигается.</td>
+      <td>При <code>lineNumbers.position: 'side'</code> номер строки накладывается на боковую врезку, боковую подпись или рисунок в боковой колонке. Указывает на нумерованную строку; <code>number</code> — напечатанный номер.</td>
+      <td>Номер рисуется на своём месте, и ни один из элементов не сдвигается.</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
-      <td>Абзац, который начинается с <a href="/ru/docs/configuration-text#буквицы">буквицы</a> и не может принять её в заданном виде. <code>reason</code>: <code>'shortParagraph'</code> (строк меньше, чем глубина буквицы; <code>handling</code> — что сделал <code>shortParagraph</code>, <code>lines</code> — сколько строк занимает уменьшенная буквица), <code>'split'</code> (он рвётся раньше последней строки буквицы, один в слишком короткой колонке), <code>'joiningScript'</code> (его первая буква соединяется со следующей), <code>'verticalText'</code> или <code>'noLetter'</code> (он начинается со ссылки, формулы или маркера сноски). <code>text</code> — его первая строка. <code>'inBox'</code>: группа <code>:::paragraphs</code> или стиль абзаца запрашивает буквицу внутри врезки <code>:::callout</code>, где её не ставят.</td>
-      <td>Место сохраняется, буквица уменьшается или опускается, как сказано в предупреждении.</td>
+      <td>Абзац открывается <a href="/ru/docs/configuration-text#буквицы">буквицей</a>, которую не удаётся набрать в заданном виде. Поле <code>reason</code> принимает одно из значений: <code>'shortParagraph'</code> (строк меньше глубины буквицы; <code>handling</code> фиксирует реакцию <code>shortParagraph</code>, а <code>lines</code> — уменьшенную высоту в строках), <code>'split'</code> (абзац разрывается раньше последней строки буквицы, оказавшись в слишком короткой колонке), <code>'joiningScript'</code> (первая буква сливается со следующей в связном письме), <code>'verticalText'</code>, <code>'noLetter'</code> (абзац начинается со ссылки, формулы или маркера сноски) или <code>'inBox'</code> (группа <code>:::paragraphs</code> или стиль абзаца запрашивает буквицу внутри врезки <code>:::callout</code>, где буквицы не ставятся). В <code>text</code> хранится первая строка.</td>
+      <td>Место под инициал резервируется, буквица уменьшается или опускается согласно деталям предупреждения.</td>
     </tr>
     <tr>
       <td><code>codeOverflow</code></td>
-      <td>В <a href="/ru/docs/configuration-styles#листинги-кода">листинге кода</a> есть строки шире его поля. <code>mode</code> — что сделал <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code>, <code>'clip'</code>), <code>lines</code> — сколько строк исходника оказались слишком широки, <code>scale</code> — кегль, которым набран уменьшенный листинг (доля <code>fontSize</code>), <code>lang</code> — язык ограждения. Указывает на листинг.</td>
-      <td>Строки переносятся, набираются мельче или срезаются, как говорит <code>mode</code>.</td>
+      <td>В <a href="/ru/docs/configuration-styles#листинги-кода">листинге кода</a> встретились строки шире его контейнера. <code>mode</code> указывает, что применил <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code> или <code>'clip'</code>), <code>lines</code> — число переполнивших строк исходника, <code>scale</code> — коэффициент уменьшения кегля (доля от <code>fontSize</code>), а <code>lang</code> — язык блока кода. Указывает на листинг.</td>
+      <td>Длинные строки переносятся, набираются мельче или обрезаются согласно <code>mode</code>.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>
-      <td>Вынесенная иллюстрация набрана меньше своего размера, чтобы поместиться в слот (<code>placement.shrink</code>). <code>resourceId</code> называет её, <code>scale</code> — доля ширины, которую она сохраняет, а <code>overflowPx</code>, если есть, — насколько она всё ещё выходит за низ полосы набора при наименьшем масштабе (<code>placement.minScale</code>) на новой странице, когда деваться ей больше некуда. Указывает на абзац, который ссылается на неё первым.</td>
-      <td>Иллюстрация печатается в этом масштабе; за полосу набора выходит, только если так говорит <code>overflowPx</code>.</td>
+      <td>Плавающая иллюстрация была уменьшена, чтобы войти в слот (<code>placement.shrink</code>). <code>resourceId</code> называет ресурс, <code>scale</code> — сохранённую долю естественной ширины, а <code>overflowPx</code> (если присутствует) показывает, насколько иллюстрация всё ещё выступает за нижнюю границу полосы набора на новой странице даже при минимальном масштабе <code>placement.minScale</code>. Указывает на первый ссылающийся абзац.</td>
+      <td>Иллюстрация печатается в уменьшенном масштабе; за пределы полосы набора она выходит только при наличии <code>overflowPx</code>.</td>
     </tr>
     <tr>
       <td><code>floatCropped</code></td>
-      <td>Вынесенная иллюстрация обрезана в пределах безопасной зоны (<code>Resource.safeArea</code>), чтобы остаться на странице, которая на неё ссылается, — так сделал <code>layout.pullFloatsToCitation</code>. <code>resourceId</code> называет её, <code>share</code> — обрезанная доля высоты, <code>pageIndex</code> — страница. Указывает на абзац, который ссылается на неё первым.</td>
-      <td>Иллюстрация печатается обрезанной, но никогда не глубже безопасной зоны. <code>pullFloatsToCitation</code> не рекомендуется: <code>placement.citingPage</code> и <code>placement.shrink: 'slot'</code> держат иллюстрацию у ссылки без обрезки.</td>
+      <td>Плавающая иллюстрация обрезана в пределах безопасной зоны (<code>Resource.safeArea</code>) параметром <code>layout.pullFloatsToCitation</code>, чтобы остаться на странице со ссылкой на неё. <code>resourceId</code> называет ресурс, <code>share</code> — обрезанную долю высоты, <code>pageIndex</code> — номер страницы. Указывает на первый ссылающийся абзац.</td>
+      <td>Иллюстрация печатается подрезанной, но никогда не задевает безопасную зону. Использование <code>pullFloatsToCitation</code> не рекомендуется: <code>placement.citingPage</code> и <code>placement.shrink: 'slot'</code> удерживают рисунок рядом со ссылкой без обрезки.</td>
     </tr>
     <tr>
       <td><code>floatPinMissed</code></td>
-      <td>Плавающий объект, закреплённый вручную (<code>placement.pin</code>), стоит не там, где просит закрепление. <code>resourceId</code> называет его, <code>pageIndex</code> — страница, на которую он попал, <code>requestedPage</code> — страница из закрепления. <code>reason</code>: <code>notTaken</code> (слот не мог его вместить: слишком высок для оставшегося места, слот занят или стоит выше ссылки, либо глава кончилась раньше), <code>tooFar</code> (больше чем на <code>MAX_PIN_PAGE_OFFSET</code>, 3, страниц после ссылающейся), <code>column</code> (на той странице нет такой колонки) или <code>unsupported</code> (ресурс, набранный в тексте, объект боковой колонки или повёрнутый, вклейка). Указывает на абзац, который ссылается на него первым.</td>
-      <td>Объект ставится как без закрепления, на странице из закрепления, если там есть подходящий слот. Закрепления не рекомендуются: <code>placement.citingPage</code>, <code>position</code> и <code>shrink</code> держат рисунок у своего текста в каждой языковой версии.</td>
+      <td>Плавающий объект с ручным закреплением (<code>placement.pin</code>) не смог попасть на запрошенную страницу. <code>resourceId</code> называет его, <code>pageIndex</code> — фактическую страницу размещения, <code>requestedPage</code> — целевую страницу из закрепления. <code>reason</code>: <code>notTaken</code> (слишком высок для остатка места, слот занят или стоит выше ссылки, либо глава закончилась раньше), <code>tooFar</code> (дальше <code>MAX_PIN_PAGE_OFFSET</code>, то есть 3 страниц после ссылки), <code>column</code> (на странице нет такой колонки) или <code>unsupported</code> (внутритекстовый ресурс, объект боковой колонки, повёрнутый объект или полосная вклейка). Указывает на первый ссылающийся абзац.</td>
+      <td>Объект верстается в обычном порядке — всё же попадая на запрошенную страницу, если там есть свободный слот. Ручное закрепление не рекомендуется: <code>placement.citingPage</code>, <code>position</code> и <code>shrink</code> сохраняют рисунок рядом с текстом в любой языковой версии.</td>
     </tr>
     <tr>
       <td><code>pictureBelowPrintSize</code></td>
-      <td>Растровое изображение с печатным размером (собственное <code>bitmap.resolution</code> или число в <code>layout.bitmapResolution</code>; не разрешение, прочитанное из файла), которое стоит в колонке, вмещающей меньше половины этого размера, на странице, полоса набора которой шире колонки. <code>resourceId</code> называет его, <code>scale</code> — доля печатной ширины, которую оно сохраняет, <code>printWidthPx</code>, <code>widthPx</code> и <code>pageWidthPx</code> — ширина при печати, ширина колонки и полосы набора. Об иллюстрации, суженной через <code>placement.width</code>, уменьшенной под слот, повёрнутой или стоящей во фрейме макетной страницы, не сообщается. Указывает на абзац, который ссылается на неё первым. Начиная с postext 1.37.</td>
-      <td>Изображение печатается шириной в свою колонку. В потоке оно никогда не бывает шире своей колонки, а на странице по умолчанию их две (<code>layout.layoutType: 'double'</code>): сверстайте страницу в одну колонку, вынесите его на всю ширину страницы (<code>placement.span: 'page'</code>) или поднимите его разрешение, если нужен именно этот размер.</td>
+      <td>Растровое изображение с явным печатным размером (через собственное <code>bitmap.resolution</code> или числовое <code>layout.bitmapResolution</code>, но не из EXIF-метаданных) попало в колонку, которая уже половины его печатной ширины, на странице с полосой набора шире одной колонки. <code>resourceId</code> называет его, <code>scale</code> — долю сохранённой печатной ширины, а <code>printWidthPx</code>, <code>widthPx</code> и <code>pageWidthPx</code> — печатную ширину, ширину колонки и ширину полосы набора. Изображения, суженные через <code>placement.width</code>, уменьшенные под слот, повёрнутые или стоящие во фреймах макетных страниц, исключаются. Указывает на первый ссылающийся абзац. Начиная с postext 1.37.</td>
+      <td>Изображение печатается по ширине своей колонки. Поскольку объекты в потоке не выходят за пределы колонки, а по умолчанию на полосе две колонки (<code>layout.layoutType: 'double'</code>), перейдите на одноколонную вёрстку, растяните объект на всю полосу (<code>placement.span: 'page'</code>) или повысьте разрешение растра, если задуман именно такой размер.</td>
     </tr>
     <tr>
       <td><code>emptyCaption</code></td>
-      <td>У ресурса того типа, подписи которого имеют префикс, нет собственной подписи, поэтому строка подписи печатает только метку и номер. <code>resourceId</code> называет его, <code>label</code> — напечатанная строка. Информация: сообщается один раз на ресурс, у абзаца, который на него ссылается, или у его вставки. Начиная с postext 1.52.</td>
-      <td>Метка печатается. Напишите подпись или оставьте только метку, если так и задумано — нумерованная вклейка.</td>
+      <td>У ресурса, чей тип задаёт префикс подписи, нет собственного текста подписи, поэтому строка подписи выводит только метку и номер. <code>resourceId</code> называет ресурс, <code>label</code> — напечатанную строку. Информационное сообщение: выдаётся один раз на ресурс, у ссылающегося абзаца или у вставки. Начиная с postext 1.52.</td>
+      <td>Печатается только метка с номером. Добавьте текст подписи или оставьте как есть, если задумана нумерованная вклейка.</td>
     </tr>
     <tr>
       <td><code>resourceMoved</code></td>
-      <td>Ресурс, набранный в тексте (<code>position: 'here'</code>), оказался слишком высок для остатка колонки и целиком перешёл в следующую. <code>resourceId</code> называет его, <code>emptyPx</code> и <code>emptyMm</code> — сколько места он оставил пустым, <code>pageIndex</code> — страница. Сообщается, когда это место равно двум строкам сетки основного текста или больше; иллюстрация с обтеканием сообщает об этом через <code>textWrap</code> <code>'moved'</code>. Указывает на вставку. Начиная с postext 1.52.</td>
-      <td>Ресурс стоит вверху следующей колонки. Уменьшите его, передвиньте его строку <code>::resource</code> или вынесите (<code>placement.position: 'auto'</code>).</td>
+      <td>Внутритекстовый ресурс (<code>position: 'here'</code>) оказался слишком высок для остатка колонки и перешёл целиком в начало следующей. <code>resourceId</code> называет его, <code>emptyPx</code> и <code>emptyMm</code> измеряют оставшуюся пустоту, <code>pageIndex</code> — номер страницы. Сообщается, если пустой зазор составляет не менее двух строк сетки основного текста; иллюстрации с обтеканием сообщают об этом как <code>textWrap</code> с причиной <code>'moved'</code>. Указывает на вставку. Начиная с postext 1.52.</td>
+      <td>Ресурс размещается вверху следующей колонки. Уменьшите его высоту, перенесите строку <code>::resource</code> или разрешите вынос (<code>placement.position: 'auto'</code>).</td>
     </tr>
     <tr>
       <td><code>textWrap</code></td>
-      <td>Ресурс или врезка с обтеканием текстом (<code>placement.wrap</code>, <code>wrap</code> врезки), которые не обтекаются как задано. <code>reason</code>: <code>'tooNarrow'</code> (текст рядом был бы уже <code>layout.wrap.minTextWidth</code>), <code>'fewLines'</code> (объект ниже, чем <code>layout.wrap.minLinesBeside</code> строк), <code>'moved'</code> (стоящий в тексте объект, слишком высокий для остатка колонки, перешёл в следующую вместе с якорем), <code>'verticalText'</code> или <code>'noContour'</code> (обтекание по контуру иллюстрации, форма которой неизвестна: SVG без <code>contour.points</code>, растр без прозрачности или с альфа-каналом, который хост не обвёл). <code>resourceId</code> называет ресурс, <code>box</code> — стиль врезки. Указывает на вставку или врезку.</td>
-      <td>Объект занимает полосу целиком или стоит в следующей колонке, смотря по причине; при <code>'noContour'</code> текст идёт вокруг прямоугольника иллюстрации. Дайте иллюстрации многоугольник, используйте PNG с прозрачностью или читайте её через <code>readBundle</code> либо Sandbox, которые её обводят.</td>
+      <td>Ресурс или врезку с обтеканием текстом (<code>placement.wrap</code> или <code>wrap</code> врезки) не удалось обтечь как задано. Поле <code>reason</code>: <code>'tooNarrow'</code> (ширина текста рядом упала бы ниже <code>layout.wrap.minTextWidth</code>), <code>'fewLines'</code> (объект ниже <code>layout.wrap.minLinesBeside</code> строк), <code>'moved'</code> (внутритекстовый элемент не поместился в остаток колонки и перешёл в следующую вместе со своим якорем), <code>'verticalText'</code> или <code>'noContour'</code> (запрошено обтекание по контуру для иллюстрации с неизвестным силуэтом: SVG без <code>contour.points</code>, непрозрачный растр либо альфа-канал, не обведённый хостом). <code>resourceId</code> называет ресурс, <code>box</code> — стиль врезки. Указывает на вставку или врезку.</td>
+      <td>Элемент занимает всю ширину колонки или переходит в следующую, в зависимости от причины; при <code>'noContour'</code> текст обтекает прямоугольную рамку. Задайте контурный многоугольник, используйте PNG с прозрачностью или загружайте иллюстрацию через <code>readBundle</code> или Sandbox, которые обводят альфа-канал автоматически.</td>
     </tr>
     <tr>
       <td><code>columnsTooNarrow</code></td>
-      <td>Подколонки группы <code>:::columns</code> уже шести em своего текста: их <code>columns</code>, по <code>widthPx</code> каждая. Указывает на ограждение группы.</td>
-      <td>Группа набирается как задано, с несколькими словами в строке.</td>
+      <td>Подколонки внутри блока <code>:::columns</code> получились уже шести эм своего кегля (<code>columns</code> — их число, <code>widthPx</code> — ширина каждой). Указывает на открывающее ограждение группы.</td>
+      <td>Колонки набираются как задано, с несколькими словами в строке.</td>
     </tr>
     <tr>
       <td><code>afterText</code></td>
-      <td>Врезка <code>span: 'side'</code>, рисунок или таблица боковой колонки (<code>resourceId</code>), которые стоят на странице без текста: текст главы или документа кончился, пока они ещё ждали места в боковой колонке. По одному на врезку или объект; указывает на врезку (или на блок, который ссылается на объект), с её страницей. Начиная с postext 1.25.</td>
-      <td>Объект стоит в боковой колонке страницы, открытой после текста; врезки идут в порядке своих ограждений.</td>
+      <td>Врезка со <code>span: 'side'</code> или плавающий объект боковой колонки (<code>resourceId</code>) попали на завершающую страницу без основного текста, потому что глава или документ закончились раньше, чем нашлось место на полях. Сообщается по разу на врезку или объект; указывает на врезку (или ссылающийся блок) с номером страницы. Начиная с postext 1.25.</td>
+      <td>Размещается в боковой колонке дополнительной страницы после текста; врезки идут в порядке своих ограждений.</td>
     </tr>
     <tr>
       <td><code>unplaced</code></td>
-      <td>Врезка или вынесенный ресурс (<code>resourceId</code>), которые к концу вёрстки всё ещё ждали слота: страницы, открытые для них, не смогли их принять (например, боковую врезку там, где у страниц нет боковой колонки). Указывает на врезку или на блок, который ссылается на ресурс; без страницы. Начиная с postext 1.25.</td>
-      <td>Объекта нет ни на одной странице. До postext 1.24 включительно он пропадал без предупреждения.</td>
+      <td>Врезка или плавающий ресурс (<code>resourceId</code>) так и не дождались свободного слота к концу вёрстки, поскольку даже добавленные страницы не смогли их принять (например, боковая врезка на полосах без боковой колонки). Указывает на врезку или ссылающийся блок; без номера страницы. Начиная с postext 1.25.</td>
+      <td>Элемент не попадает ни на одну страницу. До postext 1.24 включительно такие элементы пропадали без предупреждения.</td>
     </tr>
     <tr>
       <td><code>paragraphCitedInNote</code></td>
-      <td>Ресурс, который ставится после ссылающегося на него абзаца (<code>position: 'paragraph'</code>), но упомянут только в сносках, в том числе в примечаниях в конце главы: нет ни <code>:ref</code> в основном тексте, ни строки <code>::resource</code>, и ни одна более ранняя глава его не поставила. Сноска набирается вне потока, поэтому абзаца, за которым его поставить, нет. <code>resourceId</code> называет его. Указывает на его первую <code>:ref</code> в сноске; без страницы.</td>
-      <td>Ресурса нет ни на одной странице. Сошлитесь на него и в основном тексте, вставьте через <code>::resource</code> или задайте плавающее положение.</td>
+      <td>Ресурс с размещением после абзаца (<code>position: 'paragraph'</code>) упомянут только в сносках (включая затекстовые примечания в конце главы): ни <code>:ref</code> в основном тексте, ни вставки <code>::resource</code>, ни размещения в предыдущих главах нет. Поскольку примечания верстаются вне основного потока, привязать ресурс не к чему. <code>resourceId</code> называет его; указывает на первую <code>:ref</code> в сноске без страницы.</td>
+      <td>Ресурс на страницах не выводится. Сошлитесь на него в основном тексте, вставьте через <code>::resource</code> или задайте плавающее размещение.</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
-      <td>Список из <code>items</code> пунктов, короткий по меркам <code>bodyText.shortListMaxItems</code>, разрезан между двумя колонками или страницами. При <code>bodyText.shortListSplit: 'warn'</code> сообщается о каждом таком списке, при <code>'avoid'</code> — только о том, который ни одна колонка не вместила бы целиком. По одному на список; указывает на список, со страницей его первого пункта. Начиная с postext 1.28.</td>
-      <td>Список режется там, где кончается колонка.</td>
+      <td>Список из <code>items</code> пунктов — короткий по порогу <code>bodyText.shortListMaxItems</code> — оказался разорван между двумя колонками или страницами. При <code>bodyText.shortListSplit: 'warn'</code> отмечается каждый такой разрыв, при <code>'avoid'</code> — только списки, не помещающиеся целиком ни в одну колонку. По разу на список; указывает на список со страницей первого пункта. Начиная с postext 1.28.</td>
+      <td>Список разрывается на границе колонки.</td>
     </tr>
     <tr>
       <td><code>stack</code>, <code>citationBreak</code>, <code>operatorBreak</code>, <code>wordTie</code></td>
-      <td>Две строки абзаца подряд в одной колонке, которые кончаются (<code>edge: 'end'</code>) или начинаются (<code>'start'</code>) одним и тем же словом или одними и теми же <code>bodyText.stackMinCharacters</code> знаками (<code>stack</code>, 1.73); строка, которая начинается с номера библиографической ссылки после слова или с её части (<code>citationBreak</code>, 1.79); строка, которая кончается или начинается одиноким знаком <code>=</code> или <code>±</code> (<code>operatorBreak</code>, 1.79); два слова, которые язык на кириллице держит вместе, набранные на двух строках (<code>wordTie</code>, 1.100). <code>text</code> — повтор, ссылка или знак; <code>lines</code> — две строки. <code>'warn'</code> (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>, <code>wordTies</code>) сообщает обо всех, <code>'avoid'</code> — об оставшихся. По одному на разрыв, у двух строк и с их страницей.</td>
-      <td>Строки набираются как есть.</td>
+      <td>Предупреждения о культуре строки: две смежные строки в одной колонке начинаются (<code>edge: 'start'</code>) или кончаются (<code>'end'</code>) одинаковым словом либо одинаковыми <code>bodyText.stackMinCharacters</code> знаками (<code>stack</code>, 1.73); строка открывается номером библиографической ссылки после слова или разрывает её (<code>citationBreak</code>, 1.79); строка начинается или заканчивается одиноким оператором вроде <code>=</code> или <code>±</code> (<code>operatorBreak</code>, 1.79); два слова, которые в кириллическом наборе положено держать вместе, разделены переносом строки (<code>wordTie</code>, 1.100). В <code>text</code> хранится повтор, ссылка или знак, в <code>lines</code> — пара строк. Режим <code>'warn'</code> (у <code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>, <code>wordTies</code>) сообщает о каждом случае, а <code>'avoid'</code> — только о тех, которые алгоритм разбивки вынужден был оставить.</td>
+      <td>Строки выводятся как разбиты.</td>
     </tr>
     <tr>
       <td><code>hyphenLadder</code></td>
-      <td>Больше чем <code>max</code> строк абзаца подряд кончаются дефисом переноса (<code>bodyText.hyphenation.maxConsecutive</code>): <code>lines</code> — сколько их, <code>text</code> — сами строки. При <code>bodyText.hyphenation.ladders: 'warn'</code> сообщается о каждой такой лесенке, при <code>'avoid'</code> — о тех, что оставил алгоритм разбивки на строки. По одному на лесенку; указывает на её строки, со страницей первой. Начиная с postext 1.74.</td>
-      <td>Строки набираются как есть.</td>
+      <td>Больше чем <code>max</code> строк абзаца подряд заканчиваются знаком переноса (<code>bodyText.hyphenation.maxConsecutive</code>): <code>lines</code> — число строк, <code>text</code> — сами строки. При <code>bodyText.hyphenation.ladders: 'warn'</code> отмечается каждый «коридор» переносов, при <code>'avoid'</code> — только те, которые алгоритму не удалось устранить. По разу на лесенку; указывает на её строки со страницей первой. Начиная с postext 1.74.</td>
+      <td>Строки выводятся как разбиты.</td>
     </tr>
     <tr>
       <td><code>lastWordDivided</code></td>
-      <td>В последней строке абзаца только остаток слова, перенесённого с предыдущей: <code>word</code> — слово, как его печатают две строки, вместе с дефисом. При <code>bodyText.hyphenation.lastWord: 'warn'</code> сообщается о каждом таком случае, при <code>'avoid'</code> — о тех, что оставил алгоритм разбивки на строки. Указывает на две последние строки, с их страницей. Начиная с postext 1.74.</td>
-      <td>Строки набираются как есть.</td>
+      <td>Последняя строка абзаца состоит только из перенесённого хвоста слова с предыдущей строки: <code>word</code> — слово целиком, как оно напечатано на двух строках вместе с дефисом. При <code>bodyText.hyphenation.lastWord: 'warn'</code> сообщается обо всех случаях, при <code>'avoid'</code> — только об оставленных алгоритмом. Указывает на две последние строки с их страницей. Начиная с postext 1.74.</td>
+      <td>Строки выводятся как разбиты.</td>
     </tr>
     <tr>
       <td><code>tocGroupSplit</code></td>
-      <td>Блок содержания, который нельзя разрывать (<code>toc.groups.keepTogether</code>, <code>:::toc{'{keep="…"}'}</code>), с заголовком <code>title</code>, набранный в <code>columns</code> колонок: он выше полной колонки, или колонка, где он начинается, коротка (под врезкой на всю ширину страницы, рядом с плавающим объектом). По одному на блок; указывает на директиву <code>:::toc</code>, со страницей, на которой начинается блок. Начиная с postext 1.34.</td>
-      <td>Блок разрезается; с <code>toc.groups.continuation</code> каждая колонка, в которой он продолжается, открывается его строкой заголовка и знаком продолжения.</td>
+      <td>Блок оглавления с запретом разрыва (<code>toc.groups.keepTogether</code> или <code>:::toc{'{keep="…"}'}</code>) и заголовком <code>title</code> в <code>columns</code> колонок пришлось разорвать: он выше полной колонки либо стартовая колонка была укорочена полосной врезкой или соседним плавающим объектом. По разу на группу; указывает на директиву <code>:::toc</code> со страницей начала. Начиная с postext 1.34.</td>
+      <td>Группа делится по колонкам; если настроено <code>toc.groups.continuation</code>, каждая следующая колонка открывается строкой заголовка группы и пометкой продолжения.</td>
     </tr>
     <tr>
       <td><code>openerFloat</code></td>
-      <td>Плавающий объект, поставленный на начальную полосу при <code>layout.openerFloats: 'warn'</code>: рисунок, таблица или стрип (<code>resourceId</code>) либо вынесенная врезка. По одному на объект; указывает на блок, который на него ссылается (или на врезку), с его страницей. Начиная с postext 1.28.</td>
-      <td>Объект стоит на начальной полосе; <code>'avoid'</code> переносит его в первый слот после неё.</td>
+      <td>Плавающий объект — рисунок, таблица, стрип (<code>resourceId</code>) или вынесенная врезка — попал на начальную полосу главы при <code>layout.openerFloats: 'warn'</code>. По разу на объект; указывает на ссылающийся блок (или врезку) с его страницей. Начиная с postext 1.28.</td>
+      <td>Объект остаётся на начальной полосе; значение <code>'avoid'</code> переносит его в первый подходящий слот следом за ней.</td>
     </tr>
     <tr>
       <td><code>headingClaimsColumn</code></td>
-      <td>Заголовок внутри колонки (<code>span: 'column'</code>), дизайн которого резервирует всю колонку, поэтому текст после него начинается в следующей колонке или на следующей странице (<code>level</code>, <code>element</code> — элемент дизайна, который доходит ниже всех; его нет, если высоту задаёт <code>minHeight</code>). По одному на заголовок; указывает на заголовок, с его страницей. Не сообщается о начальной полосе на всю ширину страницы, о заголовке на странице в одну колонку и о заголовке, за которым идёт явный разрыв. Начиная с postext 1.43.</td>
-      <td>Текст после заголовка начинается в следующей колонке или на следующей странице. Устраняют это <code>reserve: false</code> у элемента, меньшее <code>minHeight</code> или <code>span: 'page'</code>.</td>
+      <td>Заголовок внутри колонки (<code>span: 'column'</code>), чьё оформление резервирует всю высоту колонки, вытесняет следующий за ним основной текст в соседнюю колонку или на следующую страницу (<code>level</code> — уровень заголовка; <code>element</code> — самый нижний элемент дизайна, опускается, если высоту задаёт <code>minHeight</code>). По разу на заголовок с его страницей. Не касается полосных шмуцтитулов на всю ширину страницы, одноколонных страниц и заголовков с явным разрывом следом. Начиная с postext 1.43.</td>
+      <td>Последующий текст начинается со следующей колонки или страницы. Чтобы избежать этого, задайте элементу <code>reserve: false</code>, уменьшите <code>minHeight</code> или выберите <code>span: 'page'</code>.</td>
     </tr>
     <tr>
       <td><code>fontFallback</code></td>
-      <td>Начертание, которым набран текст (<code>family</code>, <code>weight</code>, <code>style</code>) и которого набор шрифтов не мог дать во время сборки. <code>reason: 'missing'</code>: ни одно начертание гарнитуры не было загружено или установлено, либо то, которое отвечает за эту насыщенность и наклон, ещё не загрузилось. <code>'synthesized'</code>: в гарнитуре нет начертания с такой насыщенностью или наклоном, и браузер берёт его из другого, как есть либо утолщая или наклоняя (600, набранное из 700, или курсив 700 у гарнитуры, где есть только прямое 400). Проверяется там, где есть набор шрифтов (<code>document.fonts</code>, <code>self.fonts</code> воркера или <code>BuildDocumentOptions.fontSet</code>), при включённом <code>debug.warnings.missingFont</code>. Без страницы и без диапазона исходника.</td>
-      <td>Текст измеряется и рисуется запасным шрифтом или другим начертанием гарнитуры, как есть либо утолщённым или наклонённым; когда нужное начертание загрузится, разрывы строк изменятся. См. <a href="#загрузка-шрифтов-перед-вёрсткой">Загрузка шрифтов перед вёрсткой</a>.</td>
+      <td>Текст набран начертанием (<code>family</code>, <code>weight</code>, <code>style</code>), которого не оказалось в наборе шрифтов на момент сборки. <code>reason: 'missing'</code> означает, что ни одно начертание гарнитуры не загружено и не установлено (или ещё догружается); <code>'synthesized'</code> означает, что в семействе нет нужной насыщенности или наклона, и браузер подменил их другим начертанием или синтезировал искусственное утолщение/наклон (скажем, 600 из 700 или курсив 700 из одного прямого 400). Проверяется везде, где есть набор шрифтов (<code>document.fonts</code>, <code>self.fonts</code> воркера или <code>BuildDocumentOptions.fontSet</code>), если включено <code>debug.warnings.missingFont</code>. Без страницы и диапазона в исходнике.</td>
+      <td>Текст измеряется и рисуется запасным или синтезированным шрифтом; когда подгрузится настоящее начертание, переносы строк изменятся. См. <a href="#загрузка-шрифтов-перед-вёрсткой">Загрузка шрифтов перед вёрсткой</a>.</td>
     </tr>
     <tr>
       <td><code>glyphFallback</code></td>
-      <td>Знаки, которые текст набирает начертанием (<code>family</code>, <code>weight</code>, <code>style</code>), где для них нет глифов: <code>characters</code> перечисляет первые 24, каждый один раз, <code>count</code> — сколько их всего, а <code>supplier</code> называет гарнитуру, которой они нарисованы (общую, например <code>serif</code>); поля нет, если их нарисовал шрифт, выбранный системой. По одному на начертание. В браузере или воркере движок спрашивает пробное начертание, которое он объявляет в наборе шрифтов (<code>installGlyphProbe</code>, вызываемое из <code>prepareFonts</code> и воркером вёрстки); в других средах он читает <code>cmap</code> файлов, зарегистрированных через <code>registerFontCoverage</code>, как делает командная строка. При включённом <code>debug.warnings.missingFont</code>. Без страницы и без диапазона исходника. Начиная с postext 1.52.</td>
-      <td>Знаки рисуются другим шрифтом, рисунок и ширина которого могут не совпадать с текстовым. Выберите гарнитуру, в которой они есть.</td>
+      <td>В начертании (<code>family</code>, <code>weight</code>, <code>style</code>) не нашлось глифов для части знаков в тексте: <code>characters</code> перечисляет первые 24 уникальных отсутствующих знака, <code>count</code> — их общее количество, <code>supplier</code> — гарнитуру, которая их отрисовала (например, родовую <code>serif</code>; опускается, если знак подобрала ОС). Сообщается по разу на начертание. В браузерах и воркерах движок проверяет покрытие через контрольный шрифт, объявленный в наборе (<code>installGlyphProbe</code>, вызывается из <code>prepareFonts</code> и воркером вёрстки), а в других средах читает таблицы <code>cmap</code> файлов, зарегистрированных через <code>registerFontCoverage</code>, как в CLI. Управляется через <code>debug.warnings.missingFont</code>. Без страницы и диапазона исходника. Начиная с postext 1.52.</td>
+      <td>Недостающие знаки выводятся другим шрифтом, чей рисунок и ширина могут не сочетаться с основной гарнитурой. Выберите гарнитуру с нужным покрытием или добавьте <code>symbolFont</code>.</td>
     </tr>
     <tr>
       <td><code>glyphFallbackAt</code></td>
-      <td>Блок, который набирает знаки без глифов в своём начертании: место, которого <code>glyphFallback</code> не указывает. По одному на блок, начертание, страницу и гарнитуру, которая их рисует (не больше 200 на документ): <code>characters</code> перечисляет их, <code>supplier</code> — гарнитура из списка шрифтов, которая их рисует (<code>symbolFont</code>); поля нет, если их нет ни в одной гарнитуре. Указывает на блок, названный в <code>blockId</code>. О знаках, которые рисует <code>symbolFont</code>, <code>glyphFallback</code> не сообщает.</td>
-      <td>Их рисует <code>supplier</code>; без него PDF печатает их пустыми прямоугольниками. Укажите <code>symbolFont</code>, в котором они есть.</td>
+      <td>Указывает конкретный блок с отсутствующими в его начертании глифами — ту самую привязку к месту, которой нет в <code>glyphFallback</code>. Сообщается по разу на блок, начертание, страницу и подменяющую гарнитуру (не более 200 на документ): <code>characters</code> перечисляет знаки, <code>supplier</code> называет гарнитуру из стека шрифтов (например, <code>symbolFont</code>; опускается, если ни одна не покрывает их). Указывает на блок <code>blockId</code>. Знаки, закрытые через <code>symbolFont</code>, в <code>glyphFallback</code> не попадают.</td>
+      <td>Отрисовываются из <code>supplier</code>; без него PDF напечатает пустые прямоугольники (тофу). Настройте <code>symbolFont</code> с нужными глифами.</td>
     </tr>
   </tbody>
 </table>
 
-В таблице перечислены виды, которые может дать любой документ. Виды отдельных возможностей описаны вместе с ними: комиксы (`comicPanelCount`, `comicBalloonOverflow`…) — на странице [Комиксы](/ru/docs/comics), видео (`videoWithoutUrl`, `videoUrlInvalid`, `videoWithoutPoster`) — в разделе [Ресурсы](/ru/docs/document-format-resources), библиографические ссылки и указатель (`unknownCitationKey`, `referencesUnreadable`, `indexMark`…) — в разделе [Примечания и ссылки](/ru/docs/document-format-notes-references), китайский, японский и арабский текст (`cjkLooseLine`, `rubyExceedsLeading`, `arabicMarksExceedLeading`…) — на страницах этих письменностей, а алгоритм разбивки на строки (`raggedLine`, `unbreakableWordOverflow`, `numberOverflow`, `wordDividedByCharacter`, `wordDividedBySyllable`) — на странице [Переносы и выключка](/ru/docs/justification).
+В таблице перечислены предупреждения, которые может породить любой документ. Диагностики отдельных возможностей разобраны на своих страницах: комиксы (`comicPanelCount`, `comicBalloonOverflow` и др.) — на странице [Комиксы](/ru/docs/comics), видео (`videoWithoutUrl`, `videoUrlInvalid`, `videoWithoutPoster`) — в разделе [Ресурсы](/ru/docs/document-format-resources), библиографические ссылки и указатели (`unknownCitationKey`, `referencesUnreadable`, `indexMark` и др.) — в разделе [Примечания и ссылки](/ru/docs/document-format-notes-references), китайский, японский и арабский набор (`cjkLooseLine`, `rubyExceedsLeading`, `arabicMarksExceedLeading` и др.) — в руководствах по этим письменностям, а диагностика разбивки на строки (`raggedLine`, `unbreakableWordOverflow`, `numberOverflow`, `wordDividedByCharacter`, `wordDividedBySyllable`) — на странице [Переносы и выключка](/ru/docs/justification).
 
-Предупреждения о ресурсе — его стиле таблицы, сетке, ссылке в его подписи, примечании или ячейках — указывают на первую вставку ресурса или ссылку на него в тексте, и каждое перечисляется один раз на ресурс. Проверяются только ресурсы, которыми пользуется документ: глава книги сообщает о таблицах, на которые ссылается, а не обо всех таблицах книги.
+Предупреждения, связанные с ресурсами — неизвестный стиль таблицы, непрямоугольная сетка, битая ссылка внутри подписи, примечания или ячейки, — привязываются к первой вставке ресурса или первой ссылке на него в тексте и выводятся по одному разу на ресурс. Проверяются только реально задействованные в документе ресурсы: при сборке отдельной главы движок проверит лишь те таблицы, на которые она ссылается, а не все таблицы книги.
 
 ```ts
 import { buildDocument, formatWarning } from 'postext';
@@ -457,9 +459,19 @@ for (const w of [...(doc.warnings ?? []), ...(doc.contentWarnings ?? []), ...(do
 const missing = (doc.contentWarnings ?? []).flatMap((w) => (w.kind === 'unknownResourceId' ? [w.resourceId] : []));
 ```
 
-`formatWarning(w)` возвращает однострочное описание на английском. Хост, который локализует свои сообщения, вместо этого выбирает по `kind` и оставляет ветвь по умолчанию, поскольку младшие выпуски могут добавлять виды. `collectContentWarnings(markdown, config, resources)` возвращает предупреждения о содержимом без вёрстки (тот список, который добавляет сборка, без `pageIndex`) — для редактора, проверяющего текст по мере ввода. `collectHeadingDesignCuts(doc)` проверяет готовую вёрстку на дизайны заголовков, текст которых выходит за низ страницы или колонки (`kind: 'headingDesignCut'`; см. [Резервируемая высота](/ru/docs/configuration-headings#резервируемая-высота)); сама вёрстка об этом не сообщает, а `formatWarning` описывает и эти результаты. Все они перечислены в панели **Проверки** в Sandbox.
+`formatWarning(w)` возвращает краткое однострочное описание на английском для любого предупреждения. Если ваше приложение локализует диагностику, переключайтесь по `w.kind` и обязательно оставляйте ветку по умолчанию — в минорных релизах могут появляться новые типы.
 
-О том, что рендереры не могут нарисовать как задано, они сообщают через параметр `onWarning`: `renderPageToCanvas`, `renderPage` и `renderToCanvas` (`RenderPageOptions`), `renderToHtml` и `renderToHtmlIndexed` (`RenderHtmlOptions`) и `renderToPdf` (`RenderToPdfOptions`, в том числе через воркер PDF). Основной вид предупреждений отрисовки — `missingImage`: изображение (рисунок, изображение ячейки таблицы, значок врезки, изображение дизайна), для которого нечего рисовать, заменяется нейтральной заглушкой, и об этом сообщается один раз на `fileId` и вызов рендеринга, с `pageIndex`, с `resourceId`, если рендерер его знает (рисунки и изображения ячеек), а в PDF — с `documentIndex` при рендеринге нескольких документов. «Нечего рисовать» значит: на холсте для этого `fileId` нет `registerResourceImage`, в HTML `resourceImageUrl` не даёт URL, а в PDF `resourceBytes` не даёт байтов или байты не декодируются. Растровый или SVG-ресурс, который вообще не называет `fileId`, запрашивать не у кого: он рисуется заглушкой без сообщения. Ещё два вида дают хосты, которые встраивают шрифты в SVG-иллюстрации (`registerSvgImage`, `registerBundleImages`, `bundleImageUrl`, `renderToHtml` с `inlineSvgFonts`, postext-epub; см. [Шрифты в тексте SVG](/ru/docs/configuration-resources#шрифты-в-тексте-svg)), с `fileId` и `resourceId` иллюстрации: `svgFontUnavailable` (`family`, `weight`, `style`) — гарнитура, которую называет её текст, но начертания для встраивания нет, поэтому изображение набирает этот текст запасным шрифтом; и `svgFontsTooLarge` (`bytes`, `maxBytes`) — начертания превышают предел размера, и ни одно не встроено. Предупреждения отрисовки не хранятся в VDT: то, что хост может предоставить, меняется после вёрстки.
+Два вспомогательных метода позволяют запускать точечные проверки отдельно от полной вёрстки:
+
+- `collectContentWarnings(markdown, config, resources)` собирает предупреждения по содержимому без запуска вёрстки (тот же список диагностик, но без `pageIndex`) — удобно для проверки текста по мере набора в редакторе.
+- `collectHeadingDesignCuts(doc)` проверяет готовое VDT на дизайны заголовков, текст которых обрезается у нижней границы страницы или колонки (`kind: 'headingDesignCut'`; см. [Резервируемая высота](/ru/docs/configuration-headings#резервируемая-высота)). Сама вёрстка это предупреждение не создаёт, но `formatWarning` умеет описывать и его.
+
+Все перечисленные проверки отображаются на панели **Проверки** в Sandbox.
+
+О проблемах на этапе отрисовки рендереры сообщают отдельно — через колбэк `onWarning` в функциях `renderPageToCanvas`, `renderPage` и `renderToCanvas` (`RenderPageOptions`), `renderToHtml` и `renderToHtmlIndexed` (`RenderHtmlOptions`), а также `renderToPdf` (`RenderToPdfOptions`, включая рендеринг в воркере PDF). Предупреждения отрисовки не сохраняются в VDT, поскольку доступность ресурсов на стороне хоста (зарегистрированных картинок или встраиваемых SVG-шрифтов) может меняться уже после завершения вёрстки:
+
+- **`missingImage`** — изображению (рисунку, картинке в ячейке таблицы, иконке врезки или графике оформления) не хватило исходных данных, и вместо него нарисована нейтральная заглушка. Сообщается по разу на каждый `fileId` за один вызов рендеринга и несёт `pageIndex`, `resourceId` (если он известен, как у рисунков и ячеек таблиц) и `documentIndex` при многодокументном экспорте в PDF. «Не хватило данных» означает отсутствие записи `registerResourceImage` для canvas, пустой ответ `resourceImageUrl` для HTML либо отсутствие декодируемых байтов от `resourceBytes` для PDF. Растровый или SVG-ресурс вообще без `fileId` заменяется заглушкой без предупреждения.
+- **`svgFontUnavailable`** (`family`, `weight`, `style`) и **`svgFontsTooLarge`** (`bytes`, `maxBytes`) — выдаются хостами, которые встраивают шрифты внутрь SVG-иллюстраций (`registerSvgImage`, `registerBundleImages`, `bundleImageUrl`, `renderToHtml` с `inlineSvgFonts`, а также `postext-epub`; см. [Шрифты в тексте SVG](/ru/docs/configuration-resources#шрифты-в-тексте-svg)), и содержат `fileId` и `resourceId`. `svgFontUnavailable` означает, что для гарнитуры, указанной в SVG, не нашлось встраиваемого начертания (и текст набран запасным шрифтом), а `svgFontsTooLarge` — что суммарный объём начертаний превысил лимит, поэтому ни одно не было встроено.
 
 ```ts
 import { buildDocument, renderPage, type RenderWarning, type Resource } from 'postext';
@@ -478,7 +490,7 @@ const canvas = renderPage(doc.pages[0], doc, { onWarning: (w) => warnings.push(w
 
 ### Рендеринг страницы в растр
 
-Каждую страницу можно растрировать отдельно. Функция `renderPage(page, doc)` даёт `HTMLCanvasElement` для страницы с данным номером: canvas — это растр, размер которого точно равен размеру страницы в пикселях (при заданном DPI), поэтому его можно показать, экспортировать или передать в любой конвейер обработки изображений:
+Каждую страницу можно растрировать по отдельности. Вызов `renderPage(page, doc)` возвращает элемент `HTMLCanvasElement`, точно подогнанный по размерам к странице в пикселях при заданном DPI — его можно сразу вставить в DOM, экспортировать в PNG или передать в любой конвейер обработки изображений:
 
 ```ts
 import { buildDocument, renderPage } from 'postext';
@@ -509,9 +521,9 @@ const ctx = canvas.getContext('2d')!;
 const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 ```
 
-Если вы предпочитаете рисовать в canvas, который у вас уже есть (например, встроенный в DOM с определённой вёрсткой), используйте `renderPageToCanvas(page, doc, canvas)`: функция меняет размер переданного canvas и рисует в него, а не создаёт новый.
+Если у вас уже есть готовый элемент canvas (например, встроенный в интерфейс вашего просмотрщика), используйте `renderPageToCanvas(page, doc, canvas)`: функция изменит его размер и отрисует страницу прямо в него, не создавая новый элемент.
 
-Чтобы отрисовать все страницы, переберите `vdt.pages`:
+Чтобы растрировать весь документ целиком, пройдитесь по `vdt.pages`:
 
 ```ts
 const bitmaps = vdt.pages.map((page) => renderPage(page, vdt));
@@ -519,13 +531,13 @@ const bitmaps = vdt.pages.map((page) => renderPage(page, vdt));
 
 #### Живой пример: страница как изображение
 
-Всё описанное выше, прямо в браузере. Пен импортирует последний выпуск `postext` из CDN, ждёт веб-шрифты, верстает короткий документ в две колонки, рисует его первую страницу на canvas и предлагает этот растр как PNG. Нажмите *Запустить в CodePen*, чтобы загрузить редактор и изменить markdown или конфигурацию; страница перерисовывается при каждой правке.
+Этот же сценарий в действии, прямо в браузере. Пример подгружает свежий релиз `postext` с CDN, дожидается загрузки веб-шрифтов, верстает короткий документ в две колонки, рисует первую страницу на canvas и предлагает скачать результат в виде PNG. Нажмите *Запустить в CodePen*, чтобы открыть код и поэкспериментировать с Markdown или настройками — страница будет перерисовываться после каждой правки.
 
 <CodePenExample name="render-page" title="Postext · render a page to an image" description="Lay out a markdown document with postext and rasterise its first page to a canvas / PNG." height={600} />
 
 ### React
 
-`postext/react` экспортирует `createLayout(content, config?)`: компонент, который верстает документ один раз, при монтировании, и показывает каждую страницу как `<canvas>` внутри `<div>`.
+Подпуть `postext/react` экспортирует функцию `createLayout(content, config?)`: она возвращает React-компонент, который один раз при монтировании верстает документ и выводит каждую страницу в виде `<canvas>` внутри обёртки `<div>`:
 
 ```tsx
 import { createLayout } from 'postext/react';
@@ -540,14 +552,14 @@ export function ArticlePage() {
 }
 ```
 
-- **Основной поток, один раз.** Страницы рисуются с разрешением документа и масштабируются по ширине контейнера. `content` и `config` фиксируются при вызове `createLayout`; чтобы показать другое, создайте другой компонент. Для живого просмотра собирайте в [Web Worker](#вёрстка-в-web-worker) и рисуйте через `renderPageToCanvas`, как в примере на React там же.
-- **Сначала шрифты и изображения.** Загрузите веб-шрифты документа до монтирования компонента и зарегистрируйте его изображения через `registerResourceImage`. Если в markdown есть `$`, компонент сам запускает [математический движок](/ru/docs/configuration-lists-math#запуск-математического-движка).
-- **React не входит в основную точку входа.** `postext` никогда не импортирует React; это делает только `postext/react`. `createLayout` всё ещё экспортируется из `postext`, чтобы работал существующий код, но он устарел: при вызове он загружает `postext/react`, и компонент приостанавливается, пока тот не загрузится (React сам отрисовывает его заново). Импортируйте его из `postext/react`.
-- **Устаревший компонент приостанавливается.** Пока `postext/react` не загрузился, `createLayout` из `postext` нуждается в конкурентном корне (`createRoot`) или в границе `<Suspense>` выше себя. В устаревшем корне `ReactDOM.render` или в `renderToString` без такой границы React сообщает об ошибке. `react` остаётся обязательной одноранговой зависимостью (peer dependency), чтобы сборщики могли разрешить этот отложенный импорт.
+- **Однократная вёрстка в основном потоке.** Страницы растрируются с заданным разрешением документа и визуально масштабируются по ширине контейнера. Значения `content` и `config` фиксируются в момент вызова `createLayout`, поэтому для показа другого документа потребуется создать новый компонент. Для живого редактируемого предпросмотра запускайте вёрстку в [Web Worker](#вёрстка-в-web-worker) и отрисовывайте полосы через `renderPageToCanvas`, как показано в React-примере ниже.
+- **Сначала шрифты и изображения.** Убедитесь, что веб-шрифты документа загружены до монтирования компонента, и зарегистрируйте его изображения через `registerResourceImage`. Если в Markdown встречается `$`, компонент автоматически запустит [математический движок](/ru/docs/configuration-lists-math#запуск-математического-движка).
+- **React не тянется в основную точку входа.** Главный модуль `postext` никогда не импортирует React — это делает только `postext/react`. Экспорт `createLayout` из `postext` сохранён для обратной совместимости, но считается устаревшим: при вызове он лениво подгружает `postext/react`, приостанавливая рендер до окончания загрузки (React автоматически перерисует компонент). В новом коде всегда импортируйте его из `postext/react`.
+- **Требование `<Suspense>` для устаревшего экспорта.** Поскольку устаревший `createLayout` из `postext` приостанавливает рендер на время загрузки `postext/react`, ему нужен конкурентный корень (`createRoot`) или окружающая граница `<Suspense>`. При использовании устаревшего `ReactDOM.render` или `renderToString` без такой границы React выбросит ошибку. Сам `react` остаётся обязательной peer-зависимостью (peer dependency), чтобы сборщики могли корректно разрешать этот отложенный импорт.
 
 ### Подстановка значений по умолчанию
 
-Функции разрешения подставляют значения по умолчанию в неполные объекты конфигурации. Это полезно, когда полная конфигурация нужна для проверки или сравнения:
+Конфигурацию Postext не нужно заполнять целиком — достаточно переопределить только нужные параметры. Когда для инспекции, формы настроек или сравнения конфигураций требуется полный объект со всеми полями, пропустите нужный раздел через соответствующую функцию разрешения:
 
 ```ts
 import { resolvePageConfig, resolveBodyTextConfig } from 'postext';
@@ -560,9 +572,9 @@ const fullBody = resolveBodyTextConfig({ fontFamily: 'Inter' });
 // => { fontFamily: 'Inter', fontSize: { value: 8, unit: 'pt' }, lineHeight: { value: 1.5, unit: 'em' }, ... }
 ```
 
-Доступные функции разрешения, по одной на раздел верхнего уровня: `resolvePageConfig`, `resolveLayoutConfig`, `resolveBodyTextConfig`, `resolveHeadingsConfig`, `resolveHeadingStylesConfig`, `resolveTocConfig`, `resolvePartsConfig`, `resolveUnorderedListsConfig`, `resolveOrderedListsConfig`, `resolveMathConfig`, `resolveTableStyleConfig`, `resolveCaptionStyleConfig`, `resolveDiagramStyleConfig`, `resolveParagraphStylesConfig`, `resolveCalloutStylesConfig`, `resolveHeaderFooterConfig`, `resolveDebugConfig`, `resolveHtmlViewerConfig`, `resolvePdfGenerationConfig`, а также `resolveDesignSlot` для одного слота дизайна. Палитры цветов применяются отдельно, через `applyPaletteToConfig(config)`, `applyPaletteToResolvedConfig(resolved, palette)` и `resolveColorValue(value, palette, fallback)`; см. [Палитра цветов](/ru/docs/configuration-fonts-colors-viewers#палитра-цветов).
+Собственная функция разрешения есть у каждого раздела верхнего уровня: `resolvePageConfig`, `resolveLayoutConfig`, `resolveBodyTextConfig`, `resolveHeadingsConfig`, `resolveHeadingStylesConfig`, `resolveTocConfig`, `resolvePartsConfig`, `resolveUnorderedListsConfig`, `resolveOrderedListsConfig`, `resolveMathConfig`, `resolveTableStyleConfig`, `resolveCaptionStyleConfig`, `resolveDiagramStyleConfig`, `resolveParagraphStylesConfig`, `resolveCalloutStylesConfig`, `resolveHeaderFooterConfig`, `resolveDebugConfig`, `resolveHtmlViewerConfig` и `resolvePdfGenerationConfig`, а также `resolveDesignSlot` для отдельного слота колонтитула или шмуцтитула. Цветовые палитры применяются отдельно — через `applyPaletteToConfig(config)`, `applyPaletteToResolvedConfig(resolved, palette)` и `resolveColorValue(value, palette, fallback)` (см. [Палитра цветов](/ru/docs/configuration-fonts-colors-viewers#палитра-цветов)).
 
-Функции разрешения, значения по умолчанию которых каскадно берутся из другого раздела, принимают этот раздел, уже разрешённый, дополнительным аргументом. `resolveUnorderedListsConfig` и `resolveOrderedListsConfig` принимают разрешённый основной текст, потому что `fontFamily` и `color` списков по умолчанию наследуются от него; `resolveCalloutStylesConfig` принимает разрешённые основной текст, заголовки и маркированные списки (см. пример в разделе [Стили врезок](/ru/docs/configuration-callouts#стили-врезок)), а `resolveHeadingStylesConfig` — разрешённые страницу, основной текст и оба раздела списков. Точную сигнатуру каждой смотрите в объявлениях типов пакета:
+Когда раздел наследует значения по умолчанию от другого раздела, передавайте уже разрешённые родительские разделы дополнительными аргументами. Например, `resolveUnorderedListsConfig` и `resolveOrderedListsConfig` принимают разрешённый основной текст, чтобы унаследовать от него `fontFamily` и `color`; `resolveCalloutStylesConfig` принимает разрешённые основной текст, заголовки и маркированные списки (см. [Стили врезок](/ru/docs/configuration-callouts#стили-врезок)), а `resolveHeadingStylesConfig` — разрешённые страницу, основной текст и оба типа списков. Точные сигнатуры уточняйте в объявлениях типов пакета:
 
 ```ts
 import { resolveBodyTextConfig, resolveUnorderedListsConfig } from 'postext';
@@ -572,11 +584,11 @@ const lists = resolveUnorderedListsConfig({ bulletChar: '—' }, body);
 // => lists.fontFamily === 'Inter' (inherited)
 ```
 
-Экспортируются и статические наборы значений по умолчанию, которые применяются без каскада: `DEFAULT_PAGE_CONFIG`, `DEFAULT_CUT_LINES`, `DEFAULT_PAGE_NUMBERING`, `PAGE_SIZE_PRESETS`, `DEFAULT_LAYOUT_CONFIG`, `DEFAULT_COLUMN_RULE`, `DEFAULT_COLUMN_BALANCING`, `DEFAULT_BODY_TEXT_CONFIG`, `DEFAULT_HYPHENATION_CONFIG`, `DEFAULT_HEADINGS_CONFIG`, `DEFAULT_UNORDERED_LISTS_STATIC`, `DEFAULT_ORDERED_LISTS_STATIC`, `DEFAULT_PARAGRAPH_STYLES`, `DEFAULT_CALLOUT_STYLES`, `DEFAULT_CALLOUT_STYLE_STATIC`, `DEFAULT_PARTS_CONFIG`, `DEFAULT_HEADING_STYLES`, `DEFAULT_TOC_CONFIG`, `DEFAULT_MATH_CONFIG`, `DEFAULT_DIAGRAM_STYLE_CONFIG`, `DEFAULT_DEBUG_CONFIG`, `DEFAULT_HTML_VIEWER_CONFIG`, `DEFAULT_PDF_GENERATION_CONFIG`, `DEFAULT_COLOR_PALETTE`, `DEFAULT_MAIN_COLOR`, `DEFAULT_MAIN_COLOR_ID`, `DEFAULT_MAIN_COLOR_NAME`, `DEFAULT_MAIN_COLOR_HEX`, а также значения по умолчанию элементов колонтитулов (`DEFAULT_HEADER_FOOTER_SLOT`, `DEFAULT_HEADER_SLOT`, `DEFAULT_FOOTER_SLOT`, `DEFAULT_TEXT_ELEMENT`, `DEFAULT_RULE_ELEMENT`, `DEFAULT_BOX_ELEMENT`) и зависящая от локали `defaultResourceTypes(locale)` (см. [Типы ресурсов](/ru/docs/configuration-resources#типы-ресурсов)).
+Наряду с функциями разрешения экспортируются и статические наборы умолчаний (базовые значения до любого каскадного наследования): `DEFAULT_PAGE_CONFIG`, `DEFAULT_CUT_LINES`, `DEFAULT_PAGE_NUMBERING`, `PAGE_SIZE_PRESETS`, `DEFAULT_LAYOUT_CONFIG`, `DEFAULT_COLUMN_RULE`, `DEFAULT_COLUMN_BALANCING`, `DEFAULT_BODY_TEXT_CONFIG`, `DEFAULT_HYPHENATION_CONFIG`, `DEFAULT_HEADINGS_CONFIG`, `DEFAULT_UNORDERED_LISTS_STATIC`, `DEFAULT_ORDERED_LISTS_STATIC`, `DEFAULT_PARAGRAPH_STYLES`, `DEFAULT_CALLOUT_STYLES`, `DEFAULT_CALLOUT_STYLE_STATIC`, `DEFAULT_PARTS_CONFIG`, `DEFAULT_HEADING_STYLES`, `DEFAULT_TOC_CONFIG`, `DEFAULT_MATH_CONFIG`, `DEFAULT_DIAGRAM_STYLE_CONFIG`, `DEFAULT_DEBUG_CONFIG`, `DEFAULT_HTML_VIEWER_CONFIG`, `DEFAULT_PDF_GENERATION_CONFIG`, `DEFAULT_COLOR_PALETTE`, `DEFAULT_MAIN_COLOR`, `DEFAULT_MAIN_COLOR_ID`, `DEFAULT_MAIN_COLOR_NAME` и `DEFAULT_MAIN_COLOR_HEX`. Также доступны умолчания для элементов колонтитулов (`DEFAULT_HEADER_FOOTER_SLOT`, `DEFAULT_HEADER_SLOT`, `DEFAULT_FOOTER_SLOT`, `DEFAULT_TEXT_ELEMENT`, `DEFAULT_RULE_ELEMENT`, `DEFAULT_BOX_ELEMENT`) и зависящая от локали функция `defaultResourceTypes(locale)` (см. [Типы ресурсов](/ru/docs/configuration-resources#типы-ресурсов)).
 
 ### Удаление значений по умолчанию
 
-Сохраняя конфигурацию (например, в localStorage или в файл), удаляйте значения, совпадающие с умолчаниями, через `stripConfigDefaults`. Так сохранённые конфигурации остаются минимальными: в них только намеренные переопределения:
+Перед сохранением конфигурации в `localStorage`, базу данных или файл проекта пропустите её через `stripConfigDefaults` — функция отбросит все свойства, совпадающие со значениями по умолчанию. Итоговый объект останется компактным и сохранит только ваши осознанные переопределения:
 
 ```ts
 import { stripConfigDefaults } from 'postext';
@@ -585,15 +597,15 @@ const minimal = stripConfigDefaults(fullConfig);
 // Only properties that differ from defaults remain
 ```
 
-Есть и отдельные функции очистки, по одной на каждую функцию разрешения: `stripPageDefaults`, `stripLayoutDefaults`, `stripBodyTextDefaults`, `stripHeadingsDefaults`, `stripHeadingStylesDefaults`, `stripTocDefaults`, `stripPartsDefaults`, `stripUnorderedListsDefaults`, `stripOrderedListsDefaults`, `stripMathDefaults`, `stripTableStyleDefaults`, `stripCaptionStyleDefaults`, `stripDiagramStyleDefaults`, `stripParagraphStylesDefaults`, `stripCalloutStylesDefaults`, `stripHeaderFooterDefaults`, `stripDesignSlotDefaults`, `stripDebugDefaults`, `stripHtmlViewerDefaults`, `stripPdfGenerationDefaults`.
+Функции очистки по разделам зеркально повторяют функции разрешения: `stripPageDefaults`, `stripLayoutDefaults`, `stripBodyTextDefaults`, `stripHeadingsDefaults`, `stripHeadingStylesDefaults`, `stripTocDefaults`, `stripPartsDefaults`, `stripUnorderedListsDefaults`, `stripOrderedListsDefaults`, `stripMathDefaults`, `stripTableStyleDefaults`, `stripCaptionStyleDefaults`, `stripDiagramStyleDefaults`, `stripParagraphStylesDefaults`, `stripCalloutStylesDefaults`, `stripHeaderFooterDefaults`, `stripDesignSlotDefaults`, `stripDebugDefaults`, `stripHtmlViewerDefaults` и `stripPdfGenerationDefaults`.
 
-Некоторые значения по умолчанию зависят от остальной конфигурации: выравнивание колонок выключено на сетке знаков и в вертикальном тексте, `bodyText.avoidWidows` выключено на сетке знаков (а в регионе `japan` и `bodyText.avoidOrphans`), а сноски, подписи и указатель следуют языку документа. `stripConfigDefaults` сравнивает каждое значение с умолчанием именно данной конфигурации, поэтому `headings.balancing.enabled: true` остаётся там, где выравнивание по умолчанию выключено, а `false` там отбрасывается. Так же `bodyText.avoidWidows: true` остаётся на сетке знаков. Функция очистки, вызванная отдельно, принимает этот контекст аргументами: `stripHeadingsDefaults(headings, balancingOnByDefault(config))`, `stripIndexDefaults(index, locale)`, `stripCaptionStyleDefaults(captionStyle, locale)`, `stripFootnotesDefaults(footnotes, locale, writingMode)`, `stripBodyTextDefaults(bodyText, locale, avoidWidowsByDefault(config), avoidOrphansByDefault(config))`.
+Поскольку часть умолчаний зависит от контекста, `stripConfigDefaults` сверяет каждое поле со значением по умолчанию именно для переданной конфигурации. Так, выравнивание высоты колонок по умолчанию отключено на сетке знаков и при вертикальном письме; `bodyText.avoidWidows` отключено на сетке знаков (а в регионе `japan` — ещё и `bodyText.avoidOrphans`); сноски, подписи и предметный указатель подстраиваются под язык документа. Поэтому `headings.balancing.enabled: true` сохраняется там, где выравнивание по умолчанию выключено, а `false` — отбрасывается; точно так же на сетке знаков сохраняется `bodyText.avoidWidows: true`. При прямом вызове функции очистки конкретного раздела этот контекст нужно передать явно: `stripHeadingsDefaults(headings, balancingOnByDefault(config))`, `stripIndexDefaults(index, locale)`, `stripCaptionStyleDefaults(captionStyle, locale)`, `stripFootnotesDefaults(footnotes, locale, writingMode)` и `stripBodyTextDefaults(bodyText, locale, avoidWidowsByDefault(config), avoidOrphansByDefault(config))`.
 
-Значение, которое означает «ничего», сохраняется везде, где «ничего» не является умолчанием. Стиль заголовка берёт колонтитулы документа, если не задаёт своих, поэтому стиль, который их опустошает (`footer: { elements: [] }` на обложке), сохраняет пустой слот, а его `margins`, `layout` и `bodyStyle` сохраняются, даже если пусты. Уровень заголовка, возвращённый к умолчанию при отличающихся значениях для всех заголовков, сохраняет это значение. `calloutStyles: []` и `chipStyles: []` остаются пустыми списками: если их опустить, вернулся бы встроенный стиль. В любом случае `resolveAllConfig(stripConfigDefaults(config))` даёт то же, что `resolveAllConfig(config)`.
+Явно заданное «пустое» значение сохраняется везде, где пустота не является умолчанием. Например, стиль заголовка наследует колонтитулы документа, если не задаёт собственных, поэтому явное обнуление слота (такое как `footer: { elements: [] }` на обложке) не удаляется — равно как и пустые переопределения `margins`, `layout` и `bodyStyle`. Уровень заголовка, сброшенный к базовому умолчанию при переопределённых общих настройках заголовков, также остаётся на месте, а `calloutStyles: []` и `chipStyles: []` сохраняются пустыми массивами, ведь их удаление вернуло бы встроенные стили. Во всех случаях `resolveAllConfig(stripConfigDefaults(config))` даёт в точности тот же результат, что и `resolveAllConfig(config)`.
 
 ### Разбор
 
-Движок открывает доступ к своему лексическому анализатору markdown и чтению метаданных (frontmatter). С их помощью можно изучить документ до сборки или передать другим инструментам ту же структуру блоков, которую видит Postext:
+Postext открывает доступ к своему парсеру Markdown и модулю чтения метаданных (frontmatter). С их помощью можно изучить структуру текста ещё до вёрстки или передать сторонним инструментам ровно ту же модель блоков, с которой работает сам движок:
 
 ```ts
 import { parseMarkdown, extractFrontmatter } from 'postext';
@@ -608,15 +620,23 @@ const blocks = parseMarkdown(content);
 //      { type: 'paragraph', text: 'The story begins here.', … } ]
 ```
 
-Полный список конструкций markdown, которые распознаёт Postext, приведён на странице [Формат документа](/ru/docs/document-format).
+Полный перечень конструкций Markdown, которые распознаёт Postext, собран на странице [Формат документа](/ru/docs/document-format).
 
 ### Карта исходника свёрстанного документа
 
-`sourceAt(doc, pageIndex, x, y, options?)` возвращает то, что показывает точка страницы, начиная с самого внутреннего элемента; у каждого — постоянный `id`, его `source` (диапазон Markdown, указатель JSON на конфигурацию, атрибут ограждения страницы или ресурс) и его `rect`. `elementsForSource(doc, start, end, options?)` возвращает, чем стал диапазон Markdown, страница за страницей, а `findElement(doc, id)` снова находит элемент после новой вёрстки. Они читают то, что вёрстка записала в VDT, и ничего не верстают. `composedPagePaintKey(page)` сообщает, рисует ли макетная страница то же, что раньше. Виды источников, id и то, как макетная страница верстается заново только там, где изменилась, описаны в разделе [Макетные страницы › Карта исходника](/ru/docs/composed-pages#карта-исходника).
+После завершения вёрстки три вспомогательные функции позволяют редакторам, инспекторам и просмотрщикам сопоставлять координаты на полосе с исходным кодом без повторной сборки:
+
+- **`sourceAt(doc, pageIndex, x, y, options?)`** возвращает элементы в заданной точке страницы от самого внутреннего к внешнему. У каждого элемента есть постоянный `id`, ограничивающий прямоугольник `rect` и `source` (смещение в Markdown, JSON-указатель в конфигурации, атрибут ограждения страницы или ресурс).
+- **`elementsForSource(doc, start, end, options?)`** показывает постранично, в какие элементы вывода превратился заданный диапазон символов Markdown.
+- **`findElement(doc, id)`** находит элемент по его постоянному `id` после повторной вёрстки.
+
+Все три функции читают метаданные, записанные в VDT во время сборки. Для точечной перерисовки функция `composedPagePaintKey(page)` подскажет, совпадает ли визуальный вывод макетной страницы с предыдущей сборкой. Подробности о видах источников, стабильных идентификаторах и частичной перевёрстке макетных страниц описаны в разделе [Макетные страницы › Карта исходника](/ru/docs/composed-pages#карта-исходника).
 
 ### Загрузка шрифтов перед вёрсткой
 
-Вёрстка измеряет текст теми начертаниями, которые есть в наборе шрифтов в момент её запуска. `prepareFonts` до первой сборки загружает все начертания, которые запрашивают конфигурация и её текст: основной текст, заголовки, списки, названия и тексты врезок, таблицы, тексты дизайна, колонтитулы, содержание, код и леттеринг комиксов — в каждой насыщенности и с каждым наклоном, заданными в конфигурации (у гарнитуры основного текста — все четыре, поскольку `**` и `*` набирают в ней полужирный и курсив). Каждое начертание загружается для тех знаков, которые набирает документ, поэтому гарнитура, разбитая на части по `unicode-range` (Latin Extended, греческий, арабский, части CJK в Google Fonts и Fontsource), приносит те файлы, которые нужны тексту.
+Качество набора зависит от точных метрик глифов с самой первой секунды вёрстки. Если гарнитура не успела загрузиться к моменту вызова `buildDocument`, измерение текста на холсте незаметно подставит системный шрифт, и разрывы строк окажутся неверными.
+
+Функция `prepareFonts` решает эту проблему, загружая до первой сборки все начертания, нужные конфигурации и тексту: для основного текста, заголовков, списков, заголовков и текстов врезок, таблиц, декоративного текста оформления, колонтитулов, оглавления, листингов кода и леттеринга комиксов — в каждой заданной насыщенности и наклоне (причём для гарнитуры основного текста загружаются все четыре начертания, поскольку `**` и `*` вводят полужирный и курсив). Каждое начертание подгружается только под знаки, встречающиеся в документе, поэтому семейства, разбитые по `unicode-range` (Latin Extended, греческий, арабский или фрагменты CJK на Google Fonts и Fontsource), скачивают лишь нужные фрагменты.
 
 ```ts
 import { prepareFonts, buildDocument, buildDocumentWithFonts } from 'postext';
@@ -635,14 +655,19 @@ const doc = buildDocument(content, config);
 const same = await buildDocumentWithFonts(content, config, { resolve });
 ```
 
-- **Начертания, объявленные страницей** (правило `@font-face`, уже добавленный `FontFace`), загружаются через набор шрифтов (`document.fonts.load` или `self.fonts` в воркере). **Необъявленные начертания** запрашиваются у `resolve(family, weight, style, { text, codePoints })`, которая отвечает файлом (байты или URL), несколькими файлами (части начертания), объектом `{ source, unicodeRange, weight, style }` для части или диапазона вариативного шрифта либо `null`. Движок добавляет их как `FontFace`, когда загрузятся все, в порядке конфигурации и каждого ответа (latin, затем latin-ext, затем greek, если так ответила функция), поэтому набор шрифтов одинаков, в каком бы порядке ни пришли файлы. Он также регистрирует их в реестре шрифтов, который читают [SVG-иллюстрации](/ru/docs/configuration-resources#шрифты-в-тексте-svg) и воркеры вёрстки. Функция может объявить начертание сама (добавить таблицу стилей) и ответить `null`.
-- **Отчёт** перечисляет в `loaded` начертания, за которые отвечает загруженное начертание (или установленная гарнитура), в `missing` — те, которых всё ещё нет, а в `synthesized` — те, которые браузер нарисовал бы из другой насыщенности или наклона; `added` считает объекты `FontFace`, добавленные из файлов функции. `timeoutMs` (по умолчанию 10 000) ограничивает ожидание; начертание, которое всё ещё загружается, считается отсутствующим. Там, где набора шрифтов нет (Node), `prepareFonts` ничего не делает и сообщает, что загружены все начертания.
-- **`buildDocumentWithFonts(content, config, options)`** подготавливает шрифты, собирает через `buildDocumentAsync`, читает начертания, которыми страницы действительно набрали текст, загружает те, которых набор шрифтов дать не мог (насыщенность, обнаруженная только на страницах, запрашивается у `resolve`, даже если за неё ответила бы другая насыщенность гарнитуры), и собирает ещё раз (не больше двух дополнительных сборок). `withLoadedFonts(build, options)` делает то же вокруг любой функции сборки: для книги, собираемой по главам, или пакета (`buildBundle`), который возвращает несколько документов. `options.onFonts` получает итоговый отчёт.
-- **После сборки** каждое начертание, которым набран текст и которого набор шрифтов дать не мог, перечислено в `doc.contentWarnings` как `fontFallback` (см. [Предупреждения в документе](#предупреждения-в-документе)).
+- **Объявленные и загружаемые начертания.** Начертания, уже объявленные на странице (правилом `@font-face` или через ранее добавленный `FontFace`), подгружаются из активного набора шрифтов (`document.fonts.load` или `self.fonts` в воркере). Необъявленные начертания движок запрашивает у колбэка `resolve(family, weight, style, { text, codePoints })`, который может вернуть один файл (байты или URL), массив файлов (подмножества), дескрипторы `{ source, unicodeRange, weight, style }` для фрагмента или диапазона вариативной оси либо `null`. Когда все загрузки завершатся, движок добавляет экземпляры `FontFace` в детерминированном порядке — по порядку конфигурации и порядку фрагментов в ответе (например, сначала `latin`, затем `latin-ext`, затем `greek`), — чтобы сопоставление шрифтов никогда не зависело от скорости сети. Загруженные файлы также попадают в общий реестр шрифтов для [SVG-иллюстраций](/ru/docs/configuration-resources#шрифты-в-тексте-svg) и воркеров вёрстки. При желании `resolve` может сам подключить таблицу стилей и вернуть `null`.
+- **Отчёт о шрифтах.** Функция `prepareFonts` возвращает отчёт, разделяющий начертания на `loaded` (подхваченные загруженным начертанием или системной гарнитурой), `missing` (недоступные) и `synthesized` (те, которые браузер имитирует из другой насыщенности или наклона), а также поле `added` — число объектов `FontFace`, добавленных из файлов вашего `resolve`. Параметр `timeoutMs` (по умолчанию `10_000`) ограничивает время ожидания; всё, что не успело загрузиться в срок, считается отсутствующим. Вне браузера, где нет набора шрифтов (например, в Node), `prepareFonts` ничего не делает и помечает все начертания как загруженные.
+- **Загрузка и сборка в один шаг.** Функция `buildDocumentWithFonts(content, config, options)` подготавливает шрифты, запускает `buildDocumentAsync`, проверяет, какие начертания реально использовались на свёрстанных страницах, догружает вновь обнаруженные (запрашивая насыщенности, проявившиеся уже в ходе вёрстки, у `resolve`, даже если их могла бы подменить другая насыщенность) и пересобирает документ — не более двух дополнительных проходов. Обычную функцию сборки — например, для поглавной вёрстки книги или пакета (`buildBundle`) — можно обернуть таким же образом через `withLoadedFonts(build, options)`. Итоговый отчёт передаётся в `options.onFonts`.
+- **Проверка после сборки.** Каждое начертание, которое так и не удалось подгрузить к моменту вёрстки, фиксируется в `doc.contentWarnings` с типом `fontFallback` (см. [Предупреждения в документе](#предупреждения-в-документе)).
 
-**Стили цифр.** Стиль с [`figureStyle`](/ru/docs/configuration-fonts-colors-viewers#стили-цифр) набирает текст гарнитурой с возможностями: именем базовой гарнитуры с её возможностями OpenType после `@` (`EB Garamond@onum`). У `prepareFonts` и `resolve` запрашивается базовая гарнитура, а движок объявляет начертания гарнитуры с возможностями из тех же файлов, с дескриптором `featureSettings`. `FontPayload` воркера вёрстки принимает для такого начертания необязательное `featureSettings`; его `family` — гарнитура с возможностями, а буфер — файл базовой гарнитуры. `configFeatureFamilies(config)` перечисляет гарнитуры с возможностями, которыми конфигурация набирает текст. Хост, который набирает текст шрифтами, чьих файлов у него нет, называет гарнитуры, способные принять возможности, через `setFigureStyleFamilies((family) => boolean)`; остальные сохраняют собственные цифры. `baseFontFamily` и `featureFamilyParts` разбирают такое имя, `withFigureStyle(fontFamily, figureStyle)` его собирает, а `freezeFontFeatures(bytes, features)` возвращает копию файла TrueType или OpenType, в которой `cmap` ведёт от знаков к глифам, получаемым одиночными подстановками этих возможностей, — для canvas, который возможности не применяет (Skia в Node).
+**Стили цифр.** Стиль текста с [`figureStyle`](/ru/docs/configuration-fonts-colors-viewers#стили-цифр) набирается через *гарнитуру с возможностями* (*feature family*) — базовое имя гарнитуры с её OpenType-тегами после `@` (например, `EB Garamond@onum`). `prepareFonts` и `resolve` запрашивают базовую гарнитуру, а движок объявляет начертания с возможностями из тех же файлов с дескриптором `featureSettings`. В воркере вёрстки структура `FontPayload` принимает необязательное поле `featureSettings`, где `family` — имя гарнитуры с возможностями, а `buffer` — байты базового шрифта. Для работы с такими гарнитурами предусмотрены вспомогательные функции:
 
-Начертания, которые приходят позже, подхватываются сами. Для каждого набора шрифтов движок помнит, какие начертания каждой гарнитуры были загружены при последней проверке; сборка проверяет снова в начале (только если набор вырос или уменьшился, загружается или закончил загружать начертание) и сбрасывает измерения в гарнитурах, начертания которых изменились. `watchFonts(fontSet)` делает то же по мере загрузки, не чаще раза за кадр анимации, сколько бы частей ни пришло разом, а `onFontsChanged(listener)` сообщает хосту, какие гарнитуры изменились, чтобы он мог заново сверстать страницы:
+- `configFeatureFamilies(config)` перечисляет все гарнитуры с возможностями, которые использует конфигурация.
+- `setFigureStyleFamilies((family) => boolean)` сообщает движку, какие гарнитуры поддерживают OpenType-стили цифр, когда у хоста нет сырых файлов шрифтов (остальные сохраняют цифры по умолчанию).
+- `baseFontFamily`, `featureFamilyParts` и `withFigureStyle(fontFamily, figureStyle)` разбирают и собирают имена гарнитур с возможностями.
+- `freezeFontFeatures(bytes, features)` возвращает копию шрифта TrueType или OpenType, в таблице `cmap` которой одиночные подстановки этих возможностей «запечены» прямо в кодовые точки — это выручает на холстах вроде Skia в Node, которые не применяют `font-feature-settings`.
+
+**Догрузка шрифтов с опозданием.** Начертания, подгрузившиеся уже после сборки, отслеживаются автоматически. Для каждого набора шрифтов Postext запоминает снимок загруженных начертаний по гарнитурам; в начале каждой сборки (и только если размер набора изменился, идёт загрузка или начертание только что догрузилось) движок сбрасывает кешированные измерения у гарнитур, чей состав изменился. Чтобы запускать перевёрстку реактивно в живом интерфейсе, свяжите `watchFonts(fontSet)` — функция группирует пачки прибывающих фрагментов не чаще раза за кадр анимации — с подпиской `onFontsChanged(listener)`:
 
 ```ts
 import { watchFonts, onFontsChanged } from 'postext';
@@ -651,14 +676,14 @@ const stop = watchFonts();                         // document.fonts by default
 const off = onFontsChanged((families) => relayout());
 ```
 
-`prepareFonts` запускает наблюдение за тем набором, в который загружает (`watch: false` его не запускает).
+Функция `prepareFonts` автоматически запускает наблюдение за набором шрифтов, в который загружает файлы (передайте `watch: false`, чтобы отключить это поведение).
 
 ### Кеш измерений
 
-Измерение текста — самый дорогой шаг вёрстки. Удешевляют его два вида кеша:
+Измерение текста — самый ресурсоёмкий этап вёрстки. Чтобы инкрементальные пересборки оставались быстрыми, в Postext работают два уровня кеширования:
 
-- **Кеш блоков, который принадлежит вам.** `createMeasurementCache()` возвращает `MeasurementCache`, который помнит каждый измеренный абзац по его тексту, шрифтам, ширине, параметрам разбивки на строки и действующему словарю переносов. Передайте его третьим аргументом в `buildDocument` (или `buildDocumentAsync`), чтобы повторно использовать измерения между проходами размещения одной сборки и между сборками: редактор, который верстает документ при каждом нажатии клавиши, измеряет тогда только изменившиеся абзацы. Без кеша каждый проход заново измеряет каждый блок. Абзац из кеша не отличается от измеренного заново, поэтому сборка с кешем набирает каждую строку так же, как сборка без него; в postext 1.4.1 абзац из кеша терял отметку о короткой концевой строке, и её вгонка и выравнивание колонок могли затем разбить его иначе. Кеш помнит поколение измерений, при котором он заполнен: когда начертания гарнитуры приходят или уходят, при следующем обращении он сбрасывает блоки, набранные этой гарнитурой, поэтому кеш, сохранённый между загрузками шрифтов, никогда не отдаёт строк, измеренных запасным шрифтом.
-- **Глобальные кеши ширин.** Ширины слов кешируются по строке шрифта в состоянии модуля, общем для всех сборок на странице, а у pretext есть собственный кеш. Движок сбрасывает ширины гарнитуры, когда меняются её начертания (в начале сборки, из `watchFonts`, из `prepareFonts` и `loadBundleFonts`); в кеше pretext нет указателя по гарнитурам, и он очищается целиком.
+- **Кеш блоков под вашим управлением.** Функция `createMeasurementCache()` создаёт `MeasurementCache`, где каждый измеренный абзац хранится по ключу из текста, шрифтов, ширины колонки, параметров разбивки на строки и действующего словаря переносов. Передайте этот кеш третьим аргументом в `buildDocument` (или `buildDocumentAsync`), чтобы переиспользовать измерения между проходами размещения и между последовательными сборками: при редактировании в живом редакторе заново будут измеряться только изменившиеся абзацы. Без кеша каждый проход измеряет все блоки с нуля. Кешированные абзацы дают точную копию свежего измерения (в postext 1.4.1 был исправлен баг, из-за которого из кеша терялся признак короткой концевой строки, что сбивало её вгонку и выравнивание колонок). Кроме того, кеш помнит поколение шрифтов, при котором был заполнен: при загрузке или выгрузке начертаний гарнитуры следующее обращение автоматически сбрасывает затронутые блоки, чтобы измерения запасного шрифта никогда не застаивались.
+- **Глобальные кеши ширин.** Ширины отдельных слов кешируются по CSS-строке шрифта на уровне модуля — общим для всех сборок в одном окружении, а движок `pretext` держит собственный внутренний кеш. При любом изменении начертаний гарнитуры (в начале сборки либо из `watchFonts`, `prepareFonts` и `loadBundleFonts`) Postext вытесняет ширины этой гарнитуры и очищает кеш `pretext` целиком (поскольку в нём нет индекса по гарнитурам).
 
 ```ts
 import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
@@ -675,17 +700,17 @@ evictFontFamilies(['EB Garamond']);   // that family's widths and cached blocks
 clearMeasurementCache();              // every family
 ```
 
-Для приложений, которые измеряют текст по кускам, `cachedMeasureBlock(text, font, maxWidthPx, lineHeightPx, options, cache)` и `cachedMeasureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cache)` принимают аргументы `measureBlock` и `measureRichBlock` и последним — кеш.
+Если ваше приложение измеряет текстовые блоки напрямую, используйте `cachedMeasureBlock(text, font, maxWidthPx, lineHeightPx, options, cache)` и `cachedMeasureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cache)` — они принимают те же аргументы, что `measureBlock` и `measureRichBlock`, плюс `cache` в конце.
 
 ### Разбивка на строки (WebAssembly)
 
-Абзацы делятся на строки по алгоритму Кнута — Пласса. Начиная с postext 1.33 движок выполняет его в модуле, написанном на Rust и скомпилированном в WebAssembly (30 КБ, внутри пакета). Он выбирает те же разрывы, что модуль на TypeScript, той же арифметикой в том же порядке, а книга целиком верстается примерно на 15 % быстрее. Настраивать ничего не нужно:
+Абзацы делятся на строки по алгоритму оптимальной разбивки Кнута — Пласса. Начиная с postext 1.33 движок выполняет его в модуле на Rust, скомпилированном в WebAssembly (30 КБ прямо внутри пакета). Модуль воспроизводит ту же арифметику в том же порядке, что и резервный вариант на TypeScript: разрывы строк совпадают один в один, а вёрстка книги целиком ускоряется примерно на 15% без всякой настройки:
 
-- В воркере, в Node и в Bun модуль компилируется на первом абзаце.
-- В основном потоке страницы, где браузер компилирует модуль такого размера только асинхронно, он компилируется в фоне, а до тех пор отвечает модуль на TypeScript. `await initLineBreaker()` перед первой вёрсткой включает его с первого абзаца; там, где WebAssembly недоступен, промис разрешается в `false`.
-- Если WebAssembly нет или его запрещает Content Security Policy (`script-src` без `'wasm-unsafe-eval'`), на каждый абзац отвечает модуль на TypeScript.
+- В Web Worker, Node и Bun модуль WASM компилируется синхронно при обработке первого же абзаца.
+- В основном потоке браузера, где синхронная компиляция модулей такого размера запрещена, он компилируется асинхронно в фоне, а на первые вызовы отвечает реализация на TypeScript. Вызовите `await initLineBreaker()` до первой вёрстки, чтобы задействовать WebAssembly с самого первого абзаца; если WebAssembly недоступен, промис вернёт `false`.
+- В средах без WebAssembly или при строгой политике Content Security Policy (`script-src` без `'wasm-unsafe-eval'`) Postext прозрачно переключается на реализацию на TypeScript.
 
-Оба выбирают одни и те же разрывы, поэтому вёрстка не зависит от того, который из них ответил. `useWasmLineBreaker(false)` оставляет модуль на TypeScript, чтобы их сравнить.
+Поскольку обе реализации дают идентичные переносы, выбор между ними никак не влияет на вёрстку. Если нужно зафиксировать вариант на TypeScript для сравнения или замеров, вызовите `useWasmLineBreaker(false)`.
 
 ```ts
 import { initLineBreaker, buildDocument } from 'postext';
@@ -696,20 +721,20 @@ const doc = buildDocument({ markdown }, config);
 
 ### Глобальное состояние на одной странице
 
-Часть состояния Postext живёт в переменных уровня модуля. Его разделяет всё, что импортирует `postext` в одной среде JavaScript: у страницы и её скриптов одна копия, а у каждого iframe и каждого воркера своя. Одному документу на странице это незаметно. Нескольким — два живых просмотра, галерея примеров — заметно:
+Часть кешей и реестров Postext хранится в состоянии уровня модуля — его разделяет весь код, импортирующий `postext` в пределах одной среды выполнения JavaScript (realm). Сама страница и её скрипты живут в одной среде, тогда как каждый `<iframe>` и каждый Web Worker получают собственную. В приложении с одним документом это незаметно, но если на одной странице открыто несколько документов (например, два параллельных предпросмотра или галерея живых примеров), учитывайте эти общие ресурсы:
 
-- **Изображения ресурсов.** `registerResourceImage(fileId, image)` заполняет один реестр с ключом `fileId`, который читают `renderPage` и `renderPageToCanvas`. Два документа, которые оба регистрируют `figure.svg`, делят эту запись: последняя регистрация действует для обоих. Давайте id файлов префикс документа и вызывайте `unregisterResourceImage(fileId)` или `clearResourceImages()`, когда документ закрывается. Растры, которые кеширует рендеринг на canvas, хранятся по тому же ключу и сбрасываются вместе с изображением.
-- **Измерения текста.** Измеренные ширины кешируются по строке шрифта и тексту для всей среды. Когда начертания гарнитуры приходят или уходят, движок сбрасывает её ширины для всех документов (см. [Загрузка шрифтов перед вёрсткой](#загрузка-шрифтов-перед-вёрсткой)); `clearMeasurementCache()` сбрасывает все.
-- **Разрешённые конфигурации.** Каждый объект конфигурации разрешается один раз, и результат кешируется за этим объектом. Каждая сборка сначала сравнивает объект с тем текстом, который был у него при разрешении (один `JSON.stringify`, около 0,1 мс для конфигурации книги на 55 КБ и 1,5 мс для конфигурации на 240 КБ), поэтому конфигурация, изменённая на месте на любой глубине (`config.bodyText.fontSize = …`, цвет палитры), разрешается заново. `invalidateConfig(config)` сбрасывает разрешённую конфигурацию вручную. `stableStringify` и `hashString` дают ключ содержимого, который не зависит от порядка ключей, для хостов, кеширующих вёрстку по конфигурации.
-- **Язык переносов.** Каждая сборка задаёт общий для процесса язык переносов по `bodyText.hyphenation.locale` своего документа. Экспортируемые `hyphenateText(text)` и `layoutDesignSlot` берут язык последней сборки, если не передать другой: вызывайте `hyphenateText(text, 'es')`.
-- **Математический движок.** На среду один движок MathJax и один кеш отрисованных формул; `initMathEngine()` запускает его для всех.
-- **Разбивка на строки.** На среду один модуль разбивки на WebAssembly, скомпилированный один раз; `useWasmLineBreaker(false)` выключает его для всех.
+- **Изображения ресурсов.** Вызов `registerResourceImage(fileId, image)` пишет в единый словарь с ключом `fileId`, к которому обращаются `renderPage` и `renderPageToCanvas`. Если два документа оба зарегистрируют `figure.svg`, вторая запись перезапишет первую для обоих. Добавляйте к `fileId` префикс документа и вызывайте `unregisterResourceImage(fileId)` или `clearResourceImages()` при закрытии. Кешированные растры холста используют тот же ключ и сбрасываются вместе с изображением.
+- **Измерения текста.** Ширины слов кешируются по строке шрифта и тексту для всей среды. При появлении или исчезновении начертаний гарнитуры движок сбрасывает её ширины во всех документах (см. [Загрузка шрифтов перед вёрсткой](#загрузка-шрифтов-перед-вёрсткой)); `clearMeasurementCache()` очищает весь кеш.
+- **Разрешённые конфигурации.** Каждый объект конфигурации разрешается один раз, а результат кешируется по ссылке на объект. Перед повторным использованием кеша сборка проверяет, не изменился ли объект на месте, сверяя его сериализованную строку (один вызов `JSON.stringify` занимает около 0,1 мс для конфигурации книги на 55 КБ и 1,5 мс — на 240 КБ), так что глубокие правки вроде `config.bodyText.fontSize = …` или смены палитры подхватываются автоматически. Чтобы сбросить кеш вручную, вызовите `invalidateConfig(config)`. Для хостов, кеширующих вёрстку по конфигурации, предусмотрены функции `stableStringify` и `hashString`, формирующие ключ независимо от порядка свойств.
+- **Язык переносов.** Каждая сборка устанавливает общий для среды язык переносов из `bodyText.hyphenation.locale` своего документа. Автономные вызовы `hyphenateText(text)` и `layoutDesignSlot` берут язык последней сборки, если не указать локаль явно — надёжнее передавать её аргументом: `hyphenateText(text, 'es')`.
+- **Математический движок.** На всю среду приходится один экземпляр MathJax и один кеш отрендеренных формул; `initMathEngine()` инициализирует его сразу для всех документов.
+- **Разбивка на строки.** Один скомпилированный модуль WebAssembly обслуживает всю среду; `useWasmLineBreaker(false)` отключает его глобально.
 
-Самая простая изоляция — своя среда для каждого документа: iframe для каждого живого примера (встроенный пен CodePen — это он и есть) или [воркер вёрстки](#вёрстка-в-web-worker) для каждого документа, если речь об измерениях и переносах (изображения всё равно регистрируются на странице).
+Надёжнее всего изолировать каждый документ в собственной среде: поместите каждый живой пример в отдельный `<iframe>` (именно так работают вставки CodePen) либо выделите каждому документу свой [воркер вёрстки](#вёрстка-в-web-worker), чтобы разделить измерения и язык переносов (следя при этом за уникальностью `fileId` изображений на странице).
 
 ### Документы Word (`postext/word`)
 
-Подпуть `postext/word` записывает и читает документы Word (`.docx`) без DOM — в браузере, в Worker или в Node. На нём построены диалоги Word в Sandbox и команды `docx` и `import-docx` (см. [Командная строка › docx и import-docx](/ru/docs/command-line#docx-и-import-docx) и [Sandbox › Документы Word](/ru/docs/sandbox-books-saving#документы-word)). Начиная с postext 1.68.
+Подпуть `postext/word` читает и записывает файлы Microsoft Word (`.docx`) без DOM — одинаково в браузере, в Web Worker и в Node. На нём работают диалоги Word в Sandbox и команды CLI `docx` и `import-docx` (см. [Командная строка › docx и import-docx](/ru/docs/command-line#docx-и-import-docx) и [Sandbox › Документы Word](/ru/docs/sandbox-books-saving#документы-word)). Доступно начиная с postext 1.68.
 
 ```ts
 import { buildDocument } from 'postext';
@@ -737,13 +762,13 @@ if (isExportedDocx(edited)) {
 }
 ```
 
-- **`semanticDocx(options)`** возвращает промис с байтами `.docx` (`Uint8Array`). Принимает `chapters` (`{ id, title?, markdown }`), `config`, `resources` с `resourceBytes(fileId)` для байтов их иллюстраций, `rasterizeSvg(svg, width, height)` для PNG, который нужен Word рядом с SVG (без неё SVG пропускается), `fonts` (план из `planWordFonts`), `title`, `author`, `date` (с постоянной датой ISO байты воспроизводимы) и `onWarning` для того, что Word набирает по-своему (`{ code, message, chapter? }`). Формулам нужен преобразователь из TeX в Word, который загружается при первом использовании; без него они остаются в TeX, с предупреждением `mathUnavailable`. `design` выбирает вид: `'book'` (по умолчанию) набирает текст с дизайном книги, насколько позволяет Word, а `'plain'` записывает только содержимое (A4, одна колонка, Arial) в стилях Word, которые называют каждую часть.
-- **`facsimileDocx(options)`** принимает `docs`, по одному `VDTDocument` на главу в порядке `chapters` (печатная цепочка, по которой рисуется PDF), и те же `resources`, `resourceBytes`, `rasterizeSvg`, `fonts`, `title`, `author`, `date` и `onWarning`. `onProgress(done, total)` считает записанные страницы. Функция записывает факсимиле страниц: каждая строка в своей рамке, как её печатает PDF, чтобы смотреть вёрстку в настольном Word. `formattedDocx` — её прежнее имя, оно сохранено.
-- **`planWordFonts(faces, options)`** превращает начертания книги (`{ family, weight, style, files }`: WOFF2 или sfnt, любое число частей по unicode-range) в статические начертания TrueType, которые встраивает Word. `decompressWoff2` из `postext-pdf` читает WOFF2; `usedText` и `fontStrings` отбрасывают части и начертания, которые экспорт не использует; `familySuffix` (по умолчанию `' PTX'`) добавляется к имени каждой встроенной гарнитуры. `warnings` называют пропущенные начертания (`restricted`, `cff`, `variable`, `missing`, `merge-failed`) и встроенные только для просмотра и печати (`preview-print`).
-- **`isExportedDocx(bytes)`** сообщает, несёт ли файл карту экспорта, и никогда не выбрасывает исключений. `readExportMap(files)` читает саму карту из распакованных частей (`unzipSync` из fflate): `exportId`, `variant`, `engine`, главы с их хешами и копию экспортированного текста.
-- **`applyDocxEdits(bytes, { chapters, resources })`** работает синхронно. Возвращает каждую главу с внесёнными исправлениями (`chapters`), глубокие копии ресурсов, слова которых изменились (`resources`), `edits`, `comments`, `variant` (`formatted`, `semantic` или `facsimile`), `writer`, `design`, `exportId` и `changed`. У каждой правки есть `chapter` либо `resourceId` и `field` (`caption`, `note`, `alt`, `cell:<row>:<col>`); `start` и `end` в нынешнем тексте; `before`, `after`; `kind` (`text`, `format`, `paragraph`, `tracked`) и `status` с `reason`: `applied`, `conflict` (`changed-since-export`, `target-missing`, `no-snapshot`, `overlap`) или `rejected` (`generated`, `citation`, `citation-part`, `format-crosses-markup`, `format-partial`, `bookmarks-lost`, `resource-removed`). У правки внутри библиографической ссылки есть ещё `citation` и `citationPart`. У каждого комментария — `author`, `text` и место (`start` равно -1, если комментарий стоит не на экспортированном тексте). Файл, который не является экспортированным `.docx`, выбрасывает `DocxReadError`. Id глав должны быть теми же, что при экспорте: о правке в неизвестной главе сообщается, но она не применяется.
+- **`semanticDocx(options)`** возвращает промис с байтами `.docx` (`Uint8Array`). Принимает `chapters` (`{ id, title?, markdown }`), `config`, `resources` с колбэком `resourceBytes(fileId)` для иллюстраций, `rasterizeSvg(svg, width, height)` для растровой PNG-подложки, которую Word требует рядом с SVG (без неё SVG-иллюстрации пропускаются), `fonts` (подготовленные через `planWordFonts`), `title`, `author`, `date` (фиксированная дата в формате ISO делает бинарный вывод воспроизводимым) и `onWarning` (`{ code, message, chapter? }`) для конструкций, которые Word передаёт иначе. Формулам нужен конвертер из TeX в формат Word — он подгружается при первом использовании, а при его отсутствии формулы остаются в TeX с предупреждением `mathUnavailable`. Параметр `design` задаёт оформление: `'book'` (по умолчанию) переносит книжный дизайн в Word настолько близко, насколько это позволяет формат, а `'plain'` сохраняет только структуру и текст (A4, одна колонка, Arial) с именованными стилями Word.
+- **`facsimileDocx(options)`** принимает массив `docs` — по одному `VDTDocument` на главу в порядке `chapters` (ту же цепочку вёрстки, по которой строится PDF), а также `resources`, `resourceBytes`, `rasterizeSvg`, `fonts`, `title`, `author`, `date`, `onWarning` и `onProgress(done, total)` для отслеживания прогресса. Функция генерирует постраничное факсимиле, где каждая строка помещена в фиксированную текстовую рамку точь-в-точь как в PDF — это удобно для сверки вёрстки в настольном Word. Прежнее имя `formattedDocx` сохранено как псевдоним.
+- **`planWordFonts(faces, options)`** преобразует начертания книги (`{ family, weight, style, files }` в формате WOFF2 или sfnt, с любым числом фрагментов по `unicode-range`) в статические шрифты TrueType, пригодные для встраивания в Word. Для декодирования WOFF2 передайте `decompressWoff2` из `postext-pdf`; параметры `usedText` и `fontStrings` отсекают неиспользуемые фрагменты и начертания; `familySuffix` (по умолчанию `' PTX'`) добавляет суффикс к именам встроенных гарнитур. Поле `warnings` перечисляет пропущенные начертания (`restricted`, `cff`, `variable`, `missing`, `merge-failed`) и те, что встроены только с правами просмотра и печати (`preview-print`).
+- **`isExportedDocx(bytes)`** проверяет, содержит ли `.docx`-файл карту обратного экспорта Postext, и никогда не выбрасывает исключений. Для извлечения самой карты из распакованных частей (`unzipSync` из `fflate`) используйте `readExportMap(files)`: она возвращает `exportId`, `variant`, `engine`, хеши глав и снимок экспортированного текста.
+- **`applyDocxEdits(bytes, { chapters, resources })`** работает синхронно и сливает правки из Word обратно в текущие главы и ресурсы. Возвращает обновлённый массив `chapters`, глубокие копии изменённых `resources`, списки `edits` и `comments`, а также `variant` (`formatted`, `semantic` или `facsimile`), `writer`, `design`, `exportId` и флаг `changed`. Каждая правка описывает цель (`chapter` либо `resourceId` с `field` из `caption`, `note`, `alt` или `cell:<row>:<col>`), смещения `start` и `end` в текущем тексте, фрагменты `before` и `after`, тип `kind` (`text`, `format`, `paragraph`, `tracked`) и `status` с уточнением `reason`: `applied`, `conflict` (`changed-since-export`, `target-missing`, `no-snapshot`, `overlap`) или `rejected` (`generated`, `citation`, `citation-part`, `format-crosses-markup`, `format-partial`, `bookmarks-lost`, `resource-removed`). У правок внутри библиографических ссылок добавляются поля `citation` и `citationPart`. Каждый комментарий содержит `author`, `text` и позицию (`start` равен `-1`, если комментарий не привязан к экспортированному тексту). Если передать файл, не экспортированный из Postext, выбрасывается `DocxReadError`; идентификаторы глав должны совпадать с теми, что использовались при экспорте (правки в неизвестных главах попадают в отчёт, но не применяются).
 
-Любой другой файл Word читается в Markdown по шаблону стилей:
+Любой другой документ Word можно импортировать в Markdown Postext, сопоставив его стили через шаблон импорта:
 
 ```ts
 import { readDocx, parseTemplate, emptyTemplate, analyzeDocx, wordToPostext } from 'postext/word';
@@ -756,18 +781,18 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 });
 ```
 
-- **`readDocx(bytes)`** читает файл в модель Word: его стили, абзацы, сноски и иллюстрации, `title` документа и шаблон импорта, который несёт файл (`embeddedTemplate`, его записывал экспорт в Word из postext 1.67 и более ранних). Файл, который не является документом Word, выбрасывает `DocxReadError`.
-- **`wordToPostext(word, settings)`** превращает модель в главы (`{ title, markdown }`), иллюстрации и таблицы. Шаблон сопоставляет каждый стиль Word с заголовком, стилем абзаца, врезкой, цитатой или подписью конфигурации. `chapters: 'split'` начинает главу с каждого заголовка уровня 1, `'single'` оставляет одну. Иллюстрации (`id`, `media.bytes`, `caption`, `alt`) и таблицы (`id`, `model`, `caption`) сохраняет как ресурсы хост; `skippedPictures` называет пропущенные иллюстрации EMF, WMF и TIFF.
-- **`analyzeDocx(word, template, config)`** — отчёт о качестве, который Sandbox показывает перед импортом: используемые стили, сколько абзацев оформлено стилями и находки вроде `directFormatting`, `manualHeadings` и `typedNumbering`, каждая с числом случаев и примерами.
-- **`wordStyleTracking(word, template, config)`** и **`applyStyleTracking(config, tracking)`** переносят межбуквенные интервалы стилей Word на стили конфигурации, в которых они не заданы.
+- **`readDocx(bytes)`** разбирает архив `.docx` в структурированную модель Word: стили, абзацы, сноски, иллюстрации, `title` документа и встроенный шаблон импорта (`embeddedTemplate`, который записывался при экспорте в Word в postext 1.67 и раньше). Некорректный файл вызывает `DocxReadError`.
+- **`wordToPostext(word, settings)`** превращает модель Word в главы (`{ title, markdown }`), иллюстрации и таблицы. Шаблон сопоставляет каждый стиль Word с заголовком, стилем абзаца, врезкой, цитатой или подписью в конфигурации. Значение `chapters: 'split'` открывает новую главу на каждом заголовке первого уровня, а `'single'` оставляет весь текст в одной главе. Возвращаемые иллюстрации (`id`, `media.bytes`, `caption`, `alt`) и таблицы (`id`, `model`, `caption`) хост сохраняет как ресурсы; в `skippedPictures` перечисляются пропущенные изображения неподдерживаемых форматов EMF, WMF и TIFF.
+- **`analyzeDocx(word, template, config)`** формирует отчёт о качестве документа, который Sandbox показывает перед импортом: используемые стили, долю абзацев на стилях и находки вроде `directFormatting`, `manualHeadings` и `typedNumbering` со счётчиками и примерами.
+- **`wordStyleTracking(word, template, config)`** и **`applyStyleTracking(config, tracking)`** переносят значения трекинга (межбуквенных интервалов) из стилей Word на те стили конфигурации Postext, где собственный трекинг не задан.
 
 ### Предложения на утверждение (`postext/review`)
 
-Подпуть `postext/review` даёт языковые настройки и слияния стилей врезок, которые предлагает Sandbox, в виде чистых функций конфигурации, чтобы другой хост их предложил, а человек принял: см. [WebMCP › Предложения на утверждение (`postext/review`)](/ru/docs/webmcp#предложения-на-утверждение-postextreview). С postext 1.102.
+Подпуть `postext/review` оформляет языковые настройки и объединения стилей врезок, которые предлагает Sandbox, в виде чистых функций преобразования конфигурации — чтобы другой хост мог предложить их пользователю, а человек утвердил: см. [WebMCP › Предложения на утверждение (`postext/review`)](/ru/docs/webmcp#предложения-на-утверждение-postextreview). Доступно с postext 1.102.
 
 ### Пакеты InDesign (`postext-idml`)
 
-Пакет `postext-idml` записывает свёрстанные страницы как пакет InDesign Markup (`.idml`), чтобы дизайнер закончил книгу в InDesign, и читает `.idml` в книгу Postext. Как и факсимиле страниц для Word, экспорт построен на списке отображения страницы, без DOM. На нём построена команда `idml` (см. [Командная строка › idml](/ru/docs/command-line#idml)). Начиная с postext 1.76 это отдельный пакет (`npm install postext-idml`; в JSR — `@postext/idml`); с 1.71 до 1.75 экспорт был подпутём `postext/idml`, которого в 1.76 больше нет.
+Пакет `postext-idml` экспортирует свёрстанные страницы в формат InDesign Markup (`.idml`), чтобы дизайнер мог довести книгу в Adobe InDesign, а также импортирует `.idml` обратно в проект Postext. Как и постраничное факсимиле для Word, экспорт строится прямо по списку отображения страницы без участия DOM. На этом пакете основана команда CLI `idml` (см. [Командная строка › idml](/ru/docs/command-line#idml)). Начиная с postext 1.76 он поставляется отдельно (`npm install postext-idml` или `@postext/idml` в JSR); в версиях 1.71–1.75 это был подпуть `postext/idml`, удалённый в 1.76.
 
 ```ts
 import { buildDocument } from 'postext';
@@ -777,14 +802,14 @@ const docs = chapters.map((c) => buildDocument({ markdown: c.markdown, resources
 const { bytes, links } = idmlDocument({ docs, resourceBytes, images: 'embed', title: 'Field notes' });
 ```
 
-- **`idmlDocument(options)`** возвращает байты пакета (`bytes`, `Uint8Array`) и, с `images: 'link'`, иллюстрации, которые нужно записать рядом с ним (`links`: `{ path, bytes }`, пути вроде `Links/photo.jpg` относительно `.idml`). Принимает `docs` (по одному `VDTDocument` на главу, в порядке книги), `resourceBytes(fileId)` для байтов иллюстраций, `images` (`'embed'`, по умолчанию, или `'link'`), `title`, `fontStyleName(family, weight, italic)` для имени начертания в InDesign (по умолчанию `Regular`, `Bold Italic`… выводятся из насыщенности и наклона; если собственные имена начертаний другие, например `Roman`, укажите их), `styleNames` для стилей абзаца текста вне фреймов макетных страниц (по роли: `body`, `heading`, `list`…), `forms` (по умолчанию `true`: плашки с полем формы становятся полями форм InDesign) и `onWarning` (`{ code, message }`).
-- `lineBreaks` равно `'keep'` (по умолчанию) или `'reflow'`. При `'keep'` каждая строка кончается там, где её закончил Postext, поэтому InDesign показывает те же строки, что и PDF. При `'reflow'` абзацы заново разбивает наборщик InDesign, и разрывы строк могут отличаться. `spreads` равно `'facing'` (две страницы на разворот у корешка, первая одна) или `'single'`; для книги с зеркальными полями (`page.margins.mirror`) по умолчанию `'facing'`. `fontFile(family, weight, italic)` возвращает файл шрифта начертания (байты TrueType или OpenType): тогда пакет называет каждое начертание так, как его называет таблица имён файла, — именно так InDesign его находит, — а результат несёт `fonts` (`{ path, bytes }`, записать как `Document fonts/<file>` рядом с `.idml`). `inlineObjects: false` пропускает формулы, ноты и образцы цвета в строке, с предупреждением `text.inline`.
-- Страницы стоят в обрезном формате на разворотах (`spreads`), в разделах, которые несут стиль колонцифр (арабский или римский), с вылетом первой страницы для всего документа. Линейки, прямоугольники, контуры и иллюстрации становятся линиями, прямоугольниками, многоугольниками и графическими фреймами; авторские цвета CMYK становятся триадными образцами под именами палитры, если их называет `colorPalette`.
-- Текст каждого фрейма макетной страницы — один текстовый фрейм с одним материалом, в стиле абзаца, названном по стилю врезки этого фрейма; фреймы, связанные через `next`, делят один материал в связанных текстовых фреймах, а абзац, разделённый между фреймами, остаётся одним абзацем. Текст вне макетных фреймов — по одному текстовому фрейму на блок, там, где его поставил Postext. Фрейм, текст которого уменьшен подгонкой (`fit.shrinkText`), сохраняет уменьшенные кегли и интерлиньяж, и вместе с ними уменьшаются его отступы, позиции табуляции и отбивки абзацев (внутренние поля фрейма — нет). Маркер пункта списка открывает его абзац, за ним табуляция, с висячим отступом. Абзац сохраняет свои отступы (левый, первой строки и правый, прочитанные по тому, где Postext поставил его строки), позиции табуляции с выключкой и отточием и отбивку после себя; его стиль абзаца берёт их от первого абзаца, а внутренние поля фрейма становятся отступами текстового фрейма. Принудительный разрыв строки остаётся им. Слова плашки остаются в тексте, её прямоугольник (заливка и контур) лежит под ними, а пустая плашка — место из тонких шпаций.
-- Плашка с полем формы (`field="…"`, см. [Вывод в PDF › Поля форм](/ru/docs/configuration-pdf-output#поля-форм)) становится полем формы InDesign на своём прямоугольнике, с заливкой и контуром плашки: текстовым полем для текста и чисел (с именем поля, кеглем текста плашки, с `multiline`, `readonly`, `required` и `tooltip`), раскрывающимся списком для выбора (с его вариантами) и флажком с двумя видами (отмечен по умолчанию, если так говорит его значение). Слова поля в текст не попадают, место в нём остаётся. Поля форм InDesign не хранят значения по умолчанию, числового формата, вычислений и выключки: они передаются как метки сценариев поля (`postext:value`, `postext:format` и `postext:calc`, записанная так же, как атрибут `calc`, вместе с числами и вложенными вычислениями), с предупреждением `field.value` или `field.script`. `forms: false` записывает такие плашки как любые другие, со значением в виде текста.
-- Таблица — это таблица InDesign; скруглённая рамка таблицы записывается с прямыми углами (`table.radius`). Формулы, ноты и образцы цвета в строке становятся привязанными объектами внутри своей строки. Ссылки становятся гиперссылками InDesign, на URL или на страницу. Текст справа налево записывается в материалах справа налево (при `lineBreaks: 'reflow'` — слева направо, с предупреждением `text.rtl`). Вертикальный текст идёт в вертикальные материалы; предупреждения `text.vertical.*` говорят, чего передать нельзя. SVG-иллюстрация вставляется как SVG, который читают InDesign 2020 и новее (`image.svg`).
+- **`idmlDocument(options)`** возвращает байты архива (`bytes`, `Uint8Array`) и при выборе `images: 'link'` — сопутствующие файлы иллюстраций (`links`: `{ path, bytes }` с относительными путями вроде `Links/photo.jpg`). Принимает `docs` (по одному `VDTDocument` на главу в порядке книги), `resourceBytes(fileId)`, `images` (`'embed'` по умолчанию или `'link'`), `title`, `fontStyleName(family, weight, italic)` для переопределения имён начертаний в InDesign, если они отличаются от стандартных вроде `Regular` или `Bold Italic` (например, `Roman`), `styleNames` для именования стилей абзаца внефреймового текста по ролям (`body`, `heading`, `list` и т. д.), `forms` (по умолчанию `true` — превращает плашки с полями формы в интерактивные поля InDesign) и `onWarning` (`{ code, message }`).
+- **Переносы строк, развороты, шрифты и строковые объекты.** Параметр `lineBreaks` принимает `'keep'` (по умолчанию — сохраняет каждый перенос строки Postext точь-в-точь, чтобы вёрстка в InDesign совпадала с PDF построчно) или `'reflow'` (передаёт разбивку на строки наборщику InDesign). Значение `spreads` выбирает `'facing'` (двухстраничные развороты у корешка при одиночной первой странице) или `'single'` и по умолчанию равно `'facing'`, если включены зеркальные поля (`page.margins.mirror`; в CLI с postext 1.78 за это отвечает флаг `--spreads`). Колбэк `fontFile(family, weight, italic)` возвращает файл шрифта (байты TrueType или OpenType): тогда пакет именует начертания по их внутренней таблице имён — ровно так, как их ищет InDesign, — а в результат добавляется массив `fonts` (`{ path, bytes }`), который нужно сохранить рядом с `.idml` в каталоге `Document fonts/<file>`. Опция `inlineObjects: false` пропускает строковые формулы, ноты и образцы цвета с предупреждением `text.inline`.
+- **Геометрия страниц и цвет.** Страницы создаются в обрезном формате на разворотах (`spreads`), группируются в разделы с сохранением арабской или римской нумерации и общим вылетом первой страницы для всего документа. Линейки, прямоугольники, векторные контуры и иллюстрации превращаются в родные линии, прямоугольники, многоугольники и графические фреймы InDesign, а авторские цвета CMYK — в триадные образцы под именами из `colorPalette`.
+- **Материалы, фреймы и типографика.** Каждый фрейм макетной страницы становится текстовым фреймом со своим материалом (story) в стиле абзаца по имени стиля врезки; фреймы, связанные через `next`, образуют единую цепочку связанных фреймов, и разорванный между ними абзац остаётся одним целым. Текст вне макетных фреймов выводится по одному текстовому фрейму на блок в точных координатах Postext. Если текст во фрейме был уменьшен подгонкой (`fit.shrinkText`), уменьшенные кегль, интерлиньяж, отступы, позиции табуляции и отбивки абзацев сохраняются, а внутренние поля фрейма остаются прежними. Пункты списков сохраняют маркер, табуляцию и висячий отступ; абзацы сохраняют левый, абзацный и правый отступы, табуляцию с выравниванием и отточием, отбивку после абзаца и принудительные разрывы строк; внутренние поля фрейма переносятся в отступы текстового фрейма. Плашки сохраняют текст в потоке поверх фонового прямоугольника, а пустая плашка удерживает ширину тонкими шпациями.
+- **Интерактивные поля форм.** Плашки с `field="…"` (см. [Вывод в PDF › Поля форм](/ru/docs/configuration-pdf-output#поля-форм)) экспортируются как поля форм InDesign на своём прямоугольнике с заливкой и контуром плашки: текстовые поля для текста и чисел (с именем поля, кеглем, `multiline`, `readonly`, `required` и `tooltip`), выпадающие списки с вариантами выбора и флажки с двумя состояниями. Текстовое значение поля из основного потока исключается, оставляя зарезервированное место. Поскольку поля форм InDesign не хранят значение по умолчанию, числовой формат, вычисления и выключку, Postext переносит их в метки сценариев поля (`postext:value`, `postext:format` и `postext:calc`, в том же формате, что атрибут `calc`, включая числа и вложенные вычисления) с предупреждением `field.value` или `field.script`. При `forms: false` такие плашки записываются как обычные, со значением в виде текста.
+- **Таблицы, ссылки, направления письма и SVG.** Таблицы становятся родными таблицами InDesign (скруглённые рамки спрямляются с предупреждением `table.radius`). Формулы, ноты и цветовые образцы в строке превращаются в привязанные строковые объекты, а ссылки — в гиперссылки InDesign на URL или страницу. Письмо справа налево экспортируется в RTL-материалы (при `lineBreaks: 'reflow'` переходит в LTR с предупреждением `text.rtl`); вертикальный текст уходит в вертикальные материалы с предупреждениями `text.vertical.*` для неподдерживаемых свойств. SVG-иллюстрации вставляются напрямую как SVG, поддерживаемый в InDesign 2020 и новее (`image.svg`).
 
-В обратную сторону `idmlToPostext` читает `.idml` как главы, конфигурацию и ресурсы книги Postext, с отчётом о том, чему в Postext нет соответствия:
+В обратную сторону `idmlToPostext` разбирает пакет `.idml` в главы, конфигурацию и ресурсы книги Postext, сопровождая результат отчётом о конструкциях, не имеющих прямого соответствия:
 
 ```ts
 import { createBundle } from 'postext/bundle';
@@ -795,50 +820,55 @@ console.log(result.report.verdict, result.report.findings);
 const { bytes: book } = await createBundle(importBundleInput(result));
 ```
 
-- **`idmlToPostext(bytes, options)`** работает синхронно. `layout` — это `'pages'` (макетные страницы, которые следуют источнику страница в страницу), `'flow'` (книга с потоком текста) или `'auto'` (по умолчанию; результат даёт `reason`). `linkBytes(link)` отдаёт связанную иллюстрацию; связи, оставшиеся без байтов, перечислены в `missingLinks`. В результате — `chapters`, `config`, `resources` с их `files`, имена `fonts`, нужных книге, и `report`: `verdict` (`faithful`, `approximate` или `lossy`) и `findings` с их `severity`, `message` и `count`. **`importBundleInput(result)`** — входные данные для `createBundle` из `postext/bundle`.
-- Строки, которые в источнике кончаются принудительным разрывом, остаются строками книги (импорт включает `bodyText.justifyHardBreaks`), поэтому книга, экспортированная из Postext, возвращается с теми же строками. Документ, сделанный в InDesign, читается с потерями, которые перечислены в отчёте. Чтобы перенести книгу из InDesign, используйте [навык агента](/ru/docs/skill) (см. [InDesign](/ru/docs/indesign)). Командная строка принимает `spreads` как `--spreads` начиная с postext 1.78.
-- **`readIdml(bytes)`** и **`inspectIdml(doc)`** — отдельная типизированная функция чтения. **`openIdmlArchive(zip)`** читает пакет в архиве zip.
+- **`idmlToPostext(bytes, options)`** работает синхронно. Параметр `layout` принимает `'pages'` (макетные страницы, повторяющие источник полоса в полосу), `'flow'` (перетекающая книга) или `'auto'` (по умолчанию; причина выбора возвращается в `reason`). Функция `linkBytes(link)` подгружает связанные иллюстрации, а ненайденные связи попадают в `missingLinks`. Результат содержит `chapters`, `config`, `resources` с их `files`, список нужных книге шрифтов `fonts` и `report`: общую оценку `verdict` (`faithful`, `approximate` или `lossy`) и список замечаний `findings` с `severity`, `message` и `count`. Вспомогательная функция **`importBundleInput(result)`** готовит входные данные сразу для `createBundle` из `postext/bundle`.
+- Строки с принудительными разрывами в источнике сохраняются благодаря включению `bodyText.justifyHardBreaks`, поэтому экспортированная из Postext книга при обратном импорте восстанавливает те же разрывы строк. Документы, созданные вручную в InDesign, импортируются с ожидаемыми потерями, перечисленными в отчёте; для полноценного переноса книг из InDesign используйте [навык агента](/ru/docs/skill) (см. [InDesign](/ru/docs/indesign)). Флаг `--spreads` в командной строке поддерживается начиная с postext 1.78.
+- Для низкоуровневого разбора доступны типизированные функции **`readIdml(bytes)`** и **`inspectIdml(doc)`**, а **`openIdmlArchive(zip)`** читает распакованный ZIP-архив пакета.
 
 ## Вёрстка в Web Worker
 
-**Это рекомендуемый способ работать с Postext в браузере.** Если вы делаете что-то интерактивное — живой просмотр, редактор, просмотр, который подстраивается под размер окна, или площадку вроде Sandbox, — управляйте конвейером через `createLayoutWorker()` из `postext/worker`. В коде интерфейса не вызывайте `buildDocument` прямо в основном потоке.
+**Это рекомендуемый способ запускать Postext в браузере.** Когда вы строите любой интерактивный интерфейс — живой предпросмотр, редактор, адаптивный просмотрщик под размер окна или песочницу вроде Sandbox, — управляйте конвейером через `createLayoutWorker()` из `postext/worker`, не загружая основной поток вызовами `buildDocument`.
 
-В Postext есть отдельная точка входа для Web Worker — `postext/worker`, — которая убирает конвейер из основного потока. Мы ожидаем, что большинство интеграций пойдут этим путём: области просмотра Холст, HTML и PDF в Sandbox делят один дескриптор `createLayoutWorker()` через единственный хук `useLayoutWorker` (`packages/postext-sandbox/src/worker/useLayoutWorker.ts`) и управляют им с отменой по принципу «побеждает последний»: новое нажатие клавиши прерывает текущую сборку ещё до её завершения.
+В Postext есть отдельная точка входа для Web Worker — `postext/worker`, — которая выносит весь конвейер вёрстки в фоновый поток. Именно так устроен сам Postext Sandbox: области просмотра Холст, HTML и PDF делят общий дескриптор `createLayoutWorker()` через единый хук `useLayoutWorker` (`packages/postext-sandbox/src/worker/useLayoutWorker.ts`) с отменой по принципу «побеждает последний» — каждое новое нажатие клавиши мгновенно прерывает устаревшую сборку.
 
-Коротко типовая интеграция такова:
+Канонический жизненный цикл укладывается в пять шагов:
 
-1. **Создайте** один воркер на область просмотра через `createLayoutWorker()`.
-2. **Зарегистрируйте шрифты** один раз на гарнитуру, передав `ArrayBuffer` через `registerFonts(payloads)`.
-3. **Собирайте** через `build(content, config, { signal })`, передавая в каждый вызов новый `AbortSignal`, чтобы устаревшие сборки можно было отменить.
-4. **Вытесняйте** предыдущую сборку, прерывая её сигнал *до* начала следующей, — это и есть «побеждает последний».
-5. **Освободите** воркер, когда размонтируется компонент, которому он принадлежит.
+1. **Создайте** один воркер на область просмотра вызовом `createLayoutWorker()`.
+2. **Зарегистрируйте шрифты** один раз на гарнитуру, передав их `ArrayBuffer` через `registerFonts(payloads)`.
+3. **Запускайте сборку** через `build(content, config, { signal })`, передавая свежий `AbortSignal`, чтобы устаревшие задачи можно было чисто отменить.
+4. **Вытесняйте** текущую сборку, прерывая её сигнал *до* запуска следующей (стратегия «побеждает последний»).
+5. **Завершайте** воркер при размонтировании владеющего им компонента.
 
-Тот же `VDTDocument`, который возвращает `build(...)`, служит всем рендерерам: `renderPage`/`renderPageToCanvas` для canvas, `renderToHtmlIndexed` для HTML и `renderToPdf` (из `postext-pdf`) для PDF. Вы собираете один раз в воркере и растрируете в основном потоке столько раз, сколько нужно интерфейсу.
+Готовый `VDTDocument` из `build(...)` напрямую подходит ко всем рендерерам: `renderPage` / `renderPageToCanvas` для холста, `renderToHtmlIndexed` для HTML и `renderToPdf` (из `postext-pdf`) для PDF. Вы верстаете один раз в воркере, а отрисовываете в основном потоке столько раз, сколько нужно интерфейсу.
 
 ### Что даёт воркер
 
-- **Основной поток остаётся свободным.** Разбор, измерение и все проходы размещения выполняются внутри воркера. Основной поток занят, только когда готовый `VDTDocument` передаётся обратно.
-- **Отмена «побеждает последний».** `build(content, config, { signal })` проводит `AbortSignal` в воркер. Прерывание до завершения вызывает `AbortError` на основной стороне; внутри воркера конвейер выбрасывает `BuildCancelledError` на ближайшей проверке отмены между блоками и сразу останавливается.
-- **Кеш измерений у каждого воркера.** Воркер всё время своей жизни держит один `MeasurementCache`. Следующие сборки с теми же шрифтом, текстом и шириной берут измеренные строки из кеша: при вводе одного знака в длинный документ заново измеряются только блоки, данные которых действительно изменились.
-- **Те же метрики, что в основном потоке.** Шрифты передаются в воркер как `ArrayBuffer` с передачей владения и регистрируются через `new FontFace(...)` в собственном `FontFaceSet` воркера. Воркер измеряет теми же метриками шрифта canvas, что и основной поток, поэтому разрывы строк и высоты колонок совпадают байт в байт.
-- **Кеш растров формул переживает сборки в воркере.** Рендерер формул держит кеш растров по содержимому рядом с кешем по тождеству объекта: структурное клонирование `MathRender` через границу воркера иначе при каждой пересборке не находило бы записи в кеше по тождеству.
-- **Те же строки, что на странице.** У canvas, созданного в воркере, нет страницы, у которой взять язык, а шрифт может давать разные глифы в зависимости от языка. Движок задаёт язык документа (`locale`) каждому контексту, которым измеряет, и в воркере, и на странице, поэтому `build()` возвращает те же строки, какие даёт `buildDocument` на странице на любом языке ([`bodyText.shapingLanguage: 'document'`](/ru/docs/configuration-text#основной-текст), значение по умолчанию начиная с postext 1.30). При `'host'`, которое сохраняет конфигурация, записанная до 1.30, воркер измеряет без языка, а страница — на своём, как до postext 1.28 включительно.
+- **Свободный основной поток.** Разбор Markdown, измерение текста и все проходы вёрстки идут внутри воркера. Основной поток занят лишь в момент получения готового `VDTDocument`.
+- **Отмена «побеждает последний».** Метод `build(content, config, { signal })` пробрасывает `AbortSignal` прямо в воркер. Отмена отклоняет промис на стороне интерфейса с `AbortError`, а внутри воркера конвейер выбрасывает `BuildCancelledError` на ближайшей проверке между блоками и тут же останавливается.
+- **Постоянный кеш измерений.** Воркер хранит единый `MeasurementCache` на всё время своей жизни. Повторные сборки с тем же шрифтом, текстом и шириной колонки берут готовые метрики строк из кеша: при правке одного абзаца в большой книге заново измеряются лишь действительно изменённые блоки.
+- **Точное совпадение метрик с основным потоком.** Шрифты передаются в воркер как `ArrayBuffer` с передачей владения (zero-copy) и регистрируются через `new FontFace(...)` в собственном `FontFaceSet` воркера. Поскольку воркер обращается к тем же метрикам canvas, разрывы строк и высоты колонок совпадают с основным потоком байт в байт.
+- **Надёжный кеш растров формул.** Рендерер формул хранит кеш растров по содержимому наряду с кешем по ссылке на объект, поэтому структурное клонирование объектов `MathRender` при передаче из воркера не приводит к промахам кеша.
+- **Единый язык шейпинга между потоками.** У холста внутри воркера нет DOM-страницы, от которой можно унаследовать язык, хотя шрифты OpenType могут выбирать разные глифы в зависимости от языка текста. Движок передаёт язык документа (`locale`) каждому измерительному контексту и в воркере, и на странице, благодаря чему `build()` выдаёт точно такие же строки, как `buildDocument` в основном потоке на любом языке ([`bodyText.shapingLanguage: 'document'`](/ru/docs/configuration-text#основной-текст) — значение по умолчанию с postext 1.30). Конфигурации, сохранённые до 1.30, сохраняют `'host'`, воспроизводя старое поведение, где воркер измерял без языка страницы.
 
 ### Публичный API
 
-Клиент воркера находится в подпути `postext/worker` и состоит из нескольких имён:
+Клиентский API в подпути `postext/worker` компактен и полностью типизирован:
 
-- **`createLayoutWorker(opts?): LayoutWorkerHandle`** — запускает отдельный воркер (или оборачивает переданный в `opts.worker`, или запускает точку входа воркера по адресу `opts.url`) и возвращает типизированный дескриптор. См. [Загрузка воркера из CDN](#загрузка-воркера-из-cdn).
-- **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`** — отправляет байты шрифтов в воркер. Буферы передаются вместе с владением, поэтому держите в основном потоке свежую копию, если её придётся отправить ещё раз.
-- **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`** — сбрасывает начертания этих гарнитур в воркере, чтобы следующий `registerFonts` для гарнитуры подействовал, а не был сопоставлен с начертанием, которое там уже есть.
-- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`** — выполняет конвейер. `options` — это `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. Сборки идут по одной, по порядку; прерывание `signal` останавливает сборку или убирает её из очереди. `onProgress({ pass, blocks, totalBlocks, pages })` вызывается по ходу размещения; `onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` получает время проходов завершённой сборки, а также то, что сохранила сборка с `tapesKey` (`tapes`), и число страниц, переданных патчем (`pagesSent`). `resourcesKey` — отпечаток `content.resources`: сборки с одним ключом отправляют список один раз. `cacheKey` — отпечаток всей сборки: на сборку, ключ которой воркер помнит, он отвечает одним из последних документов. `tapesKey` называет редактируемую главу, которая верстается по своей прежней сборке ([Повторная вёрстка](/ru/docs/architecture#повторная-вёрстка)).
-- **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`** — собирает в кеш документов воркера, не возвращая документа, для главы, которую читатель может открыть следующей; на следующую `build` с этим `cacheKey` ответит кеш.
-- **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`** — `prepareFonts` на странице, затем найденные начертания отправляются в воркер; см. [Загрузка воркера из CDN](#загрузка-воркера-из-cdn).
-- **`LayoutWorkerHandle.dispose(): void`** — завершает воркер и отклоняет ожидающие сборки с `AbortError`.
-- **`FontPayload`** — `{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`. `weight` — строка насыщенности CSS (`'700'`, `'bold'`); `registerFonts` принимает её и числом (`700`). При вызове `registerFonts` `buffer` передаётся воркеру. `featureSettings` отмечает начертание гарнитуры с возможностями (см. «Стили цифр»); его задаёт `prepareFonts`.
-- **`BuildCancelledError`** (реэкспортируется из `postext`) — то, что `buildDocument` выбрасывает внутри, когда `options.shouldCancel` возвращает `true`. В основном потоке вы её обычно не видите: протокол воркера превращает её в `AbortError` до того, как она дойдёт до вашего кода.
+- **`createLayoutWorker(opts?): LayoutWorkerHandle`** — запускает отдельный воркер (или оборачивает уже готовый `opts.worker`, или загружает точку входа по адресу `opts.url`) и возвращает типизированный дескриптор. См. [Загрузка воркера из CDN](#загрузка-воркера-из-cdn).
+- **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`** — передаёт байты шрифтов в воркер. Поскольку буферы `ArrayBuffer` передаются с передачей владения, предварительно клонируйте их, если основному потоку понадобится отправить их повторно.
+- **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`** — удаляет зарегистрированные в воркере начертания указанных гарнитур, чтобы следующий вызов `registerFonts` обновил их начисто, а не сопоставлялся со старыми записями.
+- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`** — запускает вёрстку в воркере. Параметр `options` принимает `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. Сборки выполняются строго по очереди; отмена `signal` прерывает текущую сборку или убирает её из очереди:
+  - `onProgress({ pass, blocks, totalBlocks, pages })` вызывается по ходу проходов размещения.
+  - `onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` сообщает длительность проходов, попадания в кеш, недостающие шрифты, переиспользование лент при повторной вёрстке (`tapes`) и число страниц, переданных патчем (`pagesSent`).
+  - `resourcesKey` задаёт отпечаток `content.resources`, чтобы повторные сборки с тем же ключом не пересылали список ресурсов заново.
+  - `cacheKey` задаёт отпечаток всей сборки: при совпадении ключа воркер мгновенно отвечает документом из кеша недавних сборок.
+  - `tapesKey` определяет редактируемую главу для инкрементальной перевёрстки поверх её прошлой сборки (см. [Повторная вёрстка](/ru/docs/architecture#повторная-вёрстка)).
+- **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`** — заранее собирает документ в кеш воркера без возврата результата (удобно, чтобы прогреть следующую главу, и последующий вызов `build` с тем же `cacheKey` сработал мгновенно).
+- **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`** — выполняет `prepareFonts` на странице и сразу пересылает найденные файлы шрифтов в воркер; см. [Загрузка воркера из CDN](#загрузка-воркера-из-cdn).
+- **`LayoutWorkerHandle.dispose(): void`** — немедленно завершает воркер и отклоняет все активные и ожидающие сборки с `AbortError`.
+- **`FontPayload`** — `{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`. Поле `weight` принимает строку насыщенности CSS (`'700'`, `'bold'`) или число (`700`) в `registerFonts`. При отправке `buffer` передаётся воркеру; `featureSettings` отмечает начертание гарнитуры с возможностями (см. «Стили цифр») и заполняется автоматически из `prepareFonts`.
+- **`BuildCancelledError`** (реэкспортируется из `postext`) — внутреннее исключение, которое `buildDocument` выбрасывает при `options.shouldCancel() === true`. В коде интерфейса с воркером ловить его обычно не приходится: протокол воркера сам превращает его в стандартный `AbortError`.
 
-Пакет публикует и путь `postext/worker/entry`, который указывает на скомпилированный скрипт воркера. `createLayoutWorker()` находит этот URL сама; явно ссылаться на него нужно, только если сборщик требует собранного вручную вызова `new Worker(new URL(...), { type: 'module' })` или если вы отдаёте точку входа сами (`opts.url`).
+Пакет также публикует путь `postext/worker/entry`, указывающий на скомпилированный скрипт воркера. Обычно `createLayoutWorker()` находит этот адрес сама; явно обращаться к нему нужно лишь тогда, когда сборщик требует ручного вызова `new Worker(new URL(...), { type: 'module' })` или вы раздаёте скрипт воркера самостоятельно через `opts.url`.
 
 ### Минимальная интеграция
 
@@ -881,7 +911,7 @@ async function rebuild(
 layout.dispose();
 ```
 
-В компоненте React это выглядит так:
+В компоненте React тот же жизненный цикл выглядит так:
 
 ```tsx
 import { useEffect, useRef } from 'react';
@@ -940,15 +970,15 @@ export function CanvasPreview({
 }
 ```
 
-Схема всегда одна: **создать один раз, зарегистрировать шрифты один раз, много раз собирать с AbortSignal, освободить при размонтировании.**
+Общий принцип всегда один: **создать один раз, зарегистрировать шрифты один раз, многократно собирать с `AbortSignal` и освободить при размонтировании.**
 
 ### Загрузка воркера из CDN
 
-Скрипт воркера должен идти с того же источника (origin), что и страница, поэтому копия `postext/worker` из CDN не может запустить лежащий рядом файл `layout.worker.js`. `createLayoutWorker()` учитывает это:
+Политика одного источника (same-origin) запрещает браузеру запускать `new Worker(url)` для чужого домена, поэтому копия `postext/worker` с CDN не может напрямую поднять лежащий рядом файл `layout.worker.js`. `createLayoutWorker()` решает это автоматически:
 
-- **esm.sh, без параметров.** Если сам `postext/worker` загружен с esm.sh (URL его модуля выглядит как `https://esm.sh/postext@1.5.0/es2022/worker.mjs`), клиент запускает соответствующий `https://esm.sh/postext@1.5.0/worker/entry` через однострочный blob-модуль того же источника, который его импортирует. То же верно для импортов с `?deps=`, `?external=` или `?alias=` и для формы `https://esm.sh/*postext@1.5.0/worker`. Воркер всегда получает обычную сборку этой версии, потому что у него нет карты импорта, по которой разрешаются внешние зависимости.
-- **Любой другой сервер, с `url`.** Другие CDN, например jsDelivr (`/+esm`) или unpkg, не распознаются. `createLayoutWorker({ url })` запускает модуль точки входа воркера по адресу `url`: URL того же источника — напрямую, URL другого источника — через такую же blob-обёртку. Этот сервер должен разрешать запросы с других источников (CORS).
-- **Со сборщиками ничего не меняется.** В Vite, webpack или Next.js по-прежнему вызывайте `createLayoutWorker()` без параметров: они выпускают воркер отдельным чанком приложения.
+- **esm.sh — без всякой настройки.** Если сам модуль `postext/worker` загружен с `esm.sh` (например, по URL `https://esm.sh/postext@1.5.0/es2022/worker.mjs`), клиент запустит соответствующий `https://esm.sh/postext@1.5.0/worker/entry` через однострочный blob-модуль того же источника, который его импортирует. Это работает и с параметрами `?deps=`, `?external=`, `?alias=`, и с формой `https://esm.sh/*postext@1.5.0/worker`. Воркер всегда загружает самодостаточную сборку той же версии, поскольку у воркеров нет карты импортов для разрешения внешних зависимостей.
+- **Любой другой CDN или сервер — через `url`.** Другие CDN вроде jsDelivr (`/+esm`) или unpkg автоматически не распознаются. Передайте `createLayoutWorker({ url })` с адресом модуля точки входа воркера: URL того же источника загрузится напрямую, а сторонний — через ту же blob-обёртку (удалённый сервер должен отдавать заголовки CORS).
+- **Со сборщиками ничего менять не нужно.** В Vite, webpack и Next.js по-прежнему вызывайте `createLayoutWorker()` без аргументов — сборщик сам вынесет воркер в отдельный чанк приложения.
 
 ```js
 import { createLayoutWorker } from 'https://esm.sh/postext/worker';
@@ -964,30 +994,30 @@ await layout.registerFonts(await Promise.all([face(400, 'normal'), face(700, 'no
 const doc = await layout.build({ markdown }, { bodyText: { fontFamily: 'EB Garamond' } });
 ```
 
-**Воркер не видит шрифтов страницы.** У него собственный набор шрифтов, в котором только начертания, переданные через `registerFonts`, и шрифты, установленные в системе. Если сборка набирает текст гарнитурой, которую воркер не находит, этот текст измеряется запасным шрифтом, и разрывы строк не совпадут со страницей. Тогда клиент печатает в консоль одно предупреждение на гарнитуру (`"EB Garamond" is not available inside the layout worker…`) и перечисляет гарнитуры в `BuildStats.missingFonts`, который получает колбэк `onStats` функции `build`. Сам документ несёт те же начертания как предупреждения о содержимом `fontFallback`.
+**Помните: воркер не видит шрифты страницы.** У него собственный `FontFaceSet`, куда попадают лишь системные шрифты и начертания, переданные через `registerFonts`. Если документ набирается гарнитурой, которой нет у воркера, текст измеряется запасным шрифтом, и переносы строк разойдутся с основным потоком. В таком случае клиент выведет в консоль по одному предупреждению на недостающую гарнитуру (`"EB Garamond" is not available inside the layout worker…`), перечислит их в `BuildStats.missingFonts` колбэка `onStats` и запишет в сам VDT предупреждения `fontFallback`.
 
-`handle.prepareFonts(content, config, options)` выполняет [`prepareFonts`](#загрузка-шрифтов-перед-вёрсткой) на странице, а затем отправляет воркеру файлы всех найденных начертаний, которые есть в реестре шрифтов (файлы от функции поиска шрифтов, начертания пакета, доступные для чтения правила `@font-face` страницы), ограничиваясь частями, в которых есть знаки документа. Когда начертания доходят до воркера, он сбрасывает измерения только этих гарнитур и свой кеш готовых документов.
+Чтобы синхронизировать шрифты страницы и воркера без лишних хлопот, вызовите `handle.prepareFonts(content, config, options)`: метод запустит [`prepareFonts`](#загрузка-шрифтов-перед-вёрсткой) на странице и перешлёт воркеру все найденные файлы из реестра шрифтов (ответы `resolve`, начертания пакета и доступные для чтения правила `@font-face`), ограниченные подмножествами `unicode-range` для символов вашего документа. Получив начертания, воркер сбросит кешированные измерения только этих гарнитур и свой кеш готовых документов.
 
-Начертания могут прийти в воркер и после сборки: насыщенность, которая, как выяснилось, нужна страницам, ещё одна часть начертания по `unicode-range`, файл, заново загруженный под тем же именем гарнитуры. Следующая сборка измеряет уже ими. Сам по себе canvas воркера этого не сделал бы: Chrome находит шрифт, когда сокращённая запись шрифта задаётся впервые, и для той же записи больше не заглядывает в набор шрифтов, поэтому текст сохранил бы ширины начертания, ответившего первым. Поэтому, когда начертание гарнитуры пришло поздно, воркер называет её в своих сокращённых записях дважды (`Geist, Geist`): для canvas это новый список гарнитур, но он даёт тот же шрифт и те же ширины. В документах, которые возвращает воркер, строки шрифтов остаются такими, как их пишет движок, а воркер, у которого начертания были до первой сборки, задаёт каждую запись как написано.
+Дополнительные начертания можно передать воркеру и *после* первой сборки — например, недостающую насыщенность, новый фрагмент `unicode-range` или перезагруженный файл под тем же именем гарнитуры, — и следующая сборка учтёт их корректно. Дело в том, что Chrome кеширует выбор шрифта для каждой CSS-записи `font` при первом обращении на холсте воркера и игнорирует последующие добавления в `self.fonts`. Чтобы обойти это ограничение, получив позднее начертание, воркер удваивает имя гарнитуры во внутренней строке измерения (`Geist, Geist`): для холста это уже новый список шрифтов, который даёт тот же шрифт с точными метриками. В возвращаемом VDT строки шрифтов остаются в исходном чистом виде, а воркеры, получившие все начертания до первой сборки, обходятся без этого приёма.
 
 ### Сбор данных шрифтов (Fontsource / Google Fonts)
 
-`registerFonts` принимает байты шрифтов без обработки. Загружать их лучше в основном потоке: центральный кеш позволяет нескольким воркерам пользоваться одними и теми же байтами.
+Поскольку `registerFonts` принимает сырые байты шрифтов, скачивать их удобнее в основном потоке: общий кеш позволит нескольким воркерам использовать одни и те же байты без повторных загрузок.
 
-Образец реализации — `collectFontPayloadsForFamilies` в Sandbox (`packages/postext-sandbox/src/controls/fonts/fontLoader.ts`). Она:
+Проверенный на практике образец — функция `collectFontPayloadsForFamilies` из Sandbox (`packages/postext-sandbox/src/controls/fonts/fontLoader.ts`). Она работает так:
 
-1. Запрашивает у `https://api.fontsource.org/v1/fonts/{family-id}` насыщенности и начертания, которые есть у гарнитуры.
-2. Читает подмножества гарнитуры и их `unicode-range` из её пакета на jsDelivr (`@fontsource/{family-id}@5/400.css`), один раз на гарнитуру. Затем файлы запрашиваются у точной версии, которая отдала эту таблицу стилей (`x-jsd-version` в jsDelivr), поэтому гарнитура никогда не приходит из двух версий своего пакета.
-3. Скачивает все файлы прямого, полужирного, курсивного и полужирного курсивного начертаний каждой гарнитуры (`files/{family-id}-{subset}-{weight}-{style}.woff2`); `collectFontPayloadsForConfig(config, markdown)` берёт вместо этого насыщенности и начертания, которые запрашивает конфигурация. Это статические файлы, те же, что встраивает PDF, поэтому воркер измеряет тем, чем PDF рисует. Вариативный файл между двумя мастерами даёт другие ширины, и строка, которой до формата остаётся доля пикселя, рвётся в другом месте.
-4. Возвращает `FontPayload[]`, где `buffer` — новый `ArrayBuffer` при каждом вызове. Это важно, потому что `registerFonts` передаёт буфер и копия у отправителя становится недоступной.
+1. Запрашивает у `https://api.fontsource.org/v1/fonts/{family-id}` доступные для гарнитуры насыщенности и начертания.
+2. Один раз на гарнитуру считывает её подмножества и определения `unicode-range` из пакета на jsDelivr (`@fontsource/{family-id}@5/400.css`), привязывая дальнейшие загрузки к точной версии пакета из заголовка `x-jsd-version` — так фрагменты гарантированно не перемешаются между разными версиями.
+3. Скачивает все файлы подмножеств для прямого, полужирного, курсивного и полужирного курсивного начертаний (`files/{family-id}-{subset}-{weight}-{style}.woff2`); вариант `collectFontPayloadsForConfig(config, markdown)` отбирает только те насыщенности и начертания, что реально запрашивает конфигурация. Использование статических файлов вместо вариативных шрифтов гарантирует, что воркер измеряет ровно те же шрифты, которые встраивает `postext-pdf`: интерполяция между мастерами вариативного шрифта может чуть менять ширины глифов и сдвигать пограничные переносы строк.
+4. Возвращает массив `FontPayload[]` со свежим `ArrayBuffer` в каждой записи, поскольку `registerFonts` передаёт буферы с передачей владения, делая копию отправителя недоступной.
 
-Файлы начертания идут в том порядке, в каком их объявляет пен из «Рецептов» (пример на CodePen): сначала `latin`, в конце — файлы самой письменности (`arabic`, нумерованные части китайской или японской гарнитуры), поскольку, если знак есть в двух файлах, за него отвечает добавленный последним. Гарнитура, файлов которой у Fontsource нет, читается из таблицы стилей CSS2 от Google, которая отдаёт WOFF2 только строкам User-Agent, похожим на браузерные.
+Фрагменты выстраиваются в том же порядке, что и в примерах CodePen из «Рецептов»: сначала `latin`, а в конце — файлы конкретной письменности (`arabic` или нумерованные части китайской и японской гарнитуры), ведь если знак встречается в двух файлах, приоритет получает добавленный последним. Гарнитуры, отсутствующие на Fontsource, подгружаются из таблицы стилей Google Fonts CSS2 (отдаёт WOFF2 только браузерным строкам `User-Agent`).
 
-Вместе с ней вызывайте `getConfigFontFamilies(config)`, чтобы получить список гарнитур, которые данный `PostextConfig` действительно отрисует (основной текст, заголовки, маркеры списков, номера нумерованных списков).
+В паре с загрузчиком вызывайте `getConfigFontFamilies(config)`, чтобы точно определить, какие гарнитуры реально понадобятся вашей конфигурации `PostextConfig` (для основного текста, заголовков, маркеров и номеров списков).
 
 ### Кооперативная отмена внутри движка
 
-Если вы управляете `buildDocument` сами, например внутри собственного воркера, конвейер открывает хук `shouldCancel`, которым можно пользоваться напрямую:
+Если вы вызываете `buildDocument` напрямую внутри собственного воркера или планировщика, передавайте колбэк `shouldCancel`, чтобы вовремя прерывать устаревшую работу:
 
 ```ts
 import { buildDocument, BuildCancelledError } from 'postext';
@@ -1003,11 +1033,11 @@ try {
 }
 ```
 
-`shouldCancel` вызывается при размещении один раз на каждый блок верхнего уровня. Хук намеренно кооперативный: он не может остановить собственный вызов вёрстки pretext посреди строки, но отмена остаётся достаточно мелкой (миллисекунды), чтобы быстро печатающий пользователь никогда не ждал устаревшей сборки.
+Движок вызывает `shouldCancel` при размещении один раз на каждый блок верхнего уровня. Отмена здесь кооперативная — она не прервёт вызов `pretext` посередине строки, — но поблочная проверка удерживает задержку остановки в пределах нескольких миллисекунд, чтобы быстро печатающий пользователь никогда не ждал устаревшей сборки.
 
 ### Экспорт в PDF из воркера
 
-Вывод в PDF берёт готовый `VDTDocument` и превращает его в байты PDF. Вёрстку он **не** повторяет. Поэтому обычный путь PDF в браузере хорошо сочетается с воркером: соберите VDT в воркере (вне основного потока, с отменой и кешем), а затем вызовите `renderToPdf` в основном потоке с тем же VDT.
+Пакет `postext-pdf` переводит уже свёрстанное `VDTDocument` прямо в байты PDF, **не** запуская вёрстку заново. Поэтому экспорт PDF в браузере естественно дополняет работу с воркером: вы собираете VDT в фоновом потоке (с отменой и кешем измерений), а затем передаёте готовый результат в `renderToPdf`:
 
 ```ts
 import type { LayoutWorkerHandle } from 'postext/worker';
@@ -1034,22 +1064,22 @@ export async function exportPdf(
 }
 ```
 
-Если для живого просмотра у вас уже есть дескриптор воркера, используйте его и для экспорта, а не запускайте второй: благодаря кешу измерений в воркере экспорт PDF после просмотра на экране почти ничего не стоит.
+Если в интерфейсе уже запущен воркер вёрстки для живого предпросмотра, переиспользуйте тот же самый дескриптор и для экспорта PDF, вместо того чтобы поднимать второй: благодаря разогретому кешу измерений подготовка VDT к экспорту пройдёт почти мгновенно.
 
-Для длинной книги и сама запись PDF занимает секунды; `postext-pdf/worker` выполняет этот шаг в отдельном воркере (см. [Рендеринг PDF в воркере](/ru/docs/configuration-pdf-output#рендеринг-pdf-в-воркере)).
+Для объёмных книг, где сама запись PDF занимает несколько секунд, сам рендеринг PDF тоже можно вынести в отдельный поток через `postext-pdf/worker` (см. [Рендеринг PDF в воркере](/ru/docs/configuration-pdf-output#рендеринг-pdf-в-воркере)).
 
 ### Когда брать воркер, а когда нет
 
 Воркер нужен для:
 
-- **Живого просмотра, редакторов и площадок для опытов.** Для всего, где документ пересобирается в ответ на ввод пользователя.
-- **HTML-просмотра, который подстраивается под размер** и заново верстает при каждом срабатывании `ResizeObserver`.
-- **Экспорта PDF в браузере** из интерфейса, где уже есть живой просмотр: используйте существующий дескриптор воркера, и экспорт возьмёт измерения из кеша.
-- **Нескольких вкладок вывода**, которым нужен один и тот же VDT (области просмотра Холст / HTML / PDF в Sandbox делят один дескриптор воркера на каждую монтируемую область).
+- **Живого предпросмотра, редактора и песочницы** — любого интерфейса, где документ пересобирается в ответ на действия пользователя.
+- **Адаптивного HTML-просмотрщика**, перевёрстывающего страницы при каждом срабатывании `ResizeObserver`.
+- **Экспорта в PDF в браузере** из интерфейса, где уже работает живой просмотр: переиспользуйте имеющийся дескриптор воркера, и сборка возьмёт измерения из разогретого кеша.
+- **Нескольких вкладок вывода**, делящих один VDT между Холстом, HTML и PDF (как в Sandbox, где один дескриптор воркера обслуживает всю смонтированную область).
 
 Обойдитесь без воркера для:
 
-- **Генерации на сервере**: в Node нет браузерного `FontFaceSet`, а потоком вы и так управляете сами.
-- **Отдельного разового экспорта** (CLI, скрипт экспорта без интерфейса, Cloud Function), где нет интерактивного интерфейса, который можно заблокировать. Прямой вызов `buildDocument` проще и не тратит времени на первоначальную передачу шрифтов.
+- **Генерации на сервере** — в Node нет браузерного `FontFaceSet`, да и потоками выполнения вы управляете сами.
+- **Разового фонового экспорта** (CLI, пакетных скриптов или облачных функций), где нет живого интерфейса, который мог бы подвиснуть. Прямой вызов `buildDocument` проще и не тратит время на пересылку шрифтов.
 
 

@@ -7,6 +7,7 @@ import { glossarySections } from '@/lib/glossary/glossary';
 import { type DocMeta, getDocSource, getAllDocs } from '@/lib/docs';
 import { localizedUrl, SITE_URL } from '@/lib/seo';
 import { FEATURE_KEYS, featureDocPath } from '@/lib/featureDocs';
+import { getProfilesCopy } from '@/lib/profilesCopy';
 import { GUIDE_BUNDLE_FILE, GUIDE_BUNDLE_PATH } from '@/lib/guideBundle';
 import { type TranscriptVideo, TRANSCRIPTS } from '@/components/landing/transcripts';
 import { COOKBOOK_PATH } from './cookbook';
@@ -173,6 +174,7 @@ export function homeMarkdown(locale: string): string {
   const labels = labelsFor(locale);
   const f = m.Features as Record<string, string>;
   const b = m.Bundle as Record<string, string>;
+  const profiles = getProfilesCopy(locale);
   return [
     header({ title: m.Metadata.title, description: m.Metadata.description, locale, path: "" }),
     plainSummary(locale, m.PlainLanguage.home),
@@ -189,6 +191,21 @@ export function homeMarkdown(locale: string): string {
     "",
     `${m.About.paragraph2prefix}[${m.About.pretextLink}](https://github.com/chenglou/pretext)${m.About.paragraph2suffix}`,
     "",
+    `## ${profiles.title}`,
+    "",
+    profiles.lead,
+    "",
+    ...profiles.cards.flatMap((card) => [
+      `### ${card.title}`,
+      "",
+      card.pitch,
+      "",
+      ...card.highlights.map((h) => `- ${h}`),
+      "",
+      `- [${card.ctaLabel}](${localizedUrl(locale, card.href)})`,
+      `- [${card.secondaryLabel}](${localizedUrl(locale, card.secondaryHref)})`,
+      "",
+    ]),
     `## ${m.Features.title}`,
     "",
     ...FEATURE_KEYS.flatMap((k) => [

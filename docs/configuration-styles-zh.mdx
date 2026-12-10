@@ -3,21 +3,24 @@
 export const metadata = {
   title: '配置：样式与篇',
   sidebarTitle: '样式与篇',
-  description: '段落、行内标签、高亮、代码清单和标题的命名样式，以及每一篇开头的篇名页',
+  description: '为段落、行内标签、字符片段、高亮、代码清单、标题与章节定义可复用的命名样式，以及配置每篇开头的篇名页',
   lang: 'zh',
   lastUpdated: '2026-11-10',
   readingTime: '34分钟',
   order: 15,
   parent: 'configuration',
-  plainSummary: "本页讲命名样式：定义一次，就可以反复使用。段落样式规定某一类文字的样子，比如参考文献或术语表。行内标签样式在一行文字中间画出一个小标签，高亮样式在一个短语后面铺一条色带，或在它下方、穿过它画一条线；字符样式把几个词换成另一种字体、字号或颜色，还可以指定一个与之配套的高亮样式。代码清单有自己的字体、边框和颜色。本页还讲书中每一篇开头的那一页，以及特殊标题的样式。标注框另有一页说明。",
+  plainSummary: "本篇介绍如何将版面样式集中定义在配置中，并在全书随处复用。你可以为整组段落、行内标签、字符片段、荧光高亮、代码清单以及特殊标题分别建立命名样式，让文稿内容与视觉呈现彻底分离。文章同时讲解用于统领章节的篇名页及其背面设计、随篇切换的局部调色板，以及按章定制版式的章样式。至于标注框的完整配置，请参阅专门的标注框章节。",
 };
 
 # 配置：样式与篇
 
+<Illustration name="CalloutAnatomy" data='{"title":"标注框、标签、字符与段落的命名样式","desc":"在配置中一次定义样式，然后在Markdown中通过 :chip、:span 或 :::paragraphs 随时调用。","caption":"将Markdown里的语义意图与配置中的视觉外观彻底分离。","calloutTitle":"自定义样式标注框","accentBar":"边框、底色与内边距","headerTab":"可选页签标题","bodyCopy":"继承正文或独立排版","inlineTitle":"命名样式示例","chipLabel":"标签与词库条块","spanLabel":"带字符样式的文本片段","paraStyleLabel":"套用格式的段落组"}' />
 
 ## 段落样式
 
-`paragraphStyles`属性声明命名样式，文档用`:::paragraphs{style="…"}`容器把样式套用到一组段落上。参考文献、术语表、注释都可以这样排，凡是需要自己的字体、字重、倾斜、字号、行距、大写、小型大写字母或悬挂缩进的一组条目都可以。每个排版字段都可以不设，不设时沿用正文，所以样式里只需写出与正文不同的地方。
+一本书很少通篇只有普通正文：参考文献需要悬挂缩进，术语表适合收紧字号与行距，剧本的舞台说明通常排成斜体，演员表则常用小型大写字母。通过 `paragraphStyles`，你可以在配置中预先定义好这些命名样式，再在 Markdown 中用 `:::paragraphs{style="…"}` 容器将它们套用到任意一组段落上。
+
+样式中的每一项排版属性都是可选的，未设置时默认继承 `bodyText` 的设定。因此，你只需写出它与正文有所区别的地方即可。
 
 ```ts
 const config: PostextConfig = {
@@ -60,25 +63,25 @@ Bringhurst, R. (2004). *The Elements of Typographic Style*. Hartley & Marks.
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>必填</td>
-      <td>供<code>:::paragraphs&#123;style="…"&#125;</code>引用的标识符。</td>
+      <td>供 <code>:::paragraphs&#123;style="…"&#125;</code> 引用的标识符。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>便于阅读的名称，仅用于编辑器界面。</td>
+      <td>便于阅读的名称，仅在编辑器界面中显示。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>正文字体</td>
-      <td>字体族。其字重由下面的<code>fontWeight</code> / <code>boldFontWeight</code>决定（未设置时取正文的字重）。</td>
+      <td>字体族。字重由下方的 <code>fontWeight</code> 与 <code>boldFontWeight</code> 控制（未设置时沿用正文字重）。</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
-      <td>其字体族的数字</td>
-      <td>样式的数字：日期或时间列表用<code>'lining-tabular'</code>。未设置时，样式随正文字体族一起取用正文的数字；指定了自己<code>fontFamily</code>的样式使用该字体的默认数字。见[数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)。</td>
+      <td>所用字体族的默认数字</td>
+      <td>数字样式，例如排布日期或时刻表时可选用 <code>'lining-tabular'</code>（等高表格数字）。未设置时，使用正文字体的样式会随正文取用数字样式，而指定了自有 <code>fontFamily</code> 的样式则采用该字体的默认数字。详见 [数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -90,37 +93,37 @@ Bringhurst, R. (2004). *The Elements of Typographic Style*. Hartley & Marks.
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>正文行距</td>
-      <td>行距。<code>em</code>/<code>rem</code>相对于样式自身的字号，因此继承来的<code>1.5em</code>会随较小的字号一起收紧。</td>
+      <td>行距。<code>em</code> 和 <code>rem</code> 等相对单位以样式自身的字号为基准，因此继承来的 <code>1.5em</code> 会在字号调小时按比例随之收紧。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>正文颜色</td>
-      <td>文字颜色。粗体和斜体文字沿用正文的强调颜色，除非<code>boldColor</code> / <code>italicColor</code>为该样式另设颜色。</td>
+      <td>常规文字颜色。其中的粗体与斜体仍沿用正文的强调色，除非该样式另外设置了 <code>boldColor</code> 或 <code>italicColor</code>。</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td>正文对齐方式</td>
-      <td>水平对齐。<code>'center'</code>和<code>'right'</code>让各行在另一侧参差不齐，适合献辞、署名块。在从右到左的段落中，<code>'left'</code>是它的起始侧，即右侧。</td>
+      <td>水平对齐方式。使用 <code>'center'</code> 或 <code>'right'</code> 可排出齐头不齐尾的版块，适合献辞或落款。在从右到左（RTL）的段落中，<code>'left'</code> 对应行首侧（即右侧）。</td>
     </tr>
     <tr>
       <td><code>boldColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>bodyText.boldColor</code></td>
-      <td>粗体文字的颜色（例如作者名单中的姓名用出版社的标准色）。</td>
+      <td>粗体文字的颜色——例如在作者名录中让姓名统一采用出版社的标准强调色。</td>
     </tr>
     <tr>
       <td><code>italicColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>bodyText.italicColor</code></td>
-      <td>斜体（<code>*…*</code>）文字的颜色；在<code>italic</code>样式中，指转为正体的那些文字。它不跟随<code>color</code>：带颜色的样式若希望斜体保持同一颜色，两者都要设置。</td>
+      <td>斜体（<code>*…*</code>）文字的颜色；若样式本身已启用 <code>italic</code>，则指代其中反转为正体的强调文字。它不会继承样式自身的 <code>color</code>：若希望带颜色的段落样式里斜体保持同色，需同时设定这两项。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>bodyText.fontWeight</code></td>
-      <td>常规文字的字重（100–900），例如练习册中用半粗体的题目、用细体的题词。</td>
+      <td>常规文字的字重（100–900），例如练习题题干用半粗体，卷首题词用细体。</td>
     </tr>
     <tr>
       <td><code>boldFontWeight</code></td>
@@ -132,126 +135,126 @@ Bringhurst, R. (2004). *The Elements of Typographic Style*. Hartley & Marks.
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把段落排成斜体，例如舞台说明、题词。其中的斜体<code>*…*</code>文字会转为正体，与引用块中的做法相同。</td>
+      <td>将整个段落排成斜体，适合舞台说明或题词。段落内的 <code>*…*</code> 强调文字会自动转回正体，规则与引文块一致。</td>
     </tr>
     <tr>
       <td><code>smallCaps</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把段落排成小型大写字母：小写字母按70%的字号排成大写，大写字母保持原字号，各后端的绘制方式一致（见<a href="/zh/docs/document-format-inline#小型大写字母">小型大写字母</a>），适合演员表、术语表的词头。</td>
+      <td>将段落排成小型大写字母：小写字母以约 70% 字号的大写字母呈现，原有大写字母保持原字号，各输出后端效果完全一致（见 <a href="/zh/docs/document-format-inline#小型大写字母">小型大写字母</a>）。适合用于演员表或术语表词头。</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>boolean</code></td>
       <td>正文断词设置</td>
-      <td>两端对齐时断词（按文档的语言）。</td>
+      <td>两端对齐时是否按文档语言自动断词。</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>每一行相对栏左边缘（或段落所在框的左边缘）的缩进；<code>em</code>取样式自身的字号。首行缩进和悬挂缩进都从这里量起，因此缩进的诗行可以让转行比自身起点缩得更深：<code>indent: 1.5em</code>配合<code>hangingIndent: 2.5em</code>，诗行从1.5 em处开始，转行从4 em处开始。负值按<code>0</code>处理。</td>
+      <td>每行相对栏左边缘（或所在框左边缘）的基础缩进；<code>em</code> 取样式自身的字号。<code>firstLineIndent</code> 和 <code>hangingIndent</code> 都以这里为起点计算，因此已缩进的诗行能让转行缩得更深：例如 <code>indent: 1.5em</code> 配合 <code>hangingIndent: 2.5em</code> 时，诗行从 1.5 em 起排，转行则在 4 em 处对齐。负值按 <code>0</code> 处理。</td>
     </tr>
     <tr>
       <td><code>endIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>每一行相对行尾一侧（横排行的右边、竖排行的下端）的缩进；<code>em</code>取样式自身的字号。配合<code>textAlign: 'end'</code>，可以把一行排在离行尾几个字的位置，即日文书信日期或署名的地からN字上げ。自postext 1.16起。</td>
+      <td>每行相对行尾一侧（横排时的右边、竖排时的下端）的缩进；<code>em</code> 取样式自身的字号。配合 <code>textAlign: 'end'</code>，可将某行排在距行尾固定字数的位置，对应日文排版中书信日期与署名的“地からN字上げ”。自 postext 1.16 起支持。</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td>正文首行缩进</td>
-      <td>首行的缩进，从<code>indent</code>算起。<code>hangingIndent</code>不为零时，仅在样式自己设置了它时生效：首行从<code>indent + firstLineIndent</code>开始，其余行从<code>indent + hangingIndent</code>开始，因此一行诗可以缩进1 em、转行悬挂3 em。如果是从正文继承来的，就让位于悬挂缩进：首行从<code>indent</code>开始，与postext 1.22及以前相同（在那以前保存的配置，会去掉这类样式里显式设置的值）。</td>
+      <td>首行缩进，从 <code>indent</code> 起算。当同时设置了非零的 <code>hangingIndent</code> 时，只有样式自己显式声明的 <code>firstLineIndent</code> 才会生效：首行从 <code>indent + firstLineIndent</code> 开始，其余各行在 <code>indent + hangingIndent</code> 处对齐（便于排出“首行缩进 1 em、转行悬挂 3 em”的诗节）。从正文继承来的首行缩进则会让位于悬挂缩进，使首行回到 <code>indent</code> 处，与 postext 1.22 及更早版本一致（此前保存的配置在加载时会自动清除这类样式上多余的显式首行缩进）。</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>除首行外各行的缩进，从<code>indent</code>算起。参考文献和术语表的经典排法就是这样，诗行的转行也用它。首行从<code>indent</code>开始；样式自己设置了<code>firstLineIndent</code>时，从该值开始。</td>
+      <td>除首行外其余各行的缩进，从 <code>indent</code> 起算——参考文献、术语表以及诗歌转行的经典排法。首行从 <code>indent</code> 开始（若样式另设了 <code>firstLineIndent</code>，则从该值开始）。</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>容器内相邻段落之间的垂直间距。<code>0</code>让条目紧挨着排。</td>
+      <td>容器内相邻两段之间的垂直间距。设为 <code>0</code> 可让各条目前后紧贴排布。</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>容器第一段上方的空白。与其他外边距一样，它与已经待定的间距合并，在栏顶不出现。</td>
+      <td>容器第一段上方的留白。与标准上外边距一样，它会与上方已有的待定间距合并，在栏顶处会自动折叠消失。</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>容器最后一段下方的最小空白。它与容器后面那个块的间距怎样合并，由<code>bodyText.paragraphContainerSpacing</code>决定。</td>
+      <td>容器最后一段下方的最小留白。它与紧随其后的块之间如何计算间距，由 <code>bodyText.paragraphContainerSpacing</code> 决定。</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>容器结束后让文字重新对齐基线网格，下方空白只作为最小值。设为<code>false</code>则保留精确的空白：容器之后的文字离开网格，直到下一个会对齐网格的块（标题、列表结尾、行间公式）。不按网格排的文档，或有自己行距的一组段落，适合这样设。标注框里没有网格，这个选项在那里不起作用。</td>
+      <td>容器结束后让正文流重新对齐基线网格，将 <code>marginBottom</code> 视为最小间距。设为 <code>false</code> 则严格保留精确的 <code>marginBottom</code>，让后续文字暂时脱离网格，直到遇到下一个对齐网格的块（如标题、列表末尾或独立公式）为止。适合非网格版式或自带独立行距的段落组。标注框内部没有基线网格，此选项在框内不起作用。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>无论前一个块在哪里结束，都让容器的第一段从网格线开始；<code>marginTop</code>随之成为最小值。关闭时，段落从前一个块留下的位置开始。在Sandbox中：<strong>从网格线开始</strong>。</td>
+      <td>无论前一个块在哪里收尾，都强制容器的第一段落在基线网格线上起排，此时 <code>marginTop</code> 作为最小间距。关闭时，容器紧接前一块留下的位置开始。在 Sandbox 中对应<strong>从网格线开始</strong>。</td>
     </tr>
     <tr>
       <td><code>containerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td>未设置</td>
-      <td>使用本样式的容器下方的间距规则，正文和框内都适用。取值是<code>bodyText.paragraphContainerSpacing</code>的两个值之一，但只对指定了本样式的容器生效。未设置时跟随文档。设为<code>'add'</code>时，本样式的段落组以样式自身的间距收尾，不再加一行段落间距，文档其余部分仍用<code>'collapse'</code>。自postext 1.28起。</td>
+      <td>单独覆盖该样式容器下方的间距合并规则（正文与标注框内均有效），可选值同 <code>bodyText.paragraphContainerSpacing</code>。未设置时遵循全书设置。设为 <code>'add'</code> 时，采用该样式的段落组按自身间距收尾，不再额外叠加一行正文段落间距，而全书其余部分仍可保持 <code>'collapse'</code>。自 postext 1.28 起支持。</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>段落的大小写：<code>'uppercase'</code>把段落排成大写（演员表、一行舞台动作说明），行内标签中的文字和<code>:ref</code>印出的文字也包括在内。每个字母只换成一个大写字母，编辑器的源映射因此保持一一对应；大写形式不止一个字母的（<code>ß</code>）保持原样。数学公式不变；书眉如果把段落当作标记读取（<code>&#123;firstMark.<em>style</em>&#125;</code>），取的是原文；设计中的文字要排成大写，用它自己的<code>textTransform</code>。</td>
+      <td>段落的大小写转换：<code>'uppercase'</code> 会将整段（包括行内标签和 <code>:ref</code> 标签）转为全大写，适合演员表或舞台提示。字符按一对一映射替换，以保持编辑器的源码映射精确对应（因此大写后字数会展开的字符如 <code>ß</code> 会保持原样）。数学公式不受影响；若页眉/页脚通过标记（<code>&#123;firstMark.<em>style</em>&#125;</code>）读取段落，拿到的是原文大小写——若设计文本本身也要全大写，请在其自身属性中设置 <code>textTransform</code>。</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>段落中每个字母之后的字距，与CSS的<code>letter-spacing</code>相同：正值把字母拉开（用大写排的页面标题，<code>&#123; value: 0.015, unit: 'em' &#125;</code>即+15/1000 em），负值让大字号排得更紧。<code>em</code>按本样式自己的<code>fontSize</code>计算。字距计入行长，所以加了字距的段落按变宽后的词断行；两端对齐的行在此基础上再拉开词间距；排版为避免孤字而收紧某一行时（<code>bodyText.maxRuntTracking</code>），也从这个值出发调整字距。画布、HTML、PDF和EPUB的画法一致，导出Word时写成该样式的字符间距。连写文字（阿拉伯文、叙利亚文、N'Ko）的词不加字距，并给出<code>joiningScriptLetterSpacing</code>警告。自postext 1.37起。</td>
+      <td>在段落每个字符之后增加的字距，语义同 CSS 的 <code>letter-spacing</code>：正值用于舒展全大写文字（例如题头用 <code>&#123; value: 0.015, unit: 'em' &#125;</code> 即 +15/1000 em），负值可用于收紧大号展示字体。<code>em</code> 以本样式自身的 <code>fontSize</code> 为基准。字距会计入行宽测算，因此换行位置会随变宽后的词语相应调整；两端对齐的行在此基础上再拉开词间距；引擎为消除“孤字尾行”而微调字距时（<code>bodyText.maxRuntTracking</code>）也会以此值为基准。画布、HTML、PDF 与 EPUB 渲染完全一致，导出 Word 时则映射为该样式的字符间距。连写文字（阿拉伯文、叙利亚文、N'Ko）不会添加字距，并会触发 <code>joiningScriptLetterSpacing</code> 警告。自 postext 1.37 起支持。</td>
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>cjk.wordBreak</code></td>
-      <td>这些段落在中日韩文字之间从哪里断行（见<code>cjk.wordBreak</code>）。普通散文书里引用一段按词组加空格的假名读本时，用<code>'keep-all'</code>；反过来的情况用<code>'normal'</code>。它既作用于中日韩文段落，也作用于拉丁文段落里引用的这类文字。自postext 1.16起。</td>
+      <td>控制中日韩文字之间的断行方式（参见 <code>cjk.wordBreak</code>）：例如在普通散文中引用按词分写空格的假名读本时可设为 <code>'keep-all'</code>，反之亦然。该设置不仅作用于纯中日韩文段落，也作用于拉丁文段落里引用的中日韩文片段。自 postext 1.16 起支持。</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code></td>
       <td><code>boolean</code></td>
       <td>未设置</td>
-      <td><a href="/zh/docs/configuration-notes-references#行号">行号</a>是否给这些段落的行计数。未设置：<code>lineNumbers.count</code>为<code>'all'</code>时计数；只计诗行时，用本样式排的诗也计数。<code>true</code>：设为<code>'verse'</code>时也计数，在标注框里也计数（框中文字原本从不计数）。<code>false</code>：从不计数。自postext 1.23起。</td>
+      <td>控制<a href="/zh/docs/configuration-notes-references#行号">行号</a>是否计入这些段落。未设置时，若 <code>lineNumbers.count</code> 为 <code>'all'</code> 则计数（计诗行模式下，排作诗歌的段落也会计数）；设为 <code>true</code> 时即使在 <code>'verse'</code> 模式下以及在标注框内（框内文字原本从不计数）也会计数；设为 <code>false</code> 则一律不计数。自 postext 1.23 起支持。</td>
     </tr>
     <tr>
       <td><code>tabStops</code></td>
       <td><code>TabStop[]</code></td>
       <td><code>bodyText.tabStops</code></td>
-      <td>这些段落的制表位（见<a href="/zh/docs/configuration-text#制表位">制表位</a>），从样式的<code>indent</code>处量起。只有样式设了制表位或制表间隔（它自己的或正文的）时，文字中的制表符才按制表符处理。未设置：取正文的；空列表表示不设制表位。自postext 1.23起。</td>
+      <td>该样式专用的制表位（见<a href="/zh/docs/configuration-text#制表位">制表位</a>），从样式的 <code>indent</code> 处起算。只有当样式自身或继承的正文定义了制表位或制表间隔时，文本中的制表符才会按制表符展开。未设置时继承正文配置；传空数组 <code>[]</code> 可清空制表位。自 postext 1.23 起支持。</td>
     </tr>
     <tr>
       <td><code>tabInterval</code></td>
       <td><code>Dimension</code></td>
       <td><code>bodyText.tabInterval</code></td>
-      <td><code>tabStops</code>最后一个制表位之后的默认制表位。未设置：取正文的。自postext 1.23起。</td>
+      <td>超出 <code>tabStops</code> 最后一个显式位置后的默认循环制表间隔。未设置时继承正文。自 postext 1.23 起支持。</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>ParagraphDropCap</code></td>
       <td>无</td>
-      <td>使用本样式的每个<code>:::paragraphs</code>组，第一段开头排首字下沉；设<code>each: true</code>时每一段都排（见<a href="/zh/docs/configuration-text#首字下沉">首字下沉</a>）。在组的开始行上写<code>&#123;dropcap=false&#125;</code>可以关掉它，写<code>&#123;dropcap=2&#125;</code>设定下沉的行数。自postext 1.23起。</td>
+      <td>为套用本样式的每个 <code>:::paragraphs</code> 容器的第一段排入首字下沉；若设 <code>each: true</code> 则每段都排（见<a href="/zh/docs/configuration-text#首字下沉">首字下沉</a>）。可在容器起始行写 <code>&#123;dropcap=false&#125;</code> 临时关闭，或写 <code>&#123;dropcap=2&#125;</code> 指定下沉行数。自 postext 1.23 起支持。</td>
     </tr>
   </tbody>
 </table>
 
-剧本把舞台说明排成斜体，把演员表排成小型大写字母：
+在剧本中，你可以把舞台说明排成斜体，把演员表排成居中的小型大写字母：
 
 ```ts
 paragraphStyles: [
@@ -266,9 +269,9 @@ Elsinore. A platform before the castle. *Francisco* at his post.
 :::
 ```
 
-舞台说明印成斜体，其中的人名印成正体；样式的字重、`italic`和`smallCaps`在标注框内同样适用。
+排版时，舞台说明通体呈现为斜体，而被强调的人名 *Francisco* 会自然翻回正体。字重、`italic` 和 `smallCaps` 在标注框内同样有效。
 
-诗集里有些诗行要缩进；一行诗超出行长时，转行还要比这一行本身缩得更深。`indent`把段落的每一行向内移，悬挂缩进从那里量起：
+在诗集中，有些诗行本身带有缩进，而当一行太长被迫折行时，转行还需要比首行缩进得更深。因为 `hangingIndent` 是从 `indent` 起算的，你可以很轻松地让全页的转行齐整对齐：
 
 ```ts
 paragraphStyles: [
@@ -277,9 +280,9 @@ paragraphStyles: [
 ],
 ```
 
-`verse-indented`中的诗行从1.5 em处开始，转行从4 em处开始，与`verse`中各行的转行对齐。没有`indent`时，一个样式只能缩进首行或悬挂其余各行，不能两者兼得：一旦设置了`hangingIndent`，`firstLineIndent`就不起作用。
+这样一来，`verse-indented` 中的诗行从 1.5 em 处起排，折行落在 4 em 处，恰好与 `verse` 诗行的转行对齐成一条直线。注意：如果不设 `indent`（也不在样式里显式写出 `firstLineIndent`），一旦设定了 `hangingIndent`，从正文继承的首行缩进就会自动让位失效。
 
-菜单用一串前导点引出价格，价格与行尾对齐：
+排版菜单或价目表时，可以将齐尾制表位与前导点结合使用：
 
 ```ts
 paragraphStyles: [
@@ -300,36 +303,40 @@ paragraphStyles: [
 :::
 ```
 
-每一行的前导点都在价格前0.5 em处结束（`leaderGap`）。菜名一行排不下时会转行，最后一行保留前导点和价格；最后一个词旁边放不下价格时，这个词随价格一起移到下一行。
+每行的前导点会在价格前 0.5 em 处收住（`leaderGap`）。如果菜名太长、一行容不下，菜名会自然折行，把前导点和价格留在最后一行；要是最后一行连最后一个词带价格都放不下，最后一个词会陪着价格一起落到下一行。
 
 ### `:::paragraphs`容器
 
-以`:::paragraphs{style="<id>"}`一行开始容器，以单独一行`:::`结束；其间的每个段落都用指定的样式，其中的标题、列表等其他块保持各自平常的样式。容器可以嵌在其他容器指令里。`style`写了未知的id不算错误：这些段落按普通正文排，Sandbox会标出这个id。
+用起始行 `:::paragraphs{style="<id>"}` 与单独一行的结束标记 `:::` 将一组段落包裹起来，其中的每一段都会套用指定样式，而穿插在里面的标题、列表等其他块级元素仍保留各自原本的版式。容器本身也可以嵌套在其他容器指令内。就算不小心写了一个不存在的 `style` id，排版也不会中断——这些段落会回退成普通正文排出，同时 Sandbox 会为你标出这个未知 id。
 
-开始行还可以写`align`（`start`、`end`、`left`、`right`、`center`、`justify`）、`indent`和`endIndent`（不带单位的数字按em计），有没有样式都行：有样式时，它们覆盖样式的设置；没有样式时，它们叠加在外层容器的样式上，或者叠加在容器所在位置的文字样式上（正文、篇、带样式的区段或标注框）。`:::paragraphs{align=end}`把一块文字排得与行尾对齐（地付き），`:::paragraphs{align=end endIndent=1}`则离行尾一个字。自postext 1.16起。
+起始行还支持直接写出内联覆盖属性——`align`（`start`、`end`、`left`、`right`、`center`、`justify`）、`indent` 和 `endIndent`（不带单位的数字默认按 `em` 计），无论是否指定 `style` 都能使用。搭配 `style` 时，它们会覆盖该样式的同名字段；未指定 `style` 时，则叠加在外层容器或所处上下文（正文、篇、带样式区段或标注框）之上。例如，`:::paragraphs{align=end}` 可将一整块文字齐尾排布（即“地付き”），`:::paragraphs{align=end endIndent=1}` 则使其退让行尾一字。自 postext 1.16 起支持。
 
-在容器内，文字离开基线网格（字号7 pt、行距1.2 em的条目不可能落在8 pt/1.5 em的网格上），到最后一段再重新对齐网格（以网格为准，下方空白只是最小值，与标题的约定相同）。条目像正文段落一样可以跨栏、跨页拆开，同样有段首孤行和段末孤行保护；紧挨在容器前面的标题与容器第一段排在一起，不拆开。
+**基线网格与跨页拆分**。进入容器后，段落会暂时离开正文的基线网格——毕竟 7 pt 字号、1.2 em 行距的参考文献条目不可能严丝合缝地落在 8 pt / 1.5 em 的正文网格线上——直到容器结束，才由最后一段重新把版面拉回网格。与标题一样，基线网格优先，配置的下间距仅作最小值。容器内的条目与普通段落一样可以跨栏、跨页拆开，并同样受段首孤行与段末孤行控制保护；紧邻容器前方的标题也会与容器第一段连在一起，不被拆散。
 
-容器下方的空白取三者中的最大值：样式的`spaceBetween`、`marginBottom`，以及周围文字的段落间距（开启`bodyText.paragraphSpacing`时为一行）。这段空白再与下一个块在自身上方保留的空白合并，就像两个正文段落之间那样：参考文献后面的标题，与最后一个条目相距它自己的`marginTop`（样式的空白更大时取样式的空白）；一组排得较紧的条目后面的段落，保持正文的段落间距。文字先在容器下方重新对齐网格，对齐没有补足的部分按整行网格顺延，所以容器之后的文字落在网格上。在postext 1.4及以前，样式的空白加在对齐前的最后一行下方，下一个块上方的空白再加在它下面，而且不计段落间距；`bodyText.paragraphContainerSpacing: 'add'`保留这一规则，在它出现之前保存的配置也按它读取。设了`snapToGrid: false`的样式不对齐网格：容器之后的文字恰好排在容器下方指定的距离处，离开网格，直到下一个会对齐网格的块。以列表结束的容器，在两种规则下都按1.4的方式排：列表保留自身下方的空白，`marginBottom`接在这段空白之后，再与下一个块的空白合并。
+**容器下方的间距**。在默认的 `'collapse'` 模式下，容器底部的留白取三者中的最大值：样式的 `spaceBetween`、样式的 `marginBottom`，以及周围正文的段落间距（开启 `bodyText.paragraphSpacing` 时为一行）。这段空白再与紧随其后的块的上外边距合并，就像两个普通段落相遇一样：紧跟在参考文献后的标题保持自身的 `marginTop`（除非文献表的下留白更大），而紧随一组紧凑条目之后的普通段落则保有正常段距。最后一行排完后，系统先对齐回基线网格，未能被对齐吸收的剩余间距再按整行网格高度向上取整，保证后续正文稳稳落在网格线上。另外几个选项可以调整这一行为：
 
-样式可以用`containerSpacing`给自己的容器定规则：给大号数字或参考文献表的样式设`'add'`，它的段落组无论在正文里还是在框内，都以样式自身的间距收尾，文档里其他容器仍用`'collapse'`；文档用`'add'`时，给样式设`'collapse'`效果正好相反。没有指定样式的容器跟随文档。
+- **叠加模式（`'add'`）**：在 postext 1.4 及更早版本中，容器底部的留白直接加在对齐前的最后一行下方，随后再叠加下一块的上外边距，且不计入正文段距。设置 `bodyText.paragraphContainerSpacing: 'add'` 可保留这一传统规则（早期版本保存的配置会自动以此模式读取）。注意：以列表结尾的容器在两种模式下都会遵循 1.4 的处理方式——列表保留自身下边距，随后接上 `marginBottom` 再与下一块合并。
+- **单样式覆盖（`containerSpacing`）**：为单个样式设置 `containerSpacing`，即可在同一本书里混用两种模式。例如，给大号数字或文献表样式设 `'add'`，让它无论放在正文还是框内都严格按自身间距收尾，而全书其余部分维持 `'collapse'`；反之亦然。未指定 `style` 的容器一律跟随全书设定。
+- **保持脱离网格（`snapToGrid: false`）**：彻底关闭容器结束后的网格对齐，让后续内容恰好落在指定的 `marginBottom` 距离处，直到遇到下一个触发对齐网格的块为止。
 
-在`:::callout`内，容器以同样的方式采用样式的外边距：`marginTop`和`marginBottom`与周围块的间距合并（负值会让它们靠得更近）；位于框开头的容器不取上外边距，与栏顶一样。框内没有可以重新对齐的基线网格，所以最后一段下方的空白取`marginBottom`、`spaceBetween`和框自身段落间距（即框的`body.paragraphSpacing`，框内文字的一行；使用`paragraphContainerSpacing: 'add'`时不计）中的最大值；如果下一个块自身的上外边距更大，就取后者。负的`marginBottom`则把下一个块往上拉。（在postext 1.4及以前，标注框内的容器忽略这两个外边距。）
+**在标注框内部**。当 `:::paragraphs` 放在 `:::callout` 内时，它的 `marginTop` 与 `marginBottom` 同样会与框内相邻块的间距合并（负值可将相邻块拉近）；位于框内最顶端的容器会像在栏顶一样省去上外边距。由于标注框内部没有基线网格，最后一段下方的间距直接取 `marginBottom`、`spaceBetween`、框自身段距（即 `body.paragraphSpacing`，在 `'add'` 模式下不计）以及下一块上外边距中的最大值；如果 `marginBottom` 为负值，则会把下一块向上拉近。（postext 1.4 及以前的版本在标注框内会忽略这两个外边距。）
 
-在框内，样式未设置的排版字段取自框（postext 1.52 起）：样式留给正文的字体、字号、行距、字重和颜色都取框的正文，所以一个只设`textAlign: 'center'`的样式用在`:::paragraphs{style="centred"}`里，在一个框中排成无衬线体，在另一个框中排成衬线体。样式自己设定的字段保持不变。设`bodyText.paragraphStylesInBoxes: 'document'`则改取文档正文，与 postext 1.51 及以前相同。
+自 postext 1.52 起，在标注框内部，段落样式里未设置的字体与排版字段会改从**所在框的正文**继承，而非文档正文。这样，一个只定义了 `textAlign: 'center'` 的居中样式，放在无衬线框里就排无衬线体，放在衬线框里就排衬线体，而样式自身显式固定的字段则保持不变。若需沿用 1.51 及以前的旧行为（一律取文档正文），可将 `bodyText.paragraphStylesInBoxes` 设为 `'document'`。
 
 ```ts
 const resolved = resolveParagraphStylesConfig(config.paragraphStyles, resolvedBodyText);
-// => 每个未设置的字段都从解析后的正文填入
+// => 从解析后的正文配置补全所有未设置的字段
 
 const minimal  = stripParagraphStylesDefaults(config.paragraphStyles);
-// => 列表为空时为undefined；去掉为零的外边距和`name === id`
+// => 列表为空时返回 undefined；去掉值为 0 的外边距及冗余的 `name === id`
 ```
 
 
 ## 行内标签样式
 
-`chipStyles`属性为行内的`:chip[text]{style="…"}`声明命名样式。行内标签是带底色的圆角小框，用于词库、键盘按键、标签等（语法和断行规则见文档格式参考）。默认自带一个样式`chip`（浅蓝色底，主色细线轮廓，略带圆角，文字与周围文字相同），所以`:chip[…]`不做任何配置也能用；声明`chipStyles`会替换这份默认列表。没有写`style`、或者写的id没有任何样式声明的行内标签，套用第一个样式（Sandbox会标出未知的id）。
+在练习册或技术手册中，词库词条、快捷键、小徽标或是填空方框都能帮读者迅速抓住重点。`chipStyles` 属性正是用来为行内的 `:chip[text]{style="…"}` 指令声明这类命名样式的（完整语法与断行规则请参阅文档格式参考）。
+
+Postext 默认内置了一个名为 `chip` 的样式（浅蓝色底、主色细线边框、微圆角，文字随周围正文排印），因此不做任何配置也能直接使用 `:chip[…]`。一旦在配置中声明了 `chipStyles`，便会替换这份默认列表；若标签未写 `style` 属性，或填写的 `id` 未在配置中声明，则会默认套用列表中的第一个样式（同时 Sandbox 会标出未知 id）。
 
 ```ts
 const config: PostextConfig = {
@@ -367,140 +374,146 @@ Press :chip[Ctrl]{style="key"} + :chip[C]{style="key"}.
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>必填</td>
-      <td>供<code>:chip[…]&#123;style="…"&#125;</code>引用的标识符。</td>
+      <td>供 <code>:chip[…]&#123;style="…"&#125;</code> 引用的标识符。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>便于阅读的名称，仅用于编辑器界面。</td>
+      <td>便于阅读的名称，仅在编辑器界面中显示。</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>是否给框填底色。</td>
+      <td>是否为标签框填充底色。</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#e8eef7</code></td>
-      <td>框的底色（可链接调色板）。</td>
+      <td>框的底色（可关联调色板）。</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>调色板主色</td>
-      <td>轮廓颜色。</td>
+      <td>边框轮廓颜色。</td>
     </tr>
     <tr>
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5pt</code></td>
-      <td>轮廓宽度；<code>0</code>表示不画轮廓。轮廓描在框边缘以内。</td>
+      <td>边框宽度；设为 <code>0</code> 则不画轮廓。边框描在框边缘内侧。</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>圆角半径，最大为框高的一半（取大值得到胶囊形）。</td>
+      <td>圆角半径，上限为框高的一半（设较大的值即可得到完整的胶囊形）。</td>
     </tr>
     <tr>
       <td><code>paddingX</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>轮廓与文字左右两侧的间距。计入行内标签的前进宽度。</td>
+      <td>边框与文字左右两侧之间的留白。该宽度计入行内标签的总前进宽度。</td>
     </tr>
     <tr>
       <td><code>paddingY</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.1em</code></td>
-      <td>文字带上方和下方的间距。它画在行框之外，从不改变行高。</td>
+      <td>文字带上方和下方的留白。由于绘制在行框之外，它从不改变行高。</td>
     </tr>
     <tr>
       <td><code>paddingTop</code>、<code>paddingBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>paddingY</code></td>
-      <td>文字带上方或下方的间距，分别取代<code>paddingY</code>。文字带从基线上方0.8 em延伸到基线下方0.25 em，所以它的中线在基线上方0.275 em处，低于大写字母的中线（多数字体约为0.35 em）：圆形行内标签（<code>borderRadius: 1em</code>）里的大写字母或数字看起来偏上。让上内边距比下内边距多出这个差值的两倍，就能居中：对大写字母高0.7 em的字体，用<code>paddingTop: 0.2em</code>配合<code>paddingBottom: 0.05em</code>。</td>
+      <td>单独设定文字带上方或下方的留白，分别覆盖 <code>paddingY</code>。文字带从基线上方 0.8 em 延伸到基线下方 0.25 em，几何中线位于基线上方 0.275 em，略低于多数字体大写字母的视觉中线（约 0.35 em）——这会导致胶囊标签（<code>borderRadius: 1em</code>）里的大写字母或数字看起来偏高。把上内边距比下内边距多出这段差值的两倍即可在视觉上居中：例如大写字母高 0.7 em 的字体，可配 <code>paddingTop: 0.2em</code> 与 <code>paddingBottom: 0.05em</code>。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>周围文字</td>
-      <td>行内标签文字的字体族。字重跟随周围文字。</td>
+      <td>标签内文字的字体族。字重继承自周围文字。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>周围文字</td>
-      <td>行内标签文字的字号；<code>em</code>相对于周围文字。</td>
+      <td>标签内文字的字号；<code>em</code> 以周围文字为基准。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>周围文字</td>
-      <td>行内标签文字的颜色。未设置时，粗体和斜体文字保留强调颜色。</td>
+      <td>标签内文字的颜色。未设置时，粗体与斜体仍保留周围正文的强调色。</td>
     </tr>
     <tr>
       <td><code>bold</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把行内标签的文字排成粗体，叠加在文字本身的标记之上。</td>
+      <td>将标签文字排成粗体，叠加在文字原有的行内标记之上。</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把行内标签的文字排成斜体，叠加在文字本身的标记之上。</td>
+      <td>将标签文字排成斜体，叠加在文字原有的行内标记之上。</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.25em</code></td>
-      <td>框与隔着词间空格的相邻词语或行内标签之间至少保留的距离；空格比它窄时，差额在行内标签的前进宽度内补足，所以两端对齐压缩空格时不会吃掉它。在行首、行尾或紧贴的标点旁不额外添加。</td>
+      <td>标签框与隔着词间空格的相邻词或相邻标签之间至少保留的间距。当空格窄于该值时，差额会补进标签的前进宽度，防止两端对齐压缩空格时把它挤没。在行首、行尾或紧贴标点符号一侧不会额外添加。</td>
     </tr>
     <tr>
       <td><code>dotted</code></td>
       <td><code>&#123; spacing?, size? &#125;</code></td>
       <td>—</td>
-      <td>把行内标签的字母画成一串串圆点供描写，与设计文本的<a href="/zh/docs/configuration-headers-footers#行内标记与描边"><code>dotted</code></a>相同，其中以em表示的长度相对于行内标签的文字。没有背景、轮廓和内边距时，行内标签就是行中一个由圆点组成的词，例如：<code>:chip[gato]&#123;style="dots"&#125;</code>。</td>
+      <td>将标签字母绘制成供临摹描红的点阵字，语义与设计文本的 <a href="/zh/docs/configuration-headers-footers#行内标记与描边"><code>dotted</code></a> 相同，其中 <code>em</code> 单位相对于标签文字字号。若同时关掉底色、边框与内边距，就能排出行内描红词，例如 <code>:chip[gato]&#123;style="dots"&#125;</code>。</td>
     </tr>
     <tr>
       <td><code>underline</code></td>
       <td><code>'solid' | 'dotted' | 'dashed'</code></td>
       <td>—</td>
-      <td>只在文字下面画一条线，粗细为<code>borderWidth</code>，颜色为<code>borderColor</code>，而不是围着框画一圈轮廓：用作供书写的空。未设置时画完整的轮廓。</td>
+      <td>不在四周画完整框线，只在文字下方画一条线（线宽取 <code>borderWidth</code>，颜色取 <code>borderColor</code>），适合做手写填空线。未设置时画完整轮廓。</td>
     </tr>
     <tr>
       <td><code>minWidth</code></td>
       <td><code>Dimension</code></td>
       <td>—</td>
-      <td>框的最小宽度，包括轮廓和内边距；较短的文字在框中居中。练习的填空处和供勾选的方框都用它。未设置时与文字一样宽。</td>
+      <td>标签框的最小总宽度（含边框与内边距）；较短的文字会在框内居中。常用于练习题填空框与复选框。未设置时与文字等宽。</td>
     </tr>
   </tbody>
 </table>
 
-框的以em为单位的长度（`paddingX`、`paddingY`、`borderRadius`、`borderWidth`、`gap`）相对于行内标签自身的字号。框是从基线上方0.8 em到基线下方0.25 em的一条带，再向外加上`paddingY`和轮廓；它画在行框之外，从不改变行距，所以基线网格保持不变。框比行距还高时，可能碰到上一行或下一行的行内标签：不同行上的两个行内标签重叠时，沙盒会列出“行内标签碰到相邻行”警告，并以pt为单位给出重叠量，你可以据此减小`paddingY`、轮廓或`fontSize`。行内标签再高，只要上下行没有行内标签，就不会被标出。
+**框体尺寸与相邻行碰撞**。所有与框体几何相关的 `em` 长度（`paddingX`、`paddingY`、`borderRadius`、`borderWidth`、`gap`）都以标签自身的字号为基准。标签框垂直覆盖从基线上方 0.8 em 到下方 0.25 em 的带状区域，再向外扩出 `paddingY` 与边框宽度；因为它画在行框之外，所以永远不会撑开行距，基线网格也能保持严整。
 
-带`field`属性的行内标签在PDF中是可填写的表单域，在IDML导出中是InDesign表单域。表单域的外观由标签样式决定，`minWidth`给填写留出宽度（见[PDF输出 › 表单域](/zh/docs/configuration-pdf-output#表单域)）。
+如果标签框的高度超过了行距，上下两行里的标签就有可能碰在一起。一旦发生重叠，Sandbox 会给出“行内标签碰到相邻行”警告并列出具体的重叠量（单位 pt），方便你调小 `paddingY`、边框宽度或 `fontSize`。只要上下邻行没有其他行内标签，再高的标签也不会触发此警告。
 
-在VDT中，行内标签是`kind: 'chip'`的行片段，其`chip`字段包含各段文字（每段带字体字符串和宽度）、框的几何数据（`boxWidth`、`ascent`、`descent`、`paddingX`、`borderWidth`、`borderRadius`、`gap`留出的外边距）和颜色；片段的`text`是一个单字符占位符，所以纯文本偏移量和源映射把一个行内标签算作一个字符。
+**可交互表单域**。为标签加上 `field` 属性后，它在 PDF 中会导出为可填写表单域，在 IDML 中则成为 InDesign 表单域。表单域的外观由标签样式决定，而 `minWidth` 则用来预留足够的填写空间（详见 [PDF输出 › 表单域](/zh/docs/configuration-pdf-output#表单域)）。
+
+**VDT 中的表示**。在 VDT 中，行内标签表现为 `kind: 'chip'` 的行片段，其 `chip` 字段保存了文本段（含字体字符串与宽度）、框体几何数据（`boxWidth`、`ascent`、`descent`、`paddingX`、`borderWidth`、`borderRadius` 以及由 `gap` 留出的外边距）和颜色。该片段的 `text` 是一个单字符占位符，因此纯文本偏移量与源码映射会把每个行内标签计作一个字符。
 
 ```ts
 const resolved = resolveChipStylesConfig(config.chipStyles);
-// => 未设置时为内置的`chip`样式；每个字段都已填入
+// => 未设置时返回内置的 `chip` 样式；所有字段均已补全默认值
 
 const minimal  = stripChipStylesDefaults(config.chipStyles);
-// => 内置默认值时为undefined；去掉静态默认值
+// => 仅为内置默认值时返回 undefined；自动剔除静态默认值
 
 const style = pickChipStyle(resolved, 'key');
-// => `key`样式，否则取第一个
+// => 返回 `key` 样式，找不到时回退到第一个声明的样式
 ```
 
 
 ## 字符样式
 
-`characterStyles`属性声明一段文字的具名样式。用`:span`指令给一段文字指定样式：`:span[some words]{style="id"}`，这是给一段文字套用具名样式的唯一方式。字符样式只管文字本身：字体（字体族、字号、字重、倾斜）、颜色、字距、大写或小型大写字母。文字后面的色带，以及文字下方或穿过文字的线，属于[高亮样式](#高亮样式)，由字符样式用`mark`指定。与行内标签不同，带样式的一段文字像周围文字一样跨行断开、断词。默认不提供任何样式，书中在声明之前没有字符样式。所用id未被任何样式声明的一段文字按周围文字排版，检查面板会报告它（*未知的字符样式*）。
+当书中需要反复区分特定词语时——例如医学手册中的药名、界面标签、核心术语或带删除线的干扰选项——定义命名的字符样式能让 Markdown 保持语义清晰，同时确保全书排印高度统一。`characterStyles` 属性用来声明这类行内样式，正文里则统一通过 `:span[some words]{style="id"}` 调用（这也是应用字符样式的唯一语法）。
+
+字符样式只负责文字自身的排版属性：字体族、字号、字重、倾斜、颜色、字距，以及全大写或小型大写字母。至于垫在文字背后的色带，或是画在下方、穿过文字的线条，则归属于[高亮样式](#高亮样式)，字符样式只需通过 `mark` 属性去关联它即可。与行内标签不同，套用了字符样式的片段会随周围正文一起自然换行与断词。
+
+系统默认不预设任何字符样式，只有声明之后才能使用。如果 `:span` 引用了未定义的 id，文字仍按普通正文排出，检查面板会提示*未知的字符样式*。
 
 ```ts
 const config: PostextConfig = {
@@ -535,7 +548,7 @@ const config: PostextConfig = {
 The :span[first line of treatment]{style="marker"} is :span[metformin]{style="drug"}, never :span[insulin first]{style="wrong"}.
 ```
 
-属性（未设置的沿用周围文字）：
+除 `id` 外的属性均可选填，未设置时继承周围文字：
 
 <table>
   <thead>
@@ -551,95 +564,94 @@ The :span[first line of treatment]{style="marker"} is :span[metformin]{style="dr
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>必填</td>
-      <td>写在指令中的标识符：<code>:span[…]&#123;style="id"&#125;</code>。由字母、数字、<code>-</code>和<code>_</code>组成。</td>
+      <td>在 <code>:span[…]&#123;style="id"&#125;</code> 中填写的标识符，可包含字母、数字、<code>-</code> 与 <code>_</code>。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>便于阅读的名称，仅用于编辑器界面。</td>
+      <td>便于阅读的名称，仅在编辑器界面中显示。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>周围文字</td>
-      <td>这段文字的字体族。</td>
+      <td>该文本片段使用的字体族。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>周围文字</td>
-      <td>这段文字的字号；<code>em</code>相对于周围文字。字号加大从不改变行距：各行保持网格，所以字号大很多时可能碰到上一行。</td>
+      <td>片段的字号；<code>em</code> 相对于周围文字。加大字号从不撑开行距，基线网格保持不变——因此字号放大过多时可能会碰到上一行。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td>周围文字</td>
-      <td>这段文字中常规词语的字重（100–900，取整到百位）；其中的粗体词语保持粗体。</td>
+      <td>片段内常规文字的字重（100–900，取整到百位）；其中嵌套的粗体仍保持粗体。</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把这段文字排成斜体。</td>
+      <td>将片段排成斜体。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>周围文字</td>
-      <td>这段文字的颜色，包括其中的粗体和斜体词语。只影响绘制，从不改变排版。自带文字颜色的高亮（样式的<code>mark</code>，或包住这段文字的<code>:mark[…]</code>）优先于它。</td>
+      <td>片段的文字颜色（含其中的粗体与斜体词）。仅影响绘制，绝不改变断行。若关联的高亮样式（通过 <code>mark</code> 属性或外层包裹的 <code>:mark[…]</code>）自带文字颜色，则高亮的颜色优先。</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>无</td>
-      <td>在这段文字的每个字符后增加的字距（以周围文字的<code>em</code>计；负值收紧）。它随这段文字一起测量，所以行在绘制的位置断开。</td>
+      <td>在片段中每个字符后附加的字距（以周围文字的 <code>em</code> 计；负值表示收紧）。字距会计入行宽测算，因此换行位置与实际绘制宽度严丝合缝。</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td><code>uppercase</code>按这段文字所属语言的规则把它排成大写字母（土耳其语的<em>i</em>变为<em>İ</em>，希腊语大写去掉重音）。源文本保持原来的字母：搜索和源映射按书写的样子读取，PDF把书写的词作为这些大写字母的文字（<code>/ActualText</code>），所以复制出来的是原来输入的词。HTML和EPUB中存的就是大写字母本身。</td>
+      <td>设为 <code>uppercase</code> 时，按片段所属语言的规则转为全大写（如土耳其语的 <em>i</em> 变为 <em>İ</em>，希腊语大写会去掉重音）。底层文本保持原样不变：搜索与源码映射仍读取原始字母，PDF 通过 <code>/ActualText</code> 保留输入原文以便复制。HTML 与 EPUB 中则直接输出大写字符。</td>
     </tr>
     <tr>
       <td><code>smallCaps</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把这段文字排成小型大写字母，与<code>:smallcaps[…]</code>相同。</td>
+      <td>将片段排成小型大写字母，效果与 <code>:smallcaps[…]</code> 相同。</td>
     </tr>
     <tr>
       <td><code>mark</code></td>
       <td><code>string</code></td>
       <td>无</td>
-      <td>随这段文字一起绘制的<a href="#高亮样式">高亮样式</a>的id：它的色带、它的线、它的文字颜色。没有任何高亮样式声明的id会被丢弃，这段文字就不带高亮。</td>
+      <td>随该片段一并绘制的<a href="#高亮样式">高亮样式</a> id（包括色带、线条与文字颜色）。若指向的 id 不存在，该引用会被直接忽略，片段不带高亮。</td>
     </tr>
   </tbody>
 </table>
 
-**一件事一种机制。** 字符样式规定字母；高亮样式绘制与之配套的东西，色带或线，与`:mark[…]`相同。普通下划线仍写作`:underline[…]`，普通删除线写作`~~…~~`，普通高亮写作`:mark[…]`；字符样式用于书中命名并反复使用的外观。其他一些工具使用的方括号加竖线写法（`[words]|id|`）不是Postext语法：它保持原样，作为文字排出。
+- **各司其职**：字符样式管文字本身，高亮样式管背后的色带或线条，底层共享同一套 `:mark[…]` 绘制引擎。临时性的局部修饰请继续用 `:underline[…]`、`~~…~~` 和 `:mark[…]`，把字符样式留给全书反复复用的命名样式。注意，其他某些工具常见的方括号加竖线写法（`[words]|id|`）并非 Postext 语法，会按普通文本原样排出。
+- **嵌套规则**：片段内部可自由嵌套其他行内标记（`:span[a **bold** word]{style="marker"}`、链接、交叉引用或公式），也可以嵌套另一个 `:span`，此时由最内层的样式生效（`:span[a :span[b]{style="drug"} c]{style="marker"}`）。注意 `:span` 不能跨越段落边界。
+- **适用范围**：正文段落、列表项、引文块、标注框、脚注、题注、注释、表格单元格以及开启了 `headings.inlineMarks` 的标题均支持字符样式。书眉、目录与索引条目只提取纯文本，不保留样式。在竖排页面（如竖排中文与日文图书）上，字符样式顺应竖排流向排版，关联的高亮线则画在字列右侧作旁线。
+- **各格式输出**：画布、PDF、HTML 与矢量导出（SVG、IDML）均按与 `:mark[…]` 完全一致的几何数据绘制关联高亮。EPUB 会为每个样式生成 `pt-cs-<id>` CSS 类，包含字体、字号、字重、倾斜、颜色、字距和小型大写字母（与 `:mark[…]` 一样不输出高亮）。导出为 Word 时，每个样式都会变成名为 *Postext Style: …* 的 Word 字符样式，高亮色带映射为底纹，线条映射为最接近的下划线或删除线；从 Word 导回时，凡与书中样式同名、或以站点任一语言命名为 *Postext Style: …* 的字符样式，都会自动还原为对应的 `:span`。
 
-**嵌套。** 一段文字中可以含有其他行内标记（`:span[a **bold** word]{style="marker"}`、链接、引用、公式），也可以含有其他带样式的文字：最内层的样式优先（`:span[a :span[b]{style="drug"} c]{style="marker"}`）。一段文字不能跨越段落。
-
-**适用位置。** 段落、列表项、引用块、标注框、脚注、题注、注释和表格单元格，以及`headings.inlineMarks`开启时的标题。书眉、目录和索引条目只取文字，不带样式。在竖排页面上（竖排的中文和日文书），这段文字像周围文字一样排，其高亮的线画在字的右侧，作为旁线。
-
-**输出。** 画布、PDF、HTML和矢量输出（SVG、IDML）按照与每个`:mark[…]`相同的几何数据，绘制样式所指定的高亮。EPUB把每个样式写成一个类（`pt-cs-<id>`），带有它的字体、字号、字重、倾斜、颜色、字距和小型大写字母；它不画高亮，正如它不画`:mark[…]`。导出为Word时，每个样式成为一个名为*Postext Style: …*的Word字符样式，高亮的色带成为底纹，线成为Word中最接近的下划线或删除线；导入Word时，与书中某个样式同名的字符样式，或以本站任一语言命名为*Postext Style: …*的字符样式，会映射回该样式。
-
-在VDT中，带样式的片段携带`charStyle: { id, style }`（这段文字和样式的id）；它的字体和字距已经写在`fontString`和`tracking`中，颜色写在`color`中，样式排成大写的片段在`sourceText`中保留书写的文字。
+在 VDT 中，带样式的片段带有 `charStyle: { id, style }`；其解析后的字体与字距已写入 `fontString` 和 `tracking`，颜色写入 `color`，而经过大写转换的片段仍在 `sourceText` 中保留输入时的原始字母。
 
 ```ts
 const resolved = resolveCharacterStylesConfig(config.characterStyles, new Set(['pen', 'struck']));
-// => 每个字段都已填入；丢弃指向不存在的高亮样式的`mark`
+// => 补全所有默认值，并丢弃指向不存在高亮样式的 `mark`
 
 const minimal  = stripCharacterStylesDefaults(config.characterStyles);
-// => 去掉静态默认值；空列表时为undefined
+// => 剔除静态默认值；列表为空时返回 undefined
 
 const style = pickCharacterStyle(resolved, 'drug');
-// => `drug`样式；没有该id的样式时为undefined
+// => 返回 `drug` 样式；若未声明则返回 undefined
 ```
 
 ## 高亮样式
 
-`markStyles`属性为行内的`:mark[文字]{style="…"}`（以及字符样式用`mark`指定的高亮）声明命名样式。高亮是铺在短语底下的色带，以及短语下方或穿过短语的线，就像课本给关键词划重点（语法和断行规则见文档格式参考）。默认自带一个样式`mark`（浅黄色色带，略超出短语，两端为直角，文字保持自身颜色），所以`:mark[…]`不做任何配置也能用；声明`markStyles`会替换这份默认列表。没有写`style`、或者写的id没有任何样式声明的高亮，套用第一个样式（Sandbox会标出未知的id）。
+教材、教辅和评注本往往不只是用一种黄色荧光笔——核心定义用淡绿底，警示句用柔珊瑚色，或者配上手绘质感的荧光笔迹与彩色下划线。`markStyles` 属性用来为行内的 `:mark[文字]{style="…"}`（以及字符样式通过 `mark` 关联的高亮）定义这类命名样式（完整语法与断行规则见文档格式参考）。
+
+系统内置了一个默认样式 `mark`（浅黄色色带，略微探出短语两端，采用印刷常规的直角端头，文字保留原色），开箱即用。配置中声明了 `markStyles` 就会替换该默认列表；未写 `style` 或 `id` 未知的高亮，默认套用列表中的第一个样式（同时 Sandbox 会标出未知 id）。
 
 ```ts
 const config: PostextConfig = {
@@ -675,84 +687,84 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>必填</td>
-      <td>供<code>:mark[…]&#123;style="…"&#125;</code>引用的标识符。</td>
+      <td>供 <code>:mark[…]&#123;style="…"&#125;</code> 引用的标识符。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>便于阅读的名称，仅用于编辑器界面。</td>
+      <td>便于阅读的名称，仅在编辑器界面中显示。</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fff0a0</code></td>
-      <td>色带颜色（可链接调色板）。</td>
+      <td>色带底色（可关联调色板）。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>沿用正文</td>
-      <td>被标记文字的颜色。</td>
+      <td>被高亮文字的颜色。</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>色带两端的圆角半径，最大为其高度的一半。 直角两端是印刷的常规。postext 1.51 及更早版本的默认值是 <code>0.2em</code>；当时保存的配置，只要文本中有高亮，读取时会在每个未设半径的样式里写入 <code>0.2em</code>。</td>
+      <td>色带两端的圆角半径，最大为色带高度的一半。直角两端（<code>0</code>）符合印刷常规。postext 1.51 及更早版本的默认值为 <code>0.2em</code>；早期保存的配置只要文本中使用了高亮，加载时会自动为未指定圆角的样式填入 <code>0.2em</code>。</td>
     </tr>
     <tr>
       <td><code>paddingX</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.15em</code></td>
-      <td>色带超出短语首尾字母、伸进旁边空白的距离。</td>
+      <td>色带向短语首尾字母外侧探出的水平余量。</td>
     </tr>
     <tr>
       <td><code>paddingY</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.05em</code></td>
-      <td>文字色带上下的留白。</td>
+      <td>文字色带上下方的留白。</td>
     </tr>
     <tr>
       <td><code>paddingTop</code>、<code>paddingBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>paddingY</code></td>
-      <td>上方或下方的留白，分别取代<code>paddingY</code>。两者都可以为负值：负的<code>paddingTop</code>把色带上缘压进字母（约<code>-0.35em</code>盖住字母的下半部，像荧光笔的一笔），负的<code>paddingBottom</code>把色带下缘抬到下伸部分之上。没有剩下高度的色带不画。</td>
+      <td>单独设定上方或下方的留白，分别覆盖 <code>paddingY</code>。两者均支持负值：负的 <code>paddingTop</code> 会把色带上缘压低到字身内部（约 <code>-0.35em</code> 时恰好盖住字母下半部，呈现荧光笔划过的质感），负的 <code>paddingBottom</code> 则将下缘抬升到下伸部之上。若剩余高度为零或负，色带不再绘制。</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>画出色带。设为<code>false</code>时样式只保留线和文字颜色，用于只加下划线或删除线的高亮。</td>
+      <td>是否绘制色带。设为 <code>false</code> 时仅保留线条与文字颜色，适合纯下划线或删除线样式。</td>
     </tr>
     <tr>
       <td><code>opacity</code></td>
       <td><code>number</code></td>
       <td><code>100</code></td>
-      <td>色带的不透明度，百分比（0–100）。色带画在文字后面，所以字母保持原来的颜色。见下文关于透明的说明。</td>
+      <td>色带的不透明度百分比（0–100）。由于色带画在文字后方，字母本身不会变淡。透明渲染细节见下文。</td>
     </tr>
     <tr>
       <td><code>rough</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>0–100：<code>0</code>为整齐的色带；数值越高，色带的上下边缘越起伏，两端斜切，像手画的荧光笔。起伏取决于由高亮及其位置得出的种子，所以每次渲染都相同，在画布、PDF、HTML和矢量输出中也一样。Word画的是整齐的色带。</td>
+      <td>粗糙度（0–100）：<code>0</code> 为规整平直的色带；数值越高，上下边缘起伏越明显、两端带斜切笔锋，宛如手绘荧光笔。纹理的随机种子由高亮内容与位置唯一确定，因此每次渲染及在画布、PDF、HTML、矢量输出中完全一致。Word 中仍输出规整色带。</td>
     </tr>
     <tr>
       <td><code>line</code></td>
       <td><code>MarkLineConfig</code></td>
       <td>无</td>
-      <td>随高亮画出的一条线，在文字下方或穿过文字（见下文）。</td>
+      <td>随高亮一并绘制的线条，位于文字下方或穿过文字（详见下表）。</td>
     </tr>
     <tr>
       <td><code>decorationBreak</code></td>
       <td><code>'slice' | 'clone'</code></td>
       <td><code>'slice'</code></td>
-      <td>短语跨到下一行时色带的切法，同 CSS 的 <code>box-decoration-break</code>。<code>'slice'</code>：一条色带，在换行处直接截断，只有短语真正的开头和结尾才有内边距和圆角。<code>'clone'</code>：每一行的片段各有一段完整的色带，两端都有 <code>paddingX</code> 和圆角，用于逐行切开的色带标题。两种方式的排版完全相同。</td>
+      <td>短语跨行断开时色带的切分方式，语义同 CSS 的 <code>box-decoration-break</code>。<code>'slice'</code> 视作一条连续色带在换行处整齐截断，仅真正的首端与尾端保留 <code>paddingX</code> 和圆角；<code>'clone'</code> 则让每一行的片段各自拥有完整的色带，两端均带 <code>paddingX</code> 与圆角（适合逐行独立的色块标题）。两种方式对文字断行没有任何影响。</td>
     </tr>
   </tbody>
 </table>
 
-`line`（em长度以被标记文字的字号计）：
+`line` 属性配置（其中 `em` 长度以被标记文字的字号为基准）：
 
 <table>
   <thead>
@@ -768,50 +780,54 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>position</code></td>
       <td><code>'under' | 'through'</code></td>
       <td><code>'under'</code></td>
-      <td>在文字下方，即字体放下划线的位置，或穿过文字，即字体放删除线的位置。在中文和日文中，穿过文字的线位于字身框的中轴上；在竖排页面上，下方的线画在字的右侧，作为旁线。</td>
+      <td><code>'under'</code> 画在字体指定的下划线位置；<code>'through'</code> 穿过文字，画在删除线位置。在中文与日文中，删除线落在字身框中轴线上；在竖排页面上，下划线则画在字列右侧作为旁线。</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>'solid' | 'double' | 'dotted' | 'dashed' | 'wavy'</code></td>
       <td><code>'solid'</code></td>
-      <td>线的画法。双线把第二道线移到离字母更远的一侧；点、短划和波浪的大小由粗细和文字字号决定。</td>
+      <td>线型。双线（<code>'double'</code>）会将第二条线向远离字形的一侧错开；点线、虚线与波浪线的尺寸随线粗和字号自适应。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>被标记文字的颜色</td>
-      <td>线的颜色。</td>
+      <td>线条颜色。</td>
     </tr>
     <tr>
       <td><code>thickness</code></td>
       <td><code>Dimension</code></td>
-      <td>字体的</td>
-      <td>线的粗细；未设置时取字体自身的下划线或删除线粗细。</td>
+      <td>字体的默认值</td>
+      <td>线粗；未设置时沿用字体自身定义的下划线或删除线粗细。</td>
     </tr>
   </tbody>
 </table>
 
-线在短语内部的词间空白下方连续画过，短语转到下一行时在该行最后一个字母处停止。所用的线与`:underline[…]`和`~~…~~`画的相同，所以高亮的线落在它们所在的位置。
+高亮线条会连续穿过短语内部的词间空格，在换行前的最后一个字符处干脆收尾。它们采用与 `:underline[…]` 和 `~~…~~` 完全相同的几何规格，因此整页上的各类划线高度统一。
 
-**透明。** 不透明度低于100 %的色带，在允许透明的画布、HTML、数字版PDF和PDF/X-4中是半透明的。PDF/X-1a不允许透明：色带在那里按印在白纸上的效果排出，即其颜色的浅色，若为专色则印在该油墨自己的印版上。Word导出和矢量输出（SVG、IDML）也按同样的方式在白底上设置；在有底色的页面上或图片上，这种浅色与半透明的色带不同。
+**透明与印刷规范**。不透明度低于 100% 的色带，在支持透明度的画布、HTML、数字 PDF 以及 PDF/X-4 中会呈现真实的半透明叠加效果。由于 PDF/X-1a 规范禁止活透明，色带在那里会按印在白纸上的浅色调（tint）叠平输出；若使用专色，则保留在该专色油墨自己的印版上。Word、SVG 与 IDML 导出同样采用白底叠平方式——请注意，若页面本身带有底色或叠放在图片上方，白底叠平后的浅色与真实半透明会有所差异。
 
-以em为单位的长度（`paddingX`、`paddingY`、`paddingTop`、`paddingBottom`、`borderRadius`）相对于被标记文字的字号。色带不占位置：文字的排法与没有高亮时相同，色带画在文字底下，留白伸进词间空白和行间。在VDT中，被标记词语的片段带有`mark`（`{ style, id, start?, end?, from?, to? }`），每一行把自己的色带存在`highlights`中（`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`，相对于该行的`bbox.x`和基线），画布、PDF和HTML后端先画色带，再画这一行的文字；线放在该行的`marks`中，标有`markLine`，在文字之后画出。
+**排版与 VDT 表示**。所有以 `em` 为单位的长度（`paddingX`、`paddingY`、`paddingTop`、`paddingBottom`、`borderRadius`）都按被标记文字的字号换算。因为色带完全不占版面宽度与高度，添加或删去高亮绝不会引起段落重排——水平与垂直留白只是借用邻近的词间空白与行间空隙。
+
+在 VDT 中，被标记的片段携带 `mark`（`{ style, id, start?, end?, from?, to? }`）；每一行将背景色带记录在 `highlights` 中（`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`，坐标相对于该行的 `bbox.x` 与基线），先于文字绘制；线条则放在该行的 `marks` 中（带 `markLine` 标记），在文字之后叠画在上方。
 
 ```ts
 const resolved = resolveMarkStylesConfig(config.markStyles);
-// => the built-in `mark` style when unset; every field filled
+// => 未设置时返回内置的 `mark` 样式；所有字段均已补全默认值
 
 const minimal  = stripMarkStylesDefaults(config.markStyles);
-// => undefined for the built-in default; static defaults dropped
+// => 仅为内置默认值时返回 undefined；自动剔除静态默认值
 
 const style = pickMarkStyle(resolved, 'key');
-// => the `key` style, else the first one
+// => 返回 `key` 样式，找不到时回退到第一个声明的样式
 ```
 
 
 ## 代码清单
 
-`codeStyle`属性设定代码清单的外观，包括正文中的```` ``` ````和`~~~`代码围栏（见[文档格式 › 代码块](/zh/docs/document-format#代码块)），以及设为用代码字体排的行内代码。清单用等宽字体照原样逐行排在一个框里：任何一行都不断词、不两端对齐，每个空格保持自己的宽度，制表符前进到下一个制表位。这个框与`:::callout`用的是同一套机制，所以清单可以在两行之间断开，跨栏、跨页，每一部分各自成框；标注框里的代码围栏就是嵌在标注框里的框。所有属性都可以不设。自postext 1.23起。
+技术图书、编程教程与 API 手册里的源代码，既要严丝合缝地保留缩进、对齐列宽，也要能在跨页时从容断开。`codeStyle` 属性负责统一设定代码块的外观，涵盖正文中的 ```` ``` ```` 与 `~~~` 代码围栏（详见[文档格式 › 代码块](/zh/docs/document-format#代码块)），以及启用代码字体排印的行内代码。
+
+每段代码清单都会用等宽字体在带框区域内逐行原样排出：永不断词、永不两端对齐，每个空格保留固定宽度，制表符则跃进到下一个制表位。代码框与 `:::callout` 共用同一套版面引擎，因此长代码可以在行间自然断开、跨栏跨页，并让拆分后的每一段各自成框；嵌在标注框里的代码围栏也能直接正常工作。所有字段均可选填。自 postext 1.23 起支持。
 
 ```ts
 const config: PostextConfig = {
@@ -847,200 +863,202 @@ const config: PostextConfig = {
       <td><code>blocks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>把代码围栏读作代码块。设为<code>false</code>时，围栏及其中各行按普通Markdown读取，与postext 1.22相同；1.23之前保存、正文里有围栏的配置按<code>false</code>读取（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。</td>
+      <td>是否将代码围栏解析为代码块。设为 <code>false</code> 时，围栏及其内容按普通 Markdown 处理（与 postext 1.22 一致）；1.23 之前保存且正文含有围栏的配置会自动以 <code>false</code> 读取（参见 <a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。</td>
     </tr>
     <tr>
       <td><code>indentedCode</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>空行之后、缩进四列（四个空格或一个制表符）的连续几行也读作清单，每行去掉开头四列。默认关闭，因为Postext的正文常用空格缩进，嵌套的列表项也靠行首空格识别。</td>
+      <td>是否把空行之后连续缩进四列（四个空格或一个制表符）的行也识别为代码清单（并剥去开头四列缩进）。默认关闭，因为 Postext 文稿经常使用空格对齐或标识嵌套列表。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'Source Code Pro'</code></td>
-      <td>代码字体。等宽字体能让各列对齐；代码注释是中文或日文时，选带汉字的等宽字体（BIZ UDGothic），其中的全角字符占两格。</td>
+      <td>代码字体。请选用等宽字体以确保各列对齐；若代码注释含中文或日文，建议挑选兼顾汉字的等宽字体（如 BIZ UDGothic），让全角字符稳占两格。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.85em</code></td>
-      <td><code>em</code>指正文字号。</td>
+      <td>代码字号；<code>em</code> 相对于正文字号。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code> / <code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>400</code> / <code>700</code></td>
-      <td>代码和粗体记号的字重。</td>
+      <td>常规代码与粗体语法记号的字重。</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>正文网格的一行</td>
-      <td>代码行的行距；<code>em</code>指代码字号。未设置时，各行落在基线网格上。</td>
+      <td>代码行距；<code>em</code> 相对于代码字号。未设置时，代码行自动对齐正文基线网格。</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>清单之后的文字回到基线网格上；<code>false</code>时保持精确的<code>marginBottom</code>，与标注框相同。</td>
+      <td>代码清单结束后让后续文字重新对齐基线网格；设为 <code>false</code> 时则严格保留精确的 <code>marginBottom</code>，逻辑与标注框相同。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>正文颜色</td>
-      <td>代码的颜色，没有自己颜色的记号都用它。</td>
+      <td>代码的基础文字颜色，未单独指定颜色的语法记号均使用此色。</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>框的底色。</td>
+      <td>控制是否填充代码框底色及其颜色值。</td>
     </tr>
     <tr>
       <td><code>border</code></td>
       <td><code>&#123; enabled, color, width &#125;</code></td>
       <td>关闭、<code>#cccccc</code>、<code>0.5pt</code></td>
-      <td>框的轮廓。</td>
+      <td>代码框轮廓线设置。</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>圆角；拆分清单的每一部分都保留圆角，与拆分的框相同。</td>
+      <td>圆角半径；跨栏跨页拆分后的每一段代码框均保留圆角，效果与拆分后的标注框一致。</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
-      <td>各为<code>0.6em</code></td>
-      <td><code>em</code>指代码字号。</td>
+      <td>各为 <code>0.6em</code></td>
+      <td>代码框内边距；<code>em</code> 相对于代码字号。</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code></td>
-      <td>框上方和下方的间距。</td>
+      <td>代码框上方与下方的垂直外边距。</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page'</code></td>
       <td><code>'column'</code></td>
-      <td>通栏清单横跨多栏页面的所有栏，与<code>span: 'page'</code>的框相同。单个围栏可用<code>span=page</code>自行设定。</td>
+      <td>在多栏页面中，决定清单是留在单栏内还是横跨全页所有栏（同 <code>span: 'page'</code> 的标注框）。单个围栏也可用 <code>span=page</code> 单独指定。</td>
     </tr>
     <tr>
       <td><code>tabSize</code></td>
       <td><code>number</code></td>
       <td><code>4</code></td>
-      <td>制表符前进到这个格数的下一个整数倍处（全角字符算两格）。它仍然是制表符，复制出的文字里保留它。</td>
+      <td>制表符对齐的字符格宽度（全角字符占两格）。实际文本中仍保留原始制表符，因此复制代码时制表符不会丢失。</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
       <td><code>'wrap' | 'shrink' | 'clip'</code></td>
       <td><code>'wrap'</code></td>
-      <td>行比框宽时怎样处理。<code>'wrap'</code>：在放得下的最后一个空格或标点之后断开（都没有时在两个字符之间断开），余下部分接到下一行，缩进<code>wrapIndent</code>格，前面加<code>wrapMarker</code>；只要还有别的断开位置可用，拆分后的清单就不会有哪一部分以这样的余下部分开头。<code>'shrink'</code>：整段清单缩小，直到最宽的一行放得下，最多缩到<code>minFontScale</code>，仍放不下的部分折行。<code>'clip'</code>：行在框的内边缘止住，超出的字符不印出。每种方式都会给出<code>codeOverflow</code>警告。</td>
+      <td>单行超出框宽时的处理策略。<code>'wrap'</code>：在容得下的最后一个空格或标点之后折行（找不到则在字符间断开），续行缩进 <code>wrapIndent</code> 格并冠以 <code>wrapMarker</code>；在还能找到其他分页点的前提下，拆分后的续框不会以折行后的余下部分起头。<code>'shrink'</code>：按比例缩小整段清单字号直至最宽行容得下（最低不低于 <code>minFontScale</code>），若仍超出再折行。<code>'clip'</code>：直接在框内边缘截断，超出字符不予印出。无论触发哪种处理都会发出 <code>codeOverflow</code> 警告。</td>
     </tr>
     <tr>
       <td><code>wrapIndent</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>折行余下部分的缩进，以字符格计。</td>
+      <td>折行后续行增加的缩进格数，以字符格计。</td>
     </tr>
     <tr>
       <td><code>wrapMarker</code></td>
       <td><code>string</code></td>
       <td><code>'»'</code></td>
-      <td>排在这段缩进中，用行号的颜色；它不属于文字（复制时不带上，带标签的PDF把它画成artifact）。<code>''</code>表示不加标记。大多数代码字体没有<code>↪</code>，用这类字体时它会印成一个空框。</td>
+      <td>放在续行缩进处的提示符号，使用 <code>lineNumberColor</code> 着色。它不属于源码文本（复制时不会带入，带标签 PDF 中标为 artifact）。设为 <code>''</code> 则不显示。请避免使用 <code>↪</code>，因为多数等宽代码字体缺少该字形，容易印成方框。</td>
     </tr>
     <tr>
       <td><code>minFontScale</code></td>
       <td><code>number</code></td>
       <td><code>0.8</code></td>
-      <td>使用<code>'shrink'</code>时，清单最小可缩到<code>fontSize</code>的多大比例。</td>
+      <td>采用 <code>'shrink'</code> 模式时，允许缩小到的最小字号比例（相对于 <code>fontSize</code>）。</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>在代码前面的行号栏里给每段清单的各行编号。单个围栏可用<code>lineNumbers</code>、<code>lineNumbers=false</code>和<code>start=N</code>自行设定。折行的余下部分不编号。行号排在文字旁边，不属于文字：HTML阅读器不让选区和辅助技术读到它们，带标签的PDF把它们画成artifact。</td>
+      <td>是否在代码左侧边栏显示行号。单个围栏可通过 <code>lineNumbers</code>、<code>lineNumbers=false</code> 与 <code>start=N</code> 单独覆盖。折行产生的续行不编号。行号脱离正文文本流：HTML 阅读器会将其排除在选区与辅助技术之外，带标签 PDF 则将其标为 artifact。</td>
     </tr>
     <tr>
       <td><code>lineNumberColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#8a8a8a</code></td>
-      <td>行号（以及折行标记）的颜色。</td>
+      <td>行号及折行标记的颜色。</td>
     </tr>
     <tr>
       <td><code>lineNumberGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>最宽的行号与代码之间的间距；<code>em</code>指代码字号。</td>
+      <td>最宽行号与代码正文之间的水平间距；<code>em</code> 相对于代码字号。</td>
     </tr>
     <tr>
       <td><code>highlightBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fff4c2</code></td>
-      <td>围栏用<code>highlight="3,5-7"</code>指定的行背后的色带，横贯整个框。</td>
+      <td>当围栏带有 <code>highlight="3,5-7"</code> 时，铺在指定代码行背后的通宽色带颜色。</td>
     </tr>
     <tr>
       <td><code>keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>与标注框样式的同名选项相同：<code>false</code>时，比剩余空间高的清单在两行之间拆分；<code>true</code>时整段挪到后面，只有比一栏还高时才拆分。</td>
+      <td>行为与标注框同名属性一致：<code>false</code> 允许长代码在行间跨栏跨页拆分；<code>true</code> 则尽量将整段代码移至下一栏或下一页，仅在单框高过整栏时才拆分。</td>
     </tr>
     <tr>
       <td><code>splitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>拆分时每侧至少保留的行数，使任何一部分都不只有一行。</td>
+      <td>拆分代码清单时，拆口两侧各自至少保留的代码行数，避免留下单行孤行或寡行。</td>
     </tr>
     <tr>
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>在每一部分的开头重复标题，后接文档语言的“（续）”后缀。</td>
+      <td>在拆分后每个续框的开头重复显示代码标题，并按文档语言附上“（续）”后缀。</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code> / <code>continuesMarker</code></td>
       <td><code>boolean</code> / <code>string</code></td>
       <td><code>false</code> / “续”</td>
-      <td>后面还有接续的部分，在最后一行下方加一个标记。</td>
+      <td>若后续还有接续部分，在当前段最后一行下方印出接续提示标记。</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>CalloutTitleStyleConfig</code></td>
-      <td>代码字体、粗体、代码字号的0.9倍</td>
-      <td>围栏的<code>title</code>印出的标题行（各字段见<a href="/zh/docs/configuration-callouts#标注框样式">标注框样式</a>）。</td>
+      <td>代码字体、粗体、代码字号的 0.9 倍</td>
+      <td>围栏设置 <code>title</code> 后印出的标题栏样式（各可用字段详见<a href="/zh/docs/configuration-callouts#标注框样式">标注框样式</a>）。</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>CalloutLabelConfig</code></td>
       <td>无</td>
-      <td>设置后，标题改印在框顶边的页签里（除非页签指定了自己的字体和字号，否则用代码字体和代码字号）。</td>
+      <td>配置后，代码标题会改印在框顶边缘的页签里（除非页签另有指定，否则沿用代码字体与代码字号）。</td>
     </tr>
     <tr>
       <td><code>highlight</code></td>
       <td><code>'builtin' | 'none'</code></td>
       <td><code>'builtin'</code></td>
-      <td>用内置分词器（以及已注册的高亮器）为记号着色；<code>'none'</code>时所有清单都用<code>color</code>排。</td>
+      <td>是否启用内置分词器（及已注册的第三方高亮器）进行语法着色；设为 <code>'none'</code> 则所有代码统一使用 <code>color</code> 排出。</td>
     </tr>
     <tr>
       <td><code>tokens</code></td>
       <td><code>Partial&lt;Record&lt;CodeTokenKind, &#123; color?, bold?, italic? &#125;&gt;&gt;</code></td>
       <td>一套素淡的配色</td>
-      <td>每类记号的外观，按类别逐一合并到默认值上（见下文）。与调色板关联的颜色随<code>colorPalette</code>和篇的调色板变化。</td>
+      <td>按语法记号类别逐项合并到默认配色上（见下表）。若记号颜色关联了调色板，它会随 <code>colorPalette</code> 与各篇调色板联动切换。</td>
     </tr>
     <tr>
       <td><code>inline</code></td>
       <td><code>InlineCodeStyleConfig</code></td>
       <td>未设置</td>
-      <td>用代码字体排的行内代码（见下文）。未设置时，行内代码用正文字体排，与1.23之前相同。</td>
+      <td>使用代码字体排印行内代码（详见下文）。未设置时，行内代码沿用正文字体，与 1.23 之前一致。</td>
     </tr>
   </tbody>
 </table>
 
 ### 语法着色
 
-引擎内置一个小型分词器，能识别以下语言的记号：`js`和`ts`（`javascript`、`jsx`、`typescript`、`tsx`）、`json`、`python`、`bash`（`sh`、`zsh`、`shell`）、`console`（shell会话）、`css`、`html`和`xml`（`svg`）、`markdown`以及`sql`；其他语言或未注明语言的清单都用`color`排。它读取整段清单，所以跨行的注释或字符串仍是一个记号。在`console`清单中，以提示符（`$ `、`% `、`# `、`> `、`>>> `、`PS …> `）开头的行是用户输入的内容（`prompt`），其他各行都是程序印出的内容（`output`）。
+Postext 内置了一个轻量级分词器，开箱支持 `js` 与 `ts`（`javascript`、`jsx`、`typescript`、`tsx`）、`json`、`python`、`bash`（`sh`、`zsh`、`shell`）、`console`（终端会话记录）、`css`、`html` 与 `xml`（`svg`）、`markdown` 以及 `sql`。其他语言或未标注语言的代码块均使用基础 `color` 排印。
+
+由于分词器会通读整个代码块而非孤立处理单行，跨越多行的字符串或块级注释也能准确保持着色。在 `console` 清单中，凡是以 shell 提示符（`$ `、`% `、`# `、`> `、`>>> `、`PS …> `）开头的行都会标记为 `prompt`，其余行标记为 `output`。
 
 <table>
   <thead>
@@ -1051,38 +1069,38 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>keyword</code></td><td><code>#8b2c8f</code></td><td>保留字：<code>const</code>、<code>def</code>、<code>if</code>、<code>SELECT</code>、HTML标签名、CSS的at规则。</td></tr>
+    <tr><td><code>keyword</code></td><td><code>#8b2c8f</code></td><td>保留关键字：<code>const</code>、<code>def</code>、<code>if</code>、<code>SELECT</code>、HTML 标签名、CSS at 规则。</td></tr>
     <tr><td><code>string</code></td><td><code>#3d7a2a</code></td><td>字符串、模板字面量、属性值。</td></tr>
-    <tr><td><code>number</code></td><td><code>#985f00</code></td><td>数字和常量（<code>true</code>、<code>None</code>、<code>null</code>）、颜色、实体。</td></tr>
-    <tr><td><code>comment</code></td><td><code>#7a7f87</code>，斜体</td><td>注释。</td></tr>
-    <tr><td><code>function</code></td><td><code>#2b5fb4</code></td><td>后跟圆括号的名称；shell内置命令。</td></tr>
-    <tr><td><code>type</code></td><td><code>#99540a</code></td><td>类型和首字母大写的类名、CSS选择器。</td></tr>
-    <tr><td><code>operator</code></td><td>代码的颜色</td><td>运算符、shell管道和重定向。</td></tr>
-    <tr><td><code>punctuation</code></td><td>代码的颜色</td><td>括号、分隔符。</td></tr>
-    <tr><td><code>variable</code></td><td><code>#b23b2e</code></td><td>shell变量、JSON键名、CSS属性、HTML属性、<code>self</code>。</td></tr>
-    <tr><td><code>meta</code></td><td><code>#985f00</code></td><td>装饰器、命令行选项（<code>-l</code>、<code>--all</code>）、doctype。</td></tr>
-    <tr><td><code>prompt</code></td><td>代码的颜色，粗体</td><td>shell会话中输入的行。</td></tr>
-    <tr><td><code>output</code></td><td><code>#5c6168</code></td><td>程序印出的内容。</td></tr>
+    <tr><td><code>number</code></td><td><code>#985f00</code></td><td>数字字面量与常量（<code>true</code>、<code>None</code>、<code>null</code>）、颜色值、实体。</td></tr>
+    <tr><td><code>comment</code></td><td><code>#7a7f87</code>，斜体</td><td>单行及块级注释。</td></tr>
+    <tr><td><code>function</code></td><td><code>#2b5fb4</code></td><td>函数调用（后接圆括号的标识符）与 shell 内置命令。</td></tr>
+    <tr><td><code>type</code></td><td><code>#99540a</code></td><td>类型标注、首字母大写的类名、CSS 选择器。</td></tr>
+    <tr><td><code>operator</code></td><td>代码基础色</td><td>运算符、shell 管道与重定向。</td></tr>
+    <tr><td><code>punctuation</code></td><td>代码基础色</td><td>括号、大括号与分隔符。</td></tr>
+    <tr><td><code>variable</code></td><td><code>#b23b2e</code></td><td>shell 变量、JSON 键名、CSS 属性、HTML 属性、<code>self</code>。</td></tr>
+    <tr><td><code>meta</code></td><td><code>#985f00</code></td><td>装饰器、命令行选项（<code>-l</code>、<code>--all</code>）、doctype 声明。</td></tr>
+    <tr><td><code>prompt</code></td><td>代码基础色，粗体</td><td>终端会话中用户输入的命令行。</td></tr>
+    <tr><td><code>output</code></td><td><code>#5c6168</code></td><td>终端会话中程序输出的内容。</td></tr>
   </tbody>
 </table>
 
-宿主程序可以用`registerCodeHighlighter`接入自己的高亮器（Shiki、Prism、highlight.js）。配置是可序列化的数据，所以这个函数注册到引擎上，而不是写在`codeStyle`中：
+如果需要支持更多语言，或者想接入 Shiki、Prism、highlight.js 等第三方库，可以在运行时调用 `registerCodeHighlighter`。因为 Postext 配置必须保持纯粹的可序列化数据结构，高亮器需注册在引擎上而非写进 `codeStyle`：
 
 ```ts
 import { registerCodeHighlighter } from 'postext';
 
-// fn(code, lang) returns the listing's lines, each as runs whose texts join into the line.
+// fn(code, lang) 返回按行排列的片段数组，每行片段拼接后必须还原为原代码行。
 registerCodeHighlighter('rust', (code) => code.split('\n').map((line) => [
   { text: line, token: line.trimStart().startsWith('//') ? 'comment' : undefined },
 ]));
-registerCodeHighlighter('*', null); // remove the one registered for every language
+registerCodeHighlighter('*', null); // 移除注册给所有语言的通配高亮器
 ```
 
-为某种语言注册的高亮器优先于为`'*'`注册的高亮器，后者又优先于内置分词器。每个片段要么指明一个`token`类别（由`tokens`着色），要么带有自己的`color`（CSS十六进制值）。高亮器返回`undefined`、抛出异常，或返回的各行拼不回清单本身的各行时，就跳过它。引擎在排清单时才读取注册表，所以要在构建之前注册；在web worker中排版时（沙盒就在worker中排版），要在worker内注册。
+匹配优先级从专指到通用：针对特定语言注册的高亮器优先于通配符 `'*'` 高亮器，后者又优先于内置分词器。返回的每个片段可指定 `token` 类别（由 `tokens` 配色），也可以直接给出 CSS 十六进制 `color`。若高亮器返回 `undefined`、抛出异常，或者各片段拼不回原始代码行，引擎会自动跳过它并安全降级。请务必在执行排版前完成注册；如果宿主在 Web Worker 中运行排版（Sandbox 正是如此），记得要在 worker 内部注册。
 
 ### 行内代码
 
-`codeStyle.inline`让反引号之间的文字用代码字体排，并像行内标签那样排在一个框里。行可以在代码中的空格处断开，也可以在连字符后断开（连字符前是字母或数字、后是字母）：框在断开处一分为二，不添加任何字符。代码中的空格保持代码字体的宽度，行两端对齐时也不会被拉宽。未设置时，行内代码保持正文字体。
+配置了 `codeStyle.inline` 后，反引号包裹的行内代码就会改用等宽代码字体排版，并可像行内标签那样加上柔和的底色框。与行内标签不同，行内代码遇到内部空格，或在“字母/数字 + 连字符 + 字母”的连字符后可以自然换行——色框在断开处干脆地一分为二，不添加任何多余符号。代码内部的空格始终保留代码字体的宽度，即使段落两端对齐也不会被拉宽。若省略 `codeStyle.inline`，行内代码将沿用周围正文的字体。
 
 <table>
   <thead>
@@ -1094,28 +1112,30 @@ registerCodeHighlighter('*', null); // remove the one registered for every langu
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td><code>codeStyle.fontFamily</code></td><td>字体。</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>0.9em</code></td><td><code>em</code>指周围文字的字号。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>正文的颜色</td><td></td></tr>
-    <tr><td><code>bold</code> / <code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>叠加在文字自身的标记之上（粗体中的代码是粗体）。</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>无</td><td>片段背后的底色。</td></tr>
-    <tr><td><code>borderColor</code> / <code>borderWidth</code></td><td><code>ColorValue</code> / <code>Dimension</code></td><td>无 / <code>0.5pt</code></td><td>轮廓。</td></tr>
-    <tr><td><code>borderRadius</code></td><td><code>Dimension</code></td><td><code>0.2em</code></td><td><code>em</code>指片段的字号。</td></tr>
-    <tr><td><code>paddingX</code> / <code>paddingY</code></td><td><code>Dimension</code></td><td>有底色或轮廓时为<code>0.2em</code>，否则为<code>0</code> / <code>0.1em</code></td><td>底色内的空白；垂直内边距画在行框之外。</td></tr>
-    <tr><td><code>otherScripts</code></td><td><code>'text' | 'code'</code></td><td><code>'text'</code></td><td>代码中阿拉伯文、希伯来文和中日韩文字用什么字体：用正文的字体（<code>'text'</code>），因为很少有代码字体包含这些字符；或者代码字体本身包含它们时，用代码字体（<code>'code'</code>）。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td><code>codeStyle.fontFamily</code></td><td>行内代码字体。</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>0.9em</code></td><td>字号；<code>em</code> 相对于周围文字字号。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>周围文字</td><td>文字颜色。</td></tr>
+    <tr><td><code>bold</code> / <code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>在周围强调样式之上叠加粗体或斜体（粗体文句中的行内代码仍保持粗体）。</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>无</td><td>画在代码片段背后的底色填充。</td></tr>
+    <tr><td><code>borderColor</code> / <code>borderWidth</code></td><td><code>ColorValue</code> / <code>Dimension</code></td><td>无 / <code>0.5pt</code></td><td>边框颜色与线宽。</td></tr>
+    <tr><td><code>borderRadius</code></td><td><code>Dimension</code></td><td><code>0.2em</code></td><td>圆角半径；<code>em</code> 相对于行内代码自身的字号。</td></tr>
+    <tr><td><code>paddingX</code> / <code>paddingY</code></td><td><code>Dimension</code></td><td>有底色或边框时为 <code>0.2em</code>，否则为 <code>0</code> / <code>0.1em</code></td><td>色框内边距；垂直内边距绘制在行框之外，不改变行距。</td></tr>
+    <tr><td><code>otherScripts</code></td><td><code>'text' | 'code'</code></td><td><code>'text'</code></td><td>代码中混排阿拉伯文、希伯来文或中日韩文字时选用哪种字体：<code>'text'</code> 借用正文字体（推荐，因为多数等宽字体不含这些字符）；若所选代码字体本身字库完整，可设为 <code>'code'</code>。</td></tr>
   </tbody>
 </table>
 
 ### 清单如何排版
 
-- **一行源文对应一行。** 各行按代码字体自身的前进宽度构建，不经过段落断行器：空格保持宽度，连续的空格都保留，行首空格形成缩进。在从右向左的书中，清单从左向右读，各行从框的另一侧排起，与从左向右的引文一样，行号在左侧的行号栏里。在竖排的书中，清单随竖排方向排（其中的拉丁文按竖排的惯例横躺），不带行号。
-- **拆分。** 比剩余空间高的清单在行与行之间断开，跨栏跨页，每部分各自成框，每侧至少留下`splitMinLines`行；只要还有别的断开位置可用，折行的余下部分就与它所属的行留在一起。
-- **输出。** 画布、HTML阅读器和PDF按排版结果画出各行和框。HTML阅读器保留空格（`white-space: pre`），所以选区复制出的清单带有缩进，每行源文之后有一个换行，不带行号和折行标记。带标签的PDF把每段清单设为一个包含`Code`元素的段落，空格是真正的空格字形，行号和折行标记是artifact。流式EPUB写出`<pre><code class="language-…">`，带有记号的颜色和一份由`codeStyle`生成的样式表；固定版式的EPUB与印刷版相同。
-- **字体。** 正文含有围栏（或配置中有`codeStyle`分区）时，沙盒和`configFontFamilies`会加载代码字体的常规和粗体字重，正体和斜体都有；PDF嵌入各行所用的字体。
+- **一行源码对应一行**：代码行直接依据代码字体的字宽前进量排布，不经过段落断行器，因此每个连续空格与行首缩进都会原封不动地保留下来。在从右到左（RTL）排版的书中，代码清单依然保持从左向右阅读，像左向引文一样从框的左侧锚定起排，行号栏也位于左侧。在竖排图书中，代码清单则顺应竖排流向（其中的拉丁字符按竖排惯例横躺），且不显示行号。
+- **跨栏跨页拆分**：只要清单高过当前剩余空间，就会在行与行之间断开成独立的带框段落，拆口两侧各自至少留足 `splitMinLines` 行；在有其他断点可选的情况下，引擎会尽量避免把折行的续行拆离它所属的原本那一行。
+- **多格式输出**：画布、HTML 阅读器与 PDF 均忠实再现排版结果。HTML 阅读器保留空白符（`white-space: pre`），复制代码时能完整带出缩进与换行，且不会混入行号或折行标记。带标签 PDF 将每段清单封装为 `Code` 结构元素，空格采用真实的空格字形，行号与折行标记则标为 artifact。流式 EPUB 导出 `<pre><code class="language-…">`，并附上由 `codeStyle` 生成的着色样式表；固定版式 EPUB 与印刷版完全一致。
+- **字体加载**：只要正文含有代码围栏或配置中设置了 `codeStyle`，Sandbox 与 `configFontFamilies` 便会自动加载所配代码字体的常规与粗体、正体与斜体字重；导出 PDF 时也会完整嵌入实际用到的所有字体。
 
 ## 篇
 
-`parts`属性配置篇名页。文档用`:::part{number="…" title="…"}`容器开始一篇；篇名页就是“第一篇 基础”那样、把一组章归到一起的页面。篇名页总是独占一页：容器先按设定的奇偶另起一页，把这一页改成单栏，版心取自`parts.margins`，再把篇名页的设计铺满整页；容器的结束行之后再分一次页，让下一章（按它自己的`breakBefore.parity`）从新的一页开始。用一级标题的默认设置时，得到的就是经典排法：篇名页在右页（奇数页），背面的左页（偶数页）空白，章从下一个右页开始。
+篇幅较长的图书常把相关章节归入不同的“篇”，在每篇开头安放一张“第一篇 基础”这样的专属篇名页。`parts` 属性正是用来配置 `:::part{number="…" title="…"}` 容器的排版规则。
+
+篇名页总是独占一页：容器开启时会先按设定的奇偶另起新页，将版面切换为以 `parts.margins` 划定版心的单栏，再将篇名页的视觉设计铺满整页；到达结束行 `:::` 后，再执行一次分页，让下一章从新的一页起排。配合一级标题的默认分页设定，正好能排出经典的书籍装帧节奏——右页（奇数页）为篇名页，背面的左页（偶数页）留白，下一章从随后的右页开篇。
 
 ```ts
 const config: PostextConfig = {
@@ -1166,49 +1186,49 @@ const config: PostextConfig = {
       <td><code>page</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>:::part</code>是否单独开一个篇名页。设为<code>false</code>时不另开页，容器内的正文也不排出：篇的编号、标题和调色板直接从后面的内容起生效，本身不分页。典型用法是<code>htmlViewer.overrides.parts.page: false</code>，让屏幕版不带篇名页。</td>
+      <td>控制 <code>:::part</code> 是否单独生成篇名页。设为 <code>false</code> 时不分页，容器内的正文也不排出，但篇的编号、标题与调色板仍会从后续内容起生效。常用于 <code>htmlViewer.overrides.parts.page: false</code>，让屏幕阅读版跳过纸质书风格的篇名页。</td>
     </tr>
     <tr>
       <td><code>breakBefore.parity</code></td>
       <td><code>HeadingBreakParity</code></td>
       <td><code>'odd'</code></td>
-      <td>篇从奇数页还是偶数页开始。取值和空白页的归属规则都与标题的<a href="/zh/docs/configuration-headings#前置分页">breakBefore</a>相同：为凑奇偶插入的空白页属于这一篇（页上的<code>{'{partTitle}'}</code>已经解析为新的篇）；<code>'always-*'</code>强制插入的分隔空白页属于前面的内容。</td>
+      <td>篇从奇数页还是偶数页开始。可选值与空白页归属规则均与标题的 <a href="/zh/docs/configuration-headings#前置分页">breakBefore</a> 一致：为凑奇偶而插入的空白页归属于本篇（页上的 <code>{'{partTitle}'}</code> 已经解析为新篇名），而 <code>'always-*'</code> 强制插出的分隔空白页则归属于前文。</td>
     </tr>
     <tr>
       <td><code>breakAfter.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>结束行之后的内容另起一页。设为<code>false</code>时，内容接着排在篇名页的单栏里。</td>
+      <td>是否在结束行之后另起一页。设为 <code>false</code> 时，后续内容直接紧接着排在篇名页的单栏中。</td>
     </tr>
     <tr>
       <td><code>breakAfter.parity</code></td>
       <td><code>HeadingBreakParity</code></td>
       <td><code>'any'</code></td>
-      <td>这一新页的奇偶。保持<code>'any'</code>，让下一章自己的<code>breakBefore.parity</code>决定后面是否留一个空白左页。分页要到排下一个块时才执行，所以文档以篇结尾时，末尾不会多出空页。</td>
+      <td>篇名页之后新起一页的奇偶要求。保持默认值 <code>'any'</code>，即可交给下一章自己的 <code>breakBefore.parity</code> 来决定是否留出一张空白左页。分页动作直到排下一个块时才真正触发，因此即便篇位于全书最末尾，也不会多出一张空白尾页。</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
-      <td>页面的页边距</td>
-      <td>篇名页的版心，即容器内各块排入的那一栏。未设置的一边沿用页面的页边距；<code>mirror</code>的作用与页面页边距完全相同，在偶数页上交换内外两侧。</td>
+      <td>页面页边距</td>
+      <td>定义篇名页单栏正文的版心范围。未设置的一边继承 <code>page.margins</code>；开启 <code>mirror</code> 时，偶数页的内外边距照常对调。</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>DesignSlot</code></td>
       <td>空</td>
-      <td>篇名页的设计。它的容器是页面的<strong>成品框</strong>，所以相对容器的锚点与<code>'page'</code>锚点重合，开启裁切线时<code>'bleed'</code>延伸到出血位。它只起装饰作用，从不占用正文空间：要让正文避开它，就加大<code>margins.top</code>。为空时，引擎在版心左上角按一级标题的字体样式生成默认文字<code>{'{number} {titleText}'}</code>，编号和标题之间用一级标题的<code>numberSeparator</code>。</td>
+      <td>篇名页的视觉设计。其容器为整页的<strong>成品框</strong>，因此相对容器的锚点与 <code>'page'</code> 锚点重合，开启裁切线时 <code>'bleed'</code> 会延伸至出血边。该设计纯属装饰，不会自动把正文往下推——需要给正文让位时，请增大 <code>margins.top</code>。留空时，引擎会在版心左上角按一级标题字体生成默认文字 <code>{'{number} {titleText}'}</code>，中间以一级标题的 <code>numberSeparator</code> 连接。</td>
     </tr>
     <tr>
       <td><code>versoDesign</code></td>
       <td><code>DesignSlot</code></td>
       <td>空</td>
-      <td>篇名页之后那张空白左页（篇名页的背面）的设计，容器和占位符都与<code>design</code>相同。留空就是一张素白的左页。只有篇名页的下一页空着时它才会画出，而这需要一次带奇偶要求的分页，见下文<a href="#左页设计">左页设计</a>。</td>
+      <td>篇名页背面（即紧随其后的空白左页）的装饰设计，容器范围与占位符均同 <code>design</code>。留空则为素白左页。仅当篇名页后的左页确实空置时才会绘制，详见下文<a href="#左页设计">左页设计</a>。</td>
     </tr>
     <tr>
       <td><code>bodyStyle.fontFamily</code>、<code>fontSize</code>、<code>lineHeight</code>、<code>color</code>、<code>textAlign</code></td>
-      <td>同<code>bodyText</code></td>
-      <td>继承<code>bodyText</code></td>
-      <td>容器内段落、引用块和列表项的字体样式。字重、强调颜色和断词取自正文。</td>
+      <td>同 <code>bodyText</code></td>
+      <td>继承 <code>bodyText</code></td>
+      <td>容器内段落、引文块与列表项的字体样式。字重、强调色与断词设置沿用正文。</td>
     </tr>
     <tr>
       <td><code>bodyStyle.bulletColor</code></td>
@@ -1220,40 +1240,45 @@ const config: PostextConfig = {
       <td><code>bodyStyle.numberColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>orderedLists.color</code></td>
-      <td>篇内有序列表的编号颜色。编号总是用正文的粗体字重排，所以章节列表读起来就像一份目录。</td>
+      <td>篇内有序列表的编号颜色。篇内的有序列表编号一律使用正文的粗体字重，让章目录清单读起来更像一张导览目录。</td>
     </tr>
     <tr>
       <td><code>bodyStyle.unorderedLists</code></td>
       <td><code>UnorderedListsConfig</code></td>
       <td>—</td>
-      <td>在篇内叠加到文档<code>unorderedLists</code>之上的部分覆盖，在<code>bulletColor</code>之后应用。作用于整个列表的值会传给继承它们的各级；<code>levels</code>中的条目只作用于各自那一级。</td>
+      <td>在篇内叠加到全书 <code>unorderedLists</code> 之上的局部覆盖（在 <code>bulletColor</code> 之后生效）。列表全局属性会层叠到继承它们的各级；<code>levels</code> 中的条目仅作用于各自层级。</td>
     </tr>
     <tr>
       <td><code>bodyStyle.orderedLists</code></td>
       <td><code>OrderedListsConfig</code></td>
       <td>—</td>
-      <td>在篇内叠加到文档<code>orderedLists</code>之上的部分覆盖，在<code>numberColor</code>和粗体字重之后应用。例如篇名页的章节列表可以用<code>'•'</code>作<code>separator</code>，并配上它自己的<code>separatorFontFamily</code>和<code>separatorColor</code>。</td>
+      <td>在篇内叠加到全书 <code>orderedLists</code> 之上的局部覆盖（在 <code>numberColor</code> 与粗体编号之后生效）。例如可以为篇名页的章节列表单独指定 <code>'•'</code> 作为 <code>separator</code>，并配上专用的 <code>separatorFontFamily</code> 与 <code>separatorColor</code>。</td>
     </tr>
   </tbody>
 </table>
 
 ### 篇设计的占位符
 
-设计中可用的标题占位符取篇自己的值：`{titleText}`是容器的`title`；`{number}`是原样写出的`number`；`{numberDecimal}`、`{numberRoman}`、`{numberRomanLower}`、`{numberAlpha}`、`{numberAlphaLower}`把它换成别的格式。编号可以按十进制数、罗马数字或中文数字解析，前后带不带其他字都行（`"IV"`、`"iv"`、`"4"`、`"４"`、`"四"`、`"卷四"`和`"第四卷"`得到的`{numberDecimal}`都是`4`），其他写法一律解析为`''`。`{partTitle}` / `{partNumber}`、`{chapterTitle}` / `{chapterNumber}`（篇之前的那一章）、`{pageNumber}`、`{totalPages}`、`{bookTotalPages}`以及元数据占位符也都可用。`{attr.<key>}`读取当前章一级标题的属性。
+在篇名页的设计槽位中，标准标题占位符会自动读取本篇自身的属性：
+
+- `{titleText}`：容器的 `title` 属性。
+- `{number}`：原样写出的 `number` 属性。
+- `{numberDecimal}`、`{numberRoman}`、`{numberRomanLower}`、`{numberAlpha}`、`{numberAlphaLower}`：将编号换算为对应格式。编号可自动识别阿拉伯数字、罗马数字与中文数字，前后带不带修饰字均可（例如 `"IV"`、`"iv"`、`"4"`、`"４"`、`"四"`、`"卷四"` 和 `"第四卷"` 的 `{numberDecimal}` 都解析为 `4`）；无法识别的写法一律解析为 `''`。
+- `{partTitle}` / `{partNumber}`、`{chapterTitle}` / `{chapterNumber}`（指向本篇之前的那一章）、`{pageNumber}`、`{totalPages}`、`{bookTotalPages}`、文档元数据占位符，以及读取当前章一级标题属性的 `{attr.<key>}` 也均可正常使用。
 
 ### 左页设计
 
-`versoDesign`装饰篇名页之后的那一页，前提是那一页没有内容，也就是篇名页的背面。篇本身从不让这一页空着：`breakAfter.parity`默认为`'any'`，所以除非另有奇偶要求，结束行之后的内容就从紧接着的下一页开始。奇偶要求可能来自：
+`versoDesign` 用于装饰篇名页背面那张留白的左页——比如铺满出血位的底色、放置题词框或出版社徽标。因为 `parts.breakAfter.parity` 默认为 `'any'`，篇本身不会强行留出一张空白左页；要触发 `versoDesign`，必须由下一章或本篇自己提出奇偶要求：
 
-- **下一章的标题**。一级标题默认的`breakBefore`是`'always-odd'`；篇名页在右页时，`'odd'`的效果也一样：章移到下一个右页，左页留空，左页设计就会画出来。
-- <strong>`parts.breakAfter: { enabled: true, parity: 'odd' }`。</strong>不管下一个标题怎么设置，篇自己要求下一个右页。章可能从任意一侧开始时（`breakBefore.parity: 'any'`或`breakBefore.enabled: false`）用这种写法。
+- **下一章的标题**：一级标题默认的 `breakBefore` 为 `'always-odd'`（在右页篇名页之后，`'odd'` 的效果相同），下一章便会跨过左页、从下一个右页开篇，留白的左页随即可画出 `versoDesign`。
+- **`parts.breakAfter: { enabled: true, parity: 'odd' }`**：由篇自己强制把下一章推到右页，无论标题设置如何。当全书各章平常允许开在左右任意一侧（`breakBefore.parity: 'any'` 或 `breakBefore.enabled: false`）时，这种写法尤为实用。
 
-两者都没有时，章从左页开始，不画左页设计。`breakAfter.enabled: false`时，内容就接着排在篇名页上。左页采用篇的调色板，所以容器上的`palette="band=#…"`也会给它换色。
+如果两边都没有指定右页要求，下一章就会紧接着开在左页上，不绘制 `versoDesign`；若 `breakAfter.enabled` 为 `false`，正文则直接续排在篇名页上。注意，空白左页会继承本篇的调色板，因此 `:::part` 上的 `palette="band=#…"` 也会自动为其换色。
 
 ```ts
 parts: {
   breakBefore: { parity: 'odd' },
-  breakAfter: { enabled: true, parity: 'odd' },   // 总会留出一张可以绘制的空白左页
+  breakAfter: { enabled: true, parity: 'odd' },   // 总会留出一张可供绘制的空白左页
   versoDesign: {
     elements: [{
       kind: 'box', id: 'field',
@@ -1264,38 +1289,52 @@ parts: {
 }
 ```
 
-**结束一章的篇**。在逐章排版的书中（沙盒、`buildBundle`），一个`:::part`容器可以单独成为一章，也可以是某一章的结尾。这时篇名页就是该章的最后一页，篇还没做完的事由下一章接手：下一章在第一个块之前执行`breakAfter`，如果自己的第一页空着，就在上面画出`versoDesign`。排出的页面与整本书放在一个文档里时完全一样。结束行之后只能跟不放置任何内容的指令（`:::numbering`、`:::space`）；其他任何东西都算这一章的内容，分页就由这一章自己完成。紧跟在篇后面的空章自成一页，那一页就是左页。自行逐章排版的宿主程序可以从`continuationAfter()`得到这一信息：以篇结尾的章会报告`afterPartPage: true`，把它传进下一章的`continuation`即可。
+**当篇位于章文件末尾时**。在按章独立排版的图书中（如 Sandbox 或通过 `buildBundle` 构建），`:::part` 容器既可以单独成章，也可以放在某一章的结尾。当篇名页恰好是该章文件的最后一页时，下一章会自动承接本篇尚未完成的 `breakAfter`——在第一个块之前执行分页，并在空出的首张左页上画出 `versoDesign`，从而得到与单文件整书完全一致的分页效果。
+
+结束行 `:::` 之后只能跟随不放置可见内容的指令（`:::numbering`、`:::space`）；只要出现任何可见内容，就会算作本章内容并由本章自己完成分页。紧跟在篇之后的空章文件则会自成那张空白左页。自行编排多章的宿主程序可从 `continuationAfter()` 获知这一状态：以篇收尾的章会返回 `afterPartPage: true`，只需将其原样传入下一章的 `continuation` 即可。
 
 ### `:::part`容器
 
-`:::part{number="…" title="…"}`一行开启一篇，单独的`:::`结束它；两个属性都可省略（默认为`''`）。中间的各块（通常是章节列表）以`bodyStyle`排在篇名页的单栏里，从`margins.top`开始；正文超出一页时，在普通页面上接着排。这一页标为`role: 'part'`（`VDTPage.partInfo`带有编号和标题），所以页眉页脚元素可以用`pages: 'part'` / `pages: 'body'`专门作用于这一页或跳过它；PDF后端把篇加进书签大纲，排在它的各章上一级。正文为空（`:::part{…}`后面直接是`:::`）是常见情况，照样生成这一页；相邻的两篇从不共用一页。嵌套在另一篇中的`:::part`会并入外层的篇。
+用 `:::part{number="…" title="…"}` 开启一篇，用单独一行的 `:::` 结束；`number` 与 `title` 均可省略（默认 `''`）。容器内部的块级内容（常见为篇内导读或章节清单）会采用 `bodyStyle` 排在篇名页的单栏版心中，从 `margins.top` 起排；若篇幅超过一页，多余部分会顺延到普通页面。
 
-另有两个属性作用于篇中的各章。`style="<id>"`让这些章采用全书的某个章样式（见下文“篇采用章样式”）。`page=false`（也可写`no`、`0`或`off`）不为这一篇排篇名页，就像`parts.page: false`对所有篇所做的那样：容器的内容不排，篇的编号、标题、调色板和样式从后面的内容起生效，不另起页。它适合不设篇名页而接着排的篇，比如其他篇都有篇名页的书的后置部分。这个属性只能去掉篇名页：`parts.page`为`false`时，任何`:::part`行都不会开篇名页。
+正文留空（`:::part{…}` 紧接 `:::`）是最常见的写法，照样会生成完整的篇名页；相邻的两篇绝不会并到同一页上，而嵌套在另一篇内的 `:::part` 则会并入外层篇。每个篇名页都带有 `role: 'part'`（且 `VDTPage.partInfo` 包含编号和标题），因此页眉页脚元素可通过 `pages: 'part'` 或 `pages: 'body'` 精准锁定或避开篇名页。PDF 导出也会将每一篇生成为顶级书签大纲节点，统领其下的各章。
 
-第三个属性`palette="<id>=<hex>[, <id>=<hex>…]"`给篇指定自己的颜色：在篇名页以及其后直到下一篇的每一页上，凡是链接到这些调色板id的设计颜色（页眉、页脚、章首色带、篇名页设计和左页设计），都改用篇给出的值，不再用文档调色板的值。这样，书的各部分不必另做设计，就能给角标、书眉圆点和章首色带换上各自的颜色：`:::part{number="II" title="…" palette="band=#f6c297"}`。正文流的颜色也随之变化。在这些页面上，凡是等于某个被覆盖条目基准值的颜色都改用篇的值，包括：标题，粗体、斜体和引用的颜色，项目符号和列表编号，题注标签和题注色条，表格的文字、线条和填充（表头、表体、斑马纹行以及单元格自己的填充），标注框的背景、边框、色条和标题，以及行内标签的填充、轮廓和文字；因此把`headings.levels[1].color`链接到`band`，每个部分的标题就会用各自的颜色排出。行内色块保留其中写明的颜色。各组之间用逗号、分号或空格分隔，id和颜色之间用`=`或`:`连接，`#`可以省略。篇在结束行之后继续生效：`{partTitle}`、`{partNumber}`和调色板随正文流进入其后的各章，并通过`continuationAfter()`报告的`continuation.part`进入单独排版的章，所以一个部分的第二章在书眉中显示该部分的方式与第一章完全相同。
+**控制单篇行为的属性**。除 `number` 和 `title` 外，还有两个属性会影响篇名页与所属章节：
 
-两个调色板条目可以有相同的基准值，而在篇中取不同的值：篇只覆盖其中一个，或给两者不同的颜色。单看数值，无法判断正文流中的某个颜色来自哪个条目，所以引擎把流中的每个颜色与可能产生它的设置对应起来，取这些设置所链接的值。以下各项分别处理：
+- **`style="<id>"`**：让本篇统领的各章统一采用全书的某个章样式（详见下文“篇采用章样式”）。
+- **`page=false`**（亦可写为 `no`、`0` 或 `off`）：单独关闭这一篇的篇名页，效果相当于局部设置 `parts.page: false`。容器体不再排出，编号、标题、调色板与章样式不分页直接从后续内容起生效，适合用于全书其余篇都带篇名页、但后记或附录不需要独立扉页的场景。注意，此属性只能关掉篇名页；当全局 `parts.page` 为 `false` 时，任何 `:::part` 都不会再开启篇名页。
 
-- 一个块的文字颜色：文字颜色，粗体、斜体和引用的颜色，列表标记（项目符号或编号）以及编号后的分隔符。假设`bodyText.color`链接到`ink`、`bodyText.boldColor`链接到`accent`，两者都是`#1a1a1a`，那么带`palette="accent=#b8413d"`的篇会给粗体片段换色而保留正文颜色；如果链接到`accent`的是`unorderedLists.color`，它就给项目符号换色而保留列表项的文字；
-- 每一级标题，以及每个设了颜色的标题样式；
-- 目录行的文字、编号，以及它的页码和副标题；
-- 每个标注框样式中的填充（背景、色条、页签）、边框、线条（标记和页签的线条）和文字（标题、图标、标记字形、页签）；
-- 每个表格样式、行内标签样式和题注样式的每一种颜色。命名表格样式与`tableStyle`分开，资源类型的题注样式与`captionStyle`分开。单元格自己的填充按它自己的链接处理。
+**篇级调色板（`palette`）**。通过 `palette="<id>=<hex>[, <id>=<hex>…]"`（例如 `:::part{number="II" title="…" palette="band=#f6c297"}`），无需为各篇复制多套设计模板，就能让整篇瞬间换上专属主题色。多组键值间可用逗号、分号或空格分隔，id 与色值间可用 `=` 或 `:`，`#` 可省略。
 
-仍有一种情况按数值判断：不同位置的设置给一个块设定同一种颜色。例如`bodyText.color`、`bodyText.blockquote.color`、段落样式的`color`和标注框样式的`body.color`都设定块的文字颜色。当其中两个链接到基准值相同的条目，而篇把它们区分开时，颜色取覆盖值（两个都被覆盖时取最后写的那个）。遇到这种情况，请给这些条目各自不同的基准值。
+从该篇名页起直到下一篇之前，所有页上链接到被覆盖调色板 id 的设计颜色（页眉、页脚、章首色带、篇名页设计及左页设计）都会自动切换为本篇色值。正文流中的色彩也随之联动：凡是取值等于被覆盖条目基准值的流颜色都会一并改用新色，涵盖标题、粗体/斜体/引用色、项目符号与编号、题注标签与色条、表格文字/线条/填充（表头、表体、斑马纹及单元格自定义填充）、标注框（背景、边框、色条、标题）以及行内标签（填充、边框、文字）。行内色块则始终保留字面色值。由于篇的状态在结束行后继续延续，`{partTitle}`、`{partNumber}` 与调色板会通过 `continuationAfter()` 返回的 `continuation.part` 顺畅流入后续各独立章，确保同一篇里后面的章和第一章一样拥有统一的书眉与色彩。
+
+**当两个调色板条目基准色相同时**。即使两个条目在全局调色板中碰巧共用同一个十六进制基准色（例如同为 `#1a1a1a`），只要篇里只覆盖了其中之一或赋予了不同新色，Postext 依然能在绝大多数位置准确区分它们，因为引擎会追溯每处颜色对应的配置项：
+
+- **块内文字角色**：正文字色、粗体、斜体与引用色、列表标记（符号或编号）以及编号分隔符各自独立判定。若 `bodyText.color` 链接到 `ink`、`bodyText.boldColor` 链接到 `accent`（两者基准色都是 `#1a1a1a`），那么 `palette="accent=#b8413d"` 只会给粗体字换色，正文依然保持原色；若链接到 `accent` 的是 `unorderedLists.color`，则只给项目符号换色。
+- **标题**：每一级标题，以及每一个单独设了颜色的标题样式，均独立追踪。
+- **目录**：目录条目文字、编号、页码与副标题各自独立追踪。
+- **标注框**：每个标注框样式内的填充（背景、色条、页签）、边框、线条（标记线与页签线）和文字（标题、图标、标记字形、页签）均分开处理。
+- **表格、行内标签与题注**：每个命名表格样式（独立于 `tableStyle`）、行内标签样式与按资源类型配置的题注样式（独立于 `captionStyle`）各自独立判定；单元格自身的填充遵循它自己的调色板链接。
+
+唯一仍需按数值比对的场景，是多个不同配置位置刚好控制着同一个块级文本角色——例如 `bodyText.color`、`bodyText.blockquote.color`、段落样式的 `color` 与标注框样式的 `body.color`。若其中两项链接到基准色相同的不同条目、且某篇把它们拆成了两种颜色，则采取覆盖后的颜色（若都被覆盖，则取最后写入的那一项）。遇到需要独立分色的场合，建议为这些条目设定彼此不同的基准色。
 
 ```ts
 const resolved = resolvePartsConfig(config.parts, resolvedPage, resolvedBodyText, resolvedUnorderedLists, resolvedOrderedLists);
-// => margins从页面补全，bodyStyle取自正文和列表配置
+// => 从页面配置补全 margins，并从正文与列表配置补全 bodyStyle
 
 const minimal = stripPartsDefaults(config.parts);
-// => 只剩静态默认值时为undefined
+// => 仅剩静态默认值时返回 undefined
 ```
 
 
 ## 标题样式
 
-`headingStyles`属性声明命名样式，文档用`# Title {style="<id>"}`把它套用到标题上。样式做两件事。一是覆盖标题所在级别的字体样式、设计和编号，即级别条目中除`level`之外的所有字段（字体、字号、颜色、`breakBefore`、`span`、`advancedDesign`、`textTransform`、`hidden`、`numberingTemplate`…）；二是管理标题开启的**区段**：从这个标题到下一个同级或更高级标题（设了`sectionEnd: 'heading'`时为下一个任意级别的标题）之间的页面，采用该样式的书眉、页面几何、正文字体样式和调色板。这样，一本双栏、用阿拉伯数字编号的手册，不需要第二套配置，就能放进风格不同的前辅文：序言排成一个宽栏，用罗马数字页码，配蓝色色带。
+全书的顶级节未必都走千篇一律的章首版式：双栏技术手册里的序言可能需要排成宽幅单栏、配罗马数字页码与钢蓝色色带；附录需要用字母编号；穿插在章内的全出血地图或图版则不应篡改页眉里的当前章名。通过 `headingStyles`，你可以预先定义命名样式，再在标题行上用 `# Title {style="<id>"}` 随时调用。
+
+标题样式同时掌控两个层面：
+
+1. **标题本身**：可覆盖所在级别除 `level` 之外的一切字段——字体、字号、颜色、`breakBefore`、`span`、`advancedDesign`、`textTransform`、`hidden`、`numberingTemplate` 等。
+2. **标题开启的区段**：为从该标题起、直至下一个同级或更高级标题（若设了 `sectionEnd: 'heading'` 则至下一个任意级别标题）之间的所有页面，统一定制书眉、页边距、分栏版式、正文样式与调色板。
 
 ```ts
 const config: PostextConfig = {
@@ -1334,84 +1373,86 @@ const config: PostextConfig = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>供标题行上的<code>{'{style="…"}'}</code>引用的标识符。id未知时标题不受影响。</td>
+      <td>供标题行上的 <code>{'{style="…"}'}</code> 引用的标识符。若 id 未知，标题保持原级别样式不变。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>便于阅读的名称（仅用于编辑器界面）。</td>
+      <td>便于阅读的名称（仅在编辑器界面中显示）。</td>
     </tr>
     <tr>
       <td><code>numbered</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>标题是否计数：推进所在级别的计数器（<code>numberingTemplate</code>的编号、资源编号中的<code>{'{h1}'}</code>）、<code>{'{chapterNumber}'}</code>背后的章序号，以及目录中印出的编号。序言、作者名单、索引设为<code>false</code>：它们之后的第一个编号章仍是第1章，它们各页上的<code>{'{chapterNumber}'}</code>为空。</td>
+      <td>是否参与级别计数（推进 <code>numberingTemplate</code> 编号、资源编号中的 <code>{'{h1}'}</code>、<code>{'{chapterNumber}'}</code> 背后的章序号以及目录编号）。序言、作者名录或索引通常设为 <code>false</code>，让后面的第一个正式章仍从第 1 章起算，且这些不编号页面上的 <code>{'{chapterNumber}'}</code> 为空。</td>
     </tr>
     <tr>
       <td><code>toc</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>:::toc</code>是否列出该标题。单个标题可以用<code>{'{toc="false"}'}</code> / <code>{'{toc="true"}'}</code>覆盖它。</td>
+      <td><code>:::toc</code> 是否收录此类标题。单个标题可用 <code>{'{toc="false"}'}</code> 或 <code>{'{toc="true"}'}</code> 单独覆写。</td>
     </tr>
     <tr>
       <td><code>runningChapter</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>这种样式的一级标题是否成为当前章，即在它所在页及之后各页上，<code>{'{chapterTitle}'}</code>、<code>{'{chapterNumber}'}</code>、<code>{'{attr.<key>}'}</code>及其<code>…AtTop</code>形式所指的那一章。章内以一级标题排的图版、地图或封面设为<code>false</code>：书眉跳过它（它自己那一页也一样），继续显示被它打断的那一章；它也不设置<code>h1</code>检索词。<code>numbered</code>时它仍然计数（它自己的设计读取它自己的<code>{'{chapterNumber}'}</code>），<code>toc</code>时仍然列入<code>:::toc</code>。如果同时设了<code>toc: false</code>，它就不生成PDF书签：放在章首页前一页的图版不占书签，书签只留给各章。其他级别的标题忽略此项。保持默认时，图版之后各页印的是图版的标题。<code>numbered: false</code>的序言或引子仍然自成一章，保持默认即可。这个选项只改变占位符所指的章：样式照样像所有标题样式那样开启自己的区段，所以直到下一个一级标题为止，各页采用图版样式的书眉槽位、页边距、栏、正文样式和调色板（样式未设置的项取文档的），而不是被打断的那一章所开启的样式区段的设置。在逐章排版的书中，书眉不会从一个章文件带到下一个，所以位于文件开头的图版，在该文件第一个章标题出现之前，章占位符都是空的。</td>
+      <td>此样式的一级标题是否刷新“当前章”（即本页及后续各页上 <code>{'{chapterTitle}'}</code>、<code>{'{chapterNumber}'}</code>、<code>{'{attr.<key>}'}</code> 及其 <code>…AtTop</code> 形式所读取的章）。对于章中以一级标题排入的图版、地图或插页，请设为 <code>false</code>：这样包括它自己那一页在内的书眉都会跳过它，继续显示被打断的章名，也不触发 <code>h1</code> 检索词。若 <code>numbered</code> 为真它仍会计数（自身设计中仍可读取自己的 <code>{'{chapterNumber}'}</code>），若 <code>toc</code> 为真仍会列入目录；与 <code>toc: false</code> 联用则同时不生成 PDF 书签，让书签只保留正文章节。其他级别标题忽略此项。带有 <code>numbered: false</code> 的序言或引子本身就是独立章节，保持默认 <code>true</code> 即可。注意：此项仅影响章占位符，样式照样会开启自己的区段——直到下一个一级标题前，各页会使用图版样式的书眉、页边距、分栏、正文样式与调色板（未设项回退至文档默认，而非被打断那一章的区段）。在逐章排版的书中，书眉不跨文件传递，因此位于文件开头的图版在首个章标题出现之前，章占位符均为空。</td>
     </tr>
     <tr>
       <td><code>sectionEnd</code></td>
       <td><code>'level' | 'heading'</code></td>
       <td><code>'level'</code></td>
-      <td>样式开启的区段在何处结束。<code>'level'</code>：在下一个同级或更高级标题处。<code>'heading'</code>：在下一个任意级别的标题处。封面或书名页作为全书唯一的一级标题，各章为二级标题时，用<code>'heading'</code>：它的书眉（通常为空）、页边距、分栏、正文样式和调色板在第一章处停止，而不是延续到全书。标题本身的设计、编号和当前章不受影响。见此表下方的示例。自 postext 1.45 起。</td>
+      <td>决定此样式开启的区段在何处收尾。<code>'level'</code> 在下一个同级或更高级标题处结束；<code>'heading'</code> 在紧接着的下一个任意级别标题处结束。当全书只有一个一级标题作为封面或扉页、下面直接接二级章标题时，务必设为 <code>'heading'</code>，这样封面的空白书眉、特殊边距与配色才会在第一章处及时收住，不至于延续到全书。标题本身的设计、编号与当前章不受影响（参见下例）。自 postext 1.45 起支持。</td>
     </tr>
     <tr>
       <td>级别字段</td>
-      <td>同<code>headings.levels[]</code></td>
-      <td>该级别的值</td>
-      <td><code>fontFamily</code>、<code>figureStyle</code>、<code>fontSize</code>、<code>lineHeight</code>、<code>fontWeight</code>、<code>italic</code>、<code>color</code>、<code>marginTop</code>、<code>marginBottom</code>、<code>snapToGrid</code>、<code>regainGrid</code>、<code>snapTopToGrid</code>、<code>numberSeparator</code>、<code>numberPosition</code>、<code>breakBefore</code>、<code>span</code>、<code>spanBreak</code>、<code>advancedDesign</code>、<code>textTransform</code>、<code>letterSpacing</code>、<code>lineSpan</code>、<code>indent</code>、<code>firstLineIndent</code>、<code>jidori</code>、<code>dropCap</code>、<code>hidden</code>：设置了哪一项，这种样式的标题就用它替换标题级别的值（<code>dropCap: false</code>去掉级别的首字下沉）。<code>breakBefore</code>逐个字段合并到级别的设置上：只设<code>parity</code>的样式保留级别的<code>enabled</code>，只设<code>enabled: true</code>的样式保留级别的奇偶（postext 1.4及以前，缺少的字段取自不断页的默认值）。在这里设置的<code>figureStyle</code>作用于使用该样式的级别的字体族（见[数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)）。</td>
+      <td>同 <code>headings.levels[]</code></td>
+      <td>该级别默认值</td>
+      <td>支持覆盖 <code>fontFamily</code>、<code>figureStyle</code>、<code>fontSize</code>、<code>lineHeight</code>、<code>fontWeight</code>、<code>italic</code>、<code>color</code>、<code>marginTop</code>、<code>marginBottom</code>、<code>snapToGrid</code>、<code>regainGrid</code>、<code>snapTopToGrid</code>、<code>numberSeparator</code>、<code>numberPosition</code>、<code>breakBefore</code>、<code>span</code>、<code>spanBreak</code>、<code>advancedDesign</code>、<code>textTransform</code>、<code>letterSpacing</code>、<code>lineSpan</code>、<code>indent</code>、<code>firstLineIndent</code>、<code>jidori</code>、<code>dropCap</code> 与 <code>hidden</code> 中任意字段（设 <code>dropCap: false</code> 可取消级别的首字下沉）。其中 <code>breakBefore</code> 按字段合并到级别配置上：只改 <code>parity</code> 会保留级别的 <code>enabled</code>，只写 <code>enabled: true</code> 会保留级别的奇偶（postext 1.4 及以前缺失字段回退为不分页）。此处设置的 <code>figureStyle</code> 作用于该级标题所用的字体族（见 [数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)）。</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
-      <td>该级别的模板</td>
-      <td>这种样式的标题所用的编号模板，取代所在级别的模板（记号与<a href="/zh/docs/configuration-headings#按级别覆盖"><code>levels[].numberingTemplate</code></a>相同）。计数器仍是该级别的：五章之后使用<code>'Appendix {'{1:A}'}'</code>的附录样式会印出<em>Appendix F</em>，所以要在第一个附录上用<code>{'{startAt=1}'}</code>重新计数。<code>''</code>不印编号，但标题照样计数：对于没有模板的一级标题，连目录和<code>{'{chapterNumber}'}</code>显示的章序号也不印。编号会出现在正文流、样式设计中的<code>{'{number}'}</code>、目录和<code>{'{chapterNumber}'}</code>中。</td>
+      <td>该级别模板</td>
+      <td>覆盖所在级别的编号模板（记号语法同 <a href="/zh/docs/configuration-headings#按级别覆盖"><code>levels[].numberingTemplate</code></a>）。底层计数器仍与级别共用：五章之后的附录若用 <code>'Appendix {'{1:A}'}'</code> 会印出 <em>Appendix F</em>，因此请在第一个附录上加 <code>{'{startAt=1}'}</code> 重置计数。设为空字符串 <code>''</code> 则不印出编号，但计数器照常递增（对于无模板的一级标题，目录与 <code>{'{chapterNumber}'}</code> 也不会印出章序号）。格式化后的编号会同步出现在正文流、设计槽位的 <code>{'{number}'}</code>、目录与 <code>{'{chapterNumber}'}</code> 中。</td>
     </tr>
     <tr>
       <td><code>header</code>、<code>footer</code></td>
       <td><code>DesignSlot</code></td>
-      <td>文档的设置</td>
-      <td>区段各页的书眉，在这些页上取代<code>header</code> / <code>footer</code>（元素的<code>parity</code>和<code>pages</code>过滤仍然有效）。空槽位会去掉书眉。</td>
+      <td>文档设定</td>
+      <td>替换区段内各页的页眉或页脚（元素自身的 <code>parity</code> 与 <code>pages</code> 过滤依然有效）。传入空槽位（<code>&#123; elements: [] &#125;</code>）即可彻底隐藏书眉。</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
-      <td>页面的页边距</td>
-      <td>区段各页的版心；未设置的一边沿用页面的页边距，<code>mirror</code>也一样。它在区段开启的页面上生效，所以要与<code>breakBefore</code>配合使用。</td>
+      <td>页面页边距</td>
+      <td>覆盖区段各页的版心边距；未设置的一边及 <code>mirror</code> 规则继承 <code>page.margins</code>。版心作用于整页，建议与 <code>breakBefore</code> 配合使用。</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td><code>LayoutConfig</code></td>
       <td><code>layout</code></td>
-      <td>区段各页的分栏（<code>layoutType</code>、<code>gutterWidth</code>…）：例如在双栏的书里把序言排成一个宽栏。它的<code>columnRule</code>画在区段的各页上，未设置的字段取文档<code>layout.columnRule</code>的值，所以只改分栏的区段会保留文档的栏线（参见<a href="/zh/docs/configuration-page-layout#栏线">栏线</a>）。</td>
+      <td>覆盖区段各页的分栏配置（<code>layoutType</code>、<code>gutterWidth</code> 等），例如在双栏书中把序言排成宽幅单栏。区段内绘制的 <code>columnRule</code> 若未写全子字段，会从文档 <code>layout.columnRule</code> 继承，因此只改栏数时原有栏线依然保留（参见 <a href="/zh/docs/configuration-page-layout#栏线">栏线</a>）。</td>
     </tr>
     <tr>
       <td><code>bodyStyle</code></td>
       <td><code>PartsBodyStyleConfig</code></td>
-      <td>继承<code>bodyText</code></td>
-      <td>区段中段落、引用块和列表的字体样式，字段与<a href="#篇">parts.bodyStyle</a>相同。</td>
+      <td>继承 <code>bodyText</code></td>
+      <td>覆盖区段内段落、引文块与列表的字体样式，可用字段与 <a href="#篇">parts.bodyStyle</a> 完全相同。</td>
     </tr>
     <tr>
       <td><code>palette</code></td>
       <td><code>Record&lt;string, string&gt;</code></td>
       <td><code>{'{}'}</code></td>
-      <td>区段各页的调色板覆盖（id → 十六进制色值），叠加在当前篇的覆盖之上。机制与篇的<code>palette</code>属性相同，作用范围也相同：不仅作用于排在这些页上的设计槽位（书眉、章首色带，即所有链接到被覆盖id的颜色），也按数值作用于正文流。凡是等于某个被覆盖条目基准值的流颜色都改用区段的值，包括：标题，粗体、斜体和引用的颜色，项目符号和列表编号，题注标签和题注色条，表格的文字、线条和填充，标注框的背景、边框、色条和标题，以及行内标签的填充、轮廓和文字。这与篇的规则一样，两个条目共用基准值时也按同样的规则处理（见<a href="#part容器"><code>:::part</code>容器</a>）。行内色块保留其中写明的颜色。页面底色也随之改变：<code>page.backgroundColor</code>链接到被覆盖的条目（或者没有链接、但取值等于该条目的基准值）时，区段各页以区段的值铺底，报纸的财经版因此印成鲑粉色，其余各页仍为白色。自postext 1.18起。链接到某个条目的页面底色只跟随该条目：区段覆盖另一个基准值相同的条目时，纸色保持不变（自postext 1.82.1起）。</td>
+      <td>区段范围的调色板覆盖（id → 十六进制色值），叠加在当前篇的覆盖之上。作用机制与范围完全等同于篇的 <code>palette</code> 属性：既更新设计槽位颜色，也按追溯与匹配规则更新正文流颜色（共享基准色的消歧规则同 <a href="#part容器"><code>:::part</code>容器</a>），行内色块保持字面色不变。纸张底色亦会随动：若 <code>page.backgroundColor</code> 链接到被覆盖条目（或未链接但数值正好相等），区段页便会换上新纸色——就像报纸里印成鲑粉色的财经专版（自 postext 1.18 起）。当 <code>page.backgroundColor</code> 显式链接到某一条目时，它只跟随该条目，不受同基准色其他条目覆盖的影响（自 postext 1.82.1 起）。</td>
     </tr>
   </tbody>
 </table>
 
-区段在下一个同级或更高级标题处结束：带样式的标题之后出现不带样式的`#`，就回到文档的书眉和页面几何；带样式的标题则开启它自己的区段。区段为凑奇偶留下的空白页属于该区段，这一点与章标题相同。设了`sectionEnd: 'heading'`后，区段在下一个任意级别的标题处结束，作为全书唯一一级标题的封面正需要这样：
+**干脆地结束区段**。通常，带样式的区段在遇到下一个同级或更高级标题时结束：不带样式的 `#` 会把版面恢复为文档默认设置，而另一个带样式的 `#` 则开启新的区段。区段自身因凑奇偶产生的空白页同样沿用该区段的样式。
+
+如果全书只有一个一级标题（例如封面），后面全是以二级标题起头的各章，务必设置 `sectionEnd: 'heading'`，让区段在第一章开始时及时收尾：
 
 ```ts
 headingStyles: [
@@ -1427,20 +1468,22 @@ headingStyles: [
 …
 ```
 
-封面页不印书眉，从“灯室”起，各页重新采用文档的页眉和页脚。若取默认值`'level'`，封面的区段会延续到下一个一级标题，而这本书没有下一个一级标题，于是全书没有一页带书眉。
+这样封面不会印出书眉，从“灯室”起各页便恢复全书正常的页眉与页脚。若保持默认的 `'level'`，封面区段会一直等到下一个一级标题才结束——结果导致整本书都没有书眉。
 
-**分页符不能代替标题自身的分页**。样式继承所在级别的`breakBefore`（一级的默认值是`{ enabled: true, parity: 'always-odd' }`），标题无论出现在哪里都会执行它，紧跟在`:::pagebreak`之后也一样。分页符开启新页，标题随后仍然要求落在跨页中它那一侧。使用`parity: 'odd'`时，如果分页符开启的是左页，后面会再跟一张空白页，标题从下一个右页开始。使用`'always-odd'`时还会多出分隔空白页，而分页符不起任何作用，因为标题本来就会开启那一页。如果一个样式要从手动分页开启的那一页开始，比如扉页之后的目录页，就关掉它自己的分页：
+**手动分页符与 `breakBefore`**。标题样式会继承所在级别的 `breakBefore`（一级标题默认为 `{ enabled: true, parity: 'always-odd' }`），哪怕紧跟在 `:::pagebreak` 后面也照样执行。手动分页符先翻到新的一页，随后标题又按自己的奇偶规则要求落在跨页的指定一侧：用 `parity: 'odd'` 时若恰好翻到了左页，前面就会多出一张空白页；用 `'always-odd'` 时则会强插分隔空白页，反而让手写的分页符形同虚设。
+
+若希望标题直接落在前面 `:::pagebreak` 翻开的那一页上（比如扉页后面的目录页），请关掉它自己的 `breakBefore`：
 
 ```ts
 headingStyles: [
-  // 从正文安排的位置开始：即前面的`:::pagebreak`开启的那一页。
+  // 直接从正文安排的位置起排：即紧接前面 `:::pagebreak` 开启的新页。
   { id: 'contents', numbered: false, toc: false, breakBefore: { enabled: false } },
 ],
 ```
 
-如果想独占一页又不指定左右，改用`breakBefore: { parity: 'any' }`，并去掉`:::pagebreak`。
+反之，如果只是想让标题独占新页、不讲究左右奇偶，直接设 `breakBefore: { parity: 'any' }` 并删掉多余的 `:::pagebreak` 即可。
 
-**页面属于哪个区段**。书眉和调色板按页选择，而不是按标题选择。一页采用该页上最后一次区段切换之后生效的区段：一个区段结束、另一个区段在同一页开始时（比如词典中两个很短的字母部分），这一页使用第二个区段的书眉和调色板；带样式的区段在页中遇到不带样式的标题而结束时，这一页回到文档的设置。`{chapterTitle}`遵循同样的规则：两章交汇的页面显示后一章的标题。空白页遵循[章标题](/zh/docs/configuration-headings#空白页的归属)的规则：为凑奇偶留的空白页（`blankForParity`）属于其后开启的区段，`'always-odd'` / `'always-even'`断页添加的分隔页（`blankForForce`）属于其前的区段。篇名页会结束当前的区段。
+**一页归属于哪个区段**。书眉与调色板以“页”为单位结算，取该页**最后一次**区段切换之后生效的区段。假如两个很短的区段开在同一页上（例如词典里短短的几个字母词条节），这一页会采用后一个区段的书眉和调色板；如果带样式的区段在页中遇到普通标题结束，整页就回到文档默认设定。`{chapterTitle}` 遵循完全相同的规则，显示页内最后开启的那一章。空白页归属也与[章标题](/zh/docs/configuration-headings#空白页的归属)一致：为凑奇偶产生的空白页（`blankForParity`）归属后方新开启的区段，由 `'always-odd'` / `'always-even'` 强插的分隔空白页（`blankForForce`）归属前方旧区段。遇到篇名页时，当前区段一律结束。
 
 ```md
 # A {style="letter"}
@@ -1452,9 +1495,9 @@ Aardvark, abacus.
 Babble, badger… (runs on to the next page)
 ```
 
-两个字母都从第1页开始，所以第1页采用`B`区段的书眉：样式页眉里设置的书口索引标签在这一页上显示“B”，没有哪一页带“A”的标签。如果每个区段都需要自己的标签，就给每个区段单独一页（`breakBefore`）。
+由于 `A` 和 `B` 都从第 1 页开始，第 1 页最终采用 `B` 区段的书眉——书口索引标签会显示“B”，而没有任何一页显示“A”。只要每个区段需要独占页面与索引标签，为样式加上 `breakBefore` 即可。
 
-下面是排在编号章之后、用字母编号的附录，以及一张目录和PDF书签都列出、但页面上不印标题的献词页：
+**附录、隐式献词页与章中图版**。灵活组合 `numberingTemplate`、`hidden`、`numbered`、`toc` 与 `runningChapter`，就能利落地排出常见的前置与后置辅文：
 
 ```ts
 headingStyles: [
@@ -1477,25 +1520,25 @@ For M., who read every draft.
 # Raw data {style="appendix"}
 ```
 
-一级设为`numberingTemplate: '{1}.'`时，各章印作*1.*、*2.*…，附录印作*Appendix A*和*Appendix B*。献词开启自己的一页（按所在级别的`breakBefore`），只印出它的段落，但仍以*Dedication*出现在`:::toc`、`{chapterTitle}`书眉和PDF书签大纲中；给样式加上`toc: false`，就能把它排除在目录之外。章中间以一级标题排的图版或地图，需要的恰好与献词相反：使用`runningChapter: false`的样式（通常同时设`numbered: false`和`toc: false`），书眉就会保持在被它打断的那一章上。
+当一级标题设为 `numberingTemplate: '{1}.'` 时，正文章节印为 *1.*、*2.*…，附录则印为 *Appendix A* 与 *Appendix B*。献词页按一级标题的 `breakBefore` 独占一页，页内只印正文段落，同时仍以 *Dedication* 出现在 `:::toc`、`{chapterTitle}` 书眉和 PDF 书签大纲中（加上 `toc: false` 即可从目录剔除）。章中间用一级标题排入的图版或地图则恰恰相反：使用 `runningChapter: false`（通常配合 `numbered: false` 与 `toc: false`），书眉便会稳稳留在被打断的那一章上。
 
 ```ts
 const resolved = resolveHeadingStylesConfig(config.headingStyles, resolvedPage, resolvedBodyText, resolvedUnorderedLists, resolvedOrderedLists);
-// => 级别覆盖已规范化，margins从页面补全，bodyStyle取自正文
+// => 规范化级别覆盖项，并从页面与正文配置补全 margins 与 bodyStyle
 
 const minimal = stripHeadingStylesDefaults(config.headingStyles);
-// => 没有剩下任何样式时为undefined
+// => 未剩任何样式时返回 undefined
 ```
 
 ## 章样式
 
-如果一本书的各章外观不尽相同（附录排成双栏、字号更小，某一篇用另一种颜色印刷，词汇表有自己的书眉），就声明**章样式**，各章在自己的前置元数据中写出样式名来选用其一：
+如果一本书中不同章节的版面气质迥异——比如双栏小字的附录、换用专色印刷的参考资料区，或是带有独立书眉的词汇表——可以声明**章样式**，再让各章在自己的 YAML 前置元数据中按名选用：
 
 ```ts
 interface ChapterStyleConfig {
-  id: string;              // 章的前置元数据所写的名称。
-  name?: string;           // 用于显示的名称。
-  config: ConfigOverride;  // 它所改变的设置。
+  id: string;              // 章节前置元数据中填写的样式标识符。
+  name?: string;           // 界面中显示的友好名称。
+  config: ConfigOverride;  // 该样式覆盖的具体配置。
 }
 ```
 
@@ -1521,17 +1564,19 @@ chapterStyle: appendix
 # Appendix A
 ```
 
-样式的`config`像语言的层一样合并到全书的配置之上（见`mergeConfigLayers`）：对象逐键合并，颜色或长度整体取代，样式列表按`id`逐条合并，`null`去掉全书的某个值。因此，栏与页边距、排印以及段落、标题和方框样式、颜色与油墨、书眉与页码格式都可以逐章改变，而样式没有写到的部分仍沿用全书的设置。全书共用的设置始终沿用全书的：`page`中的成品尺寸、分辨率、裁切线和装订，以及语言和书写方向、数字、注册的字体和符号字体、资源类型、印制设置、PDF生成、查看器和检查。样式中写了其中任何一项，该项都会被忽略，配置警告会以`chapterStyleBookSetting`列出。在Sandbox中编辑样式时对这些设置所做的修改会写入全书。
+**配置如何合并**。章样式的 `config` 会像多语言层一样叠加到全书基础配置之上（参见 `mergeConfigLayers`）：对象逐键合并，颜色或尺寸整体替换，命名样式数组按 `id` 逐项合并，`null` 则清除继承来的全书设定，未写到的字段一律沿用全书默认。
 
-页码、计数器、注释和目录照常贯穿该章，与其他章无异。所有输出都会读取它：Canvas、PDF、EPUB、HTML、用`buildBundle`排出的文件包，以及用`buildDocument`单独排出的一章，因为引擎会应用正文所写的样式。在一本书中，只有第一章的前置元数据是全书的；后面各章的前置元数据会被清空，只留下其中的`chapterStyle:`行。标题的`{style="…"}`仍然叠加在章样式之上，作用于一个区段。
+因此，分栏、页边距、字号行距、段落/标题/标注框样式、配色与油墨、书眉以及页码格式都可以逐章灵活变化。唯独全书统一的根基设置始终锁定于全书层面，包括 `page` 中的成品尺寸、分辨率、裁切线与装订方式，以及文档语言、书写方向、数字样式、注册字体与符号字体、资源类型、印制设置、PDF 生成、阅读器和预检规则。若章样式中误写了这些全局项，引擎会忽略它们并给出 `chapterStyleBookSetting` 警告（在 Sandbox 中调整这些控件会直接写入全书配置）。
 
-Word导出也会读取它。在版式文档中，每章是一个Word节，带有其样式的页边距、分栏和页码；章节样式改变了文字外观的段落样式或字符样式，会有一个以该样式命名的专用版本（*Normal (Appendix)*），经过Word往返后依然保留；`chapterStyle:`行和`:::part`行从Word回来时保持原样。语义文档保留其朴素的A4页面，只为朴素设计下仍然排法不同的样式另起名称。在沙盒中，阅读整本书的HTML阅读器也按各章的样式排每一章。把整本书作为一个文档排版的程序要说明各章的位置（`content.chapters`）：引擎把同一样式的各章放在一起排，下一种样式的章从新的一页开始。
+**连续分页与全格式输出**。页码、计数器、脚注与目录都会平滑穿过不同的章样式，毫不中断。所有输出渠道均完整支持章样式：画布、PDF、EPUB、HTML、多章文件包（`buildBundle`），乃至通过 `buildDocument` 单独排版的一章——因为引擎会直接读取正文前置元数据中的声明。在整本多章书中，只有第一章的前置元数据负责定义全书元数据；后面各章的前置元数据都会被清净，仅保留 `chapterStyle:` 这一行。标题上的 `{style="…"}` 依然可以叠加在章样式之上，作用域为单个区段。
 
-在Sandbox中，版面设计面板顶部的章样式菜单（在多语言的书里，它在语言开关旁边）决定面板编辑什么：整本书，或书的某个样式。选中一个样式时，面板把它叠在整本书之上显示，你做的修改作为它与整本书的差异保存在该样式中；菜单下方的一行可以重命名样式、删除样式并回到整本书，菜单里的<strong>新建章样式</strong>用来新建样式。一章可以从章节面板里它的菜单选用样式，菜单会替它写入`chapterStyle:`行；该章的那一行会显示样式的名称。编辑样式时，样式设定的字段带有它的标记，标记的菜单可以取回整本书的值，或把样式的值设为整本书的值。在多语言的书中，样式保存在面板所编辑的那一层：所有语言的设置，或屏幕上的版本。采用所属篇样式的章会在它那一行显示该样式，它的菜单第一项显示为“所属篇的样式：…”。
+Word 导出同样完整支持章样式：在版式文档中，每章导出为独立的 Word 节并携带各自的页边距、分栏与页码格式；凡是被章样式改变了文字外观的段落或字符样式，都会生成以该样式命名的专属版本（如 *Normal (Appendix)*），即便往返 Word 编辑导回后，`chapterStyle:` 与 `:::part` 行也能完好保留。语义文档则维持素雅的 A4 页面，只为在朴素版式下仍有差异的样式另起名称。在 Sandbox 中，整书 HTML 阅读器会逐章应用对应样式；而将整本书作为单文档传入排版的宿主程序，只需通过 `content.chapters` 标明章节起止位置，引擎便会自动将同样式的连续章节归并排布，并在样式切换处另起新页。
+
+**在 Sandbox 中使用章样式**。在版面设计面板顶部，有一个章样式切换菜单（多语言图书中位于语言切换器旁），决定当前编辑的是“整本书”还是某一个“章样式”。选中某个样式时，面板将其叠加在全书之上实时预览，你的修改仅作为与全书的差异存入该样式；菜单下方可随时重命名、删除样式或切回整本书，菜单内的<strong>新建章样式</strong>则用来创建新样式。要为某一章指定样式，只需在章节面板打开该章菜单并选择样式即可——系统会自动写入 `chapterStyle:` 行，并在该章条目旁标出样式徽章（若继承自所属篇，菜单首项会提示“所属篇的样式：…”）。编辑样式时，被覆写的字段会带有专属标记，点开即可还原回全书值或将当前值同步为全书默认。在多语言图书中，章样式归属于面板当前正在编辑的那一层（全语言共享层或当前屏幕语种层）。
 
 ### 篇采用章样式
 
-一篇可以让它的所有章采用同一个样式：在`:::part`行用`style`写出样式，这一行开启的那一章以及其后直到下一篇的各章都采用该样式。
+如果想让某一篇统领的全部章节都套用同一个章样式，不必逐章填写前置元数据，只需在 `:::part` 起始行加上 `style` 属性即可。该样式会从这一行开启的章起效，一直延续到下一篇之前：
 
 ```markdown
 :::part{number="IV" title="附录" style="appendix"}
@@ -1540,4 +1585,8 @@ Word导出也会读取它。在版式文档中，每章是一个Word节，带有
 # 附录A
 ```
 
-章自己的`chapterStyle:`优先于所属篇的样式；没有写样式的篇，其各章采用全书的设置。`:::part`行放在开启这一篇的那一章开头、标题之前：如果在该章正文开始之后才写样式，会产生`partStyleMidChapter`警告，样式从下一章开始生效。单独排版的章从接续信息（`continuationAfter()`返回的`continuation.part.style`）取得所属篇的样式，与篇的标题和调色板一样。`chapterStyle:`或某一篇写了`chapterStyles`中没有的样式时，会产生`chapterStyleUnknown`警告，该章采用全书的设置。postext 1.78 中用于在章内切换样式的`::section{style="…"}`行已不再读取：其后的正文留在本章中，按本章的设置排版，该行会引发`partStyleMidChapter`警告；请把这段正文做成采用该样式的篇中独立的一章，或为其指定`chapterStyle:`。
+章节自身的 `chapterStyle:` 永远优先于所属篇的样式；若后续某篇未指定 `style`，其下各章即恢复使用全书默认设置。
+
+请务必将带样式的 `:::part` 行放在开启该篇那一章的最开头、章标题之前：若在正文已经开始后的章中位置才切换样式，会触发 `partStyleMidChapter` 警告，且样式会推迟到下一章才开始生效。单独排版的章则会通过 `continuationAfter()` 返回的 `continuation.part.style` 自动取得所属篇的样式，逻辑与篇标题及调色板完全一致。
+
+如果 `chapterStyle:` 或某篇引用了 `chapterStyles` 中未声明的 id，引擎会报告 `chapterStyleUnknown` 警告并回退到全书设定。另请注意，postext 1.78 中曾在章内切换样式的 `::section{style="…"}` 指令现已停用：其后正文仍留在本章按原样式排版，同时触发 `partStyleMidChapter` 警告；如需切换版式，请将该段拆为独立章节放入带样式的篇中，或直接为其配置 `chapterStyle:`。

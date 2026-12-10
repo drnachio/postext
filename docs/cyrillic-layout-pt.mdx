@@ -3,25 +3,27 @@
 export const metadata = {
   title: 'Composição em cirílico',
   sidebarTitle: 'Composição em cirílico',
-  description: 'Como o Postext compõe o russo, o ucraniano, o bielorrusso, o búlgaro, o sérvio, o macedônio e os demais idiomas escritos em cirílico: hifenização, palavras que ficam juntas, diálogos, notas numeradas por página, títulos de tabela, numeração com letras, números por extenso, citações segundo a GOST, formatos de folha e lombadas',
+  description: 'Como o Postext compõe russo, ucraniano, bielorrusso, búlgaro, sérvio, macedônio e outros idiomas em cirílico: hifenização, palavras inseparáveis, diálogos, notas por página, títulos de tabela, numeração e normas GOST',
   lang: 'pt',
   lastUpdated: '2026-12-02',
   readingTime: '14 min',
   order: 35,
-  plainSummary: "Esta página explica como o Postext compõe livros em russo e nos demais idiomas escritos com letras cirílicas. O idioma do documento define quase tudo: onde as palavras são divididas, quais palavras curtas ficam com a seguinte, como as notas são numeradas e como as tabelas recebem título. Cada idioma segue o seu próprio costume, de modo que um livro sérvio não se parece com um russo. Todas essas configurações podem ser mudadas. A página termina com exemplos em vários idiomas e com os limites que restam.",
+  plainSummary: "Esta página mostra como o Postext diagrama livros em russo e nos demais idiomas escritos no alfabeto cirílico. Basta definir o idioma do documento para o motor aplicar quase todas as regras de ofício, da hifenização e das palavras que não se separam até a numeração das notas e os títulos de tabela. Como cada país tem seus próprios costumes editoriais, um livro sérvio segue convenções diferentes das de um livro russo. Você pode ajustar qualquer uma dessas preferências na configuração. Ao final, reunimos exemplos práticos em seis idiomas e os limites atuais do suporte.",
 };
 
 # Composição em cirílico
 
-**Uma página russa é reconhecida antes de ser lida: pelos recuos, pelos travessões, pelos asteriscos no pé e pelas palavras que ela se recusa a separar.**
+**Você reconhece uma página russa antes mesmo de lê-la: pelos recuos em cada parágrafo, pelos travessões de diálogo, pelos asteriscos no pé da página e pelas palavras que nunca se separam no fim da linha.**
 
-O Postext compõe os idiomas escritos em cirílico com o mesmo Markdown e a mesma configuração de qualquer outro, da esquerda para a direita, com o algoritmo de quebra de linha descrito em [Justificação](/pt/docs/justification). O que muda é o costume. Os editores e compositores de Moscou, Kiev, Sófia ou Belgrado trabalham com regras próprias, e o idioma do documento as traz: `locale: 'ru'` dá a um livro as notas, os títulos de tabela, os vínculos entre palavras e os textos embutidos que um compositor russo usaria. Esta página lista o que cada idioma recebe, a configuração por trás e como mudá-la. A [referência de configuração](/pt/docs/configuration-language#idioma-do-documento) tem todas as chaves com o seu padrão.
+Para compor idiomas em cirílico, o Postext usa o mesmo Markdown e a mesma estrutura de configuração de qualquer outro livro, correndo da esquerda para a direita com o algoritmo de quebra de linha descrito em [Justificação](/pt/docs/justification). O que muda é a tradição editorial. Editores e tipógrafos de Moscou, Kiev, Sófia ou Belgrado seguem convenções próprias de diagramação, e o código do idioma se encarrega de aplicá-las: `locale: 'ru'`, por exemplo, já configura notas, títulos de tabela, vínculos entre palavras e textos de interface como um preparador russo esperaria. A seguir, você vê o que cada idioma traz por padrão, como tudo funciona por trás e onde ajustar cada detalhe — e pode conferir todas as chaves na [referência de configuração](/pt/docs/configuration-language#idioma-do-documento).
 
-As regras do russo seguem a *Справочная книга редактора и корректора* de Milchin e Cheltsova, as normas GOST para livros e a prática da imprensa russa do século XX; as fontes estão listadas no final.
+No caso do russo, as regras seguem o manual clássico *Справочная книга редактора и корректора*, de Milchin e Cheltsova, as normas GOST para edição de livros e a prática tipográfica russa do século XX (todas as referências estão no fim da página).
+
+<Illustration name="CyrillicTypography" data='{"title":"Regras essenciais da tipografia editorial em cirílico","desc":"Aspas angulares russas, espaços finos inseparáveis junto ao travessão e hifenização adaptada ao cirílico.","caption":"O Postext aplica as convenções editoriais do cirílico sem precisar de ajustes manuais.","quotesTitle":"Aspas tipográficas","quotesSample":"«Текст „внутри“»","quotesNote":"Aspas angulares e aninhadas","dashTitle":"Travessão e espaços finos","dashSample":"Слово — слово","dashNote":"Espaço inseparável antes do travessão","hyphenTitle":"Hifenização","hyphenSample":"ти·по·гра·фи·ка","hyphenNote":"Padrões próprios para russo e outros"}' />
 
 ## Como começar um livro em cirílico
 
-Defina o idioma do documento e uma família tipográfica com letras cirílicas. Todo o resto desta página decorre do idioma ou tem um valor padrão:
+Para começar, basta definir o idioma do documento e escolher uma família tipográfica com suporte ao alfabeto cirílico. Todo o restante desta página já vem configurado pelo idioma ou parte de um padrão sensato:
 
 ```ts
 const config: PostextConfig = {
@@ -36,7 +38,7 @@ const config: PostextConfig = {
 };
 ```
 
-A etiqueta pode levar região (`ru-RU`, `uk-UA`, `sr-RS`). Um idioma escrito também em outra escrita segue os costumes do cirílico só quando a etiqueta dele é lida como cirílica: `sr` e `sr-Cyrl` são, `sr-Latn` não; `kk` e `mn` são, `kk-Latn` e `mn-Mong` não.
+Se quiser especificar o país, você pode incluir a região (`ru-RU`, `uk-UA`, `sr-RS`). Já nos idiomas escritos em mais de um alfabeto, as convenções do cirílico só entram em cena quando o código identifica essa escrita: `sr` e `sr-Cyrl` ativam as regras cirílicas, `sr-Latn` não; o mesmo vale para `kk` e `mn` em contraste com `kk-Latn` e `mn-Mong`.
 
 <table>
   <thead>
@@ -58,32 +60,36 @@ A etiqueta pode levar região (`ru-RU`, `uk-UA`, `sr-RS`). Um idioma escrito tam
   </tbody>
 </table>
 
-O servo-croata, o bósnio e o montenegrino escritos em cirílico (`sh-Cyrl`, `bs-Cyrl`, `cnr-Cyrl`) são lidos como sérvio. Qualquer outro idioma escrito em cirílico (tchuvache, osseto, uzbeque em cirílico…) recebe os costumes, sem padrões de hifenização próprios: defina `bodyText.hyphenation.enabled: false` e passe os [tipos de recurso](/pt/docs/configuration-resources) no idioma dele.
+O servo-croata, o bósnio e o montenegrino escritos em cirílico (`sh-Cyrl`, `bs-Cyrl`, `cnr-Cyrl`) seguem as regras do sérvio. Qualquer outro idioma em escrita cirílica — como tchuvache, osseto ou uzbeque em cirílico — herda as convenções gerais do bloco, mas sem dicionário próprio de hifenização: nesses casos, desative a partição automática (`bodyText.hyphenation.enabled: false`) e informe os [tipos de recurso](/pt/docs/configuration-resources) no idioma desejado.
 
 ## Hifenização em doze idiomas
 
-O russo, o ucraniano, o bielorrusso, o búlgaro, o sérvio e o mongol são divididos com os padrões do projeto hyph-utf8; o macedônio, o cazaque, o quirguiz, o tártaro, o basquir e o tadjique, que não têm padrões com licença aberta, pelas regras silábicas das suas ortografias. Em todos eles:
+Russo, ucraniano, bielorrusso, búlgaro, sérvio e mongol são hifenizados com os padrões do projeto `hyph-utf8`. Já macedônio, cazaque, quirguiz, tártaro, basquir e tadjique — que não contam com padrões de licença aberta — usam regras silábicas fiéis às suas ortografias. Em todos esses doze idiomas, o motor garante o seguinte:
 
-- nenhuma linha começa com ь, ъ ou um й que fecha sílaba, e nenhuma letra fica sozinha numa das pontas da palavra;
-- o apóstrofo pertence à palavra dele e nenhuma quebra cai ao seu lado (ucraniano *об’єднання*, bielorrusso *аб’ява*);
-- o acento é ignorado na busca da quebra e fica com a sua vogal (*за́мок*, *замо́к*);
-- um hífen opcional digitado no Markdown decide a palavra à mão.
+- nenhuma linha começa com ь, ъ ou com um й que fecha sílaba, e nenhuma letra fica isolada em qualquer ponta da palavra;
+- o apóstrofo faz parte da palavra e nunca admite quebra ao seu lado (como no ucraniano *об’єднання* ou no bielorrusso *аб’ява*);
+- o acento tônico é ignorado ao calcular os pontos de corte e acompanha sempre a sua vogal (*за́мок*, *замо́к*);
+- qualquer hífen opcional digitado no Markdown prevalece sobre a regra automática.
 
-Uma palavra dividida pelos padrões é lida como os seus leitores a dividem: em russo *типо-гра-фия*, em ucraniano *дру-кар-ня*, em búlgaro *кни-го-пе-чат*, em sérvio *штам-па-ри-ја*, em cazaque *мек-теп*, em mongol *хэв-лэл*. Um bloco em outro idioma usa os padrões desse idioma quando o contêiner o nomeia, `:::paragraphs{lang=uk}`, e o mesmo vale para um trecho isolado, `:ltr[…]{lang=uk}` (veja [Hifenização](/pt/docs/configuration-language#hifenização)).
+Cada palavra se divide exatamente como o leitor nativo espera: *типо-гра-фия* em russo, *дру-кар-ня* em ucraniano, *кни-го-пе-чат* em búlgaro, *штам-па-ри-ја* em sérvio, *мек-теп* em cazaque e *хэв-лэл* em mongol. Se um trecho vier em outra língua, basta declarar o idioma no contêiner (`:::paragraphs{lang=uk}`) ou no trecho em linha (`:ltr[…]{lang=uk}`) para aplicar os padrões correspondentes (veja [Hifenização](/pt/docs/configuration-language#hifenização)).
 
 ## Palavras que ficam juntas
 
-Os editores russos não separam certas palavras no fim da linha, e os das línguas vizinhas também não. `bodyText.wordTies` as mantém juntas (desde o postext 1.100):
+Na tradição editorial russa — e também nas línguas vizinhas —, certas palavras curtas e sinais gráficos não devem ficar órfãos no fim da linha nem abrir a linha seguinte. Desde o postext 1.100, a opção `bodyText.wordTies` preserva esses vínculos automaticamente:
 
-- **palavras curtas**: uma preposição, conjunção ou partícula de poucas letras fica com a palavra seguinte (*в лесу*, *и он*, *не знал*), e uma partícula enclítica com a anterior (*сказал бы*, *он же*);
-- **nomes**: as iniciais com o sobrenome, de um lado ou do outro (*А. С. Пушкин*, *Пушкин А. С.*);
-- **números**: um número com a sua unidade ou o seu sinal (*5 кг*, *XIX в.*, *1812 г.*, *№ 7*, *§ 3*) e os grupos de um número grande (*1 000 000*);
-- **abreviaturas**: as partes de *и т. д.* e *н. э.*, e uma abreviatura com o que ela anuncia (*рис. 5*, *с. 14*, *им. Чехова*);
-- **o travessão**, que não começa nenhuma linha: *жизнь — это*.
+- **palavras curtas**: preposições, conjunções e partículas breves permanecem ligadas à palavra seguinte (*в лесу*, *и он*, *не знал*), enquanto partículas enclíticas ficam presas à anterior (*сказал бы*, *он же*);
+- **nomes**: as iniciais nunca se separam do sobrenome, seja antes ou depois (*А. С. Пушкин*, *Пушкин А. С.*);
+- **números**: algarismos ficam unidos à sua unidade, século, ano ou sinal (*5 кг*, *XIX в.*, *1812 г.*, *№ 7*, *§ 3*), assim como os grupos de um número grande (*1 000 000*);
+- **abreviaturas**: expressões como *и т. д.* e *н. э.* não se partem, nem se desconectam do termo que introduzem (*рис. 5*, *с. 14*, *им. Чехова*);
+- **travessão**: nunca inicia uma linha, mantendo-se preso à palavra anterior (*жизнь — это*).
 
-Cada idioma tem a sua lista de palavras; um idioma sem lista (cazaque, quirguiz, tártaro, basquir, mongol) mantém os números, os nomes e o travessão. Os vínculos valem em parágrafos, títulos, legendas, notas e células de tabela, o que dispensa digitar espaços não separáveis ao longo de um livro inteiro.
+Cada idioma traz seu próprio repertório de palavras curtas; os idiomas sem lista própria (cazaque, quirguiz, tártaro, basquir e mongol) ainda mantêm protegidos nomes, números e travessões. Esses vínculos valem em parágrafos, títulos, legendas, notas e células de tabela — poupando você de digitar espaços inseparáveis ao longo do livro inteiro.
 
-A configuração aceita os níveis das outras [regras de composição](/pt/docs/configuration-text#texto-do-corpo): `'avoid'`, o padrão nesses idiomas, põe preço numa quebra ali com `wordTiePenalty` (uma palavra curta custa a metade), de modo que o algoritmo compõe o parágrafo de outra forma onde o espaçamento entre palavras permite; `'warn'` compõe as linhas como saem e informa cada quebra assim; `'allow'` desativa a regra. Com `'avoid'`, um vínculo do tipo estrito (um nome, um número, uma abreviatura, um travessão, uma palavra curta que abre a frase) que precisou ser quebrado gera um aviso `wordTie`; uma palavra curta não, porque uma coluna estreita nem sempre consegue mantê-la.
+Você controla o rigor da regra com os mesmos níveis das demais [regras de composição](/pt/docs/configuration-text#texto-do-corpo):
+
+- `'avoid'` (padrão nesses idiomas): atribui uma penalidade à quebra usando `wordTiePenalty` (palavras curtas custam metade), incentivando o algoritmo a redistribuir o parágrafo quando há folga no espaçamento. Se um vínculo estrito — nome, número, abreviatura, travessão ou palavra curta de início de frase — ainda precisar ceder, o motor emite um aviso `wordTie`; palavras curtas comuns passam sem aviso para não inundar colunas estreitas.
+- `'warn'`: compõe o parágrafo normalmente e apenas aponta cada vínculo quebrado.
+- `'allow'`: desativa a verificação por completo.
 
 ```ts
 bodyText: { wordTies: 'avoid', wordTiePenalty: 100000 } // linhas mais soltas, menos vínculos quebrados
@@ -91,7 +97,7 @@ bodyText: { wordTies: 'avoid', wordTiePenalty: 100000 } // linhas mais soltas, m
 
 ## Diálogos e travessão
 
-Uma linha de diálogo abre com um travessão e um espaço. Num documento em cirílico esse espaço mantém a largura própria numa linha justificada, de modo que os travessões de uma conversa e as palavras depois deles ficam numa mesma coluna, e ele nunca é quebrado:
+Um diálogo em cirílico abre a linha com um travessão seguido de espaço. Nesse contexto, o espaço após o travessão inicial mantém largura fixa mesmo em texto justificado — o que alinha perfeitamente o começo das falas na vertical — e jamais aceita quebra de linha:
 
 ```markdown
 — Куда вы идёте? — спросил он.
@@ -99,11 +105,11 @@ Uma linha de diálogo abre com um travessão e um espaço. Num documento em cir�
 — На станцию, — ответила она, не оборачиваясь.
 ```
 
-Dentro de uma frase o travessão é escrito com um espaço de cada lado e fica com a palavra anterior. As aspas são digitadas como cada idioma as quer: « » com „ “ dentro em russo, « » em ucraniano e bielorrusso, „ “ em búlgaro, „ ” em sérvio.
+No meio da frase, o travessão leva espaço dos dois lados e permanece unido à palavra anterior. Já as aspas são digitadas conforme a tradição de cada idioma: « » com „ “ no interior em russo, « » em ucraniano e bielorrusso, „ “ em búlgaro e „ ” em sérvio.
 
 ## Notas numeradas por página
 
-Um livro russo recomeça a numeração das notas de rodapé em cada página, compõe cada uma com recuo da primeira linha, número incluído, e imprime asteriscos quando a página tem poucas. O idioma do documento traz as três coisas (também em ucraniano, em bielorrusso e nos demais idiomas que a tabela marca como *por página*):
+Um livro russo tradicional reinicia a numeração das notas de rodapé a cada página, compõe cada nota com recuo de primeira linha (incluindo o número) e recorre a asteriscos quando há poucas notas na página. Ao escolher o idioma, o Postext ativa esse conjunto completo — válido também para ucraniano, bielorrusso e todos os idiomas marcados como *por página* na tabela inicial:
 
 <table>
   <thead>
@@ -116,7 +122,7 @@ Um livro russo recomeça a numeração das notas de rodapé em cada página, com
   </tbody>
 </table>
 
-Para numerar com asteriscos, defina `footnotes: { numberFormat: 'symbols' }`. A chamada fica onde o Markdown a põe, e a regra russa a põe antes do ponto, da vírgula, dos dois-pontos ou do ponto e vírgula, e depois do ponto de interrogação, do de exclamação ou das reticências:
+Se quiser usar asteriscos em vez de números, defina `footnotes: { numberFormat: 'symbols' }`. A chamada aparece no ponto exato em que você a escreve no Markdown; pela norma russa, ela vai antes do ponto final, da vírgula, dos dois-pontos ou do ponto e vírgula, mas depois do ponto de interrogação, da exclamação ou das reticências:
 
 ```markdown
 Он вернулся в Петербург[^1]. Кто его ждал?[^2]
@@ -126,11 +132,11 @@ Para numerar com asteriscos, defina `footnotes: { numberFormat: 'symbols' }`. A 
 [^2]: См. письмо от 5 мая 1837 г.
 ```
 
-Uma chamada nunca deixa o sinal que vem depois dela no início da linha seguinte.
+O sinal de pontuação que segue a chamada nunca fica órfão no início da linha seguinte.
 
 ## Legendas e títulos de tabela
 
-Uma figura leva *Рис. 1. Подпись* embaixo da imagem. Uma tabela leva o rótulo em cima, numa linha própria e à direita, e o título centralizado na linha seguinte, sem o ponto entre os dois:
+Nas figuras, a legenda aparece abaixo da imagem no formato *Рис. 1. Подпись*. Já nas tabelas, a convenção muda: o rótulo vai acima, alinhado à direita em sua própria linha, enquanto o título vem centralizado logo abaixo — sem ponto separando os dois:
 
 ```ts
 resourceTypes: defaultResourceTypes('ru'); // o que o idioma do documento dá
@@ -138,13 +144,13 @@ resourceTypes: defaultResourceTypes('ru'); // o que o idioma do documento dá
 // { position: 'above', labelLine: 'own', labelAlign: 'right', align: 'center' }
 ```
 
-`captionStyle.labelLine: 'own'` e `labelAlign` podem ser definidos em qualquer tipo de recurso e em qualquer idioma, e `labelLine: 'inline'` devolve uma tabela russa a uma linha só. Nenhuma legenda termina com ponto: não o digite. As tabelas sérvias e macedônias mantêm o rótulo e o título na mesma linha.
+Você pode usar `captionStyle.labelLine: 'own'` e `labelAlign` em qualquer tipo de recurso e idioma, ou definir `labelLine: 'inline'` se preferir manter rótulo e título da tabela russa em uma única linha. Como o motor nunca acrescenta ponto final automático às legendas, evite digitá-lo no texto. Em sérvio e macedônio, o padrão já mantém rótulo e título na mesma linha.
 
-No texto, um `:ref` imprime o rótulo em minúsculas, *рис. 1* ou *табл. 2*, em todas as línguas da tabela acima; `case="capitalize"` ou `style="full"` abre uma frase.
+No corpo do texto, `:ref` imprime a referência em minúsculas (*рис. 1*, *табл. 2*) em todos os idiomas da tabela; quando precisar iniciar uma frase com ela, use `case="capitalize"` ou `style="full"`.
 
 ## Numeração com letras e por extenso
 
-Uma lista, um título ou uma página podem contar com as letras de um alfabeto. Cada série omite as letras que as suas listas não usam (em russo, ё, й, ъ, ы, ь):
+Listas, títulos e fólios podem ser numerados com as letras do alfabeto local. Cada série omite automaticamente as letras que não costumam entrar em enumerações (em russo, ficam de fora ё, й, ъ, ы e ь):
 
 <table>
   <thead>
@@ -160,7 +166,7 @@ Uma lista, um título ou uma página podem contar com as letras de um alfabeto. 
   </tbody>
 </table>
 
-Num modelo de numeração ou num formato de número de página, `а` e `А` (as letras cirílicas) indicam a série do idioma do documento. A lista russa clássica conta 1), а), com parêntese e sem ponto:
+Nos modelos de numeração ou formatos de página, basta escrever `а` ou `А` (em cirílico) para selecionar a série do idioma do documento. A lista ordenada russa clássica usa `1)` e `а)`, sempre com parêntese de fechamento e sem ponto:
 
 ```ts
 orderedLists: {
@@ -171,21 +177,21 @@ orderedLists: {
 },
 ```
 
-Os números de capítulo podem ser escritos por extenso em russo, ucraniano, bielorrusso, búlgaro, sérvio e macedônio ([Números por extenso](/pt/docs/configuration-headings#números-por-extenso)), em concordância com o nome que um capítulo tem em cada um: *Глава {'{1:ordinal}'}* gera *Глава первая* e *Глава двадцать первая*; *Розділ {'{1:ordinal}'}*, *Розділ перший*; *Глава {'{1:ordinal}'}* em búlgaro, *Глава двадесет и първа*; *Поглавље {'{1:ordinal}'}*, *Поглавље прво*. Os modificadores `-masculine`, `-feminine` e `-neuter` concordam as palavras com outro nome: *Часть {'{1:ordinal}'}* está certo como está, e *Том {'{1:ordinal-masculine}'}* gera *Том первый*.
+Os números de capítulo também podem sair por extenso em russo, ucraniano, bielorrusso, búlgaro, sérvio e macedônio ([Números por extenso](/pt/docs/configuration-headings#números-por-extenso)), respeitando a concordância de gênero de cada língua. Por exemplo, *Глава {'{1:ordinal}'}* gera *Глава первая* e *Глава двадцать первая*; *Розділ {'{1:ordinal}'}* gera *Розділ перший*; *Глава {'{1:ordinal}'}* em búlgaro gera *Глава двадесет и първа*; e *Поглавље {'{1:ordinal}'}* em sérvio produz *Поглавље прво*. Para concordar com substantivos de outro gênero, use os modificadores `-masculine`, `-feminine` e `-neuter`: *Часть {'{1:ordinal}'}* já funciona no feminino por padrão, enquanto *Том {'{1:ordinal-masculine}'}* gera *Том первый*.
 
 ## Citações, bibliografia e índice remissivo
 
-`citations.style` aceita dois estilos da norma russa ГОСТ Р 7.0.5-2008, `gost-r-7-0-5-2008` (autor e ano entre colchetes) e `gost-r-7-0-5-2008-numeric` (números), com os locales CSL do russo, do ucraniano, do búlgaro, do sérvio nas duas escritas e do mongol. Os demais idiomas da tabela usam o locale que `citations.locale` nomear. A bibliografia tem o título *Список литературы* em russo, e o equivalente nos demais.
+Em `citations.style`, você encontra dois estilos da norma russa ГОСТ Р 7.0.5-2008: `gost-r-7-0-5-2008` (autor e ano entre colchetes) e `gost-r-7-0-5-2008-numeric` (numérico), com suporte nativo aos locales CSL de russo, ucraniano, búlgaro, sérvio (nos dois alfabetos) e mongol. Os demais idiomas da tabela utilizam o locale indicado em `citations.locale`. O título da bibliografia aparece automaticamente como *Список литературы* em russo e no termo equivalente de cada língua.
 
-O índice remissivo ordena ё junto com е e mantém й à parte em russo, dá letra própria a ґ, є, і, ї em ucraniano e a ђ, ј, љ, њ, ћ, џ em sérvio, e imprime *См.* e *См. также* antes das remissivas, depois de uma vírgula.
+No índice remissivo, a ordenação alfabética agrupa ё com е e mantém й separado em russo; dá entrada própria a ґ, є, і, ї em ucraniano e a ђ, ј, љ, њ, ћ, џ em sérvio; e imprime *См.* e *См. также* antes das remissões, precedidos de vírgula.
 
 ## Matemática
 
-As fórmulas conhecem os operadores dos livros didáticos russos: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` e `\cth`, em redondo como `\sin`. Escreva a vírgula decimal como `3{,}14`, para que nenhum espaço venha depois dela, e ⩽ ⩾ como `\leqslant` e `\geqslant`. As letras cirílicas têm o desenho da própria fórmula, em redondo em `F_{\text{тр}}` ou `\text{если}` e em itálico quando aparecem soltas.
+As fórmulas matemáticas reconhecem os operadores tradicionais dos livros didáticos russos — `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` e `\cth` — compostos em romano, exatamente como `\sin`. Use `3{,}14` para a vírgula decimal sem espaço extra e `\leqslant` e `\geqslant` para ⩽ e ⩾. As letras cirílicas mantêm o estilo matemático adequado: em redondo dentro de `F_{\text{тр}}` ou `\text{если}`, e em itálico quando aparecem isoladas como variáveis.
 
 ## Formatos e lombadas
 
-A imprensa em russo nomeia um livro pela folha de impressão e pelo número de folhas que saem dela. `page.sizePreset` aceita os formatos de folha da norma GOST 5773, já refilados:
+A indústria gráfica russa identifica os formatos de livro pelas dimensões da folha inteira de impressão e pelo número de páginas obtidas na dobra. Em `page.sizePreset`, você pode escolher diretamente os formatos já refilados da norma GOST 5773:
 
 <table>
   <thead>
@@ -201,18 +207,18 @@ A imprensa em russo nomeia um livro pela folha de impressão e pelo número de f
   </tbody>
 </table>
 
-O texto da [lombada](/pt/docs/print-covers) impressa sobe, do pé à cabeça, num livro em qualquer desses idiomas (`spineText.direction: 'bottomToTop'`), enquanto o de um livro em português desce.
+Nas edições impressas nesses idiomas, o título da [lombada](/pt/docs/print-covers) corre de baixo para cima (`spineText.direction: 'bottomToTop'`), ao contrário do costume português, que costuma descer da cabeça para o pé.
 
 ## Ênfase, acentos e verso
 
-- **Letras espaçadas** (разрядка): a ênfase antiga da imprensa russa é um [estilo de caractere](/pt/docs/configuration-styles) com `letterSpacing`, chamado no texto com `:span[слово]{style="razryadka"}`.
-- **Acentos**: são digitados como U+0301 depois da vogal (*сто́ит*, *стои́т*); a hifenização e a busca passam por cima deles, e uma fonte sem as âncoras do sinal aparece em [Verificações](/pt/docs/sandbox-design-checks) como glifo ausente.
-- **Verso escalonado** (лесенка): cada degrau começa com `+` dentro de um bloco [`:::verse`](/pt/docs/document-format-directives#verse); parte de onde o anterior terminou, e nenhuma página o separa do seu verso.
-- **Formas locais das letras**: o texto é composto no idioma do documento, de modo que uma fonte que as tenha desenha as formas búlgaras de *в г д ж з и й к л п т ц ш щ ю* e o itálico sérvio e macedônio de *б г д п т* ([`bodyText.shapingLanguage`](/pt/docs/configuration-text#texto-do-corpo)). Um bloco cujo contêiner declara um idioma (`:::paragraphs{lang=bg}`) toma as formas e as palavras ligadas desse idioma.
+- **Letras espaçadas** (*разрядка*): o recurso clássico de ênfase da imprensa russa é um [estilo de caractere](/pt/docs/configuration-styles) com `letterSpacing`, aplicado no texto com `:span[слово]{style="razryadka"}`.
+- **Acentos tônicos**: digitados como `U+0301` logo após a vogal (*сто́ит*, *стои́т*). Tanto a hifenização quanto a busca ignoram o sinal para não quebrar palavras; caso a fonte escolhida não tenha âncoras para o diacrítico, o painel [Verificações](/pt/docs/sandbox-design-checks) alerta sobre o glifo ausente.
+- **Verso escalonado** (*лесенка*): dentro de um bloco [`:::verse`](/pt/docs/document-format-directives#verse), cada degrau começa com `+`. O verso parte exatamente do ponto onde o anterior terminou, e o motor nunca separa os degraus em páginas diferentes.
+- **Formas locais das letras**: o texto é moldado no idioma do documento (`bodyText.shapingLanguage`), permitindo que fontes compatíveis exibam as formas tipográficas búlgaras de *в г д ж з и й к л п т ц ш щ ю* e o itálico característico do sérvio e do macedônio em *б г д п т* (veja [`bodyText.shapingLanguage`](/pt/docs/configuration-text#texto-do-corpo)). Quando um contêiner declara outro idioma (`:::paragraphs{lang=bg}`), ele assume tanto as formas locais quanto os vínculos de palavras daquela língua.
 
 ## Exemplos em seis idiomas
 
-Cada linha abre um livro no seu idioma, com `locale`, ou uma passagem de outro livro, com `:::paragraphs{lang=…}`; ela é então hifenizada como esse idioma pede.
+Cada citação abaixo pode abrir um livro inteiro no seu idioma (via `locale`) ou surgir como um trecho pontual dentro de outro livro (via `:::paragraphs{lang=…}`), recebendo a hifenização correta em ambos os casos:
 
 - **Russo**: <span lang="ru">Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастлива по-своему.</span> (Толстой)
 - **Ucraniano**: <span lang="uk">Реве та стогне Дніпр широкий, сердитий вітер завива.</span> (Шевченко)
@@ -221,20 +227,20 @@ Cada linha abre um livro no seu idioma, com `locale`, ou uma passagem de outro l
 - **Cazaque**: <span lang="kk">Ғылым таппай мақтанба, орын таппай баптанба.</span> (Абай)
 - **Macedônio**: <span lang="mk">Како на вратот ѓердани ниски камења студени, така на плешки легнале та натежнале.</span> (Рацин)
 
-As [Receitas](/pt/cookbook) têm páginas inteiras nesses idiomas, e o guia do próprio Sandbox tem [uma edição em russo](/pt/sandbox#preset=postext-guide&lang=ru).
+Você encontra páginas completas nesses idiomas nas [Receitas](/pt/cookbook), além de [uma edição em russo](/pt/sandbox#preset=postext-guide&lang=ru) do próprio guia do Sandbox.
 
 ## No Sandbox
 
-**Design › Sistema de escrita** define o idioma do documento; a escolha de Русский, Українська ou qualquer outro idioma da tabela traz os padrões desta página. Os vínculos entre palavras ficam em **Design › Composição › Início e fim de linha**; o recuo da primeira linha das notas, em **Notas de rodapé**; o rótulo em linha própria, no estilo de legenda de cada tipo de recurso, e as letras cirílicas, em todos os seletores de formato de número. Os formatos de folha aparecem em **Formatos de folha GOST**, no formato de página.
+Em **Design › Sistema de escrita**, ao selecionar Русский, Українська ou qualquer idioma da tabela, o Sandbox aplica automaticamente os padrões descritos nesta página. Você pode ajustar os vínculos entre palavras em **Design › Composição › Início e fim de linha**, o recuo das notas em **Notas de rodapé**, o rótulo em linha própria no estilo de legenda de cada tipo de recurso, as séries cirílicas nos seletores de numeração e os tamanhos da norma em **Formatos de folha GOST**, dentro do formato de página.
 
 ## Limites conhecidos
 
-- **Citações**: o projeto CSL não tem locale para bielorrusso, cazaque, quirguiz, tártaro, basquir, tadjique nem macedônio; esses documentos imprimem os termos em inglês, a menos que `citations.locale` nomeie outro, como `ru-RU`.
-- **Bibliografia GOST**: a norma de 2018 para registros bibliográficos (ГОСТ Р 7.0.100) ainda não tem estilo aqui.
-- **Números por extenso**: só nas seis línguas eslavas; as demais imprimem algarismos ou palavras em inglês.
-- **Vínculos**: um vínculo não é lido através de uma mudança de estilo que não deixa um espaço simples entre as duas palavras, nem dentro dos textos de um design.
-- **Arquivos do Word**: um `.docx` mantém o rótulo de uma tabela na linha do título.
-- **O eslavo eclesiástico** não é suportado: não há sistema de numerais, sinal de abreviatura nem padrões para ele.
+- **Citações**: o projeto CSL ainda não possui locales para bielorrusso, cazaque, quirguiz, tártaro, basquir, tadjique e macedônio; por padrão, esses livros usam termos em inglês, a menos que `citations.locale` aponte outro idioma (como `ru-RU`).
+- **Bibliografia GOST**: a norma de 2018 para referências bibliográficas (ГОСТ Р 7.0.100) ainda não conta com estilo dedicado.
+- **Números por extenso**: disponíveis apenas nas seis línguas eslavas; os demais idiomas exibem algarismos ou termos em inglês.
+- **Vínculos**: um vínculo não é reconhecido quando há uma mudança de estilo entre duas palavras sem um espaço simples no meio, nem dentro de textos definidos na própria configuração de design.
+- **Arquivos do Word**: ao exportar ou importar `.docx`, o rótulo da tabela permanece na mesma linha do título.
+- **Eslavo eclesiástico**: não há suporte para seu sistema de numerais, sinal de abreviatura (titlo) nem regras de hifenização.
 
 ## Referências
 

@@ -3,21 +3,24 @@
 export const metadata = {
   title: 'Configuration: composed pages',
   sidebarTitle: 'Composed pages settings',
-  description: 'Page templates for composed pages: frames, groups, grids that repeat a frame set, modules, decoration and connectors, inheritance and recto/verso variants, the label styles of picture anchors, and the warnings a template can give',
+  description: 'Configure page templates for composed pages: frames, groups, repeating grids, modules, decoration, connectors, inheritance, recto/verso variants, image label styles, and template warnings.',
   lang: 'en',
   lastUpdated: '2026-10-21',
   readingTime: '10 min',
   order: 19,
   parent: 'configuration',
-  plainSummary: "This page covers page templates. A template is a page drawn in the settings: named boxes called frames, where each one sits, how big it may grow and how it looks. The Markdown of a composed page then fills the frames by name, so the text never holds positions and the settings never hold text. A template can start from another one and change only a few frames, and it can differ on left and right pages. The page also lists the label styles for words set on pictures, and every warning a template can give with the way to fix it.",
+  plainSummary: "Page templates let you design complex layouts once in your configuration and reuse them across any number of pages or languages. Each template arranges named boxes called frames, defines how they grow or share space, and sets their visual styling. In your Markdown, you simply assign content to those frames by name, keeping layout geometry out of your writing and copy out of your configuration. Templates can inherit from one another, adapt automatically to left and right pages, and include repeating grids, reusable modules, and vector connectors. This reference covers every template option, image label style, and layout warning you might encounter.",
 };
 
 # Configuration: composed pages
 
+<Illustration name="ComposedPageAnatomy" data='{"title":"Separation between configuration template and Markdown content","desc":"pageTemplates describes frames and styles; the Markdown simply states which text belongs in each slot.","caption":"Design a template once in pageTemplates and reuse it across as many chapters or languages as you need.","templateTitle":"Template in JSON","templateSub":"pageTemplates","markdownTitle":"Markdown chapter","markdownSub":"::::page{template}","outputTitle":"Finished page","outputSub":"Canvas, HTML, and PDF","slotHeader":"header","slotMain":"flow frame","slotCard":"highlight","slotPhoto":"resource","plus":"+","equals":"renders"}' />
 
 ## Page templates
 
-A composed page is a page whose form comes from a **template** in the configuration and whose content comes from the Markdown of a page fence, the `::::page{template="…"}` block that opens with four colons. The template names rectangles, called **frames**; the Markdown sends each piece of content to a frame by its name (its slot). Geometry never appears in the Markdown, and content text never appears in the template. The `pageTemplates` property holds the templates of the book:
+A composed page separates structure from prose. Its geometry lives in a **template** inside your configuration, while its content comes from a four-colon Markdown fence (`::::page{template="…"}`).
+
+Each template defines a set of named rectangles called **frames**, and your Markdown routes each piece of content into a frame by its slot name. Because coordinates never leak into Markdown and prose never leaks into configuration, you can redesign a textbook layout or translate it into ten languages without touching the other side. Define your book's templates in `pageTemplates`:
 
 ```ts
 const config: PostextConfig = {
@@ -46,7 +49,7 @@ const config: PostextConfig = {
 };
 ```
 
-A template that sets nothing but its `id` and one frame is a whole page with that frame filling the content area. Every other field is optional:
+At minimum, a template only needs an `id` and a single frame—which then fills the page's content area. Every other property is optional:
 
 <table>
   <thead>
@@ -62,124 +65,124 @@ A template that sets nothing but its `id` and one frame is a whole page with tha
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>required</td>
-      <td>The name a page fence asks for (<code>template="tema-cajas"</code>). Unique among the templates: a second one with the same id is ignored.</td>
+      <td>Identifier referenced by a page fence (<code>template="tema-cajas"</code>). Must be unique across templates; any duplicate id is ignored.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>the id</td>
-      <td>The name shown in the Sandbox. Layout never reads it.</td>
+      <td>Human-readable label displayed in the Sandbox. Ignored by the layout engine.</td>
     </tr>
     <tr>
       <td><code>extends</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>The id of a template this one starts from. See <a href="#inheritance-and-variants">Inheritance and variants</a>.</td>
+      <td>The <code>id</code> of a parent template to inherit from. See <a href="#inheritance-and-variants">Inheritance and variants</a>.</td>
     </tr>
     <tr>
       <td><code>area</code></td>
       <td><code>'content' | 'trim' | 'bleed'</code></td>
       <td><code>'content'</code></td>
-      <td>The rectangle that frame positions refer to. <code>'content'</code> is the page's content area, mirrored on left and right pages like the running text; <code>'trim'</code> is the trimmed page; <code>'bleed'</code> the page with its bleed.</td>
+      <td>Reference rectangle for frame positioning. <code>'content'</code> uses the page's content area (mirrored on left and right pages just like running text); <code>'trim'</code> uses the trimmed page; <code>'bleed'</code> includes the bleed area.</td>
     </tr>
     <tr>
       <td><code>grid</code></td>
       <td><code>&#123; columns, rows, columnGap?, rowGap? &#125;</code></td>
       <td>none</td>
-      <td>Divides the area into cells, so a frame or a group can be placed by cell (<code>grid: &#123; col: 2, row: 1, cols: 2 &#125;</code>, 1-based) instead of by <code>placement</code>. The gaps default to <code>0</code>.</td>
+      <td>Divides the template area into a cell grid so frames and groups can be placed by cell coordinates (<code>grid: &#123; col: 2, row: 1, cols: 2 &#125;</code>, 1-based) instead of explicit <code>placement</code>. Gaps default to <code>0</code>.</td>
     </tr>
     <tr>
       <td><code>frames</code></td>
       <td><code>FrameConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>The frames, in template order: the order in which they are measured, which also breaks ties. See <a href="#frames">Frames</a>.</td>
+      <td>The template's frames in declaration order, which determines both measurement order and tie-breaking. See <a href="#frames">Frames</a>.</td>
     </tr>
     <tr>
       <td><code>groups</code></td>
       <td><code>FrameGroupConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Stacks and rows of frames that share space. See <a href="#groups">Groups</a>.</td>
+      <td>Stacks, rows, and grids of frames that share and negotiate space together. See <a href="#groups">Groups</a>.</td>
     </tr>
     <tr>
       <td><code>decoration</code></td>
       <td><code>DesignSlot</code></td>
       <td>none</td>
-      <td>Images, rules and boxes painted with the page, written with the same elements as <a href="/en/docs/configuration-headers-footers#headers--footers">headers and footers</a>. Text elements hold placeholders only (<code>&#123;pageNumber&#125;</code>, <code>&#123;chapterTitle&#125;</code>, <code>&#123;attr.x&#125;</code> for an attribute of the page fence). An element may anchor to a frame or a group (<code>'#dinero'</code>) and then moves with it. Decoration is laid after the frames and never pushes text. Since postext 1.42, <code>&#123;headingNumber&#125;</code> prints the counter of the first numbered heading the page's frames hold (a frame with <code>takes</code>) and <code>&#123;headingNumber.titulo&#125;</code> that of the frame <code>titulo</code>, in the document's digits, so a badge with a topic's number reads it from the heading and the page fence need not repeat it. Decoration is painted under the frames; a click on a text element that lies over a frame, at a point where the frame has no text of its own, reaches the element, not the frame. A frame with a negative <code>layer</code> is painted under the decoration. Since postext 1.48 the decoration also takes <a href="/en/docs/configuration-headers-footers#path-elements">path elements</a> (bars, ribbons, chevrons), <a href="#connectors">connectors</a>, the lines that join frames, and <a href="/en/docs/special-inks-die-cuts#cut-elements-in-a-page-template">cut elements</a>, die-cut holes.</td>
+      <td>Background images, rules, and boxes rendered with the page, using the same element model as <a href="/en/docs/configuration-headers-footers#headers--footers">headers and footers</a>. Text elements accept placeholders only (<code>&#123;pageNumber&#125;</code>, <code>&#123;chapterTitle&#125;</code>, and <code>&#123;attr.x&#125;</code> for page-fence attributes). Elements anchored to a frame or group (<code>'#dinero'</code>) move with it automatically. Decoration is positioned after frames and never displaces text. Since postext 1.42, <code>&#123;headingNumber&#125;</code> outputs the counter of the first numbered heading placed in a frame with <code>takes</code>, and <code>&#123;headingNumber.titulo&#125;</code> targets the frame named <code>titulo</code>, formatted in the document's numeral system—so a topic badge reads its number directly from the heading instead of repeating it in the fence. Decoration paints beneath frames (only frames with a negative <code>layer</code> paint beneath decoration); clicking a decorative text element that overlaps empty space inside a frame targets that element rather than the frame. Since postext 1.48, decoration also supports <a href="/en/docs/configuration-headers-footers#path-elements">path elements</a> (bars, ribbons, chevrons), <a href="#connectors">connectors</a> linking frames, and <a href="/en/docs/special-inks-die-cuts#cut-elements-in-a-page-template">cut elements</a> for die-cut shapes.</td>
     </tr>
     <tr>
       <td><code>header</code>, <code>footer</code></td>
       <td><code>DesignSlot | false</code></td>
       <td>inherited</td>
-      <td>The running head and the folio of the page. Unset, the page keeps those of its chapter; <code>false</code> hides them.</td>
+      <td>Running head and folio for the page. When omitted, the page inherits the chapter's header and footer; set to <code>false</code> to suppress them.</td>
     </tr>
     <tr>
       <td><code>spread</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>The template describes two facing pages laid as one sheet (see <a href="/en/docs/composed-pages#spreads">Composed pages › Spreads</a>). A spread starts on a verso, the left page of a left-to-right book and the right page of a right-to-left one, with a blank page before it when needed. Its page fence carries the <code>spread</code> flag too; when they disagree the template decides (<code>spreadMismatch</code>).</td>
+      <td>Treats the template as a two-page facing spread laid out as one continuous sheet (see <a href="/en/docs/composed-pages#spreads">Composed pages › Spreads</a>). Spreads always begin on a verso (left page in LTR books, right page in RTL books), inserting a blank page beforehand if necessary. The page fence should also set the <code>spread</code> flag; if they disagree, the template wins and raises <code>spreadMismatch</code>.</td>
     </tr>
     <tr>
       <td><code>gutter</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>On a spread, the width of a band centred on the spine that frames keep out of unless they set <code>crossGutter: true</code>: a frame reaching across it is cut at the band's edge on the side where the frame's centre lies, and a frame starting inside it moves out. With <code>0</code> the band is the spine itself.</td>
+      <td>On a spread, the width of a spine-centered exclusion band that frames avoid unless they set <code>crossGutter: true</code>. A frame crossing this band is trimmed at the band's edge on the side holding its center, and a frame starting inside it shifts clear. With <code>0</code>, the band collapses to the spine line itself.</td>
     </tr>
     <tr>
       <td><code>variants</code></td>
       <td><code>&#123; recto?, verso? &#125;</code></td>
       <td>none</td>
-      <td>Changes for a right page (<code>recto</code>) or a left page (<code>verso</code>), written like the template itself. The side is the physical one, so left-to-right and right-to-left books both work.</td>
+      <td>Page-side overrides for right-hand (<code>recto</code>) or left-hand (<code>verso</code>) pages, structured like a partial template. Because <code>recto</code> and <code>verso</code> refer to physical sides, both LTR and RTL books work predictably.</td>
     </tr>
     <tr>
       <td><code>overflowTemplate</code></td>
       <td><code>string</code></td>
       <td>this template</td>
-      <td>The template of the pages added when a frame continues on the next page (<code>overflow.continueIn: 'next-page'</code>). Unset, the added page is this template laid again with only the continued frames filled; the others take no room. A spread here makes the continuation a spread. See <a href="/en/docs/composed-pages#when-the-text-continues">Composed pages › When the text continues</a>.</td>
+      <td>Template used for continuation pages created when a frame overflows via <code>overflow.continueIn: 'next-page'</code>. When omitted, Postext reuses the current template with only the continuing frames populated (empty frames collapse). Naming a spread template makes the continuation a spread. See <a href="/en/docs/composed-pages#when-the-text-continues">Composed pages › When the text continues</a>.</td>
     </tr>
     <tr>
       <td><code>bodyStyle</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>A paragraph style for the text of the page, as heading styles have one. The layout does not apply it yet.</td>
+      <td>Paragraph style for the page's text, analogous to heading styles. Currently parsed and validated, but not yet applied during layout.</td>
     </tr>
     <tr>
       <td><code>palette</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>A palette override for the page, as heading styles and parts have: pairs <code>entry=#hex</code> separated by commas (<code>tint=#f6c3d0</code>). Every colour of the page's frames and decoration that is linked to that palette entry (or equals its value) takes it, and the page fence's <code>palette</code> attribute goes on top. Since postext 1.42 the value is applied; before, it was read and ignored.</td>
+      <td>Page-level color palette override, matching heading styles and parts: comma-separated <code>entry=#hex</code> pairs (for example, <code>tint=#f6c3d0</code>). Every frame and decoration color linked to that palette entry (or matching its hex value) adopts the override, and a page fence's <code>palette</code> attribute takes precedence on top. Applied since postext 1.42 (parsed and ignored in earlier versions).</td>
     </tr>
     <tr>
       <td><code>role</code></td>
       <td><code>string</code></td>
       <td><code>'composed'</code></td>
-      <td>The page role that design elements with a <code>pages</code> filter see. <code>'module'</code> makes the template a module: a box of frames that pages stack in a group instead of a page of its own (see <a href="#modules">Modules</a>). Since postext 1.48.</td>
+      <td>Page role exposed to design elements with a <code>pages</code> filter. Setting <code>'module'</code> turns the template into a reusable module—a block of frames stacked inside a page's modules group rather than a standalone page (see <a href="#modules">Modules</a>). Since postext 1.48.</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension | &#123; percent &#125; | 'fill'</code></td>
       <td><code>'fill'</code></td>
-      <td>A module: its width in a modules row or stack, as a length, a percentage of the group's width, or <code>'fill'</code>, an equal share of what the row's other modules leave. In a grid the module takes its column. Since postext 1.50.</td>
+      <td>For modules only: sets the module's width inside a modules row or stack as a fixed length, a percentage of the group's width, or <code>'fill'</code> (an equal share of whatever space the row's other modules leave). In a grid, the module automatically fills its column. Since postext 1.50.</td>
     </tr>
     <tr>
       <td><code>grow</code></td>
       <td><code>number</code></td>
       <td><code>0</code> · <code>'fill'</code>: <code>1</code></td>
-      <td>A module: its share of the room a modules row leaves past its modules' widths; a <code>'fill'</code> module takes 1 at least. Since postext 1.51.</td>
+      <td>For modules only: relative share of leftover horizontal space in a modules row. A <code>'fill'</code> module defaults to at least <code>1</code>. Since postext 1.51.</td>
     </tr>
     <tr>
       <td><code>shrink</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>A module with a <code>width</code>: how much width it gives back, by its width, when a modules row runs past the group's end. Since postext 1.51.</td>
+      <td>For modules with an explicit <code>width</code>: relative proportion of width the module yields when a modules row exceeds the group's width. Since postext 1.51.</td>
     </tr>
   </tbody>
 </table>
 
 ### Frames
 
-A frame is a named rectangle that receives typeset content. Its `name` is the slot the Markdown asks for, and it is unique in its template (a group cannot take the name of a frame either, since anchors name both the same way).
+A frame is a named rectangle that holds typeset content. Its `name` is the slot your Markdown targets, and it must be unique across both frames and groups in the same template (since anchors address both with `#name`).
 
-A frame is placed by its `grid` cell when the template has a grid, else by its `placement`, which works like a design element's: an anchor (`'container'` is the area, `'page'`, `'bleed'`, or `'#name'` for another frame or group), an edge, an offset and a size. A frame anchored to another one moves with it. Without either, the frame starts at the top-left corner of the area, as wide as the area, and as tall as its height rule says. How the content is poured into the frames, chained and clipped is described in [Composed pages › How the page is set](/en/docs/composed-pages#how-the-page-is-set).
+If the template defines a `grid`, a frame is placed using its `grid` cell; otherwise it uses `placement`, following the same rules as a design element: an anchor (`'container'` for the template area, `'page'`, `'bleed'`, or `'#name'` for another frame or group), an edge, an offset, and a size. Anchoring one frame to another keeps them linked—when the target moves or grows, anchored frames follow. If neither `grid` nor `placement` is set, the frame starts at the top-left corner of the template area, spans its full width, and grows vertically to fit its content. For how content flows, chains, and clips across frames, see [Composed pages › How the page is set](/en/docs/composed-pages#how-the-page-is-set).
 
 <table>
   <thead>
@@ -195,204 +198,204 @@ A frame is placed by its `grid` cell when the template has a grid, else by its `
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>required</td>
-      <td>The slot name.</td>
+      <td>Slot identifier referenced from Markdown.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>the whole area</td>
-      <td>Anchor, edge, offset and size, as in <a href="/en/docs/configuration-headers-footers#element-placement">element placement</a>. Ignored when a grid cell places the frame.</td>
+      <td>Anchor, edge, offset, and size, following <a href="/en/docs/configuration-headers-footers#element-placement">element placement</a> rules. Ignored when the frame is positioned via <code>grid</code>.</td>
     </tr>
     <tr>
       <td><code>grid</code></td>
       <td><code>&#123; col, row, cols?, rows? &#125;</code></td>
       <td>none</td>
-      <td>A cell of the template grid, 1-based, spanning <code>cols</code> × <code>rows</code> cells (default 1). A cell past the grid is moved back inside it. Ignored when the template has no grid.</td>
+      <td>1-based cell coordinates within the template grid, spanning <code>cols</code> × <code>rows</code> cells (each defaults to <code>1</code>). Cells outside the grid bounds are clamped inside. Ignored when the template has no grid.</td>
     </tr>
     <tr>
       <td><code>width</code>, <code>height</code></td>
       <td><code>Dimension | &#123; percent &#125; | 'auto' | 'fill'</code></td>
       <td><code>'fill'</code>, <code>'auto'</code></td>
-      <td>A fixed length, a percentage of the area (0 to 100), <code>'auto'</code> (the content's own size) or <code>'fill'</code> (what is left up to the edge the frame is anchored to). Unset, the frame reads <code>placement.size</code>, then the default: full width, as tall as its content. Since postext 1.42, an <code>'auto'</code> width makes the frame as wide as its longest line plus its padding, no wider than the room its anchor leaves or than <code>maxWidth</code> (text that does not fit wraps there), no narrower than <code>minWidth</code>. The text is measured set flush left, so a centred title is as wide as its words. The frame starts at the edge its anchor names, and frames anchored to it follow. Use it for a tab or a box that has to match its title in every language. A value the engine cannot use (a negative length, an unknown unit) reads as the default.</td>
+      <td>A fixed length, a percentage of the template area (0–100), <code>'auto'</code> (shrink-wrapped to content), or <code>'fill'</code> (stretching to the opposite edge from the frame's anchor). When omitted, the frame checks <code>placement.size</code>, then defaults to full width and content height. Since postext 1.42, <code>width: 'auto'</code> sizes the frame to its longest line plus padding—capped at available anchor space or <code>maxWidth</code> (wrapping longer text there) and floored at <code>minWidth</code>. Lines are measured flush left, so a centered title fits tightly around its words. The frame starts at its anchor edge, and anchored siblings follow along, making <code>'auto'</code> ideal for tabs or callout headers that must hug their title in any language. Invalid values (such as a negative length or unknown unit) fall back to the default.</td>
     </tr>
     <tr>
       <td><code>minWidth</code>, <code>maxWidth</code>, <code>minHeight</code>, <code>maxHeight</code></td>
       <td><code>Dimension</code></td>
       <td>none</td>
-      <td>Limits for an <code>'auto'</code> or <code>'fill'</code> size and for the space a group gives or takes. The minimum wins over the maximum, and a fixed size outside them is brought between them (<code>frameMinMax</code> warns of both).</td>
+      <td>Size bounds for <code>'auto'</code> or <code>'fill'</code> dimensions, as well as for group space negotiation. When a minimum exceeds a maximum, the minimum wins; a fixed size outside the bounds is clamped between them (<code>frameMinMax</code> warns in both cases).</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td>frameless</td>
-      <td>A <a href="/en/docs/configuration-callouts#callout-styles">callout style</a> id: frames are drawn with callout styles (background, border, padding, stripe, icon, label tab, title). The words of a tab come from the Markdown (<code>:::frame&#123;slot="dinero" label="El dinero"&#125;</code>). The callout settings about where a box goes in the running text (<code>placement</code>, <code>span</code>, <code>columns</code>, <code>width</code>, <code>fixed</code>…) do not apply to a frame.</td>
+      <td>A <a href="/en/docs/configuration-callouts#callout-styles">callout style</a> id. Frames inherit their visual styling—background, border, padding, stripe, icon, label tab, and title—from callout styles. Tab labels come from Markdown (<code>:::frame&#123;slot="dinero" label="El dinero"&#125;</code>). Callout properties that control running-text placement (<code>placement</code>, <code>span</code>, <code>columns</code>, <code>width</code>, <code>fixed</code>, and so on) do not apply to frames.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top?, right?, bottom?, left? &#125;</code></td>
       <td>the style's</td>
-      <td>Overrides the style's padding side by side: room for the photos that sit over a box, for example.</td>
+      <td>Per-side padding overrides on top of the callout style—useful, for instance, when reserving space for images overlaid on a box.</td>
     </tr>
     <tr>
       <td><code>layer</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Paint order. Decoration is layer 0; a negative layer paints below it.</td>
+      <td>Stacking order for painting. Page decoration sits at layer <code>0</code>; negative layers paint beneath decoration.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Degrees, clockwise. The box and its content turn together.</td>
+      <td>Clockwise rotation in degrees. Both the frame box and its content rotate together.</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom' | 'justify'</code></td>
       <td><code>'top'</code></td>
-      <td>Where the content sits in a frame taller than it.</td>
+      <td>Vertical positioning of content when the frame is taller than its content.</td>
     </tr>
     <tr>
       <td><code>columns</code>, <code>columnGap</code></td>
       <td><code>number</code>, <code>Dimension</code></td>
       <td><code>1</code>, the style's</td>
-      <td>Columns inside the frame. A heading never ends one of them: it goes on to the next column with the text it introduces (under <code>headings.keepWithNext</code>, since postext 1.46).</td>
+      <td>Multi-column layout inside the frame. Headings never sit orphaned at the bottom of a column; under <code>headings.keepWithNext</code>, they move to the next column with the text they introduce (since postext 1.46).</td>
     </tr>
     <tr>
       <td><code>exclude</code></td>
       <td><code>'none' | 'push'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'push'</code>: the text of other frames wraps around this one's rectangle.</td>
+      <td>Set to <code>'push'</code> to make text in overlapping frames wrap around this frame's bounds.</td>
     </tr>
     <tr>
       <td><code>wrap</code></td>
       <td><code>'box' | 'contour'</code></td>
       <td><code>'box'</code></td>
-      <td>With <code>exclude: 'push'</code>: what the text of the other frames wraps around. <code>'contour'</code> is the shape of the pictures the frame holds (their polygon or alpha channel, see <a href="/en/docs/document-format-resources#contour-wrap">Contour wrap</a>); a turned frame, or one whose pictures have no known shape, pushes with its box.</td>
+      <td>When <code>exclude: 'push'</code> is active, controls the wrap shape for other frames' text. <code>'contour'</code> wraps around the silhouette of images inside the frame (using their polygon or alpha channel; see <a href="/en/docs/document-format-resources#contour-wrap">Contour wrap</a>). Rotated frames and images without a known contour fall back to rectangular box wrapping.</td>
     </tr>
     <tr>
       <td><code>flow</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>The frame receives the content that names no slot.</td>
+      <td>Marks this frame as the default destination for page content that does not specify a slot.</td>
     </tr>
     <tr>
       <td><code>takes</code></td>
       <td><code>'h1'</code> … <code>'h6'</code>, <code>'toc'</code></td>
       <td>none</td>
-      <td>The frame receives the first heading of that level that names no slot, so a page title is <code># Title</code> atop the fence. With <code>'toc'</code> it receives the <code>:::toc</code> of the page that names no slot and sets it by the rules of the contents (since postext 1.42; see <a href="/en/docs/composed-pages">Composed pages</a>).</td>
+      <td>Captures the first unslotted heading of the specified level—so a page title can be written simply as <code># Title</code> at the top of the fence. With <code>'toc'</code>, it captures the page's unslotted <code>:::toc</code> block and typesets it using the table-of-contents rules (since postext 1.42; see <a href="/en/docs/composed-pages">Composed pages</a>).</td>
     </tr>
     <tr>
       <td><code>next</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>A chain: content that does not fit continues in the frame of that name, on the same page.</td>
+      <td>Chains overflow to another frame by name on the same page.</td>
     </tr>
     <tr>
       <td><code>overflow.continueIn</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>Where content that does not fit goes on: <code>'#frame'</code> (another frame of the page, as <code>next</code>), <code>'next-page'</code> (the same frame on a page added after this one, from <code>overflowTemplate</code>), <code>'template:&lt;id&gt;'</code> (a page of that template: its frame of the same name, else its flow frame) or <code>'page:&lt;id&gt;'</code> (a frame of the later page fence <code>::::page&#123;id=…&#125;</code>: the one <code>'page:&lt;id&gt;#&lt;frame&gt;'</code> names, else one that its own content leaves empty; <code>&lt;id&gt;</code> may be <code>&#123;attr.name&#125;</code>, read from the page fence; see <a href="/en/docs/composed-pages#jumping-to-a-later-page">Composed pages › Jumping to a later page</a>). A frame of an added page with no rule of its own goes on with the rule that brought the content (after a jump, <code>'next-page'</code>), up to 16 added pages. The page may be in a later chapter file of the book (since postext 1.41).</td>
+      <td>Destination for overflowing content: <code>'#frame'</code> (another frame on the same page, like <code>next</code>), <code>'next-page'</code> (the matching frame on a newly inserted page using <code>overflowTemplate</code>), <code>'template:&lt;id&gt;'</code> (a new page of that template, targeting its same-named frame or else its flow frame), or <code>'page:&lt;id&gt;'</code> (a frame on a later <code>::::page&#123;id=…&#125;</code> fence—either the frame named by <code>'page:&lt;id&gt;#&lt;frame&gt;'</code> or one left empty by that page's own content; <code>&lt;id&gt;</code> may use <code>&#123;attr.name&#125;</code> from the fence; see <a href="/en/docs/composed-pages#jumping-to-a-later-page">Composed pages › Jumping to a later page</a>). A frame on a continuation page without its own rule inherits the rule that sent the content (or <code>'next-page'</code> after a jump), up to 16 added pages. Jump targets may live in later chapter files of the book (since postext 1.41).</td>
     </tr>
     <tr>
       <td><code>overflow.mark</code></td>
       <td><code>string | false</code></td>
       <td>the language's</td>
-      <td>The mark at the end of a piece cut for another page. Unset, the frame style's <code>continuesMarker</code>, which follows the document language («Continued», «Continúa», «À suivre»…, the words split tables use); a string sets those words, <code>&#123;page&#125;</code> in it being the number of the page where the rest goes on; <code>false</code> sets none. A frame chained with <code>next</code> on the same page carries no mark.</td>
+      <td>Continuation label appended when content breaks to another page. When omitted, uses the frame style's <code>continuesMarker</code> localized to the document language («Continued», «Continúa», «À suivre»…, matching split tables). Pass a custom string (with <code>&#123;page&#125;</code> for the destination page number), or <code>false</code> to suppress it. Same-page chains via <code>next</code> never display a mark.</td>
     </tr>
     <tr>
       <td><code>overflow.fromMark</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>Words set at the head of the piece on the page where the content goes on, <code>&#123;page&#125;</code> being the number of the page it comes from (<code>"Continued from page &#123;page&#125;"</code>). The receiving frame's own wins over the sending frame's.</td>
+      <td>Back-reference label placed at the top of the continued fragment on the destination page, where <code>&#123;page&#125;</code> resolves to the originating page number (for example, <code>"Continued from page &#123;page&#125;"</code>). If both frames define <code>fromMark</code>, the receiving frame's value wins.</td>
     </tr>
     <tr>
       <td><code>fit.shrinkText</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When nothing else makes the content fit, its text may be set smaller, in steps of 2.5 % (see <a href="#when-content-does-not-fit">When content does not fit</a>).</td>
+      <td>Allows the engine to scale down the frame's text in 2.5 % steps when earlier reflow steps cannot make the content fit (see <a href="#when-content-does-not-fit">When content does not fit</a>).</td>
     </tr>
     <tr>
       <td><code>fit.minScale</code></td>
       <td><code>number</code></td>
       <td><code>0.9</code></td>
-      <td>The smallest text scale, above 0 and at most 1 (a larger value reads as 1). Font size, leading and spacing scale together.</td>
+      <td>Minimum allowed text scale, between <code>0</code> (exclusive) and <code>1</code> (values above 1 clamp to 1). Font size, leading, and vertical spacing scale proportionally together.</td>
     </tr>
     <tr>
       <td><code>fit.scaleImages</code>, <code>fit.imageMinScale</code></td>
       <td><code>boolean</code>, <code>number</code></td>
       <td><code>true</code>, <code>0.8</code></td>
-      <td>Whether the pictures in the frame and in the other frames of its group may be set smaller when this frame's content does not fit, and down to what scale.</td>
+      <td>Controls whether images in this frame and its group siblings may scale down to resolve overflow, and sets the floor scale.</td>
     </tr>
     <tr>
       <td><code>fit.preferContinue</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>A frame whose <code>overflow.continueIn</code> sends content to another page goes on there before its pictures and text are set smaller, so a story keeps one size from page to page. <code>false</code>: they shrink first, and the frame goes on only when that is not enough.</td>
+      <td>When <code>overflow.continueIn</code> targets another page, continues onto that page before shrinking images or text—preserving consistent typography across pages. Set to <code>false</code> to shrink content first and spill onto another page only if shrinking isn't enough.</td>
     </tr>
     <tr>
       <td><code>pin</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>The frame never moves or resizes, for a box that must stay aligned with the artwork. A group flows around it.</td>
+      <td>Locks the frame to its exact template coordinates and size so it never shifts or resizes—ideal for boxes aligned to fixed artwork. Surrounding group frames flow around it.</td>
     </tr>
     <tr>
       <td><code>grow</code>, <code>shrink</code>, <code>priority</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>How the frame shares the space of its group: <code>grow</code> takes a share of the spare space, <code>shrink</code> lets the frame give space back, and frames with a lower <code>priority</code> give it first.</td>
+      <td>Controls how the frame negotiates space inside a group: <code>grow</code> claims leftover space, <code>shrink</code> yields space when tight, and lower <code>priority</code> frames yield first.</td>
     </tr>
     <tr>
       <td><code>growWith</code></td>
       <td><code>'children' | string[]</code></td>
       <td>—</td>
-      <td>Grows with its inner frames (<a href="/en/docs/composed-page-books">Composed-page books</a>, step 6).</td>
+      <td>Expands the frame automatically to enclose its nested inner frames (see <a href="/en/docs/composed-page-books">Composed-page books</a>, step 6).</td>
     </tr>
     <tr>
       <td><code>optional</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>No warning when the Markdown sends nothing to the frame.</td>
+      <td>Suppresses warnings when a page's Markdown provides no content for this frame.</td>
     </tr>
     <tr>
       <td><code>crossGutter</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>On a spread, the frame may run across the spine band. Its text is read on the page that holds its centre; the facing page paints its half.</td>
+      <td>Allows a frame on a spread to bridge the spine gutter. Its text belongs to the page holding the frame's center, while the facing page paints its overlapping half.</td>
     </tr>
     <tr>
       <td><code>rules</code></td>
       <td><code>&#123; every?, color?, width?, inset? &#125;</code></td>
       <td>—</td>
-      <td>Ruled lines across the frame's content box: one at the foot of each line slot, as many as its height holds. <code>every</code> is the pitch, <code>'line'</code> (the default: the leading of the frame's text) or a length; <code>color</code> is a mid grey by default, <code>width</code> the thickness (0.5 pt), <code>inset</code> the room left at both ends of each rule, or <code>&#123; left, right &#125;</code>. See Ruled frames below. Since postext 1.38.</td>
+      <td>Draws horizontal writing rules across the frame's content box—one along the bottom of each line slot that fits inside the frame's height. <code>every</code> sets the line pitch (<code>'line'</code> by default, matching the frame's text leading, or an explicit length); <code>color</code> defaults to mid gray; <code>width</code> sets rule thickness (default <code>0.5 pt</code>); <code>inset</code> adds horizontal breathing room at both ends (or per side via <code>&#123; left, right &#125;</code>). See Ruled frames below. Since postext 1.38.</td>
     </tr>
     <tr>
       <td><code>look</code></td>
       <td><code>&#123; background?, border?, stripe?, icon?, marker?, titleStyle?, body?, label? &#125;</code></td>
       <td>—</td>
-      <td>The parts of its callout style's look that this frame changes, with the style's own names and nesting: colours (<code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code> and <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>label.color</code>, <code>label.background</code>, <code>label.rule.color</code>) and the tracking of the text (<code>body.letterSpacing</code>). A <code>background</code> also turns the style's fill on; a tab colour only applies to a style that has a tab. In a child template it merges key by key over the frame it overrides. A book with one box shape in several tints keeps one style and writes the tint here, or lets <code>palette</code> recolour a palette-linked fill. A piece of the page can lay a named look over it (see <a href="#frame-looks">Frame looks</a>). Since postext 1.42.</td>
+      <td>Overrides visual properties of the frame's callout style using the same keys and nesting: colors (<code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code>, <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>label.color</code>, <code>label.background</code>, <code>label.rule.color</code>) and text tracking (<code>body.letterSpacing</code>). Setting <code>background</code> also enables the style's fill; tab colors apply only when the style defines a tab. In child templates, <code>look</code> merges key by key over the parent frame. This lets a book reuse a single box geometry across many color tints—either directly here or via a palette-linked fill overridden by <code>palette</code>. Individual Markdown blocks can also apply a named override (see <a href="#frame-looks">Frame looks</a>). Since postext 1.42.</td>
     </tr>
     <tr>
       <td><code>writingMode</code>, <code>direction</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code>, <code>'ltr' | 'rtl'</code></td>
       <td>the page's</td>
-      <td>A frame set in its own writing mode or direction: a vertical box on a horizontal page, a horizontal card on a vertical one, a right-to-left quotation in a left-to-right book. A frame of the other writing mode is laid out in its box turned a quarter turn: its lines run along the box's height and follow each other across its width, and an <code>'auto'</code> height is the least that holds them in that width. Its text is painted as a page of that mode paints its own. <code>direction</code> sets the frame's story in that direction, as a box fenced <code>&#123;dir=…&#125;</code> is; a block or box that writes its own <code>dir</code> keeps it. Since postext 1.39. Since postext 1.40 a vertical frame also works on a right-to-left page, laid out as on a left-to-right one and placed where the mirrored flow puts it, its text painted unmirrored; a picture in a vertical frame of a horizontal page stands upright with its caption and takes the room the box has left across the page; the reflowable EPUB writes a frame of another writing mode as a box with that mode and the length its lines run along (in ems of the body text). Since postext 1.42 a picture in a frame of a vertical page that follows the page's own mode stands upright with its caption in the same way.</td>
+      <td>Overrides the page's writing mode or text direction for a single frame—for example, a vertical sidebar on a horizontal page, a horizontal card on a vertical page, or an RTL quotation inside an LTR book. A frame whose writing mode differs from the page's is laid out rotated a quarter turn: lines run vertically along the box's height and stack across its width, with <code>height: 'auto'</code> computing the minimum height needed to fit those lines in that width. Text renders identically to a native page of that mode. Setting <code>direction</code> changes the frame's story direction just like a <code>&#123;dir=…&#125;</code> block (inner blocks with their own <code>dir</code> keep it). Since postext 1.39. Since postext 1.40, vertical frames also work on RTL pages (laid out like LTR vertical frames, placed in the mirrored flow, and painted unmirrored); images inside a vertical frame on a horizontal page stand upright with their captions, using the remaining width across the box; and reflowable EPUB exports alternate-mode frames as boxes carrying that writing mode and line length in body ems. Since postext 1.42, images in a vertical frame on a vertical page likewise stand upright with their captions.</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code> leaves the frame out of the overlap checks: <code>frameCovered</code> is not raised for a pair it belongs to, whether it is painted over the other frame or under it, and <code>frameOutsideArea</code> is not raised for it. For art meant to sit over text, or a badge hung half off its card on purpose. See <a href="#overlap-repeat-and-module-warnings">Overlap, repeat and module warnings</a>. Since postext 1.48.</td>
+      <td>Set to <code>'allow'</code> to opt this frame out of overlap checks: neither <code>frameCovered</code> (whether this frame sits above or below the other) nor <code>frameOutsideArea</code> is raised for it. Useful for intentional art overlays or badges that hang halfway off a card. See <a href="#overlap-repeat-and-module-warnings">Overlap, repeat and module warnings</a>. Since postext 1.48.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>In a template that extends another, or in a variant: drop the inherited frame of that name.</td>
+      <td>Used inside a child template (<code>extends</code>) or a <code>recto</code>/<code>verso</code> variant to remove an inherited frame by name.</td>
     </tr>
   </tbody>
 </table>
 
-**Ruled frames.** An answer space in an activity book is a frame with `rules`: its lines follow its height, so the Markdown decides how many there are. An empty frame with a fixed height gets the lines that fit it; an `'auto'` frame that receives `:::space{lines=4}` gets four, and a frame that grows with its text gets more. The rules are drawn over the frame's background and under its text, on canvas, in the HTML, the PDF and the fixed-layout EPUB; the Sandbox's frame inspector turns them on under Look.
+**Ruled frames.** Activity books and workbooks often need lined answer spaces. Adding `rules` to a frame draws horizontal guidelines that automatically track the frame's height, letting the Markdown control how many lines appear. An empty fixed-height frame draws as many lines as fit; an `'auto'` frame containing `:::space{lines=4}` draws exactly four; and a frame that expands with text adds lines as it grows. Rules render above the frame's background and behind its text across Canvas, HTML, PDF, and fixed-layout EPUB. In the Sandbox, toggle them under **Look** in the frame inspector.
 
 ```ts
 frames: [
@@ -412,7 +415,7 @@ groups: [{ name: 'actividad', kind: 'stack', gap: { value: 3, unit: 'mm' }, fram
 
 ### Groups
 
-A group is a stack (top to bottom) or a row (start to end) of frames that share space and move together. Inside a group, the frames' own position along the group's direction is ignored: the group lays them out in order, with `gap` between them. When the text of one frame grows, the frames after it move along. A group is a box that frames and decoration can anchor to (`'#pagina'`).
+A group coordinates a set of frames—stacking them vertically (`'stack'`), lining them up horizontally (`'row'`), or arranging them in cells (`'grid'`)—so they share space and move as a unit. Inside a group, each frame's individual position along the group's primary axis is ignored; the group positions its members sequentially with `gap` between them. Whenever one frame grows, following frames shift cleanly out of the way. Other frames and decorative elements can also anchor directly to a group's bounding box (`'#pagina'`).
 
 <table>
   <thead>
@@ -428,111 +431,113 @@ A group is a stack (top to bottom) or a row (start to end) of frames that share 
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>required</td>
-      <td>Unique among the frames and groups of the template.</td>
+      <td>Unique identifier across all frames and groups in the template.</td>
     </tr>
     <tr>
       <td><code>kind</code></td>
       <td><code>'stack' | 'row' | 'grid'</code></td>
       <td><code>'stack'</code></td>
-      <td>Top to bottom, start to end, or cells in rows (<code>'grid'</code>, since postext 1.48; see <a href="#grids-that-repeat-a-frame-set">Grids that repeat a frame set</a>).</td>
+      <td>Layout direction: vertical stack, start-to-end row, or multi-column grid (<code>'grid'</code> since postext 1.48; see <a href="#grids-that-repeat-a-frame-set">Grids that repeat a frame set</a>).</td>
     </tr>
     <tr>
       <td><code>frames</code></td>
       <td><code>string[]</code></td>
       <td><code>[]</code></td>
-      <td>The frames of the group, in their order on the page. A frame belongs to one group at most; a name that is not a frame of the template, or a frame already listed, is skipped. A grid that repeats takes the frames of <code>repeat.frames</code> instead.</td>
+      <td>Ordered list of member frame names. Each frame can belong to at most one group; unknown or already-assigned names are skipped. Repeating grids use <code>repeat.frames</code> instead.</td>
     </tr>
     <tr>
       <td><code>columns</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>A grid: the number of columns, all of one width.</td>
+      <td>For grids: number of equal-width columns.</td>
     </tr>
     <tr>
       <td><code>columnGap</code>, <code>rowGap</code></td>
       <td><code>Dimension</code></td>
       <td>the group's <code>gap</code></td>
-      <td>A grid: the room between two columns, and between two rows.</td>
+      <td>For grids: horizontal spacing between columns and vertical spacing between rows.</td>
     </tr>
     <tr>
       <td><code>rowAlign</code></td>
       <td><code>'start' | 'center' | 'end' | 'stretch'</code></td>
       <td><code>'stretch'</code></td>
-      <td>A grid: where a cell shorter than its row sits. <code>'stretch'</code> makes its main frame as tall as the row (up to its <code>maxHeight</code>), when that frame's height is <code>'auto'</code> or <code>'fill'</code>. A modules row or grid: where a shorter module sits; <code>'stretch'</code> lays it in a box as tall as the row, so its ground and its <code>'fill'</code> frames reach the row's foot. Since postext 1.51 also its <code>'auto'</code> frames ending at its foot, but not one as wide as its content.</td>
+      <td>Aligns cells (in a grid) or modules (in a modules row or grid) that are shorter than their row. With <code>'stretch'</code>, a grid cell's main frame stretches to the row height (up to <code>maxHeight</code>) whenever its height is <code>'auto'</code> or <code>'fill'</code>. In a modules row or grid, <code>'stretch'</code> lays the shorter module in a full-row-height container so its background and <code>'fill'</code> frames reach the bottom—and since postext 1.51, its bottom-anchored <code>'auto'</code> frames stretch too (excluding shrink-to-fit <code>width: 'auto'</code> frames).</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>&#123; frames, max? &#125;</code></td>
       <td>none</td>
-      <td>A grid: the frame set laid once per item of the page's content. The first frame of <code>frames</code> is the cell's main frame; <code>max</code> caps the items, and the rest goes to the flow frame (<code>repeatOverflow</code>).</td>
+      <td>For grids: defines a frame set that repeats once per matching item in the Markdown. The first frame in <code>frames</code> serves as the cell's main frame; optional <code>max</code> caps the number of cards, sending extras to the flow frame (<code>repeatOverflow</code>).</td>
     </tr>
     <tr>
       <td><code>modules</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>The group takes the page's <code>:::module</code> blocks in Markdown order, <code>gap</code> between them: one under another (<code>'stack'</code>), side by side (<code>'row'</code>) or in <code>columns</code> (<code>'grid'</code>, since postext 1.50). Its <code>frames</code> are not read. See <a href="#modules">Modules</a>. Since postext 1.48.</td>
+      <td>Accepts the page's <code>:::module</code> blocks in Markdown order, separated by <code>gap</code>—stacked vertically (<code>'stack'</code>), side by side (<code>'row'</code>), or across <code>columns</code> (<code>'grid'</code>, since postext 1.50). Ignores <code>frames</code>. See <a href="#modules">Modules</a>. Since postext 1.48.</td>
     </tr>
     <tr>
       <td><code>overflow.continueIn</code></td>
       <td><code>'next-page' | 'template:&lt;id&gt;'</code></td>
       <td>none</td>
-      <td>A modules group: where a module that does not fit goes on, whole. Unset, the module is cut at the group's foot and its frames climb the reflow ladder.</td>
+      <td>For modules groups: sends any module that doesn't fit onto a continuation page as an intact block. When omitted, the overflowing module clips at the group's bottom and its frames climb the reflow ladder.</td>
     </tr>
     <tr>
       <td><code>within</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>A modules group inside the modules group of this name (to any depth since postext 1.51): each run of modules it takes is laid where its first module comes, as rows of a stack or one cell of a row or a grid. Since postext 1.50.</td>
+      <td>Nests this modules group inside another modules group by name (arbitrary nesting depth since postext 1.51). Each contiguous run of matching modules renders where its first module appears—as rows inside a stack, or as a cell inside a row or grid. Since postext 1.50.</td>
     </tr>
     <tr>
       <td><code>templates</code></td>
       <td><code>string[]</code></td>
       <td>none</td>
-      <td>A modules group <code>within</code> another: the module templates it takes. Unset, every module, or only its inner groups' when it has some. A module goes to the first group that takes it, else to the page's modules group.</td>
+      <td>For a nested (<code>within</code>) modules group: lists the module template ids it claims. When omitted, matches all modules (or only those claimed by its nested child groups, if any). A module goes to the first matching group, falling back to the page's top-level modules group.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>The room between two frames of the group.</td>
+      <td>Spacing between adjacent frames or modules in the group.</td>
     </tr>
     <tr>
       <td><code>placement</code>, <code>grid</code></td>
       <td>as frames</td>
       <td>its frames' box</td>
-      <td>The group's own box. Unset, the group starts where its first frame is placed and runs as far as its frames need.</td>
+      <td>Explicit bounding box for the group. When omitted, the group starts at its first frame's position and extends as far as its members need.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'center' | 'end' | 'space-between'</code></td>
       <td><code>'start'</code></td>
-      <td>Where the spare space goes when no frame of the group grows.</td>
+      <td>Distributes leftover space inside the group when no member has <code>grow</code>.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>In a template that extends another, or in a variant: drop the inherited group.</td>
+      <td>Used inside a child template (<code>extends</code>) or a variant to remove an inherited group by name.</td>
     </tr>
   </tbody>
 </table>
 
 ### How groups share space
 
-A frame declares its size: a fixed `height`, or `'auto'`, the height of what it holds, kept between `minHeight` and `maxHeight`. For a template drawn from a printed page, give each box the height it has on the page as `minHeight`: a short text keeps the drawn box, a longer one makes it taller. The page is laid out twice in the same pass, once as the template declares it and once as its content needs, and what differs between the two is the [reflow log](/en/docs/composed-pages#reflow-log).
+Each frame starts with a declared height—either a fixed `height` or `'auto'` (sized to its content, bounded by `minHeight` and `maxHeight`). When adapting an existing print layout, set each box's drawn height as its `minHeight`: short copy preserves the original box proportions, while longer translations expand smoothly downward. In every pass, Postext evaluates the template twice—first as declared, then adapted to the actual content—recording every adjustment in the [reflow log](/en/docs/composed-pages#reflow-log).
 
-**Stack.** The frames of a stack go one under another at their heights, `gap` between them. Each keeps its own horizontal place and width; its own vertical place is ignored.
+**Stack.** Frames stack vertically at their heights, separated by `gap`. Each member retains its own horizontal position and width while the stack controls vertical placement.
 
-- A group with no `placement` or `grid` of its own starts where its first frame is placed (its `placement`, or its `grid` cell in a template with a grid) and runs down as far as its frames need, to the foot of the template's area. When one frame grows, the frames after it move down by as much.
-- A group with a box of its own lays its frames inside that box. When they need more than it holds, the frames with `shrink` above 0 give space back, the lowest `priority` first; frames of the same priority give in proportion to their `shrink`; none goes below its `minHeight`. Spare space goes to the frames with `grow` above 0, in proportion to it, up to their `maxHeight`; with none, `align` places the frames (`'end'` at the foot, `'center'`, `'space-between'`). A frame of the group with no placement of its own takes the group's box as its area.
-- When nothing more can give, the frames nearest the group's foot give way first, each down to its `minHeight`; a frame with a fixed height keeps it, so an empty answer space or picture slot under a box that grows stays on the page and the box's own text gives way instead. No frame runs past the group's foot: the frame whose content does not fit climbs the reflow ladder (see [When content does not fit](#when-content-does-not-fit)), and what still does not fit is cut there and reported as `frameOverflow`. A frame cut below its `minHeight` or its fixed height is reported too, whether it holds content or not.
-- A frame with `height: 'fill'` asks for its `minHeight` and takes spare space as if it had `grow: 1`.
+- **Unbounded stacks** (no explicit `placement` or `grid`) start at their first frame's position—whether from `placement` or a template `grid` cell—and extend downward to the bottom of the template area. When one frame expands, every frame beneath it shifts down by the same amount.
+- **Bounded stacks** (with an explicit group box) distribute space inside that rectangle. If the frames exceed the box, frames with `shrink > 0` yield space first, starting with the lowest `priority` (sharing proportionally to `shrink` within the same priority) and never shrinking below `minHeight`. Leftover space goes to frames with `grow > 0` (proportionally, up to `maxHeight`); if no frame grows, `align` positions the stack (`'end'` at the bottom, `'center'`, or `'space-between'`). Group members without their own `placement` use the group's box as their reference area.
+- **Last-resort yielding.** If the stack still overflows after `shrink` is exhausted, frames closest to the bottom yield first down to their `minHeight`. Fixed-height frames hold their exact height—ensuring an empty answer box or image slot beneath a growing callout stays intact while the callout's text yields instead. No frame extends past the group's bottom edge: any overflowing frame climbs the reflow ladder (see [When content does not fit](#when-content-does-not-fit)), and whatever still doesn't fit clips at the boundary and reports `frameOverflow`. A frame forced below its `minHeight` or fixed height is reported even if empty.
+- A frame with `height: 'fill'` requests its `minHeight` and claims spare space as if it had `grow: 1`.
 
-**Row.** The frames of a row go side by side at their declared widths, all as tall as the row: the height of the group's box, or, with no box of its own, the tallest height its frames set: a fixed `height`, else a `minHeight` (an `'auto'` frame sets nothing more), or, when they set none, the height of the tallest content (a frame with a fixed height keeps its own). When the text of one frame runs past the row's height, the frame takes width: first the spare width of the row, then width from siblings with `shrink` above 0, the lowest `priority` first, each one never narrower than the width its own text still fits in. The width taken is the fewest whole millimetres that make the text fit; if even all the room there is would not, the frame takes none, and a row with no box of its own grows taller instead. Cards with `height: 'auto'` and a `minHeight` thus share width at that height, and the row grows only when no card has width to give. Spare width goes to the frames with `grow` above 0, then to `align`. Rows run from left to right.
+**Row.** Frames sit side by side from left to right at their declared widths, sharing a common row height. In a bounded row, that height is the group box's height; in an unbounded row, it is the tallest explicit `height` or `minHeight` among its members (ignoring `'auto'`-only frames), or the tallest member's content height if none declare a height (fixed-height frames keep their own height).
 
-**Pins.** A frame with `pin: true` keeps the box the template declares for it, even when the frame it is anchored to grows or moves: a box drawn to match the artwork stays on it. In a group, a pinned frame holds its place and the other frames go past it, `gap` kept on both sides; a pinned frame outside the group does the same for the group's frames it would overlap.
+If a frame's text overflows the row's height, it automatically negotiates extra width—first claiming any spare row width, then borrowing width from siblings with `shrink > 0` (lowest `priority` first, never squeezing a sibling narrower than its own text can fit). The frame takes the smallest whole-millimeter increase that makes its text fit. If even all available width isn't enough, it takes none, and an unbounded row grows taller instead. This lets cards with `height: 'auto'` and a `minHeight` rebalance widths at their target height, expanding vertically only when no card has width to spare. Leftover width goes to frames with `grow > 0`, and then to `align`.
 
-**Decoration.** A decoration element anchored to a frame (`anchor: { to: '#dinero' }`) moves with the frame when the frame grows or moves. An element with `pin: true` stays where the template draws that frame.
+**Pins.** Setting `pin: true` freezes a frame at its template coordinates and dimensions even if its anchor moves or grows—essential for boxes that must align precisely with background artwork. Inside a group, other frames flow around a pinned frame while preserving `gap` on both sides; an external pinned frame that overlaps a group's path behaves the same way.
+
+**Decoration.** Decorative elements anchored to a frame (`anchor: { to: '#dinero' }`) track that frame as it grows or shifts. Set `pin: true` on a decorative element to anchor it to the frame's original template position instead.
 
 <table>
   <thead>
@@ -548,12 +553,12 @@ A frame declares its size: a fixed `height`, or `'auto'`, the height of what it 
       <td><code>pin</code> (decoration element)</td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>On a composed page's decoration: an element anchored to a frame stays where the template puts that frame, whatever the frame's content or group does. Ignored on headers, footers and heading designs.</td>
+      <td>On composed-page decoration: keeps an element anchored to a frame locked at that frame's original template position, ignoring content growth or group reflow. Ignored on headers, footers, and heading designs.</td>
     </tr>
   </tbody>
 </table>
 
-The three boxes of a textbook page, each at the height it is drawn and growing with its text:
+Here are three stacked textbook callout boxes, each preserving its drawn minimum height while expanding smoothly when its copy grows:
 
 ```ts
 frames: [
@@ -567,9 +572,14 @@ frames: [
 groups: [{ name: 'cajas', kind: 'stack', frames: ['dinero', 'gasto', 'ahorro'], gap: { value: 12, unit: 'mm' } }],
 ```
 
-The result depends only on the page's content, the template and the typography: the same input gives the same page, measured in the same order with the same steps. The negotiation never reads another page, so a change on one composed page leaves every other page as it was, as long as the content stays on its page.
+Space negotiation is completely deterministic and page-local: given the same content, template, and typography, Postext always measures in the same order and produces the exact same page. Editing one composed page never disturbs any other page, provided its content stays on that page.
 
-**Holding frames at the foot of a card (since postext 1.42).** A frame anchored below the text above it follows that text: in an edition where the text is a line shorter or longer, the frames under it move up or down, while what the template draws (a card, a band, the foot) stays where it is. To keep frames at the foot of a card, where the template puts them, make the card's frames one stack with a box of the card's height. The frames above the held ones take the spare space (`grow: 1`) and give it back (`shrink: 1`); the held ones set a `minHeight`. A shorter text leaves the held frames where they were. A longer one is squeezed above them: they keep their `minHeight`, the text above is scaled down and, if it still does not fit, the layout reports `frameOverflow` and the reflow log lists `textScaled` and `overflow` for the frame above. A frame anchored to the container's foot (`bottom-left`) holds its place too, but nothing links it to the frames above it: a longer text runs over it, nothing is squeezed for it and the overlap is not reported.
+**Holding frames at the bottom of a card (since postext 1.42).** When a lower frame is merely anchored below the text above it, a shorter or longer translation shifts that lower frame up or down while the card background stays fixed. To pin lower elements—such as a map or diagram—firmly to the bottom of a card, place all of the card's frames inside a bounded stack matching the card's height:
+
+- Give the upper text frame `grow: 1` and `shrink: 1` so it absorbs spare space and yields when tight.
+- Give the bottom-pinned frame a `minHeight`.
+
+With shorter text, the upper frame expands and the bottom frame stays anchored in place. With longer text, the bottom frame holds its `minHeight` while the upper text scales down—and if it still overflows, Postext raises `frameOverflow` and records `textScaled` and `overflow` in the reflow log for the upper frame. (By contrast, anchoring a frame to `bottom-left` of the container also holds it in place, but creates no relationship with the frames above it: longer text simply runs over it without squeezing or reporting an overlap.)
 
 ```json
 {
@@ -587,11 +597,11 @@ The result depends only on the page's content, the template and the typography: 
 }
 ```
 
-The frame that grows is as tall as the room, whatever it holds, so a style with a visible background would paint all of it: paint the card in the template's decoration and leave the text frame without a style.
+Because a growing frame stretches to fill all leftover vertical room regardless of how little text it holds, giving it a visible background fill would paint that entire stretch. Instead, paint the card background in the template's `decoration` and leave the growing text frame unstyled.
 
 ### Grids that repeat a frame set
 
-A page of photo cards, a page of activity cards or a page of portraits with a name under each one is the same card drawn many times. A grid group with `repeat` draws it once in the template: the frames of one card, called the frame set, which the grid lays once per item the page's Markdown gives it. How many cards a page has is then up to the Markdown, and a translation that adds a card needs no new template. Since postext 1.48.
+Photo galleries, activity cards, and captioned portrait grids all repeat the same card layout over and over. Instead of duplicating frame definitions for every card, define the frames of a single card once (the **frame set**) and attach `repeat` to a `'grid'` group. Postext then instantiates one card per matching item in your Markdown—so adding a card in a new edition or translation requires zero template changes. Since postext 1.48.
 
 ```ts
 frames: [
@@ -607,18 +617,20 @@ groups: [{
 }],
 ```
 
-- **The set.** The first frame of `repeat.frames` is the cell's **main** frame: it takes the cell's width and keeps its own height rule (`'auto'` is the height of its content, between `minHeight` and `maxHeight`). The other frames of the set are laid as the template draws them, anchored to the main frame or to each other: here the caption pill hangs from the foot of the photo. A frame of the set anchored to a frame outside it stays where that anchor puts it.
-- **Items.** Each `:::frame{slot="foto"}` piece of the page is one item: pieces of a repeated slot are not joined. Inside the piece, a block that names a member of the set (`:::frame{slot="pie"}`, `::resource{… slot="pie"}`) goes to that member of the same card; the rest goes to the main frame. See [Composed pages › Repeated slots](/en/docs/composed-pages#repeated-slots).
-- **Instances.** Each card's frames are named `<frame>[n]`, counted from 1: `foto[2]` and `pie[2]` are the second card. Warnings, the reflow log, the source map and the Sandbox use these names, the frame ids are `cp<n>:foto[2]`, and a decoration element or a connector can anchor to `'#foto[2]'`. A connector's `to: '#foto[*]'` reaches every card the page has. An element anchored to `'#foto'` reads the grid's box.
-- **Cells.** Cells fill the rows from the start side, so on a right-to-left page the first card is on the right. A row is as tall as its tallest cell, counting what hangs above the main frame (a tab) and below it (a pill); `rowAlign` places the shorter ones. The grid's box is its own `placement` or `grid` cell; without one it starts where the template draws the main frame and runs to the right edge and the foot of the area.
-- **When the cards do not fit.** A row past the grid's foot is cut there, each card climbs the reflow ladder on its own, and the last card cut reports `frameOverflow`. With `overflow.continueIn` on the main frame (`'next-page'`, `'template:<id>'`), the grid goes on **by whole rows**: the first row that does not fit, and every row after it, are laid on the added page, in the grid of a template that repeats the same frame set. A cell taller than the whole grid warns instead of going on for ever.
-- **`max`.** The items past `repeat.max` go to the flow frame, or after the page when the template has none, and each one raises `repeatOverflow`.
+- **The frame set.** The first frame listed in `repeat.frames` is the cell's **main** frame: it spans the cell width and follows its own height rule (`'auto'` fits its content, clamped between `minHeight` and `maxHeight`). All other frames in the set keep their template placement anchored to the main frame or to one another—in the example above, the caption pill hangs from the bottom of the photo. Any frame in the set anchored to an outside frame stays where that external anchor puts it.
+- **Items.** Each `:::frame{slot="foto"}` block in the page creates a new card (blocks targeting a repeated slot are never merged). Nested blocks targeting sibling frames of the set (`:::frame{slot="pie"}`, `::resource{… slot="pie"}`) route into that card's companion frames, while everything else fills the main frame. See [Composed pages › Repeated slots](/en/docs/composed-pages#repeated-slots).
+- **Instance names.** Generated frames are numbered from 1 as `<frame>[n]`—for example, `foto[2]` and `pie[2]` for the second card. Warnings, the reflow log, source maps, and the Sandbox all use these names. Frame ids take the form `cp<n>:foto[2]`, decoration elements and connectors can target `'#foto[2]'`, a connector's `to: '#foto[*]'` targets every card on the page, and anchoring to bare `'#foto'` targets the grid's overall box.
+- **Cells and row alignment.** Cells populate rows from the inline start edge (so RTL pages fill right to left). Each row matches the height of its tallest cell, including elements overhanging above or below the main frame (such as tabs or pills); `rowAlign` aligns shorter cells. The grid uses its own `placement` or `grid` cell if specified; otherwise it starts at the main frame's template position and runs to the right and bottom edges of the template area.
+- **Overflow.** If a row extends past the bottom of the grid, it clips there: each card climbs the reflow ladder independently, and the last clipped card reports `frameOverflow`. Setting `overflow.continueIn` (`'next-page'` or `'template:<id>'`) on the main frame continues the grid **by whole rows** onto an added page whose template repeats the same frame set. A single cell taller than the entire grid warns instead of looping indefinitely.
+- **Item cap (`max`).** Items beyond `repeat.max` spill into the page's flow frame (or after the page if none exists), raising `repeatOverflow` for each extra item.
 
-A grid without `repeat` lays the frames it lists, one per cell, in the order written. A frame of a repeated set listed in another group is skipped there (`groupFrameTwice`), and a name the template does not have is `groupFrameUnknown`. `grow` and `shrink` do not apply to the rows of a grid, nor `redistribute` to its cards.
+A `'grid'` group without `repeat` simply places its listed `frames` sequentially into grid cells in order. Listing a repeated-set frame inside another group skips it there (`groupFrameTwice`), and referencing a nonexistent frame raises `groupFrameUnknown`. `grow` and `shrink` do not apply to grid rows, and `redistribute` does not apply to grid cards.
 
 ### Modules
 
-A textbook page often stacks blocks that recur across the book in another order: a box with a photo beside it, a tree of three ideas, a grid of four photos under a heading. Drawing a template for each order multiplies templates. A **module** is one of those blocks drawn once: a template with `role: 'module'`, holding frames, groups and decoration (connectors included), and no page of its own. A page template takes modules in a group with `modules: true`; the page's Markdown says which modules it holds and in what order (see [Composed pages › Modules in a page](/en/docs/composed-pages#modules-in-a-page)). Since postext 1.48.
+Textbook and magazine pages often assemble recurring building blocks in different combinations—a callout paired with a photo, a three-node concept tree, a four-photo grid beneath a subhead. Creating a separate page template for every permutation quickly becomes unmanageable.
+
+A **module** solves this by letting you design each reusable block once: define a template with `role: 'module'` containing its own frames, groups, and decoration (including connectors), without creating a standalone page. A page template then declares a group with `modules: true`, and the page's Markdown chooses which modules to place and in what order (see [Composed pages › Modules in a page](/en/docs/composed-pages#modules-in-a-page)). Since postext 1.48.
 
 ```ts
 pageTemplates: [
@@ -640,15 +652,15 @@ pageTemplates: [
 ],
 ```
 
-- **What a module has.** Frames, groups (a grid that repeats included), decoration and connectors. It has no `area`, `header`, `footer`, `variants`, `spread`, `gutter` or `overflowTemplate`: each of those is reported as `unknownConfigValue` and ignored. `extends` works between modules (a template that extends a module is a module).
-- **Its box.** A module is as wide as its group and as tall as its frames reach; the group stacks the modules from its top, `gap` between them. Inside a module, `'container'` is the module's box, for its frames (`'fill'` and percentages too) and for its decoration: a ground sized to `{ to: 'container', edge: 'bottom' }` covers the module whatever height its words give it.
-- **Names.** A module's frames, groups and elements are scoped by the module's instance name: `<name>.<frame>`, with the name the Markdown gives (`name="ramas"`) or else `<template>[n]`, the module's count among the page's modules of that template (`arbol[2].raiz`). Anchors, `next`, `continueIn: '#x'` and connectors inside a module are rewritten to its own frames, so two trees on one page never join each other. A frame id reads `cp0:arbol[2].raiz`.
-- **When modules do not fit.** A module past the group's foot is cut there and its frames climb the reflow ladder; `frameOverflow` is raised once for the group. With `overflow.continueIn` on the modules group (`'next-page'` or `'template:<id>'`), the first module that does not fit and every module after it go on **whole** to the added page, under the same names, at the top of that page's modules group. In a row or a grid of modules a row goes on whole: its modules are never split between two pages.
-- **Side by side.** A modules group with `kind: 'row'` sets its modules start to end, each as wide as its template's `width` (a length, `{ percent: 48 }`, or `'fill'`, an equal share of what is left) and the row as tall as its tallest module; `kind: 'grid'` sets them in `columns` equal columns, row after row. `rowAlign` places a module shorter than its row. Rows run from the start side of the line, so a right-to-left page sets the first module on the right. Since postext 1.50.
-- **Groups inside the stack.** A modules group with `within: '<stack>'` lies inside the page's modules stack, and `templates` says which modules it takes: each run of them in the Markdown becomes one row or grid of the stack, where its first module comes. With the groups below, two `aviso` blocks followed by four `tarjeta` blocks make a row of two boxes over a 2 × 2 of cards, and the Markdown holds `:::module` blocks alone.
-- **Groups inside groups.** Since postext 1.51 `within` may name any modules group, to any depth. With `banda` a row inside `cuerpo` and `columna` a stack inside `banda`, a box followed by two cards stands beside a column of the two cards. A page frame anchored to `#banda` is placed after the modules.
-- **Sharing a row.** Since postext 1.51 the room a row of modules leaves goes by each module's `grow`, and a row wider than its group gives width back by `shrink`.
-- **Not yet.** A module inside a module (`moduleNested`) and template `grid` cells inside a module.
+- **Allowed properties.** A module may contain `frames`, `groups` (including repeating grids), `decoration`, and connectors. Page-level properties (`area`, `header`, `footer`, `variants`, `spread`, `gutter`, and `overflowTemplate`) do not apply to modules; setting any of them reports `unknownConfigValue` and is ignored. `extends` works between modules (extending a module automatically produces a module).
+- **Bounding box.** A module spans the width of its group and grows to the height of its frames; a stack group places modules from top to bottom separated by `gap`. Inside a module, `'container'` refers to the module's own box—for frame sizing (`'fill'` and percentages) and decoration alike—so a background box sized to `{ to: 'container', edge: 'bottom' }` wraps the entire module regardless of how tall its copy becomes.
+- **Scoped naming.** Every frame, group, and decorative element inside a module is scoped by the module's instance name as `<name>.<frame>`—using the explicit `name="ramas"` from Markdown, or `<template>[n]` counted per template on that page (for example, `arbol[2].raiz`). Internal anchors, `next`, `continueIn: '#x'`, and connectors are rewritten automatically to stay within that instance, so two identical trees on the same page never cross-wire. Full frame ids read `cp0:arbol[2].raiz`.
+- **Overflow.** If a module extends past the bottom of its group, it clips there and its frames climb the reflow ladder, raising `frameOverflow` once for the group. Adding `overflow.continueIn` (`'next-page'` or `'template:<id>'`) to the modules group pushes the first non-fitting module—and every module after it—**intact** onto the added page under the same names, starting at the top of that page's modules group. In a modules row or grid, entire rows move together so side-by-side modules are never split across pages.
+- **Side-by-side layouts.** Set `kind: 'row'` on a modules group to lay modules from inline start to end—each using its template's `width` (fixed length, `{ percent: 48 }`, or `'fill'` for an equal share of remaining width), with the row matching its tallest module. Set `kind: 'grid'` to place modules across `columns` equal columns, row by row. Use `rowAlign` to position modules shorter than their row. Rows follow the inline reading direction, starting on the right on RTL pages. Since postext 1.50.
+- **Nested sub-groups in a stack.** A modules group with `within: '<stack>'` lives inside the page's modules stack and claims the module types listed in `templates`: each contiguous run of matching modules in Markdown automatically renders as a row or grid right where its first module appears. In the snippet below, two `aviso` blocks followed by four `tarjeta` blocks produce a two-box row above a 2 × 2 card grid, while the Markdown remains a flat sequence of `:::module` blocks.
+- **Arbitrary nesting.** Since postext 1.51, `within` can target any modules group to any depth. For instance, placing a row `banda` inside `cuerpo` and a vertical stack `columna` inside `banda` lets a box sit beside a two-card column. Any page frame anchored to `#banda` is positioned once the modules resolve.
+- **Flexible rows.** Since postext 1.51, leftover horizontal space in a modules row distributes according to each module's `grow`, and rows wider than their group yield space according to `shrink`.
+- **Current limitations.** Nesting a `:::module` inside another module (`moduleNested`) and using template `grid` cells inside a module are not yet supported.
 
 ```ts
 groups: [
@@ -660,32 +672,41 @@ groups: [
 
 ### When content does not fit
 
-When a frame's content is taller than the room its group gives it, the layout tries, in order, the steps of the [reflow ladder](/en/docs/composed-pages#when-it-still-does-not-fit) and stops at the first that makes it fit: free space up to `maxHeight`, the group pushing and yielding, smaller pictures, the other frames of the group down to their minimum, smaller text, continuation on another page. These frame settings decide how far each step may go:
+When a frame's content outgrows the space its group allocates, Postext walks up the [reflow ladder](/en/docs/composed-pages#when-it-still-does-not-fit) in order and stops at the first rung that resolves the overflow:
 
-- `maxHeight` on a frame with a fixed `height`: the frame may grow up to it before anything is scaled.
-- `minHeight` on the other frames of the group: how far they give space back; a frame never goes below what its own content needs.
-- `fit.scaleImages` and `fit.imageMinScale`: whether the pictures of the frame and of its group may be set smaller, and down to what scale (80 % by default).
-- `fit.shrinkText` and `fit.minScale`: whether the frame's text may be set smaller, and down to what scale (90 % by default). The scale is the same for the font size, the leading and the spacing; the frame keeps its size.
-- `overflow.continueIn`: where the content goes on when none of this is enough: another frame, or another page (`'next-page'`, `'template:<id>'`, `'page:<id>'`), where the text goes on at full size after the piece's `overflow.mark`. A frame that can go on to another page does so before its pictures and text are set smaller, unless its `fit.preferContinue` is `false`.
+1. Claim free space up to `maxHeight`.
+2. Push or yield space among group siblings.
+3. Scale down images inside the frame and group.
+4. Squeeze sibling frames down to their minimum heights.
+5. Scale down the frame's text.
+6. Continue onto another frame or page.
 
-Scales go in steps of 2.5 % and the layout takes the largest that fits, so a text that is a line too long is set at 97.5 %, not at the minimum. A box that must keep its type size sets `fit: { shrinkText: false }`; a page whose pictures must keep their size sets `fit: { scaleImages: false }` on the frames of its group:
+These frame options control how far each rung can go:
+
+- `maxHeight` on a fixed-height frame lets the frame expand up to that ceiling before any scaling occurs.
+- `minHeight` on sibling frames sets how much space they can yield (no frame ever shrinks below what its own content needs).
+- `fit.scaleImages` and `fit.imageMinScale` control whether images in the frame and its group can shrink, and down to what scale (`0.8`, or 80 %, by default).
+- `fit.shrinkText` and `fit.minScale` control whether text can shrink, and down to what scale (`0.9`, or 90 %, by default). Font size, leading, and spacing scale together while the frame box keeps its dimensions.
+- `overflow.continueIn` specifies where remaining content spills if earlier steps aren't enough: another frame or another page (`'next-page'`, `'template:<id>'`, or `'page:<id>'`), resuming at full type size after `overflow.mark`. By default (`fit.preferContinue: true`), a frame configured to continue on another page spills there *before* shrinking images or text, preserving uniform type size across pages; set `fit.preferContinue: false` to shrink first and spill only as a last resort.
+
+Scaling steps down in 2.5 % increments and selects the largest step that fits—so text that runs one line long sets at 97.5 % rather than jumping straight to the floor. To lock a box's type size, set `fit: { shrinkText: false }`; to prevent images from shrinking across a group, set `fit: { scaleImages: false }` on the group's frames:
 
 ```ts
 { name: 'recuadro', style: 'recuadro', height: { value: 63, unit: 'mm' }, maxHeight: { value: 75, unit: 'mm' },
   fit: { minScale: 0.85, imageMinScale: 0.9 } }
 ```
 
-What still does not fit is reported as `frameOverflow`, with the steps tried and proposals that carry their values: see [The warning and its proposals](/en/docs/composed-pages#the-warning-and-its-proposals).
+Any content that still cannot fit triggers `frameOverflow`, complete with the rungs attempted and actionable adjustment proposals; see [The warning and its proposals](/en/docs/composed-pages#the-warning-and-its-proposals).
 
 ### Inheritance and variants
 
-A template with `extends` starts from the template it names (which may itself extend another) and changes only what it writes:
+Most books share a handful of base page grids with small per-section variations. With `extends`, a template inherits from a parent template (which may itself extend another) and overrides only what differs:
 
-- A field such as `area`, `header` or `overflowTemplate` replaces the parent's. `grid` merges key by key. `spread`, `gutter` and `role` are inherited too; `id`, `name` and `extends` are the template's own.
-- `frames` and `groups` merge **by name**: an entry with the name of an inherited one changes the fields it writes and keeps the rest (`fit`, `overflow` and `padding` merge key by key; `placement` is replaced whole); `remove: true` drops it; a new name is added after the inherited ones.
-- Decoration elements merge by `id` the same way; an element with a new id, or none, is added. Since postext 1.42, `{ id: 'head-even', remove: true }` in a child template's or variant's `decoration.elements` takes the inherited element of that `id` out, as `remove: true` does for a frame; an `id` the template does not inherit changes nothing. A new element with the same `id` can follow the removal in the same list.
+- Scalar and top-level fields such as `area`, `header`, and `overflowTemplate` replace the parent's value. `grid` merges key by key. `spread`, `gutter`, and `role` are inherited as well, whereas `id`, `name`, and `extends` belong solely to the child template.
+- `frames` and `groups` merge **by name**: matching an inherited name overrides only the keys you specify while keeping the rest (`fit`, `overflow`, and `padding` merge key by key; `placement` replaces wholesale). Add `remove: true` to drop an inherited frame or group, or introduce a new name to append it after the inherited entries.
+- `decoration.elements` merge by `id` in the same way; elements with a new `id` (or no `id`) are appended. Since postext 1.42, `{ id: 'head-even', remove: true }` in a child template or variant removes the inherited element with that `id` (unknown ids are no-ops, and a replacement element with the same `id` may follow immediately in the same array).
 
-`variants.recto` and `variants.verso` are written like a template and merge the same way, on a right or a left page. They apply after the whole `extends` chain, the root's variant first. A spread has both sides, so no variant applies to it. A variant element with the other side's `parity` is never drawn (`unknownConfigValue`).
+`variants.recto` and `variants.verso` follow the exact same merge rules for right-hand and left-hand pages. Variants apply after the full `extends` chain resolves, starting from the root template's variant down to the child's. Because spreads occupy both sides at once, variants do not apply to spreads. A decoration element inside a variant whose `parity` contradicts that side is never drawn (`unknownConfigValue`).
 
 ```ts
 pageTemplates: [
@@ -696,13 +717,13 @@ pageTemplates: [
 ]
 ```
 
-A value equal to a default is never dropped when the Sandbox saves a template: in a template that extends another, or in a variant, it overrides the parent's value.
+When the Sandbox saves a template, explicit values that happen to match defaults are preserved—so a child template or variant can reliably reset an inherited property back to its default.
 
-From code, `resolvePageTemplate(config, id, { parity })` returns a template with its chain merged, the variant of the side applied, every default filled in and every reference settled as the warnings below describe; `validatePageTemplates(config)` returns the warnings.
+Programmatically, call `resolvePageTemplate(config, id, { parity })` to inspect a fully merged template (with its `extends` chain flattened, side variant applied, defaults populated, and references resolved), and call `validatePageTemplates(config)` to retrieve configuration warnings.
 
 ### Drawn when the page says
 
-A decoration element, and an element of the template's `header` or `footer`, may carry `when` or `unless`, each naming an attribute of the page fence. `when: 'folio'` draws the element only on pages whose fence sets `folio`; `unless: 'frontmatter'` leaves it off pages whose fence sets `frontmatter`. A fence sets an attribute when it writes it alone (`::::page{template="pagina" frontmatter}`) or with any value but `false`. One template then serves the front matter (no folio, no band) and the body pages: the Markdown says what the page is. Since postext 1.50.
+Decorative elements—along with elements inside a template's `header` or `footer`—can opt in or out per page using `when` and `unless`, each naming a page-fence attribute. Setting `when: 'folio'` renders the element only when the page fence includes `folio`; setting `unless: 'frontmatter'` hides it whenever the fence includes `frontmatter`. An attribute counts as set whether written as a bare flag (`::::page{template="pagina" frontmatter}`) or given any value other than `false`. This lets a single template handle both front-matter pages (no folio, no accent band) and body pages, driven purely by the Markdown. Since postext 1.50.
 
 ```ts
 decoration: { elements: [
@@ -714,20 +735,28 @@ decoration: { elements: [
 ] }
 ```
 
-- An element anchored to an element left out, or sized to it, is left out too.
-- With both keys, the element is drawn where the fence sets the `when` attribute and not the `unless` one.
-- The document's and a section's running heads read them as well. A page that is not composed has no fence and sets nothing. Heading, part and box designs ignore them.
-- A value that is not a non-empty string, or one written in a heading, part or box design, is reported as `unknownConfigValue` and ignored. `postext check` notes (`conditionNeverMet`) a `when` or `unless` on an attribute no page fence sets, and an `{attr.x}` nothing sets.
-- After layout, `folioMissing` names a page lacking a folio or running head that most pages of its template and side draw; one whose fence turns it off does not count. Since postext 1.53.
-- In the Sandbox, the element cards of running heads and decoration have **Drawn when the page says** and **Not drawn when the page says**, listing the attributes the book's fences use.
+- Any element anchored to or sized relative to a suppressed element is suppressed automatically too.
+- When both `when` and `unless` are present, the element renders only when the `when` attribute is set and the `unless` attribute is not.
+- Document-level and section-level running heads honor `when` and `unless` as well. Standard flowing pages have no page fence, so no attributes are set on them. Heading, part, and callout box designs ignore these keys.
+- Passing a non-string, an empty string, or using `when`/`unless` in a heading, part, or box design raises `unknownConfigValue` and is ignored. `postext check` also flags `conditionNeverMet` when a `when`/`unless` condition or `{attr.x}` placeholder references an attribute no page fence ever sets.
+- After layout, `folioMissing` warns when a page lacks a folio or running head that most pages of the same template and side display—excluding pages whose fence explicitly turns it off. Since postext 1.53.
+- In the Sandbox, running-head and decoration cards expose **Drawn when the page says** and **Not drawn when the page says** pickers pre-populated with the attributes used in your book's fences.
 
 ### What the layout applies
 
-The layout applies the placement and sizes of every frame (grid, anchors, `min`/`max`, `verticalAlign`), its style and `padding`, `columns`, `rules`, `layer`, `rotate`, `exclude` (and its `wrap`), `flow`, `takes`, `next`, `overflow.continueIn` (`"#frame"`, `"next-page"`, `"template:<id>"`, `"page:<id>"`) with `overflow.mark` and `overflow.fromMark`, and its `fit` (the reflow ladder's text and picture scaling, see [When content does not fit](#when-content-does-not-fit)); a group's negotiation of space (`grow`, `shrink`, `priority`, `pin`, and the group's `gap` and `align`, see [How groups share space](#how-groups-share-space)); and the template's `area`, `grid`, `decoration`, `header`, `footer`, `variants`, `spread` and `overflowTemplate`. Since postext 1.42 it also applies the template's `palette`, a frame's `look` and an `'auto'` width (as wide as the frame's longest line). A frame's `writingMode` and `direction` are applied since postext 1.39. Since postext 1.48 it applies grid groups and their `repeat`, modules groups and module templates, connectors and path elements in the decoration, and a frame's `overlap`. Read and checked, but not yet applied: the template's `bodyStyle`.
+The layout engine applies frame placement and sizing (grids, anchors, `min`/`max` bounds, `verticalAlign`), callout `style` and `padding`, `columns`, `rules`, `layer`, `rotate`, `exclude` (and `wrap`), `flow`, `takes`, `next`, `overflow.continueIn` (`"#frame"`, `"next-page"`, `"template:<id>"`, `"page:<id>"`) along with `overflow.mark` and `overflow.fromMark`, and `fit` scaling (see [When content does not fit](#when-content-does-not-fit)). It also applies group space negotiation (`grow`, `shrink`, `priority`, `pin`, `gap`, `align`; see [How groups share space](#how-groups-share-space)) and template-level `area`, `grid`, `decoration`, `header`, `footer`, `variants`, `spread`, and `overflowTemplate`.
+
+Feature rollout milestones:
+
+- **Since postext 1.39**: frame-level `writingMode` and `direction`.
+- **Since postext 1.42**: template `palette`, frame `look`, and shrink-to-fit `width: 'auto'`.
+- **Since postext 1.48**: `'grid'` groups and `repeat`, module groups and module templates, decorative connectors and path elements, and frame `overlap`.
+
+Parsed and validated, but not yet applied during layout: template-level `bodyStyle`.
 
 ### Spreads
 
-On a spread template every coordinate runs over the sheet of its two pages, with the spine in the middle: `area`, `grid`, anchors to `container`, `page` and `bleed`, and `fill` sizes all read the double width. `bleed` reaches the head, the foot and both outer edges, never the spine. A textbook's double-page timeline is one template:
+In a spread template (`spread: true`), every coordinate spans the combined double-page sheet with the spine running down the center. `area`, `grid`, anchors to `container`, `page`, and `bleed`, and `'fill'` dimensions all operate on the full spread width. `bleed` extends past the top, bottom, and outer edges—never into the spine. Here is a double-page textbook timeline expressed as a single spread template:
 
 ```ts
 pageTemplates: [{
@@ -750,13 +779,13 @@ pageTemplates: [{
 }]
 ```
 
-A column gap wider than the `gutter` keeps the cards of a symmetric grid clear of the spine, so none of them is moved. The second band and the picture strip set `crossGutter` to run across it: each is read on the page that holds its centre and painted on both. Every word of the page, the era names on the tabs included, stays in the Markdown.
+Setting `columnGap` wider than `gutter` keeps every column of a symmetric grid naturally clear of the spine so nothing gets shifted. The second band and the image strip opt in to `crossGutter: true` to run continuously across the fold—each is read as belonging to the page holding its center and painted across both pages. All copy, including the era tab labels, stays cleanly in Markdown.
 
-On a vertical (`vertical-rl`) book a spread is laid in the pages' flow frame, as its single composed pages are: the top of a page is the sheet's right edge and the lines run down, so the template's `x` runs down the sheet and its `y` from the sheet's right edge to its left. The sheet is the right page followed by the left one along `y`, the spine is a line across the template, and `gutter`, `crossGutter` and the cut between the pages read that axis; decoration is still laid over the physical sheet and cut at the spine. A horizontal timeline drawn for a horizontal book comes out turned on a vertical one: write a vertical book's template in its flow's frame. Since postext 1.38. A card that should read across the sheet takes `writingMode: 'horizontal-tb'`: it is set horizontally and stands upright on the vertical page (since postext 1.39).
+In vertical (`vertical-rl`) books, a spread operates in the pages' vertical flow coordinate system, just like single composed pages: the top of each page sits along the right edge and lines run downward, so template `x` runs down the sheet while `y` progresses from the right edge toward the left. The sheet orders the right page followed by the left along `y`, placing the spine across the template; `gutter`, `crossGutter`, and the page split all follow that axis, while decoration still lays across the physical sheet and splits at the spine. Because a horizontal timeline template would come out rotated on a vertical book, author vertical templates in the vertical flow frame (since postext 1.38). Any card that should read horizontally across a vertical spread can set `writingMode: 'horizontal-tb'` to stand upright (since postext 1.39).
 
 ### Connectors
 
-A connector is a line of the decoration that joins frames: the branches of a tree diagram, an org chart, the drops of a timeline, the arrows of a flow chart, a note's pointer to a place on a map. It is laid after the frames have their final boxes, so it follows a text that grows, an edition with longer words or a group that moves its frames, and it is drawn as a vector line in every output, so the template needs no picture of the lines. Connectors are elements of a page template's or a module's `decoration`; running heads and heading designs have no frames to join, and a connector there is reported (`unknownConfigValue`) and not drawn. Since postext 1.48.
+A connector is a decorative vector line that links frames—ideal for tree branches, org charts, timeline ticks, flowchart arrows, or callout pointers aimed at a specific spot on a map. Because connectors resolve *after* frames settle into their final boxes, lines stay attached automatically even when text expands, translations run longer, or a group shifts its frames. Every output draws them as crisp vectors, eliminating the need for pre-rendered line art. Connectors belong inside a page template's or module's `decoration`; placing one in a running head or heading design (which has no frames to link) raises `unknownConfigValue` and is skipped. Since postext 1.48.
 
 ```ts
 decoration: {
@@ -781,90 +810,90 @@ decoration: {
       <td><code>kind</code>, <code>id</code></td>
       <td><code>'connector'</code>, <code>string</code></td>
       <td>required</td>
-      <td>The element and its id, as for the other elements of the decoration.</td>
+      <td>Element type (<code>'connector'</code>) and unique id, matching other decoration elements.</td>
     </tr>
     <tr>
       <td><code>from</code></td>
       <td><code>ConnectorEnd</code></td>
       <td>required</td>
-      <td>One end of the line; the parent of a tree.</td>
+      <td>Starting endpoint of the line (or the parent node in a tree).</td>
     </tr>
     <tr>
       <td><code>to</code></td>
       <td><code>ConnectorEnd | ConnectorEnd[]</code></td>
       <td>required</td>
-      <td>The other end, or several: one line to each, or the children of a tree. <code>'#card[*]'</code> stands for every card of a <a href="#grids-that-repeat-a-frame-set">repeating grid</a> the page has.</td>
+      <td>Destination endpoint, or an array of endpoints (one line per target, or the children of a tree). Use <code>'#card[*]'</code> to connect to every instance of a <a href="#grids-that-repeat-a-frame-set">repeating grid</a> on the page.</td>
     </tr>
     <tr>
       <td><code>routing</code></td>
       <td><code>'straight' | 'elbow' | 'tree'</code></td>
       <td><code>'elbow'</code></td>
-      <td><code>'straight'</code>: one segment. <code>'elbow'</code>: across, along and across again between sides that face each other, an L between sides at right angles. <code>'tree'</code>: a trunk from <code>from</code> to a bar, the bar across the children's points, a drop to each child.</td>
+      <td>Path geometry: <code>'straight'</code> draws a direct segment; <code>'elbow'</code> draws orthogonal segments (a Z-bend between facing sides or an L-bend between perpendicular sides); <code>'tree'</code> draws a trunk from <code>from</code> to a shared crossbar with individual drops to each child.</td>
     </tr>
     <tr>
       <td><code>trunk</code></td>
       <td><code>number</code></td>
       <td><code>0.5</code></td>
-      <td>Where an elbow's middle run or a tree's bar stands between the ends: <code>0</code> at <code>from</code>, <code>1</code> at the nearest <code>to</code>. A tree with <code>trunk: 0</code> draws no bar: a drop from the parent's edge to each child, as the ticks of a timeline.</td>
+      <td>Position of an elbow's middle segment or a tree's crossbar between endpoints: <code>0</code> sits at <code>from</code>, <code>1</code> at the nearest <code>to</code>. Setting <code>trunk: 0</code> on a tree omits the crossbar and drops lines straight from the parent's edge to each child—useful for timeline ticks.</td>
     </tr>
     <tr>
       <td><code>radius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Rounds the bends of an elbow or a tree.</td>
+      <td>Corner radius for rounding bends in <code>'elbow'</code> and <code>'tree'</code> connectors.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>the main colour</td>
-      <td>A palette-linked colour follows the template's <code>palette</code>, the page fence's and a part's, as rules do. A colour with an alpha channel (<code>#rrggbbaa</code>) paints the line and its marks translucent, so a picture under it shows through (since postext 1.49).</td>
+      <td>the main color</td>
+      <td>Stroke color. Palette-linked colors inherit template, page-fence, and part palette overrides just like rules. Including an alpha channel (<code>#rrggbbaa</code>) makes the line and its caps translucent so underlying imagery shows through (since postext 1.49).</td>
     </tr>
     <tr>
       <td><code>opacity</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>How opaque the line and its marks are, from <code>0</code> to <code>1</code>, times the colour's own alpha. Kept apart from the colour, so a palette-linked colour stays linked. A cased line is two connectors: a wide pale one at <code>opacity: 0.6</code> under a dashed one. Since postext 1.49.</td>
+      <td>Stroke and cap opacity from <code>0</code> to <code>1</code>, multiplied with the color's own alpha. Kept separate from <code>color</code> so palette-linked colors stay linked. You can build a cased line by stacking two connectors—a wider pale stroke at <code>opacity: 0.6</code> beneath a dashed stroke. Since postext 1.49.</td>
     </tr>
     <tr>
       <td><code>width</code>, <code>dash</code></td>
       <td><code>Dimension</code>, <code>Dimension[]</code></td>
       <td><code>0.75pt</code>, solid</td>
-      <td>The line's thickness, and a dash pattern (on, off, …).</td>
+      <td>Stroke weight and optional dash pattern (alternating on/off lengths).</td>
     </tr>
     <tr>
       <td><code>startCap</code>, <code>endCap</code></td>
       <td><code>'none' | 'dot' | 'arrow' | 'ring' | 'bar'</code></td>
       <td><code>'none'</code></td>
-      <td>A mark at <code>from</code> and at every <code>to</code>: a filled dot centred on the end, or an arrowhead whose tip is the end. <code>'ring'</code>: a hollow dot centred on the end, stroked in the line's width, the line stopping at its edge; <code>'bar'</code>: a stroke across the line at the end, in its width (both since postext 1.49).</td>
+      <td>Terminal markers at <code>from</code> and every <code>to</code>: a filled <code>'dot'</code> centered on the endpoint, an <code>'arrow'</code> whose tip touches the endpoint, a hollow stroked <code>'ring'</code> centered on the endpoint (with the line stopping at its rim), or a perpendicular <code>'bar'</code> matching the line width (<code>'ring'</code> and <code>'bar'</code> since postext 1.49).</td>
     </tr>
     <tr>
       <td><code>capSize</code></td>
       <td><code>Dimension</code></td>
       <td>3 × <code>width</code></td>
-      <td>The width of a dot or a ring, the length of an arrowhead, the length of a bar.</td>
+      <td>Diameter of a dot or ring, or length of an arrowhead or bar.</td>
     </tr>
     <tr>
       <td><code>over</code></td>
       <td><code>boolean</code></td>
-      <td>a connector with an <code>anchor</code> end paints over the frames, any other under them</td>
-      <td>Paints the line after every frame of the page (<code>true</code>) or with the decoration, under the frames (<code>false</code>). Unset, a connector that has an <code>anchor</code> end paints over, so a pointer into a picture shows over the picture's frame; a line between frames stays under.</td>
+      <td><code>true</code> with an <code>anchor</code> end, else <code>false</code></td>
+      <td>Controls whether the connector paints above all frames (<code>true</code>) or with decoration beneath them (<code>false</code>). When omitted, connectors targeting an image <code>anchor</code> paint above frames so pointers stay visible over artwork, while frame-to-frame connectors stay behind.</td>
     </tr>
     <tr>
       <td><code>pin</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Joins the boxes the template declares, not the boxes the content gave the frames.</td>
+      <td>Connects the frames' original template boxes rather than their final reflowed positions.</td>
     </tr>
     <tr>
       <td><code>parity</code>, <code>pages</code>, <code>when</code>, <code>unless</code></td>
       <td>as other elements</td>
       <td><code>'all'</code></td>
-      <td>Which pages draw it.</td>
+      <td>Conditional page filters determining which pages render the connector.</td>
     </tr>
   </tbody>
 </table>
 
-Each end (`ConnectorEnd`) names a box and a point on one of its sides:
+Each endpoint (`ConnectorEnd`) identifies a target box and attachment point:
 
 <table>
   <thead>
@@ -880,38 +909,38 @@ Each end (`ConnectorEnd`) names a box and a point on one of its sides:
       <td><code>to</code></td>
       <td><code>'#name'</code></td>
       <td>required</td>
-      <td>A frame, a group, a card of a repeating grid (<code>'#foto[2]'</code>) or another element of the decoration.</td>
+      <td>Target frame, group, repeating-grid instance (<code>'#foto[2]'</code>), or decoration element.</td>
     </tr>
     <tr>
       <td><code>side</code></td>
       <td><code>'top' | 'bottom' | 'left' | 'right' | 'start' | 'end'</code></td>
-      <td>the side facing the other end</td>
-      <td>The side the line leaves or meets the box by. <code>start</code> and <code>end</code> follow the page's line direction. Unset, the side that faces the other box across the wider gap between them; a tree's children face the parent.</td>
+      <td>side facing the other end</td>
+      <td>Box edge where the line attaches. <code>start</code> and <code>end</code> respect the page's inline reading direction. When omitted, Postext picks the side facing the opposite box across the larger gap; tree children automatically face their parent.</td>
     </tr>
     <tr>
       <td><code>at</code></td>
       <td><code>'start' | 'center' | 'end' | number</code></td>
       <td><code>'center'</code></td>
-      <td>The point along that side, or a fraction of it from its start (0 to 1). A horizontal side starts where the page's lines start, a vertical one at its top.</td>
+      <td>Position along that edge—named or as a fraction from <code>0</code> to <code>1</code>. Horizontal edges start from the inline start side; vertical edges start from the top.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Room between the box's edge (or the anchor point) and the end of the line.</td>
+      <td>Stand-off distance between the box edge (or anchor point) and the end of the line.</td>
     </tr>
     <tr>
       <td><code>anchor</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>An anchor of the picture the frame holds: the end is that point of the picture, through its crop, safe area and scale, as a label's is, instead of a point of the frame's side. <code>at</code> is not read; <code>side</code> says which way the line arrives (by default, from the other end).</td>
+      <td>Targets a named anchor on the image inside the frame instead of the frame's edge—automatically tracking crop, safe area, and scale just like picture labels. When set, <code>at</code> is ignored and <code>side</code> controls the approach direction (defaulting to the direction of the opposite endpoint).</td>
     </tr>
   </tbody>
 </table>
 
-**Ends that are not there.** An end on a frame the page does not show (collapsed, optional and empty, a card past the page's items, a picture point that its frame cuts off) is left out: a tree keeps its other children, and the page's reflow log says so (`connectorDropped`). With no `from` or no `to` left, nothing is drawn.
+**Missing endpoints.** If an endpoint targets a frame that isn't present on the page (collapsed, empty and optional, an index beyond the page's repeated items, or an image anchor cropped out), Postext silently omits that endpoint—a tree keeps its remaining children and logs `connectorDropped` in the reflow log. If no `from` or `to` endpoint remains, nothing is drawn.
 
-**Paint.** Connectors are painted as vector paths: on the canvas, in the PDF, in the HTML viewer and the fixed-layout EPUB, and as a layout artifact in a tagged PDF; the reflowable EPUB leaves them out with the rest of the decoration. A connector with an `anchor` end is painted over every frame of the page, so a line that points into a picture shows over the picture's frame without a `layer` on it; the other connectors stay with the decoration, under the frames. `over: true` raises a line between frames, `over: false` keeps a pointer under them. On a spread a connector between frames of the two pages crosses the spine and is cut there like the rest of the decoration; on a right-to-left page `start` and `end` follow the mirrored flow.
+**Painting and outputs.** Connectors render as crisp vector paths on Canvas, in PDF (marked as layout artifacts in tagged PDFs), in the HTML viewer, and in fixed-layout EPUB; reflowable EPUB omits them along with other page decoration. By default, connectors with an `anchor` endpoint paint above all frames so callout pointers never disappear behind artwork, while frame-to-frame connectors paint beneath frames; override this explicitly with `over: true` or `over: false`. Across a spread, a connector linking frames on facing pages spans the spine and splits cleanly at the gutter like other decoration; on RTL pages, `start` and `end` mirror with the text flow.
 
 ```ts
 frames: [
@@ -924,11 +953,11 @@ decoration: { elements: [
 ] },
 ```
 
-**Checks.** An end whose `to` names nothing is `frameAnchorUnknown` (at `…/from/to` or `…/to/<k>/to`) and is left out; `[*]` is valid only in `to` and on a repeated frame. An `anchor` that no picture of the frame has is `labelAnchorUnknown`, with the connector's id. A word outside the choices of `routing`, `startCap`, `endCap` or `side`, and an `at` outside 0 to 1, are `unknownConfigValue`. An `opacity` that is not a number from 0 to 1 is `unknownConfigValue` as well (a number out of range is held to it).
+**Validation.** A connector endpoint referencing an unknown target raises `frameAnchorUnknown` (at `…/from/to` or `…/to/<k>/to`) and is omitted; wildcard `[*]` is valid only inside `to` on a repeated frame. Naming an image `anchor` that doesn't exist raises `labelAnchorUnknown` with the connector's id. Invalid values for `routing`, `startCap`, `endCap`, or `side`, an `at` outside `0–1`, or an `opacity` outside `0–1` (clamped at runtime) all raise `unknownConfigValue`.
 
 ## Frame looks
 
-A grid of photo cards whose pills differ only in colour, or a page of boxes in a dozen tints, keeps one callout style and one template: the colours go in `frameLooks`, a list of named looks, and the Markdown names one on each piece that wears it. Since postext 1.50.
+When a grid of photo cards needs color-coded pills or a textbook reuses one box shape in a dozen tints, you don't need a dozen separate callout styles or templates. Define reusable color and tracking presets in `frameLooks`, then apply them by id in Markdown. Since postext 1.50.
 
 ```ts
 frameLooks: [
@@ -948,29 +977,29 @@ frameLooks: [
   <tbody>
     <tr>
       <td><code>id</code></td>
-      <td>Required. The word a piece writes in <code>look="…"</code>. When two looks share an id, the first one is used.</td>
+      <td>Required. Identifier passed to <code>look="…"</code> in Markdown. If two entries share an id, the first wins.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
-      <td>Shown in the Sandbox only.</td>
+      <td>Display name used only in the Sandbox UI.</td>
     </tr>
     <tr>
-      <td>The fields of a frame's <code>look</code></td>
-      <td><code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code>, <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>body.letterSpacing</code>, <code>label.color</code>, <code>label.background</code>, <code>label.rule.color</code>, named and nested as in the frame's <code>look</code> (see <a href="#frames">Frames</a>). A <code>background</code> also turns the style's fill on; a tab colour only applies to a style that has a tab.</td>
+      <td>Frame <code>look</code> fields</td>
+      <td>Supports the same keys and nesting as a frame's inline <code>look</code>: <code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code>, <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>body.letterSpacing</code>, <code>label.color</code>, <code>label.background</code>, and <code>label.rule.color</code> (see <a href="#frames">Frames</a>). Setting <code>background</code> also enables the style's fill; tab colors apply only when the style defines a tab.</td>
     </tr>
   </tbody>
 </table>
 
-- **Where it applies.** A `:::frame{slot="…" look="<id>"}` piece wears the look. On a grid, the item's main piece and a member's nested `:::frame` each name their own (see [Composed pages › Frame looks](/en/docs/composed-pages#frame-looks)).
-- **Order.** The look is laid over the frame's callout style and over the template frame's own `look`, key by key: a look that sets only the fill keeps the template's text colour. It applies to that piece only. The frames its text goes on in (a chain, a page added by continuation) wear it too.
-- **Palettes.** A colour linked to a palette entry follows the palette as every colour of the configuration does, so a part palette or a page's `palette` recolours it.
-- **Checks.** An entry with no `id` is ignored (`unknownConfigValue`), and a key a look does not have is an `unknownConfigKey` at any depth, with the nearest name. A piece that names an id no entry has keeps its frame's colours and raises `lookUnknown`.
+- **Usage.** Apply a look in Markdown with `:::frame{slot="…" look="<id>"}`. Inside a repeating grid, the card's main frame and any nested companion `:::frame` can each specify their own look (see [Composed pages › Frame looks](/en/docs/composed-pages#frame-looks)).
+- **Cascade order.** A named look merges key by key on top of the frame's callout style and the template frame's own `look`—so a look that sets only `background` preserves the template's text color. It affects only that block, plus any frames its content overflows into via chains or continuation pages.
+- **Palettes.** Palette-linked colors inside a frame look respond to part and page `palette` overrides just like every other color in the configuration.
+- **Validation.** Missing `id` entries are ignored with `unknownConfigValue`, and unrecognized keys at any depth raise `unknownConfigKey` with a closest-match suggestion. Referencing an unknown id in Markdown preserves the frame's default colors and raises `lookUnknown`.
 
-In the Sandbox the looks are edited under **Design › Boxes › Frame looks**, which also counts the pieces that name each one, and the editor's **Frame look** button writes `look="…"` on the piece the caret is in.
+In the Sandbox, edit looks under **Design › Boxes › Frame looks** (which also shows how many blocks reference each look), or click the editor's **Frame look** toolbar button to insert `look="…"` on the active block.
 
 ## Label styles
 
-The `labelStyles` property names the looks of the labels set on a picture: the seas and towns of a map, the parts of a diagram. A label stands at an anchor of the picture (a point stored with the resource, as comic speakers are) and takes the style the anchor or the label names. In the Sandbox they are edited under **Design › Figures & tables › Label styles** (since postext 1.42). Renaming a style there rewrites the anchors and the `::label` lines that name it (since postext 1.43).
+`labelStyles` defines typographic and visual styles for labels placed directly on images—such as seas and cities on a map or callouts on an anatomical diagram. Each label attaches to an anchor point stored on the image resource (the same anchor system used for comic speakers) and inherits the style named on the anchor or the label itself. In the Sandbox, manage them under **Design › Figures & tables › Label styles** (since postext 1.42); renaming a style there automatically updates every anchor and `::label` line that references it (since postext 1.43).
 
 ```ts
 labelStyles: [
@@ -994,112 +1023,112 @@ labelStyles: [
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>required</td>
-      <td>The name anchors and labels use.</td>
+      <td>Identifier referenced by image anchors and <code>::label</code> lines.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>the id</td>
-      <td>The name shown in the Sandbox.</td>
+      <td>Display name shown in the Sandbox.</td>
     </tr>
     <tr>
       <td><code>paragraphStyle</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>A paragraph style whose type the label borrows; the fields below override it.</td>
+      <td>Optional base paragraph style whose typography the label inherits; any explicit fields below override it.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
       <td><code>string</code>, <code>Dimension</code>, <code>number</code></td>
-      <td>the body text's</td>
-      <td>The type of the label.</td>
+      <td>body text</td>
+      <td>Font family, size, and weight for the label.</td>
     </tr>
     <tr>
       <td><code>fontStyle</code></td>
       <td><code>'normal' | 'italic'</code></td>
       <td><code>'normal'</code></td>
-      <td>Upright or italic.</td>
+      <td>Upright or italic styling.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>the body text's</td>
-      <td>The colour of the letters.</td>
+      <td>body text</td>
+      <td>Text color.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Capitals, as maps set seas and countries.</td>
+      <td>Letter casing—useful for setting sea or country names in all caps on maps.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Extra space between letters, in ems.</td>
+      <td>Additional letter tracking, measured in ems.</td>
     </tr>
     <tr>
       <td><code>halo</code></td>
       <td><code>&#123; color, width &#125;</code></td>
       <td>none</td>
-      <td>An outline behind the letters, so they read over a busy picture.</td>
+      <td>Protective outline stroked behind glyphs so labels stay legible over detailed artwork.</td>
     </tr>
     <tr>
       <td><code>background</code>, <code>padding</code></td>
       <td><code>ColorValue</code>, <code>Dimension</code></td>
       <td>none</td>
-      <td>A plate behind the label, and the room around its text.</td>
+      <td>Background plate behind the label text and its surrounding padding.</td>
     </tr>
     <tr>
       <td><code>minScale</code></td>
       <td><code>number</code></td>
       <td><code>0.85</code></td>
-      <td>How small a label may be set when it does not fit its width.</td>
+      <td>Minimum scale factor allowed when shrinking a label to fit its assigned width.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td>Vertical writing for the labels of this style: characters upright in cells one under another, columns from right to left, as a Chinese or Japanese map is lettered. An anchor's own <code>writingMode</code> wins.</td>
+      <td>Sets labels in this style vertically—upright glyphs stacked top to bottom, columns progressing right to left, as on Chinese or Japanese maps. An anchor's own <code>writingMode</code> takes precedence.</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code> leaves the labels of this style out of the <code>labelOverlap</code> check, for a map whose names touch in the source. An anchor's own <code>overlap</code> wins. Since postext 1.42.</td>
+      <td>Set to <code>'allow'</code> to exclude labels of this style from <code>labelOverlap</code> checks—useful for dense maps where names intentionally touch. An anchor's own <code>overlap</code> takes precedence. Since postext 1.42.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'center' | 'end'</code></td>
-      <td>as the anchor places the box</td>
-      <td>How the lines of a label of several lines line up inside its box, <code>start</code> and <code>end</code> in the label's direction. Unset, they follow the anchor's <code>align</code> (centred by default); in a legend, <code>start</code>. Since postext 1.48.</td>
+      <td>matches anchor box</td>
+      <td>Horizontal alignment of lines inside a multi-line label, where <code>start</code> and <code>end</code> follow the label's text direction. Defaults to the anchor's <code>align</code> (centered by default), or <code>start</code> inside a legend. Since postext 1.48.</td>
     </tr>
     <tr>
       <td><code>border</code>, <code>radius</code></td>
       <td><code>&#123; color, width &#125;</code>, <code>Dimension</code></td>
       <td>none</td>
-      <td>A line round the label's plate (its box grown by <code>padding</code>), with or without a <code>background</code>, and the plate's rounded corners: the framed key of a map. Since postext 1.48.</td>
+      <td>Border stroke and corner radius around the label's plate (its text box expanded by <code>padding</code>), with or without a <code>background</code>—ideal for framed map keys. Since postext 1.48.</td>
     </tr>
     <tr>
       <td><code>kind</code></td>
       <td><code>'legend'</code></td>
       <td>none</td>
-      <td>A map's key: each line of the label is a row, and the symbol (<code>:icon</code>) that opens a row hangs in a column as wide as the widest of them, so the words of every row start on one edge. A row without a symbol is left as it is. Not in vertical labels. Since postext 1.48.</td>
+      <td>Formats the label as a map key: each line becomes a row, and any leading <code>:icon</code> sits in a shared column sized to the widest symbol so every label aligns cleanly on a vertical edge. Rows without a leading icon stay flush. Not supported in vertical labels. Since postext 1.48.</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>&#123; color?, opacity?, width?, dash?, startCap?, endCap?, capSize?, routing? &#125;</code></td>
       <td>none</td>
-      <td>The look of the leaders of the labels set in this style: the line from a label's box to its anchor's point. Colour by default the label's, width <code>0.75pt</code>, <code>endCap: 'dot'</code> at the point, no <code>startCap</code>, <code>capSize</code> three times the width, <code>routing</code> <code>'straight'</code> (or <code>'elbow'</code>: out of the box square, then one turn onto the point). A label set away from its point (<code>labelAt</code>) in a style with a <code>leader</code> gets one. Since postext 1.48. <code>startCap</code> and <code>endCap</code> take the connector's marks, <code>'ring'</code> and <code>'bar'</code> included, and <code>opacity</code> (0 to 1) or a colour with an alpha channel makes the line translucent (since postext 1.49).</td>
+      <td>Default style for leader lines connecting an offset label (<code>labelAt</code>) back to its anchor point: defaults to the label's color, <code>0.75pt</code> width, <code>endCap: 'dot'</code> at the point, no <code>startCap</code>, <code>capSize</code> of 3× width, and <code>routing: 'straight'</code> (or <code>'elbow'</code> to exit the box perpendicularly before turning toward the point). Any label with <code>labelAt</code> whose style defines <code>leader</code> draws one automatically. Since postext 1.48. Since postext 1.49, <code>startCap</code> and <code>endCap</code> accept all connector cap types (including <code>'ring'</code> and <code>'bar'</code>), and <code>opacity</code> (0–1) or an alpha hex color makes the line translucent.</td>
     </tr>
   </tbody>
 </table>
 
-A label in no style, or in a style that names no type, takes the body text's family, size, weight and colour. The lines of a label of several lines stand 1.15 times its size apart, or at the borrowed paragraph style's leading. Through `paragraphStyle` a label also takes that style's italics and capitals; `fontStyle: 'italic'` and `textTransform: 'uppercase'` add them to a style that borrows none. A label style that writes `fontStyle: 'normal'` or `textTransform: 'none'` turns off the italics or the capitals of the paragraph style it borrows from (since postext 1.40); when they are left out, the paragraph style's italics and capitals hold. A label set smaller to fit keeps its halo in proportion.
+A label without a style—or whose style omits typography fields—falls back to the body text's font family, size, weight, and color. Multi-line labels use 1.15× their font size for leading, or the inherited paragraph style's leading when `paragraphStyle` is set. Inheriting a `paragraphStyle` also brings in its italics and capitalization; explicit `fontStyle: 'normal'` or `textTransform: 'none'` clears those inherited settings (since postext 1.40), while omitting them lets the paragraph style carry through. When a label scales down to fit its measure, its halo scales proportionally.
 
 ### Label fields of an anchor
 
-A picture's anchors (`Resource.anchors`, the points comics use for speakers) take a few optional fields for labels. They are fractions of the picture, so they hold in every language and through any crop of the picture. Comics ignore them.
+Each image anchor (`Resource.anchors`, shared with comic speaker pins) accepts optional label-positioning fields. Because all coordinates and widths are stored as fractions of the full image, labels remain accurately positioned across translations and arbitrary crops. Comics ignore these fields.
 
 <table>
   <thead>
@@ -1114,69 +1143,69 @@ A picture's anchors (`Resource.anchors`, the points comics use for speakers) tak
     <tr>
       <td><code>width</code></td>
       <td><code>number</code></td>
-      <td>the label's own</td>
-      <td>The measure of the label, as a fraction of the picture's width: a long name breaks onto two lines inside it.</td>
+      <td>natural width</td>
+      <td>Maximum label width as a fraction of the image's width; longer labels wrap across multiple lines inside this measure.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'center' | 'end'</code></td>
       <td><code>'center'</code></td>
-      <td>Which side of the label stands at the anchor point.</td>
+      <td>Horizontal edge of the label box anchored to the point.</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom'</code></td>
       <td><code>'middle'</code></td>
-      <td>Which edge of the label stands at the anchor's height.</td>
+      <td>Vertical edge of the label box anchored to the point.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Degrees, clockwise, around the anchor point: a river's name along its course.</td>
+      <td>Clockwise rotation in degrees around the anchor point—useful for river names following a curve.</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>A <code>labelStyles</code> id. A label that names its own style overrides it.</td>
+      <td>Default <code>labelStyles</code> id for this anchor. A <code>::label</code> that specifies its own style overrides it.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td><code>'vertical-rl'</code> sets the label vertically, as a Chinese or Japanese map or a spine is lettered. Its <code>width</code> is then a fraction of the picture's height, <code>align</code> runs along the column (<code>start</code> is the top) and <code>verticalAlign</code> across the columns (<code>top</code> is the first, right-hand one).</td>
+      <td>Set to <code>'vertical-rl'</code> for vertical map or book-spine lettering. In vertical mode, <code>width</code> measures a fraction of the image's height, <code>align</code> runs along the column (<code>start</code> at top), and <code>verticalAlign</code> runs across columns (<code>top</code> at the rightmost column).</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code> says the label set at this anchor may touch its neighbours, as the source prints it: <code>labelOverlap</code> is not raised for a pair it belongs to. It takes precedence over the style's <code>overlap</code>. Since postext 1.42.</td>
+      <td>Set to <code>'allow'</code> when the label at this anchor intentionally touches neighbors, suppressing <code>labelOverlap</code> for any pair containing it. Takes precedence over the style's <code>overlap</code>. Since postext 1.42.</td>
     </tr>
     <tr>
       <td><code>gutter</code></td>
       <td><code>'keep' | 'cross'</code></td>
       <td><code>'keep'</code></td>
-      <td>On a figure across the spine of a spread, <code>'keep'</code> slides the label off the gutter band, to the side its point lies on; <code>'cross'</code> leaves it where the point puts it, as a title across both pages needs. Since postext 1.43.</td>
+      <td>When a figure spans a spread's spine, <code>'keep'</code> nudges the label clear of the gutter band toward the side holding its anchor point; <code>'cross'</code> leaves it centered over the fold (for titles spanning both pages). Since postext 1.43.</td>
     </tr>
     <tr>
       <td><code>labelAt</code></td>
       <td><code>&#123; x: number; y: number &#125;</code></td>
-      <td>at the point</td>
-      <td>Where the label set at this anchor stands, away from its point, in fractions of the whole picture: a name in the sea with a line to the island it names. <code>align</code>, <code>verticalAlign</code> and <code>rotate</code> place the label about this point; the anchor's own point stays where leaders and connectors end. Since postext 1.48.</td>
+      <td>at the anchor point</td>
+      <td>Offsets the label away from its anchor point using normalized image coordinates—for example, placing an island's name in open water with a leader pointing back to the island. <code>align</code>, <code>verticalAlign</code>, and <code>rotate</code> position the label around <code>labelAt</code>, while leaders and connectors terminate at the original anchor point. Since postext 1.48.</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>boolean | LeaderStyle</code></td>
       <td>see below</td>
-      <td>A line from the label's box to the anchor's point. <code>true</code> draws it in the label style's <code>leader</code> look, an object changes that look field by field, <code>false</code> draws none. Unset, a label set away from its point gets one when its style has a <code>leader</code>. The <code>leader</code> attribute of a <code>::label</code> wins. Since postext 1.48.</td>
+      <td>Controls the leader line connecting the label box to the anchor point: <code>true</code> uses the label style's <code>leader</code> settings, an object overrides specific fields, and <code>false</code> disables it. When omitted, offset labels draw a leader automatically whenever their style defines <code>leader</code>. A <code>leader</code> attribute on the Markdown <code>::label</code> takes precedence. Since postext 1.48.</td>
     </tr>
   </tbody>
 </table>
 
-`start` and `end` follow the label's direction: in an Arabic label, `start` is its right edge. An anchor shared by left-to-right and right-to-left editions of one map reads best with the label centred above or below its point. A label with a `width` breaks between words; a word wider than the measure sets the whole label smaller, down to its style's `minScale`. How labels are drawn is described in [Composed pages](/en/docs/composed-pages).
+`start` and `end` follow the label's text direction (so `start` is the right edge in Arabic). When a single map serves both LTR and RTL editions, centering labels above or below their anchor point gives the most balanced results across languages. A label with a `width` wraps between words; if a single word exceeds that measure, the entire label scales down as far as its style's `minScale`. For details on how labels render, see [Composed pages](/en/docs/composed-pages).
 
-A leader leaves the label by the side of its box (its plate, else its lines) that faces the point across the wider gap, from the middle of that side, so the line never runs through the label's words, a turned label included. A point under the label's box, or a leader shorter than its end mark, draws nothing. Leaders are painted under the labels, with the picture, in every output that draws labels, and they follow the picture when it is cropped, scaled, mirrored or set across a spread.
+Leader lines exit from the midpoint of the label box side (using the plate if present, otherwise the text bounds) facing the target point across the larger gap—ensuring the line never cuts through the label text, even when rotated. If the target point falls inside the label box, or if the leader would be shorter than its end cap, no line is drawn. Leaders paint beneath labels as part of the figure across every label-supporting output, tracking cropping, scaling, mirroring, and spreads automatically.
 
 ```ts
 anchors: [
@@ -1187,9 +1216,9 @@ anchors: [
 
 ## Page template warnings
 
-Elsewhere the engine ignores a key it does not know. Page templates and label styles are checked instead, and every problem is a configuration warning in `postext check` and in the Sandbox's Checks panel. The `path` of these warnings is a JSON pointer to the field at fault: `/pageTemplates/3/frames/2/style`, `/pageTemplates/0/variants/recto/frames/1/next`, `/resources/4/anchors/0/style`. When the field was inherited, the pointer names the template that wrote it. A warning that names an id or a name that does not exist also suggests the closest one that does.
+While Postext ignores unrecognized keys in most configuration sections, page templates and label styles are strictly validated so layout mistakes surface early. Every issue appears as a configuration warning in `postext check` and the Sandbox's **Checks** panel, carrying a JSON Pointer `path` straight to the offending field—such as `/pageTemplates/3/frames/2/style`, `/pageTemplates/0/variants/recto/frames/1/next`, or `/resources/4/anchors/0/style`. For inherited properties, the pointer identifies the parent template that defined them. Whenever a warning flags a missing id or name, it also suggests the closest existing match.
 
-A misspelt key of a template, frame, group, grid, `fit`, `overflow`, variant or label style is an `unknownConfigKey`; a word outside a setting's choices (`area`, `verticalAlign`, `exclude`, `wrap`, `takes`, `kind`, `align`, `writingMode`, `direction`, `fontStyle`, `textTransform`, `overlap`, `rowAlign`, a connector's `routing`, caps and `side`, a leader's caps and `routing`) is an `unknownConfigValue`, and the setting keeps its default. A template with no `id`, or a frame or group with no `name`, is ignored with an `unknownConfigValue` at that field. Frame looks (`frameLooks`) are checked the same way: a look with no `id` is ignored, and a key a frame's `look` does not have is an `unknownConfigKey`.
+Misspelled keys on a template, frame, group, grid, `fit`, `overflow`, variant, or label style raise `unknownConfigKey`. Out-of-range enum values (`area`, `verticalAlign`, `exclude`, `wrap`, `takes`, `kind`, `align`, `writingMode`, `direction`, `fontStyle`, `textTransform`, `overlap`, `rowAlign`, connector `routing`/caps/`side`, or leader caps/`routing`) raise `unknownConfigValue` and fall back to their defaults. A template without an `id`, or a frame or group without a `name`, is ignored with `unknownConfigValue`. `frameLooks` follows the same rules: entries missing an `id` are ignored, and unrecognized keys raise `unknownConfigKey`.
 
 <table>
   <thead>
@@ -1202,72 +1231,72 @@ A misspelt key of a template, frame, group, grid, `fit`, `overflow`, variant or 
   <tbody>
     <tr>
       <td><code>templateDuplicate</code></td>
-      <td>Two templates have the same <code>id</code>. The first one is used and the later one is ignored.</td>
-      <td>Rename one of them, or delete the copy.</td>
+      <td>Two templates share the same <code>id</code>. The first definition wins and the duplicate is ignored.</td>
+      <td>Rename one template or remove the duplicate.</td>
     </tr>
     <tr>
       <td><code>templateExtendsCycle</code></td>
-      <td>Following <code>extends</code> comes back to the same template (<code>a → b → a</code>). Every template of the loop, and every template that extends one of them, is dropped: no page can use it.</td>
-      <td>Remove the <code>extends</code> of one template of the loop.</td>
+      <td>An <code>extends</code> chain loops back on itself (<code>a → b → a</code>). Every template in the cycle—and any template extending them—is dropped and unavailable to pages.</td>
+      <td>Remove <code>extends</code> from one template to break the cycle.</td>
     </tr>
     <tr>
       <td><code>templateExtendsUnknown</code></td>
-      <td><code>extends</code> names an id that no template has. The template is used on its own, with nothing inherited.</td>
-      <td>Correct the id (the warning suggests the closest one), or add the parent template.</td>
+      <td><code>extends</code> references an id that doesn't exist. The template loads standalone without inheriting anything.</td>
+      <td>Fix the parent id (check the warning's suggestion) or define the missing parent template.</td>
     </tr>
     <tr>
       <td><code>frameDuplicate</code></td>
-      <td>Two frames, or two groups, of one list have the same <code>name</code>, or a group has the name of a frame. The later entry is ignored; an anchor to that name reads the frame.</td>
-      <td>Give each frame and group a name of its own. To change an inherited frame, write one entry with its name.</td>
+      <td>Two frames or two groups share a <code>name</code> within the same list, or a group shares a frame's name. The later entry is ignored, and anchors resolve to the frame.</td>
+      <td>Give every frame and group a unique name. To override an inherited frame, include a single entry with its name.</td>
     </tr>
     <tr>
       <td><code>frameStyleUnknown</code></td>
-      <td>A frame's <code>style</code> names no callout style. The frame is drawn without a box.</td>
-      <td>Correct the id, or add the style to <code>calloutStyles</code>.</td>
+      <td>A frame's <code>style</code> doesn't match any entry in <code>calloutStyles</code>. The frame renders without box styling.</td>
+      <td>Correct the style id or define it in <code>calloutStyles</code>.</td>
     </tr>
     <tr>
       <td><code>frameAnchorUnknown</code></td>
-      <td>A frame, a group or a decoration element is anchored to <code>'#name'</code> and the template has no frame, group or element of that name; or frames and groups are anchored to each other in a loop (also through a group anchored to nothing of its own, whose box is that of its frames). The anchor reads as <code>'container'</code>, the area. An end of a connector that names nothing is reported the same way, and that end is left out.</td>
-      <td>Anchor to a frame or group that exists, or break the loop by anchoring one of them to the area.</td>
+      <td>A frame, group, or decoration element anchors to a <code>'#name'</code> that doesn't exist in the template, or anchors form a circular dependency (including through an unplaced group whose box derives from its frames). The anchor falls back to <code>'container'</code>. A connector endpoint naming a missing target raises the same warning and is omitted.</td>
+      <td>Anchor to an existing frame or group, or break the cycle by anchoring one member to the template area.</td>
     </tr>
     <tr>
       <td><code>frameMinMax</code></td>
-      <td>A minimum is larger than its maximum (<code>minHeight 40mm &gt; maxHeight 30mm</code>), or a fixed <code>width</code> or <code>height</code> lies outside them. The minimum wins, a fixed size is brought between the limits, and <code>used</code> says what the frame takes. Lengths in different units are compared at the page's resolution, ems at the body text size.</td>
-      <td>Make the minimum no larger than the maximum, or drop the limit the fixed size contradicts.</td>
+      <td>A minimum exceeds its maximum (<code>minHeight 40mm &gt; maxHeight 30mm</code>), or a fixed <code>width</code>/<code>height</code> falls outside those bounds. The minimum takes precedence, fixed sizes clamp inside the bounds, and <code>used</code> reports the effective value. Cross-unit lengths compare at page resolution, with ems evaluated at the body text size.</td>
+      <td>Ensure minimums never exceed maximums, or remove bounds that conflict with a fixed dimension.</td>
     </tr>
     <tr>
       <td><code>groupFrameUnknown</code></td>
-      <td>A group's <code>frames</code> lists a name that is not a frame of the template (perhaps removed by a child template or a variant). The group skips it.</td>
-      <td>Correct the name, or remove it from the list.</td>
+      <td>A group's <code>frames</code> list names a frame not present in the template (for example, one dropped by a child template or variant). The group skips it.</td>
+      <td>Correct the frame name or remove it from the group.</td>
     </tr>
     <tr>
       <td><code>groupFrameTwice</code></td>
-      <td>A frame is listed in two groups, or twice in one. A frame belongs to one group only: the later listing is skipped.</td>
-      <td>Keep the frame in the one group it moves with.</td>
+      <td>A frame appears in two different groups or twice in the same group. Each frame can belong to only one group, so the later reference is skipped.</td>
+      <td>List the frame in the single group that should control its flow.</td>
     </tr>
     <tr>
       <td><code>frameChainLoop</code></td>
-      <td>Frames continue into each other in a loop through <code>next</code> or <code>overflow.continueIn: '#frame'</code> (<code>a → b → a</code>). The link that closes the loop is dropped, so the chain ends at the frame before it.</td>
-      <td>End the chain at its last frame: remove its <code>next</code>, or make it continue on the next page.</td>
+      <td>Frames form a circular continuation chain via <code>next</code> or <code>overflow.continueIn: '#frame'</code> (<code>a → b → a</code>). The closing link is dropped so the chain ends cleanly at the preceding frame.</td>
+      <td>Remove <code>next</code> from the last frame in the chain, or route it to another page instead.</td>
     </tr>
     <tr>
       <td><code>overflowTargetUnknown</code></td>
-      <td>A <code>next</code> names no frame of the template; an <code>overflow.continueIn</code> names no frame (<code>'#x'</code>) or no template (<code>'template:x'</code>), or is in none of the forms <code>'#frame'</code>, <code>'next-page'</code>, <code>'template:&lt;id&gt;'</code> and <code>'page:&lt;id&gt;'</code>; or <code>overflowTemplate</code> names no template. Content that does not fit does not continue there.</td>
-      <td>Correct the name or the id, or write one of the four forms.</td>
+      <td><code>next</code> targets a nonexistent frame; <code>overflow.continueIn</code> names an unknown frame (<code>'#x'</code>) or template (<code>'template:x'</code>) or uses an unrecognized syntax outside <code>'#frame'</code>, <code>'next-page'</code>, <code>'template:&lt;id&gt;'</code>, and <code>'page:&lt;id&gt;'</code>; or <code>overflowTemplate</code> names an unknown template. Overflowing content will not continue there.</td>
+      <td>Fix the target name or id, or use one of the four supported target forms.</td>
     </tr>
     <tr>
       <td><code>labelStyleUnknown</code></td>
-      <td>An anchor of a picture names a <code>style</code> that <code>labelStyles</code> does not have. The warning names the resource. The labels at that anchor take the default look.</td>
-      <td>Correct the style id on the anchor, or add the style to <code>labelStyles</code>.</td>
+      <td>An image anchor references a <code>style</code> missing from <code>labelStyles</code>. The warning identifies the resource, and labels at that anchor fall back to default styling.</td>
+      <td>Fix the anchor's style id or add the missing entry to <code>labelStyles</code>.</td>
     </tr>
   </tbody>
 </table>
 
-Since connectors (postext 1.48) the configuration version is 16; page templates had brought it to 15. Bundles written earlier still load unchanged: nothing an older configuration says changes meaning, and a reader older than connectors leaves out the decoration elements it does not know, with an `unknownConfigValue`.
+Connectors raised the configuration schema version to **16** (postext 1.48), up from **15** when page templates were introduced. Older bundles remain fully compatible with unchanged semantics; conversely, an older Postext version reading a v16 bundle skips unrecognized connector elements with `unknownConfigValue`.
 
 ### Overlap, repeat and module warnings
 
-These warnings come from the layout or from the page's Markdown, not from the template alone, so they name a page. They are listed by `postext check` (`--json` carries their fields as `data`), in the Sandbox's Checks panel and in the document's `contentWarnings`. Since postext 1.48, `lookUnknown` since postext 1.50.
+Unlike static template checks, these warnings arise during layout or from page Markdown, so each one identifies a specific page. They surface in `postext check` (with structured fields under `data` in `--json` output), the Sandbox's **Checks** panel, and the document's `contentWarnings`. Added in postext 1.48 (`lookUnknown` since postext 1.50).
 
 <table>
   <thead>
@@ -1280,45 +1309,45 @@ These warnings come from the layout or from the page's Markdown, not from the te
   <tbody>
     <tr>
       <td><code>frameCovered</code></td>
-      <td>Ink of a frame (its lines, its tab or title, its pictures) lies under another frame painted over it: a higher <code>layer</code>, or the same layer later in template order. A frame covers where it is opaque: its fill, its tab, its pictures, its lines; an outline alone covers nothing, and words over a picture are not reported. One warning per pair, with the covering frame (<code>coveredBy</code>), the area hidden (<code>overlapMm2</code>) and the first words or the picture covered. See <a href="/en/docs/composed-pages#framecovered">Composed pages › frameCovered</a>.</td>
-      <td>Apply a proposal: the covering frame's <code>layer</code> under the covered one, <code>exclude: 'push'</code> on it so the text runs round it, or a <code>move</code> worked out on the page. When the overlap is meant (art over text), set <code>overlap: 'allow'</code> on either frame.</td>
+      <td>Visible ink of one frame (text lines, tab/title, or images) sits underneath another frame painted above it—either at a higher <code>layer</code> or later in template order on the same layer. Frames obscure content wherever they are opaque (fills, tabs, images, text lines); a bare border covers nothing, and text placed over an image is not flagged. Reported once per overlapping pair with the covering frame (<code>coveredBy</code>), obscured area (<code>overlapMm2</code>), and the first obscured words or image. See <a href="/en/docs/composed-pages#framecovered">Composed pages › frameCovered</a>.</td>
+      <td>Apply one of the suggested fixes: lower the covering frame's <code>layer</code>, add <code>exclude: 'push'</code> so text wraps around it, or apply the calculated <code>move</code>. For intentional overlays (such as artwork above text), set <code>overlap: 'allow'</code> on either frame.</td>
     </tr>
     <tr>
       <td><code>frameOutsideArea</code></td>
-      <td>A frame runs past what holds it: its text past the trim, its fill or pictures past the bleed, or any of it past the frame or group it is anchored inside (a nine-point anchor on <code>'#name'</code> whose point lies within that box). <code>past</code> says which, <code>excessMm</code> by how much. See <a href="/en/docs/composed-pages#frameoutsidearea">Composed pages › frameOutsideArea</a>.</td>
-      <td>Apply a proposal: a <code>maxHeight</code> for the frame, a <code>minHeight</code> for the frame it is anchored inside, <code>overflow.continueIn: 'next-page'</code> with a smaller height, or a <code>move</code>. A badge hung off its card on purpose takes <code>overlap: 'allow'</code>.</td>
+      <td>A frame extends beyond its allowed boundary: text past the trim box, fills or images past bleed, or any part spilling outside a parent frame or group it is anchored inside (a 9-point anchor on <code>'#name'</code> inside that box). Reports which boundary was crossed (<code>past</code>) and by how much (<code>excessMm</code>). See <a href="/en/docs/composed-pages#frameoutsidearea">Composed pages › frameOutsideArea</a>.</td>
+      <td>Apply a suggested fix: add <code>maxHeight</code> to the overflowing frame, raise <code>minHeight</code> on its enclosing frame, use <code>overflow.continueIn: 'next-page'</code> with a shorter height, or apply a <code>move</code>. For badges intentionally overhanging a card edge, set <code>overlap: 'allow'</code>.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>A grid that repeats a frame set holds <code>repeat.max</code> items and the page gives it more. One per item over, at its <code>slot="…"</code>: the item goes to the flow frame (<code>flowFrame</code>), or after the page.</td>
-      <td>Raise <code>max</code>, remove it, or move the extra items to another page.</td>
+      <td>A repeating grid defines <code>repeat.max</code> and the page supplies more items than that cap. Reported once per excess item at its <code>slot="…"</code>; extra items spill to the flow frame (<code>flowFrame</code>) or after the page.</td>
+      <td>Increase or remove <code>max</code>, or move the extra items to another page.</td>
     </tr>
     <tr>
       <td><code>lookUnknown</code></td>
-      <td>A <code>:::frame</code> piece writes <code>look="…"</code> with an id that no <code>frameLooks</code> entry has (see <a href="#frame-looks">Frame looks</a>). The frame keeps its style and its template colours. Points at the attribute's value, and names the nearest id (<code>suggestion</code>).</td>
-      <td>Correct the id on the piece, or add a look with that id to <code>frameLooks</code>.</td>
+      <td>A <code>:::frame</code> block sets <code>look="…"</code> to an id not found in <code>frameLooks</code> (see <a href="#frame-looks">Frame looks</a>). The frame retains its callout style and template colors. Points to the attribute value and provides the closest match in <code>suggestion</code>.</td>
+      <td>Correct the id in Markdown or add the missing look to <code>frameLooks</code>.</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>A <code>:::module&#123;template="…"&#125;</code> the page does not lay: the id names no template (<code>reason: 'unknown'</code>), a template that is no module (<code>'notModule'</code>), or the page's template has no modules group (<code>'noGroup'</code>). Its content goes to the flow frame.</td>
-      <td>Correct the id, give the template <code>role: 'module'</code>, or add a group with <code>modules: true</code> to the page's template.</td>
+      <td>A <code>:::module&#123;template="…"&#125;</code> block cannot be placed because the id doesn't exist (<code>reason: 'unknown'</code>), points to a regular page template rather than a module (<code>'notModule'</code>), or the enclosing page template has no modules group (<code>'noGroup'</code>). Its content falls back to the flow frame.</td>
+      <td>Fix the template id, add <code>role: 'module'</code> to the template, or add a group with <code>modules: true</code> to the page template.</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>A page fence names a module template. A module is laid in a page's modules group, never as a page: the fence's content is set in the flow, as for an unknown template.</td>
-      <td>Name a page template on the fence, and put the module inside it as a <code>:::module</code>.</td>
+      <td>A page fence references a module template directly. Modules can only live inside a page's modules group, never as standalone pages; the content falls back to running flow just like an unknown template.</td>
+      <td>Use a page template on the <code>::::page</code> fence and place the module inside it via <code>:::module</code>.</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td>A <code>:::module</code> inside another module. Not supported: its blocks are the outer module's.</td>
-      <td>Close the outer module first, or draw the inner block as frames of the outer module.</td>
+      <td>A <code>:::module</code> block appears inside another module. Nested modules aren't supported, so the inner blocks merge into the outer module.</td>
+      <td>Close the outer module first, or model the inner structure as frames inside the outer module.</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>A module's <code>name="…"</code> is taken by another module of the page (<code>reason: 'taken'</code>) or holds a space, <code>.</code>, <code>#</code>, <code>[</code> or <code>]</code> (<code>'invalid'</code>). The module is named <code>used</code> (<code>&lt;template&gt;[n]</code>) instead, and its frames are addressed under that name.</td>
-      <td>Give each module of the page a name of its own, made of letters, digits and dashes.</td>
+      <td>A module's <code>name="…"</code> duplicates another module on the same page (<code>reason: 'taken'</code>) or contains disallowed characters—spaces, <code>.</code>, <code>#</code>, <code>[</code>, or <code>]</code> (<code>'invalid'</code>). Postext assigns the generated name reported in <code>used</code> (<code>&lt;template&gt;[n]</code>) and scopes its frames under that name.</td>
+      <td>Give each module on the page a distinct name using only letters, digits, and hyphens.</td>
     </tr>
   </tbody>
 </table>
 
-**`connectorDropped` (reflow log).** A connector whose end is on a frame the page does not show (collapsed, optional and empty, a card past the page's items, a picture point its frame cuts off) leaves that end out. It is not a warning: the page's [reflow log](/en/docs/composed-pages#reflow-log) records it, «connector ramas left out izq (not on the page)», so a page where a branch went missing can be told from one drawn as planned. To keep the end, give that frame content, or let the connector go to the frames the page has.
+**`connectorDropped` (reflow log).** Whenever a connector endpoint targets a frame missing from the rendered page (collapsed, empty and optional, an index past the page's repeated items, or a cropped image anchor), Postext omits that endpoint and logs a note in the page's [reflow log](/en/docs/composed-pages#reflow-log)—for example, «connector ramas left out izq (not on the page)». It is informational rather than a warning, making it easy to distinguish an intentionally omitted branch from a broken template. To keep the endpoint visible, supply content for that frame or point the connector only at frames present on the page.

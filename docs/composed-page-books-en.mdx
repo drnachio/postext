@@ -3,55 +3,61 @@
 export const metadata = {
   title: 'Composed-page books',
   sidebarTitle: 'Composed-page books',
-  description: 'A walk through the Sandbox with a school textbook made of composed pages: build a page template, fill it from the Markdown, label a map, translate the page, fix text that does not fit, select on the page and in the text, then draw a tree with connectors, notes on a map with pointers and a key, a grid of photo cards and a module library for a series',
+  description: 'Step-by-step Sandbox tutorial using a composed-page school textbook: design a page template, pour Markdown into its frames, place map labels, translate an edition, resolve text overflow, navigate between page and source, and build connector trees, map callouts with legends, repeating photo grids, and reusable series modules.',
   lang: 'en',
   lastUpdated: '2026-10-20',
   readingTime: '22 min',
   order: 50,
-  plainSummary: "This page teaches, step by step, how to make a school textbook page in the Sandbox: a page with a title band, some text and coloured boxes. You start from a finished example book and add one more page to it. First you draw the page as a template, then you pour the text into it from the Markdown, then you name the places on a map and translate the page into another language. Then you see what to do when a text is too long for its box and how to jump between the page and its text. The last steps draw a tree of boxes joined by lines, notes that point at places on a map, a page of photo cards and a set of blocks that the books of a series can share.",
+  plainSummary: "This hands-on tutorial walks you through building fixed-layout textbook pages inside the Postext Sandbox. Starting from a finished sample book, you design a page template with frames, fill it from Markdown, pin labels directly onto a map, and translate the page into another language. Along the way you will resolve overflowing boxes and jump effortlessly between the visual canvas and its Markdown source. In the final steps you build reusable diagrams with connectors, map callouts with a legend, repeating photo-card grids, and a shared module library for an entire book series.",
 };
 
 # Composed-page books
 
-**You build one page of a textbook from a template, fill it with text from the Markdown, label a map, translate the page and fix what does not fit; then you add a tree, notes on a map, a page of photo cards and a module library.**
+**In this hands-on walkthrough, you will build a textbook page from a reusable template, populate it from Markdown, label a map, translate it into another language, and fix overflowing copy—then go further with connector trees, map callouts and legends, repeating photo grids, and a shared module library.**
 
-A page of a school textbook is a set of boxes: a title band, a text, a box for a definition, a box for an activity, a map. Postext lays such a page out from a **page template** that holds the boxes (its frames), and the Markdown only says which words go in which frame. This page walks through the whole job in the Sandbox, on a book that already exists, and adds one page to it. The reference pages say what each field and each line of Markdown does; here you do each thing once, in order, and see what it changes: [Composed pages](/en/docs/composed-pages) for the Markdown, [Configuration › Composed pages](/en/docs/configuration-composed-pages) for the template, [Sandbox: composed pages](/en/docs/sandbox-composed-pages) for the screens.
+A school textbook page is a carefully arranged grid of regions: a title band, running text, a definition callout, an activity box, a full-bleed map. Postext sets pages like these from a **page template** that defines each box (called a *frame*), while your Markdown simply specifies which words belong in which frame.
 
-You need a browser and nothing else. Every step happens in the Sandbox, and what you change stays in your browser.
+Rather than listing every field in isolation, this tutorial takes an existing book in the Sandbox and walks you through adding real pages step by step so you can see each decision on screen. For complete reference details, see [Composed pages](/en/docs/composed-pages) (Markdown syntax), [Configuration › Composed pages](/en/docs/configuration-composed-pages) (template schema), and [Sandbox: composed pages](/en/docs/sandbox-composed-pages) (visual editor controls).
+
+All you need is a web browser. Every edit stays locally inside your browser's Sandbox.
 
 ## 1. Open the book
 
-The book is *Our river*, a unit of a Year 3 textbook that the [Cookbook](/en/cookbook/children-textbook-pages) publishes as recipe Nº 156. The river, the towns and the pictures are invented for it. It has nine pages, with a painted map across two facing ones, and it comes in Spanish, Catalan and English.
+We will work with *Our river*, a Year 3 geography unit published in the [Cookbook](/en/cookbook/children-textbook-pages) as recipe Nº 156 (with an invented river, towns, and illustrations). It spans nine pages, includes a full-spread illustrated map, and comes in English, Spanish, and Catalan.
 
-[Open it in the Sandbox](/en/sandbox#recipe=children-textbook-pages&lang=en). The first visit adds it to **Books** as one of your own books, so you can change it freely; with `lang=es` or `lang=ca` in the link you get the other editions. If you come back to the same link later, the Sandbox asks whether to open your copy or to replace it with the published one.
+[Open it in the Sandbox](/en/sandbox#recipe=children-textbook-pages&lang=en). On your first visit, the Sandbox saves a personal copy under **Books** so you can experiment freely (change the link to `lang=es` or `lang=ca` to start from the Spanish or Catalan edition). If you revisit the link later, the Sandbox asks whether to open your saved copy or reset to the published original.
 
-Two things to know before you touch anything:
+<Illustration name="ComposedSpread" data='{"title":"Structure of a spread in a composed-page book","desc":"Left and right pages with outer bleed, a continuous band across the spine, and aligned columns.","caption":"How a spread is structured in a composed-page book: the layout breathes from edge to edge.","verso":"Even page","recto":"Odd page","spine":"Spine","bleedBand":"Continuous header band across the spread","innerMargin":"Inner margin","outerMargin":"Outer margin"}' />
 
-- The bar above the preview has a switch with **Content** and **Design**. In Content mode you edit words, in the **Text** panel or on the page. In Design mode you edit page templates and styles, and the text is read only. **Alt+Shift+M** (**⌥⇧M** on a Mac) switches between them.
-- The **Text** panel shows one chapter of Markdown. Each composed page is a block that starts with `::::page{template="…"}` and ends with four colons. Click some words on a page in the preview and the caret goes to them in the Markdown.
+Before making your first change, take note of two Sandbox essentials:
+
+- **Content vs. Design mode.** The toggle above the preview switches between **Content** and **Design**. In Content mode you edit words in the **Text** panel or directly on the page; in Design mode you edit templates and styles while the text stays safely read-only. Press **Alt+Shift+M** (**⌥⇧M** on macOS) to toggle between them at any time.
+- **Composed pages in Markdown.** The **Text** panel displays a chapter's Markdown source. Every composed page lives inside a four-colon block starting with `::::page{template="…"}` and closing with `::::`. Click any text on the preview canvas to jump the editor cursor straight to that paragraph.
 
 ## 2. Make a page template
 
-The new page will be a review page: a title band, a short text under it and two boxes, one to recall what was learned and one to try. It needs a template with four frames.
+Let's design a review page for the end of the unit: a title banner across the top, a brief intro paragraph beneath it, and two callout boxes—one to recap key concepts and another for a hands-on prompt. That calls for a template with four frames.
 
-1. Switch to **Design** and open the **Design** panel on the left. Choose **Page & columns**, then **Page templates**. The list shows each template of the book with a drawing of its frames.
-2. Press **New**. A template called *New template* opens. Give it the **ID** `review` (the name the Markdown will use) and the **Name** `Review page` (what this panel shows). The ID takes lowercase letters, digits and dashes.
-3. The template starts with one frame, `text`, that **Takes the page's loose text**. Make it the title band: **Name (slot)**: `title`; **Box style**: `portada`, the blue band the book already uses for its titles; switch **Takes the page's loose text** off; **Takes**: *Level 1*, so that this frame receives the page's first `#` heading.
-4. Press **Add frame**. The new frame opens below the list of frames. **Name (slot)**: `text`, and switch **Takes the page's loose text** on: whatever the page writes outside a frame goes here.
-5. Add a frame. **Name (slot)**: `remember`. **Box style**: `dato`, a tinted box with a tab. **Smallest height**: 30 mm, so that the box keeps a good size when its text is short.
-6. Add a last frame. **Name (slot)**: `try`. **Box style**: `actividad`, a box with a stripe down its side. **Smallest height**: 30 mm.
-7. In `text`, `remember` and `try` set **Width** to *Up to the edge* and **Height** to *Its content*: they then fill the width of the page and are as tall as their text.
-8. Under **Groups** press **Add group**. Name it `column`, leave it *Stacked* and set **Space between frames** to 6 mm. Under **Members, in page order** tick the four frames. Tick them in the order they go, the title first: the list numbers the members and the arrows move one up or down. A group lays its frames one under the other and moves the ones below when a frame grows, so a longer text in the first box pushes the second box down instead of running over it.
+1. Switch to **Design** mode and open the **Design** panel on the left. Go to **Page & columns**, then **Page templates**. You will see every template in the book accompanied by a miniature diagram of its frames.
+2. Click **New** to create a template called *New template*. Set its **ID** to `review` (the identifier your Markdown will reference; lowercase letters, digits, and hyphens only) and its **Name** to `Review page` (the human-friendly label shown in the UI).
+3. Every new template starts with one frame, `text`, with **Takes the page's loose text** enabled. Turn it into the title banner: rename **Name (slot)** to `title`, set **Box style** to `portada` (the blue header band already defined in this book), turn **Takes the page's loose text** off, and set **Takes** to *Level 1* so it automatically captures the page's first `#` heading.
+4. Click **Add frame**. In the new frame below the list, set **Name (slot)** to `text` and enable **Takes the page's loose text**—any paragraph written outside an explicit frame will flow here.
+5. Click **Add frame** again. Set **Name (slot)** to `remember`, **Box style** to `dato` (a tinted box with a tab), and **Smallest height** to `30 mm` so the box still feels balanced even when its copy is brief.
+6. Add one final frame: **Name (slot)** `try`, **Box style** `actividad` (a box accented with a side stripe), and **Smallest height** `30 mm`.
+7. For `text`, `remember`, and `try`, set **Width** to *Up to the edge* and **Height** to *Its content* so each spans the full text area and expands naturally with its words.
+8. Under **Groups**, click **Add group**. Name it `column`, keep it *Stacked*, and set **Space between frames** to `6 mm`. Under **Members, in page order**, check all four frames from top to bottom starting with `title` (the list numbers them as you check them, and you can reorder them with the arrows). A stacked group arranges frames vertically and pushes lower frames down whenever an upper frame grows—so longer copy in the first box never collides with the second.
 
 <Screenshot src="/docs-shots/en/template.webp" alt="The Design panel open at Page templates, showing the Review page template: its four frames, and the same frames drawn with dashed outlines on the page." caption="The template: four frames and one group. On the page, the dashed boxes are the frames and the green labels say how each one is sized." />
 
-The template has no words in it. Nothing you set says what the title is or what the boxes contain; the box style gives a frame its look, and the group gives the frames their order. There are other ways to the same template. In Design mode you can draw a frame on an empty spot of a composed page with the mouse and move or resize the frames you have (see [Sandbox: composed pages](/en/docs/sandbox-composed-pages#page-templates)); **Duplicate** copies a template to change it; **Save layout as template** turns a composed page you like into a new template.
+Notice that the template contains zero prose. Nothing you configured dictates the title or box text; box styles control visual appearance, and the group controls vertical flow. As you get comfortable, you can also speed up template creation in Design mode by drawing, dragging, and resizing frames directly on the canvas (see [Sandbox: composed pages](/en/docs/sandbox-composed-pages#page-templates)), cloning an existing template with **Duplicate**, or turning any composed page you like into a reusable template via **Save layout as template**.
 
 ## 3. Fill the page from the Markdown
 
-1. Switch to **Content**, open the **Text** panel and press **Ctrl+End** (**Cmd+↓** on a Mac) to go to the end of the chapter.
-2. Press **Composed page** in the toolbar of the Text panel. A picker lists the page templates of the book, each drawn as its empty frames. Choose *Review page*.
-3. The Sandbox writes the page for you, one empty frame per slot, and selects the word `title` of the heading. Type the title over it.
+1. Switch back to **Content** mode, open the **Text** panel, and press **Ctrl+End** (**Cmd+↓** on macOS) to jump to the end of the chapter.
+2. Click **Composed page** in the Text panel toolbar. A visual picker displays thumbnails of every template in the book—choose *Review page*.
+3. The Sandbox inserts a complete page scaffold with an empty frame for each slot and highlights the placeholder `title` in the heading so you can type over it right away.
+
+Fill in the page like this:
 
 ```md
 ::::page{template="review"}
@@ -69,15 +75,15 @@ Draw a river from its spring to the sea. Write the names of the three courses on
 ::::
 ```
 
-The heading goes to the frame that takes level 1, the paragraph that follows it to the frame that takes the loose text, and each `:::frame` to the frame of its `slot`. The `label` is the text on the tab of a box. The page is on the canvas as page 10, after the nine of the unit: a composed page always starts a new page.
+Postext routes each piece automatically: the `#` heading goes to the *Level 1* frame, the loose paragraph flows into `text`, and each `:::frame` fills its matching `slot` (with `label` printed on the box's tab). Because every composed page forces a fresh page break, your new review page appears immediately on the canvas as page 10.
 
 <Screenshot src="/docs-shots/en/fill.webp" alt="The Text panel with the Markdown of the new page, and the finished page beside it with a blue title, a paragraph and two boxes with tabs." caption="The page in the Markdown and on the canvas." />
 
-Notice what the Markdown does not say: no position, no size, no colour. Those belong to the template, and the same Markdown laid out with another template would look different.
+Look at what is *absent* from the Markdown: no coordinates, no widths, no hex colors. All of that lives in the template, meaning you could switch this exact Markdown to a completely different layout without touching a word.
 
 ## 4. Label the map
 
-Pages 6 and 7 hold a painted map across the spread. Its words are not part of the picture. Each name on it is a line of the Markdown, inside the `:::figure` of the map:
+Pages 6 and 7 feature an illustrated map spanning the spread. None of the place names are baked into the artwork—every label is live Markdown inside the map's `:::figure` block:
 
 ```md
 :::figure{resource="mapa" slot="mapa"}
@@ -87,50 +93,52 @@ Pages 6 and 7 hold a painted map across the spread. Its words are not part of th
 :::
 ```
 
-`at` names an **anchor**: a point of the picture, defined once in the picture's resource and shared by every language. To add the stone bridge of Molinar:
+Each `at` attribute points to an **anchor**: a named coordinate saved once on the image resource and shared across every translation of the book. Let's add a label for Molinar's stone bridge:
 
-1. In the Text panel go to the map's figure (search for `at="bajo"`) and add a line under the last label: `::label[Stone bridge]{at="bridge"}`.
-2. Open **Checks**. The list has a *Label at an unknown anchor* entry for page 6: the picture has no anchor called `bridge`. Press the pin button on the entry, *Place the anchor bridge on the picture*.
-3. A dialog shows the map with the anchors it has. The name `bridge` is picked under *Labels without an anchor*. Click the picture where the bridge stands.
-4. Set the **Label style** of the new anchor to `pueblo`, the style of the towns, and press **Save**.
+1. In the **Text** panel, find the map figure (search for `at="bajo"`) and add a new line below the last label: `::label[Stone bridge]{at="bridge"}`.
+2. Open the **Checks** panel. You will immediately see a *Label at an unknown anchor* warning for page 6 because the `mapa` artwork does not yet have an anchor named `bridge`. Click the pin button on that warning, *Place the anchor bridge on the picture*.
+3. The Anchors dialog opens showing the map and its existing pins, with `bridge` preselected under *Labels without an anchor*. Click directly on the bridge in the illustration.
+4. Set the new anchor's **Label style** to `pueblo` (matching the town names) and click **Save**.
 
 <Screenshot src="/docs-shots/en/anchor.webp" alt="The Anchors dialog: the map with its points, the new anchor named bridge selected, and its Label style field." caption="A click on the picture adds the anchor; its label style makes it look like the names of the towns." />
 
 <Screenshot src="/docs-shots/en/map.webp" alt="The map across pages 6 and 7 with the new label Stone bridge on the bridge, beside the labels of the towns." caption="The label is set at the point you clicked, in the book's own fonts." />
 
-The word *Stone bridge* is Markdown; the point is part of the picture. When you translate the page, the same anchor gets another word.
+Because *Stone bridge* lives in Markdown while its coordinates live on the artwork, translating the book into another language simply swaps the words—every pin stays locked to the right spot on the map.
 
 ## 5. Translate the page
 
-A translation is the same template with other words. The Sandbox holds it as another edition of the same book: a toolbar at the left edge of the canvas switches between the editions, and the Checks panel reads all of them (see [Editions of a book](/en/docs/sandbox-previews#editions-of-a-book)). That toolbar shows when the pointer reaches the edge, and its pin button keeps it open. To make one:
+In Postext, a translation reuses the exact same templates and artwork with new words. The Sandbox manages translations as separate **editions** of the same book: an edge toolbar on the left side of the canvas lets you flip between editions (hover near the left edge to reveal it, and click its pin icon to keep it visible), while the Checks panel audits all editions together (see [Editions of a book](/en/docs/sandbox-previews#editions-of-a-book)).
 
-1. Open **Books**, press **⋯** on your book and choose **Add a language…**. Pick the language and press **Add and open**. The Sandbox copies the edition on screen into a new one, sets its **Document language** to the language you picked and opens it. Hyphenation, quotation marks and the words the engine writes itself (such as *Continued* at the cut of a box) follow that language. The text is still the original's.
-2. In the **Text** panel translate the words and leave the rest.
+To add a translated edition:
+
+1. Open **Books**, click **⋯** on your book, and choose **Add a language…**. Select the target language and click **Add and open**. The Sandbox clones the current edition, switches its **Document language** to the new locale—automatically updating hyphenation, quotation marks, and engine-generated labels such as *Continued* on split boxes—and opens it ready for translation.
+2. In the **Text** panel, translate the reader-facing prose and leave structural identifiers untouched:
 
 <table>
   <thead>
     <tr>
-      <th style={{ width: '50%' }}>You translate</th>
-      <th>You leave as it is</th>
+      <th style={{ width: '50%' }}>Translate</th>
+      <th>Leave untouched</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>The text of headings, paragraphs and lists</td>
-      <td>The four colons, the word <code>page</code> and the <code>template="…"</code> of the opening line</td>
+      <td>Headings, paragraphs, and list text</td>
+      <td>The four colons, the keyword <code>page</code>, and <code>template="…"</code> on the opening fence</td>
     </tr>
     <tr>
-      <td>The <code>label="…"</code> of a frame</td>
-      <td>The <code>slot="…"</code> of a frame</td>
+      <td>The <code>label="…"</code> attribute on a frame</td>
+      <td>The <code>slot="…"</code> attribute on a frame</td>
     </tr>
     <tr>
-      <td>The text in the brackets of <code>::label[…]</code>, <code>::alt[…]</code> and <code>::caption[…]</code></td>
-      <td>The <code>at="…"</code> of a label and the <code>resource="…"</code> of a figure</td>
+      <td>The bracketed text inside <code>::label[…]</code>, <code>::alt[…]</code>, and <code>::caption[…]</code></td>
+      <td>The <code>at="…"</code> anchor name on a label and <code>resource="…"</code> on a figure</td>
     </tr>
   </tbody>
 </table>
 
-The pictures, the anchors, the boxes and their colours come along with the copy and need no work. A copy of the review page in Spanish looks like this:
+All illustrations, map anchors, frame styles, and colors carry over automatically. Here is our review page translated into Spanish:
 
 ```md
 ::::page{template="review"}
@@ -152,68 +160,68 @@ Dibuja un río desde su manantial hasta el mar. Escribe en tu dibujo el nombre d
 
 ## 6. Review what does not fit
 
-Words differ in length from one language to the next, and a box that held the English text may not hold the Spanish one. The Checks panel finds those frames. To see one, paste three or four more paragraphs of any text into the `remember` frame of the translated page, so that it holds more than the page has room for.
+Translated copy expands or contracts—a box that fit comfortably in English can easily overflow in Spanish or German. Rather than making you hunt for clipped text by eye, the **Checks** panel flags every overflowing frame automatically. To see this in action, paste three or four extra paragraphs into the `remember` frame on your translated page so its content exceeds the available page height.
 
-The page now shows the frame outlined in red with a band under its foot that says how much is missing (*26 mm short*). In **Checks**, under *Composed pages*, the entry *Text does not fit its frame* says what the layout tried before giving up (more room from the frames around, then smaller text) and lists the ways out as buttons:
+On the canvas, the overflowing frame turns red with a bottom strip reporting the exact shortfall (for example, *26 mm short*). Open **Checks**: under *Composed pages*, the entry *Text does not fit its frame* explains what the layout engine already attempted (borrowing space from neighboring frames, then gently scaling down type) and offers actionable fixes right as buttons:
 
-- *let the text shrink to 82.5 %* lets the text of this frame go down to that size. It suits a few lines too many.
-- *continue it on the next page* sends what does not fit to a page added after this one. It suits a longer text.
-- *cut about 495 characters* changes nothing. It selects the text of the frame and tells you how much to cut.
+- *let the text shrink to 82.5 %* permits slightly smaller type in this frame—ideal when you are only a few lines over.
+- *continue it on the next page* splits the box cleanly onto an added continuation page—best for genuinely long copy.
+- *cut about 495 characters* leaves the design untouched, highlights the frame's copy in the editor, and tells you how much to trim.
 
-A button that changes the template (and so every page set with it) asks first and names the setting. Press **Change it**. The page is laid out again, the box ends with the word that marks the cut (*Continúa*) and the rest runs on at the head of an added page. **Cmd/Ctrl+Z** takes the change back. **Reflow**, in the same toolbar at the edge of the canvas, opens *What moved and why*: the frames whose size or place the layout changed to fit their content, with the reason in words.
+Whenever a fix modifies the shared template (affecting every page that uses it), the Sandbox confirms first and names the exact setting. Click **Change it**. Postext immediately re-sets the spread: the box closes with a localized continuation cue (*Continúa*), and the remaining text flows seamlessly onto a newly inserted page. Press **Cmd/Ctrl+Z** to undo at any time. You can also click **Reflow** in the left canvas toolbar to open *What moved and why*—a plain-language log of every frame the engine resized or shifted to accommodate content.
 
 <Screenshot src="/docs-shots/en/checks.webp" alt="The Checks panel with the entry Text does not fit its frame and three buttons offering fixes, and the page with its first box outlined in red and a band saying 26 mm short." caption="A frame that does not fit, and the fixes the layout worked out for it." />
 
-Not every mark on the canvas is a fault. A frame whose text or pictures the layout set smaller, within what its template allows, has a dashed amber outline and a badge such as *text at 90 %*: that is information. The problems are drawn in red (a frame whose content does not fit) and violet (a look the design does not have). **Fit marks**, in the same toolbar as **Reflow**, goes through three settings:
+Not every canvas indicator signals an error. When the engine scales text or imagery slightly within the template's allowed bounds, it draws a dashed amber outline with an informational badge such as *text at 90 %*. Actual issues appear in red (overflowing frame) or violet (missing style or unknown look). Use **Fit marks** in the same left toolbar as **Reflow** to cycle between three display modes:
 
 <table>
   <thead>
     <tr>
       <th style={{ width: '30%' }}>Setting</th>
-      <th>What the canvas draws</th>
+      <th>What appears on the canvas</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>All</td>
-      <td>Every mark: frames that do not fit, unknown looks, text and pictures set smaller</td>
+      <td>Every indicator: overflowing frames, unknown styles, and auto-scaled text or images</td>
     </tr>
     <tr>
       <td>Problems only</td>
-      <td>Frames that do not fit and unknown looks</td>
+      <td>Only overflowing frames and unknown styles</td>
     </tr>
     <tr>
       <td>None</td>
-      <td>No fit marks</td>
+      <td>Clean preview with no fit marks</td>
     </tr>
   </tbody>
 </table>
 
-A book that sets nothing starts on **Problems only**: the scale badges show once you choose **All**. The Sandbox remembers your choice in this browser. The book can set it for whoever has not chosen: `debug.fitMarks` (`"all"`, `"problems"` or `"none"`) and `debug.fitMarksMinScale`, which leaves the badge off a frame set at that scale or larger (with `0.95` only what is under 95 % is marked). These marks belong to the canvas: the PDF, the HTML viewer, the EPUB and the Folio never draw them. Since postext 1.52.
+By default, a book opens in **Problems only** mode; switch to **All** whenever you want to inspect scale badges, and the Sandbox remembers your preference locally. You can also configure a book's default with `debug.fitMarks` (`"all"`, `"problems"`, or `"none"`) and suppress minor scale badges using `debug.fitMarksMinScale` (for example, `0.95` shows badges only below 95%). Fit marks are strictly a Sandbox aid—they never appear in PDF, HTML, EPUB, or Folio exports. Since postext 1.52.
 
-A box with photos and their captions (frames anchored inside it, a caption `below` each photo) does not grow by itself when a translation makes the captions longer: they run out of the box and onto what lies under it. Open the box's frame in the template editor and set **Grows with the frames inside** to *The frames anchored inside it* (`growWith: "children"` in the template). The box then reaches the foot of the lowest caption and its bottom padding, its fill, border and tab follow, and the frames under it move down. *The frames chosen* takes a list of names instead. The frames anchored to a point of the box's top side count, and those anchored to them; a frame anchored to the box's foot or middle does not, and a turned box does not grow. Since postext 1.52.
+**Container boxes with anchored captions.** If you place photos and captions as frames anchored inside a parent box (each caption anchored `below` its photo), longer translated captions can push past the parent box's bottom border and overlap whatever sits underneath. To make the parent expand automatically, open its frame in the template editor and set **Grows with the frames inside** to *The frames anchored inside it* (`growWith: "children"`), or choose *The frames chosen* to list specific children. The parent's background, border, tab, and bottom padding then stretch to enclose the lowest caption, pushing subsequent frames down cleanly. Frames anchored to the parent's top edge (and frames chained from them) drive this growth; frames anchored to the bottom or middle do not, and rotated boxes do not auto-grow. Since postext 1.52.
 
 ## 7. Select on the page and in the text
 
-The page and its Markdown follow each other.
+The preview canvas and Markdown source stay synchronized in both directions:
 
-- **From the page to the text.** Click on the words of a frame: the caret goes to that paragraph in the Text panel, and a path under the preview names where you are (*Page 10 › column › try › paragraph 1*). In Design mode the same click picks the frame for the template editor instead.
-- **From the text to the page.** Put the caret in a paragraph: the paragraph and the frame that holds it are outlined on the page, and the same path says where they are.
-- **From a check.** Click an entry of the Checks panel and the Sandbox takes you to the page, picks the frame and puts the caret at its text. In a book with several editions it switches to the edition that has the problem.
+- **Canvas → Markdown.** In Content mode, click any words inside a frame to move the editor cursor straight to that paragraph. A breadcrumb beneath the preview shows your exact location (*Page 10 › column › try › paragraph 1*). In Design mode, the same click selects the frame inside the template editor instead.
+- **Markdown → Canvas.** Move your cursor into any paragraph in the Text panel to highlight both the paragraph and its enclosing frame on the page, updating the breadcrumb accordingly.
+- **Checks → Issue.** Click any warning in the **Checks** panel to jump straight to the affected page, select the frame, and place your cursor at the offending text—even switching editions automatically in a multilingual book.
 
 <Screenshot src="/docs-shots/en/select.webp" alt="The page with the second box outlined in orange, and the Text panel showing the selected frame in its Markdown." caption="A click on the page puts the caret in its Markdown, and the path under the preview says which frame it is." />
 
 ## 8. Draw a tree with connectors
 
-A tree of ideas, an org chart and a timeline are boxes joined by lines. In Postext the boxes are frames and the lines are **connectors**: lines of the template's decoration that join frames. A connector is drawn after the frames have their final boxes, so it follows a box that grows with a longer text or with the words of another language, and the template needs no picture of the lines. You draw the tree once, as a **module** (a block of frames that any composed page can hold), and the Markdown says how many branches it has.
+Concept maps, org charts, and timelines are all variations on one pattern: boxes linked by lines. In Postext, those boxes are ordinary frames and the lines are **connectors**—template decorations drawn *after* frames reach their final dimensions. That means lines adapt automatically when a box grows for longer prose or a translation, with zero static diagram artwork to maintain. Build the tree once as a reusable **module** (a self-contained block of frames any composed page can drop in), and let the Markdown decide how many branches appear.
 
-1. In **Design**, open **Page & columns › Modules** and press **New module**. A module called *Module* joins the list with one frame, `text`. Press its pencil (*Edit module Module*): the template editor opens in place, with the **Module** switch on.
-2. Give it the **ID** `tree` and the **Name** `Tree of ideas`. Pick the frame `text` and make it the top of the tree: **Name (slot)** `root`, **Box style** `dato`, **Width** *Up to the edge*, **Height** *Its content*, and switch **Takes the page's loose text** off.
-3. Press **Add frame**. **Name (slot)**: `branch`; **Box style**: `dato`; **Smallest height**: 20 mm.
-4. Under **Groups** press **Add group**. Name it `branches` and choose **Grid**: **Columns** 3, **Gap between columns** and **Gap between rows** 6 mm. Under **Repeat a set of frames** choose `branch` as the **Main frame**: the grid lays one `branch` per item the page gives it. Set **Box of its own** to *Frame root*, **Relative position** *Below* and **Offset Y** 12 mm, so the grid starts under the root whatever its height.
-5. Under **Decoration** press **Add connector**. In its card set **Starts at** to *Frame root* and, under **Goes to**, press *Every branch* (the ends a line has are pressed). Set **Route** to *Tree*, **Bend radius** to 2 mm, **Line width** to 1.5 pt and **End mark** to *Arrow*. **Pick on the page** does the same with the mouse, in Design mode: click the frame the line starts from, then each frame it goes to; a second click takes an end out, and Escape ends the picking.
+1. In **Design** mode, open **Page & columns › Modules** and click **New module**. A module named *Module* appears with one default frame (`text`). Click its pencil icon (*Edit module Module*) to open the template editor in place with the **Module** switch enabled.
+2. Set **ID** to `tree` and **Name** to `Tree of ideas`. Select the `text` frame and configure it as the top node: **Name (slot)** `root`, **Box style** `dato`, **Width** *Up to the edge*, **Height** *Its content*, and turn **Takes the page's loose text** off.
+3. Click **Add frame**. Set **Name (slot)** to `branch`, **Box style** to `dato`, and **Smallest height** to `20 mm`.
+4. Under **Groups**, click **Add group**. Name it `branches`, select **Grid**, set **Columns** to `3`, and set both **Gap between columns** and **Gap between rows** to `6 mm`. Under **Repeat a set of frames**, pick `branch` as the **Main frame** so the grid creates one box for every branch supplied in Markdown. Finally, anchor the grid beneath the root box regardless of its height: set **Box of its own** to *Frame root*, **Relative position** to *Below*, and **Offset Y** to `12 mm`.
+5. Under **Decoration**, click **Add connector**. Set **Starts at** to *Frame root*, and under **Goes to**, toggle *Every branch* on. Set **Route** to *Tree*, **Bend radius** to `2 mm`, **Line width** to `1.5 pt`, and **End mark** to *Arrow*. (Tip: in Design mode you can also click **Pick on the page**, click the origin frame, click each target frame—clicking again deselects—and press Escape when done.)
 
-Now the words. Switch to **Content** and put the caret on the review page of section 3 in the **Text** panel. Back in **Modules**, the **Page to insert into** list names that page; press the insert button of *Tree of ideas*. The Sandbox writes a `:::module{template="tree"}` block before the page's closing fence, with an empty frame for each slot, and adds a group that takes modules to the template `review`, under its last frame, because it had none. Write the words into the empty frames:
+Now supply the words. Switch to **Content** mode and place your cursor inside the review page from section 3. Return to **Modules**—**Page to insert into** already points to that page—and click the insert button next to *Tree of ideas*. The Sandbox inserts a `:::module{template="tree"}` scaffold just before the page's closing `::::` and automatically adds a module-accepting group below the last frame of the `review` template. Fill in the slots:
 
 ```md
 :::module{template="tree"}
@@ -232,20 +240,20 @@ A place to play and to paddle
 :::
 ```
 
-Each `:::frame{slot="branch"}` is one branch. Copy one and the page has four boxes and four lines; take one out and it has two. The connector names `branch[*]`, every branch the page has, so the lines follow the Markdown without a change to the module.
+Every `:::frame{slot="branch"}` generates a box and a branch connector. Duplicate a block to get four boxes and four arrows; delete one to get two. Because the connector targets `branch[*]`, it wires up however many branches your Markdown contains without touching the module design.
 
 <Screenshot src="/docs-shots/en/tree.webp" alt="The Design panel with the module Tree of ideas open at its connector card, and the review page with a box on top joined by lines with arrows to three boxes below." caption="The tree: one root, a grid that repeats the branch, and one connector to every branch." />
 
-An org chart is the same module with other frames: a card for the head of the team, a grid that repeats a photo and a name, and a tree connector to every card. A timeline sets **Bar position** to 0: no bar, a drop from the strip of dates to each card.
+The same pattern powers other diagrams too: an org chart swaps in a lead card and repeating photo-and-name cards, while a timeline sets **Bar position** to `0` so each card drops straight down from a date strip without a shared horizontal bar.
 
 ## 9. Notes on a map, with pointers and a key
 
-A page of notes round a map: each note has a line to the place it speaks of, the map has a key to its signs, and one name stands away from its point with a line back to it. None of these lines is part of the painting.
+Next, let's build an annotated map page where callout cards sit beneath the illustration with pointer lines running directly to features on the map, accompanied by a clean legend and an offset label with a leader line—all driven by live typography and geometry rather than flattened artwork.
 
-The book has the painting twice: `mapa`, with the names of pages 6 and 7, and `rio`, the same picture without anchors, set small on the contents page. This page uses `rio`, so the points you add to it do not move a name of the spread.
+Notice that the book includes two copies of the river painting: `mapa` (with the anchors from pages 6–7) and `rio` (a clean copy without anchors used on the contents page). Using `rio` keeps this page's anchors completely independent of the earlier spread.
 
-1. Make a page template as in section 2. **ID** `map-notes`, **Name** `Map with notes`. Its frames: `title` (**Box style** `portada`, **Takes** *Level 1*), `text` (**Takes the page's loose text**), `map` (**Width** *Up to the edge*), and `note-1`, `note-2` and `note-3` (**Box style** `dato`, **Width** 56 mm, **Smallest height** 26 mm). Stack `title`, `text` and `map` in a group `column` with 6 mm between frames, and lay the notes in a group `notes` *In a row* with 8 mm between them. Hang `note-1` from *Frame map*, *Below*, 14 mm down.
-2. Write the page at the end of the chapter:
+1. Create a new page template (as in section 2) with **ID** `map-notes` and **Name** `Map with notes`. Add these frames: `title` (**Box style** `portada`, **Takes** *Level 1*), `text` (**Takes the page's loose text**), `map` (**Width** *Up to the edge*), and three note cards—`note-1`, `note-2`, and `note-3` (**Box style** `dato`, **Width** `56 mm`, **Smallest height** `26 mm`). Stack `title`, `text`, and `map` in a group named `column` with `6 mm` spacing. Arrange the three notes in a group named `notes` set to *In a row* with `8 mm` spacing, and anchor `note-1` to *Frame map*, *Below*, offset `14 mm` down.
+2. Add the new page at the end of the chapter:
 
 ```md
 ::::page{template="map-notes"}
@@ -276,24 +284,24 @@ At Aldamar the river meets the sea. Fishing boats leave the harbour every mornin
 ::::
 ```
 
-`:::label{at="key" style="key"}` is a label of several lines: each line is a row of the key. `:icon[…]{…}` is a symbol on the line: a glyph, a sample of a line, or a picture of the book. The **Symbol for a label** button of the Text panel's toolbar writes one at the caret, with its colour and size; the brackets hold what a screen reader says for it, and empty brackets mean the words beside it say it all.
-3. Give the key its look. In **Design › Figures & tables › Label styles** press **Add label style**, set its id to `key`, its face to Fredoka at 10.5 pt, a white **Plate** with a **Plate padding** of 2.5 mm, an **Outline** and a **Corner radius** of 1.5 mm, and under **Lines and key** switch **Key (legend)** on. The symbols then stand in a column of their own and the words of every row start on one edge.
-4. Place the points. **Checks** lists *Label at an unknown anchor* for `spring` and `key`. Press the pin button of one: the Anchors dialog of `rio` opens with both names under *Labels without an anchor*. Click the waterfall at the top left of the painting for `spring`, and the lower left corner for `key`; set the key's **Alignment** to *Start* and its **Vertical alignment** to *Bottom*, so it grows up and to the right of its point. Then click the dam, the mill and the harbour, and name the three new anchors `dam`, `mill` and `harbour` in their rows.
-5. Set the name of the spring away from its point. Pick `spring` and, under **Label and leader**, switch **Away from its point** on. Drag the label's handle up into the sky and set **Leader** to *On*: the line from the label to the waterfall is drawn as you drag. Press **Save**.
-6. Draw the pointers. In **Design** mode, pick `note-1` on the page: a round grip shows beside the middle of its right side. Drag it onto the dam; the anchors of the map show while you drag, and the drop writes a connector from the note to the anchor `dam` with a dot at its end. Do the same from `note-2` to `mill` and from `note-3` to `harbour`. The frame's **Pointers** group lists them, and is the way to add or change one with the keyboard.
+Here, `:::label{at="key" style="key"}` creates a multiline label where each line becomes a legend row, and `:icon[…]{…}` inserts an inline symbol—a glyph, a styled line swatch, or a book graphic. The **Symbol for a label** button in the Text panel toolbar helps you insert icons with color and size attributes; text inside the square brackets provides alt text for screen readers, while empty brackets tell assistive tech that the surrounding words already describe it.
+3. Style the legend. Open **Design › Figures & tables › Label styles** and click **Add label style**. Set its ID to `key`, font to Fredoka at `10.5 pt`, a white **Plate** with `2.5 mm` **Plate padding**, an **Outline**, and a `1.5 mm` **Corner radius**. Under **Lines and key**, turn **Key (legend)** on so all icons align cleanly in their own column with every text label starting on the same vertical edge.
+4. Pin the anchors. Open **Checks**, where *Label at an unknown anchor* lists `spring` and `key`. Click either pin button to open the Anchors dialog for `rio` with both names waiting under *Labels without an anchor*. Click the waterfall at the upper left for `spring` and the bottom-left corner for `key`. For `key`, set **Alignment** to *Start* and **Vertical alignment** to *Bottom* so the legend expands up and to the right from its corner. While the dialog is open, click the dam, the mill, and the harbour and name those three new anchors `dam`, `mill`, and `harbour`.
+5. Pull the spring label clear of the artwork. Select `spring`, open **Label and leader**, and enable **Away from its point**. Drag the label handle up into the open sky and switch **Leader** to *On*—a crisp leader line tracks from the label back to the waterfall as you move it. Click **Save**.
+6. Wire the note pointers. In **Design** mode, click `note-1` on the canvas: a circular handle appears at the midpoint of its right edge. Drag it onto the dam—every anchor on the map highlights as you drag, and dropping creates a dot-tipped pointer connector to `dam`. Repeat from `note-2` to `mill` and from `note-3` to `harbour`. You can also add or edit pointers with the keyboard inside each frame's **Pointers** panel.
 
 <Screenshot src="/docs-shots/en/map-notes.webp" alt="The page Along the river in Design mode: the map with a key in its lower left corner, three notes under it with a line from each to a place on the map, and the Pointers group of the second note in the Design panel." caption="Each note points at an anchor of the picture; the key and the names are lines of the Markdown." />
 
-A pointer ends at the anchor's point of the picture, through its crop and scale, so it still finds the mill when the map is set smaller or cut to its safe area. It is painted over the frames, so it shows over the picture. A note placed on top of the map instead, with no room of its own, is listed by Checks as *Frame under another frame*, with the fixes (see [Sandbox: composed pages](/en/docs/sandbox-composed-pages#overlaps-and-glyph-tabs)).
+Because pointers attach to the image's anchor coordinates *through* any crop or scale transform, they stay dead-on even if you resize the map or crop to its safe area. Pointers paint above frames so they remain visible over imagery. If a note ever accidentally sits on top of the map without reserved space, **Checks** flags it as *Frame under another frame* along with suggested fixes (see [Sandbox: composed pages](/en/docs/sandbox-composed-pages#overlaps-and-glyph-tabs)).
 
 ## 10. A page of photo cards
 
-A page of cards (photos with a caption under each, portraits with a name) is one card drawn many times. A **grid that repeats a frame set** draws the card once, and the page has as many cards as its Markdown writes.
+Catalogs, galleries, and portrait grids repeat the same card structure over and over. Instead of manually drawing and naming six or nine identical frames, use a **grid that repeats a frame set**: design the card once, and let the Markdown decide how many cards appear.
 
-1. Make a template `photos` (**Name** `Photo cards`) with `title` (`portada`, *Level 1*) and `text` (the loose text) stacked in a group `column`, 6 mm apart.
-2. Add a frame `photo`: **Box style** `foto`, hung from *Frame text*, *Below*, 6 mm down. Add a frame `caption`: **Box style** `dato`, **Width** *Its content*, hung from *Frame photo*, *Below*, 2 mm down.
-3. Add a group `cards`: **Grid**, **Columns** 3, **Gap between columns** 6 mm, **Gap between rows** 12 mm. Under **Repeat a set of frames**, **Main frame** `photo`, and tick `caption` under **Frames that go with it**. The main frame takes the width of a cell; the caption hangs from it as the template draws it.
-4. Write the page:
+1. Create a template with **ID** `photos` and **Name** `Photo cards`, containing `title` (`portada`, *Level 1*) and `text` (loose text) stacked in a group `column` spaced `6 mm` apart.
+2. Add a frame `photo` (**Box style** `foto`) anchored to *Frame text*, *Below*, `6 mm` down. Then add a frame `caption` (**Box style** `dato`, **Width** *Its content*) anchored to *Frame photo*, *Below*, `2 mm` down.
+3. Add a group named `cards`, choose **Grid**, set **Columns** to `3`, **Gap between columns** to `6 mm`, and **Gap between rows** to `12 mm`. Under **Repeat a set of frames**, pick `photo` as the **Main frame** and check `caption` under **Frames that go with it**. Each `photo` stretches to fit its column width, and its paired `caption` automatically tags along underneath.
+4. Write the page in Markdown:
 
 ```md
 ::::page{template="photos"}
@@ -326,7 +334,7 @@ Paddling a canoe
 :::
 
 :::frame{slot="photo"}
-::resource{id="limpieza"}
+::resource{slot="limpieza"}
 
 :::frame{slot="caption"}
 Cleaning the banks
@@ -335,29 +343,29 @@ Cleaning the banks
 ::::
 ```
 
-Each `:::frame{slot="photo"}` is one card, and the `:::frame{slot="caption"}` inside it goes to the caption of that card. The cards fill the rows from the side where a line starts, so the fourth opens a second row. In Design mode the frames are named by their card: `photo[2]` and `caption[2]` are the second card.
+Each `:::frame{slot="photo"}` defines one card, with its nested `:::frame{slot="caption"}` bound to that card alone. Cards flow across each row in reading order, so the fourth card naturally begins a second row. In Design mode, individual card instances are indexed as `photo[2]`, `caption[2]`, and so on.
 
 <Screenshot src="/docs-shots/en/grid.webp" alt="The page People and the river with four photos in a grid of three columns and a caption under each, and the Design panel showing the group cards with Grid, three columns and Repeat a set of frames." caption="The card is drawn once; the Markdown gives four, and the grid lays four." />
 
-A fifth photo takes the next cell; a seventh starts a third row. An edition in another language can have more cards or fewer with the same template. **Most items** caps the grid (what is past it goes to the loose text, and Checks lists *More items than the grid holds*), and **Content that does not fit goes to** *A page added after this one* on the main frame carries the rows that do not fit to an added page, whole.
+Add a fifth photo and it drops into the next column; add a seventh and a third row opens—even a translated edition can carry a different number of cards without touching the template. Use **Most items** if you want to cap the grid (excess items fall back to loose text and trigger *More items than the grid holds* in Checks), and set **Content that does not fit goes to** *A page added after this one* on the main frame so overflowing rows spill cleanly onto a continuation page as complete rows.
 
 ## 11. A module library for a series
 
-**Page & columns › Modules** is the book's module library. Each module is drawn with its frames and named by its id, with how many blocks of the Markdown use it on how many pages (*1 block on 1 page* for the tree), a pencil that opens it in the template editor, and the button that inserts it into the page chosen in **Page to insert into**. **New module** starts another. Renaming a module rewrites every `:::module` block that names it.
+**Page & columns › Modules** acts as your book's reusable component library. Each entry shows a frame thumbnail, its ID, a live usage counter (such as *1 block on 1 page* for the tree), an edit pencil to open it in the template editor, and an insert button targeting whichever page is chosen in **Page to insert into**. Click **New module** to create another; if you rename a module later, Postext automatically updates every matching `:::module` block in your chapters.
 
 <Screenshot src="/docs-shots/en/modules.webp" alt="The Modules section of the Design panel: the list Page to insert into, the module Tree of ideas with the words 1 block on 1 page, and the New module button." caption="The library: each module, where the book uses it, and the way to insert it into a page." />
 
-A page takes modules in a group with **Takes the page's modules** on, one under another in the order of the Markdown. So the next page can hold a tree under a box, or two trees, with no new template: the Markdown says which blocks and in what order, the modules draw them.
+Any page template with a group that has **Takes the page's modules** enabled accepts modules stacked in the exact order they appear in Markdown. One page can place a tree under a callout box while the next stacks two trees back-to-back—zero new templates required.
 
-Modules can also stand side by side. Set the modules group's **Frames** to **In a row** or **Grid**, or add a second group with **Takes the page's modules** on, choose the first one in **Inside the group** and tick its **Modules it takes**: each run of those modules in the Markdown becomes one row of the stack. A module's **Width in its group**, set in its editor, shows under its name in the library.
+You can also lay modules out side by side. Switch the modules group's **Frames** layout to **In a row** or **Grid**, or create a nested group with **Takes the page's modules** enabled, assign the parent in **Inside the group**, and select which **Modules it takes**: each consecutive run of those modules in Markdown then forms a horizontal row inside the stack. Any **Width in its group** configured in the module editor appears right below its name in the library.
 
-The books of a series (*Our river* for Year 3, *Our coast* for Year 4) share their modules by sharing the design:
+When you publish a multi-book series (*Our river* for Year 3, *Our coast* for Year 4), sharing a module library means sharing one design system:
 
-- **In the Sandbox.** Start the next book as a copy of this one (**Books**, **⋯** on the book, **Duplicate**) and write its chapters; the templates, the modules and the styles come with the copy. For a book that exists already, **Export** in the header of the Design panel saves the design, and **Import** in the other book puts it in place of that book's design.
-- **From code.** Keep the module templates in one file and add them to the `pageTemplates` of every book of the series:
+- **In the Sandbox.** Create the next volume by duplicating the first (**Books**, **⋯**, **Duplicate**) and replacing its chapters—every template, module, and style comes along for the ride. To update an existing book instead, click **Export** in the Design panel header and **Import** that design file into the second book.
+- **In code.** Extract your shared modules into a common file and spread them into `pageTemplates` across every book in the series:
 
 ```ts
-// series/modules.js: the tree and the other modules of the series
+// series/modules.js: shared tree and component modules for the series
 export const seriesModules = [
   { id: 'tree', name: 'Tree of ideas', role: 'module', frames: [/* root, branch */], groups: [/* branches */],
     decoration: { elements: [{ kind: 'connector', id: 'connector-1', routing: 'tree', from: { to: '#root' }, to: [{ to: '#branch[*]' }] }] } },
@@ -368,15 +376,15 @@ import { seriesModules } from '../series/modules.js';
 export const config = { /* … */ pageTemplates: [...seriesModules, ...pagesOfThisBook] };
 ```
 
-A change to a module (a thicker line, another box style) then reaches every page of every book that uses it the next time the book is laid out, and the words stay in each book's Markdown.
+Tweak a stroke weight or box style in one place, and every book in the series picks up the refinement on its next build while every chapter's Markdown stays untouched.
 
 ## What the Markdown says and what the design draws
 
-The pages of sections 8 to 11 follow one rule. The Markdown says **what** goes on the page and **how many**: the words of each box, how many branches, notes, cards and rows of the key, which module comes first. The design draws each thing **once**: the boxes, their places, the lines between them, the look of the key, the size of a cell. That is why a translation needs no template of its own, why a page with five photos uses the template of a page with four, and why a series can share its modules. A template never holds the words of a page, and the Markdown never holds a position or a colour.
+Everything from sections 8 through 11 rests on a single separation of concerns. Your Markdown declares **what** belongs on the page and **how many**—the copy inside each box, the number of branches, notes, photo cards, or legend rows, and the order of modules. Your design defines each visual pattern **once**—frame positions, box styling, connector routing, legend alignment, and grid geometry. That discipline is what lets translations reuse the same templates, lets a five-photo page share a four-photo layout, and lets an entire textbook series stay visually unified from one module library. Templates never hold prose, and Markdown never hardcodes coordinates or colors.
 
 ## Where to go next
 
-- [Moving a book to composed pages](/en/docs/migrating-to-composed-pages): a book that keeps the text of its pages in its styles can have it moved into the Markdown.
-- [Composed pages](/en/docs/composed-pages): every attribute of the page fence (the four-colon block), the figure and the label lines, how a page is set and every warning with its fix.
-- [Configuration › Composed pages](/en/docs/configuration-composed-pages): every field of a template, a frame and a group, inheritance and spreads.
-- [Sandbox: composed pages](/en/docs/sandbox-composed-pages): the screens for templates, frame styles, checks in every edition and fixes.
+- [Moving a book to composed pages](/en/docs/migrating-to-composed-pages): migrate an existing book whose page copy still lives inside style config into clean Markdown.
+- [Composed pages](/en/docs/composed-pages): full reference for four-colon page blocks, figures, labels, layout behavior, and every diagnostic warning and fix.
+- [Configuration › Composed pages](/en/docs/configuration-composed-pages): schema reference for templates, frames, groups, inheritance, and spreads.
+- [Sandbox: composed pages](/en/docs/sandbox-composed-pages): tour of the Sandbox screens for visual template editing, frame styles, cross-edition checks, and guided fixes.

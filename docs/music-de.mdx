@@ -3,21 +3,25 @@
 export const metadata = {
   title: 'Notensatz',
   sidebarTitle: 'Notensatz',
-  description: 'Wie Postext Noten in einem Buch setzt: Notation als Text in ABC, MusicXML, MEI oder Humdrum, in der Breite der Spalte gestochen und in Systeme geteilt, die über Spalten und Seiten weiterlaufen, nummerierte Notenbeispiele als Ressourcen, der Notenstil, die Ausgaben und wie ein Musikverlag seine Noten einbringt',
+  description: 'Wie Postext Noten als Text in ABC, MusicXML, MEI oder Humdrum liest, spaltenbreit als Vektorgrafik sticht, über Spalten und Seiten umbricht und als nummerierte Notenbeispiele in alle Ausgabeformate integriert',
   lang: 'de',
   lastUpdated: '2026-10-22',
   readingTime: '12 min',
   order: 37,
-  plainSummary: "Diese Seite erklärt, wie Noten in ein Postext-Buch kommen. Die Musik wird als Text geschrieben, in einem der Formate, die Musiker und Notensatzprogramme schon nutzen, und Postext zeichnet daraus Notenlinien, Noten und Gesangstext. Ein langes Stück wird in Notenzeilen geteilt, die wie ein Absatz in der nächsten Spalte oder auf der nächsten Seite weiterlaufen. Ein Notenbeispiel kann auch wie eine Abbildung nummeriert werden und eine Bildunterschrift tragen. Das Aussehen aller Noten (Größe der Notenlinien, Notenschrift, Taktzahlen) wird einmal in der Konfiguration festgelegt. Zum Schluss geht es darum, wie ein Musikverlag mit Postext arbeiten kann, und um die Grenzen, die bleiben.",
+  plainSummary: "Dieser Leitfaden zeigt, wie Sie Notenbeispiele nahtlos in ein Postext-Buch einbinden. Sie schreiben die Musik direkt als Notationstext in ABC, MusicXML, MEI oder Humdrum, und die Engine sticht daraus gestochen scharfe Notenlinien, Noten und Liedtexte. Längere Stücke werden automatisch in Systeme unterteilt, die wie normaler Text sauber über Spalten und Seiten weiterlaufen. Kurze Notenbeispiele lassen sich zudem wie Abbildungen nummerieren, mit Legenden versehen und über einen einzigen Konfigurationsblock einheitlich gestalten. Abschließend erfahren Sie, wie Musikverlage bestehende Partituren einbringen und welche Grenzen der integrierte Notenstecher hat.",
 };
 
 # Notensatz
 
-**Die Musik ist Text im Buch; ihr Aussehen ist eine Einstellung.**
+**In Postext schreiben Sie Musik als Text – ihr Erscheinungsbild steuern Sie zentral über die Konfiguration.**
 
-In Postext wird ein Notenbeispiel als Notation geschrieben, nicht gezeichnet. Ein umgrenzter Block im Kapitel enthält die Musik in einem von vier Textformaten, und die Engine sticht sie mit [Verovio](https://www.verovio.org), der Stichbibliothek der Music Encoding Initiative. Die Noten werden in der Breite ihrer Spalte gestochen und in **Systeme** geteilt, die Notenzeilen, denen man von links nach rechts folgt. Jedes System wird als eigener Block gesetzt: Ein Notenbeispiel, das länger ist als der Platz auf einer Seite, läuft oben in der nächsten Spalte weiter und wird nie innerhalb eines Systems getrennt. Rastralgröße, Notenschrift, Taktzahlen und Notenabstand kommen aus dem [Abschnitt `scoreStyle` der Konfiguration](/de/docs/configuration-resources#notenstil); ein ganzes Buch ändert sein Aussehen über eine Einstellung.
+Statt starre Bildausschnitte zu exportieren, die bei jeder Änderung der Spaltenbreite neu gerendert werden müssten, fügen Sie ein Notenbeispiel direkt als Notationstext ein. Ein umgrenzter Codeblock in einem der vier unterstützten Textformate genügt, und die Engine sticht die Partitur mit [Verovio](https://www.verovio.org), der bewährten Stichbibliothek der Music Encoding Initiative.
 
-Noten sind optional: Ein Dokument ohne Notationsblock wird gesetzt wie bisher, und der Notenstecher (etwa 3,7 MB) wird nur von Büchern mit Noten geladen.
+Jedes Notenbeispiel wird exakt auf die Breite seiner Spalte gestochen und in **Systeme** (also fortlaufende Notenzeilen) unterteilt. Da jedes System wie ein eigener Absatzblock behandelt wird, fließt ein längeres Stück am Spaltenende sauber oben in der nächsten Spalte weiter, ohne dass je ein System mitten durchgeschnitten wird. Rastralgröße, Notenschrift, Taktzahlen und Notenabstand definieren Sie zentral im [Abschnitt `scoreStyle` der Konfiguration](/de/docs/configuration-resources#notenstil) – so passt eine einzige Einstellung das gesamte Buch an.
+
+<Illustration name="MusicNotationFlow" data='{"title":"Von Musiknotation als Text zur gestochenen Partitur auf der Seite","desc":"Postext verarbeitet ABC, MusicXML, MEI oder Humdrum, sticht sie vektorbasiert und integriert sie in Text und Liedtext des Buchs.","caption":"Schreiben Sie Musik als Klartext – Postext sticht und setzt sie gestochen scharf in Ihre Buchseiten.","sourceTitle":"1. Notation als Text","sourceFormats":"ABC · MusicXML · MEI","engraveTitle":"2. Vektor-Notenstich","engraveSub":"Scharfe Systeme und Takte","pageTitle":"3. Im Buch integriert","pageSub":"Fließt mit Text und Liedtext"}' />
+
+Die Notenfunktion ist komplett optional: Enthält ein Dokument keinen Notationsblock, läuft der Satz unverändert, und der Notenstecher (rund 3,7 MB) wird ausschließlich für Bücher mit Noten geladen.
 
 <YouTubeVideo film="music" />
 
@@ -32,14 +36,14 @@ Noten sind optional: Ein Dokument ohne Notationsblock wird gesetzt wie bisher, u
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>&#96;&#96;&#96;abc</code></td><td>ABC 2.1</td><td>Melodien und einstimmige Beispiele, Lieder mit Text unter den Noten. Kompakt und leicht von Hand zu schreiben. Der Stecher liest <strong>eine Stimme</strong> eines ABC-Stücks: Mehrstimmiges in einem der anderen Formate schreiben.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;musicxml</code></td><td>MusicXML 4.0</td><td>Alles, was Dorico, Sibelius, Finale oder MuseScore exportieren. Lang, daher besser in einer Ressourcendatei.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;mei</code></td><td>MEI</td><td>Kritische und wissenschaftliche Ausgaben, Alte Musik.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;humdrum</code>, <code>&#96;&#96;&#96;kern</code></td><td>Humdrum (kern)</td><td>Choräle und vierstimmiger Satz, Analysebeispiele: eine tabulatorgetrennte Spalte je Stimme, die tiefste zuerst.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;abc</code></td><td>ABC 2.1</td><td>Einstimmige Melodien, Übungen und Lieder mit unterlegtem Text. Kompakt und bequem direkt von Hand zu schreiben. Hinweis: Der Stecher wertet bei ABC <strong>eine Stimme</strong> aus; für mehrstimmige Sätze greifen Sie zu einem der anderen Formate.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;musicxml</code></td><td>MusicXML 4.0</td><td>Partituren und Auszüge aus Dorico, Sibelius, Finale oder MuseScore. Da das Format recht ausführlich ist, lagert man es am besten in eine eigene Ressourcendatei aus.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;mei</code></td><td>MEI</td><td>Kritische Gesamtausgaben, musikwissenschaftliche Editionen und Alte Musik.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;humdrum</code>, <code>&#96;&#96;&#96;kern</code></td><td>Humdrum (kern)</td><td>Choräle, vierstimmige Sätze und harmonische Analysen: jede Stimme in einer eigenen, durch Tabulatoren getrennten Spalte, beginnend mit der tiefsten Stimme.</td></tr>
   </tbody>
 </table>
 
-Ein Block <code>&#96;&#96;&#96;xml</code> bleibt ein Codelisting. Ein Notationsblock mit `{listing}` bleibt ebenfalls ein Listing, etwa um in einer Anleitung den Quelltext eines Stücks zu zeigen.
+Ein Block mit <code>&#96;&#96;&#96;xml</code> bleibt wie gewohnt ein normales Codelisting. Und wenn Sie in einem Lehrbuch oder einer Anleitung einmal den Quelltext eines Musikbeispiels zeigen möchten, statt ihn zu stechen, fügen Sie dem Notationsblock einfach `{listing}` hinzu.
 
 ## Noten im Text
 
@@ -62,7 +66,7 @@ Der vollkommene Ganzschluss endet mit dem Grundton in der Oberstimme:
 Der Halbschluss dagegen endet auf der Dominante.
 ````
 
-Eine Melodie mit Text, in ABC:
+Und so notieren Sie eine Melodie mit Liedtext in ABC:
 
 ````md
 ```abc
@@ -76,16 +80,16 @@ w: Nun geht der Tag zu En-de, die Nacht ist nicht mehr weit, die Schat-ten des A
 ```
 ````
 
-Der Block kennt zwei Attribute:
+Der Notationsblock unterstützt zwei optionale Attribute:
 
-- `alt="…"`: was die Noten zeigen, für Bildschirmleser, das getaggte PDF und das EPUB. Ohne dieses Attribut werden Titel und Komponist aus der Notation gelesen (`T:` und `C:` in ABC, `<work-title>` und `<creator type="composer">` in MusicXML). Der Titel wird nicht gedruckt: Er gehört in den Text oder in eine Bildunterschrift.
-- `style="…"`: ein benannter Notenstil des Buchs (`scoreStyles`), etwa einer mit kleineren Systemen für Beispiele in einem Kasten.
+- `alt="…"`: Beschreibt den Inhalt des Notenbeispiels für Screenreader, getaggte PDFs und EPUBs. Fehlt das Attribut, liest Postext Titel und Komponisten direkt aus der Notation aus (`T:` und `C:` in ABC bzw. `<work-title>` und `<creator type="composer">` in MusicXML). Der Titel wird dabei nicht gedruckt – wenn er sichtbar erscheinen soll, gehört er in den Fließtext oder in eine Legende.
+- `style="…"`: Weist einen benannten Notenstil aus `scoreStyles` zu, etwa mit kleinerer Rastralgröße für ein Beispiel in einem Hinweiskasten.
 
-Noten im Text werden weder nummeriert noch beschriftet, wie eine abgesetzte Formel. Sie erhalten die Ränder ihres Stils oben und unten, den Systemabstand zwischen zwei Systemen, und der folgende Text kehrt auf das Grundlinienraster zurück.
+Wie abgesetzte mathematische Formeln werden Noten im Fließtext weder nummeriert noch mit einer Legende versehen. Sie erhalten oben und unten den definierten Randabstand ihres Stils sowie den eingestellten Systemabstand; der anschließende Text rastet wieder sauber auf dem Grundlinienraster ein.
 
 ## Nummerierte Notenbeispiele
 
-Ein Notenbeispiel, auf das der Text verweist („siehe Notenbeispiel 3.2“), ist eine Ressource der Art `score` und wird wie eine Abbildung gesetzt: nummeriert, beschriftet, verschoben oder an Ort und Stelle, zitiert mit `:ref`.
+Möchten Sie im Text auf ein Notenbeispiel verweisen („siehe Notenbeispiel 3.2“), legen Sie es als Ressource vom Typ `kind: 'score'` an. Es verhält sich dann genau wie eine Abbildung: Es wird automatisch nummeriert, erhält eine Legende, gleitet an einen passenden Platz (oder steht fest an Ort und Stelle) und lässt sich über `:ref` referenzieren.
 
 ```json
 {
@@ -103,19 +107,19 @@ Die Kadenz in :ref{id="nb-kadenz"} schließt die Phrase.
 ::resource{id="nb-kadenz"}
 ```
 
-Eine Ressource vom Typ `example` wird mit dem mitgelieferten Typ **Notenbeispiel** nummeriert, in der Sprache des Dokuments: Example, Ejemplo, Exemple, Notenbeispiel, Esempio, Exemplo, 谱例, 譜例, مثال. Der Typ kommt zu den [Ressourcentypen](/de/docs/configuration-resources#ressourcentypen) des Buchs hinzu, sobald eine Ressource ihn nutzt; für einen anderen Namen einen eigenen Typ anlegen. In einem Paket (`preset.json`) kann die Ressource auf eine Notationsdatei verweisen, statt deren Text zu tragen:
+Verwendet eine Ressource die `typeId: 'example'`, greift automatisch der mitgelieferte Ressourcentyp **Notenbeispiel**, passend zur jeweiligen Dokumentsprache (*Example*, *Ejemplo*, *Exemple*, *Notenbeispiel*, *Esempio*, *Exemplo*, *谱例*, *譜例*, *مثال*). Sobald mindestens eine Ressource ihn nutzt, ergänzt Postext ihn selbstständig in den [Ressourcentypen](/de/docs/configuration-resources#ressourcentypen) des Buchs; wünschen Sie eine andere Bezeichnung, definieren Sie einfach einen eigenen Typ. In einem Paket (`preset.json`) kann die Ressource auch auf eine externe Datei verweisen, statt den gesamten Notationstext einzubetten:
 
 ```json
 { "id": "nb-kadenz", "typeId": "example", "kind": "score", "file": "resources/nb-kadenz.musicxml" }
 ```
 
-Eine Datei mit der Endung `.abc`, `.musicxml`, `.mei` oder `.krn` wird unabhängig von `kind` als Noten gelesen. Die [Kommandozeile](/de/docs/command-line) liest dieselben Dateien aus einem Ordner `--resources` als Notenbeispiele, und der Bereich Ressourcen der Sandbox legt eines mit **Neu › Neue Noten** oder aus einer abgelegten Datei an.
+Dateien mit den Endungen `.abc`, `.musicxml`, `.mei` oder `.krn` erkennt Postext auch ohne ausdrückliches `kind` zuverlässig als Noten. Die [Kommandozeile](/de/docs/command-line) liest sie aus einem `--resources`-Verzeichnis automatisch als Notenbeispiele ein, und in der Sandbox legen Sie neue Partituren direkt über **Neu › Neue Noten** oder per Drag-and-drop einer Datei im Bereich *Ressourcen* an.
 
-Eine Notenressource bleibt ganz: Sie wird verschoben oder als ein Block gesetzt. Ein Stück, das länger als eine Seite ist, gehört in einen Notationsblock, der zwischen den Systemen getrennt wird.
+Eine Notenressource wird im Umbruch stets zusammengehalten: Sie gleitet als Block oder steht geschlossen an ihrer Position. Umfangreiche Stücke, die eine ganze Seite überschreiten, setzen Sie daher besser als Notationsblock direkt im Text, damit sie zwischen den Systemen umbrechen können.
 
 ## Das Aussehen der Noten
 
-Alle Noten folgen `scoreStyle`; ein darübergelegter benannter Stil ändert nur, was er festlegt:
+Alle Partituren übernehmen die Vorgaben aus `scoreStyle`; ein benannter Stil aus `scoreStyles` überschreibt gezielt nur die Eigenschaften, die er explizit neu setzt:
 
 ```ts
 const config: PostextConfig = {
@@ -131,35 +135,35 @@ const config: PostextConfig = {
 };
 ```
 
-- **Rastralgröße**: die Höhe der fünf Notenlinien. Schulbücher nutzen 6 bis 7 mm, Lehrbücher und Schulen 5 bis 6 mm, Beispiele im Fließtext 4 bis 5 mm.
-- **Notenschrift**: Bravura (klassischer Notenstich), Leland (leichter), Petaluma (handschriftlich), Leipzig und Gootville.
-- **Textschrift**: Gesangstexte, Tempo- und Vortragsangaben, in der Schrift des Grundtexts, solange keine andere gesetzt ist. Ein Wort, das in dieser Schrift breiter ist als in der Times des Notenstechers, wird kleiner gesetzt, sodass Silben nie ineinanderlaufen.
-- **Notenabstand**, **Taktzahlen**, **Systemabstand**, **Ränder** und **Farbe**.
-- **Zusammengehaltene Systeme** (`minSystemsAtBreak`): die Mindestzahl der Systeme, die ein Notenbeispiel am Fuß einer Spalte lässt oder mitnimmt. Mit 2 bleibt nie ein System allein; ein Beispiel mit weniger als vier Systemen wandert als Ganzes.
+- **Rastralgröße** (`staffSize`): Der Abstand von der untersten bis zur obersten der fünf Notenlinien. Im Grundschulbereich sind 6 bis 7 mm üblich, in Instrumentalschulen und Lehrbüchern 5 bis 6 mm und für kompakte Beispiele im Fließtext 4 bis 5 mm.
+- **Notenschrift** (`musicFont`): Zur Wahl stehen *Bravura* (klassischer Notenstich), *Leland* (etwas leichterer Strich), *Petaluma* (handschriftlicher Charakter), *Leipzig* und *Gootville*.
+- **Textschrift** (`textFont`): Liedtexte, Tempo- und Vortragsbezeichnungen erscheinen standardmäßig in der Grundschrift des Buchs. Ist ein Wort in dieser Schrift breiter als in der Times des Notenstechers, skaliert die Engine es behutsam herunter, damit Silben niemals kollidieren.
+- **Weitere Feineinstellungen**: Waagerechter **Notenabstand**, **Taktzahlen**, **Systemabstand**, vertikale **Ränder** und **Farbe**.
+- **Zusammengehaltene Systeme** (`minSystemsAtBreak`): Legt fest, wie viele Systeme mindestens am Fuß einer Spalte verbleiben oder geschlossen in die nächste wandern müssen. Bei einem Wert von `2` steht nie ein einzelnes System verwaist am Seitenende, und ein Beispiel mit weniger als vier Systemen wechselt vollständig in die nächste Spalte.
 
-Alle Felder mit Typ und Standardwert stehen unter [Konfiguration › Notenstil](/de/docs/configuration-resources#notenstil). Die Sandbox bearbeitet sie unter **Gestaltung › Abbildungen und Tabellen › Noten** und **Notenstile**.
+Sämtliche Felder mit Typen und Standardwerten finden Sie in der Referenz unter [Konfiguration › Notenstil](/de/docs/configuration-resources#notenstil). In der Sandbox bearbeiten Sie diese Einstellungen bequem unter **Gestaltung › Abbildungen und Tabellen › Noten** sowie **Notenstile**.
 
 ## In allen Ausgaben
 
-- **Canvas und HTML**: Jedes System wird als Vektorpfade und Text in der Notenfarbe gemalt; der HTML-Viewer benennt die Noten mit ihrem Alternativtext.
-- **PDF**: Vektorzeichnungen, der Text in den eingebetteten Schriften des Buchs. Im getaggten PDF ist jedes Notenbeispiel eine `Figure` mit Alternativtext.
-- **EPUB**: Ein umfließendes EPUB zeigt die Systeme als eingebettetes SVG in der Breite der Lesespalte, gelesen als ein Bild; ein EPUB mit festem Layout behält die gedruckten Seiten.
-- **Word**: Ein exportiertes Dokument behält den Notationsblock so, wie er geschrieben ist, wie ein Codelisting, und die Noten kommen beim erneuten Import zurück.
+- **Canvas und HTML**: Jedes System wird in der konfigurierten Notenfarbe als gestochen scharfe Vektorpfade samt Text gezeichnet; der HTML-Betrachter hinterlegt den Noten automatisch ihren Alternativtext.
+- **PDF**: Reine Vektorgrafik mit den eingebetteten Buchschriften für alle Textanteile. Im getaggten PDF erscheint jedes Notenbeispiel als `Figure` mit Alternativtext.
+- **EPUB**: Im umfließenden EPUB werden die Systeme als eingebettete SVGs auf die Breite der Lesespalte skaliert und als ein zusammengehöriges Bild präsentiert; ein EPUB mit festem Layout behält den gedruckten Seitenaufbau exakt bei.
+- **Word**: Beim Export bleibt der Notationsblock wie ein Codelisting als Quelltext erhalten, sodass die Noten beim späteren Re-Import vollständig wiederhergestellt werden.
 
 ## Mit einem Musikverlag arbeiten
 
-Postext setzt das Buch um die Musik herum; geschrieben wird die Musik weiterhin im Notensatzprogramm.
+Postext übernimmt den gesamten Buchsatz rund um die Musik – komponiert, editiert und korrigiert wird weiterhin im gewohnten Notensatzprogramm:
 
-1. Die Noten in Dorico, Sibelius, Finale oder MuseScore setzen oder korrigieren und jedes Beispiel als MusicXML exportieren (`.musicxml`, unkomprimiert).
-2. Die Dateien zu den Ressourcen des Buchs legen und ihnen den Typ `example` geben. Kurze einstimmige Beispiele lassen sich in ABC direkt ins Kapitel schreiben.
-3. Rastralgröße messen und die Notenschrift des Hausstils in `scoreStyle` einstellen; Beispiele in Kästen oder Marginalien erhalten einen benannten Stil.
-4. Das Buch setzen und die Seitenumbrüche prüfen. Wie viele Takte ein System fasst, hängt von Spaltenbreite, Rastralgröße und Notenabstand ab.
+1. **Partituren vorbereiten**: Setzen oder lektorieren Sie die Musik in Dorico, Sibelius, Finale oder MuseScore und exportieren Sie jedes Beispiel einzeln als unkomprimiertes MusicXML (`.musicxml`).
+2. **Ressourcen anlegen**: Legen Sie die Dateien im Ressourcenordner des Buchs ab und vergeben Sie den Typ `example`. Kurze einstimmige Melodien oder Übungen lassen sich in ABC oft noch schneller direkt ins Kapitel schreiben.
+3. **Hausstil konfigurieren**: Messen Sie die gewünschte Rastralgröße ab und hinterlegen Sie Haus-Notenschrift sowie Textschrift in `scoreStyle`; für Beispiele in Kästen oder Randspalten legen Sie benannte Stile an.
+4. **Umbruch prüfen**: Setzen und kontrollieren Sie die Seitenumbrüche. Wie viele Takte ein System aufnimmt, ergibt sich automatisch aus Spaltenbreite, Rastralgröße und Notenabstand.
 
-Der [postext-port-Skill](/de/docs/skill) folgt denselben Schritten, wenn er ein Musiklehrbuch, eine Schule oder ein Liederbuch überträgt.
+Der [postext-port-Skill](/de/docs/skill) folgt genau diesem Arbeitsablauf, wenn er Musiklehrbücher, Instrumentalschulen oder Liederbücher nach Postext überträgt.
 
 ## Grenzen
 
-- Die Systeme werden bis zur Spaltenbreite gefüllt: In der Notation geschriebene Systemumbrüche werden noch nicht übernommen.
-- Der ABC-Leser liest eine Stimme.
-- Komprimiertes MusicXML (`.mxl`) muss vorher entpackt werden.
-- Eine vollständige Notenausgabe (Partitur, Einzelstimmen, taktgenau geplante Wendestellen) ist Sache eines Notensatzprogramms, nicht eines Buchsatzsystems.
+- **Automatische Systemumbrüche**: Die Systeme werden stets bis zur vollen Spaltenbreite gefüllt; manuell in der Notation vermerkte Systemwechsel berücksichtigt der Stecher derzeit noch nicht.
+- **Einstimmigkeit in ABC**: Der ABC-Reader verarbeitet jeweils eine Stimme; mehrstimmige Beispiele benötigen MusicXML, MEI oder Humdrum.
+- **Unkomprimiertes MusicXML**: Komprimierte `.mxl`-Archive müssen vor der Verwendung entpackt werden.
+- **Keine vollständigen Aufführungspartituren**: Umfangreiche Orchesterpartituren, Stimmenauszüge und auf den Takt genau geplante Wendestellen bleiben die Domäne spezialisierter Notensatzprogramme.

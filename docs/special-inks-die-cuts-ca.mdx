@@ -3,27 +3,31 @@
 export const metadata = {
   title: 'Tintes especials i troquels',
   sidebarTitle: 'Tintes especials i troquels',
-  description: "Cinquenes tintes, tintes metàl·liques i fluorescents, estampació en calent, blanc opac i vernís com a tintes planes amb un acabat, i troquels: forats que travessen un o més fulls, cantonades arrodonides i llibres amb forma, la línia de troquel al PDF, el preflight i com els mostra cada visor",
+  description: "Cinquenes tintes, acabats especials (metàl·lics, estampació en calent, fluorescents, blanc opac i vernís) i troquels: finestres a través dels fulls, cantonades arrodonides, llibres amb forma, línia de troquel al PDF, preflight i previsualització als visors",
   lang: 'ca',
   lastUpdated: '2026-11-14',
   readingTime: '14 min',
   order: 41,
-  plainSummary: "Aquesta pàgina tracta del que una impremta afegeix a un llibre a més de les quatre tintes de sempre. Una cinquena tinta pot ser un color de marca exacte, una tinta d'or o de plata, una estampació brillant, una tinta fluorescent molt viva, un blanc per a paper marró o de color, o un vernís transparent. Cadascuna és un color del llibre marcat amb el que és, i el PDF li dona una planxa pròpia per a la impremta. Un troquel és un forat tallat a través de les pàgines, unes cantonades arrodonides o un llibre retallat amb una forma. Els forats es defineixen a la configuració, el text els envolta i el PDF dibuixa la línia que segueix l'eina de tall.",
+  plainSummary: "Aquesta guia explica els acabats i els talls especials que una impremta afegeix a un llibre més enllà de la quadricromia habitual. Una cinquena tinta pot ser un color corporatiu exacte, una tinta metàl·lica, una estampació brillant, una tinta fluorescent, un blanc opac per a papers de color o un vernís transparent. Cada tinta especial es configura com un color del llibre amb un acabat propi i surt al PDF en una planxa separada per a impremta. Un troquel permet obrir forats que travessen un o més fulls, arrodonir les cantonades o retallar el llibre amb una silueta pròpia. Les formes es defineixen a la configuració, el text s'hi adapta automàticament i el PDF hi dibuixa la línia de tall que segueix el troquelador.",
 };
 
 # Tintes especials i troquels
 
-**Una tinta especial és una tinta plana amb un acabat. Un troquel és una forma de la configuració que l'eina de tall travessa pels fulls.**
+**Una tinta especial és una tinta plana amb un acabat. Un troquel és una forma definida a la configuració que l'eina de tall travessa a través dels fulls.**
 
-Totes dues coses formen part de la forma del llibre, i per això viuen a la configuració. Un acabat no mou mai cap línia: la maquetació hi veu un color, el PDF hi veu una tinta en una planxa pròpia, i cada visor decideix com mostrar-la. Un troquel sí que canvia la pàgina, perquè el text s'aparta del forat, però el Markdown només anomena el troquel allà on el contingut el necessita.
+Tots dos elements pertanyen a la fabricació física del llibre i, per això, viuen a la configuració. Un acabat no altera mai la composició del text: el motor de maquetació el tracta com un color més, el PDF el separa en una planxa pròpia i cada visor decideix com representar-lo en pantalla. Un troquel, en canvi, sí que transforma la geometria de la pàgina perquè el text s'ha d'apartar del forat, tot i que al Markdown només cal invocar-lo allà on el contingut ho demana.
+
+<Illustration name="SpecialInksDieCuts" data='{"title":"Planxes de tintes especials i exclusió de text en troquels","desc":"El PDF separa CMYK, tintes planes, vernissos o estampacions i la línia de troquel; a més, el motor envolta automàticament qualsevol forat troquelat.","caption":"Separa tintes especials per a impremta i deixa que el text envolti els troquels sense topar mai amb el tall.","platesTitle":"Separació de planxes i acabats","cmykPlate":"Quadricromia base del llibre","spotPlate":"Tinta directa Pantone / color corporatiu","varnishPlate":"Vernís selectiu o estampació metàl·lica","dieLinePlate":"Traç vectorial de tall i plec","cutoutTitle":"Troquel amb flux intel·ligent","cutoutSub":"dieCuts + àrea de respecte","dieHole":"Forat","textWrap":"El text envolta el troquel automàticament"}' />
 
 <YouTubeVideo film="specialInks" />
 
 ## Cinquenes tintes
 
-Una cinquena tinta és qualsevol tinta que el treball imprimeix a més del cian, el magenta, el groc i el negre: un Pantone que ha de coincidir exactament, un color corporatiu que barreja el fabricant de tintes o una de les tintes especials que es descriuen més avall. A Postext és una tinta plana, un color amb `model: 'spot'` el `spot` del qual anomena la tinta, en dona l'aspecte al 100 % en CMYK (l'equivalent que mostra una prova) i el to. Un fitxer CMYK o PDF/X la imprimeix en una planxa `Separation` amb el nom de la tinta; la pantalla i un fitxer RGB pinten el seu `hex`. El model complet és a [Tintes planes](/ca/docs/configuration-pdf-output#tintes-planes).
+Parlem de cinquena tinta per referir-nos a qualsevol tinta que s'imprimeix a part dels quatre colors bàsics (cian, magenta, groc i negre): un Pantone que ha de sortir exacte, un color corporatiu preparat a mida o qualsevol de les tintes especials que veuràs tot seguit.
 
-A la [taula de tintes](/ca/docs/configuration-pdf-output#la-taula-de-tintes) (`print.inks`) es descriu cada tinta tal com la rebrà la impremta, l'anomenin com l'anomenin els colors, les imatges SVG i els fitxers importats: el nom de la planxa, els àlies, si s'imprimeix en quadricromia, l'equivalent, la sobreimpressió i, per a una tinta especial, l'acabat.
+A Postext, una cinquena tinta es declara com una tinta plana (`model: 'spot'`). El seu camp `spot` indica el nom de la tinta, el seu equivalent CMYK al 100 % (per a les proves) i el to aplicat. Quan generes un PDF CMYK o PDF/X, la tinta surt en una planxa `Separation` pròpia amb el nom indicat; en pantalla i en fitxers RGB es pinta amb el seu valor `hex`. Tens el model complet detallat a [Tintes planes](/ca/docs/configuration-pdf-output#tintes-planes).
+
+La [taula de tintes](/ca/docs/configuration-pdf-output#la-taula-de-tintes) (`print.inks`) centralitza com arribarà cada tinta a la impremta, independentment del nom que tingui als colors del tema, als SVG o als fitxers importats. Hi pots definir el nom final de la planxa, els àlies, si s'ha de convertir a quadricromia, l'equivalent CMYK, la sobreimpressió i, quan es tracta d'una tinta especial, l'acabat.
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -42,7 +46,7 @@ const config: PostextConfig = {
 
 ## Acabats
 
-Una tinta plana sense acabat és una tinta corrent. Amb un acabat, és una tinta especial:
+Sense acabat, una tinta plana és simplement un color directe. Quan li assignes un `finish`, es converteix en una tinta especial:
 
 <table>
   <thead>
@@ -53,11 +57,11 @@ Una tinta plana sense acabat és una tinta corrent. Amb un acabat, és una tinta
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>metallic</code></td><td>Una tinta amb pigment metàl·lic: or, plata, coure (Pantone 871–877 C, les sèries 8000 i 10000).</td><td><code>satin</code> per defecte, o <code>gloss</code> o <code>matte</code></td></tr>
-    <tr><td><code>foil</code></td><td>Estampació en calent: una làmina que un clixé calent fixa al plec després d'imprimir. La planxa és l'original amb què es fa el clixé.</td><td><code>gloss</code> per defecte, o <code>satin</code> o <code>matte</code></td></tr>
-    <tr><td><code>fluorescent</code></td><td>Una tinta més viva que qualsevol barreja de quadricromia (Pantone 801–814 C).</td><td>cap</td></tr>
-    <tr><td><code>white</code></td><td>Un blanc opac, per a paper kraft, paper de color o film, normalment sota els colors.</td><td>cap</td></tr>
-    <tr><td><code>varnish</code></td><td>Una capa transparent en zones escollides (vernís UVI selectiu, un vernís mat o de tacte suau).</td><td><code>gloss</code> per defecte, o <code>satin</code>, <code>matte</code> o <code>softTouch</code></td></tr>
+    <tr><td><code>metallic</code></td><td>Tinta amb pigment metàl·lic: or, plata o coure (Pantone 871–877 C i les sèries 8000 i 10000).</td><td><code>satin</code> per defecte, o bé <code>gloss</code> o <code>matte</code></td></tr>
+    <tr><td><code>foil</code></td><td>Estampació en calent: una làmina que un clixé escalfat fixa al plec un cop imprès. La planxa serveix d'original per gravar el clixé.</td><td><code>gloss</code> per defecte, o bé <code>satin</code> o <code>matte</code></td></tr>
+    <tr><td><code>fluorescent</code></td><td>Tinta molt més viva del que pot aconseguir cap barreja de quadricromia (Pantone 801–814 C).</td><td>cap</td></tr>
+    <tr><td><code>white</code></td><td>Blanc opac, pensat per a paper kraft, paper tenyit o film, habitualment com a base sota els colors.</td><td>cap</td></tr>
+    <tr><td><code>varnish</code></td><td>Capa transparent aplicada en zones concretes (vernís UVI selectiu, vernís mat o de tacte suau).</td><td><code>gloss</code> per defecte, o bé <code>satin</code>, <code>matte</code> o <code>softTouch</code></td></tr>
   </tbody>
 </table>
 
@@ -68,7 +72,7 @@ interface InkFinish {
 }
 ```
 
-L'acabat va a la tinta plana (`spot.finish`) o a l'entrada de la tinta a la taula de tintes (`print.inks[].finish`); mana la de la taula. La taula és el lloc per a una tinta que els colors no defineixen: un SVG o un fitxer importat que anomena `Gold` hi rep el seu acabat metàl·lic. Un tipus que Postext no coneix es descarta, i també una brillantor que no correspon: cap en una tinta fluorescent o blanca, i el tacte suau només en un vernís.
+Pots definir l'acabat directament a la tinta plana (`spot.finish`) o a la seva entrada de la taula de tintes (`print.inks[].finish`); si apareix als dos llocs, mana la taula. La taula de tintes resulta especialment útil per a tintes que no figuren a la paleta —per exemple, un gràfic SVG o un fitxer importat que fa servir una tinta anomenada `Gold`, a la qual pots assignar l'acabat metàl·lic des de `print.inks`. Si indiques un tipus desconegut o una brillantor incompatible (qualsevol brillantor en tintes fluorescents o blanques, o `softTouch` fora d'un vernís), Postext ho descarta.
 
 ```ts
 const config: PostextConfig = {
@@ -91,23 +95,23 @@ const config: PostextConfig = {
 
 ### Com imprimeix una tinta especial
 
-- **Una planxa pròpia.** Cada tinta especial s'imprimeix en la seva pròpia `Separation`, amb el nom de planxa que li dona la taula de tintes (`pdfName`, o si no el seu nom). No passa mai a quadricromia, tret que la seva entrada a la taula de tintes digui `output: 'process'`.
-- **Sobreimpressió.** Un blanc i un vernís sobreimprimeixen tret que `overprint: false` digui el contrari, al color o a la taula de tintes: el blanc va sota els colors i el vernís a sobre, i cap dels dos no ha de buidar les planxes. Res del que es pinta després no buida tampoc una planxa de blanc o de vernís, imatges incloses: el blanc queda sota tota una fotografia, i els folis o el text pintats després d'un vernís el deixen sencer, com a la premsa, on el blanc s'imprimeix primer i el vernís l'últim. Només un blanc amb `overprint: false` buida el color que té a sota, per al text en blanc sobre un fons de color. Les tintes metàl·liques, l'estampació i les fluorescents buiden com qualsevol tinta plana.
-- **Ordre a màquina.** El fitxer conté planxes, no un ordre. El blanc s'imprimeix primer i el vernís al final; el preflight els enumera tots dos (`inkPressOrder`) perquè ho puguis dir a la impremta, que fixa l'ordre a màquina. On es troben dos vernissos, com un tacte suau sobre tota la pàgina i un vernís brillant amb reserva sobre les fotografies, la màscara d'acabats els posa en l'ordre de la taula de tintes, i també ho fan les vistes *amb brillantor* i *mapa d’acabats* i el Folio: una entrada posterior va a sobre d'una d'anterior, i un vernís que la taula no recull va a sobre dels que recull. Posa primer el tacte suau i després el brillant, com s'apliquen a màquina.
-- **Treballs amb poques planxes.** En un treball amb [`print.plates`](/ca/docs/configuration-pdf-output#impressió-a-dues-tintes), un blanc o un vernís que el treball no anomena queda fora, no es projecta sobre les planxes de color, i el render avisa (`finishInkDropped`). Les tintes metàl·liques, l'estampació i les fluorescents es projecten com qualsevol altra tinta plana.
-- **Fitxers RGB i en grisos.** Un vernís no posa res a la pàgina; els altres acabats pinten el seu `hex`.
+- **Una planxa dedicada.** Cada tinta especial genera la seva pròpia planxa `Separation`, amb el nom establert a la taula de tintes (`pdfName`, o el seu `name` si no se n'indica cap). No es converteix mai a quadricromia, tret que li indiquis expressament `output: 'process'` a `print.inks`.
+- **Sobreimpressió.** Tant el blanc opac com el vernís sobreimprimeixen per defecte, llevat que fixis `overprint: false` al color o a la taula de tintes: el blanc fa de base sota els colors i el vernís hi passa per sobre, de manera que cap dels dos ha de buidar les altres planxes. A més, res del que es dibuixi després no buida una planxa de blanc o de vernís, incloses les imatges: el blanc es manté sota una fotografia sencera, i el text o els folis pintats després d'un vernís el deixen intacte, exactament com a màquina (on el blanc entra primer i el vernís a l'última passada). Només un blanc amb `overprint: false` buida el fons que té a sota, pensat per a text blanc sobre una massa de color. Les tintes metàl·liques, l'estampació i les fluorescents buiden com qualsevol altra tinta plana.
+- **Ordre a màquina.** Un PDF conté planxes independents, però no imposa l'ordre de pas per màquina. Com que el blanc s'imprimeix primer i el vernís al final, el preflight els recull tots dos (`inkPressOrder`) perquè ho puguis especificar a l'ordre de treball per a la impremta. Quan se superposen dos vernissos —per exemple, un tacte suau sobre tota la pàgina i un vernís brillant selectiu sobre les fotografies—, la màscara d'acabats, les vistes *amb brillantor* i *mapa d'acabats* i el visor Folio respecten l'ordre de la taula de tintes: les entrades posteriors queden damunt de les anteriors, i qualsevol vernís que no figuri a la taula queda damunt dels que sí que hi són. Col·loca primer el tacte suau i després el brillant, tal com s'aplicaran a premsa.
+- **Treballs amb poques planxes.** En un treball configurat amb [`print.plates`](/ca/docs/configuration-pdf-output#impressió-a-dues-tintes), qualsevol blanc o vernís que no estigui inclòs a la llista de planxes s'omet en lloc de projectar-se sobre les tintes de color, i el render emet l'avís `finishInkDropped`. Les tintes metàl·liques, l'estampació i les fluorescents, en canvi, sí que es projecten com qualsevol tinta plana.
+- **Fitxers RGB i escala de grisos.** El vernís no hi dibuixa res; la resta d'acabats es pinten amb el seu color `hex`.
 
 ### En pantalla
 
-El canvas, el visor HTML i l'EPUB pinten cada tinta especial amb el seu `hex`, tret del vernís, que és transparent i no pinta res. Dona igualment al vernís un hex propi, perquè un render d'impressió distingeix les tintes pel seu hex.
+Al canvas, al visor HTML i a l'EPUB, cada tinta especial es mostra amb el seu color `hex`, excepte el vernís, que és transparent i no altera el color de la pàgina. Tot i això, convé donar sempre un `hex` únic a cada vernís, ja que el renderitzador d'impressió distingeix les tintes per aquest valor.
 
-`RenderPageOptions.finishes` mostra els acabats al canvas:
+L'opció `RenderPageOptions.finishes` controla com es visualitzen els acabats al canvas:
 
-- `'flat'` (per defecte): l'hex de cada tinta, i res per al vernís.
-- `'sheen'`: un feix de llum que escombra la pàgina il·lumina la tinta metàl·lica i l'estampació (més com més brillant), una lluentor aixeca la tinta fluorescent i un reflex mostra on hi ha vernís.
-- `'map'`: les planxes especials en fals color sobre una pàgina esvaïda, com les marca una prova d'impremta: metàl·lica i estampació en ambre, fluorescent en rosa, vernís en cian, blanc opac en blau.
+- `'flat'` (per defecte): pinta el valor `hex` de cada tinta i deixa el vernís invisible.
+- `'sheen'`: simula un feix de llum sobre la pàgina que fa brillar les tintes metàl·liques i l'estampació (més intensament com més alta és la brillantor), realça la lluminositat de les tintes fluorescents i mostra un reflex suau on hi ha vernís.
+- `'map'`: mostra les planxes especials en fals color sobre la pàgina esvaïda, a l'estil d'una prova d'impremta: ambre per a metàl·liques i estampació, rosa per a fluorescents, cian per al vernís i blau per al blanc opac.
 
-Totes dues previsualitzacions llegeixen la **màscara d'acabats** de la pàgina. `renderFinishMask(page, doc, { scale })` la retorna, o `undefined` per a una pàgina que no pinta cap tinta especial, que així no costa res. És un mapa de bits RGBA: el vermell és el metall (tinta metàl·lica i estampació), el verd la brillantor (brillant 1, setinat 0,7, mat 0,4, tacte suau 0,2), el blau la fluorescència i l'alfa el blanc opac, cadascun multiplicat pel to de la tinta. Una aplicació que il·lumina les seves pròpies pàgines, com el Folio, la llegeix directament. Tot el que s'imprimeix a sobre d'una tinta metàl·lica, d'una estampació o d'una tinta fluorescent la treu de la màscara (les imatges, per la seva silueta), tret que sobreimprimeixi; el blanc i el vernís queden sencers sota el que es pinta després.
+Totes dues previsualitzacions parteixen de la **màscara d'acabats** de la pàgina, que pots obtenir amb `renderFinishMask(page, doc, { scale })`. Si la pàgina no conté cap tinta especial, la funció retorna `undefined` sense cap cost addicional. La màscara és un mapa de bits RGBA on cada canal representa un atribut multiplicat pel to de la tinta: el vermell codifica el metall (tinta metàl·lica i estampació), el verd la brillantor (brillant `1`, setinat `0,7`, mat `0,4`, tacte suau `0,2`), el blau la fluorescència i l'alfa el blanc opac. Qualsevol aplicació que vulgui il·luminar les pàgines pel seu compte, com fa el visor Folio, pot llegir aquesta màscara directament. Tot allò que es pinta damunt d'una tinta metàl·lica, d'una estampació o d'una tinta fluorescent la retira de la màscara (en el cas de les imatges, seguint-ne la silueta), tret que sobreimprimeixi; el blanc i el vernís, en canvi, romanen sencers sota els elements posteriors.
 
 ```ts
 import { renderFinishMask, renderPageToCanvas } from 'postext';
@@ -118,17 +122,19 @@ const mask = renderFinishMask(page, doc, { scale: 0.5 });   // undefined si no h
 
 ### Al visor Folio
 
-El Folio il·lumina les tintes especials com les mostraria el paper sota els seus llums. La tinta metàl·lica i l'estampació reflecteixen l'habitació com un metall tenyit del color de la tinta, l'estampació gairebé com un mirall. La tinta fluorescent destaca més que el paper. El blanc opac cobreix el to del paper, de manera que es llegeix sobre paper kraft o de color. Un vernís brillant agafa els reflexos quan es gira un full, un vernís mat els apaga i el tacte suau els treu. Sota un vernís brillant, l'imprès pren el reflex net de la capa en lloc de la brillantor més difusa del paper. Només les pàgines que porten una tinta especial tenen màscara, a la meitat de la resolució de la pàgina, així que un llibre sense tintes especials es dibuixa com abans.
+El visor Folio il·lumina les tintes especials imitant com reacciona el paper real sota els llums de l'escena. Les tintes metàl·liques i l'estampació reflecteixen l'entorn com un metall tenyit del seu color —en el cas de l'estampació, gairebé com un mirall—. Les tintes fluorescents destaquen amb més intensitat que el paper, i el blanc opac cobreix el color del suport perquè es llegeixi clarament sobre paper kraft o tenyit.
+
+Quant als vernissos, el brillant recull reflexos vius en girar el full (substituint la reflexió difusa del paper per una brillantor neta sobre la tinta impresa), el mat els suavitza i el tacte suau els elimina. La màscara només es genera per a les pàgines que porten alguna tinta especial i a la meitat de resolució de la pàgina, de manera que els llibres sense acabats no perden rendiment.
 
 ### Què diu el preflight de les tintes
 
-En un treball d'impremta (una norma PDF/X, o CMYK), el preflight hi afegeix:
+En un treball preparat per a impremta (amb norma PDF/X o sortida CMYK), el preflight afegeix aquestes comprovacions específiques:
 
-- `spotInkFinish` (informació): cada tinta especial que fan servir les pàgines, amb el seu acabat i la seva brillantor, perquè la comanda a la impremta les anomeni totes.
-- `inkPressOrder` (informació): els blancs que s'imprimeixen primer i els vernissos que s'imprimeixen al final.
-- `whiteInkOnWhite` (avís): un blanc en una pàgina amb paper blanc o sense definir, on no es veu. Defineix el color del paper (`page.backgroundColor`) com el del suport on s'imprimeix.
+- `spotInkFinish` (informació): llista cada tinta especial utilitzada a les pàgines, juntament amb el seu acabat i brillantor, perquè l'encàrrec a la impremta no se'n deixi cap.
+- `inkPressOrder` (informació): assenyala els blancs que han d'entrar primer a màquina i els vernissos que s'apliquen al final.
+- `whiteInkOnWhite` (avís): alerta si hi ha tinta blanca en una pàgina amb paper blanc o sense definir, on quedaria invisible. Configura el color del suport a `page.backgroundColor` perquè reflecteixi el paper real.
 
-Un blanc o un vernís no generen mai `overprintWhite`: no posen color expressament.
+Ni el blanc opac ni el vernís disparen mai l'avís `overprintWhite`, ja que no depositen color intencionadament.
 
 ## Deduir l'acabat pel nom
 
@@ -141,20 +147,22 @@ guessInkFinish('Barniz UVI mate'); // { kind: 'varnish', sheen: 'matte' }
 guessInkFinish('PANTONE 286 C');   // undefined
 ```
 
-`guessInkFinish(name)` llegeix el nom que una mostra, una separació o una taula de tintes dona a una tinta i retorna l'acabat que suggereix, o `undefined`. Coneix les paraules de cada acabat i brillantor en les onze llengües del lloc i en els noms dels mostraris, i els números de Pantone: del 801 al 814 són fluorescents, i del 871 al 877, les sèries 8000 i 10000, metàl·lics. Una paraula de vernís o d'estampació mana sobre una de color (`Gold foil` és una estampació, `Barniz oro` un vernís), una de fluorescent sobre el blanc, i un metall sobre el blanc (`白金`, platí). El francès `or` es deixa fora, perquè també és la conjunció anglesa; `Or métallisé` continua llegint-se com a metàl·lic per la segona paraula.
+`guessInkFinish(name)` analitza el nom d'una mostra, d'una separació o d'una entrada de la taula de tintes i retorna l'acabat probable (o `undefined` si no hi reconeix res). Entén el vocabulari d'acabats i brillantors en les onze llengües del web, els noms habituals dels mostraris i els rangs de Pantone: del 801 al 814 per a fluorescents, i del 871 al 877, a més de les sèries 8000 i 10000, per a metàl·lics.
 
-És una pista, i res no l'aplica en silenci: el Sandbox l'ofereix com un botó, i l'skill de portabilitat la indica a l'informe.
+Quan conviuen diverses pistes al mateix nom, s'aplica un ordre de prioritat clar: una paraula de vernís o d'estampació preval sobre el color (`Gold foil` es resol com a estampació i `Barniz oro` com a vernís), fluorescent preval sobre blanc, i metàl·lic preval sobre blanc (`白金`, platí). La paraula francesa `or` queda exclosa per evitar confusions amb la conjunció anglesa, però expressions com `Or métallisé` es continuen detectant com a metàl·liques gràcies a la segona paraula.
 
-L'[importador d'IDML](/ca/docs/indesign) també la fa servir, per a una mostra de tinta plana l'acabat de la qual no va anotar cap exportació de Postext, i anota cada suposició al seu informe.
+Aquesta funció actua sempre com un suggeriment i no modifica mai res en silenci: el Sandbox la presenta com un botó opcional, i l'skill de portabilitat la recull al seu informe.
+
+L'[importador d'IDML](/ca/docs/indesign) també s'hi recolza quan troba una mostra de tinta plana sense acabat anotat per una exportació de Postext, i deixa constància de cada deducció a l'informe d'importació.
 
 ## Troquels
 
-Un troquel és la feina d'un troquel d'acer després d'imprimir: una finestra en una coberta, un forat que travessa un llibre de cartró, les osques d'un índex al tall davanter, cantonades arrodonides, un llibre retallat amb el perfil d'una casa. La propietat `dieCuts` descriu els troquels del llibre; el text s'aparta d'un forat a totes les pàgines que talla.
+Un troquel representa el tall que fa una eina d'acer un cop imprès el plec: una finestra a la coberta, un forat que travessa diversos fulls d'un llibre de cartró, unes osques d'índex al tall davanter, unes cantonades arrodonides o un llibre retallat amb la silueta d'una casa. Tot plegat es configura a `dieCuts`, i el motor s'encarrega d'apartar el text del forat a totes les pàgines afectades.
 
 ```ts
 interface DieCutsConfig {
   shapes?: DieShape[];                 // Les formes de troquel del llibre.
-  pages?: DieCutPlacement[];           // Formes posades a pàgines per número.
+  pages?: DieCutPlacement[];           // Formes assignades a pàgines per número.
   corners?: { radius: Dimension; edges?: 'fore' | 'all' };
   outline?: { d: string; viewBox?: [number, number] };
 }
@@ -162,7 +170,7 @@ interface DieCutsConfig {
 
 ### Formes de troquel
 
-Una forma de troquel es col·loca des de la cantonada superior esquerra del tall de la pàgina on es posa.
+Cada forma es posiciona prenent com a origen la cantonada superior esquerra del tall de la pàgina on s'aplica.
 
 <table>
   <thead>
@@ -174,22 +182,22 @@ Una forma de troquel es col·loca des de la cantonada superior esquerra del tall
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>id</code></td><td><code>string</code></td><td>obligatori</td><td>El nom amb què la criden les col·locacions i <code>:::diecut</code>.</td></tr>
-    <tr><td><code>name</code></td><td><code>string</code></td><td>cap</td><td>Un nom per a les persones; el mostra el Sandbox.</td></tr>
-    <tr><td><code>shape</code></td><td><code>'rect' | 'roundRect' | 'circle' | 'ellipse' | 'path'</code></td><td>obligatori</td><td>Un cercle és el més gran que hi cap a la caixa, centrat; una el·lipse omple la caixa.</td></tr>
-    <tr><td><code>x</code>, <code>y</code></td><td><code>Dimension</code></td><td>obligatori</td><td>Des de les vores esquerra i superior del tall.</td></tr>
-    <tr><td><code>width</code>, <code>height</code></td><td><code>Dimension</code></td><td>obligatori</td><td>La caixa que omple la forma.</td></tr>
-    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td>3 mm</td><td>Les cantonades d'un <code>roundRect</code>.</td></tr>
-    <tr><td><code>d</code></td><td><code>string</code></td><td>cap</td><td>Dades de traçat SVG d'un <code>path</code> (<code>M L H V C S Q T A Z</code>), estirades de <code>viewBox</code> a la caixa.</td></tr>
-    <tr><td><code>viewBox</code></td><td><code>[number, number]</code></td><td><code>[1, 1]</code></td><td>L'amplada i l'alçada de l'espai on estan escrites les dades <code>d</code>.</td></tr>
-    <tr><td><code>leaves</code></td><td><code>number</code></td><td>1</td><td>Quants fulls travessa el forat: aquell on es posa i els següents.</td></tr>
-    <tr><td><code>wrap</code></td><td><code>false | &#123; gap?: Dimension &#125;</code></td><td><code>&#123; gap: 3mm &#125;</code></td><td>El text queda a <code>gap</code> del forat; <code>false</code> el deixa passar per sota del forat, i es perd amb el tall.</td></tr>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>obligatori</td><td>Identificador amb què s'invoca la forma des de les col·locacions i des de <code>:::diecut</code>.</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td>cap</td><td>Nom descriptiu pensat per a les persones; el mostra el Sandbox.</td></tr>
+    <tr><td><code>shape</code></td><td><code>'rect' | 'roundRect' | 'circle' | 'ellipse' | 'path'</code></td><td>obligatori</td><td>Tipus de geometria. Un cercle pren el diàmetre màxim que cap dins la caixa, centrat; una el·lipse omple tota la caixa.</td></tr>
+    <tr><td><code>x</code>, <code>y</code></td><td><code>Dimension</code></td><td>obligatori</td><td>Distància des de les vores esquerra i superior del tall.</td></tr>
+    <tr><td><code>width</code>, <code>height</code></td><td><code>Dimension</code></td><td>obligatori</td><td>Dimensions de la caixa que delimita la forma.</td></tr>
+    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td>3 mm</td><td>Radi de les cantonades en una forma <code>roundRect</code>.</td></tr>
+    <tr><td><code>d</code></td><td><code>string</code></td><td>cap</td><td>Traçat SVG per a una forma <code>path</code> (ordres <code>M L H V C S Q T A Z</code>), escalat de <code>viewBox</code> a la caixa.</td></tr>
+    <tr><td><code>viewBox</code></td><td><code>[number, number]</code></td><td><code>[1, 1]</code></td><td>Amplada i alçada del sistema de coordenades on està escrit <code>d</code>.</td></tr>
+    <tr><td><code>leaves</code></td><td><code>number</code></td><td>1</td><td>Nombre de fulls que travessa el forat, comptant el full inicial i els següents.</td></tr>
+    <tr><td><code>wrap</code></td><td><code>false | &#123; gap?: Dimension &#125;</code></td><td><code>&#123; gap: 3mm &#125;</code></td><td>Marge de respecte entre el text i el forat; amb <code>false</code>, el text passa per sota del tall i queda retallat.</td></tr>
   </tbody>
 </table>
 
 ### Tres maneres de situar un troquel
 
-**Per número de pàgina.** `dieCuts.pages` posa una forma en una llista de pàgines: `'5'`, `'3-12'`, `'3,7,11-13'`. Els números compten les pàgines del llibre per posició, essent 1 la primera, no pels folis impresos. En un llibre de diversos capítols compten des del començament del llibre, de manera que un capítol maquetat tot sol continua troquelant la pàgina correcta.
+**Per número de pàgina.** `dieCuts.pages` assigna una forma a una llista o interval de pàgines: `'5'`, `'3-12'`, `'3,7,11-13'`. Aquests números compten les pàgines per posició dins el llibre (començant per 1), no pel foli imprès. En un llibre dividit en capítols, la numeració arrenca sempre al principi del llibre, de manera que maquetar un capítol per separat continua aplicant el troquel a la pàgina exacta.
 
 ```ts
 const config: PostextConfig = {
@@ -213,7 +221,7 @@ const config: PostextConfig = {
 };
 ```
 
-**On ho decideix el contingut.** Un contenidor `:::diecut` troquela totes les pàgines on cau el seu contingut, com [`:::paper`](/ca/docs/document-format-directives#paper) canvia el paper. El contingut comença en una pàgina nova, i el que segueix el `:::` de tancament també. Un contenidor dins d'un altre troquela la seva pròpia forma; d'una forma que `dieCuts.shapes` no té se n'avisa (**Forma de troquel desconeguda**, `dieCutUnknown`), i aquelles pàgines es componen a part i no es troquelen. Vegeu [`:::diecut`](/ca/docs/document-format-directives#diecut).
+**On ho marca el contingut.** El contenidor `:::diecut` troquela totes les pàgines que ocupa el seu contingut, de manera anàloga a com [`:::paper`](/ca/docs/document-format-directives#paper) canvia el tipus de paper. El bloc arrenca sempre en una pàgina nova, i el contingut que ve després del `:::` de tancament també salta a una pàgina nova. Si niues un contenidor dins d'un altre, l'interior aplica la seva pròpia forma. Si indiques una forma que no existeix a `dieCuts.shapes`, Postext emet l'avís **Forma de troquel desconeguda** (`dieCutUnknown`) i compon aquelles pàgines a part sense troquelar-les. Pots consultar tots els detalls a [`:::diecut`](/ca/docs/document-format-directives#diecut).
 
 ```md
 :::diecut{die=window}
@@ -222,28 +230,28 @@ La finestra emmarca la portada que hi ha a sota.
 :::
 ```
 
-**En una plantilla de pàgina.** En una pàgina composta, un element de decoració de tipus `'cut'` situa un forat com qualsevol element de traçat, amb `when` i `unless` per limitar-lo a les pàgines que el demanen. Vegeu [Elements de tall en una plantilla de pàgina](#elements-de-tall-en-una-plantilla-de-pàgina).
+**En una plantilla de pàgina.** A les pàgines compostes, un element de decoració amb `kind: 'cut'` permet col·locar un forat com si fos un element de traçat més, filtrant-lo amb `when` i `unless` perquè només aparegui on toca. Ho tens explicat a continuació, a [Elements de tall en una plantilla de pàgina](#elements-de-tall-en-una-plantilla-de-pàgina).
 
 ### Elements de tall en una plantilla de pàgina
 
-Un element de decoració de tipus `'cut'` és un forat que el troquel talla al full de cada pàgina composta on es posa la decoració de la plantilla: una finestra en una plantilla de coberta, una osca d'índex a les obertures d'una obra de consulta. Es col·loca i es dimensiona com un [element de traçat](/ca/docs/configuration-headers-footers#elements-de-traçat), amb `when`, `unless`, `parity` i `pin` com qualsevol element de decoració, i no es pinta mai: la maquetació el treu de la decoració i el posa als troquels de la pàgina, en mirall a l'altra cara del full.
+Un element de decoració de tipus `'cut'` obre un forat al full de cada pàgina composta que aplica aquella decoració: resulta ideal per a una finestra en una plantilla de coberta o per a una osca d'índex a les portadelles d'una obra de consulta. Es posiciona i es dimensiona igual que un [element de traçat](/ca/docs/configuration-headers-footers#elements-de-traçat), i admet les condicions habituals (`when`, `unless`, `parity` i `pin`). No es pinta mai sobre el full: la maquetació el treu de la capa decorativa i l'incorpora als troquels de la pàgina, reflectit en mirall a l'altra cara del full.
 
 ```ts
 interface DesignCutElement {
   kind: 'cut';
   id: string;
-  placement: ElementPlacement;       // On és el forat i la seva caixa.
-  die?: string;                      // Una forma de dieCuts.shapes, estirada fins a la caixa.
-  d?: string;                        // Si no, dades de traçat SVG, en unitats de viewBox.
+  placement: ElementPlacement;       // Posició i caixa del forat.
+  die?: string;                      // Forma de dieCuts.shapes, escalada a la caixa.
+  d?: string;                        // Alternativament, traçat SVG en unitats de viewBox.
   viewBox?: [number, number];
   preserveAspectRatio?: 'none' | 'meet';
-  leaves?: number;                   // Per defecte, els de la forma; si no, 1.
-  wrap?: false | { gap?: Dimension }; // Per defecte, el de la forma; si no, 3 mm.
+  leaves?: number;                   // Per defecte, el valor de la forma; si no n'hi ha, 1.
+  wrap?: false | { gap?: Dimension }; // Per defecte, el valor de la forma; si no n'hi ha, 3 mm.
   when?: string; unless?: string; parity?: PageParity; pages?: PageRoleFilter; pin?: boolean;
 }
 ```
 
-El contorn del forat és la forma de troquel que anomena `die`, estirada fins a la caixa de l'element (la forma en dona el tipus, el radi de les cantonades, les dades de traçat, `leaves` i `wrap`, però no la seva caixa); sense `die`, les dades de traçat `d`; sense cap de les dues, la mateixa caixa. Els `leaves` i el `wrap` propis de l'element manen sobre els de la forma.
+El contorn del forat surt de la forma indicada a `die`, escalada per omplir la caixa de l'element (la forma aporta el tipus, el radi de les cantonades, el traçat, `leaves` i `wrap`, però no les coordenades ni la mida originals). Si no indiques `die`, s'utilitza el traçat `d`; si no n'hi ha cap dels dos, es talla directament el rectangle de la caixa. Els valors de `leaves` i `wrap` definits al mateix element prevalen sobre els de la forma.
 
 ```ts
 decoration: { elements: [
@@ -254,15 +262,19 @@ decoration: { elements: [
 ] }
 ```
 
-El text dels marcs d'una pàgina composta encara no envolta els forats: posa els marcs lluny del forat i llegeix el `dieCutText` del preflight. En una plantilla de doble pàgina, un element de tall no es reparteix entre les dues pàgines. La resta de les [plantilles de pàgina](/ca/docs/configuration-composed-pages#plantilles-de-pàgina) és a la referència de configuració.
+Tingues en compte que el text dels marcs d'una pàgina composta encara no envolta els forats automàticament: situa els marcs fora de la zona de tall i revisa l'avís `dieCutText` del preflight. A més, en una plantilla de doble pàgina, un element de tall no pot creuar el llom ni repartir-se entre totes dues pàgines. Trobaràs la resta d'opcions a la referència de [plantilles de pàgina](/ca/docs/configuration-composed-pages#plantilles-de-pàgina).
 
 ### Fulls i mirall
 
-Un forat travessa el paper, així que talla les dues cares d'un full. La pàgina 1 és un recto, la 2 el verso del mateix full, i així successivament; un capítol que comença més endins del llibre compta des de la primera pàgina del llibre. Una forma posada en una pàgina també talla l'altra cara del full, en mirall respecte al tall: una finestra a 40 mm de la vora esquerra d'un recto és a 40 mm de la vora dreta del seu verso. Amb `leaves: 6` el forat continua pels cinc fulls següents, al mateix lloc de la pila, de manera que queda on l'has posat a totes les pàgines d'aquella cara i en mirall a totes les de l'altra.
+Com que un forat travessa físicament el paper, sempre talla totes dues cares del full. La pàgina 1 és un recto, la 2 n'és el verso, i així successivament; quan un capítol comença més endavant en el llibre, la paritat continua comptant des de la primera pàgina del volum.
+
+Una forma situada en una cara es reflecteix automàticament en mirall a la cara posterior respecte al tall: una finestra a 40 mm de la vora esquerra d'un recto apareixerà a 40 mm de la vora dreta del seu verso. Si hi defineixes `leaves: 6`, el forat travessa també els cinc fulls següents en la mateixa posició de la pila, de manera que coincideix exactament a totes les cares d'un costat i queda en mirall a totes les de l'altre.
 
 ### Cantonades arrodonides i llibres amb forma
 
-`corners` arrodoneix tots els fulls: per defecte només les cantonades del tall davanter (a la dreta en un recto, a l'esquerra en un verso, a l'inrevés en un llibre enquadernat per la dreta), amb el llom en angle recte; `edges: 'all'` arrodoneix les quatre. `outline` retalla tots els fulls amb un contorn: dades de traçat SVG en unitats de `viewBox`, estirades fins al tall d'un recto i en mirall als versos. Si hi ha totes dues coses, mana el contorn.
+`corners` arrodoneix les cantonades de tots els fulls del llibre. Per defecte només afecta el tall davanter (la vora dreta en un recto i l'esquerra en un verso, o a l'inrevés en llibres enquadernats per la dreta), deixant el llom en angle recte; amb `edges: 'all'` s'arrodoneixen les quatre cantonades.
+
+`outline` retalla tots els fulls seguint una silueta personalitzada: accepta un traçat SVG en unitats de `viewBox`, que s'escala fins al tall dels rectos i s'aplica en mirall als versos. Si defineixes tant `corners` com `outline`, mana el contorn.
 
 ```ts
 dieCuts: {
@@ -272,24 +284,26 @@ dieCuts: {
 
 ### El text entorn del forat
 
-Cada forat, ampliat amb el seu `wrap.gap`, és un obstacle que el text envolta a les dues cares de cada full que talla, a les pàgines de text corregut: les línies s'escurcen al seu costat, com al costat d'una imatge amb el text al voltant. Una forma amb `wrap: false` deixa el text on és, i el que queda sota el forat es perd amb el tall.
+A les pàgines de text corregut, cada forat —ampliat amb el marge de respecte `wrap.gap`— actua com un obstacle a totes dues cares de cada full afectat. Les línies s'escurcen automàticament al voltant del tall, igual que quan el text envolta una imatge. Si una forma té `wrap: false`, el text no s'aparta i tot el que caigui dins el perímetre del forat es perdrà en troquelar el paper.
 
 ### La línia de troquel al PDF
 
-El troquelador treballa a partir de la línia de troquel: el contorn de cada forat i del full quan té forma o cantonades arrodonides, en una planxa que la màquina no entinta mai. `print.dieLine` la defineix.
+Per fabricar el motlle de tall, el troquelador necessita una línia vectorial precisa: el contorn de cada forat i, si n'hi ha, la silueta o les cantonades arrodonides del full, traçats en una planxa que la màquina d'imprimir no entinta mai. Aquesta sortida es controla amb `print.dieLine`.
 
 ```ts
 interface PrintDieLineConfig {
   output?: 'page' | 'none';   // 'page' (per defecte): es dibuixa a cada pàgina amb troquel.
-  ink?: string;               // El nom de la planxa. Per defecte, 'Die'.
-  cmyk?: CmykPercent;         // L'equivalent de la planxa, com la mostren les proves. Per defecte, 100 % magenta.
+  ink?: string;               // Nom de la planxa. Per defecte, 'Die'.
+  cmyk?: CmykPercent;         // Equivalent CMYK per a proves. Per defecte, 100 % magenta.
   width?: Dimension;          // Gruix del traç. Per defecte, 0,25 pt.
 }
 ```
 
-La línia es traça després de les marques de tall en una planxa `Separation` pròpia, amb extrems i unions arrodonits, i sobreimprimeix, de manera que no buida mai una línia blanca a les planxes de sota. En un PDF etiquetat és un artefacte. Fora de PDF/X-1a, que no admet contingut opcional, va en un grup de contingut opcional anomenat **Die line** que el lector pot amagar. La planxa apareix amb les tintes del treball (`inspectPrintPdf` la posa a `color.spots`), i un treball amb [`print.plates`](/ca/docs/configuration-pdf-output#impressió-a-dues-tintes) no la projecta mai sobre les seves planxes. Pregunta al troquelador com s'ha de dir la planxa: `Die`, `CutContour`, `Dieline` i `Troquel` es fan servir tots.
+La línia es dibuixa després de les marques de tall en una planxa `Separation` pròpia, amb extrems i unions arrodonits i en sobreimpressió, de manera que no obre mai cap filet blanc a les planxes de sota. En un PDF etiquetat es marca com a artefacte i, fora de PDF/X-1a (que no admet capes opcionals), es desa en un grup de contingut opcional anomenat **Die line** que el lector pot mostrar o amagar.
 
-La pàgina s'imprimeix sencera: el PDF no retalla el forat. El que hi hagi compost a dins s'imprimeix i el troquel s'ho emporta amb el paper.
+La planxa figura al llistat de tintes del treball (`inspectPrintPdf` la inclou a `color.spots`), però un treball amb [`print.plates`](/ca/docs/configuration-pdf-output#impressió-a-dues-tintes) no la projecta mai sobre les seves planxes de color. Abans d'enviar a impremta, confirma amb el troquelador quin nom de planxa prefereix: `Die`, `CutContour`, `Dieline` i `Troquel` són tots habituals.
+
+Tingues present que el PDF imprimeix sempre la pàgina sencera sense retallar el forat: qualsevol contingut que quedi a dins s'imprimeix normalment i el troquel se l'endú amb el sobrant de paper.
 
 ```ts
 print: {
@@ -298,9 +312,9 @@ print: {
 },
 ```
 
-A la línia d'ordres, `postext pdf --die-line page|none` substitueix `output` durant una execució (vegeu [`pdf`](/ca/docs/command-line#pdf)).
+Des de la línia d'ordres, pots sobreescriure `output` en una execució concreta amb `postext pdf --die-line page|none` (vegeu [`pdf`](/ca/docs/command-line#pdf)).
 
-A InDesign, la línia de troquel és una capa. L'[exportació a IDML](/ca/docs/indesign) posa els forats i les vores amb forma en una capa bloquejada anomenada **Die line**, amb el traç de la mostra del troquel i en sobreimpressió, i l'importador llegeix aquesta capa, o els traçats amb el traç d'una mostra `CutContour`, `Die`, `Dieline` o `Troquel`, de tornada com a `dieCuts`.
+En l'ecosistema d'InDesign, la línia de troquel es gestiona en una capa independent. L'[exportació a IDML](/ca/docs/indesign) col·loca tots els forats i les vores amb forma en una capa bloquejada anomenada **Die line**, traçats amb la mostra del troquel en sobreimpressió. En sentit invers, l'importador reconeix aquesta capa —o qualsevol traçat pintat amb una mostra anomenada `CutContour`, `Die`, `Dieline` o `Troquel`— i ho recupera dins de `dieCuts`.
 
 ### Què diu el preflight dels troquels
 
@@ -309,22 +323,22 @@ A InDesign, la línia de troquel és una capa. L'[exportació a IDML](/ca/docs/i
     <tr>
       <th>Tipus</th>
       <th>Gravetat</th>
-      <th>Quan</th>
+      <th>Quan salta</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>dieCutText</code></td><td>avís</td><td>Text dins de la separació d'un forat, o sota un forat que el text no envolta, amb la distància a la vora del tall en mil·límetres. Un per forat i pàgina.</td></tr>
-    <tr><td><code>dieCutTrim</code></td><td>avís, o crític</td><td>Un forat a menys de 3 mm del tall, on el troquel esquinça la vora; crític quan passa del tall.</td></tr>
-    <tr><td><code>dieCutGutter</code></td><td>crític</td><td>Un forat a menys de 3 mm del plec del llom, on els fulls es cusen o s'encolen.</td></tr>
-    <tr><td><code>dieCutUnknown</code></td><td>avís</td><td>Una col·locació o un <code>:::diecut</code> que anomena una forma que <code>dieCuts.shapes</code> no té.</td></tr>
+    <tr><td><code>dieCutText</code></td><td>avís</td><td>Hi ha text dins del marge de respecte d'un forat, o sota un forat sense embolcall, indicant la distància a la vora del tall en mil·límetres. N'emet un per forat i pàgina.</td></tr>
+    <tr><td><code>dieCutTrim</code></td><td>avís, o crític</td><td>Un forat queda a menys de 3 mm del tall, on el troquel pot esquinçar la vora; passa a crític si ultrapassa la línia de tall.</td></tr>
+    <tr><td><code>dieCutGutter</code></td><td>crític</td><td>Un forat queda a menys de 3 mm del plec del llom, just on els fulls es cusen o s'encolen.</td></tr>
+    <tr><td><code>dieCutUnknown</code></td><td>avís</td><td>Una col·locació o un bloc <code>:::diecut</code> fa referència a una forma que no existeix a <code>dieCuts.shapes</code>.</td></tr>
   </tbody>
 </table>
 
-Aquestes revisions es fan sempre que el preflight està activat, en un treball d'impremta o no. Els avisos de configuració informen d'una col·locació la forma de la qual no existeix (amb l'id més semblant com a suggeriment), d'una llista de pàgines sense cap número, d'una forma que el motor descarta (sense id, amb un `shape` desconegut, sense mida o sense traçat) i de dades de traçat que no sap llegir; en aquest cas, la forma talla la seva caixa.
+Aquestes comprovacions s'executen sempre que el preflight és actiu, tant en treballs d'impremta com en la resta. A més, els avisos de configuració detecten col·locacions que apunten a formes inexistents (suggerint l'identificador més semblant), llistes de pàgines sense cap número vàlid, formes descartades pel motor (per falta d'`id`, de mida, de traçat o per un `shape` desconegut) i traçats SVG que no es poden interpretar; en aquest darrer cas, el forat adopta la forma rectangular de la seva caixa.
 
 ## Als visors
 
-**Canvas.** `renderPageToCanvas` retalla de la pàgina cada forat, i el paper de fora d'un full amb forma o amb cantonades arrodonides, de manera que s'hi veu el que hi ha darrere del canvas. Amb l'opció `beneath`, una funció que retorna el canvas pintat de qualsevol pàgina pel seu índex, dibuixa dins de cada forat les pàgines que un lector hi veuria a través, tan endins com els forats coincideixen: cada pàgina retallada pels forats de totes les que té a sobre, una ombra suau al llarg de cada vora tallada i una línia fina per al gruix del paper, i un gris fosc de cartró més enllà del final del llibre (l'opció `background` de `composeThrough` el canvia). `composeThrough(doc, pageIndex, source, target, scale)` dibuixa la mateixa composició en un canvas teu.
+**Canvas.** `renderPageToCanvas` retalla cada forat de la pàgina —i el paper exterior en fulls amb forma o cantonades arrodonides— perquè es vegi el fons darrere el canvas. Si li passes l'opció `beneath` (una funció que retorna el canvas ja pintat de qualsevol pàgina pel seu índex), el motor dibuixa a través de cada forat les pàgines que el lector veuria a sota, tants fulls endins com coincideixin els forats: cada capa queda retallada pels forats de les superiors, amb una ombra suau al llarg del tall, una línia fina per simular el gruix del paper i un gris fosc de cartró més enllà de l'última pàgina (personalitzable amb l'opció `background` de `composeThrough`). Si vols pintar aquesta mateixa composició en un canvas propi, pots cridar directament `composeThrough(doc, pageIndex, source, target, scale)`.
 
 ```ts
 import { renderPageToCanvas } from 'postext';
@@ -333,27 +347,27 @@ const painted = new Map<number, HTMLCanvasElement>();   // pàgines ja dibuixade
 renderPageToCanvas(doc.pages[0]!, doc, canvas, { scale: 2, beneath: (i) => painted.get(i) });
 ```
 
-**Visor HTML.** Una pàgina troquelada es retalla amb `clip-path: path(evenodd, …)`, la caixa de sang (o el contorn del full) menys els forats. A la fulla d'impremta, una pàgina composta dibuixa dins de cada forat les pàgines que té a sota, tan endins com els forats coincideixen, amb una ombra suau i una línia fina per al gruix del paper a cada vora tallada; aquestes còpies queden amagades als lectors de pantalla i no reben clics. A la maquetació de pantalla les pàgines no són les d'impremta, així que allà un forat mostra el fons del visor.
+**Visor HTML.** Les pàgines troquelades es retallen amb `clip-path: path(evenodd, …)`, combinant la caixa de sang (o la silueta del full) menys els forats. En vista de fulla d'impremta, les pàgines compostes dibuixen dins de cada forat les pàgines inferiors —tantes com deixin veure els forats alineats—, amb l'ombra suau i el perfil del gruix del paper a cada vora; aquestes capes inferiors queden amagades als lectors de pantalla i no capturen clics. En la maquetació fluida de pantalla, com que les pàgines no corresponen als fulls impresos, el forat mostra directament el fons del visor.
 
-**Folio.** El Folio mostra un forat com es veu amb el llibre a la mà. En una pàgina oberta, el forat mostra les pàgines de sota, tan endins com els forats coincideixen (un llibre túnel pot mostrar una pàgina vint fulls més avall), amb les parets de paper del tall i una paral·laxi que segueix la vista. Un full que gira té un forat de debò, i les ombres hi passen a través fins a la pàgina de sota. El forat continua obert durant tot el gir del full i quan s'hi posa, també en una tapa o en un full de cartró. Més enllà del final del llibre, un forat mostra el cartró de la tapa; en un llibre sense tapes, que té per cobertes les seves pròpies pàgines impreses (`covers`) o fet de plecs doblegats (`binding.type: 'folded'`), mostra la taula, i la llum hi cau a través del forat. Les cantonades arrodonides i el contorn d'un llibre amb forma es tallen a tots els fulls.
+**Folio.** El Folio reprodueix el forat tal com el veuries amb el llibre obert a les mans. A través de l'obertura es veuen les pàgines inferiors fins allà on els forats coincideixen (en un llibre túnel es pot arribar a veure una pàgina vint fulls més avall), amb les parets del tall de paper i un efecte de paral·laxi que acompanya el punt de vista. Quan gires un full —o una tapa, o una pàgina de cartró—, el forat es manté realment obert durant tot el moviment i deixa passar les ombres fins a la pàgina de sota. Més enllà del final del llibre es veu el cartró de la tapa, o bé la taula amb la llum travessant el forat si el llibre no té tapes rígides (cobertes integrades amb `covers` o plecs doblegats amb `binding.type: 'folded'`). Les cantonades arrodonides i la silueta exterior també es retallen a tots els fulls.
 
-**El teu propi visor.** Cada pàgina maquetada porta els seus troquels a `VDTPage.dieCut`: `holes` i `outline` com a traçats en píxels de pàgina, `sources` (la forma de cada forat) i `wrapGapPx`. `leafSide(doc, i)` diu si una pàgina és un recto o un verso, `pageBeneath(doc, i)` quina pàgina hi ha a sota (`-1` més enllà del final del llibre), `seeThrough(doc, i)` tota la pila que mostra un forat amb el retall de cada capa, i `dieCutPath2D(cut)` converteix el troquel en un `Path2D`.
+**El teu propi visor.** Cada pàgina maquetada exposa les seves dades de troquel a `VDTPage.dieCut`: `holes` i `outline` (com a traçats en píxels de pàgina), `sources` (la definició de cada forat) i `wrapGapPx`. També disposes d'utilitats com `leafSide(doc, i)` per saber si una pàgina és recto o verso, `pageBeneath(doc, i)` per trobar quina pàgina queda a sota (`-1` més enllà del final del llibre), `seeThrough(doc, i)` per obtenir tota la pila visible a través d'un forat amb el retall de cada capa, i `dieCutPath2D(cut)` per convertir el troquel en un `Path2D`.
 
 ## Al Sandbox
 
-- **Colors.** La pestanya **Plana** del selector de color té **Acabat** i **Brillantor**, i ofereix l'acabat que suggereix el nom de la tinta (**Posar l’acabat: …**). El menú **Afegir una tinta especial** de la paleta n'afegeix una de preparada: or, plata o coure metàl·lics, estampació or o plata, quatre fluorescents, blanc opac i vernís brillant, mat o de tacte suau.
-- **Taula de tintes.** Cada tinta té **Acabat** i **Brillantor**, i **Tintes que fan servir els colors** mostra l'acabat de cadascuna.
-- **Troquels.** **Disseny › Pàgina i columnes › Troquels** conté les formes de troquel, cadascuna amb un dibuix del seu contorn, les pàgines que troquelen, les cantonades arrodonides i el contorn d'un llibre amb forma. **Disseny › Exportació › Preparació per a impremta › Línia de troquel** defineix la planxa. La decoració d'una plantilla de pàgina té **Afegeix un forat troquelat**, amb una targeta que tria la forma de troquel, o unes dades de traçat, i fixa els fulls, la distància del text, la caixa i el lloc.
-- **Canvas.** En un llibre amb troquels, la barra d'eines té **Línies de troquel**, que dibuixa cada troquel com una línia discontínua sobre la pàgina; en un llibre amb tintes especials, té **Tintes especials**, que passa per *planes*, *amb brillantor* i *mapa d’acabats*. El navegador recorda tots dos botons. Un forat mostra les pàgines de sota, tan endins com els forats coincideixen; si canvies una pàgina més avall, les pàgines que hi donen es tornen a pintar.
-- **Revisió.** Les incidències del preflight d'aquesta pàgina apareixen a **Revisió** amb els seus títols: **Tinta especial**, **Ordre de les tintes especials a màquina**, **Tinta blanca sobre paper blanc**, **Text sota un troquel**, **Troquel a prop del tall**, **Troquel al llom**, **Forma de troquel desconeguda**.
+- **Colors.** La pestanya **Plana** del selector de color inclou els camps **Acabat** i **Brillantor**, i suggereix automàticament l'acabat que dedueix del nom de la tinta (**Posar l'acabat: …**). Des del menú **Afegir una tinta especial** de la paleta pots incorporar tints ja preparats: or, plata o coure metàl·lics, estampació or o plata, quatre fluorescents, blanc opac i vernís brillant, mat o de tacte suau.
+- **Taula de tintes.** Cada entrada incorpora **Acabat** i **Brillantor**, i l'apartat **Tintes que fan servir els colors** indica l'acabat assignat a cadascuna.
+- **Troquels.** A **Disseny › Pàgina i columnes › Troquels** pots gestionar les formes (cadascuna amb una previsualització del seu contorn), les pàgines on s'apliquen, les cantonades arrodonides i la silueta dels llibres amb forma. La planxa de tall es configura a **Disseny › Exportació › Preparació per a impremta › Línia de troquel**. A la decoració d'una plantilla de pàgina trobaràs l'opció **Afegeix un forat troquelat**, amb una targeta dedicada per triar una forma existent o un traçat SVG i ajustar-ne els fulls, el marge de text, la mida i la posició.
+- **Canvas.** Quan un llibre té troquels, la barra d'eines afegeix el botó **Línies de troquel** per superposar cada tall en línia discontínua; quan té tintes especials, mostra el selector **Tintes especials** per alternar entre *planes*, *amb brillantor* i *mapa d'acabats*. El navegador recorda totes dues preferències. Els forats deixen veure les pàgines inferiors tant com coincideixin els talls, i qualsevol edició en una pàgina de sota repinta automàticament les pàgines superiors que hi donen.
+- **Revisió.** Totes les incidències de preflight d'aquesta pàgina surten al tauler **Revisió** amb els títols corresponents: **Tinta especial**, **Ordre de les tintes especials a màquina**, **Tinta blanca sobre paper blanc**, **Text sota un troquel**, **Troquel a prop del tall**, **Troquel al llom** i **Forma de troquel desconeguda**.
 
-[Els taulers de disseny i de revisió](/ca/docs/sandbox-design-checks) i [Les previsualitzacions](/ca/docs/sandbox-previews#pestanya-canvas) descriuen els taulers sencers.
+Pots explorar aquests taulers al detall a [Els taulers de disseny i de revisió](/ca/docs/sandbox-design-checks) i a [Les previsualitzacions](/ca/docs/sandbox-previews#pestanya-canvas).
 
 ## Límits
 
-- La màscara d'acabats no ho veu tot. Una fórmula dibuixada com a imatge en una tinta especial buida en lloc de mostrar la tinta, les parades d'un degradat en tintes especials no es mapen, i un SVG que fa servir una tinta de vernís continua pintant el seu hex en pantalla si no es recoloreja. Un blanc amb l'hex de pantalla exactament `#ffffff` no es distingeix del paper: dona-li un hex una mica més fosc.
-- El text dels marcs d'una pàgina composta encara no envolta els forats: només ho fa el text corregut. Revisa les pàgines compostes amb `dieCutText`.
-- Un element de tall en una plantilla de doble pàgina no es reparteix entre les dues pàgines.
-- El visor HTML dibuixa les pàgines de sota d'un forat només a les pàgines compostes de la fulla d'impremta. Al Folio, les vores del bloc de pàgines continuen quadrades sota les cantonades arrodonides.
-- Si el Sandbox mostra un sol capítol, un forat a les últimes fulles del capítol mostra la tapa en lloc del capítol següent: canvia al llibre sencer per veure'l.
-- El PDF imprimeix la pàgina sencera i dibuixa la línia de troquel: el forat és feina del troquelador.
+- La màscara d'acabats té algunes excepcions: les fórmules renderitzades com a imatge en una tinta especial buiden en lloc de pintar-se amb l'acabat, les parades d'un degradat en tintes especials no es mapen, i un SVG amb tinta de vernís continua mostrant el seu `hex` en pantalla si no es recoloreja. A més, un blanc opac amb un `hex` de pantalla exactament `#ffffff` es confon amb el paper: assigna-li un to lleugerament més fosc.
+- L'embolcall automàtic del text entorn dels forats només funciona en text corregut; als marcs d'una pàgina composta encara no s'aplica, de manera que convé revisar-los sempre amb `dieCutText`.
+- Un element de tall situat en una plantilla de doble pàgina no es pot repartir entre totes dues pàgines.
+- Al visor HTML, les pàgines inferiors a través d'un forat només es dibuixen a les pàgines compostes de la fulla d'impremta. Al Folio, el bloc de pàgines manté les cantonades rectes sota les cantonades arrodonides dels fulls.
+- Quan el Sandbox mostra un sol capítol, un forat als últims fulls deixa veure la tapa en lloc del capítol següent: canvia a la vista del llibre sencer per comprovar la continuïtat real.
+- El PDF imprimeix sempre la pàgina completa i traça la línia de troquel; l'obertura física del forat correspon al troquelador.

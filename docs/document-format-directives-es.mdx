@@ -3,21 +3,24 @@
 export const metadata = {
   title: 'Formato del documento: directivas',
   sidebarTitle: 'Directivas',
-  description: 'Las directivas que empiezan con ::: (contenedores, columnas, papel, saltos de página, numeración, espacio, verso, índice e índice analítico, saltos de línea) y las marcas de las páginas de cómic.',
+  description: 'Guía completa de las directivas de Postext: recuadros, columnas, cambios de papel y troqueles, saltos de página, numeración, poesía, índices, cómics y páginas compuestas.',
   lang: 'es',
   lastUpdated: '2026-12-08',
   readingTime: '38 min',
   order: 27,
   parent: 'document-format',
-  plainSummary: "Una directiva es un bloque que empieza con tres signos de dos puntos seguidos, como :::callout o :::columns. Esta página enumera todas las directivas y lo que hace cada una. Algunas meten el texto en un recuadro, lo componen en columnas o lo imprimen en otra clase de papel. Otras empiezan una página nueva, cambian la numeración, añaden espacio, componen un poema verso a verso o imprimen el índice y el índice analítico. La última sección explica las marcas de las páginas de cómic, de las viñetas y de las palabras de los personajes.",
+  plainSummary: "En Postext, una directiva es una instrucción editorial que empieza con signos de dos puntos, como :::callout o :::columns, y te permite maquetar piezas complejas sin salir de Markdown. Esta página reúne todas las directivas de bloque y de una sola línea junto con sus atributos. Con ellas puedes envolver avisos en recuadros, repartir texto en columnas, cambiar de papel, forzar saltos de página o reiniciar la numeración. También cubren la composición de poemas verso a verso, la inserción del índice general y el analítico, las páginas de cómic y las páginas compuestas por plantillas.",
 };
 
 # Formato del documento: directivas
 
+Cuando un libro necesita algo más que títulos y párrafos —un recuadro destacado, un cambio de columnas, un salto a página impar o un poema—, Postext amplía Markdown con **directivas**. Su sintaxis sigue una jerarquía visual muy intuitiva según el número de dos puntos:
+
+<Illustration name="DirectivesOverview" data='{"title":"Los tres tipos de directivas en Postext Markdown","desc":"Directivas de contenedor con tres signos de dos puntos para bloques largos, directivas de hoja con dos signos para inserciones y directivas en línea con un signo.","caption":"Tres niveles claros —bloque, inserción y en línea— cubren todas las piezas de un libro sin ensuciar el texto.","containerTitle":"Contenedores (bloques)","containerSyntax":":::tipo{atributos} … :::","containerItems":["Recuadros (:::callout)","Columnas (:::columns)","Figuras y marcos (:::figure)","Portadillas e índices (:::toc)"],"leafTitle":"Inserciones (una línea)","leafSyntax":"::tipo{atributos}","leafItems":["Recursos e imágenes (::resource)","Saltos de página (::pagebreak)","Vídeos y partituras","Marcas estructurales"],"inlineTitle":"En línea (dentro del texto)","inlineSyntax":":tipo[texto]{atributos}","inlineItems":["Referencias cruzadas (:ref)","Pastillas y claves (:chip)","Estilos de carácter (:span)","Huecos de ejercicio (:gap)"]}' />
 
 ## Directivas
 
-Las directivas son marcas de control de una sola línea, escritas como `:::nombre` o `:::nombre{atributos}` en una línea propia. La mayoría no produce nada visible y controla la colocación y la numeración; `:::toc`, `:::index` y `:::bibliography` imprimen el índice general, el índice analítico y la bibliografía donde están.
+Las directivas de una sola línea se escriben como `:::nombre` o `:::nombre{atributos}` en su propia línea. La mayoría actúa de forma invisible sobre el flujo editorial (saltos, columnas, numeración o espacio), mientras que `:::toc`, `:::index` y `:::bibliography` generan el índice general, el índice analítico y la bibliografía justo en ese punto del texto.
 
 <table>
   <thead>
@@ -29,78 +32,78 @@ Las directivas son marcas de control de una sola línea, escritas como `:::nombr
   <tbody>
     <tr>
       <td><code>:::pagebreak</code></td>
-      <td>Hace que el bloque siguiente empiece en una página nueva.</td>
+      <td>Envía el bloque siguiente al comienzo de una página nueva.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="odd"&#125;</code></td>
-      <td>Igual, pero además se asegura de que la página nueva sea impar (la de la derecha). Si hace falta, inserta una página en blanco de relleno.</td>
+      <td>Abre página nueva garantizando que sea impar (página derecha). Si toca caer en par, inserta una página en blanco de relleno.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="even"&#125;</code></td>
-      <td>Igual, pero la página de destino es par (la de la izquierda).</td>
+      <td>Igual que el anterior, pero aterrizando siempre en una página par (izquierda).</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="always-odd"&#125;</code></td>
-      <td>Garantiza al menos una página separadora en blanco antes de llegar a una página impar. Esa página separadora pertenece al contenido anterior; cualquier página de relleno de paridad adicional pertenece a lo que sigue. Es útil cuando todos los capítulos deben empezar en una doble página nueva.</td>
+      <td>Asegura al menos una página en blanco de cortesía antes de llegar a una impar. Esa página separadora pertenece al bloque anterior, mientras que cualquier página extra de paridad pertenece al contenido nuevo; es ideal cuando cada capítulo debe abrir doble página.</td>
     </tr>
     <tr>
       <td><code>:::pagebreak&#123;parity="always-even"&#125;</code></td>
-      <td>Igual, pero la página de destino es par.</td>
+      <td>Igual, pero apuntando siempre a una página par.</td>
     </tr>
     <tr>
       <td><code>:::numbering&#123;format="decimal" startAt=1&#125;</code></td>
-      <td>En el siguiente cambio de página, cambia la secuencia de numeración. Los dos atributos son opcionales: si se omite <code>format</code>, se mantiene el formato, y si se omite <code>startAt</code>, el contador continúa.</td>
+      <td>Cambia la secuencia de numeración en el siguiente salto de página. Ambos atributos son opcionales: sin <code>format</code> se mantiene el formato actual, y sin <code>startAt</code> el contador sigue sumando.</td>
     </tr>
     <tr>
       <td><code>:::columnbreak</code></td>
-      <td>Termina aquí la columna en curso: el bloque siguiente empieza en la columna siguiente de la misma página (o en una página nueva, si la directiva cae en la última columna). En una columna vacía no hace nada, así que nunca genera una columna ni una página en blanco. La columna que termina conserva su hueco inferior: el equilibrado de columnas no la estira. En el texto de un marco de una página compuesta que continúa en otro (el siguiente marco de su cadena, u otra página), lo que sigue a la directiva abre ese marco aunque cupiera en el primero (postext 1.78); un marco que no puede continuar compone su texto seguido.</td>
+      <td>Cierra la columna actual y lleva el bloque siguiente a la próxima columna de la página (o a una página nueva si ya estabas en la última). Si la columna está vacía, no hace nada para evitar huecos fantasma. La columna cerrada conserva su espacio inferior sin que el equilibrado de columnas la estire. En páginas compuestas con marcos encadenados (o que fluyen a otra página), el texto posterior abre directamente el marco siguiente aunque aún quedara sitio en el primero (postext 1.78); si el marco no continúa en otro, el texto fluye sin interrupción.</td>
     </tr>
     <tr>
       <td><code>:::space</code></td>
-      <td>Deja aquí una línea en blanco del texto base: es la forma explícita de dejar un poco de aire entre dos bloques. <code>:::space&#123;lines=2&#125;</code> deja dos (también valen fracciones como <code>0.5</code>). Se suma al margen entre los bloques y desaparece al principio de una columna o de una página. Véase <a href="#space">más abajo</a>.</td>
+      <td>Añade una línea en blanco del texto base como respiro explícito entre dos bloques. Con <code>:::space&#123;lines=2&#125;</code> dejas dos líneas (admite fracciones como <code>0.5</code>). El espacio se suma al margen existente entre bloques y desaparece si cae en cabeza de columna o de página. Consulta <a href="#space"><code>:::space</code></a> más abajo.</td>
     </tr>
     <tr>
       <td><code>:::toc</code></td>
-      <td>Imprime aquí el índice: una entrada por cada encabezado de los niveles indicados (título, número, número de página y, si se quiere, los autores del capítulo) y una fila por cada separador de parte, compuestas según la configuración <code>toc</code>. Las entradas siguen al documento: si cambias el nombre de un capítulo, lo mueves o lo renumeras, el índice se actualiza.</td>
+      <td>Inserta aquí el índice general: una fila por cada encabezado de los niveles configurados (número, título, página y, si quieres, autor del capítulo) y una banda por cada separador de parte, todo estilizado según <code>toc</code>. Si renombras, mueves o renumeras un capítulo, el índice se actualiza solo.</td>
     </tr>
     <tr>
       <td><code>:::index</code></td>
-      <td>Imprime aquí el índice analítico: todos los términos marcados con <code>:index</code> en el libro, ordenados y agrupados por la inicial, con las páginas en las que aparecen, compuestos según la configuración <code>index</code>. <code>:::index&#123;index="nombres"&#125;</code> imprime un índice con nombre. Véase <a href="/es/docs/document-format-notes-references#índice-analítico">Índice analítico</a>.</td>
+      <td>Imprime aquí el índice analítico con todos los términos marcados con <code>:index</code> en el libro, ordenados alfabéticamente y agrupados por inicial según la configuración <code>index</code>. Con <code>:::index&#123;index="nombres"&#125;</code> imprimes un índice independiente con nombre. Consulta <a href="/es/docs/document-format-notes-references#índice-analítico">Índice analítico</a>.</td>
     </tr>
     <tr>
       <td><code>:::bibliography</code></td>
-      <td>Imprime aquí la lista de obras citadas, en el estilo de citas. <code>title</code> cambia su título y <code>scope</code>, lo que incluye. Véase <a href="/es/docs/document-format-notes-references#la-bibliografía">La bibliografía</a>.</td>
+      <td>Genera aquí la lista de obras citadas siguiendo el estilo de cita activo. Puedes ajustar el título con <code>title</code> y el alcance con <code>scope</code>. Consulta <a href="/es/docs/document-format-notes-references#la-bibliografía">La bibliografía</a>.</td>
     </tr>
     <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Una página de cómic: sus líneas <code>::panel</code> y sus líneas de guion, que se maquetan como viñetas y bocadillos rotulados en una página propia. Véase <a href="#cómics">Cómics</a>.</td>
+      <td>Define una página de cómic con sus viñetas (<code>::panel</code>) y líneas de guion para bocadillos, maquetada en una página propia. Consulta <a href="#cómics">Cómics</a>.</td>
     </tr>
     <tr>
       <td><code>:::strip&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Una tira de cómic dentro del texto, del ancho de una columna o de la página. Véase <a href="#strip"><code>:::strip</code></a>.</td>
+      <td>Inserta una tira de cómic dentro del flujo de texto, a ancho de columna o de página. Consulta <a href="#strip"><code>:::strip</code></a>.</td>
     </tr>
     <tr>
       <td><code>:::verse</code> … <code>:::</code></td>
-      <td>Un poema, compuesto línea a línea tal como está escrito (cada línea, un verso; las líneas en blanco, entre estrofas; los espacios iniciales, como sangría), o a la manera árabe clásica cuando sus líneas separan los hemistiquios con <code>||</code>. Véase <a href="#verse">más abajo</a>.</td>
+      <td>Compone un poema respetando cada verso, las líneas en blanco entre estrofas y las sangrías iniciales —o en hemistiquios a la manera árabe clásica cuando las líneas usan <code>||</code>. Consulta <a href="#verse"><code>:::verse</code></a> más abajo.</td>
     </tr>
   </tbody>
 </table>
 
-Los valores de los atributos pueden ir entre comillas dobles (<code>"…"</code>), entre comillas simples (<code>'…'</code>) o sin comillas (<code>startAt=17</code>). Una clave sin `=` se trata como un indicador presente, con valor vacío.
+Los valores de atributo pueden escribirse entre comillas dobles (`"…"`), entre comillas simples (`'…'`) o sin comillas si no llevan espacios (`startAt=17`). Si escribes una clave suelta sin `=`, se interpreta como una bandera activada (con valor vacío).
 
-Por ahora, solo se reconocen como directivas de una sola línea `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` y `bibliography` (y, como bloques delimitados, `references`, `verse`, `page`, `strip` y `figure`); cualquier otra línea `:::nombre` que no sea un contenedor (véase más abajo) se lee como un párrafo y genera un aviso **Directiva desconocida** en el Sandbox. El motor también lo registra, como una entrada `unknownDirective` en los `contentWarnings` del documento (véase [Configuración › Avisos del documento](/es/docs/configuration-programmatic-usage#avisos-del-documento)).
+Actualmente Postext reconoce como directivas de una línea `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` y `bibliography`, y como bloques delimitados `references`, `verse`, `page`, `strip` y `figure` (además de los contenedores que veremos a continuación). Si escribes cualquier otra línea `:::nombre` que no corresponda a una directiva ni a un contenedor conocido, el motor la trata como un párrafo corriente y el Sandbox te avisa con **Directiva desconocida** (registrado como `unknownDirective` en `contentWarnings`; consulta [Configuración › Avisos del documento](/es/docs/configuration-programmatic-usage#avisos-del-documento)).
 
 ### Valores de los atributos
 
-La misma sintaxis `clave="valor"` la leen los atributos de los encabezados, las líneas de apertura de las directivas y los contenedores (`:::nombre{…}`), las referencias en línea (`:ref{…}`), los chips (`:chip[…]{…}`), las muestras de color (`:swatch{…}`) y las marcas de índice (`:index[…]{…}`). Sus reglas son estas:
+Todo el sistema comparte la misma gramática `clave="valor"`: sirve igual para los encabezados, las directivas y contenedores (`:::nombre{…}`), las referencias (`:ref{…}`), los chips (`:chip[…]{…}`), las muestras de color (`:swatch{…}`) y las marcas de índice (`:index[…]{…}`). Conviene tener presentes siete reglas sencillas:
 
-- **Claves.** Empiezan por una letra ASCII o por `_` y siguen con letras ASCII, cifras, `_` o `-`. Se admiten espacios alrededor del `=`; el `＝` de ancho completo que escribe un método de entrada chino vale como `=`; si una clave se repite, se queda con su último valor, y una clave sin `=` es un indicador con valor vacío. Una clave en otra escritura (`作者=曹雪芹`) no se lee y genera un aviso `attributeKeyInvalid`; las demás claves del bloque se siguen aplicando. Los valores pueden estar en cualquier escritura.
-- **Valores entre comillas.** Un valor entre comillas dobles puede contener cualquier cosa salvo `"`, incluidas las comillas simples, y uno entre comillas simples, cualquier cosa salvo `'`. Así, un valor con comillas dobles va entre comillas simples: `lead='Dijo "hola"'`. No hay caracteres de escape (la barra invertida es un carácter normal), así que un valor que necesite los dos tipos de comillas ASCII debe usar comillas tipográficas (`«…»`, `“…”`, `’`). Un valor también puede abrirse con la comilla `“` o con el corchete de esquina `「` que escribe un método de entrada chino, y en ese caso llega hasta el `”` o el `」` correspondiente, espacios incluidos: `title=“甲戌本 眉批”`, `title=「脂批」`.
-- **Valores sin comillas** (`startAt=17`, `year=1998`): llegan hasta el siguiente espacio, así que `title=Hola mundo` equivale a `title="Hola"` más un indicador `mundo`.
-- **Sin llaves.** `{` y `}` nunca pueden ir en un valor. La primera `}` cierra el bloque: una línea de apertura cuyo valor contenga una deja de ser una directiva y pasa a leerse como un párrafo, y, en línea, el resto del valor pasa al texto. En un encabezado, una llave dentro de un valor hace que todo el bloque se quede en el título: `# Título {nota="a {b"}` se compone tal cual. (Hasta postext 1.8, una `{` detrás de un espacio volvía a empezar el bloque, y `b` se leía como un indicador).
-- **El signo `$` es texto normal.** Los atributos se leen antes que las fórmulas en línea, así que `lead="de 5 $ a 6 $"` es solo texto.
-- **Una línea.** Un bloque de atributos nunca ocupa más de una línea.
-- **Identificadores.** `#idea-clave`, la abreviatura de Pandoc, equivale a `id="idea-clave"`: `{#sec-metodo}` en un encabezado, `:::callout{#caja-seguridad}` en una línea de apertura. Da nombre al bloque para las [referencias cruzadas](/es/docs/document-format-notes-references#referencias-cruzadas-y-anclas).
+- **Claves:** empiezan por una letra ASCII o `_` y continúan con letras ASCII, cifras, `_` o `-`. Puedes poner espacios alrededor del `=`, e incluso el signo `＝` de ancho completo de los teclados chinos. Si repites una clave, gana la última; una clave sin `=` funciona como bandera con valor vacío. Si una clave usa caracteres no ASCII (`作者=曹雪芹`), se descarta con el aviso `attributeKeyInvalid`, pero el resto de atributos del bloque se siguen aplicando. Los valores, en cambio, admiten cualquier escritura.
+- **Valores entre comillas:** las comillas dobles aceptan cualquier carácter salvo `"` (incluidas comillas simples), y las simples aceptan cualquier carácter salvo `'`. Así que para meter comillas dobles dentro de un valor basta rodearlo de comillas simples: `lead='Dijo "hola"'`. No existen secuencias de escape (la barra invertida es literal); si un mismo valor necesita ambos tipos de comillas ASCII, usa comillas tipográficas (`«…»`, `“…”`, `’`). También se aceptan comillas curvas `“`…`”` o corchetes de esquina chinos `「`…`」`, espacios incluidos: `title=“甲戌本 眉批”`, `title=「脂批」`.
+- **Valores sin comillas** (`startAt=17`, `year=1998`): se cortan en el primer espacio. Por eso `title=Hola mundo` equivale a `title="Hola"` más una bandera `mundo`.
+- **Sin llaves dentro del valor:** ni `{` ni `}` pueden aparecer en un valor, porque la primera `}` cierra el bloque entero. Si ocurre en una línea de apertura, deja de ser directiva y pasa a párrafo; en una marca en línea, el resto se vuelca al texto; en un encabezado, el bloque completo permanece literal en el título (`# Título {nota="a {b"}`). (Hasta postext 1.8, una `{` tras un espacio reabría el bloque y `b` quedaba como bandera.)
+- **El signo `$` es literal:** los atributos se leen antes que las matemáticas en línea, así que `lead="de 5 $ a 6 $"` no intenta abrir ninguna fórmula.
+- **Siempre en una sola línea:** un bloque de atributos no puede partirse en varias líneas.
+- **Identificadores abreviados:** la sintaxis `#idea-clave` de Pandoc equivale a `id="idea-clave"`, tanto en encabezados (`{#sec-metodo}`) como en contenedores (`:::callout{#caja-seguridad}`), y sirve como destino para las [referencias cruzadas](/es/docs/document-format-notes-references#referencias-cruzadas-y-anclas).
 
 ```markdown
 # El largo camino {lead='Una "novela de carretera", dijeron' precio="18 $"}
@@ -110,11 +113,11 @@ La misma sintaxis `clave="valor"` la leen los atributos de los encabezados, las 
 :::
 ```
 
-`::resource{id="…"}` es más estricto: el id va entre comillas dobles y no se admite ningún otro atributo (véase [Recursos](/es/docs/document-format-resources#recursos)). En una página compuesta admite además `slot="…"` (véase [Páginas compuestas](#páginas-compuestas)).
+La inserción `::resource{id="…"}` es más estricta: exige comillas dobles alrededor del identificador y no admite otros atributos (consulta [Recursos](/es/docs/document-format-resources#recursos)), salvo `slot="…"` cuando se usa dentro de una [página compuesta](#páginas-compuestas).
 
 ### Contenedores
 
-Un contenedor encierra una serie de bloques entre dos líneas: una línea de apertura `:::nombre` o `:::nombre{atributos}`; después, cualquier contenido normal (párrafos, encabezados, listas, citas, fórmulas, incluso otras directivas), y una línea de cierre con un `:::` solo. Los contenedores pueden anidarse; cada `:::` de cierre cierra el más interior de los que estén abiertos.
+Un contenedor envuelve uno o varios bloques entre una línea de apertura (`:::nombre` o `:::nombre{atributos}`) y una línea de cierre con `:::` a secas. Dentro cabe cualquier Markdown habitual: párrafos, encabezados, listas, citas, fórmulas e incluso otros contenedores. Si los anidas, cada `:::` cierra siempre el contenedor más interno que siga abierto.
 
 ```
 :::callout{type="note"}
@@ -125,7 +128,7 @@ Mantén la linterna encendida **todas** las noches.
 :::
 ```
 
-En el flujo del texto se reconocen cinco nombres de contenedor; `:::frame` y `:::module` recogen el contenido de un marco y de un módulo en una [página compuesta](#páginas-compuestas), y `:::figure` y `:::label`, una figura y un rótulo de varias líneas. Lo que dibuja cada uno se define en su propia sección de la configuración:
+En el flujo de texto normal existen cinco contenedores principales (más `:::diecut`); aparte, en las [páginas compuestas](#páginas-compuestas) tienes `:::frame` y `:::module`, y para ilustraciones rotuladas cuentas con `:::figure` y `:::label`. El diseño visual de cada uno vive en su propia sección de la configuración:
 
 <table>
   <thead>
@@ -137,32 +140,32 @@ En el flujo del texto se reconocen cinco nombres de contenedor; `:::frame` y `::
   <tbody>
     <tr>
       <td><code>:::callout&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Contenido en un recuadro: una nota, un consejo o un aviso, separados del texto base en un recuadro con borde o con fondo de color.</td>
+      <td>Agrupa contenido en un recuadro visual —nota, consejo, aviso o ejercicio— con borde, icono o fondo de color propio.</td>
     </tr>
     <tr>
       <td><code>:::paragraphs&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Una serie de párrafos compuesta con un estilo de párrafo con nombre (una entradilla, un epígrafe, unas notas en letra pequeña) en lugar del estilo del texto base. <code>align</code>, <code>indent</code> y <code>endIndent</code> fijan la alineación y las sangrías, con estilo o sin él: <code>:::paragraphs&#123;align=end endIndent=1&#125;</code> compone una fecha a un carácter del final de la línea (地から1字上げ). <code>dropcap</code> activa o desactiva una <a href="/es/docs/document-format#letras-capitulares">capitular</a> en su primer párrafo.</td>
+      <td>Aplica un estilo de párrafo con nombre (entradilla, epígrafe, notas en cuerpo menor) a un grupo de párrafos. También admite <code>align</code>, <code>indent</code> y <code>endIndent</code> incluso sin estilo previo: por ejemplo, <code>:::paragraphs&#123;align=end endIndent=1&#125;</code> compone una fecha a un carácter del margen final (地から1字上げ). Con <code>dropcap</code> activas o desactivas la <a href="/es/docs/document-format#letras-capitulares">capitular</a> del primer párrafo.</td>
     </tr>
     <tr>
       <td><code>:::part&#123;…&#125;</code> … <code>:::</code></td>
-      <td>La apertura de una parte o de una sección: el encabezado y el texto que contiene forman la página de apertura de una división mayor.</td>
+      <td>Crea la portadilla de apertura de una gran parte o sección del libro en página independiente.</td>
     </tr>
     <tr>
       <td><code>:::paper&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Una serie de páginas impresas en otro papel, como un cuadernillo de láminas en estucado brillo dentro de un libro en papel mate. Solo lo muestra el visor Folio.</td>
+      <td>Cambia el tipo de papel en un tramo de páginas —por ejemplo, un cuadernillo de láminas en estucado brillo dentro de un libro en papel mate—. Este efecto es exclusivo del visor Folio.</td>
     </tr>
     <tr>
       <td><code>:::diecut&#123;die=…&#125;</code> … <code>:::</code></td>
-      <td>Una serie de páginas que corta un troquel de la configuración: una ventana, un hueco que atraviesa varias hojas. Véase <a href="#diecut"><code>:::diecut</code></a> más abajo.</td>
+      <td>Aplica un troquel configurado a las páginas que contengan este bloque, como una ventana que deja ver la hoja siguiente. Consulta <a href="#diecut"><code>:::diecut</code></a> más abajo.</td>
     </tr>
     <tr>
       <td><code>:::columns&#123;…&#125;</code> … <code>:::</code></td>
-      <td>Bloques compuestos en varias columnas propias: dentro de un recuadro, en la columna de texto o a lo ancho de una página de varias columnas. Véase <a href="#columns"><code>:::columns</code></a> más abajo.</td>
+      <td>Reparte el contenido en varias columnas locales, ya sea dentro de un recuadro, dentro de una columna de texto o abarcando todo el ancho de la página. Consulta <a href="#columns"><code>:::columns</code></a> más abajo.</td>
     </tr>
   </tbody>
 </table>
 
-Los atributos que admite cada contenedor, y cómo se le da estilo, se explican en [Configuración](/es/docs/configuration). Los valores de los atributos siguen la misma gramática que en las directivas. La línea de apertura de un `:::callout` admite `type` (el id de un estilo de recuadro configurado; si falta o no existe, se usa el primer estilo), `title` (que sustituye al título por defecto del estilo) y `span` / `placement` (`column`, `page` o `side`; `here`, `top`, `bottom` o `fixed`), para cambiar en ese recuadro la extensión y la posición que fija el estilo:
+Todos los atributos y opciones de diseño de cada contenedor se detallan en [Configuración](/es/docs/configuration), y sus valores siguen la misma gramática que el resto de directivas. En concreto, `:::callout` admite en su apertura `type` (el identificador del estilo de recuadro; si falta o no existe, recurre al primer estilo), `title` (reemplaza el título predefinido del estilo) y `span` / `placement` (`column`, `page` o `side`; `here`, `top`, `bottom` o `fixed`) para ajustar puntualmente su anchura y colocación:
 
 ```
 :::callout{type="objectives" title="Qué aprenderás" span="page" placement="top"}
@@ -171,19 +174,26 @@ Los atributos que admite cada contenedor, y cómo se le da estilo, se explican e
 :::
 ```
 
-Un recuadro flotante (`placement` `auto`, `top` o `bottom`) admite además `columns`, el número de columnas contiguas que ocupa en una página de varias columnas, como en `:::callout{placement="top" columns="2"}` (desde postext 1.18).
+Cuando el recuadro es flotante (`placement` en `auto`, `top` o `bottom`), puedes indicar también cuántas columnas contiguas abarca en una maquetación multicolumna mediante `columns`, como en `:::callout{placement="top" columns="2"}` (desde postext 1.18).
 
-Un recuadro también puede hacer que el texto que lo sigue se componga a su lado: `wrap` (`left`, `right`, `start` o `end`), `width` (la fracción de la columna que ocupa, de 0 a 1; si no se indica, `layout.wrap.defaultWidth`) y `wrapGap` (una longitud, como `6pt`), como en `:::callout{wrap="right" width=0.4}` (véase [Ajuste del texto](/es/docs/document-format-resources#ajuste-del-texto); desde postext 1.24).
+Además, un recuadro puede convivir con el texto corrido a su lado mediante ajuste envolvente: indica `wrap` (`left`, `right`, `start` o `end`), `width` (fracción de columna entre 0 y 1; si se omite, usa `layout.wrap.defaultWidth`) y `wrapGap` (una longitud como `6pt`), por ejemplo `:::callout{wrap="right" width=0.4}` (consulta [Ajuste del texto](/es/docs/document-format-resources#ajuste-del-texto); desde postext 1.24).
 
-Un recuadro se maqueta como una caja: un título opcional y, después, su contenido, con la tipografía de texto y de listas propia del estilo. Por defecto se mantiene unido y pasa entero a la columna o la página siguiente cuando no cabe (un recuadro más alto que una columna entera se parte de todos modos, en lugar de desbordarse); un estilo con `keepTogether: false` permite que se parta entre sus bloques, o entre líneas, siempre que queden al menos `splitMinLines` líneas de texto (o una figura, una tabla, una fórmula en bloque o un recuadro anidado) a cada lado del corte (un corte dentro de un párrafo o de un elemento de lista también deja al menos `layout.boxChildSplitMinLines` de sus líneas a cada lado: dos por defecto, o `splitMinLines` si es menor; los libros guardados antes de la 1.5 cuyos capítulos contienen recuadros se leen con 1, el corte de la 1.4).
+En página, un recuadro se comporta como una caja con título opcional y tipografía propia para su texto y listas. Por defecto se mantiene de una pieza y salta entero a la columna o página siguiente si no cabe (aunque si mide más que una columna completa, se divide de todos modos para no desbordar). Si el estilo lleva `keepTogether: false`, el motor puede partirlo entre bloques o entre líneas, garantizando al menos `splitMinLines` líneas de texto —o bien una figura, tabla, fórmula en bloque o recuadro anidado— a cada lado del corte. Cuando el corte cae dentro de un párrafo o elemento de lista, deja además al menos `layout.boxChildSplitMinLines` líneas a cada lado (dos por defecto, o `splitMinLines` si es menor; los libros guardados antes de postext 1.5 que contienen recuadros mantienen el mínimo de 1 de la versión 1.4).
 
-Cada parte posterior a la primera empieza sin el icono, aunque su texto conserva la columna del icono, y sin el título, salvo que el estilo lo repita (`repeatTitle`: «Puntos clave (cont.)»); un estilo también puede poner un indicador «Continúa» bajo cada parte que sigue en otra (`continuesMarkerEnabled`); véase [Marcas de un recuadro partido](/es/docs/configuration-callouts#marcas-de-un-recuadro-partido).
+Al partirse un recuadro, los fragmentos siguientes omiten el icono —aunque el texto sigue respetando la sangría de la columna del icono— y el título, salvo que el estilo active `repeatTitle` («Puntos clave (cont.)»). También puedes mostrar un aviso «Continúa» al pie de cada tramo inacabado con `continuesMarkerEnabled` (consulta [Marcas de un recuadro partido](/es/docs/configuration-callouts#marcas-de-un-recuadro-partido)).
 
-Los recuadros a ancho de página (`span="page"`) cortan la página en bandas de columnas; los recuadros `span="side"` salen del flujo y van a la columna lateral, reservada a los flotantes, de una disposición de columna y media (`layout.sideColumnRole: 'floats'`), apilados junto al texto que interrumpen, y se maquetan como recuadros de columna donde no existe esa columna; los recuadros `placement="fixed"` salen del flujo y se fijan en unas coordenadas de la página (por ejemplo, un distintivo de autoevaluación en la esquina inferior izquierda de la última página de un capítulo), y las columnas que cubren ceden esa zona; los recuadros flotantes (`placement="top"` / `"bottom"`) salen del flujo en el punto donde aparecen y ocupan la primera banda libre después de esa posición (el pie de la página, o la cabeza o el pie de la siguiente), mientras el texto que los sigue llena la página que han dejado.
+Según el `span` y el `placement`, el recuadro se integra de distintas formas en la página:
 
-Un estilo con `floatBarrier: true` (normalmente, el recuadro de «puntos clave» que cierra un capítulo) convierte el recuadro en una **barrera de flotantes**: todas las figuras y tablas citadas antes que él se colocan antes que él (en los huecos libres de la página o en páginas que se abren antes del recuadro), de modo que ningún flotante se escapa más allá del final de su capítulo. Una línea `:::nombre` desconocida no abre un contenedor: la línea se trata como texto, exactamente igual que una directiva desconocida.
+- **`span="page"`:** divide la página en bandas horizontales, equilibrando las columnas por encima y retomándolas debajo.
+- **`span="side"`:** sale del flujo principal y se apila en la columna lateral reservada a flotantes dentro de diseños de columna y media (`layout.sideColumnRole: 'floats'`); en maquetaciones sin columna lateral se compone como un recuadro de columna normal.
+- **`placement="fixed"`:** abandona el flujo y se clava en unas coordenadas fijas de la página (por ejemplo, un sello de autoevaluación en la esquina inferior izquierda al final del capítulo), haciendo que las columnas le cedan ese espacio.
+- **`placement="top"` o `"bottom"`:** flota hasta la primera banda disponible tras su punto de aparición (el pie de la página actual, o la cabeza o el pie de la siguiente) mientras el texto continúa rellenando la página.
 
-La línea de apertura de un `:::part` admite `number` (tal como quieras que se imprima: `"I"`, `"IV"`, `"3"`; además, se interpreta para que el diseño pueda darle otro formato) y `title`; los dos son opcionales. Un tercer atributo, `palette="band=#hex"` (varios pares `id=#hex`, separados por comas), cambia todos los colores de diseño vinculados a esos ids de la paleta (titulillos, banda de apertura, diseños de parte) y los colores del flujo de texto que comparten su valor base (encabezados, negrita, referencias, viñetas, pies, tablas, recuadros, chips) en la parte y en los capítulos que la siguen, hasta la parte siguiente; véase [Configuración › Partes](/es/docs/configuration-styles#partes). El contenedor siempre abre una página propia: un salto de página con la paridad configurada delante, una sola columna de texto con los márgenes de `parts.margins`, el diseño de apertura sobre toda la página y otro salto de página después de la línea de cierre. El contenido (normalmente, la lista de los capítulos que agrupa la parte, o nada en absoluto) se compone con `parts.bodyStyle`:
+Si un estilo activa `floatBarrier: true` —muy habitual en el recuadro de «Puntos clave» al final de cada capítulo—, ese recuadro actúa como una **barrera de flotantes**: fuerza a que todas las figuras y tablas mencionadas antes queden colocadas antes que él, evitando que ningún flotante se escape al capítulo siguiente. Recuerda que cualquier `:::nombre` desconocido no abre contenedor: queda en el flujo como un párrafo más, igual que una directiva desconocida.
+
+Por su parte, `:::part` admite `number` (escrito como quieras que aparezca: `"I"`, `"IV"`, `"3"`, aunque el motor también lo interpreta numéricamente por si el diseño lo formatea distinto) y `title`, ambos opcionales. Un tercer atributo, `palette="band=#hex"` (acepta varios pares `id=#hex` separados por comas), redefine los colores de diseño asociados a esos identificadores de paleta (titulillos, banda de apertura, portadillas de parte) así como los colores del texto que compartan su valor base (encabezados, negritas, referencias, viñetas, pies, tablas, recuadros y chips) para esa parte y todos los capítulos siguientes hasta la próxima parte (consulta [Configuración › Partes](/es/docs/configuration-styles#partes)).
+
+Un bloque `:::part` siempre ocupa su propia página: inserta delante un salto con la paridad configurada, compone en una sola columna con los márgenes de `parts.margins` sobre el diseño de apertura de página completa y cierra con otro salto de página. Su contenido interior —normalmente el sumario de capítulos de esa parte, o incluso nada— usa el estilo `parts.bodyStyle`:
 
 ```
 :::part{number="I" title="Fundamentos"}
@@ -194,13 +204,21 @@ La línea de apertura de un `:::part` admite `number` (tal como quieras que se i
 # El farol y sus partes
 ```
 
-Con los valores por defecto de los encabezados, esto produce la secuencia clásica: la página de parte en una página impar, la página par siguiente en blanco y el capítulo en la siguiente página impar. La página se marca como `role: 'part'`, para que las cabeceras y los pies puedan omitirla, y `{partTitle}` / `{partNumber}` se sustituyen por la parte en curso en todas las páginas siguientes. Consulta [Partes](/es/docs/configuration-styles#partes) en la referencia de la configuración.
+Con la configuración habitual de capítulos, esto genera el ritmo editorial clásico: portadilla de parte en página impar, reverso par en blanco y arranque del capítulo en la siguiente impar. La página recibe `role: 'part'` para que cabeceras y pies puedan ocultarse allí, y a partir de ese momento `{partTitle}` y `{partNumber}` reflejan la parte activa en todo el libro. Consulta [Partes](/es/docs/configuration-styles#partes) en la referencia de configuración.
 
-Una línea de apertura o de cierre no necesita una línea en blanco delante: si está pegada justo debajo de un párrafo, una lista o una cita, termina ese bloque. Un contenedor que queda abierto al final del documento se cierra ahí automáticamente, y el Sandbox muestra un aviso **Contenedor sin cerrar** que apunta a la línea de apertura. Un `:::` suelto, sin ningún contenedor abierto, se deja en el texto como un párrafo visible, en lugar de eliminarse sin aviso.
+No hace falta dejar líneas en blanco antes de abrir ni de cerrar un contenedor: si va pegado a un párrafo, una lista o una cita, cierra automáticamente ese bloque. Si olvidas cerrar un contenedor antes del final del documento, Postext lo cierra al final y el Sandbox muestra el aviso **Contenedor sin cerrar** señalando la línea de apertura. A la inversa, un `:::` suelto sin ningún contenedor abierto se conserva como párrafo visible para que nada desaparezca sin avisarte.
 
 ### `:::columns`
 
-Un grupo `:::columns{count=2}` … `:::` compone los bloques que hay entre sus dos líneas en `count` columnas del mismo ancho (de 2 a 6), y el texto que sigue vuelve a ocupar todo el ancho. Dentro de un `:::callout`, las columnas se reparten el ancho interior del recuadro, separadas por el `columnGap` del estilo, con la tipografía de texto y de listas del recuadro, y el recuadro crece hasta la altura de la columna más alta. En el texto corrido (desde postext 1.25), se reparten la columna de texto, separadas por una línea del texto base, y los bloques conservan la tipografía propia del texto; con `span="page"`, en una página de varias columnas, el grupo corta la página en una banda, igual que un recuadro a ancho de página: las columnas de encima se cierran a la misma altura, el grupo se compone a lo ancho del área de contenido (separado por el medianil) y el texto continúa debajo en todas las columnas. En una página de una sola columna, `span="page"` lo compone en la columna. Los encabezados de un grupo conservan su estilo, su número y su entrada en el índice; una nota al pie citada en él va al pie de la columna de texto, y las figuras que cita flotan como siempre.
+Cuando quieres repartir una lista larga, unos apuntes breves o un texto bilingüe en varias columnas sin cambiar la retícula de todo el libro, envuélvelos en `:::columns{count=2}` … `:::`. El bloque divide el espacio en `count` columnas iguales (de 2 a 6) y, al cerrarse, el flujo retoma el ancho normal.
+
+Su comportamiento se adapta al entorno donde lo escribas:
+
+- **Dentro de un `:::callout`:** reparte el ancho interior del recuadro usando su `columnGap` y su tipografía de texto y listas, y el recuadro crece hasta la altura de la columna más larga.
+- **En el texto corrido (desde postext 1.25):** divide la columna actual con una separación por defecto de una línea del texto base, manteniendo la tipografía normal del texto.
+- **A todo el ancho (`span="page"`):** en páginas multicolumna, funciona como un corte en banda igual que un recuadro a ancho de página —cierra las columnas superiores a la misma altura, compone el grupo a lo ancho de la caja de texto separado por el medianil y retoma las columnas debajo—. En páginas de una sola columna equivale a ocupar la columna.
+
+Los encabezados dentro de `:::columns` conservan su estilo, numeración y entrada en el índice; las notas al pie viajan al pie de la columna de texto, y las figuras flotan con normalidad.
 
 <table>
   <thead>
@@ -212,42 +230,44 @@ Un grupo `:::columns{count=2}` … `:::` compone los bloques que hay entre sus d
   <tbody>
     <tr>
       <td><code>count</code></td>
-      <td>Cuántas columnas, de 2 a 6. Por defecto, 2.</td>
+      <td>Número de columnas, entre 2 y 6. Por defecto, 2.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
-      <td>El espacio entre las columnas, como longitud (<code>12pt</code>, <code>1em</code>, <code>4mm</code>). Por defecto: en un recuadro, el <code>columnGap</code> del estilo del recuadro; en la columna de texto, una línea del texto base, y a lo ancho de la página, <code>layout.gutterWidth</code>.</td>
+      <td>Separación entre columnas expresada como longitud (<code>12pt</code>, <code>1em</code>, <code>4mm</code>). Por defecto toma <code>columnGap</code> dentro de un recuadro, una línea del texto base en el flujo normal y <code>layout.gutterWidth</code> con <code>span="page"</code>.</td>
     </tr>
     <tr>
       <td><code>rule</code></td>
-      <td>Traza un filete a lo largo de cada separación, con el color y el grosor de <code>layout.columnRule</code>: <code>:::columns&#123;count=3 rule&#125;</code>.</td>
+      <td>Dibuja un filete vertical entre columnas con el color y grosor de <code>layout.columnRule</code>: <code>:::columns&#123;count=3 rule&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>breaks</code></td>
-      <td>Los bloques con los que empieza cada columna a partir de la segunda, en lugar de igualar las columnas: <code>breaks="4"</code> empieza la segunda columna en el cuarto bloque del grupo (con más columnas, se usa una lista separada por comas). Más abajo se explica cómo se cuentan.</td>
+      <td>Fija manualmente con qué bloque empieza cada columna a partir de la segunda en vez de equilibrarlas automáticamente: <code>breaks="4"</code> inicia la segunda columna en el cuarto bloque (para más columnas, usa una lista separada por comas). Más abajo verás cómo se numeran los bloques.</td>
     </tr>
     <tr>
       <td><code>flow</code></td>
-      <td>Cómo sigue un grupo que no cabe: <code>snake</code> (el valor por defecto sin <code>breaks</code>) o <code>parallel</code> (el valor por defecto con <code>breaks</code>). Véase <a href="#partir-un-grupo">Partir un grupo</a>.</td>
+      <td>Define cómo se reparte el contenido si el grupo no cabe entero: <code>snake</code> (por defecto sin <code>breaks</code>) o <code>parallel</code> (por defecto con <code>breaks</code>). Consulta <a href="#partir-un-grupo">Partir un grupo</a>.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
-      <td>Solo en el texto corrido: <code>column</code> (el valor por defecto) o <code>page</code>.</td>
+      <td>Solo en el texto corrido: <code>column</code> (por defecto) o <code>page</code>.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
-      <td>El espacio encima del grupo, como longitud, igual que en <code>gap</code>. Se combina con el espacio pendiente encima del grupo; no se aplica en la cabeza de una columna ni cuando el grupo es lo primero de su recuadro. Desde postext 1.28.</td>
+      <td>Espacio superior como longitud (igual que <code>gap</code>). Se combina con el margen previo y se omite al comienzo de una columna o si el grupo abre su recuadro. Desde postext 1.28.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
-      <td>El espacio debajo del grupo, como longitud; <code>0</code> indica que no haya ninguno. En el texto corrido sustituye a la separación entre párrafos del texto base; en un recuadro, es el espacio antes del bloque siguiente. Desde postext 1.28.</td>
+      <td>Espacio inferior como longitud (<code>0</code> lo elimina por completo). En el texto corrido sustituye a la separación entre párrafos del texto base; en un recuadro, fija el margen antes del bloque siguiente. Desde postext 1.28.</td>
     </tr>
   </tbody>
 </table>
 
-Un grupo que cabe entero se corta por donde mejor se igualan sus columnas (entre bloques, o entre las líneas de un párrafo o de un elemento de lista, cuyo final continúa en la cabeza de la columna siguiente sin su viñeta), salvo que `breaks` fije dónde empieza cada columna; en ese caso no se corta ningún párrafo (por ejemplo, una columna de texto junto a una columna con una figura). Un corte dentro de un párrafo o de un elemento de lista deja al menos `bodyText.widowMinLines` de sus líneas al pie de la columna y `bodyText.orphanMinLines` en la cabeza de la siguiente (dos de cada por defecto; una, si `avoidWidows` o `avoidOrphans` está desactivado), y el espacio que precede a un bloque desaparece en la cabeza de una columna. De los cortes que permiten estas reglas, el grupo elige aquel cuya columna más alta es la más baja, así que dos párrafos de seis y cinco líneas quedan 6 | 5, nunca 5 | 1 + 5 (desde postext 1.39).
+Cuando el grupo cabe entero en el espacio disponible, el motor busca el punto de corte que mejor equilibra la altura de todas las columnas —ya sea entre bloques o en mitad de un párrafo o elemento de lista, cuya continuación aparece en la siguiente columna sin repetir viñeta—. Si has especificado `breaks`, en cambio, se respetan tus cortes fijos y no se parte ningún párrafo (muy útil para emparejar una columna de explicación junto a una columna con una figura).
 
-**El espacio alrededor de un grupo.** En el texto corrido, a un grupo le sigue la separación entre párrafos del texto base (una línea si hay `bodyText.paragraphSpacing`, y nada si no lo hay), y dentro de un recuadro, ningún espacio propio. `marginTop` y `marginBottom`, en la línea de apertura, lo fijan: `:::columns{count=3 span="page" marginBottom="0.75em"}`. Cada uno es un mínimo que se combina con el espacio que el bloque vecino reserva para sí, como los márgenes de un recuadro. En el texto corrido, el flujo vuelve a la rejilla base debajo del grupo, así que el espacio resulta en líneas enteras, y un grupo dividido entre columnas o páginas aplica el margen superior a su primera parte y el inferior a la última. Un `em` es el cuerpo del texto en el que está el grupo; un valor que no sea una longitud, o uno negativo, se ignora.
+Si el equilibrado divide un párrafo o un elemento de lista, respeta al menos `bodyText.widowMinLines` líneas al pie de una columna y `bodyText.orphanMinLines` en la cabeza de la siguiente (dos de cada por defecto, o una si `avoidWidows` / `avoidOrphans` está desactivado), y descarta el espacio superior de cualquier bloque que caiga al principio de columna. Entre todos los cortes válidos, elige siempre el que minimiza la columna más alta: así dos párrafos de seis y cinco líneas quedan siempre 6 | 5 y nunca 5 | 1 + 5 (desde postext 1.39).
+
+**El espacio alrededor de un grupo.** En el texto corrido, tras un bloque `:::columns` se aplica la separación normal entre párrafos (una línea si `bodyText.paragraphSpacing` está activo, o ninguna si no); dentro de un recuadro no añade margen extra. Con `marginTop` y `marginBottom` puedes ajustarlo a medida (`:::columns{count=3 span="page" marginBottom="0.75em"}`). Ambos actúan como mínimos que se fusionan con el margen del bloque vecino, igual que en los recuadros. En el texto corrido, el flujo retoma la rejilla base al salir del grupo, así que el espacio final se redondea a líneas enteras; si el grupo se parte entre páginas o columnas, `marginTop` aplica solo al primer tramo y `marginBottom` al último. Aquí `1em` equivale al cuerpo del texto contenedor; los valores negativos o inválidos se ignoran.
 
 ```md
 :::callout{type="summary"}
@@ -259,7 +279,7 @@ Un grupo que cabe entero se corta por donde mejor se igualan sus columnas (entre
 :::
 ```
 
-**Cómo cuenta `breaks`.** `breaks` numera por orden los bloques del grupo (párrafos, elementos de lista, que cuentan como un bloque cada uno, fórmulas en bloque, figuras y tablas), y un `:::callout` anidado cuenta como un solo bloque, contenga los que contenga. Las directivas no son bloques: un `:::space` entre dos estrofas no altera la cuenta. Se ignora un número menor que 2, mayor que el último bloque del grupo o que no vaya detrás del corte anterior. Dentro de un grupo, `:::space` separa dos bloques como en cualquier otro punto de un recuadro, y desaparece al principio del grupo y en la cabeza de cada una de sus columnas (en una posición de `breaks` o en un corte para igualar columnas); para que el grupo empiece más abajo, pon el espacio antes de la línea de apertura `:::columns`. Así, dos columnas con los mismos espacios quedan alineadas estrofa a estrofa:
+**Cómo cuenta `breaks`.** La numeración de `breaks` cuenta cada bloque real del grupo por orden: párrafos, elementos de lista (cada ítem cuenta como uno), fórmulas en bloque, figuras y tablas; un `:::callout` anidado cuenta siempre como un único bloque sin importar cuánto contenido lleve dentro. Las directivas no alteran la cuenta: un `:::space` entre dos estrofas no suma. Cualquier número menor que 2, mayor que el total de bloques o que no sea estrictamente mayor que el corte anterior se ignora. Dentro del grupo, `:::space` funciona como en cualquier recuadro y desaparece al principio del grupo o en la cabeza de una columna (ya sea por `breaks` o por equilibrado); si necesitas bajar el grupo entero, pon `:::space` antes de abrir `:::columns`. Gracias a esto, dos columnas paralelas con los mismos espacios quedan perfectamente alineadas estrofa a estrofa:
 
 ```md
 :::callout{type="verso"}
@@ -283,16 +303,16 @@ The keeper sleeps by day.
 :::
 ```
 
-Aquí, el cuarto bloque, «The lamp…», abre la segunda columna; las dos líneas `:::space` no cuentan y dejan el mismo espacio en las dos columnas.
+En este ejemplo, el cuarto bloque («The lamp…») abre la segunda columna, y las dos directivas `:::space` dejan exactamente la misma pausa en ambas lenguas sin alterar la cuenta.
 
 #### Partir un grupo
 
-Desde postext 1.25, un grupo que no cabe en el espacio del que dispone (lo que queda de su columna en el texto corrido, o la parte de un recuadro que se parte, con `keepTogether: false` o porque el recuadro es más alto que una columna) se corta entre sus columnas y continúa en la columna o la página siguiente; si el grupo está en un recuadro, continúa en un recuadro propio:
+Desde postext 1.25, si un bloque `:::columns` no cabe en el hueco restante (de la columna actual o de un recuadro divisible con `keepTogether: false` o más alto que una columna), el motor lo divide y continúa en la columna o página siguiente —dentro de su propia continuación de recuadro si venía en uno—. El atributo `flow` decide cómo fluye ese corte:
 
-- **`flow="snake"`**, el valor por defecto sin `breaks`: los bloques del grupo corren como una sola tira continua, igual que el texto de una noticia de periódico. Una parte que continúa llena sus columnas una tras otra, tan igualadas como permitan los cortes, que se hacen entre bloques o entre las líneas de un párrafo o de un elemento de lista (con al menos `layout.boxChildSplitMinLines` líneas a cada lado, dos por defecto); la última parte se iguala como un grupo entero.
-- **`flow="parallel"`**, el valor por defecto con `breaks`: cada serie de bloques que empieza en un corte es una corriente que conserva su propia columna. Una parte llena cada corriente hasta donde le permite su espacio, y cada corriente continúa en la misma columna de la parte siguiente, de modo que un poema y su traducción compuestos uno al lado del otro quedan igualados estrofa a estrofa. Un grupo paralelo sin `breaks` continúa como un grupo en serpentina (`snake`).
+- **`flow="snake"`** (por defecto sin `breaks`): el texto corre en serpentina de arriba abajo y de columna en columna, como una noticia de prensa. Cada tramo intermedio llena sus columnas equilibrándolas al máximo (cortando entre bloques o dentro de párrafos y listas respetando `layout.boxChildSplitMinLines`, dos líneas por defecto), y el último tramo se equilibra como un bloque completo.
+- **`flow="parallel"`** (por defecto con `breaks`): cada columna definida por `breaks` funciona como una pista independiente que mantiene su posición de una página a otra. Así, un poema y su traducción en paralelo avanzan sincronizados página tras página. Si activas `flow="parallel"` sin `breaks`, el comportamiento recae en `snake`.
 
-Un recuadro anidado dentro de un grupo se mantiene entero y pasa a la parte siguiente, y un grupo dentro de un recuadro anidado nunca se corta. Un grupo que cabe se compone exactamente igual que antes. `layout.flowColumns: false` conserva las reglas de postext 1.24: un bloque fuera de un recuadro se ignora y un grupo nunca se corta; los libros guardados antes de la 1.25 que contienen un grupo `:::columns` se leen así. El Sandbox avisa de un `flow` desconocido (**Flujo de columnas desconocido**) y de las columnas más estrechas que seis cuadratines de su texto (**Columnas demasiado estrechas**).
+Un recuadro anidado dentro de `:::columns` no se parte y pasa entero al tramo siguiente; a la inversa, un `:::columns` dentro de un recuadro anidado nunca se divide. Si el grupo cabe completo, se maqueta exactamente igual que antes. La opción `layout.flowColumns: false` restaura la conducta de postext 1.24 (ignora `:::columns` fuera de recuadros y nunca los parte), y se activa automáticamente al abrir libros guardados antes de la 1.25 que ya usen `:::columns`. El Sandbox te avisa si escribes un `flow` no reconocido (**Flujo de columnas desconocido**) o si las columnas resultan más estrechas que seis cuadratines de su cuerpo (**Columnas demasiado estrechas**).
 
 ```md
 ## Breves
@@ -306,9 +326,9 @@ Un recuadro anidado dentro de un grupo se mantiene entero y pasa a la parte sigu
 :::
 ```
 
-La línea de apertura de un `:::callout` también admite `label="…"`: el texto que un estilo con pestaña `label` imprime en la esquina superior del recuadro (`:::callout{type="recuadro" label="RECUADRO 1-1" title="La regla del octeto"}`). Cualquier otro atributo de la línea de apertura lo lee el diseño del estilo, si lo tiene: `:::callout{type="tarjeta" kicker="Nota"}` da a sus textos `{attr.kicker}`, y `{boxText}` imprime el contenido del propio recuadro (véase [Configuración › Diseños de recuadro](/es/docs/configuration-callouts#diseños-de-recuadro)).
+Aprovechando la sintaxis de apertura de `:::callout`, recuerda que también admite `label="…"` para estilos con pestaña superior (`:::callout{type="recuadro" label="RECUADRO 1-1" title="La regla del octeto"}`). Cualquier otro atributo personalizado que escribas ahí queda disponible para el diseño del recuadro: por ejemplo, `:::callout{type="tarjeta" kicker="Nota"}` expone `{attr.kicker}`, mientras `{boxText}` inserta el contenido del recuadro (consulta [Configuración › Diseños de recuadro](/es/docs/configuration-callouts#diseños-de-recuadro)).
 
-Un `:::callout` dentro de otro es un recuadro independiente: por ejemplo, una ficha de ejercicios con recuadros para las respuestas. Tiene su propio estilo (fondo, borde, radio, relleno, título, icono), ocupa todo el ancho interior del recuadro exterior y se apila entre sus demás bloques; su `span` y su `placement` se ignoran, porque un recuadro anidado siempre fluye dentro del que lo contiene. Cada línea de cierre cierra el recuadro abierto más interior:
+También puedes anidar un `:::callout` dentro de otro —muy práctico en fichas de actividades que llevan casillas de respuesta—. El recuadro interior conserva su propio estilo (fondo, borde, radio, relleno, título e icono), ocupa todo el ancho útil del recuadro padre y se apila entre sus demás bloques; sus atributos `span` y `placement` se ignoran porque siempre fluye dentro del contenedor exterior. Como siempre, cada `:::` cierra el recuadro más interno:
 
 ```md
 :::callout{type="ficha"}
@@ -324,11 +344,11 @@ Un segundo recuadro de respuesta.
 :::
 ```
 
-Cuando el recuadro exterior se parte entre columnas o páginas (con `keepTogether: false`, o porque es más alto que una columna), un recuadro anidado pasa entero al fragmento siguiente, salvo que su propio estilo permita partirlo también; cada fragmento vuelve a dibujar los marcos que contiene, y un recuadro anidado que continúa pierde su icono y, salvo que su estilo lo repita (`repeatTitle`), también su título.
+Si el recuadro exterior se parte entre columnas o páginas (con `keepTogether: false` o por superar la altura de columna), un recuadro anidado viaja entero al tramo siguiente salvo que su propio estilo también permita dividirlo. Cada tramo vuelve a cerrar sus marcos, y la continuación de un recuadro anidado prescinde del icono y del título salvo que su estilo active `repeatTitle`.
 
 ### `:::paper`
 
-Un libro puede cambiar de papel en una serie de páginas: un cuadernillo de láminas en estucado brillo dentro de un libro impreso en papel offset sin estucar, un encarte en cartulina, unas hojas de papel de color. Para ello, ese contenido se encierra en un contenedor `:::paper`:
+Muchos libros combinan distintos soportes físicos: un cuadernillo de láminas en estucado brillo dentro de una novela en papel offset, un encarte de cartulina o unas páginas tintadas. Para declararlo en tu manuscrito, envuelve esas secciones en `:::paper`:
 
 ```md
 :::paper{type=coatedGloss grammage=130}
@@ -338,9 +358,9 @@ Un libro puede cambiar de papel en una serie de páginas: un cuadernillo de lám
 :::
 ```
 
-Un papel ocupa hojas enteras, así que el contenido que hay entre las dos líneas empieza en una página nueva, y lo que sigue al `:::` de cierre también. Si la serie termina el documento, no deja ninguna página en blanco detrás. Las figuras y tablas citadas dentro de la serie se colocan antes de que se cierre. Todas las páginas compuestas con contenido del contenedor indican el papel en la maquetación (`VDTPage.paper`, con los atributos tal como se escriben en la línea de apertura); las páginas de fuera no indican nada. El visor Folio lee este dato y dibuja esas hojas con el color, la superficie, el grosor y la rigidez del papel. Las salidas de canvas, PDF y HTML lo ignoran: las páginas se componen y se imprimen como cualquier otra.
+Como en imprenta un cambio de papel afecta a hojas enteras, el bloque arranca siempre en página nueva y el texto posterior al `:::` de cierre también salta a una nueva página (sin añadir página en blanco si el bloque cierra el documento). Todas las figuras y tablas citadas dentro se colocan antes del cierre. En la salida estructurada, esas páginas llevan el objeto `VDTPage.paper` con los atributos escritos en la apertura, mientras las demás quedan sin especificar. El visor Folio interpreta estos datos para simular el tono, el acabado, el grosor y la rigidez del papel; los backends de canvas, PDF y HTML los ignoran y componen las páginas normalmente.
 
-Los atributos son los de los ajustes `folio.paper`, y todos son opcionales. Un atributo que no se escribe en la línea de apertura sigue el papel del documento y, en su defecto, los valores por defecto del tipo de papel:
+Todos los atributos coinciden con `folio.paper` y son opcionales: si omites alguno, hereda el papel general del libro o los valores predefinidos del `type` elegido:
 
 <table>
   <thead>
@@ -352,44 +372,44 @@ Los atributos son los de los ajustes `folio.paper`, y todos son opcionales. Un a
   <tbody>
     <tr>
       <td><code>type</code></td>
-      <td>El papel: <code>uncoated</code>, <code>bookWove</code>, <code>coatedMatte</code>, <code>coatedSilk</code>, <code>coatedGloss</code>, <code>bible</code>, <code>newsprint</code>, <code>cardStock</code>, <code>board</code>. Fija los valores por defecto de los atributos siguientes.</td>
+      <td>Clase de papel: <code>uncoated</code>, <code>bookWove</code>, <code>coatedMatte</code>, <code>coatedSilk</code>, <code>coatedGloss</code>, <code>bible</code>, <code>newsprint</code>, <code>cardStock</code> o <code>board</code>. Establece los valores por defecto del resto de propiedades.</td>
     </tr>
     <tr>
       <td><code>grammage</code></td>
-      <td>Gramaje en g/m², un número mayor que 0. Un papel más pesado es más grueso, más rígido y más opaco.</td>
+      <td>Gramaje en g/m² (número mayor que 0). Cuanto mayor sea, más gruesa, rígida y opaca será la hoja.</td>
     </tr>
     <tr>
       <td><code>bulk</code></td>
-      <td>Grosor por gramaje (mano), en cm³/g, un número mayor que 0 (grosor en µm = gramaje × mano).</td>
+      <td>Mano o volumen específico en cm³/g (número mayor que 0; el grosor en µm resulta de multiplicar gramaje × mano).</td>
     </tr>
     <tr>
       <td><code>finish</code></td>
-      <td>El acabado de la superficie: <code>auto</code>, <code>uncoated</code>, <code>matte</code>, <code>silk</code>, <code>gloss</code>.</td>
+      <td>Acabado superficial: <code>auto</code>, <code>uncoated</code>, <code>matte</code>, <code>silk</code> o <code>gloss</code>.</td>
     </tr>
     <tr>
       <td><code>texture</code></td>
-      <td>El relieve de la superficie: <code>auto</code>, <code>smooth</code>, <code>vellum</code>, <code>wove</code>, <code>laid</code>, <code>linen</code>, <code>felt</code>.</td>
+      <td>Textura o relieve: <code>auto</code>, <code>smooth</code>, <code>vellum</code>, <code>wove</code>, <code>laid</code>, <code>linen</code> o <code>felt</code>.</td>
     </tr>
     <tr>
       <td><code>textureStrength</code></td>
-      <td>Cuánto se nota la textura, de 0 a 2.</td>
+      <td>Intensidad de la textura, de 0 a 2.</td>
     </tr>
     <tr>
       <td><code>shade</code></td>
-      <td>El color del papel: <code>#rgb</code>, <code>#rrggbb</code> o el id de una entrada de <code>colorPalette</code>.</td>
+      <td>Tono del papel: <code>#rgb</code>, <code>#rrggbb</code> o un identificador de <code>colorPalette</code>.</td>
     </tr>
     <tr>
       <td><code>showThrough</code></td>
-      <td><code>true</code> o <code>false</code>: si la página del reverso se transparenta un poco. Un <code>showThrough</code> sin valor equivale a <code>true</code>.</td>
+      <td><code>true</code> o <code>false</code>: indica si se transparenta ligeramente el reverso de la hoja. Escrito sin valor equivale a <code>true</code>.</td>
     </tr>
   </tbody>
 </table>
 
-Un `:::paper` dentro de otro solo cambia los atributos que escribe, y también empieza y termina con un salto de página. Dentro de un `:::callout`, las líneas `:::paper` se ignoran. Un valor que el motor no puede leer se descarta, y el Sandbox lo muestra con el aviso **Atributo de papel no válido** (`paperAttributeInvalid` en los `contentWarnings` del documento).
+Un `:::paper` anidado dentro de otro modifica solo los atributos que declares y también abre y cierra con salto de página. Dentro de un `:::callout`, en cambio, las líneas `:::paper` se ignoran. Si algún valor no es válido, se descarta y el Sandbox muestra **Atributo de papel no válido** (`paperAttributeInvalid` en `contentWarnings`).
 
 ### `:::diecut`
 
-Un troquel pertenece a la forma del libro: su contorno, su tamaño y su sitio en la página son una forma de troquel de la configuración (`dieCuts.shapes`, véase [Tintas especiales y troqueles](/es/docs/special-inks-die-cuts#formas-de-troquel)). Cuando es el contenido el que decide qué páginas se troquelan, se encierra en un contenedor `:::diecut` que nombra el troquel:
+Las formas de troquel —su contorno, dimensiones y posición— se definen en la configuración del libro (`dieCuts.shapes`; consulta [Tintas especiales y troqueles](/es/docs/special-inks-die-cuts#formas-de-troquel)). Cuando prefieres que sea el propio flujo del manuscrito el que marque qué páginas llevan una ventana o corte troquelado, enciérralas en `:::diecut`:
 
 ```md
 :::diecut{die=window}
@@ -398,13 +418,13 @@ Por la ventana, el jardín de la página siguiente.
 :::
 ```
 
-Cada página compuesta con contenido del contenedor la corta el troquel, y también la otra cara de cada hoja en que cae, en espejo. Como con `:::paper`, el contenido empieza en una página nueva, y lo que sigue al `:::` de cierre también. Un `:::diecut` dentro de otro corta el troquel del interior. `die` es el único atributo. Un troquel que no está en `dieCuts.shapes` no corta nada: las páginas se siguen componiendo aparte, y el Sandbox muestra el aviso **Forma de troquel desconocida** (`dieCutUnknown` en los `contentWarnings` del documento). Para troquelar páginas por su número, usa `dieCuts.pages`.
+Cada página generada dentro del contenedor —y en espejo el reverso de esa misma hoja— recibe el corte indicado. Igual que `:::paper`, abre y cierra con salto de página. Si anidas un `:::diecut` dentro de otro, prevalece el troquel interior. `die` es el único atributo admitido. Si nombras una forma que no existe en `dieCuts.shapes`, las páginas siguen componiéndose aparte sin corte alguno y el Sandbox avisa con **Forma de troquel desconocida** (`dieCutUnknown` en `contentWarnings`). Si en lugar de asociarlo al contenido prefieres troquelar números de página fijos, utiliza `dieCuts.pages`.
 
 ### `:::pagebreak`
 
-Por sí sola, la directiva no fuerza ninguna paridad: solo hace que el bloque siguiente empiece en una página nueva. Úsala para terminar un prólogo, para que una dedicatoria vaya en su propia página o para marcar el final de una sección. Si en el mismo punto se quieren un salto de página y un reinicio de la numeración, escribe `:::pagebreak` y después `:::numbering`: el cambio de numeración se aplica en la página nueva que acaba de crear `:::pagebreak`.
+Usada sin atributos, `:::pagebreak` envía el siguiente bloque al inicio de una página nueva sin imponer paridad. Es perfecta para cerrar un prólogo, aislar una dedicatoria en su propia página o marcar el fin de una sección. Si además quieres reiniciar la numeración justo ahí, escribe `:::pagebreak` seguido de `:::numbering`: el cambio se aplicará directamente a la página recién abierta.
 
-Un salto de página en una página todavía vacía no hace nada, así que nunca añade una página en blanco. Tampoco sustituye al `breakBefore` de un encabezado que vaya justo detrás (el nivel 1 lo tiene por defecto): el encabezado aplica igualmente su paridad, lo que puede añadir una página en blanco detrás de la que abrió la directiva. Para que un encabezado empiece justo ahí, desactiva su salto (véase **Configuración → Estilos de encabezado**). Detrás de un encabezado de portada que llena su página, el salto es opcional: la portada ya ocupa el resto de su página, tanto en las disposiciones de una columna como en las de varias, y un `:::pagebreak` justo detrás no hace ningún daño. Solo es necesario detrás de una portada cuyo diseño termina antes del pie de la página, cuando el texto debe empezar de todos modos en la página siguiente (véase **Configuración → Altura reservada**).
+Si la página actual todavía está vacía, `:::pagebreak` no hace nada, de modo que nunca introduce blancos accidentales. Eso sí, no anula el `breakBefore` de un encabezado que venga inmediatamente después (algo activo por defecto en los H1): ese encabezado seguirá imponiendo su propia paridad, lo que podría intercalar una página en blanco detrás de la creada por la directiva. Si quieres que el encabezado arranque justo donde pusiste el salto, desactiva su `breakBefore` (consulta **Configuración → Estilos de encabezado**). Tras una portada de capítulo que ya llena toda su página, poner `:::pagebreak` es opcional e inofensivo tanto en una como en varias columnas; solo resulta necesario cuando el diseño de apertura termina antes del pie de página y deseas forzar que el cuerpo comience en la página siguiente (consulta **Configuración → Altura reservada**).
 
 ```md
 El capítulo anterior termina aquí.
@@ -414,7 +434,7 @@ El capítulo anterior termina aquí.
 # Un nuevo capítulo
 ```
 
-El indicador `center` (`:::pagebreak{center}`, que se desactiva con `center=false`) centra el texto de la página que abre el salto entre la cabeza y el pie de la caja de texto (a lo ancho de la página, en texto vertical): el ページの左右中央 del título de una parte o de una dedicatoria japonesa. Los flotantes, las notas y los titulillos se quedan donde están, y una página que ya está llena no cambia. El indicador no termina la página: ciérrala con otro `:::pagebreak`.
+Añadiendo la bandera `center` (`:::pagebreak{center}`, desactivable con `center=false`), centras el contenido de esa página entre la cabeza y el pie de la caja de texto —o horizontalmente en texto vertical, al estilo del ページの左右中央 usado en títulos de parte y dedicatorias japonesas—. Los flotantes, las notas y los titulillos no se mueven, y una página ya llena permanece igual. Ten en cuenta que `center` no cierra la página por sí solo: ciérrala con otro `:::pagebreak`.
 
 ```md
 :::pagebreak{center}
@@ -426,28 +446,28 @@ El indicador `center` (`:::pagebreak{center}`, que se desactiva con `center=fals
 
 #### Atributo `parity`
 
-El atributo `parity` acepta los mismos cinco valores que `headings.levels[*].breakBefore.parity`:
+`parity` admite los mismos cinco valores que `headings.levels[*].breakBefore.parity`:
 
-- `'any'`: el valor por defecto; no hay ninguna restricción de paridad, y el salto simplemente abre una página nueva.
-- `'odd'` / `'even'`: la página nueva se abre en el lado pedido de la doble página; solo se inserta una página en blanco si la página siguiente cae en el lado equivocado.
-- `'always-odd'` / `'always-even'`: garantizan al menos una página separadora en blanco entre el contenido anterior y la página nueva, y después aplican la paridad. La página separadora pertenece al capítulo **anterior**; cualquier página de relleno de paridad adicional pertenece a lo que viene después.
+- `'any'` (por defecto): abre simplemente la siguiente página disponible, sin restricción de lado.
+- `'odd'` / `'even'`: asegura que la página nueva sea impar o par, intercalando una página en blanco solo si hace falta.
+- `'always-odd'` / `'always-even'`: intercala siempre al menos una página separadora en blanco antes de comprobar la paridad. Esa primera página separadora pertenece al capítulo **anterior**, mientras que cualquier página adicional de ajuste de paridad pertenece al contenido siguiente.
 
 #### Pertenencia de las páginas en blanco
 
-El modelo `VDTPage` distingue los dos tipos de páginas en blanco que pueden introducir `:::pagebreak` (y `breakBefore`):
+El modelo `VDTPage` diferencia claramente por qué se generó cada página en blanco introducida por `:::pagebreak` o `breakBefore`:
 
-- `blankForParity: true`: se inserta para cumplir una restricción de paridad. En las cabeceras con `{chapterTitle}`, esta página muestra el título del capítulo **siguiente**, porque la página en blanco solo existe para llevar ese capítulo a la paridad correcta.
-- `blankForForce: true`: la página separadora obligatoria que añade un modo `'always-*'`. Pertenece al capítulo **anterior**: es una pausa deliberada al final del capítulo, no un relleno de paridad para el capítulo siguiente.
+- `blankForParity: true`: creada únicamente para que el nuevo capítulo caiga en página impar o par. En las cabeceras con `{chapterTitle}`, esta página lleva el título del capítulo **siguiente**.
+- `blankForForce: true`: la página separadora obligatoria que exige `'always-*'`. Pertenece al capítulo **anterior**, como una pausa editorial deliberada al cierre del bloque previo.
 
-Las mismas dos reglas deciden qué titulillos y qué paleta de una sección con estilo recibe una página en blanco; véase [Configuración › Estilos de encabezado](/es/docs/configuration-styles#estilos-de-encabezado).
+Este mismo criterio determina qué titulillos y qué paleta de sección con estilo hereda cada página en blanco (consulta [Configuración › Estilos de encabezado](/es/docs/configuration-styles#estilos-de-encabezado)).
 
 #### Excepción al inicio del documento
 
-Cuando `:::pagebreak` es lo primero del documento (o un encabezado con `breakBefore` lo provocaría), no se aplica la paridad mientras la primera página siga vacía. El bloque siguiente va a la página 1, tal como está escrito, sea cual sea la paridad pedida: no se añade al principio ninguna página en blanco innecesaria.
+Si `:::pagebreak` (o un encabezado con `breakBefore`) aparece al principio absoluto del documento mientras la página 1 sigue vacía, se ignora la paridad solicitada: el contenido arranca directamente en la página 1 sin generar páginas en blanco innecesarias por delante.
 
 ### `:::numbering`
 
-`:::numbering` es la forma de reiniciar el contador de páginas a mitad del documento. El ejemplo típico de un libro:
+Con `:::numbering` cambias el formato o reinicias el contador de páginas en medio de un libro. El caso clásico es pasar de números romanos en los preliminares a números arábigos en el primer capítulo:
 
 ```md
 ---
@@ -464,13 +484,13 @@ title: "Un libro con páginas preliminares"
 # Capítulo 1
 ```
 
-Las páginas del prefacio se numeran `i`, `ii`, `iii`, …; el primer capítulo empieza en una página impar numerada `1`.
+Así, el prefacio saldrá numerado `i`, `ii`, `iii`…, y el Capítulo 1 arrancará en página impar numerada `1`.
 
-Los cambios que solo afectan al formato (sin `startAt`) no reinician el contador: sirven, por ejemplo, para pasar de `lower-alpha` a `upper-alpha` sin volver a empezar.
+Si cambias `format` sin indicar `startAt`, la numeración continúa sin reiniciarse (por ejemplo, para pasar de `lower-alpha` a `upper-alpha` manteniendo el valor actual).
 
-`format` acepta cualquier grafía de un formato de numeración: `roman-lower` e `i` funcionan igual que `lower-roman`; `arabic`, igual que `decimal`, y `一` y `あ`, igual que `japanese-informal` y `hiragana` (véase [Configuración › Grafías de los formatos de numeración](/es/docs/configuration-page-layout#grafías-de-los-formatos-de-numeración)). Un valor que no sea ninguno de ellos deja el formato como estaba, y el Sandbox lo marca con un aviso.
+El atributo `format` admite cualquiera de los alias de numeración: `roman-lower` e `i` equivalen a `lower-roman`; `arabic` equivale a `decimal`, y `一` y `あ` equivalen a `japanese-informal` e `hiragana` (consulta [Configuración › Grafías de los formatos de numeración](/es/docs/configuration-page-layout#grafías-de-los-formatos-de-numeración)). Si escribes un valor no reconocido, el formato no cambia y el Sandbox muestra un aviso.
 
-`lines` reinicia la cuenta de la [numeración de líneas](/es/docs/configuration-notes-references#numeración-de-líneas), no el contador de páginas: la siguiente línea que se cuenta lleva el número dado, diga lo que diga `lineNumbers.restart`. Un valor que no es un número entero igual o mayor que 0 se ignora.
+Por otro lado, `lines` no toca el número de página sino el contador de la [numeración de líneas](/es/docs/configuration-notes-references#numeración-de-líneas): la siguiente línea contada toma exactamente el número que indiques, por encima de `lineNumbers.restart`. Los valores que no sean enteros mayores o iguales a 0 se ignoran.
 
 ```md
 ## Acto II
@@ -480,7 +500,7 @@ Los cambios que solo afectan al formato (sin `startAt`) no reinician el contador
 
 ### `:::space`
 
-`:::space` deja espacio vertical entre dos bloques: para separar una línea final del texto que la precede, para bajar un poco un epígrafe o una firma, o para abrir un *blanco de separación* entre dos fragmentos de texto. Las líneas en blanco de más en el Markdown no tienen ese efecto: como en cualquier Markdown, una serie de líneas en blanco es un único separador de párrafos, y así un documento no cambia de maquetación cuando un editor o un formateador añade o elimina espacios.
+En Markdown, apilar varias líneas en blanco no añade más espacio vertical: todas se colapsan en un solo salto de párrafo para que el formateo del archivo nunca altere la maquetación por accidente. Cuando realmente necesitas un respiro vertical —un blanco de separación entre escenas, aire antes de una firma o hueco bajo un epígrafe—, pídelo explícitamente con `:::space`:
 
 ```md
 El último párrafo de la escena.
@@ -494,14 +514,14 @@ Empieza una escena nueva, una línea más abajo.
 Y aquí, dos líneas más abajo todavía.
 ```
 
-- **`lines`**: cuánto espacio, en líneas del texto base (la rejilla base). Por defecto, `1`. Con números enteros, todas las líneas de texto se mantienen en la rejilla, así que las columnas siguen alineadas en toda la página; una fracción (`lines=0.5`) se respeta exactamente, a costa de perder esa alineación hasta el siguiente bloque que vuelva a la rejilla. Un valor que no sea un número mayor que 0 y menor o igual que 20 se sustituye por una línea, y el Sandbox lo marca con un aviso (**Tamaño de espacio no válido**).
-- **Se suma.** El espacio se añade al margen que ya separa los dos bloques (el margen superior de un encabezado, el inferior de una lista), en lugar de combinarse con él. Dos líneas `:::space` seguidas suman dos líneas.
-- **Desaparece en los saltos**, como el `\vspace` de LaTeX: al principio de una columna o de una página se descarta, para que ninguna página empiece con un hueco, y si no cabe al pie de una columna, simplemente la termina, sin pasar el resto a la siguiente.
-- **El párrafo que le sigue va sin sangría.** Con `bodyText.indentAfterHeading` desactivado, un párrafo situado justo después de `:::space` pierde la sangría de primera línea, igual que detrás de un encabezado: es la convención habitual cuando el texto continúa después de una línea en blanco.
-- **Dentro de un recuadro** (o de un grupo `:::columns`), separa del mismo modo los elementos del recuadro, medido en las líneas del texto del propio recuadro. Antes del primer bloque del recuadro se descarta, como al principio de una columna (el relleno ya separa el contenido del marco), salvo en dos casos en los que sí deja ese espacio: justo debajo del título del recuadro y en un recuadro que no contiene nada más (un recuadro para responder, un espacio para escribir, medido en líneas). Siempre desaparece al principio de un grupo `:::columns`, en la cabeza de cada una de sus columnas y al principio de la parte de un recuadro partido que continúa en la columna o la página siguiente. Dentro de un contenedor `:::paragraphs`, funciona igual que entre los párrafos del texto base.
-- **La regla de mantener con el siguiente** lo tiene en cuenta: un encabezado seguido de `:::space` pasa a la columna siguiente si el espacio y las primeras líneas de su texto no caben debajo.
+- **`lines`:** altura del blanco expresada en líneas de la rejilla base (por defecto, `1`). Los valores enteros mantienen todas las columnas perfectamente alineadas en la rejilla; las fracciones como `lines=0.5` se respetan con exactitud, perdiendo la alineación hasta el próximo bloque que vuelva a engancharse a la rejilla. Cualquier valor fuera del rango `(0, 20]` se reemplaza por `1` con el aviso **Tamaño de espacio no válido** en el Sandbox.
+- **Es acumulativo:** se suma al margen que ya separa los dos bloques vecinos (como el margen superior de un encabezado o el inferior de una lista) en lugar de fundirse con ellos. Dos líneas `:::space` seguidas suman dos líneas.
+- **Desaparece en los saltos:** igual que `\vspace` en LaTeX, si cae al principio de una columna o página se descarta para evitar huecos en cabeza; si no cabe al final de una columna, simplemente cierra esa columna sin arrastrar el sobrante a la siguiente.
+- **Quita la sangría del párrafo siguiente:** si `bodyText.indentAfterHeading` está desactivado, el párrafo que sigue inmediatamente a `:::space` sale sin sangría de primera línea, siguiendo la tradición editorial tras un blanco de separación.
+- **Dentro de recuadros y contenedores:** en un `:::callout` o `:::columns`, se mide en las líneas del cuerpo propio del recuadro. Al principio del recuadro suele descartarse porque el relleno interior ya aporta separación, salvo en dos casos útiles: justo debajo del título del recuadro o en un recuadro que no contiene nada más (perfecto para crear huecos de respuesta medidos en líneas). Desaparece siempre al inicio de `:::columns`, en la cabeza de cada columna y en la continuación de un recuadro partido. Dentro de `:::paragraphs` se comporta igual que en el texto base.
+- **Respeta «mantener con el siguiente»:** si pones `:::space` detrás de un encabezado, el encabezado salta a la siguiente columna cuando el espacio más las primeras líneas del párrafo siguiente no caben debajo.
 
-El recuadro para la respuesta de una ficha de ejercicios es un recuadro cuyo único contenido es espacio: la pregunta en su título y cuatro líneas libres debajo.
+Si diseñas una ficha de ejercicios, puedes crear un recuadro vacío para escribir la respuesta colocando solo el título y unas líneas libres con `:::space`:
 
 ```md
 :::callout{type="respuesta" title="1. Nombra las tres partes del farol."}
@@ -509,16 +529,16 @@ El recuadro para la respuesta de una ficha de ejercicios es un recuadro cuyo ún
 :::
 ```
 
-Para un salto fijo en lugar de espacio, usa `:::columnbreak` o `:::pagebreak`.
+Cuando necesites un salto de columna o de página real en lugar de espacio vertical, utiliza `:::columnbreak` o `:::pagebreak`.
 
 
 ### `:::verse`
 
-Un poema. `:::verse` lo compone de una de estas dos maneras: **línea a línea**, como se imprime la mayoría de los poemas, o a la **manera árabe clásica** de una qaṣīda, con cada bayt en dos hemistiquios, uno junto al otro. Un poema cuyas líneas contienen un separador de hemistiquios (`||`, o un `\\` entre espacios) se compone a la manera árabe, y cualquier otro, línea a línea; `layout=lines` o `layout=bayt` en la línea de apertura elige una de las dos.
+La poesía exige respetar cada salto de verso, cada sangría y cada estrofa. El bloque `:::verse` soporta dos tradiciones tipográficas: la composición **línea a línea** habitual y la composición **a la manera árabe clásica** (qaṣīda), donde cada verso (*bayt*) se divide en dos hemistiquios enfrentados. Si alguna línea del bloque incluye el separador de hemistiquios (`||`, o `\\` entre espacios), el motor activa automáticamente el modo árabe; en caso contrario compone línea a línea. También puedes forzar cualquiera de los dos modos en la apertura con `layout=lines` o `layout=bayt`.
 
 #### Línea a línea
 
-Escribe el poema como se imprime: un verso por línea de Markdown, una línea en blanco entre estrofas y espacios delante de un verso para sangrarlo.
+Escribe el poema tal y como quieres verlo impreso: un verso por línea, una línea en blanco entre estrofas y espacios iniciales cuando quieras sangrar un verso:
 
 ```md
 :::verse
@@ -532,15 +552,15 @@ doncellas del su rocino.
 :::
 ```
 
-- **Versos.** Cada línea que no está en blanco es un verso, que se lee por sí solo como Markdown en línea: funcionan las cursivas, las versalitas, las notas y las referencias. Una serie de líneas en blanco es un solo cambio de estrofa.
-- **Sangrías.** Cada espacio inicial mide `indentStep`, 0,5 em por defecto, de modo que dos espacios sangran el verso un em; un tabulador cuenta cuatro espacios y un espacio ideográfico (U+3000), dos.
-- **Versos partidos.** Un verso un poco más ancho que la medida estrecha primero sus espacios entre palabras, hasta `bodyText.minWordSpacing` de su ancho natural (el límite hasta el que se estrecha el texto justificado), y se queda en una línea; `tighten=false` en la línea de apertura, o `bodyText.verse.tighten: false`, hace que se parta. Un verso que sigue sin caber se parte por un espacio entre palabras. Con `turnover=hang` (el valor por defecto), el resto cuelga en la línea siguiente, sangrado `hang` desde el inicio del propio verso: la `hangingIndent` del estilo de párrafo del poema o, si no la hay, 2 em (`bodyText.verse.hang`). Con `turnover=right`, se compone alineado con el final de la medida, detrás de un corchete de apertura (`turnoverMark`, `[` por defecto), como es costumbre en las ediciones inglesas y españolas. El verso no se divide con guion, salvo que su estilo de párrafo fije expresamente `hyphenation: true`. Un verso y su resto nunca quedan separados por un salto de columna o de página.
-- **Estrofas.** El espacio entre dos estrofas es una línea del interlineado del poema; `stanzaSpace=0.5` lo reduce a media línea, y una longitud (`stanzaSpace=6pt`) lo fija exactamente. Sobre la rejilla base, resulta en líneas enteras de la rejilla. Las columnas y las páginas se cortan preferentemente entre estrofas; dentro de una estrofa, según las reglas de viudas y huérfanas, que entonces cuentan las líneas de la estrofa. `keepStanzas=N` mantiene entera cualquier estrofa de N líneas o menos: un haiku lleva `keepStanzas=3`, y una tanka, `keepStanzas=5`.
-- **Posición.** El poema se centra en la medida tomando como referencia su verso más largo, con todos los versos alineados al principio del poema (`align=center`, lo habitual para un poema citado en un texto en prosa); `align=start` lo alinea con el principio de la medida, que es el valor por defecto en el texto vertical. El párrafo que presenta el poema mantiene su última línea junto a los primeros versos.
-- **Versos escalonados.** Un verso escrito como `+ …` empieza donde terminó el de arriba, un espacio más allá, como el verso que se reparten dos personajes en el teatro en verso. Escribe `\+` para un verso que empieza con un signo más.
-- **Líneas vacías.** Una línea que solo tiene una barra invertida (`\`) es una línea vacía de su estrofa: ocupa el sitio de una línea, no lleva número de línea y, en la [maquetación de edición](/es/docs/integration-editing#líneas-vacías-de-un-poema), tiene cursor. Una sola barra invertida al final de un verso lo termina y no se imprime (hasta postext 1.114 se imprimía); dos o más son texto. Una línea en blanco sigue terminando una estrofa.
-- **Cesuras.** Con `keepSpaces` en la apertura, una serie de dos o más espacios dentro de un verso conserva su anchura; sin él, los espacios se reducen a uno como en cualquier párrafo.
-- **Tipo de letra y dirección.** `style` indica un estilo de párrafo, que da la familia, el cuerpo, el interlineado, la `indent` y el espacio encima y debajo del poema. `dir` y `lang` fijan su dirección y su idioma: un poema en alfabeto latino dentro de un libro árabe (`dir=ltr`) se sangra desde su propio lado de inicio. En el texto vertical, cada verso es una columna, sangrada desde la cabeza.
+- **Versos:** cada línea no vacía es un verso independiente con soporte completo de formato en línea (cursivas, versalitas, notas y referencias). Varias líneas en blanco seguidas equivalen a una sola separación entre estrofas.
+- **Sangrías:** cada espacio inicial añade `indentStep` (0,5 em por defecto, así que dos espacios sangran 1 em). Un tabulador cuenta como cuatro espacios y un espacio ideográfico (U+3000) como dos.
+- **Versos largos:** si un verso excede ligeramente la medida, Postext intenta primero ajustar sus espacios entre palabras hasta `bodyText.minWordSpacing` (el mismo límite del texto justificado) para conservarlo en una línea; puedes evitar este ajuste con `tighten=false` o `bodyText.verse.tighten: false`. Si aun así no cabe, se parte en un espacio entre palabras. Con `turnover=hang` (por defecto), el resto cuelga en la línea inferior sangrado `hang` desde el comienzo del propio verso (la `hangingIndent` de su estilo de párrafo o 2 em en `bodyText.verse.hang`). Con `turnover=right`, el resto se alinea al final de la medida precedido de un corchete (`turnoverMark`, `[` por defecto), al modo clásico de las ediciones españolas e inglesas. Los versos nunca se dividen con guion salvo que su estilo de párrafo active expresamente `hyphenation: true`, y un verso partido nunca se separa entre columnas o páginas.
+- **Estrofas:** entre dos estrofas se deja una línea del interlineado del poema; `stanzaSpace=0.5` la reduce a la mitad y una longitud como `stanzaSpace=6pt` fija la medida exacta (ajustándose a líneas enteras sobre la rejilla base). Los saltos de columna o página prefieren caer entre estrofas; si tienen que cortar dentro de una, respetan las reglas de viudas y huérfanas sobre las líneas de la estrofa. Con `keepStanzas=N` mantienes indivisibles todas las estrofas de `N` versos o menos (por ejemplo, `keepStanzas=3` para haikus o `keepStanzas=5` para tankas).
+- **Posición:** por defecto el poema se centra en la medida a partir de su verso más largo, manteniendo todos los versos alineados por su borde inicial (`align=center`, la convención habitual en citas en prosa). Con `align=start` lo alineas directamente al margen inicial (que es el valor por defecto en texto vertical). Además, la última línea del párrafo introductorio se mantiene ligada a los primeros versos.
+- **Versos escalonados:** un verso que empieza por `+ ` arranca un espacio más allá de donde terminó el verso anterior, tal como se compone un verso repartido entre dos personajes en teatro. Para imprimir un signo más literal al principio de un verso, escribe `\+`.
+- **Líneas vacías:** una línea que contenga solo una barra invertida (`\`) inserta una línea vacía dentro de la misma estrofa: ocupa su espacio, no suma en la numeración de versos y ofrece posición de cursor en la [maquetación de edición](/es/docs/integration-editing#líneas-vacías-de-un-poema). Una sola barra invertida al final de un verso lo cierra sin imprimirse (hasta postext 1.114 sí se imprimía); dos o más se imprimen como texto. Una línea en blanco real sigue marcando cambio de estrofa.
+- **Cesuras:** añade `keepSpaces` en la apertura si necesitas conservar secuencias de dos o más espacios dentro de un verso; sin él, los espacios múltiples se reducen a uno como en prosa.
+- **Tipografía y dirección:** `style` aplica un estilo de párrafo (familia, cuerpo, interlineado, `indent` y márgenes superior e inferior), mientras `dir` y `lang` fijan la dirección y el idioma —por ejemplo, `dir=ltr` para un poema en alfabeto latino dentro de un libro árabe—. En texto vertical, cada verso es una columna sangrada desde la cabeza.
 
 <table>
   <thead>
@@ -551,26 +571,26 @@ doncellas del su rocino.
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>layout</code></td><td><code>auto</code></td><td><code>lines</code>, <code>bayt</code> o <code>auto</code> (a la manera árabe cuando una línea contiene un separador).</td></tr>
-    <tr><td><code>indentStep</code></td><td><code>0.5em</code></td><td>Anchura de un espacio inicial.</td></tr>
-    <tr><td><code>turnover</code></td><td><code>hang</code></td><td><code>hang</code> o <code>right</code>.</td></tr>
-    <tr><td><code>hang</code></td><td>la <code>hangingIndent</code> del estilo, o <code>2em</code></td><td>Sangría del resto colgado desde el inicio de su verso.</td></tr>
-    <tr><td><code>turnoverMark</code></td><td><code>[</code></td><td>El signo que precede a un resto alineado a la derecha.</td></tr>
-    <tr><td><code>stanzaSpace</code></td><td><code>1</code></td><td>Espacio entre estrofas: un número sin unidad cuenta líneas del interlineado del poema, y una longitud es esa longitud.</td></tr>
-    <tr><td><code>keepStanzas</code></td><td><code>0</code></td><td>Mantiene enteras las estrofas de este número de líneas o menos; 0 lo desactiva.</td></tr>
-    <tr><td><code>tighten</code></td><td><code>true</code></td><td>Estrecha los espacios entre palabras de un verso un poco demasiado ancho, hasta <code>bodyText.minWordSpacing</code>, antes de partirlo.</td></tr>
-    <tr><td><code>keepSpaces</code></td><td>desactivado</td><td>Conserva las series de dos o más espacios dentro de un verso.</td></tr>
-    <tr><td><code>align</code></td><td><code>center</code> (<code>start</code> en el texto vertical)</td><td>Centra el poema sobre su verso más largo o lo alinea al principio.</td></tr>
-    <tr><td><code>style</code>, <code>dir</code>, <code>lang</code></td><td>—</td><td>Estilo de párrafo, dirección e idioma del poema.</td></tr>
-    <tr><td><code>numbered</code></td><td><code>true</code></td><td><code>false</code> deja el poema fuera de la numeración de líneas: sus versos no se cuentan.</td></tr>
-    <tr><td><code>lineStart</code></td><td>—</td><td>El número de línea del primer verso del poema. La cuenta vuelve a empezar ahí, diga lo que diga <code>lineNumbers.restart</code>.</td></tr>
-    <tr><td><code>interval</code></td><td><code>lineNumbers.interval</code></td><td>El intervalo propio del poema: se imprime el número de uno de cada N versos.</td></tr>
+    <tr><td><code>layout</code></td><td><code>auto</code></td><td><code>lines</code>, <code>bayt</code> o <code>auto</code> (activa el modo árabe si alguna línea incluye separador de hemistiquios).</td></tr>
+    <tr><td><code>indentStep</code></td><td><code>0.5em</code></td><td>Anchura de cada espacio inicial de sangría.</td></tr>
+    <tr><td><code>turnover</code></td><td><code>hang</code></td><td>Cómo se coloca el resto de un verso partido: <code>hang</code> (colgado) o <code>right</code> (alineado al final).</td></tr>
+    <tr><td><code>hang</code></td><td>la <code>hangingIndent</code> del estilo, o <code>2em</code></td><td>Sangría del resto colgado respecto al inicio del verso.</td></tr>
+    <tr><td><code>turnoverMark</code></td><td><code>[</code></td><td>Signo que precede al resto cuando <code>turnover=right</code>.</td></tr>
+    <tr><td><code>stanzaSpace</code></td><td><code>1</code></td><td>Espacio entre estrofas: un número sin unidad cuenta líneas del interlineado del poema; una longitud fija la medida exacta.</td></tr>
+    <tr><td><code>keepStanzas</code></td><td><code>0</code></td><td>Mantiene indivisibles las estrofas de hasta este número de líneas (<code>0</code> lo desactiva).</td></tr>
+    <tr><td><code>tighten</code></td><td><code>true</code></td><td>Estrecha los espacios entre palabras de un verso algo largo hasta <code>bodyText.minWordSpacing</code> antes de partirlo.</td></tr>
+    <tr><td><code>keepSpaces</code></td><td>desactivado</td><td>Conserva las secuencias de dos o más espacios dentro de un verso.</td></tr>
+    <tr><td><code>align</code></td><td><code>center</code> (<code>start</code> en texto vertical)</td><td>Centra el poema respecto a su verso más largo o lo alinea al borde inicial.</td></tr>
+    <tr><td><code>style</code>, <code>dir</code>, <code>lang</code></td><td>—</td><td>Estilo de párrafo, dirección de escritura e idioma del poema.</td></tr>
+    <tr><td><code>numbered</code></td><td><code>true</code></td><td>Con <code>false</code>, excluye el poema de la numeración de líneas.</td></tr>
+    <tr><td><code>lineStart</code></td><td>—</td><td>Número asignado al primer verso del poema, reiniciando la cuenta por encima de <code>lineNumbers.restart</code>.</td></tr>
+    <tr><td><code>interval</code></td><td><code>lineNumbers.interval</code></td><td>Intervalo propio del poema: imprime el número cada N versos.</td></tr>
   </tbody>
 </table>
 
-`bodyText.verse` fija los valores por defecto de todos los poemas (véase [Configuración › Verso](/es/docs/configuration-text#verso)). El texto sin formato conserva el poema tal como se escribió, con un salto de línea entre los versos y una línea en blanco entre las estrofas, así que un fragmento copiado o una búsqueda lo leen verso a verso; el EPUB de maquetación fluida compone cada estrofa como un elemento en el que los versos partidos cuelgan su resto, y el PDF etiquetado marca cada estrofa como un párrafo.
+Los valores globales para todos los poemas se ajustan en `bodyText.verse` (consulta [Configuración › Verso](/es/docs/configuration-text#verso)). En el texto plano se conservan cada salto de verso y las líneas en blanco entre estrofas para que copiar o buscar funcione verso a verso; el EPUB fluido compone cada estrofa manteniendo el colgado de los versos largos, y el PDF etiquetado marca cada estrofa como un párrafo.
 
-**Numeración de líneas.** Con `lineNumbers` activado, los versos de un poema se cuentan (véase [Configuración › Numeración de líneas](/es/docs/configuration-notes-references#numeración-de-líneas)). Cada verso cuenta una sola vez: el resto de un verso partido no lleva número, y el espacio entre estrofas no se cuenta. Por defecto, uno de cada cinco versos imprime su número en el margen exterior, y la cuenta vuelve a empezar en cada poema. Un poema a la manera árabe clásica cuenta una línea por bayt. La línea de apertura permite ajustar un poema: `lineStart=N` da un número a su primer verso; `interval=N`, su propio intervalo, y `numbered=false` lo deja fuera de la numeración.
+**Numeración de líneas.** Cuando `lineNumbers` está activado, los versos se numeran automáticamente (consulta [Configuración › Numeración de líneas](/es/docs/configuration-notes-references#numeración-de-líneas)). Cada verso cuenta una sola vez —la línea colgada de un verso partido y los blancos entre estrofas no suman—, y en modo árabe cuenta una línea por cada *bayt*. Por defecto aparece un número cada cinco versos en el margen exterior, reiniciándose en cada poema. Puedes ajustar un poema concreto con `lineStart=N`, `interval=N` o excluirlo con `numbered=false`:
 
 ```md
 :::verse{lineStart=37}
@@ -578,11 +598,11 @@ doncellas del su rocino.
 :::
 ```
 
-Con el intervalo por defecto, 5, este poema imprime 40, 45, etc. junto a sus versos.
+Con el intervalo por defecto de 5, este poema numerará los versos 40, 45 y siguientes.
 
 #### A la manera árabe clásica
 
-Un poema a la manera árabe clásica (una qaṣīda, una qiṭʿa) tiene cada verso, el *bayt*, en una línea y dividido en dos mitades: el *ṣadr*, en el lado del inicio (la derecha, en árabe), y el *ʿajuz*, en el lado del final, con un espacio entre ambos. Escribe un bayt por línea, con los hemistiquios separados por `||` (también vale `\\` con un espacio a cada lado, como en los textos de Wikisource). Una línea sin separador es un hemistiquio suelto, centrado en el poema.
+En la poesía árabe clásica (como una qaṣīda o una qiṭʿa), cada verso (*bayt*) ocupa una sola línea dividida en dos hemistiquios separados por un claro central: el *ṣadr* en el lado inicial (a la derecha en árabe) y el *ʿajuz* en el lado final. Basta escribir un *bayt* por línea separando ambos hemistiquios con `||` (también se admite `\\` rodeado de espacios, como en Wikisource). Una línea sin separador se compone como un hemistiquio suelto centrado en el poema:
 
 ```md
 فأنشد يقول:
@@ -593,19 +613,21 @@ Un poema a la manera árabe clásica (una qaṣīda, una qiṭʿa) tiene cada ve
 :::
 ```
 
-- **Una sola anchura.** Todos los hemistiquios del poema se componen con la misma anchura, de modo que todos los ṣadr empiezan en la misma vertical y todos los ʿajuz terminan en otra, y las letras de la rima quedan alineadas a lo largo del poema. La anchura es la del hemistiquio más ancho, como máximo la mitad de la medida menos el espacio central; `width` la fija (`width=55mm`). Cada hemistiquio se ajusta a ella primero con cachidas (el verso se alarga más que la prosa: hasta el doble de `bodyText.kashidaMaxLength`) y después con sus espacios; un hemistiquio de una sola palabra que no llega a llenarla deja lo que falta en el espacio central.
-- **El espacio central** mide 2 em por defecto; `gap` lo fija (`gap=3em`; un número sin unidad se interpreta en em). `ornament` imprime una marca en su centro (`ornament="٭"`), que no forma parte del texto.
-- **Demasiado ancho.** Un hemistiquio más ancho que la anchura común estrecha primero sus espacios hasta `bodyText.minWordSpacing`. Si aun así no cabe, su bayt se compone escalonado: el ṣadr, alineado con el lado del inicio en su propia línea, y el ʿajuz, alineado con el lado del final en la siguiente.
-- **Colocación.** El poema va centrado en la columna; `align=start` lo alinea con el lado del inicio. Un bayt nunca se parte entre columnas o páginas, y el poema sigue las reglas de huérfanas y viudas de los párrafos (un poema de tres bayts o menos se mantiene entero). El párrafo anterior, que lo introduce («فأنشد يقول:»), mantiene su última línea junto a los primeros bayts.
-- **Tipo de letra.** El poema toma la familia, el cuerpo y el interlineado del texto base; `style` le asigna un estilo de párrafo (`style="verso"`), que es la forma de dar a un poema vocalizado el interlineado adicional que necesitan sus harakat. `dir=ltr` o `dir=rtl` fijan su dirección, como en cualquier bloque; un poema en alfabeto latino dentro de un libro de izquierda a derecha tiene el ṣadr a la izquierda.
+- **Anchura uniforme:** todos los hemistiquios del poema se componen a la misma anchura para que todos los *ṣadr* y todos los *ʿajuz* formen dos columnas verticales impecables con las letras de rima alineadas. Por defecto se toma la anchura del hemistiquio más largo, con un tope de la mitad de la medida menos el claro central, aunque puedes fijarla con `width` (`width=55mm`). Cada hemistiquio se justifica primero mediante cachidas (con un alargamiento mayor que en prosa, hasta el doble de `bodyText.kashidaMaxLength`) y después con espacios; si un hemistiquio de una sola palabra no llega a llenar la anchura, deja el sobrante junto al claro central.
+- **Claro central:** mide 2 em por defecto y se ajusta con `gap` (`gap=3em`; un número sin unidad cuenta en em). Con `ornament` puedes imprimir un motivo decorativo centrado en ese hueco (`ornament="٭"`), que no pasa al texto copiado.
+- **Hemistiquios demasiado anchos:** si un hemistiquio rebasa la anchura común, estrecha sus espacios hasta `bodyText.minWordSpacing`. Si aun así no entra, ese *bayt* se compone escalonado: el *ṣadr* alineado al inicio en su línea y el *ʿajuz* alineado al final en la línea siguiente.
+- **Colocación:** el poema va centrado en la columna (o alineado al inicio con `align=start`). Un *bayt* nunca se parte entre páginas o columnas, se respetan las reglas de viudas y huérfanas (un poema de hasta tres *bayts* se mantiene entero) y el párrafo introductorio («فأنشد يقول:») mantiene su última línea pegada al comienzo del poema.
+- **Tipografía y dirección:** hereda la fuente, el cuerpo y el interlineado del texto base; usa `style` (`style="verso"`) cuando necesites dar más interlineado a un poema vocalizado con *harakat*. Con `dir=ltr` o `dir=rtl` fijas la dirección: en un libro de izquierda a derecha, un poema en alfabeto latino coloca el *ṣadr* a la izquierda.
 
-El texto sin formato del poema mantiene separados los hemistiquios y los bayts (con un tabulador y un salto de línea), así que una búsqueda o un fragmento copiado lo leen tal como se escribió; las cachidas y el ornamento se omiten.
+En el texto plano, los hemistiquios quedan separados por un tabulador y los *bayts* por un salto de línea, sin cachidas ni ornamento, para que buscar y copiar devuelvan exactamente lo escrito.
 
 ### `:::toc`
 
-`:::toc` imprime el índice en el punto donde está. Se convierte en bloques normales (uno por cada encabezado de los niveles que enumera `toc.levels`, el nivel 1 por defecto, y uno por cada `:::part`), de modo que el índice fluye por las columnas y las páginas como cualquier otro texto, y un clic en una entrada lleva a la línea de la directiva. Cada entrada muestra el número del encabezado (lo que da su `numberingTemplate` o, si no, el ordinal del capítulo), su título, una línea de puntos y la página en la que empieza, y, si `toc.subtitle` está activado, una segunda línea con un atributo del encabezado, como el `{author="…"}` del capítulo. Cada parte tiene una fila propia, con el diseño de `toc.parts.design` y los colores de la `palette` de la parte. Los encabezados cuyo estilo indica `numbered: false` aparecen sin número; `{toc="false"}` en un encabezado lo deja fuera (normalmente, el propio encabezado del índice).
+Coloca `:::toc` allí donde quieras que aparezca el índice general. El motor lo expande en bloques corrientes —uno por cada encabezado incluido en `toc.levels` (nivel 1 por defecto) y otro por cada `:::part`—, de modo que fluye por columnas y páginas con total naturalidad, y hacer clic en cualquier entrada lleva a la línea de la directiva.
 
-En una página compuesta, un marco con `takes: "toc"`, o un `:::frame` que contiene la directiva, compone el índice con sus filas de parte, sus líneas de puntos y `keep` (véase [Páginas compuestas](/es/docs/composed-pages)).
+Cada entrada combina el número del encabezado (según su `numberingTemplate` o el ordinal del capítulo), el título, una línea de puntos guía y la página inicial; si activas `toc.subtitle`, añade además una segunda línea con un atributo del encabezado, como `{author="…"}`. Las partes se muestran con su propia banda (`toc.parts.design`) y con los colores de su `palette`. Los encabezados cuyo estilo lleva `numbered: false` salen sin número, y añadir `{toc="false"}` a cualquier título —por ejemplo, al propio título del índice— lo deja fuera.
+
+En una página compuesta, tanto un marco con `takes: "toc"` como un `:::frame` que contenga `:::toc` componen el índice completo con bandas de parte, puntos guía y agrupación `keep` (consulta [Páginas compuestas](/es/docs/composed-pages)).
 
 ```md
 # Índice {style="preliminar" toc="false"}
@@ -613,7 +635,10 @@ En una página compuesta, un marco con `takes: "toc"`, o un `:::frame` que conti
 :::toc
 ```
 
-Dos atributos cambian lo que imprime un índice concreto, diga lo que diga la configuración. `levels` indica los niveles de encabezado que incluye: un intervalo (`levels="1-2"`), un solo nivel (`levels="2"`) o una lista (`levels="1,3"`); un nivel al que `toc.levels` no asigna estilo toma el del nivel más cercano por encima. `keep` mantiene cada bloque del índice en una sola columna y página, como hace [`toc.groups.keepTogether`](/es/docs/configuration-notes-references#índice-general): `keep="part"` mantiene una fila de parte junto a sus capítulos; `keep="1"` (hasta `"6"`), un encabezado de ese nivel junto a las entradas que dependen de él, y `keep="none"` desactiva la agrupación configurada. Un bloque que no cabe pasa entero a la columna o la página siguiente; uno más alto que una columna se parte, y la columna en la que continúa vuelve a empezar con su fila de cabecera, seguida de una marca de continuación como *(cont.)*.
+Puedes personalizar un índice concreto directamente en la directiva con dos atributos que prevalecen sobre la configuración global:
+
+- **`levels`:** elige qué niveles entran, mediante un rango (`levels="1-2"`), un solo nivel (`levels="2"`) o una lista (`levels="1,3"`). Si un nivel no tiene estilo propio en `toc.levels`, hereda el del nivel superior más cercano.
+- **`keep`:** impide que un grupo del índice se parta entre columnas o páginas, igual que [`toc.groups.keepTogether`](/es/docs/configuration-notes-references#índice-general). Con `keep="part"` una parte no se separa de sus capítulos; con `keep="1"` (hasta `"6"`), un encabezado de ese nivel permanece unido a sus subentradas; con `keep="none"` desactivas la agrupación configurada. Si un bloque agrupado no cabe, pasa entero a la columna o página siguiente; si supera por sí solo una columna entera, se divide y la continuación vuelve a imprimir la fila de cabecera seguida de una marca como *(cont.)*.
 
 ```md
 # Índice {style="preliminar" toc="false"}
@@ -621,11 +646,11 @@ Dos atributos cambian lo que imprime un índice concreto, diga lo que diga la co
 :::toc{keep="part" levels="1-2"}
 ```
 
-Los números de página son los que imprime realmente el documento. Un documento maquetado por sí solo se vuelve a maquetar con los números de la pasada anterior hasta que dejan de cambiar; si la numeración se reinicia tras las páginas preliminares (la receta de `:::numbering` de más arriba), basta con una pasada más. Un capítulo maquetado por separado (como en las vistas previas del Sandbox) recibe, en cambio, el esquema de todo el libro desde la aplicación anfitriona. Consulta [Índice general](/es/docs/configuration-notes-references#índice-general) en la referencia de la configuración.
+Los números de página siempre reflejan la maquetación real. Cuando maquetas un documento único, Postext realiza pasadas sucesivas actualizando las páginas hasta que dejan de moverse (si reinicias la numeración tras los preliminares con `:::numbering`, suele bastar una pasada adicional). Cuando previsualizas un capítulo aislado en el Sandbox, la aplicación le pasa el esquema actualizado del libro completo. Consulta [Índice general](/es/docs/configuration-notes-references#índice-general) en la referencia de configuración.
 
 ### `:::index`
 
-`:::index` imprime el índice analítico en el punto donde está: los términos marcados con `:index[…]` o `:index{term="…"}` en todo el libro, con sus páginas, que se actualizan cuando el texto se desplaza. Se describe, junto con las marcas, en [Índice analítico](/es/docs/document-format-notes-references#índice-analítico). Una columna nunca termina después de la primera entrada de un grupo ni antes de la última: o quedan dos entradas del grupo y pasan dos, o el grupo pasa entero (`index.groups.splitMinEntries`).
+`:::index` imprime en ese punto el índice analítico completo, reuniendo todos los términos marcados con `:index[…]` o `:index{term="…"}` en el libro y actualizando sus números de página automáticamente cuando cambia la paginación. Toda la sintaxis de marcado y opciones se detalla en [Índice analítico](/es/docs/document-format-notes-references#índice-analítico). Para cuidar la presentación, una columna nunca se cierra dejando una única entrada suelta al principio o al final de un grupo alfabético: o quedan al menos dos entradas a cada lado, o el grupo completo pasa a la siguiente columna (`index.groups.splitMinEntries`).
 
 ```md
 # Índice analítico {style="indice"}
@@ -635,7 +660,7 @@ Los números de página son los que imprime realmente el documento. Un documento
 
 ### Saltos de línea
 
-Las líneas de un párrafo se unen con un espacio. Para terminar una línea dentro de un párrafo sin empezar otro (una dirección, el saludo de una carta, una dedicatoria), termina la línea del texto de origen con una barra invertida (el salto forzado de CommonMark) o escribe `\\` seguido de un espacio:
+En un párrafo corriente, las líneas consecutivas se unen con un espacio. Si necesitas cortar una línea a propósito sin abrir un párrafo nuevo —por ejemplo, en una dirección postal, una dedicatoria o el saludo de una carta—, acaba la línea con una barra invertida (`\`, el salto forzado de CommonMark) o escribe `\\` seguido de un espacio:
 
 ```md
 Al guardián del faro,\
@@ -644,19 +669,21 @@ al final del muelle norte.
 Ana Ruiz \\ Calle Mayor 4 \\ 28013 Madrid
 ```
 
-- La línea anterior a un salto se compone con su anchura natural, como la última línea de un párrafo, y nunca se estira hasta la medida. El texto que sigue empieza una línea nueva del mismo párrafo, sin sangría de primera línea ni espacio encima; con una sangría francesa, cuelga como cualquier línea posterior a la primera.
-- Lo admiten los párrafos, las citas (`> Primera línea\` encima de `> segunda línea`), las notas al pie y los elementos de lista. Un elemento de lista ocupa una sola línea del texto de origen, así que se corta con `\\`.
-- Una barra invertida al final del párrafo se imprime, como en CommonMark, y dos saltos seguidos equivalen a uno: para dejar una línea en blanco, empieza un párrafo nuevo o añade un [`:::space`](#space).
-- Un `\\` pegado al carácter siguiente no es un salto: `C:\\Temp` imprime las dos barras. Delante de un carácter que la barra escapa, las dos son una sola barra: `\\*palabra*` es una barra y la palabra en cursiva (hasta postext 1.105, una barra y los asteriscos). En el código en línea y en una fórmula, las barras pertenecen al código y a la fórmula.
-- Dos espacios al final de una línea, el otro salto forzado de CommonMark, no funcionan como salto: no se ven en un editor, y muchos editores los dejan sin querer, así que partirían líneas que nadie quería partir.
-- El texto copiado del visor HTML tiene un salto de línea en ese punto; el EPUB de maquetación fluida, un `<br/>`; el texto del PDF, un fin de línea, y una exportación a Word, un salto de línea manual (Mayús+Intro), que la importación de Word vuelve a leer como un salto.
-- Un poema conserva sus versos, sus sangrías y sus estrofas en un bloque [`:::verse`](#verse), sin necesidad de una barra en cada línea.
+- La línea previa al salto queda compuesta con su anchura natural (igual que la última línea de un párrafo) y nunca se estira en texto justificado. La línea siguiente forma parte del mismo párrafo: no lleva sangría de primera línea ni espacio superior, y si el párrafo tiene sangría francesa, cuelga como el resto de líneas interiores.
+- Funciona en párrafos, citas (`> Primera línea\` sobre `> segunda línea`), notas al pie y elementos de lista. Como un elemento de lista se escribe en una sola línea de Markdown, dentro de él se utiliza `\\`.
+- Una barra invertida justo al final de un párrafo se imprime tal cual (como en CommonMark), y dos saltos seguidos se reducen a uno: para abrir una línea vacía, empieza otro párrafo o inserta [`:::space`](#space).
+- Si `\\` va pegado al carácter siguiente, no fuerza salto: `C:\\Temp` conserva sus dos barras. Delante de un carácter escapable, dos barras producen una sola barra literal: `\\*palabra*` imprime una barra y la palabra en cursiva (hasta postext 1.105 imprimía la barra y los asteriscos). Dentro de código en línea y fórmulas, las barras pertenecen al código o a la fórmula.
+- Postext ignora adrede los dos espacios al final de línea de CommonMark: son invisibles en el editor y suelen colarse por descuido, provocando cortes no deseados.
+- Al exportar o copiar, el salto se traduce a su equivalente natural: salto de línea en el HTML copiado, `<br/>` en EPUB fluido, fin de línea en PDF y salto manual (Mayús+Intro) en Word, que además se conserva al volver a importar el documento.
+- Para poesía, no pongas barras al final de cada verso: utiliza [`:::verse`](#verse).
 
-Hasta postext 1.22, la barra invertida se imprimía y las líneas se unían con un espacio. Un libro guardado entonces cuyo texto termine alguna línea con una barra invertida, o escriba `\\` delante de un espacio, conserva esa lectura (`bodyText.hardLineBreaks: false`; véase [Configuración › Paquetes escritos por postext 1.4 o anterior](/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior)).
+Hasta postext 1.22 la barra invertida se imprimía literal y las líneas se unían con espacio. Los libros guardados en esas versiones que terminen líneas con `\` o usen `\\ ` mantienen aquella lectura (`bodyText.hardLineBreaks: false`; consulta [Configuración › Paquetes escritos por postext 1.4 o anterior](/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior)).
 
 ### Saltos de línea en los títulos
 
-Escribe `\\` dentro de un encabezado (o dentro del atributo `title` de una parte) para forzar un salto de línea allí donde el título se muestra como título: el encabezado de columna sigue fluyendo y muestra un espacio en ese punto, mientras que el `{titleText}` de un diseño de apertura salta de línea ahí (en cualquier modo de `overflow` del elemento de texto). Los titulillos, `{chapterTitle}`, `{partTitle}` y los marcadores del PDF siempre muestran el título en una sola línea. En chino o en japonés, el salto se lee como un espacio ideográfico entre dos caracteres de esa escritura (un título en forma de pareado); donde uno de ellos está junto a una cifra o a un texto latino (`关于举办 \\ 2026年…`), la página pone el espacio entre caracteres han y latinos, y los marcadores y el título del PDF unen las dos mitades sin ningún espacio, como se escribe el chino en texto sin formato.
+Si quieres controlar exactamente por dónde parte un título largo en la página, escribe `\\` dentro de un encabezado o del atributo `title` de una `:::part`. Donde el título se muestra como tal —por ejemplo, en el `{titleText}` de una apertura de capítulo, sea cual sea su modo de `overflow`—, salta de línea en ese punto; en cambio, un encabezado en columna sigue fluyendo con un espacio normal, y los titulillos, `{chapterTitle}`, `{partTitle}` y los marcadores del PDF lo muestran siempre en una sola línea.
+
+En chino y japonés, ese `\\` equivale a un espacio ideográfico entre dos caracteres de esas escrituras (muy útil para títulos en pareado). Si uno de los lados es una cifra o texto latino (`关于举办 \\ 2026年…`), la página añade el espaciado habitual entre han y latín, mientras los marcadores y el título del PDF unen ambas mitades sin espacio, como manda el texto plano en chino.
 
 ```md
 # Concepto de salud y enfermedad. \\ Salud comunitaria {author="I. Zango Martín"}
@@ -665,7 +692,7 @@ Escribe `\\` dentro de un encabezado (o dentro del atributo `title` de una parte
 
 ## Cómics
 
-Las páginas de cómic, las tiras y las dobles páginas se escriben en dos bloques delimitados cuyo contenido lee directamente el motor, línea a línea: `:::page` y `:::strip`. Dentro de ellos, las líneas `::panel` empiezan las viñetas y las líneas de guion las rotulan. La guía, con las reglas de maquetación, la rotulación y las salidas, es [Cómics](/es/docs/comics); los ajustes están en [Configuración › Cómics](/es/docs/configuration-comics#cómics).
+Postext permite escribir páginas de cómic, tiras y dobles páginas directamente en Markdown con dos bloques delimitados que el motor lee línea a línea: `:::page` y `:::strip`. Dentro de ellos, `::panel` define cada viñeta y las líneas de guion colocan los bocadillos, cartelas y onomatopeyas. Encontrarás la guía completa en [Cómics](/es/docs/comics) y todos sus ajustes en [Configuración › Cómics](/es/docs/configuration-comics#cómics).
 
 ### `:::page`
 
@@ -683,11 +710,17 @@ sfx{rotate=-8}: CRAC
 :::
 ```
 
-Un bloque `:::page` es una página de cómic: abre una página nueva, la ocupa entera, y el texto que sigue a su `:::` de cierre empieza en la página siguiente. Sus atributos son `split` (cómo se divide la página en celdas: tamaños en porcentaje separados por `/` para las filas y por `|` para las viñetas contiguas, una lista entre corchetes para volver a dividir una celda, `*` para el resto y `a~b` para una línea inclinada), `gutter` (una longitud, o dos: entre las filas y entre las viñetas; un número sin unidad se interpreta en milímetros), `style` (un estilo de viñeta con nombre), `bleed`, `direction` (`ltr` o `rtl`, que también se puede escribir `dir`) y `spread` (véase [Dobles páginas](#dobles-páginas)). Sin `split`, las viñetas se apilan en filas iguales. Dentro del bloque no se leen bloques de Markdown, contenedores ni directivas; los `<!-- comentarios -->`, sí.
+Un bloque `:::page` abre una página nueva, la ocupa entera y envía todo lo que venga detrás del `:::` a la página siguiente. Sus atributos controlan la rejilla y el ritmo de lectura:
+
+- **`split`:** divide la página en filas (`/`) y viñetas contiguas (`|`) mediante porcentajes; admite subrejillas entre corchetes (`[…]`), comodín `*` para el espacio restante y cortes inclinados (`a~b`). Si se omite, las viñetas se apilan en filas iguales.
+- **`gutter`:** calle entre viñetas (una longitud general, o dos valores para filas y columnas; un número sin unidad se lee en milímetros).
+- **`style`**, **`bleed`**, **`direction`** (`ltr` o `rtl`, también `dir`) y **`spread`** (consulta [Dobles páginas](#dobles-páginas)).
+
+Dentro de `:::page` no se procesan bloques Markdown, contenedores ni otras directivas, aunque sí puedes dejar `<!-- comentarios -->`.
 
 ### Viñetas
 
-Una línea `::panel{…}` empieza una viñeta, que ocupa la celda siguiente en el orden de lectura y llega hasta la siguiente línea `::panel` o hasta la línea de cierre:
+Cada línea `::panel{…}` abre una nueva viñeta en la siguiente celda según el orden de lectura, y abarca todas las líneas de guion hasta el próximo `::panel` o hasta el cierre `:::`:
 
 <table>
   <thead>
@@ -697,23 +730,23 @@ Una línea `::panel{…}` empieza una viñeta, que ocupa la celda siguiente en e
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>art=&lt;id&gt;</code></td><td>El dibujo: un recurso de mapa de bits o SVG. Sin él, la viñeta queda vacía.</td></tr>
-    <tr><td><code>fit=cover</code>, <code>fit=contain</code></td><td>Recorta el dibujo para que llene la celda (sin entrar nunca en su zona segura), o lo muestra entero.</td></tr>
-    <tr><td><code>focus="x% y%"</code></td><td>El punto que se mantiene centrado, en la medida en que lo permita la zona segura.</td></tr>
-    <tr><td><code>style=…</code>, <code>border=none</code>, <code>border=0.5mm</code>, <code>bg=#hex</code></td><td>Un estilo de viñeta con nombre, el borde y el fondo (un color, un id de la paleta o <code>none</code>).</td></tr>
-    <tr><td><code>bleed</code>, <code>bleed="top start"</code>, <code>bleed=false</code></td><td>Extiende los lados que tocan el marco hasta el corte y el sangrado.</td></tr>
-    <tr><td><code>pad="…"</code></td><td>Hace la viñeta más pequeña que su celda: de una a cuatro longitudes o porcentajes (arriba, final, abajo, inicio).</td></tr>
-    <tr><td><code>inset="x y w h"</code></td><td>Superpone la viñeta a la anterior, en esa posición y con ese tamaño, en porcentajes de la anterior, en lugar de darle una celda.</td></tr>
-    <tr><td><code>text</code>, <code>valign=middle</code>, <code>shrink</code>, <code>box=&lt;id&gt;</code></td><td>Convierte la viñeta en una viñeta de texto: su cuerpo es Markdown compuesto en el marco de la viñeta (<code>valign</code> lo sitúa), no un guion; <code>box</code> viste la viñeta con un estilo de recuadro. Véase <a href="/es/docs/comics#viñetas-de-texto">Cómics › Viñetas de texto</a>.</td></tr>
-    <tr><td><code>pop=&lt;id&gt;</code></td><td>Un recorte transparente que se dibuja por encima del borde con el encuadre del dibujo (un borde roto).</td></tr>
-    <tr><td><code>mirror</code>, <code>mirror=false</code></td><td>Invierte el dibujo como en un espejo, o lo deja tal como se dibujó en una página en espejo.</td></tr>
-    <tr><td><code>alt="…"</code>, <code>id=…</code></td><td>El texto alternativo (si no, el <code>altText</code> del recurso) y un id de ancla.</td></tr>
+    <tr><td><code>art=&lt;id&gt;</code></td><td>Recurso de imagen (mapa de bits o SVG) que ilustra la viñeta. Si falta, la viñeta queda en blanco.</td></tr>
+    <tr><td><code>fit=cover</code>, <code>fit=contain</code></td><td>Recorta la ilustración para llenar toda la celda sin invadir su zona segura, o la muestra completa dentro del marco.</td></tr>
+    <tr><td><code>focus="x% y%"</code></td><td>Punto de interés que se mantiene centrado dentro de lo que permita la zona segura.</td></tr>
+    <tr><td><code>style=…</code>, <code>border=none</code>, <code>border=0.5mm</code>, <code>bg=#hex</code></td><td>Estilo de viñeta con nombre, grosor o supresión de borde y color de fondo (hexadecimal, id de paleta o <code>none</code>).</td></tr>
+    <tr><td><code>bleed</code>, <code>bleed="top start"</code>, <code>bleed=false</code></td><td>Lleva los bordes que tocan el límite de la caja hasta el corte y el sangrado de página.</td></tr>
+    <tr><td><code>pad="…"</code></td><td>Reduce la viñeta dentro de su celda con entre una y cuatro longitudes o porcentajes (arriba, final, abajo, inicio).</td></tr>
+    <tr><td><code>inset="x y w h"</code></td><td>Superpone la viñeta sobre la anterior usando porcentajes de esa viñeta en lugar de ocupar una celda nueva.</td></tr>
+    <tr><td><code>text</code>, <code>valign=middle</code>, <code>shrink</code>, <code>box=&lt;id&gt;</code></td><td>Convierte la viñeta en una viñeta de texto: interpreta su interior como Markdown en vez de guion (<code>valign</code> ajusta la alineación vertical) y, con <code>box</code>, le aplica un estilo de recuadro. Consulta <a href="/es/docs/comics#viñetas-de-texto">Cómics › Viñetas de texto</a>.</td></tr>
+    <tr><td><code>pop=&lt;id&gt;</code></td><td>Superpone un recorte con transparencia por encima del borde de la viñeta con el mismo encuadre que el dibujo (efecto de borde roto).</td></tr>
+    <tr><td><code>mirror</code>, <code>mirror=false</code></td><td>Voltea horizontalmente la ilustración o la mantiene sin voltear dentro de una página espejada.</td></tr>
+    <tr><td><code>alt="…"</code>, <code>id=…</code></td><td>Texto alternativo (si se omite, hereda <code>altText</code> del recurso) e identificador de ancla.</td></tr>
   </tbody>
 </table>
 
 ### Líneas de guion
 
-Cada línea de una viñeta es un bocadillo, una cartela o una onomatopeya, y se escribe así: `clave{atributos}: texto`.
+Dentro de cada viñeta, los bocadillos, las cartelas y las onomatopeyas se escriben con un formato directo de guion: `clave{atributos}: texto`.
 
 ```md
 maya: ¡Abuelo! ¡Ya estoy aquí!
@@ -727,12 +760,12 @@ maya: Esta línea sigue
   y se corta aquí.
 ```
 
-- La **clave** es el id de un personaje (letras, cifras, `_`, `.`, `-`), el mismo en todas las traducciones; `caption`, `sfx` y `note` están reservadas. Los dos puntos pueden ser los de ancho completo (`：`).
-- Una palabra suelta entre llaves es un **estilo de bocadillo** (`thought`, `whisper`, `shout`, `radio`, `inner` o uno de `comics.balloonStyles`); `style=` dice lo mismo.
-- `at` fija la posición del bocadillo: un punto en porcentajes del dibujo de la viñeta (`at="62% 40%"`), o una esquina o un borde (`top-start`, `top-end`, `bottom-start`, `bottom-end`, `top`, `bottom`). `to` dirige el rabillo hacia un punto del dibujo; `tail=none` lo quita, y `tail=top|bottom|start|end|left|right` lo dirige hacia fuera de la viñeta. `join` y `join=false` unen el bocadillo al anterior del mismo personaje o lo mantienen separado; `break` le permite cruzar el borde, y el cruce no se avisa como desbordamiento. `rotate` (grados), `skew` (una inclinación en grados, para un texto sobre un objeto visto en perspectiva), `size` (una escala, para las onomatopeyas), `color` y `font` cambian su rotulación.
-- `vertical` y `horizontal` (o `mode=vertical`, `mode=horizontal`) fijan la dirección de escritura de la línea, por encima de la del libro: un `ドン` sin traducir, compuesto en columna en una edición horizontal, o un cartel escrito en horizontal, compuesto en una fila en una edición vertical. Una columna en un libro en otro idioma sigue las reglas de su propio texto (con kana, las del japonés). En un libro vertical, una línea sin caracteres chinos ni japoneses se compone en horizontal de todos modos.
-- Una línea sangrada con dos espacios o con un tabulador continúa el bocadillo anterior; una barra invertida al final de una línea corta ahí el texto. Las líneas en blanco se ignoran.
-- El texto es Markdown en línea: el énfasis (rotulado en negrita cursiva), `:tcy`, `:ruby` (con la lectura encima de la base, salvo sobre una base de derecha a izquierda), `:ltr` y `:rtl` (un tramo que conserva su propia dirección). Las notas al pie y las marcas `:ref` no se leen.
+- **Clave:** identifica al personaje (admite letras, cifras, `_`, `.`, `-`) y se mantiene constante entre traducciones. Las claves `caption`, `sfx` y `note` están reservadas. También se aceptan los dos puntos de ancho completo (`：`).
+- **Estilo de bocadillo:** cualquier palabra suelta entre llaves selecciona un estilo (`thought`, `whisper`, `shout`, `radio`, `inner` o cualquier estilo definido en `comics.balloonStyles`); equivale a escribir `style=…`.
+- **Posición, rabillo y rotulación:** `at` sitúa el bocadillo mediante coordenadas porcentuales de la viñeta (`at="62% 40%"`) o posiciones predefinidas (`top-start`, `top-end`, `bottom-start`, `bottom-end`, `top`, `bottom`). `to` apunta el rabillo a un punto exacto, `tail=none` lo suprime y `tail=top|bottom|start|end|left|right` lo dirige hacia fuera del marco. Con `join` / `join=false` unes o separas dos bocadillos consecutivos del mismo personaje; con `break` permites que sobresalga del borde sin disparar aviso de desbordamiento. Para la estética cuentas con `rotate` (grados), `skew` (inclinación en grados para texto en perspectiva), `size` (factor de escala, ideal para onomatopeyas), `color` y `font`.
+- **Orientación de escritura:** `vertical` y `horizontal` (o `mode=vertical` / `mode=horizontal`) anulan la orientación general del libro en esa línea —por ejemplo, un `ドン` vertical en una edición occidental o un cartel horizontal en un manga vertical—. Una línea vertical sigue las reglas de su propia escritura (las del japonés si contiene kana); en un libro vertical, cualquier línea sin caracteres chinos ni japoneses se compone automáticamente en horizontal.
+- **Líneas de continuación:** sangrar la línea siguiente con dos espacios o un tabulador continúa el mismo bocadillo; acabar una línea con `\` fuerza un salto de línea dentro de él. Las líneas en blanco se ignoran.
+- **Formato en línea:** los diálogos admiten énfasis (rotulado en negrita cursiva), `:tcy`, `:ruby` (con la lectura sobre la base, salvo sobre bases de derecha a izquierda), `:ltr` y `:rtl`. Las notas al pie y `:ref` no se interpretan aquí.
 
 ### `:::strip`
 
@@ -746,21 +779,22 @@ otto: ¿Tú crees?
 :::
 ```
 
-Un `:::strip` tiene el contenido de una página, pero va en el texto como una sola caja indivisible, dividida en viñetas: `span` (`column`, el valor por defecto, o `page`), `placement` (`here`, el valor por defecto, en el punto donde está escrito, o `top`, `bottom` y `auto`, como flotante, igual que una figura) y su tamaño, que se indica con `height` (una longitud; un número sin unidad se interpreta en milímetros) o con `aspect` (el ancho dividido por el alto: `3`, `4/1`, `4:1`; por defecto, las proporciones que hacen cuadradas sus viñetas). Una tira a ancho de página colocada con `here` en una página de varias columnas corta las columnas en el punto donde está, como un recuadro a ancho de página. `width` la hace más estrecha que la medida que ocupa (un `60%` de ella, o una longitud), y `align` la coloca al principio (`start`), en el centro (`center`, el valor por defecto) o al final (`end`) de esa medida, en la dirección del texto. `caption="…"` le pone debajo un pie con el estilo de los pies; con `type=figure` (un tipo de recurso), el pie toma la etiqueta y el número del tipo, y la tira cuenta en la serie de ese tipo, y con `id=…`, un `:ref` puede remitir a ella. Sin `split`, las viñetas van una al lado de otra. Las tiras solo se leen en el nivel superior de un capítulo.
+Una tira `:::strip` utiliza exactamente la misma sintaxis de viñetas y guion que `:::page`, pero se comporta como una caja indivisible insertada dentro del texto —perfecta para tiras de prensa o ejemplos visuales en un ensayo—. Admite `span` (`column` por defecto, o `page`), `placement` (`here` por defecto para quedarse donde aparece, o flotante con `top`, `bottom` y `auto`, igual que una figura) y tamaño mediante `height` (longitud; un número sin unidad va en milímetros) o `aspect` (relación ancho/alto como `3`, `4/1` o `4:1`; por defecto hace cuadradas sus viñetas).
+
+En páginas multicolumna, una tira `span=page` con `placement=here` corta las columnas en banda igual que un recuadro a ancho de página. Con `width` puedes estrecharla respecto a la medida (por ejemplo, `60%` o una longitud), y con `align` situarla al inicio (`start`), centrada (`center`, por defecto) o al final (`end`) según la dirección del texto. Además, `caption="…"` añade un pie con el estilo habitual de pies de figura; si añades `type=figure` (o cualquier otro tipo de recurso), la tira hereda su rótulo y entra en su numeración, y con `id=…` puedes enlazarla desde `:ref`. Sin `split`, las viñetas se alinean una junto a otra. Las tiras solo se reconocen en el nivel superior de un capítulo.
 
 ### Dobles páginas
 
-`:::page{spread}` extiende una página sobre dos páginas enfrentadas: la división cubre las dos cajas de texto unidas en el lomo, sin sus márgenes interiores, y una viñeta puede atravesar el lomo. La doble página empieza en una página par, después de una página en blanco si hace falta. Consulta [Cómics › Dobles páginas](/es/docs/comics#dobles-páginas).
+Si una escena pide cruzar el lomo del libro, utiliza `:::page{spread}`: la rejilla abarca las dos cajas de texto enfrentadas sin sus márgenes interiores, permitiendo que cualquier viñeta atraviese el pliegue central. La doble página arranca siempre en una página par, insertando una página en blanco previa si hace falta. Consulta [Cómics › Dobles páginas](/es/docs/comics#dobles-páginas).
 
 ## Páginas compuestas
 
-Una página compuesta se maqueta a partir de una plantilla de página de la configuración (`pageTemplates`), y su contenido se reparte entre los marcos de la plantilla según su nombre. La guía, con los avisos, está en [Páginas compuestas](/es/docs/composed-pages).
+En manuales, revistas o libros de texto donde cada página obedece a una retícula fija de marcos, las páginas compuestas vinculan el Markdown con una plantilla definida en `pageTemplates` y reparten cada pieza en su ranura correspondiente. Tienes la guía paso a paso y sus avisos en [Páginas compuestas](/es/docs/composed-pages).
 
-- `::::page{template="…"}` … `::::` es la página: se abre con cuatro o más signos de dos puntos y se cierra con una línea que solo tiene el mismo número de signos. Los bloques de tres signos de dos puntos que hay dentro (`:::frame`, `:::callout`, `:::figure`…) funcionan igual que en cualquier otro sitio, y un `:::` solo nunca cierra la página. Un `:::page` con tres signos de dos puntos sigue siendo una página de cómic.
-- `:::frame{slot="…" label="…"}` … `:::` recoge el contenido del marco con ese nombre: cualquier Markdown.
-- `slot="…"` en un encabezado (`## Retos {slot="retos-titulo"}`), en `::resource{id="…" slot="…"}`, en un bloque de código o en un contenedor `:::` envía solo ese bloque a la ranura indicada. El contenido sin ranura va al marco de la plantilla que recibe el texto suelto.
-- `:::figure{resource="…" slot="…"}` … `:::` coloca un recurso con sus líneas `::label[TEXTO]{at="…" style="…"}`, donde `at` es un ancla de la imagen o un punto `"x% y%"`. Una figura también funciona en el texto corrido. Sus `alt`, `caption` y `note`, como atributos de la línea de apertura o como líneas `::alt[…]`, `::caption[…]` y `::note[…]`, sustituyen los textos del recurso en ese capítulo (véase [Páginas compuestas › Las palabras propias de una figura](/es/docs/composed-pages-figures#las-palabras-propias-de-una-figura)).
-- `leader` en un `::label` traza una línea desde el rótulo hasta el punto de su ancla, y `leader="none"` la quita. `:::label{at="…" style="…"}` … `:::`, dentro de una figura, escribe un rótulo línea a línea, como pide la leyenda de un mapa; `:icon[alt]{glyph="…"}`, `{resource="…"}` o `{line="dashed"}` pone un símbolo en un rótulo, un pie, una nota o una celda de tabla (véase [Páginas compuestas › Líneas de referencia, leyendas y símbolos](/es/docs/composed-pages-figures#líneas-de-referencia-leyendas-y-símbolos)). Desde postext 1.48.
-- En una página cuya plantilla repite una tarjeta en una rejilla, cada `:::frame{slot="<tarjeta>"}` es una tarjeta, y un bloque de dentro que nombra otro marco de la tarjeta va a ese marco de la misma tarjeta (véase [Páginas compuestas › Ranuras repetidas](/es/docs/composed-pages#ranuras-repetidas)). Desde postext 1.48.
-- `:::module{template="…" name="…"}` … `:::` recoge el contenido de un módulo de la página, un bloque que dibuja una plantilla de módulo y que se apila en el grupo de módulos de la página; las ranuras de dentro son las del propio módulo (véase [Páginas compuestas › Módulos en una página](/es/docs/composed-pages#módulos-en-una-página)). Desde postext 1.48.
-
+- **`::::page{template="…"}` … `::::`:** abre y cierra la página compuesta usando cuatro o más signos de dos puntos (la línea de cierre debe llevar exactamente el mismo número). Al usar cuatro signos en el contenedor exterior, todos los bloques interiores de tres signos (`:::frame`, `:::callout`, `:::figure`…) funcionan con normalidad sin cerrar nunca la página por error. Mientras tanto, `:::page` con tres signos sigue reservado a las páginas de cómic.
+- **`:::frame{slot="…" label="…"}` … `:::`:** envía todo el Markdown que contiene al marco con ese nombre.
+- **Atributo `slot="…"` directo:** si solo quieres enviar un bloque aislado a una ranura —un encabezado (`## Retos {slot="retos-titulo"}`), un `::resource{id="…" slot="…"}`, un listado de código o un contenedor `:::`—, basta añadirle `slot="…"`. Todo lo que no lleve ranura fluye al marco general designado por la plantilla.
+- **`:::figure{resource="…" slot="…"}` … `:::`:** inserta un recurso (tanto en páginas compuestas como en texto corrido) y te deja colocar etiquetas directamente sobre la imagen con `::label[TEXTO]{at="…" style="…"}`, donde `at` apunta a un ancla de la imagen o a unas coordenadas `"x% y%"`. También puedes sobrescribir el texto alternativo, el pie y la nota del recurso solo en ese capítulo mediante los atributos `alt`, `caption` y `note` o con las líneas `::alt[…]`, `::caption[…]` y `::note[…]` (consulta [Páginas compuestas › Las palabras propias de una figura](/es/docs/composed-pages-figures#las-palabras-propias-de-una-figura)).
+- **Líneas de llamada, leyendas y símbolos (desde postext 1.48):** añade `leader` a un `::label` para trazar una línea guía hasta su ancla (o `leader="none"` para quitarla). Dentro de una figura, `:::label{at="…" style="…"}` … `:::` permite componer rótulos de varias líneas, como la leyenda de un mapa. Además, `:icon[alt]{glyph="…"}`, `{resource="…"}` o `{line="dashed"}` insertan pequeños símbolos dentro de rótulos, pies, notas o celdas de tabla (consulta [Páginas compuestas › Líneas de referencia, leyendas y símbolos](/es/docs/composed-pages-figures#líneas-de-referencia-leyendas-y-símbolos)).
+- **Tarjetas repetidas (desde postext 1.48):** cuando la plantilla repite una tarjeta en rejilla, cada `:::frame{slot="<tarjeta>"}` genera una tarjeta nueva, y cualquier bloque interior que apunte a una subranura se coloca dentro de esa misma tarjeta (consulta [Páginas compuestas › Ranuras repetidas](/es/docs/composed-pages#ranuras-repetidas)).
+- **`:::module{template="…" name="…"}` … `:::` (desde postext 1.48):** envuelve el contenido de un módulo de página, dibujado con una plantilla de módulo y apilado en el grupo de módulos correspondiente; sus ranuras interiores pertenecen exclusivamente a ese módulo (consulta [Páginas compuestas › Módulos en una página](/es/docs/composed-pages#módulos-en-una-página)).

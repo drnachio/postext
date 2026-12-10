@@ -3,21 +3,25 @@
 export const metadata = {
   title: 'Configuração: exercícios',
   sidebarTitle: 'Ajustes de exercícios',
-  description: 'Estilos de exercício (exerciseStyles) e ajustes de exercícios do livro (exercises): selos de número, tipografia do enunciado, rótulos e marcadores das alternativas, lacunas, respostas de verdadeiro ou falso, ligar colunas, bancos de palavras, áreas de escrita, grades, conta de dividir, marcas de dificuldade, ícones, a cor das respostas, o lugar das soluções, a edição do professor e as edições de tela',
+  description: 'Estilos de exercício (exerciseStyles) e ajustes globais do livro (exercises): numeração, enunciados, alternativas, lacunas, verdadeiro ou falso, associação de colunas, bancos de palavras, áreas de escrita, grades, contas armadas, marcas de dificuldade, ícones, cores das respostas, gabaritos, edição do professor e edições interativas em tela',
   lang: 'pt',
   lastUpdated: '2026-10-25',
   readingTime: '12 min',
   order: 17,
   parent: 'configuration',
-  plainSummary: "Esta página lista todos os ajustes da aparência dos exercícios. Um estilo de exercício define como o número é impresso, como as alternativas são rotuladas, como fica uma lacuna para preencher, como são pautadas as linhas para escrever e como são desenhadas as grades e as contas. Os ajustes do livro definem onde as soluções são impressas e se o livro é a edição do aluno ou a do professor. Eles também definem como o leitor responde aos exercícios na tela. A página Exercícios explica como escrever os próprios exercícios.",
+  plainSummary: "Esta referência reúne todas as opções que controlam o visual e o funcionamento dos exercícios no seu livro. Com os estilos de exercício, você define desde o selo de numeração, as marcas de dificuldade e as lacunas até o pautado para escrita, as grades de passatempos e a disposição das contas armadas. Já os ajustes globais determinam se a obra sai na edição do aluno ou do professor, onde o gabarito é impresso e qual semente garante embaralhamentos idênticos em todas as saídas. Para edições digitais em HTML, EPUB e pacotes SCORM, você também configura a correção em tela, o limite de tentativas e a nota de aprovação. Para aprender a escrever cada atividade em Markdown, consulte o guia de Exercícios.",
 };
 
 # Configuração: exercícios
 
+<Illustration name="ExercisesVariants" data='{"title":"Como a saída muda conforme a variante de edição configurada","desc":"Um ajuste na configuração decide se os exercícios saem em branco para os alunos ou resolvidos para o professor.","caption":"Mude um único ajuste de edição para passar do livro do aluno para o do professor.","sourceTitle":"Mesmo manuscrito","sourceSub":"exercicios.md","studentTitle":"Modo aluno","studentLines":["• Espaços de escrita e caixas vazias","• Caça-palavras e cruzadas sem resolver","• Limpo para cópia, gráfica ou tela"],"teacherTitle":"Modo professor","teacherLines":["• Respostas destacadas sobre cada lacuna","• Gabarito visível instantaneamente","• Zero risco de dessincronizar versões"]}' />
+
 
 ## Estilos de exercício
 
-A propriedade `exerciseStyles` declara os estilos nomeados que um exercício escolhe com `:::exercise{style="…"}`. Um estilo é a forma de uma família de exercícios; as perguntas e as respostas continuam no Markdown (veja [Exercícios](/pt/docs/exercises)). Um estilo, `exercise`, vem por padrão, de modo que o delimitador funciona sem nenhuma configuração; declarar `exerciseStyles` o substitui, e o primeiro estilo declarado é o que vale para um exercício sem `style`. Todos os campos são opcionais, e os padrões seguem a língua do documento onde as escolas fazem diferente: rótulos das alternativas, letras de verdadeiro ou falso, a disposição da conta de dividir, as palavras impressas.
+A propriedade `exerciseStyles` declara os estilos visuais nomeados que você aplica no manuscrito com `:::exercise{style="…"}`. Manter o projeto gráfico em `exerciseStyles` deixa o texto das perguntas e respostas limpo no Markdown (veja [Exercícios](/pt/docs/exercises)), enquanto você ajusta ou renova a identidade visual de toda uma coleção didática em um único lugar.
+
+O Postext já traz um estilo embutido padrão, chamado `exercise`, para que `:::exercise` funcione imediatamente sem nenhuma configuração prévia. Ao declarar seu próprio array `exerciseStyles`, esse padrão é substituído, e o primeiro estilo da lista passa a valer para qualquer exercício que omita `style`. Todos os campos são opcionais, e as convenções escolares que variam de país para país — como rótulos de alternativas, letras de verdadeiro ou falso, traçado da conta de dividir e títulos padrão — adaptam-se automaticamente ao idioma do documento.
 
 ```ts
 const config: PostextConfig = {
@@ -48,34 +52,34 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td>Identificador escolhido por <code>:::exercise&#123;style="…"&#125;</code>. Um id desconhecido usa o primeiro estilo e é avisado (<code>exerciseUnknownStyle</code>).</td></tr>
-    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>Nome legível (só na interface do editor).</td></tr>
-    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>O id de um estilo em que este se baseia. Cada grupo (<code>number</code>, <code>options</code>, <code>blank</code>…) é mesclado campo a campo, e <code>icons</code> por id.</td></tr>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>Um id de <a href="/pt/docs/configuration-callouts#estilos-de-boxe"><code>calloutStyles</code></a> para a moldura do exercício: fundo, borda, faixa, recuo interno, posição, divisão. Sem definir, o exercício é composto no texto corrido, sem moldura, e fica inteiro numa só página.</td></tr>
-    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>Como o número é impresso. Veja <a href="#número">Número</a>.</td></tr>
-    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>A tipografia do enunciado. Veja <a href="#enunciado">Enunciado</a>.</td></tr>
-    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>As alternativas de uma pergunta de múltipla escolha. Veja <a href="#alternativas">Alternativas</a>.</td></tr>
-    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td>Como um <code>[[…]]</code> é impresso. Veja <a href="#lacunas">Lacunas</a>.</td></tr>
-    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>As respostas de uma afirmação de verdadeiro ou falso. Veja <a href="#verdadeiro-ou-falso">Verdadeiro ou falso</a>.</td></tr>
-    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>Duas colunas para ligar. Veja <a href="#ligar-colunas">Ligar colunas</a>.</td></tr>
-    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>O banco de palavras. Veja <a href="#banco-de-palavras">Banco de palavras</a>.</td></tr>
-    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>Áreas de escrita. Veja <a href="#área-de-escrita">Área de escrita</a>.</td></tr>
-    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>As casas dos caça-palavras, das cruzadas e das contas. Veja <a href="#grades">Grades</a>.</td></tr>
-    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>Contas armadas em colunas. Veja <a href="#contas-armadas">Contas armadas</a>.</td></tr>
-    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>Marcas de dificuldade. Veja <a href="#dificuldade">Dificuldade</a>.</td></tr>
-    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>Ícones de atividade por id, indicados pelo <code>icon</code> de um delimitador. Veja <a href="#ícones">Ícones</a>.</td></tr>
-    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>Como as respostas saem numa edição do professor, num item-modelo e nas soluções. Veja <a href="#respostas">Respostas</a>.</td></tr>
-    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>O <a href="#soluções"><code>exercises.solutions</code></a> do livro para os exercícios deste estilo: só mudam os campos definidos aqui.</td></tr>
-    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Cores das edições de tela. Veja <a href="#cores-na-tela">Cores na tela</a>.</td></tr>
-    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Espaço acima de um exercício sem <code>box</code>.</td></tr>
-    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Espaço abaixo de um exercício sem <code>box</code>.</td></tr>
-    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>Espaço entre dois itens: alternativas, perguntas, afirmações, pares.</td></tr>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td>Identificador escolhido por <code>:::exercise&#123;style="…"&#125;</code>. Se um exercício usar um ID desconhecido, o motor aplica o primeiro estilo declarado e emite o aviso <code>exerciseUnknownStyle</code>.</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>Nome legível exibido apenas na interface do editor.</td></tr>
+    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>ID de um estilo-base para herdar propriedades. Cada bloco de configuração (<code>number</code>, <code>options</code>, <code>blank</code>…) é mesclado campo a campo, e <code>icons</code> é mesclado por ID.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>Um ID de <a href="/pt/docs/configuration-callouts#estilos-de-boxe"><code>calloutStyles</code></a> para emoldurar o exercício (fundo, borda, faixa lateral, preenchimento interno, posicionamento e regras de quebra). Quando omitido, o exercício corre diretamente no texto, sem moldura, e permanece inteiro na mesma página.</td></tr>
+    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>Estilo e formatação do número do exercício. Veja <a href="#número">Número</a>.</td></tr>
+    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>Tipografia aplicada ao enunciado. Veja <a href="#enunciado">Enunciado</a>.</td></tr>
+    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>Rótulos, marcadores e disposição das alternativas de múltipla escolha. Veja <a href="#alternativas">Alternativas</a>.</td></tr>
+    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td>Aparência visual das lacunas <code>[[…]]</code>. Veja <a href="#lacunas">Lacunas</a>.</td></tr>
+    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>Rótulos e posição das marcações de verdadeiro ou falso. Veja <a href="#verdadeiro-ou-falso">Verdadeiro ou falso</a>.</td></tr>
+    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>Aparência das atividades de ligar colunas. Veja <a href="#ligar-colunas">Ligar colunas</a>.</td></tr>
+    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>Moldura e ordenação do banco de palavras. Veja <a href="#banco-de-palavras">Banco de palavras</a>.</td></tr>
+    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>Linhas pautadas e grades para respostas escritas. Veja <a href="#área-de-escrita">Área de escrita</a>.</td></tr>
+    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>Geometria das casas e tipografia de caça-palavras, palavras cruzadas e contas armadas. Veja <a href="#grades">Grades</a>.</td></tr>
+    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>Convenções para operações armadas em colunas e divisão. Veja <a href="#contas-armadas">Contas armadas</a>.</td></tr>
+    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>Marcadores visuais de nível de dificuldade. Veja <a href="#dificuldade">Dificuldade</a>.</td></tr>
+    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>Ícones pedagógicos indexados por ID e chamados pelo atributo <code>icon</code> do delimitador. Veja <a href="#ícones">Ícones</a>.</td></tr>
+    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>Estilo das respostas na edição do professor, em itens-modelo e nos gabaritos. Veja <a href="#respostas">Respostas</a>.</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>Sobrescritas pontuais sobre o <a href="#soluções"><code>exercises.solutions</code></a> do livro para este estilo (apenas os campos definidos aqui são substituídos).</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Cores de feedback e regras de tentativa nas edições em tela. Veja <a href="#cores-na-tela">Cores na tela</a>.</td></tr>
+    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Espaço vertical acima de um exercício sem <code>box</code>.</td></tr>
+    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Espaço vertical abaixo de um exercício sem <code>box</code>.</td></tr>
+    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>Espaço vertical entre itens consecutivos (alternativas, subperguntas, afirmações ou pares).</td></tr>
   </tbody>
 </table>
 
 ### Número
 
-`number` define o número do exercício. Um número solto sai em negrito, na cor principal, seguido de ponto; um número com forma é um algarismo branco dentro de um círculo, de um quadrado ou de um quadrado arredondado na cor principal, sem nada depois.
+`number` define como o contador do exercício é exibido. Por padrão, o número aparece solto em negrito, na cor principal e seguido de ponto (`1.`). Ao escolher uma forma em `shape`, ele passa a aparecer em algarismos brancos dentro de um círculo, quadrado ou selo de cantos arredondados preenchido com a cor principal, sem pontuação depois.
 
 <table>
   <thead>
@@ -87,25 +91,25 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Imprime o número. A contagem continua de qualquer jeito.</td></tr>
-    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>Uma palavra antes do número: <code>true</code> usa a palavra da língua do documento (Exercício, Exercise, Ejercicio, Exercice, Übung, 练习, 練習, تمرين…); uma string é a própria palavra (<code>'Atividade'</code>).</td></tr>
-    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>A forma em que o número é composto.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>branco sobre uma forma; senão, a cor principal</td><td>A cor do número.</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>a cor principal</td><td>O preenchimento da forma.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>a do texto em volta</td><td>A família do número.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>O tamanho do número; um em é o do enunciado.</td></tr>
-    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>600 ou mais o compõe em negrito.</td></tr>
-    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>; nenhum sobre uma forma</td><td>Impresso depois de um número solto e da sua palavra: <code>'.'</code>, <code>')'</code>, <code>'、'</code>.</td></tr>
-    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>O que o número diz: <code>&#123;n&#125;</code> é a contagem do exercício, <code>&#123;h1&#125;</code> e <code>&#123;h2&#125;</code> os números do capítulo e da seção (<code>'&#123;h1&#125;.&#123;n&#125;'</code> imprime 3.4).</td></tr>
-    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>O nível de título que recomeça a contagem; <code>'never'</code> conta o livro inteiro.</td></tr>
-    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>O contador que o estilo avança. Os estilos que indicam o mesmo contador o dividem; um estilo com contador próprio (<code>'review'</code>) numera seus exercícios à parte.</td></tr>
-    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td>Os algarismos de <code>&#123;n&#125;</code>, como num contador de recursos: <code>'roman-upper'</code>, <code>'alpha-lower'</code>, <code>'simp-chinese-informal'</code> (一, 二), <code>'circled-decimal'</code> (①, ②), <code>'arabic-indic'</code>…</td></tr>
+    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Exibe o número do exercício. Mesmo oculto, o contador continua avançando normalmente.</td></tr>
+    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>Palavra opcional antes do número: <code>true</code> usa o termo padrão do idioma do documento (Exercício, Exercise, Ejercicio, Exercice, Übung, 练习, 練習, تمرين…); uma string define um rótulo próprio (como <code>'Atividade'</code>).</td></tr>
+    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>Forma geométrica desenhada atrás do número.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>branco dentro de uma forma; caso contrário, a cor principal</td><td>Cor do algarismo (e do rótulo, quando houver).</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>a cor principal</td><td>Cor de preenchimento do selo.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>herda a do texto ao redor</td><td>Família tipográfica do número.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Tamanho do número, em que <code>1em</code> equivale ao tamanho do enunciado.</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>Peso da fonte (valores a partir de 600 compõem em negrito).</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>; nenhum dentro de uma forma</td><td>Pontuação impressa após um número solto (e sua palavra): <code>'.'</code>, <code>')'</code>, <code>'、'</code>.</td></tr>
+    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>Modelo de formatação: <code>&#123;n&#125;</code> é a contagem do exercício, enquanto <code>&#123;h1&#125;</code> e <code>&#123;h2&#125;</code> trazem os números do capítulo e da seção (<code>'&#123;h1&#125;.&#123;n&#125;'</code> imprime <code>3.4</code>).</td></tr>
+    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>Nível de título que reinicia a contagem; <code>'never'</code> mantém a numeração contínua ao longo de todo o livro.</td></tr>
+    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>Nome do contador incrementado por este estilo. Estilos que compartilham o mesmo nome seguem a mesma sequência; atribuir um contador próprio (como <code>'review'</code>) cria uma numeração independente.</td></tr>
+    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td>Sistema numeral de <code>&#123;n&#125;</code>, seguindo os mesmos formatos dos contadores de recursos: <code>'roman-upper'</code>, <code>'alpha-lower'</code>, <code>'simp-chinese-informal'</code> (一, 二), <code>'circled-decimal'</code> (①, ②), <code>'arabic-indic'</code>…</td></tr>
   </tbody>
 </table>
 
 ### Enunciado
 
-`instruction` define os parágrafos iniciais do exercício. Os campos sem definir usam os do texto principal.
+`instruction` controla a aparência dos parágrafos iniciais de instrução. Qualquer propriedade omitida herda a tipografia do texto do corpo.
 
 <table>
   <thead>
@@ -118,16 +122,16 @@ const config: PostextConfig = {
   </thead>
   <tbody>
     <tr><td><code>bold</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Compõe o enunciado em negrito.</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Compõe o enunciado em itálico. O número do exercício fica em redondo.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>a do texto</td><td>A cor dele, incluindo os trechos em negrito.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>a do texto</td><td>A família dele: um enunciado sem serifa sobre um texto com serifa é comum nos livros didáticos.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>o do texto</td><td>O tamanho dele.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Compõe o enunciado em itálico (o número do exercício permanece em redondo).</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>a do texto do corpo</td><td>Cor do enunciado, inclusive dos trechos em negrito.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>a do texto do corpo</td><td>Família tipográfica do enunciado — combinar um enunciado sem serifa com um corpo serifado é um recurso clássico em livros didáticos.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>o do texto do corpo</td><td>Tamanho da fonte do enunciado.</td></tr>
   </tbody>
 </table>
 
 ### Alternativas
 
-`options` define as alternativas de uma pergunta de múltipla escolha (<code>- [ ] …</code>).
+`options` configura as alternativas das questões de múltipla escolha (<code>- [ ] …</code>).
 
 <table>
   <thead>
@@ -139,21 +143,21 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>conforme a língua</td><td>Como as alternativas são contadas: <code>'alpha-lower'</code> (a, b, c), <code>'alpha-upper'</code> em chinês (A, B, C), <code>'katakana'</code> em japonês (ア, イ, ウ), <code>'abjad'</code> em árabe (أ, ب, ج). Também <code>'decimal'</code>, <code>'katakana-iroha'</code>, <code>'circled-decimal'</code>… <code>'none'</code> não imprime rótulo.</td></tr>
-    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>Antes do rótulo: <code>'('</code> para (a).</td></tr>
-    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>')'</code>; <code>'.'</code> em chinês, nenhum em japonês</td><td>Depois do rótulo.</td></tr>
-    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>Um quadradinho ou um círculo antes de cada alternativa, para marcar. Com <code>'none'</code>, o leitor circula o rótulo.</td></tr>
-    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code>: uma alternativa por linha, com as linhas que quebram recuadas sob o texto dela. <code>'row'</code>: as alternativas lado a lado. O <code>columns=n</code> de um delimitador também as põe em fileiras.</td></tr>
-    <tr><td><code>columns</code></td><td><code>number</code></td><td>todas</td><td>Alternativas por fileira na disposição <code>'row'</code> (até 6).</td></tr>
-    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Imprime as alternativas em ordem embaralhada, a mesma em todas as saídas e no gabarito.</td></tr>
-    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>O recuo das alternativas a partir da margem do texto, numa pergunta sem enunciado próprio.</td></tr>
-    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Parênteses <code>（　）</code> no fim do enunciado de cada pergunta para escrever a letra, como nas provas chinesas e japonesas. Uma edição do professor escreve a letra dentro deles.</td></tr>
+    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>varia conforme o idioma</td><td>Sistema usado para rotular as alternativas: <code>'alpha-lower'</code> (a, b, c), <code>'alpha-upper'</code> em chinês (A, B, C), <code>'katakana'</code> em japonês (ア, イ, ウ) ou <code>'abjad'</code> em árabe (أ, ب, ج). Também aceita <code>'decimal'</code>, <code>'katakana-iroha'</code>, <code>'circled-decimal'</code> e outros; <code>'none'</code> omite o rótulo.</td></tr>
+    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>Caractere antes do rótulo, como <code>'('</code> para formar <code>(a)</code>.</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>')'</code>; <code>'.'</code> em chinês, vazio em japonês</td><td>Caractere depois do rótulo.</td></tr>
+    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>Desenha uma caixinha ou um círculo antes de cada alternativa para o aluno marcar; com <code>'none'</code>, o aluno circula diretamente o rótulo.</td></tr>
+    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code> coloca uma alternativa por linha, recuando as quebras sob o texto do item. <code>'row'</code> dispõe as alternativas lado a lado. O atributo <code>columns=n</code> no delimitador também organiza os itens em colunas.</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td>todas</td><td>Quantidade máxima de alternativas por fileira na disposição <code>'row'</code> (até 6).</td></tr>
+    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Embaralha a ordem das alternativas de forma determinística, mantendo a mesma ordem no impresso, na tela e no gabarito.</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Recuo das alternativas em relação à margem do texto quando uma questão não traz enunciado próprio.</td></tr>
+    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Adiciona parênteses <code>（　）</code> ao final do enunciado de cada questão para o aluno escrever a letra escolhida, como em provas chinesas e japonesas. Na edição do professor, a letra correta já aparece preenchida dentro deles.</td></tr>
   </tbody>
 </table>
 
 ### Lacunas
 
-`blank` define como um `[[…]]` é impresso no texto do aluno: um espaço do tamanho da resposta com uma linha, pontos ou um quadro, sem pintar a resposta.
+`blank` define como cada lacuna `[[…]]` é impressa na edição do aluno — como uma linha, um pontilhado, uma caixa ou apenas um espaço reservado dimensionado pela resposta, sem revelá-la.
 
 <table>
   <thead>
@@ -165,18 +169,18 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>Uma linha para escrever, uma linha pontilhada, um quadro ou espaço vazio.</td></tr>
-    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code>: todas as lacunas do exercício com a largura da resposta mais longa, para que nenhuma entregue a resposta. <code>'answer'</code>: cada uma com a largura da própria resposta. Uma medida: essa largura para todas. O <code>&#123;width=N&#125;</code> de uma lacuna prevalece.</td></tr>
-    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>Espaço somado à largura da resposta, em ems inteiros.</td></tr>
-    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>A lacuna mais estreita.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>preto</td><td>A cor da linha, dos pontos ou do quadro. Quando definida, também colore os quadradinhos e os círculos para marcar e as molduras das palavras do banco, que, sem ela, ficam na cor principal.</td></tr>
-    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>A espessura da linha.</td></tr>
+    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>Estilo visual do espaço: linha contínua, linha pontilhada, caixa fechada ou espaço em branco sem traço.</td></tr>
+    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code> dá a todas as lacunas do exercício a largura da resposta mais longa, evitando pistas visuais sobre o tamanho da palavra certa. <code>'answer'</code> ajusta cada lacuna à própria resposta. Uma medida fixa aplica a mesma largura a todas. O atributo <code>&#123;width=N&#125;</code> em uma lacuna específica sempre prevalece.</td></tr>
+    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>Folga acrescentada à largura da resposta (arredondada em unidades <code>em</code> inteiras) para acomodar a caligrafia.</td></tr>
+    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>Largura mínima garantida para qualquer lacuna.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>preto</td><td>Cor do traço, dos pontos ou da caixa. Quando definida, também colore as caixinhas e círculos de marcação e as bordas dos chips do banco de palavras (que, sem ela, usam a cor principal).</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>Espessura do traço da lacuna.</td></tr>
   </tbody>
 </table>
 
 ### Verdadeiro ou falso
 
-`trueFalse` define as respostas de uma afirmação, no fim ou antes dela.
+`trueFalse` configura as opções de resposta exibidas junto a cada afirmação de verdadeiro ou falso.
 
 <table>
   <thead>
@@ -188,15 +192,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>conforme a língua</td><td>As duas respostas: <code>['V', 'F']</code> em português, espanhol, catalão, francês e italiano; T F em inglês; R F em alemão; √ × em chinês; ○ × em japonês; صح خطأ em árabe; Σ Λ em grego; В Н em russo, e as suas nas demais línguas eslavas escritas em cirílico.</td></tr>
-    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code>: cada letra com um quadradinho para marcar, no fim da linha. <code>'bracket'</code>: um só espaço para escrever a resposta.</td></tr>
-    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>Onde ficam as caixinhas ou os parênteses: <code>'end'</code>, no fim da linha; <code>'start'</code>, antes da afirmação, como nos livros brasileiros <code>( ) frase</code>.</td></tr>
+    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>varia conforme o idioma</td><td>Par de rótulos exibido: <code>['V', 'F']</code> em português, espanhol, catalão, francês e italiano; <code>T F</code> em inglês; <code>R F</code> em alemão; <code>√ ×</code> em chinês; <code>○ ×</code> em japonês; <code>صح خطأ</code> em árabe; <code>Σ Λ</code> em grego; <code>В Н</code> em russo (e os termos equivalentes nas demais línguas eslavas em cirílico).</td></tr>
+    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code> desenha um quadradinho ao lado de cada letra para marcar; <code>'bracket'</code> deixa um parêntese único para o aluno escrever a resposta.</td></tr>
+    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>Posição das marcações: <code>'end'</code> no fim da linha; <code>'start'</code> antes da afirmação, no formato clássico dos livros brasileiros: <code>( ) frase</code>.</td></tr>
   </tbody>
 </table>
 
 ### Ligar colunas
 
-`match` define um exercício de pares.
+`match` define o visual das atividades de associação entre duas colunas.
 
 <table>
   <thead>
@@ -208,16 +212,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code>: duas colunas com um ponto ao lado de cada item, para ligar com um traço. <code>'letters'</code>: a coluna da direita com letras e um espaço ao lado de cada item da esquerda para a letra.</td></tr>
-    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>Espaço entre as duas colunas.</td></tr>
-    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>O diâmetro dos pontos.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>a cor principal</td><td>Os pontos e a moldura do banco de palavras.</td></tr>
+    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code> coloca um ponto ao lado de cada item nas duas colunas para o aluno ligar com um traço. <code>'letters'</code> numera a coluna da direita com letras e abre um espaço junto aos itens da esquerda para anotar a letra correspondente.</td></tr>
+    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>Distância horizontal entre as duas colunas.</td></tr>
+    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>Diâmetro dos pontos de ligação.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>a cor principal</td><td>Cor dos pontos de ligação e da moldura padrão do banco de palavras.</td></tr>
   </tbody>
 </table>
 
 ### Banco de palavras
 
-`bank` define o quadro de palavras de um exercício de lacunas com `bank` ou <code>::bank[…]</code>, e de todo exercício de classificar. O quadro fica onde a linha `::bank` está escrita; sem ela, sob o enunciado.
+`bank` estiliza a caixa de apoio usada nos exercícios de lacunas com `bank` ou <code>::bank[…]</code> e em atividades de classificação. O quadro aparece onde a diretiva `::bank` é inserida ou, na falta dela, logo abaixo do enunciado.
 
 <table>
   <thead>
@@ -229,15 +233,15 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>uma moldura na cor de <code>match</code></td><td>Um id de <code>calloutStyles</code> para o quadro do banco.</td></tr>
-    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>As palavras embaralhadas (a partir da semente), em ordem alfabética na língua do documento ou como foram escritas.</td></tr>
-    <tr><td><code>separator</code></td><td><code>string</code></td><td>um espaço eme</td><td>Entre duas palavras. Cada palavra é composta num chip com uma moldura fina.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>moldura na cor de <code>match</code></td><td>ID de <code>calloutStyles</code> para emoldurar o banco de palavras.</td></tr>
+    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>Ordem de exibição dos termos: embaralhada (determinada por <code>seed</code>), alfabética segundo as regras do idioma do documento, ou na ordem original do manuscrito.</td></tr>
+    <tr><td><code>separator</code></td><td><code>string</code></td><td>um espaço eme</td><td>Separador entre os termos. Cada palavra é composta em um chip com borda fina.</td></tr>
   </tbody>
 </table>
 
 ### Área de escrita
 
-`area` define o espaço sob uma pergunta aberta, sob uma frase embaralhada e nas colunas de um exercício de classificar.
+`area` configura o espaço reservado para respostas discursivas sob perguntas abertas, frases embaralhadas e colunas de classificação.
 
 <table>
   <thead>
@@ -249,17 +253,17 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>Linhas pautadas, uma fileira de pontos, papel quadriculado, o pautado francês Seyès, quadrados 田字格, uma moldura vazia ou espaço em branco. O <code>area</code> de um delimitador prevalece.</td></tr>
-    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>Quantas linhas de altura. O <code>lines</code> de um delimitador prevalece.</td></tr>
-    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>1,35 vez a entrelinha do texto (1,2 nas grades)</td><td>A distância entre duas linhas.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>um cinza-claro</td><td>A cor do pautado.</td></tr>
-    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>A espessura do pautado.</td></tr>
+    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>Tipo de pautado: linhas contínuas, fileiras de pontos, papel quadriculado, pautado caligráfico francês Seyès, quadrados chineses 田字格, caixa aberta ou espaço em branco sem pauta. O atributo <code>area</code> no delimitador prevalece.</td></tr>
+    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>Altura da área de escrita medida em linhas. O atributo <code>lines</code> no delimitador prevalece.</td></tr>
+    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>1,35× a entrelinha do texto (1,2× nas grades)</td><td>Distância vertical entre uma linha pautada e a seguinte.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>um cinza-claro</td><td>Cor das linhas ou da grade.</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>Espessura do traço do pautado.</td></tr>
   </tbody>
 </table>
 
 ### Grades
 
-`grid` define as casas dos caça-palavras, das cruzadas e das contas armadas.
+`grid` controla a geometria das casas e a tipografia de caça-palavras, palavras cruzadas e contas armadas.
 
 <table>
   <thead>
@@ -271,20 +275,20 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>O lado de uma casa. As casas das contas armadas medem 0,8 dele.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>a do texto</td><td>A família das letras e dos algarismos. Também a dos itens de uma associação com pontos.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>0,58 do lado da casa</td><td>O tamanho das letras e dos algarismos; um em é o do texto.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>a do texto</td><td>A cor das letras e dos algarismos.</td></tr>
-    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>um cinza médio</td><td>Os fios das casas.</td></tr>
-    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>A espessura desses fios.</td></tr>
-    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>O preenchimento das casas da cruzada que nenhuma palavra ocupa. Sem ele, a grade só imprime as casas das suas palavras.</td></tr>
-    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Compõe as letras dos caça-palavras e das cruzadas em maiúsculas, com as regras de caixa da língua do documento.</td></tr>
+    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>Lado de cada casa quadrada. Nas contas armadas, as casas são automaticamente reduzidas para 0,8 desse valor.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>herda a do texto</td><td>Família tipográfica das letras e dos algarismos nas grades (também aplicada aos itens na associação com pontos).</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>0,58× o lado da casa</td><td>Tamanho das letras e dos algarismos dentro das casas, onde <code>1em</code> equivale ao tamanho do texto do corpo.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>herda a do texto</td><td>Cor das letras e dos algarismos.</td></tr>
+    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>um cinza médio</td><td>Cor dos fios que dividem as casas.</td></tr>
+    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>Espessura dos fios da grade.</td></tr>
+    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>Cor de preenchimento para as casas vazias de uma cruzada que não pertencem a nenhuma palavra. Sem essa propriedade, apenas as casas ativas são desenhadas.</td></tr>
+    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Converte automaticamente as letras de caça-palavras e cruzadas para maiúsculas, respeitando as regras de capitalização do idioma do documento.</td></tr>
   </tbody>
 </table>
 
 ### Contas armadas
 
-`arithmetic` define as operações armadas em colunas.
+`arithmetic` adapta a diagramação de operações em colunas e da divisão às convenções escolares de cada país.
 
 <table>
   <thead>
@@ -296,16 +300,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>conforme a língua</td><td>A conta de dividir. <code>'bracket'</code>: o divisor à esquerda do dividendo, uma chave sobre ele e o quociente em cima (inglês, chinês, japonês, árabe e qualquer língua sem costume próprio). <code>'potence'</code>: o divisor à direita do dividendo, dentro de uma chave em L, e o quociente sob o divisor, como no método da chave (português, espanhol, catalão, francês, italiano). <code>'inline'</code>: <code>864 : 4 =</code> com o quociente na mesma linha e as etapas embaixo (alemão).</td></tr>
-    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>Operações por fileira; menos quando a coluna é estreita demais.</td></tr>
-    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Uma multiplicação por um número de dois ou mais algarismos imprime uma linha para cada produto parcial, um para cada algarismo do multiplicador que não é zero, cada um uma casa mais à esquerda, e o resultado sob um segundo traço. <code>false</code> deixa só o resultado.</td></tr>
-    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>conforme a língua</td><td>As linhas deixadas sob uma divisão para os cálculos. <code>'products'</code>: o produto de cada passo e o que sobra, duas linhas por passo. <code>'remainders'</code>: só o que sobra, com a subtração feita de cabeça, uma linha por passo (espanhol, catalão e italiano). Um passo cujo algarismo do quociente é 0 não ocupa linha.</td></tr>
+    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>varia conforme o idioma</td><td>Traçado da conta de dividir. <code>'bracket'</code> coloca o divisor à esquerda do dividendo, com uma chave superior e o quociente acima (inglês, chinês, japonês, árabe e padrão geral). <code>'potence'</code> coloca o divisor à direita do dividendo, dentro de uma chave em L com o quociente abaixo, no método tradicional da chave (português, espanhol, catalão, francês e italiano). <code>'inline'</code> compõe <code>864 : 4 =</code> com o quociente na mesma linha e as etapas abaixo (alemão).</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>Quantidade máxima de operações dispostas lado a lado por fileira (reduzida automaticamente se a largura da coluna for estreita).</td></tr>
+    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Em multiplicações com dois ou mais algarismos no multiplicador, reserva uma linha escalonada para cada produto parcial não nulo, seguida de um segundo traço para o total final. Com <code>false</code>, deixa espaço apenas para o resultado final.</td></tr>
+    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>varia conforme o idioma</td><td>Linhas de rascunho reservadas abaixo da divisão. <code>'products'</code> reserva duas linhas por etapa (o produto e o resto). <code>'remainders'</code> reserva apenas uma linha por etapa para o resto, assumindo subtração mental (espanhol, catalão e italiano). Etapas cujo algarismo do quociente é <code>0</code> não consomem linha.</td></tr>
   </tbody>
 </table>
 
 ### Dificuldade
 
-`level` define as marcas que o `level` de um delimitador imprime depois do número, num tamanho menor.
+`level` estiliza as marcas compactas exibidas logo após o número do exercício sempre que o delimitador informa o atributo `level`.
 
 <table>
   <thead>
@@ -317,16 +321,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>Um nível alcançado: <code>'★'</code>, <code>'■'</code>.</td></tr>
-    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>Um nível não alcançado; <code>''</code> não imprime nada.</td></tr>
-    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>O nível mais alto: <code>level=2</code> com <code>max: 3</code> imprime ●●○.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>a cor principal</td><td>A cor das marcas.</td></tr>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>Símbolo preenchido para cada nível alcançado (por exemplo, <code>'★'</code> ou <code>'■'</code>).</td></tr>
+    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>Símbolo vazio para os níveis restantes; defina <code>''</code> para mostrar apenas os níveis preenchidos.</td></tr>
+    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>Valor máximo da escala (por exemplo, <code>level=2</code> com <code>max: 3</code> imprime ●●○).</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>a cor principal</td><td>Cor das marcas de dificuldade.</td></tr>
   </tbody>
 </table>
 
 ### Ícones
 
-`icons` associa um id a um ícone de atividade (oral, escrita, em dupla, de escuta, com calculadora), impresso depois do número quando um delimitador o indica: `icon="pair"`.
+`icons` cria um catálogo de ícones pedagógicos (atividade oral, escrita, em dupla, áudio, uso de calculadora) exibidos após o número quando o delimitador traz o atributo correspondente, como `icon="pair"`.
 
 <table>
   <thead>
@@ -338,20 +342,20 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>Um caractere para imprimir: <code>'✎'</code>, <code>'🎧'</code>, um glifo de uma fonte de ícones.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>A família de uma fonte de ícones.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>—</td><td>A cor do ícone.</td></tr>
-    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>Um recurso bitmap ou SVG para o ícone.</td></tr>
-    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>O que o ícone representa, para os leitores de tela e o PDF marcado.</td></tr>
-    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>A altura do ícone em em do enunciado: por padrão, a de uma maiúscula. Ao lado de um número dentro de uma forma (<code>number.shape</code>), o ícone tem a altura da forma e ocupa a mesma faixa; com tamanho próprio, fica centralizado nela.</td></tr>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>Caractere ou emoji a exibir (como <code>'✎'</code>, <code>'🎧'</code> ou um glifo de fonte de ícones).</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>Família tipográfica de uma fonte de ícones.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>—</td><td>Cor do ícone.</td></tr>
+    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>ID de uma imagem bitmap ou SVG para usar no lugar do glifo.</td></tr>
+    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>Texto alternativo lido por tecnologias assistivas e gravado no PDF marcado.</td></tr>
+    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>Altura do ícone em unidades <code>em</code> do enunciado (aproximadamente a altura das maiúsculas por padrão). Ao lado de um número com forma (<code>number.shape</code>), um ícone sem tamanho explícito acompanha a altura do selo na mesma faixa; com tamanho próprio, fica centralizado verticalmente nela.</td></tr>
   </tbody>
 </table>
 
-Um ícone sai como um símbolo na linha depois do número: a imagem de `resourceId` quando nomeia uma, senão o `glyph` em `fontFamily` e em `color` (a do texto quando não indicada). Ele se apoia na linha de base do enunciado, tem `size` em de altura e seu `alt` é lido no lugar dele.
+O ícone é composto em linha logo após o número, apoiado na linha de base do enunciado com `size` em de altura. Se `resourceId` estiver definido, o Postext desenha essa imagem; caso contrário, renderiza `glyph` com `fontFamily` e `color` (herdando a cor do texto quando omitida), utilizando `alt` para leitores de tela.
 
 ### Respostas
 
-`answers` define as respostas onde quer que apareçam: numa edição do professor, no item-modelo de um exercício com `example`, nos círculos e quadradinhos preenchidos, nos traços entre pares, nas letras e algarismos das grades.
+`answers` define o acabamento visual das respostas preenchidas onde quer que elas apareçam: na edição do professor, em itens-modelo marcados com `example`, em alternativas circuladas ou marcadas, nos traços de ligação entre colunas e nas casas resolvidas de grades e contas.
 
 <table>
   <thead>
@@ -363,15 +367,15 @@ Um ícone sai como um símbolo na linha depois do número: a imagem de `resource
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code>, um vermelho magenta</td><td>A cor das respostas, como o livro do professor as sobrepõe ao texto.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>a do texto</td><td>Uma fonte para as respostas: é comum uma fonte manuscrita.</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Compõe em itálico as respostas das lacunas.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code> (vermelho-magenta)</td><td>Cor de destaque das respostas, no estilo clássico do livro do professor sobreposto ao texto do aluno.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>herda a do texto</td><td>Fonte para as respostas impressas — uma fonte manuscrita costuma dar um resultado muito convincente.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Compõe em itálico as respostas dentro das lacunas.</td></tr>
   </tbody>
 </table>
 
 ### Cores na tela
 
-`digital` define como o visualizador HTML, os livros EPUB e os pacotes SCORM mostram uma resposta conferida, e os limites de uma tentativa para os exercícios do estilo, que prevalecem sobre os do livro (veja [Avaliação](#avaliação)).
+`digital` personaliza as cores de feedback no visualizador HTML, nos livros EPUB e nos pacotes SCORM, além de permitir que um estilo específico sobrescreva as regras de avaliação do livro (veja [Avaliação](#avaliação)).
 
 <table>
   <thead>
@@ -383,15 +387,15 @@ Um ícone sai como um símbolo na linha depois do número: a imagem de `resource
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>um verde (<code>#1e8e3e</code>)</td><td>Uma resposta certa.</td></tr>
-    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>um vermelho (<code>#c5221f</code>)</td><td>Uma resposta errada.</td></tr>
-    <tr><td><code>maxChecks</code>, <code>reset</code>, <code>maxResets</code>, <code>showSolution</code></td><td></td><td>os do livro</td><td>Os limites de uma tentativa para os exercícios do estilo: por exemplo, um estilo de prova ao lado da prática do livro. Veja <a href="#avaliação">Avaliação</a>.</td></tr>
+    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>verde (<code>#1e8e3e</code>)</td><td>Cor de destaque para uma resposta certa.</td></tr>
+    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>vermelho (<code>#c5221f</code>)</td><td>Cor de destaque para uma resposta errada.</td></tr>
+    <tr><td><code>maxChecks</code>, <code>reset</code>, <code>maxResets</code>, <code>showSolution</code></td><td></td><td>herda os ajustes do livro</td><td>Regras de tentativa específicas deste estilo — úteis, por exemplo, para criar um estilo de prova mais restrito dentro de um livro de prática livre. Veja <a href="#avaliação">Avaliação</a>.</td></tr>
   </tbody>
 </table>
 
 ## Ajustes do livro
 
-A propriedade `exercises` guarda os ajustes do livro inteiro: a edição, o lugar das soluções, a semente de todos os embaralhamentos e as edições de tela. Um livro que não define `exercises` nem `exerciseStyles` é diagramado e gera o mesmo hash que antes.
+A propriedade `exercises` reúne as configurações globais da obra: alternar entre edição do aluno e do professor, definir onde saem as soluções, fixar a semente dos embaralhamentos e ajustar a interatividade em tela. Se o livro não definir `exercises` nem `exerciseStyles`, tanto a diagramação quanto o hash de saída permanecem idênticos.
 
 ```ts
 const config: PostextConfig = {
@@ -414,16 +418,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td><code>'teacher'</code> imprime cada resposta no seu lugar, na cor de <code>answers</code>: um livro do professor a partir do texto do aluno.</td></tr>
-    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>Onde e como as soluções são impressas. Veja <a href="#soluções">Soluções</a>.</td></tr>
-    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>A semente de todos os embaralhamentos: alternativas, colunas da direita, itens de ordenar, palavras embaralhadas, bancos, letras de preenchimento dos caça-palavras. Mude-a para ter outra versão de uma prova; impresso, tela e gabarito continuam iguais entre si.</td></tr>
-    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>O visualizador HTML e os livros EPUB. Veja <a href="#edições-na-tela">Edições na tela</a>.</td></tr>
+    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td>Mude para <code>'teacher'</code> para imprimir todas as respostas preenchidas no próprio lugar, na cor de <code>answers</code> — gerando o livro do professor a partir do mesmo manuscrito.</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>Define onde e em que formato as respostas impressas aparecem. Veja <a href="#soluções">Soluções</a>.</td></tr>
+    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>Semente determinística que comanda todos os embaralhamentos do livro: alternativas, coluna da direita ao ligar pares, itens para ordenar, frases embaralhadas, bancos de palavras e letras aleatórias dos caça-palavras. Troque esse número para gerar uma nova versão da prova mantendo impresso, tela e gabarito em perfeita sintonia.</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Comportamento interativo e regras de avaliação no visualizador HTML, em livros EPUB e em pacotes SCORM. Veja <a href="#edições-na-tela">Edições na tela</a>.</td></tr>
   </tbody>
 </table>
 
 ### Soluções
 
-`exercises.solutions`, e o `solutions` de um estilo por cima dele para os exercícios desse estilo.
+Configure a impressão dos gabaritos para o livro inteiro em `exercises.solutions`, ou sobrescreva campos específicos por estilo em `exerciseStyles[].solutions`.
 
 <table>
   <thead>
@@ -435,16 +439,16 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code>: nenhuma solução no impresso. <code>'after'</code>: depois de cada exercício, em corpo menor. <code>'inverted'</code>: depois de cada exercício, de cabeça para baixo. <code>'chapterEnd'</code>: no fim do capítulo, sob <code>heading</code>. <code>'directive'</code>: onde estiver uma linha <code>:::solutions</code>.</td></tr>
-    <tr><td><code>box</code></td><td><code>string</code></td><td>um boxe sem moldura em corpo menor</td><td>Um id de <code>calloutStyles</code> para o boxe de uma solução e para a lista de soluções de um capítulo.</td></tr>
-    <tr><td><code>heading</code></td><td><code>string</code></td><td>a palavra da língua do documento</td><td>O título das soluções no fim de um capítulo: Gabarito, Solutions, Soluciones, Solucions, Corrigés, Lösungen, Soluzioni, 参考答案, 解答, الحلول. Uma linha <code>:::solutions&#123;title="…"&#125;</code> define o seu.</td></tr>
-    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code>: só as respostas (1 b · 2 água). <code>'full'</code>: o gabarito e depois o <code>:::solution</code> do exercício.</td></tr>
+    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code> não imprime soluções. <code>'after'</code> imprime logo abaixo de cada exercício, em corpo menor. <code>'inverted'</code> imprime logo abaixo, de cabeça para baixo. <code>'chapterEnd'</code> reúne todas no fim do capítulo, sob <code>heading</code>. <code>'directive'</code> posiciona as soluções onde houver uma linha <code>:::solutions</code>.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>bloco sem moldura em corpo menor</td><td>ID de <code>calloutStyles</code> usado para emoldurar cada solução ou a lista de soluções de fim de capítulo.</td></tr>
+    <tr><td><code>heading</code></td><td><code>string</code></td><td>varia conforme o idioma</td><td>Título da seção de respostas no fim do capítulo (padrão: Gabarito, Solutions, Soluciones, Solucions, Corrigés, Lösungen, Soluzioni, 参考答案, 解答, الحلول). A diretiva <code>:::solutions&#123;title="…"&#125;</code> permite definir um título próprio no local.</td></tr>
+    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code> imprime apenas o gabarito enxuto (<code>1 b · 2 água</code>). <code>'full'</code> imprime o gabarito seguido da explicação completa escrita em <code>:::solution</code>.</td></tr>
   </tbody>
 </table>
 
 ### Edições na tela
 
-`exercises.digital` define como os exercícios se comportam no visualizador HTML, nos livros EPUB e nos pacotes SCORM.
+`exercises.digital` define como o leitor interage com os exercícios no visualizador HTML, em livros EPUB e em pacotes SCORM.
 
 <table>
   <thead>
@@ -456,18 +460,18 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Exercícios que o leitor pode responder. <code>false</code> os mostra como no impresso.</td></tr>
-    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Guarda as respostas do leitor no navegador, por livro.</td></tr>
-    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code>: as respostas são conferidas quando o leitor pede. <code>'instant'</code>: cada resposta é conferida assim que é dada.</td></tr>
-    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>Quantas vezes é possível apertar Verificar numa tentativa. <code>0</code>: sem limite. Veja <a href="#avaliação">Avaliação</a>.</td></tr>
-    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Oferece Recomeçar, que apaga as respostas e abre uma nova tentativa.</td></tr>
-    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>Quantas vezes é possível usar Recomeçar. <code>0</code>: sem limite.</td></tr>
-    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>Quando a barra oferece a resposta.</td></tr>
-    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>A porcentagem de respostas avaliadas corretas que aprova; um pacote SCORM informa aprovado ou reprovado com base nela. <code>0</code>: nenhuma.</td></tr>
+    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Ativa campos interativos para o leitor responder diretamente na tela. Com <code>false</code>, os exercícios são exibidos de forma estática, como no impresso.</td></tr>
+    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Salva localmente no navegador as respostas do leitor, separadas por livro.</td></tr>
+    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code> corrige quando o leitor aciona Verificar; <code>'instant'</code> corrige cada resposta no momento em que é dada.</td></tr>
+    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>Número máximo de vezes que Verificar pode ser acionado por tentativa (<code>0</code> libera uso ilimitado). Veja <a href="#avaliação">Avaliação</a>.</td></tr>
+    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Exibe o botão Recomeçar, que limpa as respostas e inicia uma nova tentativa.</td></tr>
+    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>Limite de vezes em que Recomeçar pode ser usado (<code>0</code> libera uso ilimitado).</td></tr>
+    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>Define em que momento a barra de ferramentas libera o botão de resposta.</td></tr>
+    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>Porcentagem mínima de acertos exigida para aprovação nos relatórios SCORM (<code>0</code> desativa o critério de aprovação).</td></tr>
   </tbody>
 </table>
 
-A tela pode ter seus próprios ajustes de exercícios: `htmlViewer.overrides` também aceita `exercises` e `exerciseStyles`, mesclados sobre os do livro antes de o visualizador HTML diagramar. Assim, o impresso mantém as soluções no fim do capítulo enquanto a tela as esconde, ou a tela tira as áreas de escrita, que não servem para nada a quem lê.
+Você também pode adaptar a versão digital sem alterar o impresso usando `htmlViewer.overrides`, que aceita tanto `exercises` quanto `exerciseStyles` e os mescla antes da diagramação para a web. Assim, dá para manter o gabarito no fim do capítulo no livro impresso enquanto a versão web o oculta, ou remover linhas pautadas de escrita que não fazem sentido na leitura em tela:
 
 ```ts
 const config: PostextConfig = {
@@ -482,7 +486,7 @@ const config: PostextConfig = {
 
 ### Avaliação
 
-Por padrão, um exercício é de prática: o leitor verifica quantas vezes quiser, recomeça e olha a resposta. Quatro ajustes o transformam numa prova, para o livro em `exercises.digital` e para um estilo no seu `digital`, que prevalece nos exercícios desse estilo:
+Por padrão, todo exercício funciona como prática livre: quem lê pode verificar quantas vezes quiser, recomeçar à vontade e consultar a resposta a qualquer momento. Quatro ajustes transformam essa prática em avaliação formal — seja para o livro inteiro em `exercises.digital`, seja para um estilo específico em `exerciseStyles[].digital` (que prevalece nos exercícios daquele estilo):
 
 ```ts
 const config: PostextConfig = {
@@ -494,9 +498,9 @@ const config: PostextConfig = {
 };
 ```
 
-- **`maxChecks`** conta quantas vezes Verificar é apertado numa tentativa. O botão mostra quantas restam (“Verificar (restam 2)”); quando acabam, ele passa a dizer “Sem mais verificações”, as respostas ficam travadas e a nota continua na barra.
-- **`reset`** e **`maxResets`**: Recomeçar apaga as respostas e abre uma nova tentativa, com as verificações de volta. `maxResets: 1` permite recomeçar uma vez, duas tentativas no total, e o botão mostra quantas vezes restam; `reset: false` tira o botão.
-- **`showSolution`**: `'always'`, sempre; `'afterCheck'`, depois que a tentativa foi verificada; `'noChecksLeft'`, quando as verificações acabaram ou todas as respostas estão certas; `'never'`, nunca. Enquanto as verificações são limitadas, ver a resposta encerra a tentativa.
-- **`passingScore`** é a nota com base na qual um pacote SCORM informa aprovado ou reprovado (veja [Pacotes SCORM](/pt/docs/configuration-html-folio-epub#pacotes-scorm-postext-scorm)).
+- **`maxChecks`**: limita quantas vezes o botão **Verificar** pode ser acionado em uma tentativa. O botão exibe o saldo restante (“Verificar (restam 2)”); quando as verificações se esgotam, ele muda para “Sem mais verificações”, bloqueia os campos e mantém a nota visível na barra.
+- **`reset`** e **`maxResets`**: clicar em **Recomeçar** apaga as respostas atuais e abre uma nova tentativa com todas as verificações restauradas. Definir `maxResets: 1` libera um único reinício (duas tentativas no total) e mostra o saldo no botão; `reset: false` oculta o botão.
+- **`showSolution`**: determina quando a solução fica disponível — `'always'` (sempre), `'afterCheck'` (após pelo menos uma verificação), `'noChecksLeft'` (quando acabarem as verificações ou todas as respostas estiverem corretas) ou `'never'` (nunca). Quando há limite de verificações, exibir a resposta encerra a tentativa atual.
+- **`passingScore`**: define a nota de corte percentual usada por um pacote SCORM para registrar aprovação ou reprovação no LMS (veja [Pacotes SCORM](/pt/docs/configuration-html-folio-epub#pacotes-scorm-postext-scorm)).
 
-As palavras dos botões seguem o idioma do documento. Com `check: 'instant'` não há botão Verificar, então `maxChecks` não se aplica; os outros ajustes, sim. As verificações e os recomeços usados ficam guardados com as respostas: num LMS, um pacote SCORM os guarda no próprio LMS, então eles valem em qualquer dispositivo; numa página HTML ou num livro EPUB, ficam no navegador do leitor, e quem apaga os dados do navegador começa do zero.
+Os rótulos dos botões adaptam-se automaticamente ao idioma do documento. Com `check: 'instant'`, não existe botão Verificar e `maxChecks` não se aplica, mas os demais limites continuam valendo. O histórico de verificações e reinícios é salvo junto com as respostas: em um pacote SCORM, esses dados ficam armazenados no próprio LMS e valem em qualquer dispositivo; em páginas HTML ou livros EPUB, ficam gravados no armazenamento do navegador do leitor (limpar os dados do site reinicia a contagem).

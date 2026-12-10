@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuració: encapçalaments',
   sidebarTitle: 'Encapçalaments',
-  description: "Els valors per defecte dels encapçalaments, la configuració de cada nivell, els salts de pàgina abans d'un encapçalament, les obertures de capítol a tota l'amplada de la pàgina i els nombres escrits en lletres",
+  description: "Valors per defecte dels encapçalaments, configuració per nivell, salts de pàgina previs, obertures de capítol a tota l'amplada de la caixa amb disseny propi i numeració escrita en lletres",
   lang: 'ca',
   lastUpdated: '2026-11-10',
   readingTime: '35 min',
   order: 9,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina reuneix els paràmetres dels títols. Pots donar a tots els títols una font, una mida i un color, i canviar qualsevol d'aquests valors per a un sol nivell, com ara els títols de capítol. També decideixes si un títol comença una pàgina nova i si aquesta pàgina ha de quedar a l'esquerra o a la dreta. Un títol de capítol pot obrir a tota l'amplada de la pàgina amb un disseny propi. Els números dels títols es poden escriure en lletres, com ara Capítol tres.",
+  plainSummary: "Aquesta pàgina reuneix totes les opcions per dissenyar i controlar els encapçalaments del teu llibre. Pots definir una tipografia, un interlineat i un color compartits per a tots els nivells i ajustar després cada nivell o estil a mida. També decideixes com s'obre cada capítol —en pàgina nova, en pàgina dreta o esquerra, o amb una obertura a tota l'amplada de la caixa amb disseny propi. A més, pots numerar automàticament els títols en xifres, numerals romans o lletres en més d'una quinzena d'idiomes.",
 };
 
 # Configuració: encapçalaments
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Encapçalaments
 
-La propietat `headings` controla la tipografia de tots els nivells d'encapçalament (H1–H6). Pots establir valors generals per defecte, que s'apliquen a tots els nivells, i després canviar propietats concretes per a cada nivell.
+L'objecte `headings` governa la composició tipogràfica dels sis nivells d'encapçalament (H1–H6). Funciona per herència: defineixes primer els valors generals que comparteixen tots els títols i després ajustes només les propietats que canvien a cada nivell concret.
 
 ### Valors generals per defecte
 
@@ -35,108 +35,108 @@ La propietat `headings` controla la tipografia de tots els nivells d'encapçalam
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'Open Sans'</code></td>
-      <td>Família de fonts de tots els encapçalaments.</td>
+      <td>Família tipogràfica aplicada a tots els encapçalaments.</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>les de la font</td>
-      <td>Les xifres de tots els nivells: <code>'lining'</code> al costat d'un text en xifres elzevirianes. Guanya el <code>figureStyle</code> propi d'un nivell. Vegeu [Estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres).</td>
+      <td>Estil de xifres per a tots els nivells (per exemple, <code>'lining'</code> quan el text de cos fa servir xifres elzevirianes). Un nivell concret pot sobreescriure'l amb el seu propi <code>figureStyle</code>. Vegeu <a href="/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres">Estils de xifres</a>.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.2 em</code></td>
-      <td>Interlineat dels encapçalaments. Més atapeït que el del text de cos.</td>
+      <td>Interlineat dels encapçalaments, més compacte que el del text de cos.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>Color principal (<code>#295AA3</code>)</td>
-      <td>Color del text d'encapçalament. Lligat a l'entrada <code>main-color</code> de la paleta per defecte, de manera que, si canvies aquest color, canvia el de tots els encapçalaments.</td>
+      <td>Color del text dels encapçalaments. Està vinculat a <code>main-color</code> de la paleta per defecte, de manera que canviar el color principal actualitza tots els títols automàticament.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td><code>'left'</code></td>
-      <td>Alineació de tots els nivells d'encapçalament (no hi ha un valor per nivell): en bandera, justificada, centrada o alineada a la dreta. Un encapçalament justificat compon l'última línia a l'esquerra, com un paràgraf, així que un encapçalament d'una sola línia es veu com <code>'left'</code>. Canvas, HTML i PDF col·loquen les línies de la mateixa manera, prefix de numeració inclòs. L'obertura per defecte d'un encapçalament <code>span: 'page'</code> sense disseny avançat també la segueix (justificada queda a l'esquerra); un disseny avançat alinea cadascun dels seus elements de text amb el seu propi <code>align</code>.</td>
+      <td>Alineació compartida per tots els nivells (no es configura per nivell): en bandera a l'esquerra, justificada, centrada o a la dreta. En mode justificat, l'última línia s'alinea a l'esquerra com en un paràgraf, així que un títol d'una sola línia es veu com <code>'left'</code>. Canvas, HTML i PDF alineen exactament igual, inclòs el prefix de numeració. També regeix l'obertura per defecte d'un encapçalament <code>span: 'page'</code> sense disseny avançat (on <code>'justify'</code> queda a l'esquerra); en un disseny avançat, cada element de text usa el seu propi <code>align</code>.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>Pes de la lletra dels encapçalaments (100–900).</td>
+      <td>Pes tipogràfic dels encapçalaments (100–900).</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Espai sobre els encapçalaments. Es treu en un encapçalament que obre una columna (vegeu <code>columnHeadSpace</code>).</td>
+      <td>Espai blanc sobre l'encapçalament. Se suprimeix automàticament quan el títol encapçala una columna (vegeu <code>columnHeadSpace</code>).</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>Espai sota els encapçalaments.</td>
+      <td>Espai blanc sota l'encapçalament.</td>
     </tr>
     <tr>
       <td><code>keepWithNext</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quan és <code>true</code>, un encapçalament mai no es col·loca com a últim element d'una columna o pàgina. Si el bloc següent no tingués almenys <code>bodyText.widowMinLines</code> línies de buit després de l'encapçalament (o una línia quan <code>bodyText.avoidWidows</code> és <code>false</code>), l'encapçalament passa endavant per quedar unit al seu text. Actua juntament amb <code>bodyText.keepColonWithList</code>: si aquesta regla ha de fer passar sencer el paràgraf acabat en dos punts, els encapçalaments que el precedeixen a la columna passen amb ell en lloc de quedar-se sols. En un grup compost en columnes (un marc de pàgina composta amb <code>columns</code>, un grup <code>:::columns</code>) tampoc no s'acaba mai una columna just després d'un encapçalament: l'encapçalament passa amb l'element que el segueix.</td>
+      <td>Impedeix que un encapçalament quedi orfe al peu d'una columna o pàgina. Si sota el títol no hi caben almenys <code>bodyText.widowMinLines</code> línies del bloc següent (o una línia quan <code>bodyText.avoidWidows</code> és <code>false</code>), l'encapçalament salta sencer junt amb el seu text. Treballa en coordinació amb <code>bodyText.keepColonWithList</code>: si un paràgraf acabat en dos punts ha de passar sencer a la columna següent, arrossega també els encapçalaments que el precedeixen. També s'aplica dins de grups en columnes (marcs de pàgina composta amb <code>columns</code> o blocs <code>:::columns</code>).</td>
     </tr>
     <tr>
       <td><code>keepWithNextSpread</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Amb <code>keepWithNext</code>, deixa igualment que un encapçalament tanqui l'última columna de text d'una pàgina parella, perquè el seu text obre llavors la pàgina senar del davant, a la mateixa doble pàgina (JLReq §4.1.7). Les dobles pàgines són la pàgina 1 sola i després 2–3, 4–5…, comptats amb <code>pageIndexOffset</code>, tant en llibres enquadernats per l'esquerra com per la dreta. Des de postext 1.16.</td>
+      <td>Junt amb <code>keepWithNext</code>, permet que un encapçalament tanqui l'última columna d'una pàgina parella sempre que el seu text obri immediatament la pàgina senar del davant, dins la mateixa doble pàgina (JLReq §4.1.7). Les dobles pàgines es compten com la pàgina 1 sola seguida de 2–3, 4–5… amb <code>pageIndexOffset</code>, tant en enquadernació esquerra com dreta. Des de postext 1.16.</td>
     </tr>
     <tr>
       <td><code>keepWithNextSplit</code></td>
       <td><code>'rules' | 'fill'</code></td>
       <td><code>'rules'</code></td>
-      <td>Com es divideix el paràgraf que segueix un encapçalament quan l'encapçalament queda al peu d'una columna i empènyer el paràgraf sencer el deixaria enrere. <code>'rules'</code>: totes les línies que hi càpiguen, sempre que en quedin almenys <code>bodyText.widowMinLines</code> sota l'encapçalament i en passin almenys <code>bodyText.orphanMinLines</code> a la columna següent; si cap divisió no compleix les dues coses, l'encapçalament passa a la columna següent amb el seu paràgraf, i l'equilibratge de columnes omple el buit que deixa. <code>'fill'</code>: totes les línies que hi càpiguen, encara que en passin molt poques, així que un paràgraf de quatre línies amb lloc per a tres es divideix 3 + 1. Fins a postext 1.4 tots els encapçalaments es dividien així, i les configuracions desades abans de <code>configVersion</code> 8 ho conserven (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). Si <code>avoidWidows</code> o <code>avoidOrphans</code> estan desactivats, aquella part de la regla no s'aplica.</td>
+      <td>Decideix com es divideix el paràgraf posterior quan un encapçalament arriba a prop del peu de columna i passar el paràgraf sencer el deixaria sol. Amb <code>'rules'</code>, hi entren totes les línies possibles sempre que en quedin almenys <code>bodyText.widowMinLines</code> sota el títol i en passin almenys <code>bodyText.orphanMinLines</code> a la columna següent; si no és possible, títol i paràgraf passen junts i l'equilibratge de columnes compensa el buit. Amb <code>'fill'</code>, s'omplen totes les línies que hi càpiguen encara que a la columna següent en passi només una (un paràgraf de quatre línies amb espai per a tres es parteix 3 + 1), que era el comportament fins a postext 1.4 i es conserva en configuracions anteriors a <code>configVersion</code> 8 (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). Si <code>avoidWidows</code> o <code>avoidOrphans</code> estan desactivats, la restricció corresponent no s'aplica.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Si el flux torna a la retícula de base sota un títol. Amb <code>true</code> el <code>marginBottom</code> del títol s'arrodoneix a línies senceres de la retícula; amb <code>false</code> es conserva el marge exacte i el text sota el títol pot quedar fora de la retícula fins al punt d'ajust següent (el final d'una llista, la cua d'un <code>:::paragraphs</code>, una equació), com molts llibres, que deixen línia i mitja sota el títol. Un nivell (<code>levels[].snapToGrid</code>) o un estil d'encapçalament poden fixar un valor propi; si no, hereten aquest.</td>
+      <td>Controla si el flux recupera la retícula de base sota l'encapçalament. Amb <code>true</code>, <code>marginBottom</code> s'arrodoneix a línies senceres de retícula; amb <code>false</code>, es respecta el marge exacte i el text següent pot quedar fora de retícula fins al punt d'ajust següent (final d'una llista, bloc <code>:::paragraphs</code> o equació), a l'estil de molts llibres que deixen línia i mitja sota el títol. Es pot sobreescriure per nivell (<code>levels[].snapToGrid</code>) o en un estil d'encapçalament.</td>
     </tr>
     <tr>
       <td><code>regainGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Només es llegeix quan <code>snapToGrid</code> és <code>false</code>: el títol conserva els marges exactes i el seu propi interlineat, i el bloc que el segueix (text, una llista, una figura o taula en el text, un requadre) comença a la línia següent de la retícula, de manera que la columna hi recupera la retícula en lloc de continuar-ne fora fins al punt d’ajust següent. Mantenir el títol amb les línies que el segueixen compta aquest arrodoniment, i l’equilibrat de columnes encara pot afegir línies damunt del títol. Un nivell (<code>levels[].regainGrid</code>) o un estil de títol poden fixar el seu propi valor. Al Sandbox: <strong>Recuperar la retícula al text</strong>, sota l’interruptor de la retícula.</td>
+      <td>Només actua quan <code>snapToGrid</code> és <code>false</code>: manté intactes els marges i l'interlineat del títol, però fa començar el bloc següent (text, llista, figura o taula en línia, requadre) a la següent línia de retícula perquè la columna s'hi realineï de seguida. El càlcul de <code>keepWithNext</code> té en compte aquest arrodoniment, i l'equilibratge de columnes encara pot afegir línies sobre el títol. Sobreescribible per nivell (<code>levels[].regainGrid</code>) o per estil. Al Sandbox: <strong>Recuperar la retícula al text</strong>, sota l'interruptor de la retícula.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Comença el títol en una línia de la retícula: l’espai de damunt s’arrodoneix fins a la següent, acabi com acabi el bloc anterior; <code>marginTop</code> passa a ser un mínim. Apagat per defecte. Un nivell (<code>levels[].snapTopToGrid</code>) o un estil de títol poden fixar el seu propi valor; aquest és el que hereten. Al Sandbox: <strong>Començar els títols en una línia de la retícula</strong>.</td>
+      <td>Alinea l'inici del títol sobre una línia de retícula arrodonint l'espai superior fins a la línia següent, de manera que <code>marginTop</code> actua com a mínim. Desactivat per defecte; sobreescribible per nivell (<code>levels[].snapTopToGrid</code>) o per estil. Al Sandbox: <strong>Començar els títols en una línia de la retícula</strong>.</td>
     </tr>
     <tr>
       <td><code>columnHeadSpace</code></td>
       <td><code>'none' | 'remainder'</code></td>
       <td><code>'none'</code></td>
-      <td>Quina part de l'espai superior conserva un encapçalament que s'ajusta a la retícula quan obre una columna, al cap de la pàgina o sota una figura o taula que encapçala la columna. <code>'none'</code>: es treu tot l'espai i l'encapçalament queda a la primera línia de la columna, a l'altura de la columna veïna; l'ajust a la retícula posa llavors sota l'encapçalament la fracció de línia que li cal, de manera que el text pot quedar més lluny que després d'un paràgraf. <code>'remainder'</code>: l'espai es treu només en línies senceres de retícula i la fracció de línia que sobra queda sobre l'encapçalament, de manera que el text de sota comença a la mateixa distància que després d'un paràgraf; l'encapçalament comença una mica més avall que el cap de la columna i cap línia de text no es mou. Convé a un llibre d'una sola columna, on no hi ha cap columna veïna que delati la diferència. Qualsevol altre valor es llegeix com a <code>'none'</code>. No s'aplica sota una obertura a tota pàgina ni a un encapçalament <code>span: 'page'</code>, amb <code>lineSpan</code>, ocult o amb disseny (<code>advancedDesign</code>). Des de postext 1.28.</td>
+      <td>Determina quanta part de l'espai superior es conserva quan un títol ajustat a la retícula obre una columna (al capdamunt de la pàgina o sota una figura o taula superior). Amb <code>'none'</code> se suprimeix tot i el títol queda arran del cap de columna, alineat amb la columna veïna; la fracció de línia necessària per tornar a la retícula passa a sota, allunyant lleugerament el text següent. Amb <code>'remainder'</code> només es resten línies senceres de retícula i la fracció sobrant queda sobre el títol, conservant sota el títol exactament la mateixa distància que després d'un paràgraf —ideal en llibres d'una sola columna on no hi ha cap columna veïna que delati el desplaçament superior. Qualsevol altre valor equival a <code>'none'</code>. No s'aplica sota una obertura a pàgina completa ni en encapçalaments <code>span: 'page'</code>, amb <code>lineSpan</code>, ocults o amb <code>advancedDesign</code>. Des de postext 1.28.</td>
     </tr>
     <tr>
       <td><code>inlineMarks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Si un encapçalament llegeix les marques en línia com un paràgraf: <code>*cursiva*</code>, <code>**negrita**</code>, <code>^superíndice^</code>, <code>~subíndice~</code>, <code>:smallcaps[…]</code> i enllaços. Un tram en cursiva inverteix la inclinació de l'encapçalament, així que en un encapçalament en cursiva surt en rodona; un tram en negreta pren <code>bodyText.boldFontWeight</code>, o el pes del mateix encapçalament si és més gran. L'índex general també recull els trams en negreta i en cursiva; les capçaleres i els marcadors del PDF imprimeixen només el text. Amb <code>false</code> es treuen els marcadors i les paraules s'imprimeixen amb l'estil de l'encapçalament, com fins a postext 1.4. L'obertura per defecte d'un encapçalament <code>span: 'page'</code> sense disseny també compon els trams en negreta, en cursiva, en superíndex i en subíndex; el disseny d'un encapçalament (una banda d'obertura amb disseny o un <code>advancedDesign</code> de columna) imprimeix <code>{'{titleText}'}</code> com a text sense marques en tots dos casos, tret que l'element de text llegeixi les marques en línia (<code>inlineMarks: true</code>): llavors <code>{'{titleText}'}</code> conserva els trams en negreta, en cursiva i en índex de l'encapçalament (des de postext 1.19). Les configuracions desades abans amb encapçalaments que porten marques es llegeixen amb <code>false</code> (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>).</td>
+      <td>Activa la interpretació de marques en línia als títols: <code>*cursiva*</code>, <code>**negreta**</code>, <code>^superíndex^</code>, <code>~subíndex~</code>, <code>:smallcaps[…]</code> i enllaços. La cursiva inverteix la inclinació del títol (surt en rodona dins un títol ja en cursiva) i la negreta aplica <code>bodyText.boldFontWeight</code> o el pes del títol si és superior. L'índex general conserva la negreta i la cursiva; les capçaleres i els marcadors del PDF imprimeixen text pla. Amb <code>false</code>, els marcadors s'eliminen i tot surt amb l'estil del nivell (com fins a postext 1.4). L'obertura per defecte d'un <code>span: 'page'</code> sense disseny també renderitza negreta, cursiva, superíndex i subíndex; en un disseny avançat (obertura o columna), <code>{'{titleText}'}</code> s'imprimeix pla llevat que l'element de text activi <code>inlineMarks: true</code> (des de postext 1.19). Les configuracions antigues amb marques als títols es carreguen amb <code>false</code> (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>).</td>
     </tr>
     <tr>
       <td><code>balancing</code></td>
       <td><code>ColumnBalancingConfig</code></td>
       <td>activat (desactivat en text vertical i en una retícula de caràcters)</td>
-      <td>Equilibratge vertical de columnes: espai addicional sobre els encapçalaments perquè les columnes acabin alineades amb el peu de pàgina. Vegeu <a href="/ca/docs/configuration-page-flow#equilibratge-de-columnes">Equilibratge de columnes</a>.</td>
+      <td>Equilibratge vertical de columnes: reparteix espai subtil sobre els encapçalaments perquè les columnes acabin a la mateixa altura del peu de caixa. Vegeu <a href="/ca/docs/configuration-page-flow#equilibratge-de-columnes">Equilibratge de columnes</a>.</td>
     </tr>
   </tbody>
 </table>
 
-Encapçalaments centrats per a poemes o per als actes d'una obra de teatre, sense zona de disseny:
+Per exemple, títols centrats per a un poemari o per als actes d'una obra teatral, sense necessitat de crear cap zona de disseny:
 
 ```ts
 headings: {
@@ -145,10 +145,10 @@ headings: {
 }
 ```
 
-Un objecte `headings` conserva tots els valors per defecte de nivell que no repeteixis, inclòs el salt de pàgina d'H1 (vegeu [Configuració per nivell](#configuració-per-nivell)).
+Qualsevol configuració que escriguis dins de `headings` conserva intactes tots els valors per defecte dels nivells que no modifiquis, inclòs el salt de pàgina d'H1 (vegeu [Configuració per nivell](#configuració-per-nivell)).
 ### Configuració per nivell
 
-Cada nivell d'encapçalament pot redefinir els valors generals a través de l'array `levels`. Per defecte, només canvia `fontSize` (i el `breakBefore` d'H1, indicat a sota); totes les altres propietats s'hereten de la configuració general dels encapçalaments.
+L'array `levels` et permet afinar cada nivell d'encapçalament per separat. Per defecte només varien el cos (`fontSize`) i el `breakBefore` d'H1; la resta de propietats s'hereten dels valors generals de `headings`.
 
 <table>
   <thead>
@@ -168,9 +168,9 @@ Cada nivell d'encapçalament pot redefinir els valors generals a través de l'ar
   </tbody>
 </table>
 
-El valor per defecte d'H1 reprodueix la maquetació clàssica d'un llibre: cada encapçalament de primer nivell s'obre en una pàgina dreta (senar) nova, amb una pàgina en blanc obligatòria que tanca el capítol anterior. Canvia `levels[0].breakBefore` si el teu document té una estructura més senzilla que un llibre.
+El comportament predeterminat d'H1 segueix la tradició editorial del llibre: cada capítol comença en una pàgina dreta (senar) nova, deixant una pàgina en blanc obligatòria al darrere del capítol anterior. Si estàs maquetant un informe, un butlletí o un manual més compacte, només cal ajustar `levels[0].breakBefore`.
 
-El `breakBefore` d'un nivell es combina camp a camp amb aquest valor per defecte, i un objecte `headings` que no l'esmenta el conserva. `{ parity: 'odd' }` a H1 manté el salt i només canvia la paritat; `{ enabled: false }` deixa que els capítols vagin seguits:
+Els camps de `breakBefore` es fusionen un a un amb el valor per defecte del nivell, i si no els esmentes es conserven. Així, indicar `{ parity: 'odd' }` a H1 manté el salt actiu i canvia només la paritat, mentre que `{ enabled: false }` deixa que els capítols flueixin seguits:
 
 ```ts
 headings: {
@@ -181,15 +181,24 @@ headings: {
 headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] } // capítols seguits
 ```
 
-**Canvia a postext 1.5.** Fins a postext 1.4, qualsevol objecte `headings` desactivava el salt d'H1 llevat que es repetís `levels[0].breakBefore`, i un `breakBefore` parcial completava el camp que faltava amb el valor sense salt. Per això una configuració escrita en codi per a la 1.4 amb un objecte `headings` i sense salt d'H1 obre ara cada capítol en una pàgina senar nova, amb pàgines parelles en blanc on calgui. Perquè els capítols continuïn anant seguits, n'hi ha prou amb un camp a l'entrada d'H1 de `levels`:
+**Canvi a partir de postext 1.5**: fins a postext 1.4, declarar qualsevol objecte `headings` desactivava implícitament el salt d'H1 llevat que es repetís `levels[0].breakBefore`, i un `breakBefore` parcial omplia els camps absents amb valors sense salt. Per això, una configuració antiga escrita per codi sense `breakBefore` explícit ara obre cada capítol en una pàgina senar nova. Per recuperar els capítols seguits, afegeix simplement `enabled: false` a H1:
 
 ```ts
 headings: { fontFamily: 'Merriweather', levels: [{ level: 1, breakBefore: { enabled: false } }] } // com ho componia la 1.4
 ```
 
-Quan la configuració ve de dades desades, el motor pot saber que és antiga i ho fa per tu: el Sandbox amb els llibres i les configuracions que va desar llavors (vegeu **Sandbox → Persistència**), i `openBundle` / `readBundle` amb un paquet `.postext` escrit per postext 1.4 o anterior (vegeu [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)). Una configuració que vas desar tu pot passar per `migrateConfig(config)` de `postext/bundle`, que escriu els salts tal com els componia la 1.4 (`pinLegacyHeadingBreaks`): `enabled: false` en un H1 que no tenia salt, i `parity: 'any'` al costat d'un `enabled: true` que no indicava paritat, a H1 i als estils d'encapçalament. També fixa la mida de les fórmules, l'espai al voltant de les figures en línia (també als requadres), les marques en línia dels encapçalaments, la mida de les caplletres, el lloc sota una línia de dos punts que introdueix una llista, les línies que deixa d'un paràgraf o d'un element de llista el tall d'una caixa, els talls de línia després d'un guió llarg, la composició línia a línia del text en bandera, la divisió d'un paràgraf sota un encapçalament, els talls de línia després del guionet d'un compost i l'espai sota els contenidors `:::paragraphs`, tal com els componia la 1.4. Si li passes el Markdown del llibre com a tercer argument, `{ content }`, omet la fixació de les fórmules quan el text no té cap `$`, les dels buits quan cap línia no insereix un recurs (la del buit als requadres quan cap no ho fa dins d'un requadre), la de les marques quan cap encapçalament no en porta cap, la dels dos punts quan cap llista no segueix una línia que acaba en dos punts, la del tall de les caixes quan el text no obre cap `:::callout`, la dels guions llargs quan cap guió llarg no va entre paraules sense espais, la de la divisió sota un encapçalament quan el text no té cap encapçalament, la dels contenidors quan el text no obre cap contenidor `:::paragraphs`, i la dels compostos quan cap guionet no va entre dues lletres; la del text en bandera només s'aplica a una configuració que posa en bandera algun text corregut, i la dels contenidors només a una que declara algun estil de paràgraf (vegeu [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)). Per fixar només els salts, crida `pinLegacyHeadingBreaks(config)`.
+Quan la configuració prové de dades desades, el motor detecta la versió antiga i conserva el comportament original automàticament: tant al Sandbox (vegeu **Sandbox → Persistència**) com en obrir un paquet `.postext` amb `openBundle` / `readBundle` (vegeu [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)).
 
-Les configuracions per nivell admeten les mateixes propietats que els valors generals (`fontSize`, `lineHeight`, `fontFamily`, `figureStyle`, `color`, `fontWeight`, `marginTop`, `marginBottom`, `snapToGrid`) i, a més, aquests camps propis de cada nivell (un [estil d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament) també els admet):
+Si tens una configuració JSON desada pel teu compte, passa-la per `migrateConfig(config)` de `postext/bundle`. Aquesta funció fixa explícitament els salts de la 1.4 mitjançant `pinLegacyHeadingBreaks` (`enabled: false` a un H1 sense salt, i `parity: 'any'` al costat d'un `enabled: true` sense paritat, tant a H1 com als estils d'encapçalament) i preserva tots els detalls de composició de la 1.4:
+
+- la mida de les fórmules matemàtiques i la mida de les caplletres;
+- l'espai al voltant de figures en línia (també dins de requadres) i sota contenidors `:::paragraphs`;
+- les marques en línia dels encapçalaments, el salt sota una línia acabada en dos punts davant d'una llista i la divisió d'un paràgraf sota un encapçalament;
+- les línies preservades en tallar una caixa `:::callout`, la composició línia a línia del text en bandera, els talls de línia després d'un guió llarg i els talls després del guionet d'un mot compost.
+
+Si passes el Markdown del llibre com a tercer argument (`{ content }`), `migrateConfig` evita afegir regles innecessàries: omet les fórmules si no hi ha cap `$`, els marges de recursos si no n'hi ha cap en línia (o dins requadres), les marques d'encapçalament si cap títol en porta, la regla dels dos punts si cap llista segueix una línia acabada en dos punts, el tall de caixes si no hi ha cap `:::callout`, els guions llargs si no apareixen enganxats entre paraules, la divisió sota títol si no hi ha encapçalaments, els contenidors si no hi ha cap `:::paragraphs` (i només quan hi ha estils de paràgraf declarats), els mots compostos si cap guionet no uneix dues lletres, i la composició en bandera si no hi ha text corregut en bandera (vegeu [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)). Si només vols fixar els salts d'encapçalament, crida directament `pinLegacyHeadingBreaks(config)`.
+
+A més de les propietats generals (`fontSize`, `lineHeight`, `fontFamily`, `figureStyle`, `color`, `fontWeight`, `marginTop`, `marginBottom`, `snapToGrid`), cada nivell —i també qualsevol [estil d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament)— admet aquests camps específics:
 
 <table>
   <thead>
@@ -205,79 +214,79 @@ Les configuracions per nivell admeten les mateixes propietats que els valors gen
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Renderitza l'encapçalament en cursiva. Es combina amb el <code>fontWeight</code>.</td>
+      <td>Compon l'encapçalament en cursiva, combinat amb el seu <code>fontWeight</code>.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Passa a majúscules el títol de l'encapçalament (el prefix de numeració es conserva tal qual, igual que un xip o l'etiqueta d'una <code>:ref</code> que hi hagi). Conserva la longitud del text perquè el mapa d'origen de l'editor continuï sent 1:1: els caràcters que en majúscula es converteixen en dos (<code>ß</code> → <code>SS</code>) es deixen com estan. El títol transformat alimenta també el marcador <code>&#123;titleText&#125;</code> dels dissenys avançats i les obertures de capítol. Els marcadors del PDF conserven el títol tal com es va escriure (<em>Contribucions dels autors</em>, no <em>CONTRIBUCIONS DELS AUTORS</em>), igual que <code>text-transform</code> en CSS no toca el text en si (fins a postext 1.4 sortien en majúscules).</td>
+      <td>Converteix el text del títol a majúscules mantenint intactes el prefix de numeració, els xips i les etiquetes de <code>:ref</code>. Preserva la longitud del text per mantenir el mapa d'origen 1:1 (caràcters que s'expandeixen en dos, com <code>ß</code> → <code>SS</code>, no es modifiquen). La transformació també s'aplica a <code>&#123;titleText&#125;</code> en dissenys avançats i obertures, però els marcadors del PDF conserven la caixa original (<em>Contribucions dels autors</em>, no <em>CONTRIBUCIONS DELS AUTORS</em>), igual que <code>text-transform</code> en CSS (fins a postext 1.4 sortien en majúscules).</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espaiat entre lletres després de cada glif de l'encapçalament (espais i prefix de numeració inclosos), com <code>letter-spacing</code> en CSS. Un valor positiu obre les lletres (les versals compostes amb <code>textTransform: 'uppercase'</code> solen demanar-ne una mica: <code>&#123; value: 0.12, unit: 'em' &#125;</code>); un de negatiu estreny una lletra de titular. Un valor en <code>em</code> és relatiu al <code>fontSize</code> del nivell. Les línies de l'encapçalament es mesuren amb aquest valor, de manera que tallen on acaba el text espaiat, i canvas, HTML i PDF el pinten igual. L'espaiat no canvia mai els glifs: les lligadures del tipus (fi, fl) es conserven a totes les sortides. Una línia centrada o alineada a la dreta es col·loca per les lletres: l'espaiat que segueix l'últim glif no compta, com en el text dels dissenys, així que un encapçalament centrat queda alineat amb l'obertura per defecte d'un encapçalament <code>span: 'page'</code>. Un nivell dibuixat amb un <code>advancedDesign</code> l'ignora, com els altres camps tipogràfics d'aquesta taula: cada element de text del disseny té el seu propi <code>letterSpacing</code>. Un <a href="/ca/docs/configuration-styles#estils-dencapçalament">estil d'encapçalament</a> també el pot fixar, per als encapçalaments que l'usen. Fins a postext 1.4 els encapçalaments no tenien espaiat entre lletres, i la clau es descartava sense avís.</td>
+      <td>Espaiat addicional entre caràcters després de cada glif (espais i prefix numèric inclosos), equivalent a <code>letter-spacing</code> en CSS. Un valor positiu dona aire a les majúscules (<code>textTransform: 'uppercase'</code> sol agrair <code>&#123; value: 0.12, unit: 'em' &#125;</code>); un valor negatiu ajusta titulars grans. Els valors en <code>em</code> són relatius al <code>fontSize</code> del nivell. El mesurament té en compte l'espaiat, les lligadures (fi, fl) es mantenen intactes i canvas, HTML i PDF coincideixen exactament. En títols centrats o alineats a la dreta, l'espaiat posterior a l'últim glif no es compta, garantint alineació exacta amb l'obertura per defecte d'un <code>span: 'page'</code>. En un <code>advancedDesign</code> s'ignora (cada element de text fixa el seu propi <code>letterSpacing</code>). També disponible en un <a href="/ca/docs/configuration-styles#estils-dencapçalament">estil d'encapçalament</a>. Fins a postext 1.4 aquesta clau s'ignorava.</td>
     </tr>
     <tr>
       <td><code>lineSpan</code></td>
       <td><code>number</code></td>
       <td>sense fixar</td>
-      <td>Línies que ocupa (行取り, JLReq §4.1.6): l'encapçalament es compon en una banda d'aquest nombre de línies del text, amb els caràcters centrats dins la banda, en lloc de <code>marginTop</code> i <code>marginBottom</code>; <code>3</code> és un encapçalament 3行取り. La banda comença en una línia del text quan l'encapçalament s'ajusta a la retícula, i el text que el segueix es queda a la retícula, en els dos modes d'escriptura i amb <code>cjk.grid</code>; si les línies de l'encapçalament en necessiten més, pren el nombre enter següent. El centre és el dels caràcters (la línia de base menys el centre ideogràfic de la font), com el mesura JLReq, no el de les caixes de línia. No s'aplica a les obertures (<code>span: 'page'</code>), als encapçalaments dibuixats amb un <code>advancedDesign</code>, als encapçalaments ocults ni als encapçalaments dins de requadres. Un estil d'encapçalament pot fixar <code>0</code> per treure el valor del seu nivell. Des de postext 1.16.</td>
+      <td>Reserva una banda exacta d'aquest nombre de línies de text (行取り, JLReq §4.1.6) amb els caràcters centrats verticalment en lloc d'aplicar <code>marginTop</code> i <code>marginBottom</code> (<code>3</code> produeix un títol 3行取り). Si s'ajusta a la retícula, la banda arrenca en una línia de text i el text següent hi retorna alineat, tant en escriptura horitzontal com vertical i amb <code>cjk.grid</code>; si el títol necessita més línies, salta al nombre enter superior. El centratge es calcula sobre el centre ideogràfic dels caràcters segons JLReq, no sobre les caixes de línia. No s'aplica a <code>span: 'page'</code>, <code>advancedDesign</code>, títols ocults ni dins de requadres. Un estil d'encapçalament pot posar <code>0</code> per anul·lar el valor del nivell. Des de postext 1.16.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Sagnat de l'encapçalament des del principi de la línia (字下げ), amb <code>em</code> igual a la mida del <strong>text</strong>, perquè els llibres japonesos compten els sagnats dels títols en caràcters del text (JLReq §4.1.3): <code>&#123; value: 6, unit: 'em' &#125;</code> és 6字下げ sigui quina sigui la mida de l'encapçalament. La mesura s'estreny en aquesta quantitat, i un encapçalament centrat es centra en el que queda. Des de postext 1.16.</td>
+      <td>Sagnat del títol des de l'inici de línia (字下げ), on <code>em</code> equival al cos del <strong>text</strong> seguint la tradició editorial japonesa (JLReq §4.1.3): <code>&#123; value: 6, unit: 'em' &#125;</code> són sempre 6 caràcters del cos, independentment de la mida del títol. La mesura útil s'estreny en aquesta quantitat i un títol centrat se centra dins l'amplada restant. Des de postext 1.16.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Sagnat només de la primera línia de l'encapçalament, comptat des d'<code>indent</code> i, com aquest, en quadratins del <strong>text</strong>: les línies següents d'un encapçalament llarg comencen a <code>indent</code> (al principi de la línia si no es fixa), tal com la GB/T 9704 compon tots els nivells de títol dos caràcters endins i les línies següents al marge: <code>&#123; value: 2, unit: 'em' &#125;</code>. Amb <code>cjk.grid</code> activat, dos quadratins del text són dues cel·les de la retícula. Un encapçalament numerat imprimeix el número després del sagnat, de manera que la plantilla de numeració no necessita espais ideogràfics, que s'imprimirien també a l'índex i als marcadors del PDF. Funciona en text vertical (des del capdamunt de la línia), amb el compositor CJK (un parèntesi d'obertura al principi de l'encapçalament segueix les regles de principi de línia, com en un paràgraf) i amb Knuth–Plass. Un encapçalament centrat el pren com un paràgraf centrat: la primera línia es centra en el que queda després del sagnat. <code>&#123;firstLineIndent=N&#125;</code> després del títol d'un encapçalament el fixa per a aquell encapçalament, i <code>&#123;firstLineIndent=0&#125;</code> treu el valor del seu nivell. Des de postext 1.24.</td>
+      <td>Sagnat aplicat únicament a la primera línia del títol, mesurat des d'<code>indent</code> i també en quadratins del <strong>text</strong>: les línies següents d'un títol llarg tornen a <code>indent</code> (o al marge), seguint l'estàndard GB/T 9704 (<code>&#123; value: 2, unit: 'em' &#125;</code>; amb <code>cjk.grid</code> equival a dues cel·les). En títols numerats, el número s'imprimeix després del sagnat per evitar posar espais ideogràfics a la plantilla que embrutarien l'índex i els marcadors del PDF. Funciona en text vertical, amb el compositor CJK i amb Knuth–Plass; en un títol centrat, centra la primera línia dins l'espai restant. Es pot ajustar puntualment al Markdown amb <code>&#123;firstLineIndent=N&#125;</code> o anul·lar amb <code>&#123;firstLineIndent=0&#125;</code>. Des de postext 1.24.</td>
     </tr>
     <tr>
       <td><code>jidori</code></td>
       <td><code>number</code></td>
       <td>sense fixar</td>
-      <td>Espaiat uniforme (字取り): un encapçalament d'una línia més estret que aquest nombre dels seus quadratins <strong>propis</strong> s'espaia per igual fins a mesurar exactament aquesta amplada, així que <code>3</code> compon 序章 com a 序　章. Els títols més amples i els encapçalaments de diverses línies es queden com són. <code>&#123;jidori=N&#125;</code> després del títol d'un encapçalament el fixa per a aquest encapçalament, i <code>&#123;jidori=0&#125;</code> desactiva el valor del seu nivell. Des de postext 1.16.</td>
+      <td>Espaiat uniforme (字取り): si un títol d'una sola línia és més estret que aquest nombre dels seus <strong>propis</strong> quadratins, els caràcters es distribueixen fins a ocupar exactament aquesta amplada (per exemple, <code>3</code> compon 序章 com 序　章). Els títols més amples o de diverses línies no s'alteren. Ajustable per títol al Markdown amb <code>&#123;jidori=N&#125;</code> o desactivable amb <code>&#123;jidori=0&#125;</code>. Des de postext 1.16.</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>ParagraphDropCap | false</code></td>
       <td>cap</td>
-      <td>Una caplletra que obre el primer paràgraf de cos després d'un encapçalament d'aquest nivell (vegeu <a href="/ca/docs/configuration-text#caplletres">Caplletres</a>): amb un sol paràmetre, tots els capítols tenen caplletra. Un encapçalament la desactiva amb <code>&#123;dropcap=false&#125;</code> o en fixa les línies amb <code>&#123;dropcap=2&#125;</code>. Des de postext 1.23.</td>
+      <td>Insereix automàticament una caplletra al primer paràgraf de cos posterior a qualsevol encapçalament d'aquest nivell (vegeu <a href="/ca/docs/configuration-text#caplletres">Caplletres</a>). Es pot desactivar puntualment amb <code>&#123;dropcap=false&#125;</code> o ajustar-ne l'alçada en línies amb <code>&#123;dropcap=2&#125;</code>. Des de postext 1.23.</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Plantilla del número automàtic del nivell. Un token <code>{'{1}'}</code> … <code>{'{6}'}</code> imprimeix el comptador acumulat d'aquest nivell d'encapçalament, opcionalment formatat amb un sufix (<code>{'{1:I}'}</code> romans en majúscula, <code>{'{1:i}'}</code> romans en minúscula, <code>{'{1:A}'}</code> / <code>{'{1:a}'}</code> alfabètic, <code>{'{1:01}'}</code> amb zero a l'esquerra, <code>{'{1:words}'}</code> en lletres (<em>vint-i-u</em>), <code>{'{1:ordinal}'}</code> com a ordinal (<em>vint-i-unè</em>), <code>{'{1:一}'}</code> en numerals xinesos (japonesos en un document japonès: 第百一章), <code>{'{1:〇}'}</code> xifra a xifra, <code>{'{1:壹}'}</code> en numerals financers i <code>{'{1:①}'}</code> en cercle, o qualsevol nom de <a href="/ca/docs/configuration-page-layout#grafies-dels-formats-de-numeració">Grafies dels formats de numeració</a>), i la resta del text és literal (<code>'Capítol {'{1}'}. '</code>, <code>'{'{1}'}.{'{2}'}'</code>, <code>'第{'{1:一}'}回'</code> per a 第一百二十回; una barra inversa escapa una clau literal). Un token amb el comptador encara buit desapareix juntament amb el separador contigu. Buida (el valor per defecte) vol dir sense número automàtic. El número resultant s'anteposa al títol en el flux, alimenta el marcador <code>{'{number}'}</code> d'una zona de disseny avançat (on el prefix no s'anteposa) i s'imprimeix a l'índex general. Vegeu <a href="#nombres-en-lletres">Números en lletres</a> per a les paraules, i <a href="/ca/docs/configuration-styles#estils-dencapçalament">Estils d'encapçalament</a> per donar a alguns encapçalaments d'un nivell una plantilla pròpia.</td>
+      <td>Plantilla de numeració automàtica. Els tokens <code>{'{1}'}</code> … <code>{'{6}'}</code> imprimeixen el comptador acumulat de cada nivell amb format opcional: <code>{'{1:I}'}</code> / <code>{'{1:i}'}</code> (romans), <code>{'{1:A}'}</code> / <code>{'{1:a}'}</code> (alfabètic), <code>{'{1:01}'}</code> (zero inicial), <code>{'{1:words}'}</code> (cardinal en lletres: <em>vint-i-u</em>), <code>{'{1:ordinal}'}</code> (ordinal: <em>vint-i-unè</em>), <code>{'{1:一}'}</code> (numerals xinesos o japonesos segons l'idioma: 第百一章), <code>{'{1:〇}'}</code> (xifra a xifra), <code>{'{1:壹}'}</code> (financers), <code>{'{1:①}'}</code> (en cercle) o qualsevol format de <a href="/ca/docs/configuration-page-layout#grafies-dels-formats-de-numeració">Grafies dels formats de numeració</a>. La resta és text literal (<code>'Capítol {'{1}'}. '</code>, <code>'{'{1}'}.{'{2}'}'</code>, <code>'第{'{1:一}'}回'</code> → 第一百二十回; escapa una clau literal amb barra inversa). Un comptador encara buit desapareix junt amb el separador adjacent. Buit (per defecte) desactiva la numeració. El resultat s'anteposa al títol al flux, alimenta <code>{'{number}'}</code> als dissenys avançats (on no s'anteposa al títol) i surt a l'índex general. Vegeu <a href="#nombres-en-lletres">Nombres en lletres</a> i <a href="/ca/docs/configuration-styles#estils-dencapçalament">Estils d'encapçalament</a>.</td>
     </tr>
     <tr>
       <td><code>numberSeparator</code></td>
       <td><code>string</code></td>
       <td><code>' '</code></td>
-      <td>El que separa el número del títol: a la columna, a l'obertura per defecte d'un nivell <code>span: 'page'</code>, a les capçaleres que imprimeixen la línia de l'encapçalament i als marcadors del PDF. El separador del nivell 1 uneix també el número i el títol d'una part a la pàgina de part i a la fila de part de l'índex general quan no tenen disseny propi. Els capítols xinesos porten un espai ideogràfic o res (<code>'　'</code>: 第一回　甄士隱夢幻識通靈). L'índex general conserva la seva columna de números (<code>toc.levels[].numberGap</code>). Un <a href="/ca/docs/configuration-styles#estils-dencapçalament">estil d'encapçalament</a> pot fixar un separador propi. Quan un títol es parteix en dos amb <code>{'\\\\'}</code>, com els títols aparellats de les novel·les xineses, les formes d'una sola línia (la columna, l'índex general, les capçaleres) uneixen les dues meitats amb un espai ideogràfic si a banda i banda hi ha caràcters xinesos o japonesos, i amb un espai en els altres casos.</td>
+      <td>Separador entre el número i el títol a la columna, a l'obertura per defecte d'un nivell <code>span: 'page'</code>, a les capçaleres i als marcadors del PDF (el del nivell 1 també uneix número i títol a les pàgines i files de part sense disseny propi). En capítols xinesos se sol usar un espai ideogràfic o cadena buida (<code>'　'</code>: 第一回　甄士隱夢幻識通靈). L'índex general conserva la seva pròpia columna de números (<code>toc.levels[].numberGap</code>), i un <a href="/ca/docs/configuration-styles#estils-dencapçalament">estil d'encapçalament</a> pot fixar un separador propi. Quan un títol es parteix en dues línies amb <code>{'\\\\'}</code> (com els títols aparellats clàssics xinesos), les vistes d'una sola línia (columna, índex, capçaleres) uneixen les dues meitats amb un espai ideogràfic si hi ha caràcters xinesos o japonesos a banda i banda, i amb un espai normal en la resta de casos.</td>
     </tr>
     <tr>
       <td><code>numberPosition</code></td>
       <td><code>'before' | 'replace'</code></td>
       <td><code>'before'</code></td>
-      <td>On va el número generat. <code>'before'</code>: davant del títol, unit per <code>numberSeparator</code>. <code>'replace'</code>: el número és el títol sencer i el títol escrit al text font no s'imprimeix, de manera que <code># Nit</code> amb <code>numberingTemplate: 'الليلة &#123;1:ordinal-feminine&#125;'</code> imprimeix الليلة الثانية. L'índex general llista el número com a títol de l'entrada (sense columna de número), i les capçaleres (<code>&#123;chapterTitle&#125;</code>, <code>&#123;titleText&#125;</code>) i els marcadors del PDF també el llegeixen; <code>&#123;number&#125;</code> queda buit en aquest títol. Només per a títols numerats amb plantilla (la del nivell o la del seu estil); els altres conserven el títol. Un <a href="/ca/docs/configuration-styles#estils-dencapçalament">estil de títol</a> pot fixar un valor propi, per exemple <code>'before'</code> per conservar els títols que el nivell substituiria.</td>
+      <td>Ubicació del número generat. <code>'before'</code> el col·loca davant del títol separat per <code>numberSeparator</code>. <code>'replace'</code> substitueix completament el títol escrit al Markdown pel número generat: així <code># Nit</code> amb <code>numberingTemplate: 'الليلة &#123;1:ordinal-feminine&#125;'</code> imprimeix الليلة الثانية. L'índex general mostra aquest número com a títol (sense columna de número), les capçaleres (<code>&#123;chapterTitle&#125;</code>, <code>&#123;titleText&#125;</code>) i els marcadors del PDF el llegeixen igual, i <code>&#123;number&#125;</code> queda buit. Només actua en títols amb plantilla activa; un <a href="/ca/docs/configuration-styles#estils-dencapçalament">estil d'encapçalament</a> pot sobreescriure'l (per exemple a <code>'before'</code>) per conservar el títol escrit.</td>
     </tr>
     <tr>
       <td><code>breakBefore</code></td>
       <td><code>HeadingBreakBeforeConfig</code></td>
       <td>H1: <code>&#123; enabled: true, parity: 'always-odd' &#125;</code><br/>H2–H6: <code>&#123; enabled: false, parity: 'any' &#125;</code></td>
-      <td>Força un salt de pàgina abans de cada encapçalament d'aquest nivell. <code>parity: 'odd'</code> / <code>'even'</code> indica a més a quin costat de la doble pàgina s'obrirà; quan cal, s'insereix una pàgina en blanc de farciment (que compta per a la numeració). <code>'always-odd'</code> / <code>'always-even'</code> garanteixen a més almenys una pàgina separadora en blanc obligatòria entre el contingut anterior i el nou encapçalament (la separadora pertany al capítol anterior; qualsevol farciment de paritat addicional pertany al nou). Quan l'encapçalament és el primer bloc del document i la primera pàgina continua buida, no s'aplica la paritat: l'encapçalament queda a la pàgina 1 tal com és. Un camp sense definir conserva el valor per defecte del nivell: <code>&#123; parity: 'odd' &#125;</code> a H1 continua saltant.</td>
+      <td>Força un salt de pàgina abans de cada encapçalament d'aquest nivell. <code>parity: 'odd'</code> / <code>'even'</code> tria en quin costat de la doble pàgina s'ha d'obrir i afegeix una pàgina en blanc de farciment quan cal (comptant en la foliació). <code>'always-odd'</code> / <code>'always-even'</code> garanteixen a més almenys una pàgina separadora en blanc obligatòria entre el contingut anterior i el nou títol (la separadora pertany al capítol sortint i el farciment addicional al nou). Si l'encapçalament és el primer bloc del document sobre la pàgina 1 buida, la paritat no s'aplica. Els camps omesos conserven el valor per defecte del nivell: <code>&#123; parity: 'odd' &#125;</code> a H1 manté <code>enabled: true</code>.</td>
     </tr>
     <tr>
       <td><code>hidden</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Un encapçalament estructural: no imprimeix res ni ocupa espai a la columna ni dins d'una caixa `:::callout` (ni text, ni marges, ni banda d'obertura), però fa tota la resta del que fa un encapçalament. El seu <code>breakBefore</code> continua obrint pàgina, obre la secció del seu estil, compta (llevat que el seu estil digui <code>numbered: false</code>) i apareix a <code>:::toc</code>, a les capçaleres amb <code>{'{chapterTitle}'}</code> i als marcadors del PDF. Serveix per a una dedicatòria, una pàgina d'epígraf o un colofó que han de figurar a l'índex i als marcadors del lector, però que la pàgina no mostra. Millor en un <a href="/ca/docs/configuration-styles#estils-dencapçalament">estil d'encapçalament</a> que en un nivell sencer; un encapçalament concret el canvia amb <code>{'{hidden="true"}'}</code> / <code>{'{hidden="false"}'}</code>.</td>
+      <td>Encapçalament purament estructural: no ocupa espai ni imprimeix res a la columna ni dins d'una caixa <code>:::callout</code> (ni text, ni marges, ni banda d'obertura), però conserva tots els efectes estructurals: aplica <code>breakBefore</code>, activa la secció del seu estil, incrementa el comptador (llevat que l'estil fixi <code>numbered: false</code>) i apareix a <code>:::toc</code>, a <code>{'{chapterTitle}'}</code> i als marcadors del PDF. Ideal per a dedicatòries, epígrafs o colofons que han de figurar a l'índex sense títol visible a la pàgina. Convé configurar-lo en un <a href="/ca/docs/configuration-styles#estils-dencapçalament">estil d'encapçalament</a> o puntualment al Markdown amb <code>{'{hidden="true"}'}</code> / <code>{'{hidden="false"}'}</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -286,14 +295,14 @@ Les configuracions per nivell admeten les mateixes propietats que els valors gen
 headings: {
   fontFamily: 'Merriweather',
   levels: [
-    // Preajust canònic de llibre: els capítols s'obren a la pàgina dreta (senar).
+    // Configuració clàssica de llibre: els capítols s'obren sempre a la pàgina dreta (senar).
     { level: 1, fontSize: { value: 24, unit: 'pt' }, breakBefore: { enabled: true, parity: 'odd' } },
     { level: 2, fontSize: { value: 18, unit: 'pt' }, italic: true },
   ]
 }
 ```
 
-`snapToGrid` també funciona per nivell. Si no es fixa, un nivell segueix `headings.snapToGrid`; si es fixa, el substitueix. Així, un mateix document pot deixar els H2 a línia i mitja del text, fora de la retícula fins al punt d'ajust següent, mentre que els H3 arrodoneixen l'espai inferior a línies senceres de la retícula. Un estil d'encapçalament també el pot fixar, per als encapçalaments que l'usen.
+També pots ajustar `snapToGrid` per nivell (o per estil d'encapçalament): si no el defineixes, hereta `headings.snapToGrid`. Això et permet, per exemple, deixar els H2 a una distància exacta d'1,5 em fora de la retícula mentre els H3 continuen arrodonint l'espai inferior a línies senceres:
 
 ```ts
 headings: {
@@ -307,9 +316,9 @@ headings: {
 
 ### Salt de pàgina previ
 
-`breakBefore` és ortogonal als controls de numeració: activar-lo força un salt de pàgina, però el comptador numèric només es reinicia quan insereixes explícitament una directiva `:::numbering`. Les pàgines de farciment per paritat compten com a pàgines reals de la seqüència i reben capçaleres i peus de pàgina segons les regles habituals de pàgina senar i parella.
+`breakBefore` és completament independent de la numeració de pàgines: obre una pàgina nova, però el foli només es reinicia si insereixes explícitament una directiva `:::numbering`. Les pàgines en blanc inserides per paritat compten com a pàgines reals dins la seqüència i reben les capçaleres i peus de pàgina corresponents al seu costat.
 
-Un `:::pagebreak` just abans d'un d'aquests encapçalaments no en substitueix el salt: l'encapçalament aplica igualment la seva paritat després de la pàgina que va obrir la directiva, cosa que pot afegir una pàgina en blanc. Vegeu [Estils d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament) per a un encapçalament que hagi de començar just després d'un salt manual.
+Tingues en compte que escriure un `:::pagebreak` manual just abans d'un encapçalament amb `breakBefore` no en substitueix la regla: l'encapçalament tornarà a avaluar la seva paritat a partir de la pàgina nova i podria introduir una pàgina en blanc inesperada. Si un títol concret ha d'arrencar just després d'un salt manual, ajusta'l amb un [estil d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament).
 
 #### Valors de paritat
 
@@ -323,49 +332,49 @@ Un `:::pagebreak` just abans d'un d'aquests encapçalaments no en substitueix el
   <tbody>
     <tr>
       <td><code>'any'</code> (per defecte)</td>
-      <td>Sense restricció de paritat. L'encapçalament s'obre a la pàgina següent.</td>
+      <td>Sense restricció de costat: el títol s'obre directament a la pàgina següent.</td>
     </tr>
     <tr>
       <td><code>'odd'</code></td>
-      <td>Garanteix que l'encapçalament s'obri en una pàgina senar (costat dret). Només s'insereix una pàgina en blanc si la pàgina natural següent fos parella.</td>
+      <td>Obre sempre en pàgina senar (dreta). Només afegeix una pàgina en blanc si la pàgina següent natural fos parella.</td>
     </tr>
     <tr>
       <td><code>'even'</code></td>
-      <td>Igual però per a una pàgina parella (costat esquerre).</td>
+      <td>Mateix comportament per a pàgina parella (esquerra).</td>
     </tr>
     <tr>
       <td><code>'always-odd'</code></td>
-      <td>Garanteix <strong>almenys una pàgina separadora en blanc obligatòria</strong> entre el contingut anterior i el nou encapçalament, i després força la paritat senar. És útil quan cada capítol ha de començar en una doble pàgina nova.</td>
+      <td>Insereix <strong>almenys una pàgina separadora en blanc obligatòria</strong> després del contingut anterior i tot seguit garanteix paritat senar —ideal quan vols que cada capítol estreni una doble pàgina neta.</td>
     </tr>
     <tr>
       <td><code>'always-even'</code></td>
-      <td>Igual però per a una pàgina parella.</td>
+      <td>Mateix comportament garantint paritat parella.</td>
     </tr>
   </tbody>
 </table>
 
 #### Pertinença de les pàgines en blanc
 
-Les pàgines en blanc que insereix `breakBefore` reben la capçalera `{chapterTitle}` en funció del motiu de la inserció:
+Quan `breakBefore` afegeix pàgines en blanc, el marcador `{chapterTitle}` de la capçalera reflecteix el motiu de cada pàgina:
 
-- Les pàgines inserides per satisfer una restricció de paritat (`'odd'`, `'even'`, o la cua de paritat de `'always-*'`) pertanyen al capítol **entrant**. El marcador `{chapterTitle}` hi mostra el títol del capítol nou, perquè la pàgina en blanc només hi és per portar el capítol nou a la paritat correcta.
-- La pàgina separadora obligatòria que insereix `'always-odd'` / `'always-even'` pertany al capítol **anterior**. És una pausa de tancament de capítol deliberada, així que `{chapterTitle}` continua mostrant el títol del capítol sortint.
+- **Pàgines de farciment de paritat** (`'odd'`, `'even'` o la cua de paritat de `'always-*'`): pertanyen al capítol **entrant**, de manera que `{chapterTitle}` mostra el títol del capítol nou.
+- **Pàgina separadora obligatòria** (`'always-odd'` / `'always-even'`): pertany al capítol **anterior** com a pausa de tancament deliberada, així que `{chapterTitle}` manté el títol del capítol que acaba.
 
-Les capçaleres i la paleta d'una secció amb estil (vegeu [Estils d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament)) segueixen les mateixes dues regles a les pàgines en blanc.
+Les capçaleres i la paleta d'una secció amb estil (vegeu [Estils d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament)) segueixen exactament el mateix criteri.
 
 #### Excepció a l'inici del document
 
-Quan el primer bloc del document és un encapçalament amb `breakBefore` activat (o el text comença amb `:::pagebreak`), no s'aplica la paritat mentre la primera pàgina continuï buida. L'encapçalament queda a la pàgina 1 tal com és, independentment de la paritat configurada, de manera que un document que comença amb `# Capítulo 1` amb `parity: 'odd'` no arrossega una pàgina en blanc inicial innecessària. Un cop hi ha algun contingut col·locat, la paritat s'aplica de la manera habitual.
+Si el primer bloc del document ja és un encapçalament amb `breakBefore` activat (o el text comença amb `:::pagebreak`) i la primera pàgina encara és buida, no s'aplica cap restricció de paritat. Així, un llibre que comença directament amb `# Capítol 1` i `parity: 'odd'` queda netament a la pàgina 1 sense arrossegar una pàgina en blanc inicial inútil. Un cop col·locat el primer contingut, la paritat funciona amb normalitat.
 ### Extensió i disseny avançat
 
-Cada nivell d'encapçalament admet dos camps addicionals que controlen com es renderitza l'encapçalament quan és una obertura de capítol a pàgina completa.
+Quan vols que un capítol obri a tota l'amplada de la caixa —per sobre de dues columnes, amb filets, numeració ornamental o una fotografia— cada nivell d'encapçalament posa a la teva disposició aquests camps:
 
 <table>
   <thead>
     <tr>
       <th>Propietat</th>
       <th>Tipus</th>
-      <th>Predeterminat</th>
+      <th>Per defecte</th>
       <th>Descripció</th>
     </tr>
   </thead>
@@ -374,32 +383,34 @@ Cada nivell d'encapçalament admet dos camps addicionals que controlen com es re
       <td><code>span</code></td>
       <td><code>'column' | 'page'</code></td>
       <td><code>'column'</code></td>
-      <td>Quan és <code>'page'</code>, l'encapçalament es tracta com a obertura de capítol i el seu disseny avançat (si està activat) s'afegeix a la pàgina com una banda d'obertura per damunt del cos. Combina-ho amb <code>breakBefore.enabled: true</code> perquè l'obertura comenci de manera fiable en una pàgina nova. Sense un disseny propi, el títol el pinta una obertura per defecte a tota l'amplada de la caixa de text, amb la tipografia i l'interlineat del nivell i amb els seus trams en negreta, en cursiva, en superíndex i en subíndex (<code>headings.inlineMarks</code>), i la banda es mesura a aquesta amplada. La banda reserva totes les línies que pinta l'obertura: si aquesta ocupa més línies que la mesura del mateix encapçalament (un títol justificat que cabria en una línia si se n'estrenyessin els espais, un salt forçat <code>{'\\\\'}</code>), la banda també les ocupa. Fins a postext 1.4, la banda es mesurava amb el títol ajustat a l'amplada de la columna, de manera que un títol que cap en una línia a l'amplada de la caixa ocupava una banda de dues línies, amb la línia centrada. Les altres columnes comencen sota la banda com la columna del mateix encapçalament. El text que n'obre una comença on començaria el text just a sota de l'obertura, vingui el que vingui després de l'obertura a la seva columna: el <code>marginBottom</code> de l'obertura per sota del seu títol o del seu disseny, portat a la línia següent de la retícula quan el nivell s'hi ajusta. Un encapçalament, una fórmula en bloc o una entrada de l'índex que n'obre una queda a l'altura del primer encapçalament o fórmula en bloc que hi ha sota l'obertura, amb els marges que hi té; si la columna de l'obertura continua amb una altra cosa, comença on comença aquest text. Un encapçalament ocult sota l'obertura no compta, i l'espai que l'<a href="/ca/docs/configuration-page-flow#equilibratge-de-columnes">equilibratge de columnes</a> afegeix damunt de l'encapçalament que hi ha sota l'obertura no es repeteix a les altres columnes. El que aquestes columnes ajusten a la retícula queda a la retícula de la pàgina. Fins a postext 1.4 el seu primer bloc quedava al peu de la banda: fora de la retícula quan la banda acabava entre dues línies, i enganxat a la banda, sense marge, quan l'obertura anava seguida d'un encapçalament (una línia més amunt que ara si la banda acabava a la retícula); a més, un encapçalament en aquest lloc perdia el marge superior que conservava el de la primera columna.</td>
+      <td>Quan val <code>'page'</code>, el títol es tracta com una obertura de capítol a tota l'amplada de la caixa de text, reservant una banda superior damunt de totes les columnes (combina-ho amb <code>breakBefore.enabled: true</code> per arrencar sempre en pàgina nova). Sense <code>advancedDesign</code>, l'obertura per defecte pinta el títol a tota l'amplada de la caixa amb la tipografia i l'interlineat del nivell i les seves marques en línia (<code>headings.inlineMarks</code>), reservant exactament les línies que ocupa —també si un salt forçat <code>{'\\\\'}</code> o la justificació n'afegeixen (fins a postext 1.4 la banda es mesurava a l'amplada d'una columna). Les altres columnes comencen a la mateixa altura que la primera: després del <code>marginBottom</code> ajustat a la retícula si el nivell s'hi ajusta; si el primer bloc d'una altra columna és un encapçalament, una fórmula en bloc o una entrada d'índex, s'alinea amb el primer bloc equivalent de sota l'obertura (ignorant encapçalaments ocults i sense duplicar l'espai que afegeix l'<a href="/ca/docs/configuration-page-flow#equilibratge-de-columnes">equilibratge de columnes</a>). Totes les columnes mantenen la retícula de la pàgina (fins a postext 1.4 les altres columnes arrencaven arran de la banda, podent quedar fora de retícula o sense marge superior en encapçalaments).</td>
     </tr>
     <tr>
       <td><code>spanBreak</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Si un encapçalament <code>span: 'page'</code> comença una pàgina nova. <code>true</code> obre la pàgina següent (amb el costat que triï <code>breakBefore</code>). <code>false</code>, amb <code>breakBefore.enabled: false</code>, l'obre on arriba el text, com un requadre de pàgina: les columnes de sobre acaben a la mateixa alçada (la banda s'equilibra quan <code>headings.balancing.trailing</code> és actiu), el disseny de l'encapçalament o l'obertura per defecte es compon a tota l'amplada de la caixa sota elles i el text continua a totes les columnes per sota: el segon article d'un butlletí sota el final del primer. Si l'espai que queda no basta per a l'encapçalament i el mínim de línies de vídua que han d'anar a sota, obre la pàgina següent com amb <code>true</code>. El paper de la pàgina continua sent el que li dona el primer bloc. No afecta un encapçalament <code>span: 'column'</code>. També en un estil d'encapçalament. Des de postext 1.19.</td>
+      <td>Decideix si un encapçalament <code>span: 'page'</code> comença en pàgina nova. Amb <code>true</code> obre la pàgina següent segons <code>breakBefore</code>. Amb <code>false</code> (i <code>breakBefore.enabled: false</code>), s'insereix allà on arriba el text —com el segon article d'un butlletí sota el final del primer: equilibra les columnes anteriors (si <code>headings.balancing.trailing</code> està actiu), compon la banda a tota l'amplada de la caixa i reprèn les columnes a sota. Si l'espai restant no dona per a l'obertura i el mínim de línies de vídua, salta igualment a la pàgina següent. No modifica el paper de la pàgina (que depèn del primer bloc) ni afecta <code>span: 'column'</code>. També configurable per estil d'encapçalament. Des de postext 1.19.</td>
     </tr>
     <tr>
       <td><code>advancedDesign</code></td>
       <td><code>HeadingAdvancedDesignConfig</code></td>
       <td><code>{'{ enabled: false, slot: { elements: [] } }'}</code></td>
-      <td>Zona de disseny de composició lliure per a aquest nivell. Quan està <code>enabled</code>, els elements de la zona componen l'obertura. Fes servir <code>{'{titleText}'}</code> dins d'un element de text per renderitzar el text del títol; <code>{'{number}'}</code>, <code>{'{numberRoman}'}</code>, etc. per inserir el número de l'encapçalament.</td>
+      <td>Zona de composició lliure per a aquest nivell. Quan <code>enabled</code> és <code>true</code>, els elements definits a <code>slot</code> componen l'encapçalament. Fes servir <code>{'{titleText}'}</code> per inserir el text del títol i marcadors com <code>{'{number}'}</code> o <code>{'{numberRoman}'}</code> per al número.</td>
     </tr>
     <tr>
       <td><code>advancedDesign.minHeight</code></td>
       <td><code>Dimension</code></td>
       <td>—</td>
-      <td>Alçada mínima reservada per a l'encapçalament en el flux de la columna. L'encapçalament ocupa <code>max(fons del contingut del disseny, minHeight)</code> i, a sota, el <code>marginBottom</code> de l'encapçalament (el del seu estil d'encapçalament, el del seu nivell o <code>headings.marginBottom</code>; 0,5 em del cos de l'encapçalament si cap no en fixa un altre); la suma s'arrodoneix cap amunt a la retícula de base quan els encapçalaments s'hi ajusten. Així una obertura pot empènyer el cos cap avall (o reclamar la pàgina sencera) encara que els seus elements siguin baixos o estiguin ancorats a la pàgina o a la sang per damunt de l'encapçalament. Per a una franja d'exactament <code>minHeight</code>, posa aquest <code>marginBottom</code> a 0 i dona a <code>minHeight</code> un nombre enter de línies de la retícula. S'aplica sempre que <code>enabled</code> sigui true, fins i tot amb la zona buida. Vegeu <a href="#alçada-reservada">Alçada reservada</a> per saber què compta en el fons del contingut del disseny.</td>
+      <td>Alçada mínima reservada al flux. L'encapçalament ocupa <code>max(fons del contingut del disseny, minHeight)</code> més el seu <code>marginBottom</code> (el de l'estil, el del nivell o <code>headings.marginBottom</code>; 0,5 em del cos del títol si cap no el fixa), arrodonit cap amunt a la retícula de base quan els títols s'hi ajusten. Així una obertura pot empènyer el cos avall o reclamar la pàgina sencera encara que els seus elements siguin baixos o ancorats a la pàgina o a la sang. Per a una banda d'exactament <code>minHeight</code>, fixa <code>marginBottom</code> a 0 i dona a <code>minHeight</code> un múltiple de la retícula. Actua sempre que <code>enabled</code> sigui <code>true</code>, fins i tot amb la zona buida. Vegeu <a href="#alçada-reservada">Alçada reservada</a>.</td>
     </tr>
   </tbody>
 </table>
 
-**Una obertura tan alta com la pàgina.** Quan l'alçada reservada arriba més enllà del peu de la columna (una portada amb un `minHeight` igual a l'alçada de la pàgina, una imatge o una caixa ancorada a la pàgina o a la sang que baixa fins al tall), l'obertura reclama la resta de la pàgina: el text que la segueix comença a la pàgina següent, igual a totes les columnes d'una disposició a dues columnes o de columna i mitja. Per això una portada no necessita un `:::pagebreak` darrere (posar-lo no fa mal: no afegeix cap pàgina en blanc). Un encapçalament de columna (`span: 'column'`) amb un disseny més alt que la columna reclama aquesta columna, i el text comença al capdamunt de la següent. El bloc de l'encapçalament baixa llavors fins al peu de la columna que reclama, i el seu disseny es compon contra aquesta banda: els elements ancorats a dalt es queden on són ancorats, i els que segueixen la banda (ancorats al centre o al peu, o amb alçada `'fill'`) s'ajusten a l'espai que reclama l'encapçalament, igual que s'ajusten a l'alçada reservada quan hi cap (fins a postext 1.4 el bloc conservava l'alçada del seu text, de manera que aquests elements es componien contra una banda de l'alçada del títol, i el text que el seguia s'esmunyia sota el disseny). Els adorns de pàgina que no l'han de reclamar (una franja al llarg de tot el tall davanter, un ornament al peu de la pàgina) van al disseny de la capçalera o del peu de pàgina: ancorats a `'page'` o a `'bleed'` i mostrats amb `pages: 'opener'`, es pinten a la pàgina d'obertura sense reservar espai del cos.
+**Una obertura tan alta com la pàgina**: quan l'alçada reservada arriba més enllà del peu de columna —per exemple, una portada amb un `minHeight` igual a l'alçada de la pàgina o una imatge a sang que baixa fins al tall—, l'obertura reclama tota la pàgina i envia el text següent a la pàgina nova a totes les columnes (tant en dues columnes com en columna i mitja). Per això darrere d'una portada no et cal cap `:::pagebreak` (i posar-n'hi no genera mai pàgines en blanc). De manera anàloga, un encapçalament de columna (`span: 'column'`) més alt que la columna reclama aquella columna i envia el text a la següent.
 
-Per exemple, una obertura de capítol minimalista que mostra «Capítol N» damunt del títol:
+En aquest cas, el bloc de l'encapçalament s'estén fins al peu de la columna reclamada: els elements ancorats a dalt queden fixos, mentre que els ancorats al centre, al peu o amb alçada `'fill'` s'ajusten a tota l'alçada reclamada (fins a postext 1.4 conservaven l'alçada del text del títol i el text posterior s'hi solapava a sota). Si vols afegir ornaments de pàgina sencera sense reclamar espai de flux —com una franja lateral al tall davanter o un detall al peu—, col·loca'ls al disseny de capçalera o peu ancorats a `'page'` o `'bleed'` amb `pages: 'opener'`.
+
+Aquí tens una obertura de capítol minimalista amb el rètol «Capítol N» en numerals romans damunt del títol:
 
 ```json
 {
@@ -452,18 +463,18 @@ Per exemple, una obertura de capítol minimalista que mostra «Capítol N» damu
 
 Marcadors disponibles dins d'una zona de disseny d'encapçalament:
 
-- `{titleText}`: text pla de l'encapçalament (sense prefix numèric). Un salt forçat al títol (`\\`) és aquí un salt de línia, tant en una banda d'obertura com en un disseny dins de la columna (fins a postext 1.4 un disseny dins de la columna imprimia un espai, tot i que la seva alçada es mesurava amb el salt). Les línies en què l'encapçalament ocult es reparteix a la columna es tornen a unir al títol tal com està escrit: una paraula tallada després d'un guionet que ja tenia conserva el guionet i no porta espai darrere, una paraula que la columna va dividir torna a quedar sencera, sense el guionet que hi va afegir el tall, un grup unit per un espai de no separació que no cabia a la columna i es va partir en aquest espai el recupera (`Capítulo XVIII`, no `CapítuloXVIII`), i cadascun dels altres talls recupera l'espai. Fins a postext 1.4 cada salt de línia es convertia en un espai, de manera que un títol partit en un guionet imprimia `Word- Book`, i en aquest títol es perdia un salt forçat.
+- `{titleText}`: text pla del títol (sense prefix numèric). Els salts forçats (`\\`) es renderitzen com a salts de línia reals tant en bandes d'obertura com en dissenys dins la columna (fins a postext 1.4, dins la columna s'imprimien com un espai encara que l'alçada es mesurés amb salt). El motor reconstrueix fidelment el títol original a partir de les línies ocultes de la columna: les paraules ja compostes amb guionet el conserven sense afegir espai, els mots partits per fi de línia es recomponen sencers sense guionet afegit, els grups units per espais de no separació recuperen l'espai (`Capítol XVIII`, mai `CapítolXVIII`) i la resta de talls recuperen l'espai normal (fins a postext 1.4 cada salt es convertia en espai, produint `Word- Book` i perdent salts forçats).
 - `{number}`: número formatat segons `numberingTemplate`.
-- `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}`, `{numberAlphaLower}`: el comptador de l'encapçalament (el compte acumulat del seu nivell, imprimeixi el que imprimeixi la plantilla) en altres formats de numeració: el tercer capítol dona `3`, `III`, `iii`, `C`, `c`, amb `numberingTemplate` o sense. Un encapçalament sense numerar (un estil amb `numbered: false`) els deixa buits.
-- `{numberWords}`, `{numberWordsLower}`, `{numberOrdinalWords}`, `{numberOrdinalWordsLower}`: el mateix comptador en lletres, amb majúscula inicial o en minúscula: *Tres* / *tres*, *Tercer* / *tercer* (vegeu [Nombres en lletres](#nombres-en-lletres)).
-- `{numberHan}`: el mateix comptador en numerals xinesos, en l'escriptura del `locale` del document: una obertura composta amb `第{numberHan}回` imprimeix 第十二回 al dotzè capítol mentre l'índex mostra `12`.
-- `{chapterNumber}`, `{chapterTitle}`, `{pageNumber}`, `{totalPages}`, `{bookTotalPages}`, `{title}`, `{subtitle}`, `{author}`, `{publishDate}`: metadades compartides.
-- `{attr.<clave>}`: un atribut escrit a la mateixa línia de l'encapçalament (`# Título {author="I. Zango Martín"}`), amb l'atribut de l'H1 del capítol actual com a alternativa. Els atributs absents es resolen com una cadena buida sense avís.
-- `{boxText}`, `{boxText.<n>}` — el contingut d'un requadre, que només llegeix el disseny d'un estil de requadre (vegeu [Requadres d'avís › Dissenys de requadre](/ca/docs/configuration-callouts#dissenys-de-requadre)); un disseny d'encapçalament no hi imprimeix res.
+- `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}`, `{numberAlphaLower}`: el comptador acumulat del nivell en altres notacions, independentment de `numberingTemplate` (el tercer capítol retorna `3`, `III`, `iii`, `C`, `c`). En títols sense numerar (`numbered: false`), queden buits.
+- `{numberWords}`, `{numberWordsLower}`, `{numberOrdinalWords}`, `{numberOrdinalWordsLower}`: el comptador escrit en lletres, amb inicial majúscula o en minúscula: *Tres* / *tres*, *Tercer* / *tercer* (vegeu [Nombres en lletres](#nombres-en-lletres)).
+- `{numberHan}`: el comptador en numerals xinesos segons l'escriptura del `locale` del document (`第{numberHan}回` imprimeix 第十二回 al dotzè capítol mentre l'índex mostra `12`).
+- `{chapterNumber}`, `{chapterTitle}`, `{pageNumber}`, `{totalPages}`, `{bookTotalPages}`, `{title}`, `{subtitle}`, `{author}`, `{publishDate}`: metadades compartides del document.
+- `{attr.<clau>}`: un atribut escrit a la línia del mateix encapçalament (`# Títol {author="I. Zango Martín"}`), recorrent a l'atribut de l'H1 del capítol actual si no hi és present. Els atributs absents retornen una cadena buida sense avís.
+- `{boxText}`, `{boxText.<n>}`: contingut d'un requadre, exclusiu dels dissenys d'estils de requadre (vegeu [Requadres d'avís › Dissenys de requadre](/ca/docs/configuration-callouts#dissenys-de-requadre)); en un disseny d'encapçalament no imprimeixen res.
 
-`{chapterNumber}` imprimeix el mateix que les capçaleres per a aquest capítol: el número de l'H1 quan el seu nivell (o el seu estil) té `numberingTemplate`; si no, l'ordinal del capítol (`1`, `2`…, a continuació dels capítols maquetats abans que aquest), i res per a un capítol sense numerar o un estil amb la plantilla `''`. El disseny d'un encapçalament llegeix el capítol al qual pertany el seu encapçalament: un de nivell 1, el seu; un de nivell inferior, el de l'últim encapçalament de nivell 1 anterior. També és així quan dos capítols coincideixen en una pàgina, encara que les capçaleres d'aquesta pàgina imprimeixin el segon. L'alçada que reserva una obertura es mesura amb aquest mateix valor. Fins a postext 1.4 es mesurava amb el prefix numèric de l'encapçalament (buit sense plantilla), així que un disseny amb una alçada que depengués de `{chapterNumber}` podia pintar-se més alt que l'espai que havia reservat; i el disseny imprimia el capítol de la pàgina, de manera que el primer de dos capítols que compartien pàgina mostrava el número del segon.
+`{chapterNumber}` segueix la mateixa regla que les capçaleres: imprimeix el número formatat de l'H1 si té `numberingTemplate`, o bé el seu ordinal natural (`1`, `2`…, continuant la seqüència de capítols anteriors), i queda buit en capítols sense numerar o amb plantilla `''`. Cada disseny llegeix el capítol al qual pertany el seu encapçalament (l'H1 mateix, o l'últim H1 precedent en nivells inferiors), fins i tot quan dos capítols comparteixen pàgina. L'alçada reservada de l'obertura també es calcula amb aquest valor exacte (fins a postext 1.4 es mesurava amb el prefix numèric i llegia el capítol de la pàgina, cosa que podia desquadrar alçades o mostrar el número del segon capítol al primer).
 
-Els marcadors del comptador segueixen el llibre al llarg dels capítols compostos un a un (els comptadors que lliura `continuationAfter()`), i l'atribut `startAt` d'un encapçalament els reinicia (vegeu **Format del document → Atributs d'encapçalament**). Una obertura que diu *Capítol III* damunt d'un títol numerat `3.` en el flux i a l'índex:
+Tots aquests marcadors mantenen la continuïtat entre capítols compostos per separat (mitjançant `continuationAfter()`) i respecten l'atribut `startAt` (vegeu **Format del document → Atributs d'encapçalament**). Per exemple, una obertura amb *Capítol III* damunt d'un títol que surt com `3.` al flux i a l'índex:
 
 ```ts
 {
@@ -484,20 +495,20 @@ Els marcadors del comptador segueixen el llibre al llarg dels capítols composto
 
 #### Alçada reservada
 
-Un encapçalament amb disseny avançat ocupa espai a la columna com qualsevol bloc: el text de cos que el segueix comença a sota d'aquest espai. L'espai és la més gran de tres alçades, totes mesurades cap avall des de la part superior de l'encapçalament (la part superior de l'àrea de contingut, en una obertura que comença la pàgina):
+Un encapçalament amb disseny avançat reserva un espai vertical al flux perquè el text de cos comenci netament a sota. Aquesta alçada és el màxim de tres mesures preses des de la vora superior del bloc (o del capdamunt de la caixa en una obertura d'inici de pàgina):
 
-1. el mateix text de l'encapçalament, amb la tipografia del nivell (queda ocult sota el disseny, però conserva les seves línies);
-2. el fons del contingut del disseny: la vora inferior més baixa entre els elements que compten (vegeu més avall);
+1. el text original del títol compost amb la tipografia del nivell (roman ocult sota el disseny, però reserva les seves línies);
+2. la vora inferior més baixa entre els elements del disseny que compten per al càlcul;
 3. `advancedDesign.minHeight`.
 
-A continuació s'hi suma el `marginBottom` de l'encapçalament (el del seu estil d'encapçalament, el del seu nivell o `headings.marginBottom`; 0,5 em si cap no en fixa un altre) i el resultat s'ajusta cap amunt a la retícula de base quan els encapçalaments s'hi ajusten. En una obertura (`span: 'page'`) la mateixa franja queda lliure a totes les columnes de la pàgina. En un encapçalament de columna que no la desborda, el disseny es compon dins de la caixa de l'encapçalament, que té exactament aquesta alçada.
+A aquest valor s'hi afegeix el `marginBottom` del títol (d'estil, de nivell o `headings.marginBottom`, o 0,5 em per defecte) i el total s'arrodoneix cap amunt a la retícula de base si el nivell s'hi ajusta. En una obertura (`span: 'page'`), aquesta franja queda reservada a totes les columnes; en un encapçalament de columna, el disseny es compon dins d'aquesta caixa exacta.
 
-**Quins elements compten.** Compten tots els elements del disseny, siguin textos, filets, caixes o imatges (fins a postext 1.4 un element `image` no comptava mai, de manera que el text podia començar damunt d'una imatge de banda si `minHeight` no ho impedia), excepte:
+**Quins elements compten**: hi compten tots —textos, filets, caixes i imatges (fins a postext 1.4 les imatges no hi comptaven i podien trepitjar el text si no hi havia `minHeight`)—, amb dues excepcions:
 
-- **els que tenen `reserve: false`**: decoració que pot quedar sota el text;
-- **els que segueixen la mateixa franja**: els ancorats a la fila central del contenidor (`left`, `center`, `right`) o a la inferior (`bottom-left`, `bottom`, `bottom-right`), els que tenen una alçada `'fill'` respecte al contenidor (una caixa o una línia vertical sense alçada l'omplen per defecte) i qualsevol element ancorat a un d'ells. El contenidor és la franja reservada, així que aquests elements s'assenten al peu de la franja o l'ocupen tota: una línia sota la franja, un plafó de color darrere del títol. Segueixen l'alçada; mai no la fixen. Un d'aquests textos que conservi la seva alçada sí que necessita lloc: un títol ancorat al peu de la franja fa que la franja mesuri almenys el que fa el títol, de manera que mai no comença per damunt de la vora superior de l'encapçalament. Amb `minHeight: 36mm` i el títol ancorat a `bottom-left`, la caixa de l'encapçalament fa 36 mm més el `marginBottom`, ajustada cap amunt a la retícula, i el títol queda al peu d'aquesta caixa, just damunt del text que segueix; sense `minHeight`, un títol que ocupa més línies que el text del mateix encapçalament fa la franja tan alta com el títol. Fins a postext 1.4 aquest títol es pintava cap amunt, damunt del text que precedeix l'encapçalament. Les caixes, els filets i les imatges que segueixen la franja no fixen aquest mínim, així que un plafó ancorat al peu pot sobresortir per damunt de l'encapçalament.
+- **Elements amb `reserve: false`**: decoracions que poden quedar darrere del text sense empènyer-lo.
+- **Elements dependents de la franja**: els ancorats a la fila central (`left`, `center`, `right`) o inferior (`bottom-left`, `bottom`, `bottom-right`) del contenidor, els d'alçada `'fill'` (com caixes o filets verticals sense alçada explícita) i qualsevol element ancorat a aquests. Aquests elements s'adapten a l'alçada de la franja en lloc de determinar-la. Hi ha un matís pràctic per als textos: un text ancorat al peu de la franja garanteix com a mínim la seva pròpia alçada perquè mai no sobresurti per sobre del títol (així, amb `minHeight: 36mm` i el títol a `bottom-left`, el títol s'assenta al peu de la caixa de 36 mm + `marginBottom`; sense `minHeight`, la franja creix si el títol fa més línies; fins a postext 1.4 aquest títol podia pintar-se cap amunt damunt del text anterior). En canvi, caixes, filets i imatges ancorats al peu no imposen aquest mínim.
 
-Els elements ancorats a la pàgina o a la sang compten segons quant baixin per sota de la part superior de l'encapçalament. Una banda al capdamunt de la pàgina que acaba per damunt de l'encapçalament no compta gens; una imatge a sang que el sobrepassa empeny el text fins a la vora inferior de la imatge. El mateix passa amb tot el que és a baix de la pàgina: un segell a 25 mm del peu, una banda lateral a tota alçada o un marc reserven la pàgina fins a la vora inferior, i el text sol començar a la pàgina següent. Marca aquesta decoració amb `reserve: false` (es continua pintant i altres elements s'hi poden continuar ancorant) i dona a l'encapçalament l'espai que necessita amb els seus elements de text o amb `minHeight`:
+Els elements ancorats a `'page'` o `'bleed'` compten segons fins on baixin per sota del capdamunt de l'encapçalament. Una franja al marge superior que acaba abans del títol no reserva res; una imatge a sang que baixa més avall empeny el text fins a la seva vora inferior. Per això, un segell al peu de pàgina o un marc lateral a tota altura reclamarien tota la pàgina i enviarien el text a la següent si no els marques amb `reserve: false` (continuaran pintant-se i servint d'àncora, mentre els textos o `minHeight` defineixen l'alçada real):
 
 ```json
 {
@@ -510,17 +521,17 @@ Els elements ancorats a la pàgina o a la sang compten segons quant baixin per s
 }
 ```
 
-Un element ancorat a un altre que no reserva continua comptant tret que també el marquis (un text compost damunt del segell necessita el seu propi `reserve: false`).
+Recorda que un element ancorat a un altre amb `reserve: false` continua comptant llevat que també porti el seu propi `reserve: false`.
 
-**On es pinta.** El disseny d'una obertura (`span: 'page'`) es dibuixa abans que el cos, així que la decoració que no reserva espai queda sota el text. El disseny d'un encapçalament de columna es dibuixa amb el bloc de l'encapçalament (damunt dels blocs que el precedeixen a la columna i sota dels que el segueixen) allà on estigui col·locat per damunt del peu de la columna: també als marges laterals, al marge superior, a la sang i a les columnes veïnes. El peu de la columna el talla, al canvas i al PDF, perquè allà acaba el flux (vegeu **Més alt que la columna** més avall). Fins a postext 1.4, el canvas i el PDF també el tallaven a la part alta de la columna, de manera que una banda ancorada a la part alta de la pàgina o de la sang entrava als marges laterals però s'aturava al marge superior. La decoració ancorada al peu de la pàgina va en una obertura, o al disseny del peu de pàgina amb `pages: 'opener'`.
+**On es pinta**: el disseny d'una obertura (`span: 'page'`) es dibuixa abans del text de cos, de manera que qualsevol ornament amb `reserve: false` queda sempre darrere del text. En un encapçalament de columna, es pinta junt amb el seu bloc (damunt dels blocs anteriors i sota dels següents) i pot estendre's pels marges laterals, el marge superior, la sang i les columnes veïnes, però queda retallat al peu de la columna al canvas i al PDF (fins a postext 1.4 també es retallava al capdamunt de la columna). Si necessites ornaments ancorats al peu de pàgina, col·loca'ls en una obertura o al disseny del peu de pàgina amb `pages: 'opener'`.
 
-**Més alt que la columna.** Quan l'espai arriba més enllà del peu de la columna (un `minHeight` tan alt com la pàgina, una imatge o un marc que baixen fins al tall), l'encapçalament reclama la resta de la pàgina (una obertura, a totes les seves columnes) o de la columna (un encapçalament de columna), i el text que el segueix comença a la pàgina o a la columna següent. El bloc arriba llavors fins al peu de la columna, sense reduir-se mai a l'alçada del text, de manera que la banda contra la qual es compon el disseny és l'espai que reclama (`minHeight` inclòs, fins al peu). Un disseny més alt que la mateixa pàgina (una entradeta llarga en una pàgina de pantalla petita) continua tallant-se al peu de la pàgina (un disseny de columna, al peu de la columna): el Sandbox ho mostra al tauler **Revisió** com a *Disseny de títol tallat*. La maquetació no en genera cap avís (que una portada ocupi tota la pàgina és el cas habitual i no hi perd res), però qualsevol amfitrió pot fer la mateixa comprovació sobre la maquetació acabada: `collectHeadingDesignCuts(doc)` retorna un `{ kind: 'headingDesignCut', pageIndex, level, where, overflowPx, sourceStart, sourceEnd }` per cada encapçalament amb un text de disseny que queda més enllà del peu del tall de la pàgina (`where: 'page'`, una obertura) o de la columna (`where: 'column'`), i `formatWarning` en descriu cadascun. Vegeu **Una obertura tan alta com la pàgina** a [Extensió i disseny avançat](#extensió-i-disseny-avançat).
+**Quan supera l'alçada de la columna**: si l'espai reservat arriba més enllà del peu de columna, el títol reclama tota la pàgina (en `span: 'page'`) o la resta de la columna (en `span: 'column'`) i el flux continua a la pàgina o columna següent, estenent la caixa de composició fins al peu reclamat. Si un element de text del disseny excedeix igualment el límit de retall (per exemple, una entradeta molt llarga en una pàgina petita), es retalla i el Sandbox t'ho assenyala al tauler **Revisió** com a *Disseny de títol tallat*. La maquetació no emet avís per si sola (ocupar una pàgina sencera en una portada és normal), però des del teu codi pots detectar retalls amb `collectHeadingDesignCuts(doc)` —que retorna entrades `{ kind: 'headingDesignCut', pageIndex, level, where, overflowPx, sourceStart, sourceEnd }` amb `where: 'page'` o `'column'`— i formatar-les amb `formatWarning`. Vegeu **Una obertura tan alta com la pàgina** a [Extensió i disseny avançat](#extensió-i-disseny-avançat).
 
-**Un títol que omple la seva columna.** Quan l'alçada reservada d'un títol de columna (`span: 'column'`) arriba al peu de la columna, de manera que el text que segueix comença a la columna o la pàgina següent, Postext en dona l'avís de contingut `headingClaimsColumn` (`level`, `element`). `element` és l'id de l'element del disseny que arriba més avall; falta quan l'alçada la fixa `minHeight`. Posa `reserve: false` a l'element si és ornament, baixa `minHeight`, o dona al nivell `span: 'page'` si la pàgina ha de ser del títol. Una obertura de pàgina completa reclama la pàgina a posta i no en genera cap avís; tampoc un títol en una pàgina d'una sola columna, on la columna és la pàgina, ni un de seguit d'un salt explícit (`:::pagebreak`, un `breakBefore`, un salt de columna). El Sandbox ho mostra al tauler **Revisió** com a *El disseny del títol omple la columna*. Des de postext 1.43.
+**Avís de títol que omple la columna**: des de postext 1.43, quan un encapçalament de columna (`span: 'column'`) omple fins al peu i força el text següent a saltar de columna o pàgina, Postext emet l'avís de contingut `headingClaimsColumn` (`level`, `element`, on `element` identifica l'element més baix o s'omet si el responsable és `minHeight`). Soluciona-ho marcant l'element decoratiu amb `reserve: false`, reduint `minHeight` o passant el nivell a `span: 'page'`. No salta mai en obertures `span: 'page'`, en pàgines d'una sola columna ni davant d'un salt explícit (`:::pagebreak`, `breakBefore` o salt de columna). Al Sandbox es mostra a **Revisió** com a *El disseny del títol omple la columna*.
 
-**La columna lateral.** En una disposició de columna i mitja amb una columna lateral que acull flotants (`sideColumnRole: 'floats'`), un element del disseny d'un encapçalament de columna que queda a la columna lateral (un numeral de capítol ancorat a la pàgina a la columna del marge exterior, a l'obertura d'un llibre de text) manté la pila lateral apartada. Cada figura, taula o requadre amb `span: 'side'` que la pàgina col·loca després de l'encapçalament deixa lliure l'espai dels flotants al voltant de cadascun d'aquests elements: es queda on el posa la pila quan hi cap per damunt de l'element i, si no, passa per sota (o espera a la pàgina següent quan la resta de la columna lateral no el pot acollir). Així, un numeral al capdamunt de la columna lateral manté tota la pila per sota, mentre que un número de secció penjat al marge al costat d'un encapçalament més avall de la pàgina deixa el capdamunt de la columna lateral a les figures que cita la pàgina (la figura marginal continua al capdamunt de la seva pàgina). El que la columna lateral ja acull quan es col·loca l'encapçalament no es mou: una figura apilada abans a la pàgina que arriba fins a l'element de l'encapçalament es queda on és, a sota de l'element; per això, si el disseny té un element a la columna lateral a mitja pàgina, convé citar-ne les figures després de l'encapçalament. Els elements amb `reserve: false` deixen lliure la columna lateral, igual que deixen lliure el text. Una obertura (`span: 'page'`) no necessita res d'això: la seva banda es reserva a totes les columnes, la lateral inclosa. Fins a postext 1.4 una figura lateral citada en una obertura així es col·locava al capdamunt de la columna lateral, damunt del numeral.
+**Interacció amb la columna lateral**: en maquetacions de columna i mitja amb flotants laterals (`sideColumnRole: 'floats'`), qualsevol element d'un disseny de columna que envaeixi la columna lateral (com un número de capítol al marge exterior) manté apartada la pila de flotants. Les figures, taules i requadres `span: 'side'` col·locats després del títol es queden a sobre si hi caben o salten per sota (o a la pàgina següent) per evitar solapar-s'hi. Els flotants ja col·locats abans del títol no es desplacen, així que si el disseny ocupa la columna lateral a mitja pàgina convé citar les figures després del títol. Els elements amb `reserve: false` no bloquegen la columna lateral, i les obertures `span: 'page'` ja reserven tota l'amplada automàticament (fins a postext 1.4 una figura lateral podia solapar-se amb un numeral a la columna lateral).
 
-**Portades.** Per això un encapçalament de portada que omple la pàgina (amb un `minHeight` tan alt com la pàgina, o amb una imatge a pàgina completa al disseny) envia tot sol el text que el segueix a la pàgina següent, tant en disposicions d'una columna com de diverses. Un `:::pagebreak` just darrere és opcional i no molesta: un salt de pàgina en una pàgina encara buida no fa res, així que mai no afegeix una pàgina en blanc. Només cal quan el disseny de la portada acaba abans del peu de la pàgina i tot i així el text ha de començar en una pàgina nova.
+**Portades i pàgines d'índex**: una portada dissenyada amb un `minHeight` de pàgina completa o una imatge fins al tall envia automàticament el contingut següent a la pàgina nova en qualsevol nombre de columnes. Un `:::pagebreak` darrere és inofensiu (en una pàgina buida s'ignora) i només resulta necessari si el disseny acaba abans del peu de pàgina però vols forçar el salt:
 
 ```md
 # Memòria anual 2026 {style="portada"}
@@ -530,19 +541,21 @@ Un element ancorat a un altre que no reserva continua comptant tret que també e
 # Carta de la presidenta
 ```
 
-Una pàgina d'índex composta al text corregut, amb el títol en un disseny d'encapçalament, mostra el mateix: una caixa ancorada al sagnat que arriba fins al tall reserva la columna sencera, i la primera entrada de l'índex passa a la pàgina següent i deixa la pàgina buida. Marca la caixa amb `reserve: false`. Si l'índex necessita un fons sota tot el full, compon-lo millor en un marc d'una [pàgina composta](/ca/docs/composed-pages): la decoració de la plantilla es pinta sota el text, a cada pàgina que ocupa l'índex.
+Tingues en compte el mateix comportament si maquetes un índex general dins el flux amb un disseny d'encapçalament: un fons ancorat a la sang fins al tall reservaria tota la columna i empenyeria les entrades a la pàgina següent. Marca aquest fons amb `reserve: false`, o encara millor, compon l'índex dins un marc d'una [pàgina composta](/ca/docs/composed-pages) perquè la plantilla pinti el fons sota totes les pàgines de l'índex.
 
 #### En caixes i marcs
 
-Un encapçalament dins d'una caixa (`:::callout`) o d'un marc d'una [pàgina composta](/ca/docs/composed-pages) també es dibuixa amb el seu disseny: l'`advancedDesign` del seu nivell o del seu estil d'encapçalament posa la pestanya, la banda, els filets i `{titleText}` en lloc de les seves línies, com en una columna de la pàgina. El disseny es compon sobre la caixa del mateix encapçalament, tan ampla com el text de la caixa, i la caixa reserva el lloc que ocupa el disseny: el més alt entre el text de l'encapçalament, el peu del contingut del disseny i `minHeight` ([Alçada reservada](#alçada-reservada)). Una caixa no té retícula de base, de manera que aquest lloc no s'arrodoneix a una línia; després ve el `marginBottom` de l'encapçalament, com després de qualsevol encapçalament de la caixa. Un element ancorat al contenidor amb un desplaçament negatiu surt de la caixa de l'encapçalament, sobre el farciment o la pestanya de la caixa; la caixa no el talla, tret que el contingut d'un marc passi del peu del marc (un marc que desborda retalla tot el que conté). Els elements ancorats a `'page'` o `'bleed'` continuen referits a la pàgina.
+Des de postext 1.37, els encapçalaments dins d'un requadre (`:::callout`) o d'un marc de [pàgina composta](/ca/docs/composed-pages) també renderitzen el seu `advancedDesign` (tant de nivell com d'estil d'encapçalament) substituint el text pla per les seves pestanyes, bandes, filets i `{titleText}`.
 
-Un encapçalament `span: 'page'` dins d'una caixa es compon com un de columna, a l'amplada de la caixa: una caixa no obre pàgina ni banda d'obertura. El seu estil d'encapçalament continua donant-li l'aspecte, però un encapçalament dins d'una caixa no obre una secció amb estil: les capçaleres, el paper de la pàgina i els valors `{attr.…}` del capítol continuen sortint dels encapçalaments del flux. Una caixa mai no es talla entre les línies d'un encapçalament dibuixat amb disseny.
+El disseny es compon a l'amplada interior del text de la caixa i reserva el màxim entre el text del títol, el fons del disseny i `minHeight` (vegeu [Alçada reservada](#alçada-reservada)), seguit del seu `marginBottom` sense arrodoniment de retícula perquè les caixes no tenen retícula de base. Un element ancorat al contenidor amb desplaçament negatiu pot sobresortir sobre el farciment de la caixa (només un marc que desborda retalla el seu contingut), mentre que `'page'` i `'bleed'` continuen referenciant la pàgina.
 
-En un marc amb un text que redueix l'escala per encabir-se (`fit.minScale`), el disseny es redueix amb el text i un element ancorat a la pàgina continua a la cantonada de la pàgina, amb els desplaçaments a la mateixa escala; un marc girat gira el disseny amb ell; en una doble pàgina, la meitat d'un marc que es veu a la pàgina del davant també mostra el disseny. Un clic al títol que imprimeix el disseny porta al Markdown de l'encapçalament (`sourceAt`). Fins a postext 1.36 els encapçalaments de les caixes es componien sense disseny: una caixa fixa, flotant o de pàgina composta no en dibuixava cap, el disseny d'un estil d'encapçalament no es dibuixava en cap caixa, i el d'un nivell, en una caixa de la columna, s'estrenyia a l'alçada del text de l'encapçalament, a sobre del que venia després. Des de postext 1.37.
+Dins una caixa, un encapçalament `span: 'page'` es comporta com un de columna i no obre pàgina ni secció amb estil: les capçaleres, el paper de pàgina i els `{attr.…}` del capítol continuen provenint del flux principal. A més, una caixa mai no es parteix per enmig d'un encapçalament amb disseny.
+
+En marcs amb escalat automàtic (`fit.minScale`), el disseny s'escala junt amb el text (mantenint els elements ancorats a la pàgina a la seva cantonada amb desplaçaments escalats); en marcs girats, gira solidàriament; i en marcs creuats sobre una doble pàgina, la meitat visible a la pàgina encarada també es dibuixa. Fer clic sobre el títol del disseny apunta directament al Markdown de l'encapçalament (`sourceAt`). (Fins a postext 1.36, les caixes ignoraven el disseny avançat o l'estrenyien a l'alçada del títol.)
 
 ### Nombres en lletres
 
-Dos sufixos de les plantilles de numeració escriuen un comptador en lletres, en la llengua del document (el `locale` de primer nivell o, si no està definit, la llengua de la partició de mots; vegeu [Llengua del document](/ca/docs/configuration-language#llengua-del-document)): `words` per al cardinal i `ordinal` per a l'ordinal. La caixa (majúscula o minúscula) del sufix fixa la de les paraules, com fan `A` / `a` amb les lletres:
+Les plantilles de numeració disposen de dos sufixos per escriure qualsevol comptador amb paraules en la llengua del document (definida pel `locale` o, en absència seva, per la llengua de partició de mots; vegeu [Llengua del document](/ca/docs/configuration-language#llengua-del-document)): `words` per als cardinals i `ordinal` per als ordinals. Les majúscules del sufix determinen la caixa de sortida, igual que amb `A` / `a`:
 
 <table>
   <thead>
@@ -563,15 +576,15 @@ Dos sufixos de les plantilles de numeració escriuen un comptador en lletres, en
   </tbody>
 </table>
 
-S'escriuen en lletres l'anglès, l'espanyol, el francès, l'italià, l'alemany, el català, el portuguès, el grec, el rus, l'ucraïnès, el bielorús, el búlgar, el serbi, el macedoni, el xinès, el japonès i l'àrab; qualsevol altra llengua pren les paraules en anglès, com fan les cadenes integrades de continuació de taules. El xinès escriu els numerals informals de `simp-chinese-informal` o `trad-chinese-informal`, segons l'escriptura de `locale` (一万 / 一萬), amb 第 davant de l'ordinal; els caràcters han no tenen caixa, així que les tres grafies d'un sufix imprimeixen el mateix. L'anglès segueix l'ús nord-americà (*one hundred five*, sense *and*). L'espanyol fa servir per defecte les formes masculines, com es numera un *capítulo* o un *libro* (*capítulo primero*, *tercero*, *veintiuno*), i escriu els ordinals del 13 al 29 en una sola paraula, com prefereix la RAE (*decimotercero*, *vigesimoprimero*). El grec és monotònic i va en neutre per defecte, com es numera un *κεφάλαιο* (*Κεφάλαιο πρώτο*, *είκοσι ένα*); `-feminine` i `-masculine` el fan concordar amb una *ενότητα* o un *τόμος* (*πρώτη*, *πρώτος*), les majúscules perden els accents (*ΕΙΚΟΣΤΟ ΠΡΩΤΟ*) i el grec antic (`grc`) pren les mateixes paraules. Les sis llengües eslaves fan concordar les paraules amb el nom que porta un capítol en cadascuna: en femení en rus i búlgar (*Глава первая*, *Глава двадесет и първа*), en masculí en ucraïnès i bielorús (*Розділ перший*, *Раздзел першы*) i en neutre en serbi i macedoni (*Поглавље прво*, *Поглавје прво*); `-masculine`, `-feminine` o `-neuter` les fan concordar amb un altre (*Том первый*). Els cardinals s'escriuen fins a 999 999 i els ordinals espanyols, catalans, portuguesos, grecs i eslaus fins a 999; els nombres més grans s'imprimeixen en xifres.
+Postext genera nombres en lletres en disset llengües —català, espanyol, francès, italià, portuguès, anglès, alemany, grec, rus, ucraïnès, bielorús, búlgar, serbi, macedoni, xinès, japonès i àrab—; qualsevol altra llengua recorre a l'anglès, com fan els rètols integrats de continuació de taules. Els cardinals arriben fins a 999 999 (i els ordinals fins a 999 en català, espanyol, portuguès, grec i llengües eslaves; els nombres superiors s'imprimeixen en xifres).
 
-El francès segueix l'ortografia tradicional (*vingt et un*, *soixante et onze*, *quatre-vingts*, *deux cent un*) i escriu *premier* per a l'u (*Chapitre premier*, però *vingt et unième*); l'italià escriu cada nombre en una sola paraula (*ventuno*, *ventitré*, *duemilaventiquattro*; *primo*, *ventunesimo*), i l'alemany també (*einundzwanzig*, *hunderteins*; *erste*, *einundzwanzigste*), amb *ss* per *ß* en l'alemany de Suïssa (`de-CH`); el català segueix l'IEC (*vint-i-u*, *dos-cents*; *primer*, *cinquè*, *vint-i-unè*), i el portuguès és el del Brasil (*dezesseis*) llevat que `locale` indiqui una altra regió (`pt-PT`: *dezasseis*), amb els ordinals llatins (*vigésimo primeiro*). Els ordinals catalans i portuguesos, com els espanyols, s'escriuen fins a 999.
+- **Català i llengües romàniques**: el català segueix la normativa de l'IEC (*vint-i-u*, *dos-cents*; *primer*, *cinquè*, *vint-i-unè*). L'espanyol usa per defecte el masculí (*capítulo primero*, *tercero*, *veintiuno*) i escriu els ordinals del 13 al 29 en una paraula (*decimotercero*, *vigesimoprimero*). El francès segueix l'ortografia tradicional (*vingt et un*, *soixante et onze*, *quatre-vingts*, *deux cent un*; *Chapitre premier*, *vingt et unième*). L'italià uneix cada nombre en un sol mot (*ventuno*, *ventitré*, *duemilaventiquattro*; *primo*, *ventunesimo*). El portuguès segueix la variant del Brasil (*dezesseis*) llevat d'indicar `pt-PT` (*dezasseis*), amb ordinals llatins (*vigésimo primeiro*). Totes accepten el modificador de gènere `-feminine` / `-f` (`Lliçó {1:ordinal-f}` → *Lliçó primera*, `{1:Ordinal-f} partie` → *Première partie*, *vint-i-una*, *dues-centes*, *veintiuna*, *duzentas*), amb `-masculine` / `-m` per defecte.
+- **Anglès i alemany**: l'anglès segueix l'estàndard nord-americà (*one hundred five*, sense *and*). L'alemany uneix cada nombre (*einundzwanzig*, *hunderteins*; *erste*, *einundzwanzigste*), usa *ss* per *ß* a Suïssa (`de-CH`) i escriu els nombres en minúscula (`Kapitel {1:words}` → *Kapitel eins*; `{1:Words}` posa inicial majúscula i `{1:WORDS}` transforma *ß* en *SS*). Els cardinals són invariables, però els ordinals accepten `-masculine` (*Erster Teil*), `-feminine` (*Erste Lektion*) i `-neuter` / `-n` (*Erstes Kapitel*) per a substantius sense article, mentre que sense modificador usen la forma posterior a l'article (`Das {1:ordinal} Kapitel` → *Das erste Kapitel*).
+- **Grec i llengües eslaves**: el grec (també el grec antic `grc`) és monotònic, usa el neutre per defecte concordant amb *κεφάλαιο* (*Κεφάλαιο πρώτο*, *είκοσι ένα*), admet `-feminine` (*πρώτη*) i `-masculine` (*πρώτος*) i elimina accents en majúscules (*ΕΙΚΟΣΤΟ ΠΡΩΤΟ*). Les sis llengües eslaves concorden per defecte amb el seu substantiu de capítol —femení en rus i búlgar (*Глава первая*, *Глава двадесет и първа*), masculí en ucraïnès i bielorús (*Розділ перший*, *Раздзел першы*) i neutre en serbi i macedoni (*Поглавље прво*, *Поглавје прво*)—, i accepten `-masculine`, `-feminine` o `-neuter` per a altres substantius (*Том первый*).
+- **Xinès i japonès**: usen els numerals informals de `simp-chinese-informal` o `trad-chinese-informal` segons l'escriptura del `locale` (一万 / 一萬), anteposant 第 a l'ordinal. Com que els ideogrames no distingeixen caixa, les tres formes del sufix retornen el mateix resultat.
+- **Àrab**: admet `-feminine` (`-f`) i `-masculine` (`-m`, per defecte) per concordar amb el substantiu, i `-classical` per escriure les centenes com مائة (edicions de Bulaq i egípcies) en lloc de مئة; els modificadors es combinen (`{1:ordinal-f-classical}`). `{1:ordinal}` genera l'ordinal definit en nominatiu (`الفصل {1:ordinal}` → *الفصل الأول*, *الفصل الحادي عشر*, *الفصل الحادي والعشرون*; `الليلة {1:ordinal-feminine}` → *الليلة الأولى*, *الليلة الحادية عشرة*, *الليلة الحادية والعشرون*, *الليلة المئتان* i, per damunt de cent, *الليلة الخامسة والأربعون بعد الثلاثمئة*, *الليلة الحادية بعد الألف*). `{1:words}` escriu el cardinal (واحد وعشرون; en femení إحدى عشرة, واحدة وعشرون). Els ordinals arriben fins a 9 999 i els cardinals fins a 99 999; la caixa del sufix no té efecte. Com que `{numberWords}` i `{numberOrdinalWords}` usen sempre el masculí, per a una obertura en femení col·loca l'ordinal a `numberingTemplate` i imprimeix-lo amb `{number}`.
 
-Les llengües romàniques llegeixen el modificador de gènere: `-feminine` (o `-f`) fa concordar les paraules amb un substantiu femení (`Lliçó {1:ordinal-f}` dona *Lliçó primera*, `{1:Ordinal-f} partie` dona en francès *Première partie*; i igualment *vint-i-una*, *dues-centes*, *veintiuna*, *duzentas*), i `-masculine` (`-m`) és el valor per defecte. En alemany el cardinal no varia (*Kapitel eins*), però l'ordinal sí: sense modificador porta la terminació que té després de l'article, igual en els tres gèneres (`Das {1:ordinal} Kapitel` dona *Das erste Kapitel*); davant d'un substantiu sense article, `-masculine` dona *Erster Teil*, `-feminine` *Erste Lektion* i `-neuter` (`-n`) *Erstes Kapitel*. Els nombres alemanys s'escriuen en minúscula, com els escriu la llengua (`Kapitel {1:words}` dona *Kapitel eins*); `{1:Words}` posa la inicial en majúscula, per a la paraula que obre el títol, i `{1:WORDS}` escriu la ß com a SS.
-
-Els nombres àrabs concorden en gènere amb el substantiu que compten, així que el sufix admet un modificador: `-feminine` (o `-f`) per a un substantiu femení, `-masculine` (`-m`, el valor per defecte) per a un de masculí; `-classical` escriu les centenes مائة, com les edicions de Bulaq i la majoria de les egípcies, en lloc del modern مئة. `{1:ordinal}` escriu l'ordinal definit en nominatiu que fa servir un títol: `الفصل {1:ordinal}` dona *الفصل الأول*, *الفصل الحادي عشر*, *الفصل الحادي والعشرون*; `الليلة {1:ordinal-feminine}` dona *الليلة الأولى*, *الليلة الحادية عشرة*, *الليلة الحادية والعشرون*, *الليلة المئتان* i, per damunt de cent, la fórmula clàssica de «després de»: *الليلة الخامسة والأربعون بعد الثلاثمئة*, *الليلة الحادية بعد الألف*. `{1:words}` escriu el cardinal (واحد وعشرون; en femení إحدى عشرة, واحدة وعشرون). Els ordinals s'escriuen en lletres fins a 9 999 i els cardinals fins a 99 999; els modificadors es combinen (`{1:ordinal-f-classical}`); les llengües romàniques i l'alemany només en llegeixen el gènere (vegeu més amunt), i les altres llengües els ignoren. L'àrab no té majúscules, així que la caixa del sufix no canvia res. Els marcadors de disseny `{numberWords}` i `{numberOrdinalWords}` escriuen les formes masculines; per a una obertura en femení, posa l'ordinal a la plantilla del nivell i imprimeix-lo amb `{number}`.
-
-En un disseny d'encapçalament, `{numberWords}` / `{numberWordsLower}` i `{numberOrdinalWords}` / `{numberOrdinalWordsLower}` escriuen el comptador de l'encapçalament de la mateixa manera, així l'obertura pot dir *Capítulo uno* mentre l'índex mostra `1`. El `textTransform: 'uppercase'` d'un element de text dona les majúscules:
+En un disseny d'encapçalament, `{numberWords}` / `{numberWordsLower}` i `{numberOrdinalWords}` / `{numberOrdinalWordsLower}` segueixen les mateixes regles: així l'obertura pot anunciar *Capítol u* mentre l'índex mostra `1`. Afegeix `textTransform: 'uppercase'` a l'element de text si el vols en majúscules:
 
 ```ts
 // Novel·la en espanyol: «CAPÍTULO PRIMERO» damunt del títol, «1.» a l'índex.

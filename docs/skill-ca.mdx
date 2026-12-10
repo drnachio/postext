@@ -3,55 +3,40 @@
 export const metadata = {
   title: 'Skill per a agents: portar una publicació a Postext',
   sidebarTitle: 'Skill',
-  description: 'Instal·la la skill postext-port a Claude Code, Codex o qualsevol agent i deixa que converteixi un PDF, Word, PowerPoint, EPUB, InDesign o HTML en un projecte de Postext que segueix la maquetació original',
+  description: 'Instal·la la skill postext-port a Claude Code, Codex o qualsevol agent per convertir un PDF, Word, PowerPoint, EPUB, InDesign o HTML en un projecte de Postext fidel a la maquetació original',
   lang: 'ca',
   lastUpdated: '2026-10-21',
   readingTime: '10 min',
   order: 53,
-  plainSummary: "Aquesta pàgina és per a qui ja té un llibre o un document en un altre format, com ara PDF, Word o InDesign, i el vol passar a Postext. Un assistent d'intel·ligència artificial, que s'anomena agent, pot fer gairebé tota la feina si li dones un petit complement anomenat skill. La skill ensenya l'agent a copiar el text i a reconstruir el disseny de l'original. La pàgina explica com instal·lar-la, què demanar-li i com revisar el resultat. Un vídeo d'uns cinc minuts mostra cada pas.",
+  plainSummary: "Aquesta guia és per a tu si ja tens un llibre o un document en un altre format —com PDF, Word o InDesign— i el vols migrar a Postext. Un agent d'intel·ligència artificial pot fer gairebé tota la feina si li instal·les un petit complement anomenat skill. La skill ensenya l'agent a extreure el text, reconstruir el disseny original i comprovar cada pàgina abans de lliurar el projecte. Aquí aprendràs a instal·lar-la, què demanar-li i com revisar el resultat, acompanyat d'un vídeo de cinc minuts que mostra tot el procés.",
 };
 
 # Skill per a agents
 
-**Converteix una publicació existent en un projecte de Postext amb un agent de programació.**
+**Converteix qualsevol publicació existent en un projecte de Postext amb l'ajuda d'un agent de programació.**
 
-Molta gent arriba a Postext amb un llibre que ja existeix: un manual en PDF
-d'impremta, un informe en Word, un curs en PowerPoint, un catàleg en InDesign,
-un EPUB. Portar-lo implica dues feines:
+Sovint arribes a Postext amb un llibre que ja té vida pròpia: un manual en PDF d'impremta, un informe en Word, un curs en PowerPoint, un catàleg en InDesign o un EPUB. Migrar-lo demana resoldre dues peces alhora:
 
-- **El contingut**: el Markdown enriquit de cada capítol, amb les seves
-  directives i microformats.
-- **El disseny**: un manifest de configuració que reprodueixi les regles de
-  maquetació de l'original (geometria de pàgina, retícula de base,
-  tipografia, obertures, capçaleres, requadres, flotants, taules, parts).
+- **El contingut**: el Markdown enriquit de cada capítol, amb les seves directives i microformats.
+- **El disseny**: un manifest de configuració capaç de reproduir les regles de maquetació originals (geometria de pàgina, retícula de base, tipografia, obertures, capçaleres, requadres, flotants, taules i parts).
 
-Un LLM pot fer bona part d'aquesta feina, però només si sap com
-funciona Postext. El Markdown de Postext no és CommonMark, i la configuració
-té paranys que només es veuen quan una pàgina surt malament. La skill
-**`postext-port`** reuneix aquest coneixement i les eines amb què hem
-construït tots els presets del Sandbox, perquè el teu agent pugui fer bé
-l'adaptació.
+Un LLM pot fer bona part d'aquesta feina, però només si coneix a fons Postext. El Markdown de Postext va més enllà de CommonMark, i la configuració amaga subtileses tipogràfiques que només surten a la llum quan una pàgina es compon malament. La skill **`postext-port`** concentra tota aquesta experiència i les mateixes eines amb què hem construït cada preset del Sandbox, perquè el teu agent faci l'adaptació amb criteri editorial.
 
-Segueix el format obert [Agent Skills](https://agentskills.io), així que
-funciona amb Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode
-i [molts altres agents](https://skills.sh).
+Com que segueix l'estàndard obert [Agent Skills](https://agentskills.io), funciona amb Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode i [molts altres agents](https://skills.sh).
 
 ## Mira el tutorial
 
-Cinc minuts, sense programar: prepara la carpeta, aplega els originals
-vectorials, afegeix un PDF de referència, demana-ho a l'agent i revisa el
-resultat al Sandbox.
+Cinc minuts, sense escriure codi: prepara la carpeta, aplega els originals vectorials, afegeix-hi un PDF de referència, fes l'encàrrec a l'agent i revisa el resultat al Sandbox.
 
 <TutorialVideo />
 
-També a YouTube: [mira'l allà](https://www.youtube.com/watch?v=d6eKBFjVhqA&list=PLbA04WsEy-wQ) o a la
-[llista de Postext](https://www.youtube.com/playlist?list=PLbA04WsEy-wQ).
+També el tens disponible a YouTube: [mira'l directament](https://www.youtube.com/watch?v=d6eKBFjVhqA&list=PLbA04WsEy-wQ) o consulta la [llista completa de Postext](https://www.youtube.com/playlist?list=PLbA04WsEy-wQ).
 
 <YouTubeVideo film="editing" />
 
 ## Què conté la skill
 
-- **Un flux de treball**:
+- **Un flux de treball pas a pas**:
   1. acordar l'encàrrec;
   2. inventariar l'original;
   3. mesurar el disseny en una fitxa d'especificacions;
@@ -59,58 +44,22 @@ També a YouTube: [mira'l allà](https://www.youtube.com/watch?v=d6eKBFjVhqA&lis
   5. extreure el contingut;
   6. revisar-lo i polir-lo com a Markdown de Postext;
   7. preparar fonts i imatges;
-  8. verificar pàgina a pàgina;
-  9. empaquetar.
-- **Referències**:
-  - el format de document i el manifest de configuració, tots dos
-    contrastats amb el motor;
-  - el format de projecte (paquet);
-  - una guia per format d'origen;
-  - un mètode d'anàlisi del disseny;
-  - un catàleg de casos de maquetació ja resolts: parts amb color
-    propi, obertures de capítol, poesia, glosses al marge, notes a peu de pàgina,
-    índexs analítics,
-    requadres flotants, partits i imbricats, originals vectorials per a
-    impremta, figures amb text viu, imatges en cel·les, taules apaïsades,
-    edicions bilingües i més;
-  - llibres xinesos, en horitzontal o en vertical i enquadernats per la
-    dreta: què preguntar a l'encàrrec (escriptura, regió, direcció,
-    enquadernació), com mesurar una retícula de caràcters, com llegir PDF
-    verticals, el ruby i el warichu d'InDesign, la maquetació d'Àsia
-    oriental de Word i els EPUB de dreta a esquerra, i com reduir les
-    fonts CJK als caràcters del llibre (vegeu [Composició xinesa](/ca/docs/chinese-layout));
-  - llibres japonesos, novel·les de bunko i tankōbon en vertical i
-    enquadernades per la dreta o llibres tècnics en horitzontal: la llengua
-    que activa les regles japoneses (`ja`, mai una etiqueta xinesa), què
-    preguntar (direcció, retícula, furigana, notes, l'ortografia de
-    l'edició), com mesurar la caixa en caràcters i línies, el marcatge de
-    furigana i bōten, els textos d'Aozora Bunko convertits amb `aozora.py`,
-    els escanejos d'edicions de domini públic de la Biblioteca Nacional de
-    la Dieta i les fonts japoneses reduïdes sense perdre els kana ni les
-    formes verticals (vegeu [Composició japonesa](/ca/docs/japanese-layout));
-  - llibres àrabs, moderns o clàssics i vocalitzats, compostos de dreta a
-    esquerra i enquadernats per la dreta: la llengua que posa tot el llibre de dreta a esquerra,
-    què preguntar (regió i xifres, vocalització, vers, índex al final), com
-    mesurar una pàgina emmirallada, com llegir l'àrab de PDF, Word i
-    Wikisource, els poemes com a `:::verse`, les notes «(١)» per pàgina i
-    les fonts àrabs reduïdes sense perdre les taules d'enllaç (vegeu
-    [Composició àrab](/ca/docs/arabic-layout));
-  - còmics, manga i tires de premsa: la divisió que talla una pàgina en
-    vinyetes, les imatges de les vinyetes amb les àncores dels personatges
-    i les zones segures, un guió per llengua que el motor retola (bafarades,
-    cartel·les, onomatopeies), el manga de dreta a esquerra i les edicions
-    àrabs, i com adaptar-los a partir de dibuixos sense text i les
-    traduccions, des de pàgines escanejades amb text o des d'un guió amb
-    imatges generades (vegeu [Còmics](/ca/docs/comics));
-  - les tintes especials i els troquels: les planxes de tinta plana i les planxes i capes del troquelador d'un PDF o d'un IDML, l'acabat que suggereix el nom de cada tinta (metàl·lica, estampació, fluorescent, blanc opac, vernís), que es confirma amb les especificacions de la impremta, i els troquels mesurats sobre la línia de troquel (vegeu [Tintes especials i troquels](/ca/docs/special-inks-die-cuts));
-  - les pàgines compostes: les pàgines fixes de llibres de text, quaderns i
-    revistes portades com a plantilles de pàgina amb marcs que s'omplen des del
-    Markdown, quina ronda de port admet el Postext instal·lat i les
-    comprovacions que ha de passar cada edició (consulta [Pàgines compostes](/ca/docs/composed-pages));
-  - l'objecte imprès: com llegir el paper, l'enquadernació, les cobertes
-    i el llom de l'original i traduir-los als paràmetres `folio` que mostra el
-    [visor Folio](/ca/docs/sandbox-previews#pestanya-folio) i que el linter comprova.
-- **Scripts** (Python i Node), descrits a la secció següent.
+  8. verificar el resultat pàgina a pàgina;
+  9. empaquetar el projecte final.
+- **Guies de referència verificades**:
+  - el format de document i el manifest de configuració, contrastats directament amb el motor;
+  - l'estructura de projecte (paquet `.postext`);
+  - una guia específica per a cada format d'origen;
+  - un mètode sistemàtic d'anàlisi del disseny;
+  - un catàleg de casos de maquetació resolts: parts amb color propi, obertures de capítol, poesia, glosses al marge, notes a peu de pàgina, índexs analítics, requadres flotants, partits i imbricats, originals vectorials per a impremta, figures amb text viu, imatges dins de cel·les, taules apaïsades, edicions bilingües i més;
+  - **llibres xinesos**, en horitzontal o en vertical i enquadernats per la dreta: què aclarir a l'encàrrec (escriptura, regió, direcció, enquadernació), com mesurar una retícula de caràcters, com llegir PDF verticals, el *ruby* i el *warichu* d'InDesign, la maquetació d'Àsia oriental de Word, els EPUB de dreta a esquerra i com reduir les fonts CJK als caràcters del llibre (consulta [Composició xinesa](/ca/docs/chinese-layout));
+  - **llibres japonesos**, tant novel·les *bunko* i *tankōbon* en vertical enquadernades per la dreta com llibres tècnics en horitzontal: activar les regles japoneses amb `ja` (mai amb una etiqueta xinesa), què preguntar (direcció, retícula, furigana, notes i ortografia de l'edició), com mesurar la caixa en caràcters i línies, el marcatge de *furigana* i *bōten*, la conversió de textos d'Aozora Bunko amb `aozora.py`, els escanejos de domini públic de la Biblioteca Nacional de la Dieta i la reducció de fonts japoneses sense perdre ni els kana ni les formes verticals (consulta [Composició japonesa](/ca/docs/japanese-layout));
+  - **llibres àrabs**, moderns o clàssics i vocalitzats, compostos de dreta a esquerra i enquadernats per la dreta: com configurar la llengua perquè tot el llibre flueixi de dreta a esquerra, què preguntar (regió i xifres, vocalització, vers, índex final), com mesurar una pàgina emmirallada, com extreure àrab de PDF, Word i Wikisource, els poemes en blocs `:::verse`, les notes «(١)» per pàgina i el subconjuntat de fonts àrabs conservant les taules d'enllaç (consulta [Composició àrab](/ca/docs/arabic-layout));
+  - **còmics, manga i tires de premsa**: dividir la pàgina en vinyetes, preparar les imatges amb àncores de personatge i zones segures, mantenir un guió per idioma que el motor retola automàticament (bafarades, cartel·les, onomatopeies), treballar manga de dreta a esquerra i edicions àrabs, i adaptar-los tant des d'art sense text i traduccions com des de pàgines escanejades o guions amb imatges generades (consulta [Còmics](/ca/docs/comics));
+  - **tintes especials i troquels**: identificar planxes de tinta plana i capes de troquel en un PDF o un IDML, inferir l'acabat a partir del nom de la tinta (metàl·lica, estampació, fluorescent, blanc opac, vernís) per confirmar-lo amb la impremta i mesurar els troquels sobre la línia de tall (consulta [Tintes especials i troquels](/ca/docs/special-inks-die-cuts));
+  - **pàgines compostes**: portar pàgines fixes de llibres de text, quaderns i revistes com a plantilles de pàgina amb marcs que s'omplen des del Markdown, saber quina ronda de port admet el Postext instal·lat i passar totes les comprovacions exigides per a cada edició (consulta [Pàgines compostes](/ca/docs/composed-pages));
+  - **l'objecte imprès**: traduir el paper, l'enquadernació, les cobertes i el llom de l'original als paràmetres `folio` que mostra el [visor Folio](/ca/docs/sandbox-previews#pestanya-folio) i que valida el linter.
+- **Scripts** (en Python i Node), detallats a continuació.
 
 ## Scripts
 
@@ -122,25 +71,25 @@ També a YouTube: [mira'l allà](https://www.youtube.com/watch?v=d6eKBFjVhqA&lis
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>inventory.py</code></td><td>Primera mirada a qualsevol original: geometria, fonts, estils en ús, imatges, pàgines que necessiten OCR; en un PDF imprès com a PDF/X, la condició de sortida i la sang, amb els paràmetres <code>print</code> que les reprodueixen. També enumera les planxes de tinta plana d'un PDF o d'un IDML, amb l'acabat que suggereix cada nom, i les planxes i capes del troquelador.</td></tr>
-    <tr><td><code>measure_layout.py</code></td><td>Marges, columnes, espai entre columnes i interlineat (la retícula de base) d'un PDF</td></tr>
-    <tr><td><code>pdf_extract.py</code></td><td>PDF → capítols en esborrany per <em>rol tipogràfic</em> (font/mida/color): ordre de lectura, paràgrafs, unió de mots partits, negretes/cursives, superíndexs i subíndexs, llistes, peus</td></tr>
-    <tr><td><code>pdf_figures.py</code></td><td>Retalla figures d'un PDF: fotos a resolució nativa, previsualitzacions SVG, originals vectorials en PDF per a impremta</td></tr>
-    <tr><td><code>pdf_regions.py</code>, <code>template_dedupe.py</code>, <code>anchors.py</code></td><td>Converteix les pàgines fixes d'un PDF (llibres de text, quaderns, revistes) en pàgines compostes: plantilles de pàgina amb marcs en mm; estils de caixa, de pestanya i de ressaltat; un fons de pàgina sense text; les imatges retallades sense el text, i un Markdown amb un bloc de pàgina (el bloc <code>::::page</code>) per pàgina i una ranura per caixa, en ordre de lectura. El text amagat sota altres elements pintats es descarta. <code>template_dedupe.py</code> reuneix en una sola biblioteca les plantilles i els estils de les pàgines d'un mateix tipus, posa als marcs un nom segons la funció (<code>box-light-blue</code>, <code>caption-of-picture</code>) en lloc del tipus i l'ordre, i actualitza els blocs de pàgina perquè hi coincideixin. <code>anchors.py</code> converteix les paraules d'un mapa en àncores del recurs i línies <code>::label</code> per a cada edició. Quan una passada té una sola pàgina i, per tant, no hi ha res a fusionar, el mateix <code>pdf_regions.py extract</code> posa nom als marcs segons la funció (<code>--name-frames</code>, des de postext 1.43). Des de postext 1.48 dibuixa com a vectors les línies, les targetes i les formes de la pàgina (connectors entre marcs, línies que assenyalen un punt d'una imatge, traçats) en lloc d'una imatge per pàgina, i <code>template_dedupe.py</code> converteix les targetes disposades en files i columnes en quadrícules que es repeteixen i cada franja de la pàgina en un mòdul. Des de postext 1.50 col·loca a més en una fila de mòduls els blocs que són l'un al costat de l'altre, deixa en una sola quadrícula les targetes que només canvien de color, cadascuna amb un aspecte amb nom, i dona als preliminars i a les pàgines del cos una sola plantilla base, el foli i el color de pàgina de la qual es dibuixen quan el bloc <code>::::page</code> ho indica. Des de postext 1.51 l'esborrany demana menys retocs: cada imatge es retalla sense res més que la imatge (en queden fora les lletres amagades, els farciments veïns i els marges en blanc), la placa que la pàgina pinta sobre una foto hi queda a sobre, el text d'un requadre arriba fins a la vora del requadre, els ornaments al costat d'un titolet es mouen amb ell, els peus compostos en columnes sota les imatges tenen un marc cadascun, un color al qual el llibre ja dona nom el presta a l'aspecte que el fa servir, i els blocs que l'esborrany encadena l'un sota l'altre poden continuar formant una fila de mòduls. Les correccions a mà van a <code>curation.json</code>, que <code>extract</code> escriu buit i <code>manifest</code> aplica després de cada compilació, de manera que no es perden en refer: marcs corregits, eliminats o afegits, decoració eliminada, encavalcaments permesos, estils canviats i recursos afegits, cadascun amb el seu motiu; una correcció la plantilla, el marc o l'estil de la qual no existeix atura la compilació.</td></tr>
-    <tr><td><code>extract_tables.py</code></td><td>Taules de PDF → <code>TableModel</code> de Postext: les cel·les conserven l'alineació, la negreta i l'emplenament, les cel·les combinades la seva extensió, una fila de títol passa a ser el peu i l'etiqueta de la taula, una fila que travessa totes les columnes una banda de grup centrada, les files de capçalera es compten per la negreta o l'emplenament, i dues files llegides com una es tornen a separar. <code>pdf_extract.py</code> ja converteix les taules amb filets en recursos de taula.</td></tr>
-    <tr><td><code>pandoc_to_postext.py</code></td><td>DOCX, PPTX, ODT, EPUB, HTML, LaTeX, Markdown, JATS, DocBook → capítols en esborrany, amb els estils de Word assignats a requadres i estils de paràgraf</td></tr>
-    <tr><td><code>idml_extract.py</code></td><td>IDML d'InDesign → capítols en esborrany per estil de paràgraf, taules i imatges ancorades; el ruby, el tate-chu-yoko, els punts d'èmfasi i el warichu passen a <code>:ruby</code>, <code>:tcy</code>, <code>:dots</code> i <code>:warichu</code>, i avisa de les històries verticals i de l'enquadernació de dreta a esquerra</td></tr>
-    <tr><td><code>aozora.py</code></td><td>Text d'Aozora Bunko (un zip o un <code>.txt</code> en CP932) → Markdown de Postext: furigana, bōten i línies laterals, títols amb el seu sagnat, blocs 字下げ i 地付き com a estils de paràgraf, salts de pàgina, 外字 resolts amb JIS X 0213, marques de kanbun; retorna el bloc de crèdits i un informe del que no ha pogut expressar</td></tr>
-    <tr><td><code>index_marks.py</code></td><td>Reconstrueix un índex analític imprès com a marques <code>:index</code>: llegeix les pàgines de l'índex al PDF, cerca cada terme a la seva pàgina i marca les mateixes paraules als capítols</td></tr>
-    <tr><td><code>comic_panels.py</code></td><td>Mesura pàgines de còmic: troba les vinyetes pel paper que les separa, escriu l'expressió <code>split</code> (d'esquerra a dreta o de dreta a esquerra, carrers inclinats inclosos), els carrers i el marc, retalla una imatge per vinyeta i imprimeix els esquelets <code>:::page</code>; superposa una retícula a les imatges per llegir les àncores de personatge i les zones segures, i les torna a dibuixar per comprovar-les</td></tr>
-    <tr><td><code>fonts.py</code>, <code>images.py</code>, <code>convert_assets.py</code></td><td>Instanciar, fer subconjunts, escalar i separar fonts (una font xinesa o japonesa retallada als caràcters del llibre conserva les formes i les mètriques verticals, i una d'àrab, les formes d'enllaç i el tatweel); passar imatges a sRGB, retallar-les i unir-les; convertir il·lustracions <code>.ai</code>/<code>.pdf</code> en SVG</td></tr>
-    <tr><td><code>preset_kit.py</code></td><td>Crea l'esquelet del projecte i l'script generador, construeix <code>preset.json</code>, empaqueta el fitxer <code>.postext</code> i revisa la configuració: avisa del text del llibre escrit en elements de disseny (la configuració només ha de contenir el disseny) i d'una configuració massa gran per al Sandbox</td></tr>
-    <tr><td><code>lint_project.py</code></td><td>Detecta tot el que l'analitzador i el carregador fan malament sense avisar i, en text xinès, japonès o coreà, els caràcters que les fonts del projecte no poden compondre; en text japonès, els kana sota una llengua xinesa, les fonts o els paràmetres xinesos, la notació d'Aozora que ha quedat als capítols i les entrades d'índex amb kanji sense lectura; en text àrab, la manca d'una llengua àrab, les fonts només llatines o sense enllaços, l'espaiat entre lletres, la partició de mots forçada i l'èmfasi en cursiva; en còmics, les expressions <code>split</code> que no es poden llegir, les vinyetes que no coincideixen amb les cel·les, les imatges i els estils de bafarada o de vinyeta desconeguts, les àncores de personatge mal formades, les fonts de retolació que falten al projecte i les edicions amb pàgines diferents. També assenyala el que deixa un agent: marques en línia en un text de disseny sense <code>inlineMarks</code>, un espai normal escrit al costat d'un espai fix, un xip en un títol amb un motor anterior a 1.52, majúscules escrites en un xip petit en lloc de <code>:smallcaps[…]</code> i un <code>:::</code> després d'una directiva d'una línia com <code>:::toc</code>; la seva llista de paràmetres de configuració surt dels tipus del mateix motor</td></tr>
-    <tr><td><code>render.mjs</code></td><td>Compon el projecte (una carpeta o un fitxer <code>.postext</code>) sense navegador amb el motor real, llegint-ne la configuració igual que el Sandbox, i mostra els avisos. Amb <code>--jpeg</code> pinta les pàgines que li demanis (<code>--pages 12-15</code>) com a fitxers JPEG amb el renderitzador de canvas del mateix motor, en un o dos segons, perquè l'agent pugui veure les pàgines sense generar un PDF; <code>--out</code> escriu el PDF. Un llibre preparat per a impremta rep línies PREFLIGHT (imatges de baixa resolució, filets fins, text petit en diverses tintes, tinta per sobre del límit, text a prop del tall), i el PDF se separa en tintes amb el perfil ICC de sortida. Una pàgina troquelada mostra les pàgines de sota dels seus forats, com a la mà.</td></tr>
-    <tr><td><code>compare_pages.py</code></td><td>Posa les pàgines de l'original i les de Postext l'una al costat de l'altra, a partir del PDF de la composició o de la carpeta de JPEG; amb <code>--score</code> mesura com s'assemblen, i amb <code>--check</code> la puntuació falla mentre les comprovacions encara mostrin un marc damunt d'un altre; amb <code>--watch DIR</code>, al costat de <code>postext build … --images DIR --watch</code>, torna a escriure el parell i la puntuació d'una pàgina cada vegada que aquella pàgina canvia</td></tr>
-    <tr><td><code>port_audit.py</code></td><td>Compara el PDF d'origen amb el PDF de l'adaptació atribut per atribut, aparellant les paraules pel seu contingut: espais especials, cursiva (inclosa una rodona inclinada), negreta, versaletes, mida i pes de les vinyetes, alineació i pes de les cel·les de taula, i els colors de folis, capçaleres i text. Escriu un informe JSON i un altre de Markdown amb un recompte per atribut i pàgina; executa'l abans de lliurar</td></tr>
-    <tr><td><code>composed_check.py</code></td><td>Pàgines compostes: <code>round</code> llegeix la versió del motor instal·lat i diu quina ronda de port admet i quines funcions de les pàgines compostes li falten; <code>check</code> executa <code>postext check</code> i <code>postext html</code> a cada edició i falla si un marc es desborda, si hi ha plantilles o ranures desconegudes, etiquetes que no caben a la seva àncora, text escrit a la configuració o marcs que l'HTML llegeix en un ordre diferent del que segueix el Markdown en omplir-los. Des de postext 1.48 també falla si un marc queda sota un altre o surt de la seva caixa (<code>frameCovered</code>, <code>frameOutsideArea</code>) i acaba amb el nombre de solapaments; un solapament que l'original imprimeix expressament s'anota, amb el motiu, al <code>composed-check.json</code> del projecte. També fallen els paràmetres mal escrits i els valors que el motor no accepta (<code>unknownConfigKey</code>, <code>unknownConfigValue</code>), i s'imprimeixen tots els altres avisos. <code>--json-out FILE</code> desa el resultat sense perdre l'informe ni el codi de sortida, i <code>preset_kit.py pack</code> es nega a empaquetar mentre la revisió desada hagi fallat</td></tr>
-    <tr><td><code>postext_md.py</code></td><td>El mòdul auxiliar que importen els altres scripts per escriure text en el dialecte Markdown de Postext: trams plans de marques en línia, caràcters actius escapats i paràgrafs que es llegirien com a llista, títol o bloc conservats com a text</td></tr>
+    <tr><td><code>inventory.py</code></td><td>Fa una primera radiografia de qualsevol original: geometria, fonts, estils en ús, imatges i pàgines que requereixen OCR. En un PDF/X d'impremta, detecta la condició de sortida i la sang amb els paràmetres <code>print</code> equivalents. També llista les planxes de tinta plana d'un PDF o d'un IDML (amb l'acabat suggerit per cada nom) i les planxes o capes del troquelador.</td></tr>
+    <tr><td><code>measure_layout.py</code></td><td>Mesura els marges, les columnes, el carrer entre columnes i l'interlineat (la retícula de base) d'un PDF.</td></tr>
+    <tr><td><code>pdf_extract.py</code></td><td>Converteix un PDF en capítols d'esborrany segons el <em>rol tipogràfic</em> (font, cos i color): reconstrueix l'ordre de lectura, els paràgrafs, la unió de mots partits, les negretes i cursives, els superíndexs i subíndexs, les llistes i els peus.</td></tr>
+    <tr><td><code>pdf_figures.py</code></td><td>Retalla figures d'un PDF: fotografies a resolució nativa, previsualitzacions SVG i originals vectorials en PDF preparats per a impremta.</td></tr>
+    <tr><td><code>pdf_regions.py</code>, <code>template_dedupe.py</code>, <code>anchors.py</code></td><td>Converteix pàgines fixes d'un PDF (llibres de text, quaderns, revistes) en pàgines compostes: genera plantilles amb marcs en mm, estils de caixa, pestanya i ressaltat, un fons de pàgina net, imatges retallades sense text i un Markdown amb un bloc <code>::::page</code> per pàgina i una ranura per caixa en ordre de lectura (descartant qualsevol text ocult sota altres elements). <code>template_dedupe.py</code> unifica en una biblioteca les plantilles i estils de pàgines equivalents, anomena els marcs per funció (<code>box-light-blue</code>, <code>caption-of-picture</code>) en lloc de tipus i ordre, i actualitza els blocs <code>::::page</code>. <code>anchors.py</code> transforma els rètols d'un mapa en àncores del recurs i línies <code>::label</code> per a cada edició. En passades d'una sola pàgina, el mateix <code>pdf_regions.py extract</code> posa noms funcionals als marcs amb <code>--name-frames</code> (des de Postext 1.43). Des de Postext 1.48 dibuixa com a vectors les línies, targetes i formes (connectors, fletxes cap a una imatge, traçats) en comptes d'una imatge sencera per pàgina, i <code>template_dedupe.py</code> converteix les targetes en files i columnes en quadrícules repetibles i cada franja en un mòdul. Des de Postext 1.50 agrupa en una fila de mòduls els blocs adjacents, reuneix en una sola quadrícula les targetes que només canvien de color (cadascuna amb un aspecte amb nom) i unifica preliminars i cos sota una sola plantilla base que pinta el foli i el color de pàgina quan <code>::::page</code> ho demana. Des de Postext 1.51 l'esborrany requereix molts menys retocs: cada imatge es retalla justa sense lletres ocultes, farciments veïns ni marges blancs; les plaques sobre fotografies es mantenen a sobre; el text d'un requadre arriba fins a la vora; els ornaments d'un titolet viatgen amb ell; els peus en columnes reben un marc propi; els colors amb nom del llibre passen directament a l'aspecte que els fa servir; i els blocs apilats a l'esborrany poden conservar-se com a fila de mòduls. Les correccions manuals es desen a <code>curation.json</code> —que <code>extract</code> crea buit i <code>manifest</code> reaplica a cada compilació— perquè no es perdin mai en refer el projecte (marcs corregits, eliminats o afegits, decoració suprimida, encavalcaments permesos, canvis d'estil i recursos nous, cadascun amb el seu motiu); si una correcció apunta a una plantilla, un marc o un estil inexistent, la compilació s'atura.</td></tr>
+    <tr><td><code>extract_tables.py</code></td><td>Transforma taules de PDF en <code>TableModel</code> de Postext: preserva l'alineació, la negreta, l'emplenament i les cel·les combinades; promou una fila de títol a peu i etiqueta de taula; converteix les files de banda a banda en capçaleres de grup centrades; detecta les files de capçalera per pes o fons i torna a separar files fusionades per error. <code>pdf_extract.py</code> ja converteix directament les taules amb filets en recursos de taula.</td></tr>
+    <tr><td><code>pandoc_to_postext.py</code></td><td>Converteix DOCX, PPTX, ODT, EPUB, HTML, LaTeX, Markdown, JATS i DocBook en esborranys de capítol, mapejant els estils de Word a requadres i estils de paràgraf.</td></tr>
+    <tr><td><code>idml_extract.py</code></td><td>Extreu capítols d'esborrany d'un IDML d'InDesign per estil de paràgraf, amb taules i imatges ancorades; tradueix el <em>ruby</em>, el <em>tate-chu-yoko</em>, els punts d'èmfasi i el <em>warichu</em> a <code>:ruby</code>, <code>:tcy</code>, <code>:dots</code> i <code>:warichu</code>, i avisa si hi ha històries verticals o enquadernació de dreta a esquerra.</td></tr>
+    <tr><td><code>aozora.py</code></td><td>Converteix textos d'Aozora Bunko (un <code>.zip</code> o un <code>.txt</code> en CP932) a Markdown de Postext: <em>furigana</em>, <em>bōten</em>, línies laterals, títols sagnats, blocs 字下げ i 地付き com a estils de paràgraf, salts de pàgina, 外字 resolts amb JIS X 0213 i marques de <em>kanbun</em>; retorna també el bloc de crèdits i un informe del que no s'ha pogut expressar.</td></tr>
+    <tr><td><code>index_marks.py</code></td><td>Reconstrueix un índex analític imprès en forma de marques <code>:index</code>: llegeix les pàgines de l'índex al PDF, localitza cada terme a la seva pàgina i insereix les marques als capítols.</td></tr>
+    <tr><td><code>comic_panels.py</code></td><td>Mesura pàgines de còmic detectant les vinyetes a partir dels carrers: genera l'expressió <code>split</code> (d'esquerra a dreta o de dreta a esquerra, inclosos carrers inclinats), els carrers i el marc, retalla una imatge per vinyeta i crea els esquelets <code>:::page</code>. També superposa una retícula per llegir àncores de personatge i zones segures i les torna a dibuixar per verificar-les.</td></tr>
+    <tr><td><code>fonts.py</code>, <code>images.py</code>, <code>convert_assets.py</code></td><td>Instancia, retalla (subconjunts), escala i separa fonts —conservant formes i mètriques verticals en xinès i japonès, i formes d'enllaç i <em>tatweel</em> en àrab—; converteix imatges a sRGB, les retalla o les uneix; i passa il·lustracions <code>.ai</code> o <code>.pdf</code> a SVG.</td></tr>
+    <tr><td><code>preset_kit.py</code></td><td>Crea l'esquelet del projecte i l'script generador, compila <code>preset.json</code>, empaqueta el fitxer <code>.postext</code> i audita la configuració (avisa si hi ha text del llibre incrustat en elements de disseny o si la configuració supera la mida adequada per al Sandbox).</td></tr>
+    <tr><td><code>lint_project.py</code></td><td>Detecta errors silenciosos que l'analitzador o el carregador deixarien passar. Revisa els caràcters CJK no coberts per les fonts del projecte; en japonès, kana sota una llengua xinesa, fonts o paràmetres xinesos, notació residual d'Aozora i entrades d'índex en kanji sense lectura; en àrab, absència de llengua àrab, fonts només llatines o sense enllaços, espaiat entre lletres, partició de mots forçada i cursives; i en còmics, expressions <code>split</code> invàlides, vinyetes desquadrades amb les cel·les, imatges o estils desconeguts, àncores mal formades, fonts de retolació absents i edicions amb nombre de pàgines diferent. També caça descuits típics d'un agent: marques en línia en elements de disseny sense <code>inlineMarks</code>, espais normals al costat d'espais fixos, xips en títols amb motors anteriors a 1.52, majúscules en un xip petit en lloc de <code>:smallcaps[…]</code> i un <code>:::</code> darrere d'una directiva d'una sola línia com <code>:::toc</code>. La llista de paràmetres vàlids surt directament dels tipus del motor.</td></tr>
+    <tr><td><code>render.mjs</code></td><td>Compon el projecte (carpeta o <code>.postext</code>) sense navegador amb el motor real, aplicant la configuració exactament com el Sandbox i mostrant tots els avisos. Amb <code>--jpeg</code> renderitza les pàgines demanades (<code>--pages 12-15</code>) a JPEG amb el motor de canvas en un o dos segons perquè l'agent inspeccioni el resultat sense generar un PDF; <code>--out</code> exporta el PDF. En llibres d'impremta emet línies <code>PREFLIGHT</code> (imatges de baixa resolució, filets massa fins, text petit en diverses tintes, excés de tinta, text massa a prop del tall) i separa les tintes amb el perfil ICC de sortida. Una pàgina troquelada deixa entreveure les pàgines de sota a través dels forats, com si la tinguessis a les mans.</td></tr>
+    <tr><td><code>compare_pages.py</code></td><td>Col·loca costat per costat les pàgines originals i les de Postext (des del PDF o des de la carpeta de JPEG). Amb <code>--score</code> en calcula la semblança i amb <code>--check</code> fa fallar la puntuació si encara hi ha algun marc sobreposat. Amb <code>--watch DIR</code>, combinat amb <code>postext build … --images DIR --watch</code>, regenera cada parell i la seva puntuació tan bon punt canvia la pàgina.</td></tr>
+    <tr><td><code>port_audit.py</code></td><td>Audita el PDF d'origen contra el PDF adaptat atribut per atribut, emparellant paraules pel contingut: espais especials, cursiva (inclosa una rodona inclinada), negreta, versaletes, mida i pes de les vinyetes, alineació i pes de cel·les de taula, i colors de folis, capçaleres i text. Genera un informe en JSON i un altre en Markdown per atribut i pàgina; passa'l sempre abans de lliurar.</td></tr>
+    <tr><td><code>composed_check.py</code></td><td>Verifica pàgines compostes: <code>round</code> consulta la versió del motor instal·lat per indicar quina ronda de port admet i quines funcions li falten; <code>check</code> executa <code>postext check</code> i <code>postext html</code> en cada edició i falla si algun marc es desborda, si apareixen plantilles o ranures desconegudes, si una etiqueta no cap a la seva àncora, si hi ha text dins la configuració o si l'HTML llegeix els marcs en un ordre diferent del Markdown. Des de Postext 1.48 també falla si un marc en tapa un altre o surt de la seva àrea (<code>frameCovered</code>, <code>frameOutsideArea</code>) i informa del nombre de solapaments (els solapaments intencionats de l'original es justifiquen al fitxer <code>composed-check.json</code> del projecte). Igualment atura els paràmetres o valors invàlids (<code>unknownConfigKey</code>, <code>unknownConfigValue</code>) i mostra la resta d'avisos. <code>--json-out FILE</code> desa l'informe conservant el codi de sortida, i <code>preset_kit.py pack</code> impedeix empaquetar mentre aquesta revisió falli.</td></tr>
+    <tr><td><code>postext_md.py</code></td><td>Mòdul auxiliar que fan servir la resta d'scripts per generar Markdown de Postext net: trams plans de marques en línia, caràcters actius escapats i paràgrafs protegits perquè no s'interpretin accidentalment com a llistes, títols o blocs.</td></tr>
   </tbody>
 </table>
 
@@ -148,19 +97,19 @@ També a YouTube: [mira'l allà](https://www.youtube.com/watch?v=d6eKBFjVhqA&lis
 
 ### Qualsevol agent (skills.sh)
 
-La CLI [`skills`](https://skills.sh) detecta els teus agents i hi instal·la la skill:
+La CLI [`skills`](https://skills.sh) detecta automàticament els agents que tens instal·lats i hi afegeix la skill:
 
 ```bash
 npx skills add drnachio/postext --skill postext-port
 ```
 
-Tria agents concrets amb `-a` i instal·la-la per a tots els teus projectes amb `-g`:
+Si vols triar agents concrets amb `-a` i deixar-la disponible per a tots els teus projectes amb `-g`:
 
 ```bash
 npx skills add drnachio/postext --skill postext-port -a codex -a claude-code -g
 ```
 
-El web publica la mateixa skill, així que això també funciona:
+Com que el web publica exactament la mateixa skill, aquesta ordre també funciona:
 
 ```bash
 npx skills add https://postext.dev
@@ -168,15 +117,14 @@ npx skills add https://postext.dev
 
 ### Plugin de Claude Code
 
-El repositori de Postext també és un marketplace de plugins de Claude
-Code. Dins de Claude Code:
+El repositori de Postext actua també com a *marketplace* de plugins de Claude Code. Des de dins de Claude Code, executa:
 
 ```text
 /plugin marketplace add drnachio/postext
 /plugin install postext@postext
 ```
 
-O des del terminal:
+O bé directament des del terminal:
 
 ```bash
 claude plugin marketplace add drnachio/postext
@@ -188,11 +136,7 @@ claude plugin install postext@postext
 
 ### Que la instal·li l'agent
 
-Pots demanar-ho al teu agent, per exemple: *«Instal·la la skill de Postext per
-portar publicacions (`npx skills add drnachio/postext --skill postext-port`) i
-fes-la servir per portar aquest PDF»*. Els agents que llegeixen
-`https://postext.dev/llms.txt` hi troben aquesta pàgina i l'ordre
-d'instal·lació.
+També pots demanar-li-ho directament a l'agent amb una instrucció com: *«Instal·la la skill de Postext per portar publicacions (`npx skills add drnachio/postext --skill postext-port`) i fes-la servir per adaptar aquest PDF»*. Els agents que consulten `https://postext.dev/llms.txt` ja troben aquesta guia i l'ordre d'instal·lació automàticament.
 
 ### Eines que fan servir els scripts
 
@@ -208,117 +152,50 @@ brew install pandoc poppler
 mkdir -p ~/.cache/postext-tools && cd ~/.cache/postext-tools && npm init -y && npm i postext postext-pdf postext-citeproc react @pdf-lib/fontkit @napi-rs/canvas
 ```
 
-Cal Pandoc per a fonts en Word, PowerPoint, EPUB i HTML, poppler
-per a les imatges de pàgina de la font, i numpy per a `comic_panels.py`. Els paquets de Node fan funcionar el
-renderitzador sense navegador (Node 22.15 o posterior); `@napi-rs/canvas` és un
-canvas precompilat amb què pinta les pàgines del llibre directament en
-JPEG. Eines opcionals: `ocrmypdf` per a
-escanejos, ImageMagick, i veraPDF per comprovar PDF/UA.
+Necessitaràs Pandoc per a originals en Word, PowerPoint, EPUB i HTML, `poppler` per renderitzar imatges de pàgina de l'original i `numpy` per a `comic_panels.py`. Els paquets de Node alimenten el renderitzador sense navegador (cal Node 22.15 o superior); `@napi-rs/canvas` proporciona un canvas precompilat que pinta les pàgines directament en JPEG. Opcionalment, pots instal·lar `ocrmypdf` per a escanejos, ImageMagick i veraPDF per validar PDF/UA.
 
 ```bash
 mkdir -p ~/.local/bin && curl -fL -o ~/.local/bin/postext https://github.com/drnachio/postext/releases/latest/download/postext-macos-arm64 && chmod +x ~/.local/bin/postext
 ```
 
-Tria el fitxer del teu sistema (`postext-macos-arm64`, `postext-macos-x64`, `postext-linux-x64`, `postext-linux-arm64`, `postext-linux-x64-musl`, `postext-windows-x64.exe`); amb Node, també funciona `npx postext-cli`.
+Tria el binari corresponent al teu sistema (`postext-macos-arm64`, `postext-macos-x64`, `postext-linux-x64`, `postext-linux-arm64`, `postext-linux-x64-musl`, `postext-windows-x64.exe`); si prefereixes usar Node, també tens `npx postext-cli`.
 
-El cicle de treball funciona amb la [línia d'ordres](/ca/docs/command-line), un executable autònom que no cal instal·lar: l'agent manté el projecte descomprimit i deixa `postext build --watch` en marxa sobre les pàgines en què treballa, de manera que cada canvi apareix com a JPEG al voltant d'un segon després, fins i tot en un llibre llarg. Els paquets de Node són opcionals: executen `render.mjs`, que afegeix les comprovacions addicionals del Sandbox. Tots dos maqueten el llibre amb `bodyText.shapingLanguage: 'host'`, digui el que digui la configuració, de manera que una línia pot acabar en una paraula diferent que al Sandbox (vegeu [Diferències amb el Sandbox](/ca/docs/command-line#diferències-amb-el-sandbox)).
+El cicle de treball gira entorn de la [línia d'ordres](/ca/docs/command-line), un executable autònom que no requereix instal·lació: l'agent manté el projecte descomprimit i deixa `postext build --watch` actiu sobre les pàgines que ajusta, de manera que cada canvi es reflecteix en un JPEG en aproximadament un segon, fins i tot en llibres extensos. Els paquets de Node són opcionals i serveixen per executar `render.mjs`, que hi afegeix les comprovacions extra del Sandbox. Tots dos componen el llibre amb `bodyText.shapingLanguage: 'host'`, digui el que digui la configuració, així que alguna línia pot tallar-se per una paraula diferent respecte al Sandbox (consulta [Diferències amb el Sandbox](/ca/docs/command-line#diferències-amb-el-sandbox)).
 
 ## Com fer-la servir
 
-Deixa els fitxers d'origen a la teva carpeta de treball i demana l'adaptació.
-Per exemple:
+Deixa els fitxers d'origen a la carpeta de treball i explica a l'agent què vols obtenir. Alguns exemples d'encàrrec:
 
-- *«Porta els capítols 1 a 3 de `manual.pdf` a Postext, reproduint-ne la
-  maquetació a dues columnes, les obertures de capítol i els requadres.»*
-- *«Converteix `curso.docx` en un llibre de Postext. Els estils "Nota" i
-  "Actividad" són requadres.»*
-- *«Converteix `presentacion.pptx` en un dossier de Postext: les diapositives
-  són seccions i les notes de l'orador, el text.»*
-- *«Tenim el paquet d'InDesign (IDML + PDF d'impremta) d'aquest manual.
-  Construeix el preset de Postext del capítol 1 en castellà i anglès.»*
+- *«Porta els capítols 1 a 3 de `manual.pdf` a Postext, reproduint-ne la maquetació a dues columnes, les obertures de capítol i els requadres.»*
+- *«Converteix `curs.docx` en un llibre de Postext. Els estils "Nota" i "Activitat" han de ser requadres.»*
+- *«Transforma `presentacio.pptx` en un dossier de Postext: les diapositives passen a seccions i les notes de l'orador, al cos del text.»*
+- *«Tenim el paquet d'InDesign (IDML + PDF d'impremta) d'aquest manual. Construeix el preset de Postext del capítol 1 en castellà i anglès.»*
 
-Per a un llibre d'InDesign, dona a l'agent la carpeta que crea **File ›
-Package** a InDesign (l'`.idml`, el PDF d'impremta, les fonts i les
-il·lustracions enllaçades). La skill en dedueix les regles de maquetació,
-cosa que l'importador d'IDML no fa: [InDesign: importar, exportar i
-portar](/ca/docs/indesign) compara totes dues vies.
+Si treballes amb un llibre d'InDesign, entrega a l'agent la carpeta sencera generada amb **File › Package** (l'`.idml`, el PDF d'impremta, les fonts i les il·lustracions enllaçades). La skill en dedueix les regles de maquetació completes, cosa que l'importador directe d'IDML no fa; a [InDesign: importar, exportar i portar](/ca/docs/indesign) tens la comparativa entre totes dues vies.
 
-L'agent segueix el flux de treball:
+Un cop rep l'encàrrec, l'agent recorre aquestes fases:
 
-1. **Encàrrec.** Pregunta el que no pot deduir: reproducció fidel o
-   redisseny, un capítol de mostra o el llibre sencer, llengües, impressió o
-   pantalla, i els drets sobre textos, imatges i fonts.
-2. **Inventari i mesurament.** Llegeix l'original i escriu una fitxa amb les
-   dades mesurades: format, marges, columnes, interlineat, rols tipogràfics,
-   paleta, obertures, capçaleres, famílies de requadres i hàbits de
-   col·locació. Classifica cada pàgina com a text corregut o com a pàgina
-   composta (requadres, rètols i mapes en llocs fixos). Amb Postext 1.35 o
-   posterior, agrupa les pàgines compostes per tipus i compon cada tipus a
-   partir d'una plantilla de pàgina, de manera que la maquetació es manté
-   idèntica i el text continua sent editable i traduïble. Amb una versió
-   anterior, si més d'un terç de les pàgines són compostes, et pregunta si
-   prefereixes una maquetació idèntica o un text que puguis editar i traduir.
-3. **Projecte.** Crea `mi-libro/` amb un generador `build_preset.py` que
-   conté la fitxa en forma de constants i genera `preset.json`.
-4. **Contingut.** Extreu capítols en esborrany amb l'extractor adequat i
-   els revisa i els poleix com a Markdown de Postext: requadres, estils de paràgraf, parts,
-   atributs d'encapçalament per a les obertures, citacions `:ref`, recursos de
-   taules i figures.
-5. **Verificació.** Passa el linter i deixa `postext build --watch` en marxa
-   sobre el projecte descomprimit: canvia un capítol o un paràmetre, mira el JPEG
-   de la pàgina, repintat al voltant d'un segon després, i torna a canviar
-   fins que els salts de pàgina, les figures i els requadres coincideixen
-   amb la font pàgina a pàgina. A cada fita passa les comprovacions
-   completes (`postext check` i el linter). El PDF només es genera per a les
-   comprovacions d'impremta, no cada vegada que mira les pàgines.
-6. **Lliurament.** Fixa el paper, l'enquadernació i les cobertes del llibre
-   per al visor Folio i empaqueta `mi-libro.postext`.
+1. **Encàrrec**: confirma amb tu allò que no pot endevinar —reproducció fidel o redisseny, un capítol de mostra o l'obra sencera, idiomes, sortida per a impressió o pantalla, i drets sobre textos, imatges i fonts.
+2. **Inventari i mesurament**: inspecciona l'original i redacta una fitxa tècnica amb format, marges, columnes, interlineat, rols tipogràfics, paleta, obertures, capçaleres, famílies de requadres i patrons de col·locació. Classifica cada pàgina com a text corregut o com a pàgina composta (requadres, rètols i mapes en posicions fixes). Amb Postext 1.35 o posterior, agrupa les pàgines compostes per tipus i les resol amb plantilles de pàgina perquè el disseny es mantingui idèntic mentre el text continua sent editable i traduïble. En versions anteriors, si més d'un terç de les pàgines són compostes, et demana si prioritzes la fidelitat visual o un text fàcil d'editar i traduir.
+3. **Projecte**: crea la carpeta `el-meu-llibre/` amb un script `build_preset.py` que encapsula la fitxa de mesures en constants i genera `preset.json`.
+4. **Contingut**: extreu els capítols en esborrany amb l'extractor adient i els poleix fins a obtenir Markdown de Postext autèntic: requadres, estils de paràgraf, parts, atributs d'obertura, referències `:ref` i recursos de taules i figures.
+5. **Verificació**: passa el linter i engega `postext build --watch` sobre el projecte descomprimit. Ajusta un capítol o un paràmetre, revisa el JPEG actualitzat al cap d'un segon i itera fins que els salts de pàgina, les figures i els requadres coincideixen amb l'original pàgina a pàgina. A cada fita passa la bateria completa (`postext check` i el linter); el PDF es reserva per a les comprovacions d'impremta, no per a cada prova visual.
+6. **Lliurament**: defineix el paper, l'enquadernació i les cobertes per al visor Folio i empaqueta `el-meu-llibre.postext`.
 
-Obre el resultat al [Sandbox](/ca/sandbox): **Llibres → Nou → Obrir
-un fitxer .postext…**. En importar-lo, el Sandbox agafa els capítols i els textos de l'idioma en
-què el tens. Per treballar amb una carpeta de projectes en una còpia local de
-Postext, defineix `POSTEXT_PRIVATE_PRESETS_DIR` (consulta
-[Sandbox](/ca/docs/sandbox)).
+Per revisar el resultat, obre'l al [Sandbox](/ca/sandbox) des de **Llibres → Nou → Obrir un fitxer .postext…**. En importar-lo, el Sandbox carrega els capítols i els textos de l'idioma que tinguis seleccionat. Si prefereixes treballar directament contra una carpeta de projectes en una instal·lació local de Postext, defineix la variable `POSTEXT_PRIVATE_PRESETS_DIR` (consulta [Sandbox](/ca/docs/sandbox)).
 
 ### Carregar el resultat des del codi
 
-El fitxer lliurat no depèn del Sandbox. El paquet `postext` l'obre amb `openBundle`, compon el llibre amb `buildBundle` i el renderitza en canvas, HTML o PDF (consulta [Paquets](/ca/docs/configuration-bundles#paquets-fitxers-postext)). Així, una adaptació pot alimentar directament un programa. Quan cal retocar el que produeix aquest programa, torna a exportar-lo a un `.postext` amb `createBundle`, retoca'l al Sandbox i torna a carregar el fitxer corregit. El `render.mjs` de la skill, que compon sense navegador, accepta tant un `.postext` empaquetat com una carpeta de projecte.
+El paquet resultant és completament independent del Sandbox. Des del paquet `postext` el pots obrir amb `openBundle`, compondre'l amb `buildBundle` i renderitzar-lo a canvas, HTML o PDF (consulta [Paquets](/ca/docs/configuration-bundles#paquets-fitxers-postext)). Així, una publicació adaptada pot alimentar directament qualsevol aplicació o flux automatitzat. I si més endavant vols retocar visualment el que ha generat el teu programa, només cal tornar-lo a empaquetar amb `createBundle`, obrir-lo al Sandbox per fer-hi els ajustos i recarregar el `.postext` corregit. A més, `render.mjs` accepta tant un fitxer `.postext` com una carpeta de projecte descomprimida.
 
 ## Què cal esperar
 
-- **Els extractors produeixen esborranys; l'agent els revisa i els poleix.**
-  Compta que caldrà revisar cada capítol amb les pàgines originals al costat.
-  D'aquesta revisió depèn la qualitat.
-- **El text es queda al Markdown.** La configuració guarda el disseny i cada
-  paraula del llibre és als capítols, de manera que una correcció o una
-  traducció és una edició del Markdown. Amb Postext 1.35 o posterior, les
-  pàgines compostes són plantilles de pàgina a la configuració amb marcs que
-  s'omplen amb el Markdown de cada capítol: un requadre creix amb una
-  traducció més llarga i empeny els que té a sota, i des de la 1.37 els noms
-  d'un mapa són rètols escrits al Markdown. Amb una versió anterior es munten
-  amb requadres fixats al seu lloc, imatges de pàgina sense text i figures SVG
-  amb rètols vius. L'informe diu quina de les dues vies ha fet servir l'agent
-  i amb quina versió. Quan Postext no pot expressar alguna cosa sense escriure text a
-  la configuració, l'agent s'atura, descriu el que falta en un esborrany
-  d'incidència i t'ho pregunta. La skill no modifica mai el motor per
-  adaptar-lo a un llibre.
-- **Un sol fitxer per a tots els idiomes.** Una traducció és un joc de
-  capítols dins del mateix `.postext`, amb els peus i els rètols de figura
-  propis, comprovat amb `postext check` en cada idioma.
-- **Els drets els decideixes tu.** L'agent pregunta abans de reproduir
-  imatges o fonts amb llicències dubtoses. Les fonts amb llicència es
-  marquen `redistributable: false`, així que els projectes exportats les
-  deixen fora.
-- **Fidelitat on importa.** L'objectiu és la mateixa retícula, tipografia,
-  obertures, requadres, col·locació de figures i salts de pàgina a la
-  majoria de les pàgines (amb una diferència màxima d'una pàgina per capítol), no
-  talls de línia idèntics.
+- **Els extractors generen esborranys; l'agent els converteix en edició final**: compta sempre amb una revisió capítol a capítol contrastada amb les pàgines originals, perquè la qualitat del resultat neix d'aquest poliment.
+- **El text viu sempre al Markdown**: la configuració guarda únicament les regles de disseny i cada paraula del llibre resideix als capítols, de manera que corregir una errata o traduir l'obra és simplement editar Markdown. Amb Postext 1.35 o posterior, les pàgines compostes funcionen amb plantilles de pàgina els marcs de les quals s'omplen des del Markdown —si una traducció s'allarga, el requadre creix i empeny els de sota—, i des de la 1.37 els noms sobre un mapa són rètols editables al Markdown. En versions anteriors es resolen amb requadres fixats, fons de pàgina sense text i figures SVG amb rètols vius; l'informe final indica quina estratègia i quina versió s'han fet servir. Si alguna peça de l'original no es pot expressar sense posar text a la configuració, l'agent s'atura, redacta un esborrany d'incidència descrivint què falta i et demana com continuar —la skill no modifica mai el motor per encaixar un llibre concret.
+- **Un sol fitxer per a tots els idiomes**: cada traducció és un joc de capítols dins del mateix `.postext`, amb els seus peus i rètols de figura, validat amb `postext check` idioma per idioma.
+- **Tu decideixes sobre els drets**: l'agent pregunta abans de copiar imatges o fonts amb llicència dubtosa. Les fonts subjectes a llicència es marquen amb `redistributable: false` perquè quedin fora dels projectes exportats.
+- **Fidelitat allà on compta**: l'objectiu és clavar la retícula, la tipografia, les obertures, els requadres, la col·locació de figures i els salts de pàgina a la gran majoria de pàgines (amb un marge màxim d'una pàgina de diferència per capítol), no perseguir talls de línia idèntics paraula per paraula.
 
 ## On és
 
-La skill és al repositori a
-[`plugins/postext/skills/postext-port`](https://github.com/drnachio/postext/tree/main/plugins/postext/skills/postext-port).
-Cobreix tots els casos que van sorgir en construir els presets del Sandbox,
-públics i privats. Si una adaptació es troba amb un cas que encara no cobreix,
-obre una incidència o una pull request que millori la skill, i la pròxima
-adaptació el tindrà resolt.
+Trobaràs la skill al repositori, dins de [`plugins/postext/skills/postext-port`](https://github.com/drnachio/postext/tree/main/plugins/postext/skills/postext-port). Recull totes les solucions que han anat sorgint en construir els presets públics i privats del Sandbox. Si en una adaptació et topes amb un cas nou que encara no contempla, obre una incidència o una *pull request* per ampliar-la: la pròxima publicació que adaptis ja el tindrà resolt.

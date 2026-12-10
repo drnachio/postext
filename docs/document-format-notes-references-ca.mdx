@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Format del document: notes i referències',
   sidebarTitle: 'Notes i referències',
-  description: "Les notes a peu de pàgina, les referències creuades i les àncores, les citacions i la bibliografia, i les marques de l'índex analític",
+  description: "Com escriure notes a peu de pàgina, referències creuades, àncores, citacions bibliogràfiques, enllaços per a paper i marques d'índex analític al Markdown de Postext",
   lang: 'ca',
   lastUpdated: '2026-10-31',
   readingTime: '15 min',
   order: 29,
   parent: 'document-format',
-  plainSummary: "Aquesta pàgina explica les marques que remeten a un altre lloc del llibre o de fora. Una crida de nota porta el lector a una nota a peu de pàgina. Una referència creuada esmenta una figura, una secció o una pàgina pel número. Una citació indica un llibre o un article que cites, i la bibliografia els recull tots. Les marques d'índex trien les paraules que l'índex del final del llibre recull amb les pàgines on surten.",
+  plainSummary: "Aquesta guia explica com afegir al text les marques que remeten a altres parts del llibre o a obres externes. Amb una crida de nota portaràs el lector a peu de pàgina o al final del capítol, i amb una referència creuada podràs citar figures, seccions o pàgines sense preocupar-te si la numeració canvia. També hi aprendràs a inserir citacions bibliogràfiques perquè Postext munti automàticament la bibliografia en l'estil que triïs. Finalment, veuràs com adaptar els enllaços web per a l'edició en paper i com marcar termes perquè el motor construeixi l'índex analític al final del llibre.",
 };
 
 # Format del document: notes i referències
 
+<Illustration name="NotesReferencesMap" data='{"title":"Notes, referències creuades i índexs des del Markdown","desc":"A partir de marques breus al text, Postext col·loca cada nota al seu lloc i manté sincronitzats tots els números de pàgina.","caption":"Tu escrius la referència en Markdown i Postext resol la numeració a tot el llibre.","pageLabel":"Pàgina del capítol","bodyText":"Paràgraf amb enllaços semàntics","refCall":":ref{id=\"cap-2\"}","footnoteCall":"Crida [^nota]","marginNote":"Glossa lateral","footnoteBox":"1. Nota al peu a la mateixa pàgina","tocIndex":":::toc / :::index"}' />
 
 ## Notes a peu de pàgina
 
-Una nota a peu de pàgina té dues parts: la crida `[^id]` al lloc on se cita la nota, i la definició, un paràgraf propi que comença per `[^id]:` en qualsevol punt del capítol.
+Quan vols afegir un aclariment sense tallar el ritme de la lectura, una nota a peu de pàgina es compon de dues peces senzilles: la **crida** (`[^id]`) al punt exacte del text i la **definició**, un paràgraf propi encapçalat per `[^id]:` en qualsevol lloc del capítol.
 
 <YouTubeVideo film="footnotes" />
 
@@ -28,30 +29,30 @@ així que va aprendre a comptar els graons a les fosques.
 [^peldanos]: L'escala de ferro colat té 112 graons; la torre es va aixecar el 1861.
 ```
 
-- **Crida.** `[^id]` imprimeix el número de la nota volat, enganxat a la paraula anterior (escriu-la després de la puntuació, com a dalt). L'id admet lletres, xifres, `-`, `_`, `.` i `:`. La crida funciona en paràgrafs, elements de llista, citacions i requadres; en títols, peus de figura i cel·les de taula s'imprimeix tal qual.
-- **Definició.** Un paràgraf que comença per `[^id]:`; el seu text arriba fins a la línia en blanc següent i admet les marques en línia habituals (negreta, cursiva, enllaços, `:ref`, fórmules, xips). Les definicions surten del flux siguin on siguin, de manera que poden anar sota el paràgraf que les cita o totes juntes al final del capítol. Si un id es defineix dues vegades, val la primera.
-- **Números.** Les notes es numeren en l'ordre en què se citen per primera vegada, i la numeració torna a començar a cada capítol (un títol de nivell 1, i cada document d'un llibre); una nota citada dues vegades conserva el primer número i es compon una sola vegada. `footnotes.numbering: 'document'` continua la numeració per tot el llibre, i `'page'` la reinicia a cada pàgina, com fan els llibres xinesos, `'column'` a cada columna i `'spread'` a cada doble pàgina (les notes laterals d'un llibre japonès); `footnotes.numberFormat: 'circled-decimal'` escriu ① ② ③ sobre la línia de base. `footnotes.numberFormat: 'symbols'` les marca amb `*`, `†`, `‡`, `§`, `‖`, `¶`, després dobles, i torna a començar a cada pàgina, com fan les revistes.
-- **Text japonès.** La crida s'escriu davant d'un 。 que tanca la frase (`先生[^1]。`): es queda amb el caràcter anterior, i 。 mai no obre una línia. Un llibre japonès vertical compon per defecte les crides （1） a la dreta de la línia i les notes després del capítol; `footnotes.markerPosition: 'side'` posa una crida petita al costat de la paraula, sense ocupar lloc a la línia, i `footnotes.placement: 'spread'` compon les notes al costat del text de cada doble pàgina (vegeu [Configuració › Notes a peu de pàgina](/ca/docs/configuration-notes-references#notes-a-peu-de-pàgina)).
-- **On va la nota.** Per defecte, al peu de la columna que conté la línia que la cita, sota un filet curt: la línia i la nota sempre comparteixen columna, i si la nota d'una línia no hi cap, la línia passa amb la nota a la columna següent. En una maquetació d'una sola columna, és el peu de la pàgina. `footnotes.placement: 'chapterEnd'`, en canvi, compon totes les notes d'un capítol després del darrer bloc, per defecte al peu de la columna que tanquen. Les mides, el filet i els espais són a [Notes a peu de pàgina](/ca/docs/configuration-notes-references#notes-a-peu-de-pàgina), a la referència de configuració.
-- **Comprovacions.** Una crida sense definició (`undefinedFootnote`) imprimeix el número sobre una nota buida; una definició que cap crida no cita (`unusedFootnote`) no es compon. El Sandbox mostra totes dues al tauler Revisió.
+- **Crida**: `[^id]` imprimeix el número volat enganxat a la paraula anterior (escriu-la després del signe de puntuació, com a l'exemple). L'identificador admet lletres, xifres, `-`, `_`, `.` i `:`. Funciona en paràgrafs, llistes, citacions i requadres; en títols, peus de figura i cel·les de taula s'imprimeix literalment.
+- **Definició**: un paràgraf que comença per `[^id]:` i s'allarga fins a la línia en blanc següent. Hi pots fer servir totes les marques en línia habituals (negreta, cursiva, enllaços, `:ref`, fórmules i xips). Com que el motor extreu les definicions del flux principal, pots col·locar-les just sota el paràgraf que les cita o agrupar-les totes al final del capítol. Si defineixes el mateix identificador dues vegades, mana la primera.
+- **Numeració**: les notes es numeren per ordre de primera aparició i el comptador torna a començar a cada capítol (a cada títol de nivell 1 i a cada document d'un llibre). Si cites dues vegades la mateixa nota, conserva el primer número i només es compon una vegada. Pots ajustar l'abast amb `footnotes.numbering`: `'document'` manté la numeració seguida a tot el llibre, `'page'` la reinicia a cada pàgina (com en els llibres xinesos), `'column'` a cada columna i `'spread'` a cada doble pàgina (les notes laterals dels llibres japonesos). Quant al format, `footnotes.numberFormat: 'circled-decimal'` escriu ① ② ③ sobre la línia de base, mentre que `'symbols'` utilitza `*`, `†`, `‡`, `§`, `‖`, `¶` (després doblats) i reinicia a cada pàgina, a l'estil de les revistes.
+- **Text japonès**: escriu la crida abans del `。` que tanca la frase (`先生[^1]。`); quedarà lligada al caràcter anterior i el punt mai no obrirà línia. En composició japonesa vertical, per defecte les crides es componen com `（1）` a la dreta de la línia i les notes van al final del capítol. Amb `footnotes.markerPosition: 'side'` col·loques una crida petita al costat de la paraula sense ocupar espai a la línia, i amb `footnotes.placement: 'spread'` les notes apareixen al costat del text de cada doble pàgina (consulta [Configuració › Notes a peu de pàgina](/ca/docs/configuration-notes-references#notes-a-peu-de-pàgina)).
+- **Col·locació**: per defecte, cada nota va al peu de la columna on apareix la seva crida, separada per un filet curt. La línia i la nota sempre viatgen juntes: si la nota no hi cap, la línia salta amb ella a la columna següent. En maquetacions d'una sola columna, això equival al peu de la pàgina. Si prefereixes agrupar totes les notes d'un capítol al final, activa `footnotes.placement: 'chapterEnd'` i es compondran després del darrer bloc (per defecte, al peu de la columna que el tanca). Trobaràs el detall de mides, filets i espais a [Notes a peu de pàgina](/ca/docs/configuration-notes-references#notes-a-peu-de-pàgina).
+- **Comprovacions**: una crida sense definició (`undefinedFootnote`) imprimeix el número sobre una nota buida, mentre que una definició que ningú no cita (`unusedFootnote`) queda sense compondre. El Sandbox t'avisa de totes dues al tauler **Revisió**.
 
 
 ## Referències creuades i àncores
 
-Una referència creuada remet a un lloc del llibre i n'imprimeix el número, el títol o la pàgina: *vegeu la secció 3.2*, *com explica el capítol 4*, *a la pàg. 112*. Les paraules i els números segueixen el text: si una secció canvia de lloc, si els capítols es renumeren o si el llibre es recompon, totes les referències s'actualitzen. Al PDF, a l'HTML i a les previsualitzacions del Sandbox cada referència és un enllaç: un clic porta al destí, també en un altre capítol.
+Un llibre viu canvia constantment: afegeixes un apartat, mous una figura o canvies el cos de lletra. Les referències creuades eviten que hagis de repassar números a mà. Escrius a què remets i Postext imprimeix automàticament el número, el títol o la pàgina actualitzats (*vegeu la secció 3.2*, *com explica el capítol 4*, *a la pàg. 112*). A més, al PDF, a l'HTML i a les previsualitzacions del Sandbox cada referència és un enllaç clicable que salta al destí, fins i tot si és en un altre capítol.
 
 <YouTubeVideo film="crossReferences" />
 
-**Àncores.** Una referència necessita alguna cosa a què apuntar:
+**Àncores**: per poder referenciar un element, primer li has de posar un identificador:
 
-- **Un títol** amb identificador: `## Método {#sec-metodo}` (la forma de Pandoc; `id="sec-metodo"` també val).
-- **Una caixa o un altre contenidor** obert amb un identificador: `:::callout{#caja-seguridad title="Seguridad"}`. Una caixa d'un estil numerat (un teorema) es cita amb l'etiqueta i el número: *Teorema 2*.
-- **Una fórmula en bloc** amb un `\label{eq:x}` (vegeu [Fórmules matemàtiques](/ca/docs/document-format-inline#fórmules-matemàtiques)): la referència n'imprimeix el número com l'imprimeix la fórmula, *(3)*.
-- **Un punt del text**: `:anchor{#idea-clave}` posa una àncora invisible; `[la idea clave]{#idea-clave}` conserva les paraules i les identifica amb aquest nom.
+- **Un títol**: afegeix-hi un identificador a l'estil Pandoc, `## Mètode {#sec-metodo}` (també funciona `id="sec-metodo"`).
+- **Una caixa o un contenidor**: obre'l amb un identificador, `:::callout{#caixa-seguretat title="Seguretat"}`. Si pertany a un estil numerat (per exemple, un teorema), la referència n'imprimeix l'etiqueta i el número: *Teorema 2*.
+- **Una fórmula en bloc**: afegeix-hi `\label{eq:x}` (consulta [Fórmules matemàtiques](/ca/docs/document-format-inline#fórmules-matemàtiques)) i la referència n'imprimeix el número exactament com apareix a la fórmula, *(3)*.
+- **Un punt concret del text**: `:anchor{#idea-clau}` col·loca una àncora invisible, mentre que `[la idea clau]{#idea-clau}` conserva les paraules i les vincula a l'identificador.
 
-Un identificador admet lletres, xifres, `-`, `_`, `.` i `:`. Ha de ser únic al llibre: el tauler Revisió avisa dels identificadors repetits (`duplicateAnchor`), i les referències porten al primer lloc on apareixen.
+Els identificadors admeten lletres, xifres, `-`, `_`, `.` i `:`, i han de ser únics a tot el llibre. Si en repeteixes algun, el tauler **Revisió** t'ho assenyala (`duplicateAnchor`) i totes les referències apunten a la primera aparició.
 
-**Referències.** `:ref{id="…"}` remet a una àncora igual que remet a una figura o una taula:
+**Referències**: la marca `:ref{id="…"}` serveix tant per a àncores com per a figures i taules:
 
 ```md
 ## Mètode {#sec-metodo}
@@ -60,32 +61,34 @@ Els resultats de :ref{id="sec-metodo"} es compleixen a :ref{id="sec-metodo" styl
 ```
 
 <table>
-<thead><tr><th><code>style</code></th><th>imprimeix</th></tr></thead>
+<thead><tr><th><code>style</code></th><th>Què imprimeix</th></tr></thead>
 <tbody>
-<tr><td><em>(cap)</em></td><td>un títol numerat, amb la paraula i el número (<em>secció 3.2</em>, <em>capítol 4</em>); un títol sense número, amb el títol; una àncora, amb el text; una equació, amb el número tal com s'imprimeix (<em>(3)</em>); una caixa numerada, amb l'etiqueta i el número (<em>Teorema 2</em>)</td></tr>
-<tr><td><code>number</code></td><td>només el número (<em>3.2</em>, <em>3</em>, <em>2</em>)</td></tr>
-<tr><td><code>title</code></td><td>el títol, el text de l'àncora o el <code>title</code> de la caixa</td></tr>
-<tr><td><code>page</code></td><td>la pàgina on ha quedat (<em>pàg. 112</em>)</td></tr>
-<tr><td><code>pageNumber</code></td><td>només el número de pàgina (<em>112</em>)</td></tr>
+<tr><td><em>(cap)</em></td><td>Un títol numerat, amb etiqueta i número (<em>secció 3.2</em>, <em>capítol 4</em>); un títol sense número, amb el seu text; una àncora, amb el seu text; una equació, amb el número tal com es mostra (<em>(3)</em>); una caixa numerada, amb etiqueta i número (<em>Teorema 2</em>)</td></tr>
+<tr><td><code>number</code></td><td>Només el número (<em>3.2</em>, <em>3</em>, <em>2</em>)</td></tr>
+<tr><td><code>title</code></td><td>El text del títol, el text de l'àncora o el <code>title</code> de la caixa</td></tr>
+<tr><td><code>page</code></td><td>La pàgina on ha caigut (<em>pàg. 112</em>)</td></tr>
+<tr><td><code>pageNumber</code></td><td>Només el número de pàgina (<em>112</em>)</td></tr>
 </tbody>
 </table>
 
-`\eqref{x}` i `\ref{x}` de LaTeX també funcionen al text: `\eqref` com una referència sense estil i `\ref` com `style=number`, així que `\ref{thm:main}` imprimeix *2* i `\ref{fig:mapa}`, el número d'una figura. Una `~` just al davant és un espai de no separació (`Teorema~\ref{thm:main}`). Dins de `$…$` pertanyen a la fórmula.
+Si vens de LaTeX, també pots escriure `\eqref{x}` i `\ref{x}` dins del text: `\eqref` equival a una referència sense estil i `\ref` a `style=number`, de manera que `\ref{thm:main}` imprimeix *2* i `\ref{fig:mapa}` el número de la figura. Si poses una `~` al davant, actua com a espai inseparable (`Teorema~\ref{thm:main}`). Dins de `$…$`, en canvi, formen part de la fórmula.
 
-`text="…"` imprimeix les paraules que tu vulguis i continua sent un enllaç; `case=capitalize` comença l'etiqueta amb majúscula (*Secció 3.2* a principi de frase). Les paraules segueixen la llengua del document (*section 3.2*, *第3.2节*, *S. 112*) i es poden canviar a [Referències creuades](/ca/docs/configuration-notes-references#referències-creuades), a la configuració; un número de títol que la plantilla ja escriu amb la paraula (*Capítol 4*, *第四章*) s'imprimeix tal qual.
+Amb `text="…"` pots escriure el text que vulguis sense perdre l'enllaç, i amb `case=capitalize` comences l'etiqueta amb majúscula (*Secció 3.2* a inici de frase). Els textos s'adapten automàticament a la llengua del document (*section 3.2*, *第3.2节*, *S. 112*) i es poden personalitzar a [Referències creuades](/ca/docs/configuration-notes-references#referències-creuades). Quan la plantilla d'un títol ja inclou la paraula (*Capítol 4*, *第四章*), el número s'imprimeix tal qual.
 
-**Talls de línia.** Una referència que imprimeix paraules es talla pels espais, com el text que l'envolta: el text d'una àncora (`[cierra la palanca de modo que apunte hacia atrás]{#paso}`), un títol, el teu propi `text="…"`. Aquests espais són espais de la línia, així que en una línia justificada s'estiren amb els altres, i la referència continua sent un sol enllaç, en dos trossos quan ocupa dues línies. Les paraules no es parteixen mai. Dins d'una etiqueta així, un número, un nombre romà o una lletra sola no se separen de la paraula anterior, de manera que `text="Fig. 1a"` o `text="làmina IV"` no es parteixen mai. Una etiqueta que porta un número o una pàgina (*secció 3.2*, *pàg. 112*, *Fig. 1.7*, *Teorema 2*) no es talla mai, tingui l'espai que tingui la plantilla, i un espai de no separació dins d'una etiqueta manté juntes les paraules, com a qualsevol altre lloc. `crossRefs.breakLabels: false` manté senceres totes les etiquetes, com feia postext fins a la 1.27, quan una etiqueta era una sola paraula que no podia pujar a la línia anterior; vegeu [Referències creuades](/ca/docs/configuration-notes-references#referències-creuades).
+**Talls de línia**: una referència formada per paraules —el text d'una àncora com `[tanca la palanca de manera que apunti cap enrere]{#pas}`, un títol o el teu `text="…"`— es pot trencar pels espais com el text del voltant. Aquests espais s'ajusten amb la justificació de la línia i la referència continua sent un únic enllaç, encara que quedi repartida en dues línies, sense partir mai cap paraula. A més, un número, un nombre romà o una lletra sola mai no se separen de la paraula anterior, així que `text="Fig. 1a"` o `text="làmina IV"` queden sempre sencers.
 
-**Les referències de pàgina** només es coneixen quan el llibre està compost. El motor torna a compondre el document amb les pàgines de la passada anterior fins que no canvien, com fa amb l'índex general; fins llavors la pàgina s'imprimeix com a *?*.
+Les etiquetes que inclouen un número o una pàgina (*secció 3.2*, *pàg. 112*, *Fig. 1.7*, *Teorema 2*) no es trenquen mai, duguin els espais que duguin a la plantilla, i un espai inseparable dins de qualsevol etiqueta manté juntes les paraules. Si prefereixes impedir qualsevol tall d'etiqueta —com feia Postext fins a la versió 1.27, quan cada etiqueta es tractava com un bloc indivisible—, configura `crossRefs.breakLabels: false` (consulta [Referències creuades](/ca/docs/configuration-notes-references#referències-creuades)).
 
-**pandoc-crossref.** Un text escrit per a pandoc-crossref es llegeix igual: `@sec:metodo`, `[@fig:mapa]`, i `[-@tbl:datos]` per al número sol. Un prefix amb majúscula (`@Sec:metodo`) posa en majúscula la inicial de l'etiqueta, com `case=capitalize`. El prefix (`sec`, `fig`, `tbl`, `eq`, `lst`) pot formar part de l'identificador (`{#sec:metodo}`) o quedar-ne fora (`{#metodo}`). Una `@` enganxada a una paraula, com en una adreça de correu, continua sent text.
+**Referències de pàgina**: com que el número de pàgina només se sap un cop composta l'obra, el motor recompon el document aprofitant les pàgines de la passada anterior fins que tot s'estabilitza, igual que amb l'índex general. Mentre una pàgina no està resolta, s'imprimeix *?*.
 
-Una referència a un id que res no defineix imprimeix *?* i apareix al tauler Revisió (`unknownResourceId`). A l'editor del Sandbox, `@` ofereix les figures, les taules, els títols amb id i les àncores del llibre.
+**Compatibilitat amb `pandoc-crossref`**: si ja tens textos escrits amb la sintaxi de `pandoc-crossref`, Postext els entén directament: `@sec:metodo`, `[@fig:mapa]` i `[-@tbl:datos]` per obtenir només el número. Un prefix amb majúscula inicial (`@Sec:metodo`) equival a `case=capitalize`. El prefix (`sec`, `fig`, `tbl`, `eq`, `lst`) pot formar part de l'identificador (`{#sec:metodo}`) o quedar-ne fora (`{#metodo}`). Una `@` enganxada a una paraula, com en una adreça de correu, continua sent text corrent.
+
+Si apuntes a un identificador inexistent, veuràs *?* a la pàgina i un avís `unknownResourceId` al tauler **Revisió**. A l'editor del Sandbox, només que escriguis `@` t'apareixerà una llista amb totes les figures, taules, títols amb identificador i àncores del llibre.
 
 
 ## Citacions i bibliografia
 
-Escriu les citacions com les llegeix Pandoc, posa les referències al document i tria l'estil de citació a la configuració: per passar d'APA a IEEE, o a les notes de Chicago, canvies un paràmetre, no el text. Cada citació enllaça amb la seva entrada a la bibliografia.
+Amb Postext escrius les citacions a l'estil Pandoc, adjuntes les dades bibliogràfiques al document i tries l'estil a la configuració. Si demà has de passar d'APA a IEEE o a les notes de Chicago, només canvies un paràmetre i el text queda intacte. Cada citació enllaça directament amb la seva entrada a la bibliografia.
 
 <YouTubeVideo film="citations" />
 
@@ -96,18 +99,18 @@ Com mostra [@garcia2020, pág. 33], es llegeix més de pressa en paper [véase @
 @garcia2020 [pág. 4] ho diu clarament; l'estudi del 2020 [-@garcia2020] hi coincideix.
 ```
 
-- **`[@clave]`** cita entre parèntesis; diverses obres van en un mateix parell de claudàtors, separades per `;`.
-- **Localitzador:** després d'una coma, `p. 33`, `pp. 4–6`, `pág. 33`, `cap. 2`, `sec. IV`, `fig. 3`, `vol. 2`, `n. 12`, `§ 4.2`; un número sol és una pàgina. També valen les paraules angleses i xineses (`页`, `章`). Un interval s'escriu amb guió mitjà o amb els dos guionets de TeX: `pp. 4--6` imprimeix *4–6*.
-- **Prefix i sufix:** text abans de la `@` (`vegeu`) i després de la clau o del localitzador (`, la cursiva és nostra`). El sufix conserva la coma escrita al davant, hi hagi localitzador o no: `[@brown2020, entre altres]` imprimeix *(Brown et al., 2020, entre altres)*, com Pandoc; escrit sense coma (`[@brown2020 entre altres]`) no en porta. L'èmfasi d'un prefix o d'un sufix surt com a èmfasi en tots els estils: `[*p. ex.*, @brown2020, *inter alia*]`.
-- **`[-@clave]`** omet l'autor, per a una frase que ja l'anomena.
-- **`@clave`** cita dins de la frase (*García (2020)*); `@clave [pág. 4]` hi afegeix un localitzador.
-- **Als peus:** el peu d'una figura o d'una taula, i la seva nota, citen com el text (`El millor resultat previ [@cobbe2021].`). Les obres que s'hi citen entren a la bibliografia sense `nocite`, i un estil numèric les numera on es col·loca el recurs: després de les citacions del paràgraf que l'esmenta per primer cop (el bloc `::resource` o el primer `:ref`). Una citació en una cel·la de taula queda com a text.
-- Una `@` enganxada a una lletra o a una xifra (una adreça de correu), una `@` en codi i `\@` són text. Una citació sense referència al llibre s'imprimeix tal com es va escriure, de manera que un document sense referències es llegeix com abans. En una citació de diverses obres, una clau que cap referència no defineix s'imprimeix en negreta després de les altres (`(Glen, 1955) **@nye1953**`), de manera que l'obra que falta es veu a la pàgina i no només entre els avisos. Uns dos punts després d'una citació són text: `[@french2018]: el terreno…`.
-- En text xinès, japonès i coreà la citació segueix l'últim caràcter sense espai (`周明远@zhou2019认为`), i una citació autor-data pren els signes d'amplada completa del text que l'envolta: `（施雅风等，1988；刘时银等，2015）`.
+- **`[@clau]`**: citació entre parèntesis. Pots agrupar diverses obres dins d'uns mateixos claudàtors separades per `;`.
+- **Localitzador**: escriu-lo després d'una coma: `p. 33`, `pp. 4–6`, `pág. 33`, `cap. 2`, `sec. IV`, `fig. 3`, `vol. 2`, `n. 12`, `§ 4.2`; un número tot sol s'interpreta com una pàgina. També s'admeten les abreviatures angleses i xineses (`页`, `章`). Per als intervals pots usar el guió mitjà o el doble guionet de TeX: `pp. 4--6` s'imprimeix com *4–6*.
+- **Prefix i sufix**: el text anterior a la `@` actua de prefix (`vegeu`) i el posterior a la clau o al localitzador, de sufix (`, la cursiva és nostra`). El sufix respecta la coma que hi escriguis al davant, hi hagi localitzador o no: `[@brown2020, entre altres]` imprimeix *(Brown et al., 2020, entre altres)*, com Pandoc; sense coma (`[@brown2020 entre altres]`) no n'hi afegeix. L'èmfasi dins d'un prefix o d'un sufix es conserva en tots els estils: `[*p. ex.*, @brown2020, *inter alia*]`.
+- **`[-@clau]`**: omet l'autor, ideal quan ja l'has anomenat a la frase.
+- **`@clau`**: citació narrativa integrada a la frase (*García (2020)*); afegeix-hi un localitzador amb `@clau [p. 4]`.
+- **Peus de figura i taula**: tant els peus com les notes de figures i taules admeten citacions igual que el cos del text (`El millor resultat previ [@cobbe2021].`). Les obres citades entren automàticament a la bibliografia sense necessitat de `nocite`, i en els estils numèrics es numeren al punt on es col·loca el recurs (just després de les citacions del paràgraf que l'introdueix mitjançant `::resource` o el primer `:ref`). Dins d'una cel·la de taula, en canvi, una citació queda com a text literal.
+- **Excepcions i claus no definides**: una `@` enganxada a una lletra o una xifra (com una adreça de correu), una `@` dins de codi i `\@` es tracten com a text. Si un document no defineix cap referència, les citacions s'imprimeixen tal com estan escrites perquè res no es trenqui. En una citació múltiple, qualsevol clau desconeguda surt en negreta al final (`(Glen, 1955) **@nye1953**`) perquè la detectis d'un cop d'ull a la pàgina i no només als avisos. Uns dos punts immediatament després d'una citació són text normal (`[@french2018]: el terreny…`).
+- **Escriptures CJK**: en text xinès, japonès i coreà la citació s'enganxa al darrer caràcter sense espai (`周明远@zhou2019认为`), i les citacions autor-data adopten els signes de puntuació d'amplada completa de l'entorn: `（施雅风等，1988；刘时银等，2015）`.
 
 ### Referències
 
-Les referències s'escriuen al document, en format CSL (el model de dades de Zotero i Pandoc):
+Pots declarar les referències a la capçalera del document en format CSL (el model de dades que fan servir Zotero i Pandoc):
 
 ```md
 ---
@@ -122,7 +125,7 @@ nocite: "@lopez2019"
 ---
 ```
 
-o en un bloc `:::references`, en BibTeX (el que exporten Zotero, JabRef o Google Acadèmic), CSL-JSON o CSL-YAML:
+També les pots enganxar en un bloc `:::references` en format BibTeX (tal com l'exporten Zotero, JabRef o Google Acadèmic), CSL-JSON o CSL-YAML:
 
 ```md
 :::references{format=bibtex}
@@ -131,19 +134,19 @@ o en un bloc `:::references`, en BibTeX (el que exporten Zotero, JabRef o Google
 :::
 ```
 
-El bloc no imprimeix res. `nocite` llista obres sense citar-les (`@*`: totes). En un llibre, les referències escrites en qualsevol capítol valen per a tot el llibre.
+El bloc no imprimeix res a la pàgina. Amb `nocite` pots incloure obres a la bibliografia encara que no les hagis citat al text (`@*` les inclou totes). En un llibre de diversos capítols, les referències declarades a qualsevol capítol serveixen per a tota l'obra.
 
-En una llista de noms BibTeX, `and others` representa els noms omesos (`author = {Tan, Wei and others}`): tots els estils hi imprimeixen *et al.* En YAML, escriu `others` com a últim nom de la llista.
+En una llista d'autors BibTeX, `and others` indica noms omesos (`author = {Tan, Wei and others}`) i tots els estils el converteixen en *et al.* En YAML, afegeix `others` com a darrer element de la llista d'autors.
 
 ### La bibliografia
 
-`:::bibliography` compon la llista d'obres citades allà on és; sense aquest bloc, la llista va després de l'últim capítol, amb el títol en la llengua del document (*Referències*, *References*, *参考文献*). `:::bibliography{title="Obras citadas"}` canvia el títol i `title=""` el treu; `scope=chapter` llista les obres que cita el capítol (per a una obra col·lectiva). Cada entrada és una àncora (`ref-<clave>`), de manera que un enllaç Markdown a `#ref-garcia2020` hi porta, i el PDF l'etiqueta com a `BibEntry`.
+Col·loca `:::bibliography` allà on vulguis imprimir la llista d'obres citades. Si no l'escrius enlloc, Postext l'afegeix automàticament al final del darrer capítol amb un títol en la llengua del document (*Referències*, *References*, *参考文献*). Pots personalitzar el títol amb `:::bibliography{title="Obres citades"}`, suprimir-lo amb `title=""`, o limitar la llista a un sol capítol amb `scope=chapter` (molt útil en obres col·lectives). Cada entrada genera una àncora `ref-<clau>` a la qual pots enllaçar des del Markdown (`#ref-garcia2020`), i al PDF queda etiquetada com a `BibEntry`.
 
-`scope=new` llista les obres citades fins a aquell punt del document que cap llista anterior no ha imprès, en l'ordre de l'estil i amb els seus números: un `:::bibliography{scope=new}` després del text principal i un altre després dels mètodes donen les dues llistes d'un article de Nature, la segona numerada a continuació de la primera. Un estil numèric compta les citacions al llarg del llibre; amb `citations.numbering: 'chapter'` cada capítol (cada document, i cada encapçalament de nivell 1 després d'una citació) numera les seves citacions des d'1, i la llista del capítol fa servir aquests números, com els informes d'un butlletí o les ponències d'unes actes.
+Amb `scope=new` imprimeixes únicament les obres citades fins a aquell punt que encara no hagin sortit en cap bibliografia anterior, respectant l'ordre i la numeració de l'estil. Això permet, per exemple, fer les dues llistes d'un article de *Nature* posant un `:::bibliography{scope=new}` després del text principal i un altre després dels mètodes, amb numeració contínua. En un estil numèric, el comptador recorre tot el llibre per defecte; si actives `citations.numbering: 'chapter'`, cada capítol (cada document i cada títol de nivell 1 posterior a una citació) reinicia les citacions des d'1 i la seva llista fa servir aquesta numeració, com en un butlletí o unes actes.
 
 ### Estils
 
-L'estil determina què diuen una citació i una entrada. Els estils inclosos són a la taula; qualsevol altre estil CSL (el repositori d'estils de Zotero en té més de deu mil) es carrega des del seu fitxer `.csl` a **Configuració → Citacions**.
+L'estil determina tant l'aspecte de les citacions al text com el format de cada entrada bibliogràfica. La taula recull els estils integrats; si en necessites un altre, pots carregar qualsevol fitxer `.csl` (el repositori de Zotero n'ofereix més de deu mil) des de **Configuració → Citacions**.
 
 <table>
   <thead>
@@ -174,22 +177,22 @@ L'estil determina què diuen una citació i una entrada. Els estils inclosos só
   </tbody>
 </table>
 
-Amb un **estil de notes**, cada citació es converteix en una nota a peu de pàgina, col·locada i numerada com diu la configuració de notes; les citacions següents de la mateixa obra prenen una forma breu. En text xinès, `citations.notes: 'warichu'` les compon com a notes de dues línies dins de la línia (夹注); una nota seguida d'un signe xinès (`，`, `。`) perd el punt final.
+En un **estil de notes**, cada citació passa a ser una nota a peu de pàgina, numerada i situada segons la teva configuració de notes, i les citacions repetides d'una mateixa obra adopten automàticament la forma breu. En text xinès, `citations.notes: 'warichu'` les compon com a anotacions de dues línies dins del flux (夹注), i qualsevol nota seguida d'un signe xinès (`，` o `。`) perd el punt final.
 
-**Xinès.** Els estils GB/T 7714-2015 escriuen els codis de tipus de document (`[M]`, `[J]`, `[D]`, `[EB/OL]`), deixen sencers els noms xinesos i escriuen `等` després de tres autors d'una obra xinesa i `et al.` després dels d'una occidental, segons el `language` de cada obra. En text vertical, un número en superíndex queda a la dreta del caràcter; `citations.marker: 'corner'` escriu `〔1〕`, que es manté dret.
+**Composició xinesa**: els estils GB/T 7714-2015 afegeixen els codis de tipus documental (`[M]`, `[J]`, `[D]`, `[EB/OL]`), mantenen sencers els noms xinesos i usen `等` després de tres autors en obres xineses o `et al.` en obres occidentals segons el camp `language` de cada entrada. En text vertical, les crides en superíndex queden a la dreta del caràcter; amb `citations.marker: 'corner'` s'escriuen com `〔1〕` en posició dreta.
 
-**Motor.** Les citacions les formata el paquet `postext-citeproc` (citeproc-js i els estils CSL). El Sandbox el carrega per als documents que citen; al teu codi, registra'l abans de compondre:
+**Motor de citacions**: el formatatge va a càrrec del paquet `postext-citeproc` (basat en `citeproc-js` i els estils CSL). El Sandbox el carrega automàticament quan detecta citacions; si fas servir Postext des del teu codi, registra'l abans de compondre:
 
 ```ts
 import 'postext-citeproc/register';
 ```
 
-El tauler Revisió avisa d'una clau que cap referència no defineix (`unknownCitationKey`) i d'un bloc de referències que no es pot llegir (`referencesUnreadable`). Un text que cita obres sense cap motor de citació registrat rep un avís `citationsUnavailable`, i les citacions s'imprimeixen tal com s'han escrit.
+El tauler **Revisió** t'avisa si alguna clau no correspon a cap referència (`unknownCitationKey`) o si un bloc de referències no es pot analitzar (`referencesUnreadable`). Si un document conté citacions però no has registrat el motor, rebràs l'avís `citationsUnavailable` i les citacions s'imprimiran tal com les vas escriure.
 
 
 ## Enllaços en paper
 
-Un enllaç de Markdown, `[text](https://…)`, es pot clicar al Sandbox, al PDF, a HTML, EPUB, SCORM i Folio. En paper el lector només en veu el text. L'ajust `links.print` tria què afegeix la pàgina impresa després de l'enllaç, sense tocar el text:
+Un enllaç Markdown (`[text](https://…)`) es pot clicar al Sandbox i a les sortides digitals (PDF, HTML, EPUB, SCORM i Folio), però sobre paper el lector només en veu les paraules. El paràmetre `links.print` decideix com revelar l'adreça a l'edició impresa sense modificar el text del capítol:
 
 ```md
 Els horaris complets són al [web de l'autoritat portuària](https://www.example.org/ferris/).
@@ -199,15 +202,15 @@ Els horaris complets són al [web de l'autoritat portuària](https://www.example
 links: { print: 'notes', show: 'both', urlDisplay: 'short' }
 ```
 
-- **`print: 'none'`** (el valor per defecte) imprimeix només el text de l'enllaç.
-- **`print: 'inline'`** imprimeix *web de l'autoritat portuària (https://www.example.org/ferris/)*.
-- **`print: 'notes'`** posa una crida de nota després del text de l'enllaç. La nota es numera i es col·loca amb les notes a peu de pàgina, i imprimeix l'adreça (`show: 'url'`), un codi QR que l'obre (`'qr'`) o totes dues (`'both'`). Amb `urlDisplay: 'short'` l'adreça queda en `example.org/ferris`.
+- **`print: 'none'`** (per defecte): imprimeix només el text de l'enllaç.
+- **`print: 'inline'`**: afegeix l'adreça entre parèntesis tot seguit: *web de l'autoritat portuària (https://www.example.org/ferris/)*.
+- **`print: 'notes'`**: col·loca una crida de nota rere l'enllaç. La nota es numera i s'ubica amb la resta de notes a peu de pàgina i pot mostrar l'adreça (`show: 'url'`), un codi QR (`'qr'`) o tots dos (`'both'`). Amb `urlDisplay: 'short'`, l'adreça se simplifica a `example.org/ferris`.
 
-Només compten els enllaços `http:` i `https:`. Un enllaç `mailto:` o `tel:`, un enllaç a una àncora del llibre, un enllaç en un encapçalament i una entrada de la bibliografia s'imprimeixen tal com estan escrits. Els enllaços automàtics (`<https://…>`) i les adreces soltes són text normal a Postext, de manera que ja es veuen a la pàgina. Un enllaç dins d'una nota a peu de pàgina porta l'adreça entre parèntesis. La resta d'ajustos (adreces repetides, mida i posició del codi) són a [Enllaços en paper](/ca/docs/configuration-notes-references#enllaços-en-paper), a la referència de configuració.
+Aquest comportament només afecta els enllaços `http:` i `https:`. Les adreces `mailto:` o `tel:`, els enllaços interns a àncores del llibre, els enllaços dins de títols i les entrades de la bibliografia s'imprimeixen tal qual. Els enllaços automàtics (`<https://…>`) i les adreces escrites directament ja són text visible a Postext, de manera que no els cal cap tractament addicional. Si un enllaç apareix dins d'una nota a peu de pàgina, la seva adreça s'hi mostra entre parèntesis. Tens la resta d'opcions —adreces repetides, mida i posició del QR— a [Enllaços en paper](/ca/docs/configuration-notes-references#enllaços-en-paper).
 
 ## Índex analític
 
-Un índex analític recull els termes d'un llibre amb les pàgines on apareixen. Marca cada terme allà on el text en tracta i imprimeix l'índex amb `:::index` on correspongui, normalment en un capítol propi al final. El motor troba la pàgina de cada marca després de compondre, de manera que els números segueixen el text: afegeix un paràgraf, mou un capítol o canvia el format de pàgina, i l'índex imprimeix les pàgines noves.
+L'índex analític aplega els termes clau del llibre juntament amb les pàgines on es tracten. Només has de marcar cada terme allà on en parles i col·locar la directiva `:::index` al lloc on vulguis que s'imprimeixi (habitualment en un capítol final propi). Com que Postext resol les pàgines després de compondre l'obra, els números es mantenen sempre al dia: encara que afegeixis text, reordenis capítols o canviïs la caixa de pàgina, l'índex s'actualitza sol.
 
 <YouTubeVideo film="backIndex" />
 
@@ -222,9 +225,9 @@ El pols es pren al canell.:index{term="Pols!radial" main}
 
 ### Marques d'índex
 
-- **`:index[texto]`** imprimeix `texto` i el registra amb les mateixes paraules. Les marques de format que porti a dins s'imprimeixen i no passen a l'entrada. Els atributs després del claudàtor el registren en una altra entrada: `:index[déficit de hierro]{term="Anemia!ferropénica"}`.
-- **`:index{term="…"}`** no imprimeix res. La marca pren la pàgina de la paraula escrita just abans a la mateixa línia o, si obre la línia, de la paraula següent. Una línia que només conté marques desapareix, de manera que una marca en una línia pròpia mai no parteix un paràgraf ni afegeix espai.
-- **On.** Paràgrafs, encapçalaments, elements de llista, citacions, requadres i definicions de notes a peu de pàgina. En peus de figura, cel·les de taula i elements de disseny la marca s'imprimeix tal qual. Dins de codi en línia, i després d'una barra inversa (`\:index`), és text.
+- **`:index[text]`**: imprimeix `text` al paràgraf i el registra sota aquesta mateixa entrada. Si inclou marques de format, es respecten al cos del text però no passen a l'entrada de l'índex. Hi pots afegir atributs després del claudàtor per redirigir-lo a una altra entrada: `:index[dèficit de ferro]{term="Anèmia!ferropènica"}`.
+- **`:index{term="…"}`**: marca invisible que no imprimeix res. Pren el número de pàgina de la paraula escrita just abans a la mateixa línia o, si encapçala la línia, de la paraula següent. Una línia formada únicament per marques desapareix sense partir el paràgraf ni introduir cap espai.
+- **On funcionen**: en paràgrafs, encapçalaments, elements de llista, citacions, requadres i definicions de notes a peu de pàgina. En peus de figura, cel·les de taula i elements de disseny s'imprimeixen literalment. Dins de codi en línia o escapades amb barra inversa (`\:index`), queden com a text normal.
 
 <table>
   <thead>
@@ -236,48 +239,48 @@ El pols es pren al canell.:index{term="Pols!radial" main}
   <tbody>
     <tr>
       <td><code>term</code></td>
-      <td>L'entrada, amb els nivells separats per <code>!</code>: <code>term="Corazón!válvulas!mitral"</code> registra la pàgina a <em>mitral</em>, subentrada de <em>válvulas</em> dins de <em>Corazón</em>. Un nivell admet marques de format (<code>term="&#42;Escherichia coli&#42;"</code>) i s'ordena sense elles. Sense <code>term</code>, <code>:index[texto]</code> fa servir el seu text.</td>
+      <td>Defineix l'entrada separant els nivells amb <code>!</code>: <code>term="Cor!vàlvules!mitral"</code> registra la pàgina a <em>mitral</em>, subentrada de <em>vàlvules</em> dins de <em>Cor</em>. Cada nivell admet marques de format (<code>term="&#42;Escherichia coli&#42;"</code>), però s'ordena ignorant-les. Si omets <code>term</code>, <code>:index[text]</code> pren el text dels claudàtors.</td>
     </tr>
     <tr>
       <td><code>sub</code></td>
-      <td>Un nivell que s'afegeix després de <code>term</code>: <code>term="Corazón" sub="válvulas"</code> equival a <code>term="Corazón!válvulas"</code>.</td>
+      <td>Afegeix un subnivell darrere de <code>term</code>: <code>term="Cor" sub="vàlvules"</code> equival a <code>term="Cor!vàlvules"</code>.</td>
     </tr>
     <tr>
       <td><code>sort</code></td>
-      <td>La clau d'ordenació de l'últim nivell, quan s'ha d'ordenar per altres lletres: <code>:index[S. Juan de la Cruz]&#123;sort="San Juan de la Cruz"&#125;</code>, <code>term="siglo XX" sort="siglo 20"</code>. Un índex en xinès ordena i agrupa per la lectura que l'ordenador de cadenes dona a cada caràcter. Si un caràcter amb diverses lectures es llegeix d'una altra manera, la clau s'escriu amb caràcters que només tinguin la lectura buscada: <code>:index[重阳]&#123;sort="崇阳"&#125;</code> posa 重阳 sota la C, entre 程 i 崔, i no sota la Z. Una clau en pinyin (<code>sort="chong yang"</code>) també arriba a la C, però s'ordena darrere de totes les entrades xineses de la C, perquè l'ordenador de cadenes posa les lletres llatines després dels caràcters xinesos (vegeu <a href="/ca/docs/configuration-notes-references#índex-analític">Configuració › Índex analític</a>, <code>groupBy</code>).</td>
+      <td>Clau d'ordenació per al darrer nivell quan l'ordre alfabètic ha de seguir unes altres lletres: <code>:index[S. Joan de la Creu]&#123;sort="Sant Joan de la Creu"&#125;</code> o <code>term="segle XX" sort="segle 20"</code>. En un índex xinès, l'ordenació i l'agrupació segueixen la lectura assignada a cada caràcter; si un caràcter polifònic té una altra lectura, escriu la clau amb caràcters unívocs: <code>:index[重阳]&#123;sort="崇阳"&#125;</code> situa 重阳 a la C, entre 程 i 崔, i no a la Z. Una clau en pinyin (<code>sort="chong yang"</code>) també va a la C, però queda al final del grup perquè l'ordenador col·loca les lletres llatines darrere dels caràcters xinesos (consulta <a href="/ca/docs/configuration-notes-references#índex-analític">Configuració › Índex analític</a>, <code>groupBy</code>).</td>
     </tr>
     <tr>
       <td><code>yomi</code>, <code>reading</code></td>
-      <td>La lectura en kana de l'últim nivell, per la qual un índex japonès l'ordena i l'agrupa: <code>:index[夏目漱石]&#123;yomi="なつめそうせき"&#125;</code> va a な, a la fila な行. Si no hi és, es fa servir la lectura dels furigana en kana del text de la marca (<code>:index[&#123;東京|とう|きょう&#125;]</code> s'ordena com とうきょう), després <code>sort</code> i després el text; una entrada que continua encapçalada per un kanji s'avisa amb <code>indexReadingMissing</code>. En un índex en una altra llengua <code>yomi</code> funciona com <code>sort</code>. Els furigana dins d'una marca s'escriuen en la forma compacta: un <code>:ruby[…]</code> obligaria a escapar-ne els claudàtors. Des de postext 1.16.</td>
+      <td>Lectura en kana del darrer nivell, que un índex japonès utilitza per ordenar i agrupar l'entrada: <code>:index[夏目漱石]&#123;yomi="なつめそうせき"&#125;</code> va a な, dins la fila な行. Si no s'indica, el motor aprofita els furigana en kana del text (<code>:index[&#123;東京|とう|きょう&#125;]</code> s'ordena com とうきょう), després <code>sort</code> i, en darrer lloc, el text mateix; si una entrada continua començant per kanji, salta l'avís <code>indexReadingMissing</code>. En altres llengües, <code>yomi</code> es comporta com <code>sort</code>. Escriu els furigana en forma compacta dins la marca, ja que <code>:ruby[…]</code> t'obligaria a escapar-ne els claudàtors. Disponible des de Postext 1.16.</td>
     </tr>
     <tr>
       <td><code>main</code></td>
-      <td>Un indicador: el lloc on el terme es tracta a fons. El número de pàgina s'imprimeix en negreta (<code>index.main</code>). Una pàgina marcada de les dues maneres surt en negreta.</td>
+      <td>Senyala el passatge on el terme es desenvolupa a fons: el número de pàgina s'imprimeix en negreta (<code>index.main</code>). Si una mateixa pàgina té una marca normal i una de principal, preval la negreta.</td>
     </tr>
     <tr>
       <td><code>range</code></td>
-      <td><code>range="start"</code> i <code>range="end"</code>, amb el mateix terme, delimiten una explicació que ocupa diverses pàgines: l'entrada imprimeix <code>34–37</code>. Un inici sense final, o un final sense inici, imprimeix només la seva pàgina i genera <code>indexRangeUnclosed</code>.</td>
+      <td><code>range="start"</code> i <code>range="end"</code> amb el mateix terme delimiten una explicació que s'estén per diverses pàgines i imprimeixen un interval (<code>34–37</code>). Un inici sense tancament, o a l'inrevés, imprimeix només la seva pàgina i genera l'avís <code>indexRangeUnclosed</code>.</td>
     </tr>
     <tr>
       <td><code>see</code></td>
-      <td>Una remissió en lloc d'un número de pàgina: <code>:index&#123;term="Insuficiencia cardiaca congestiva" see="Insuficiencia cardiaca"&#125;</code> imprimeix <em>Insuficiencia cardiaca congestiva. Véase Insuficiencia cardiaca</em>. Els nivells del destí se separen amb <code>!</code> i s'imprimeixen amb dos punts (<em>Véase Corazón: válvulas</em>). Un destí que no és una entrada de l'índex genera <code>indexSeeUnknown</code>.</td>
+      <td>Remissió en lloc de número de pàgina: <code>:index&#123;term="Insuficiència cardíaca congestiva" see="Insuficiència cardíaca"&#125;</code> imprimeix <em>Insuficiència cardíaca congestiva. Vegeu Insuficiència cardíaca</em>. Els nivells del destí se separen amb <code>!</code> i es mostren amb dos punts (<em>Vegeu Cor: vàlvules</em>). Si el destí no existeix a l'índex, apareix l'avís <code>indexSeeUnknown</code>.</td>
     </tr>
     <tr>
       <td><code>seealso</code></td>
-      <td>Una remissió després dels números de pàgina de l'entrada: <em>Corazón, 12, 40. Véase también Circulación</em>. La pàgina de la mateixa marca compta com la de qualsevol altra, de manera que una marca pot indexar un passatge i remetre a una entrada afí; una marca <code>see</code> no afegeix pàgina.</td>
+      <td>Remissió complementària després dels números de pàgina: <em>Cor, 12, 40. Vegeu també Circulació</em>. A diferència de <code>see</code>, aquesta marca sí que registra la seva pròpia pàgina, de manera que pots indexar un passatge i remetre alhora a una entrada afí.</td>
     </tr>
     <tr>
       <td><code>index</code></td>
-      <td>El nom d'un índex a part: <code>index="nombres"</code> registra la marca a l'índex que imprimeix <code>:::index&#123;index="nombres"&#125;</code>, no al principal.</td>
+      <td>Assigna la marca a un índex independent: <code>index="nombres"</code> la recull a <code>:::index&#123;index="nombres"&#125;</code> en lloc de l'índex principal.</td>
     </tr>
   </tbody>
 </table>
 
-Una marca sense terme (`:index{}` o `:index{see="…"}` tot sol) no indexa res i genera `indexMarkInvalid`.
+Una marca sense terme (`:index{}` o un `:index{see="…"}` sol) no registra res i genera l'avís `indexMarkInvalid`.
 
 ### Imprimir l'índex
 
-`:::index` imprimeix l'índex principal al punt on és, i `:::index{index="nombres"}` un amb nom. La directiva s'expandeix en blocs ordinaris, un per entrada, que flueixen per columnes i pàgines com el text: sota un encapçalament amb un [estil d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament) que fixa un `layout` a dues columnes, en resulta l'índex habitual a dues columnes. Un clic sobre una entrada porta a la línia de la directiva.
+La directiva `:::index` compon l'índex principal al punt on la situïs, i `:::index{index="nombres"}` un índex amb nom propi. S'expandeix en blocs normals —un per entrada— que flueixen per columnes i pàgines com qualsevol altre text. Si la col·loques sota un títol amb un [estil d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament) configurat amb un `layout` a dues columnes, obtindràs a l'instant el clàssic índex a dues columnes. A l'editor, fer clic sobre una entrada porta directament a la línia de la directiva.
 
 ```md
 # Índex onomàstic {style="indice"}
@@ -289,10 +292,10 @@ Una marca sense terme (`:index{}` o `:index{see="…"}` tot sol) no indexa res i
 :::index
 ```
 
-- **Ordre.** Les entrades segueixen l'ordre alfabètic de la llengua del document (`locale`, o `index.locale`): una lletra accentuada s'ordena amb la lletra base (*Árbol* a la A) i, en castellà, la *ñ* va després de la *n*, amb una capçalera pròpia. Primer van les entrades que comencen per un símbol, després les que comencen per una xifra i després les lletres. Les subentrades s'ordenen igual dins de l'entrada, amb un sagnat per nivell. Un índex japonès s'ordena per la lectura en l'ordre de la JIS X 4061 i s'agrupa per files del gojūon (あ行, か行…), amb les entrades llatines abans dels kana (vegeu [Composició japonesa › Índex en ordre gojūon](/ca/docs/japanese-layout#índex-en-ordre-gojūon)).
-- **Grups.** Cada inicial nova obre un grup: una lletra de capçalera (`index.groups`) i una línia d'espai a sobre (cap sobre el primer grup). La lletra es compon en el mateix bloc que la primera entrada del grup, de manera que mai no tanca una columna tota sola; una entrada sense pàgina pròpia (la que només encapçala les subentrades) es compon amb la primera subentrada pel mateix motiu.
-- **Números de pàgina.** Els números que porta cada pàgina, incloses les xifres romanes dels preliminars. Les pàgines d'una entrada s'ordenen i cadascuna hi apareix una vegada; les consecutives s'uneixen en un interval (`12–14`, `index.mergeRanges`), una pàgina que cau dins d'un interval de la mateixa entrada s'hi fon (si és principal, l'interval surt en negreta) i `index.rangeFormat: 'chicago'` abreuja el segon número (`234–37`). Les pàgines principals, en negreta, no s'uneixen. Al PDF, cada número enllaça amb la pàgina.
-- **Les remissions** tanquen l'entrada: *Terme. Vegeu Destí* quan l'entrada no té pàgines, i *Terme, 12. Vegeu també Destí* quan en té. Els textos segueixen la llengua del document (*Vegeu*, *See*…) i es poden canviar a `index.see`.
-- **Llibres.** En un llibre compost capítol a capítol (el Sandbox, `buildBundle`), el capítol que imprimeix l'índex rep les marques de tots els capítols amb les seves pàgines, i només es torna a compondre quan alguna es mou. Un document que conté alhora les marques i l'índex es torna a compondre fins que els números s'estabilitzen, com amb `:::toc`.
+- **Ordre**: les entrades s'ordenen segons l'alfabet de la llengua del document (`locale` o `index.locale`): les lletres accentuades s'agrupen amb la seva lletra base (*Àguila* a la A) i, en castellà, la *ñ* ocupa la seva pròpia capçalera després de la *n*. Primer van les entrades que comencen per símbol, després les xifres i finalment les lletres. Les subentrades segueixen les mateixes regles amb un sagnat per nivell. Els índexs japonesos s'ordenen per lectura segons la norma JIS X 4061 i s'agrupen per files del *gojūon* (`あ行`, `か行`…), amb les entrades llatines davant dels kana (consulta [Composició japonesa › Índex en ordre gojūon](/ca/docs/japanese-layout#índex-en-ordre-gojūon)).
+- **Grups**: cada inicial nova obre un grup amb la seva lletra de capçalera (`index.groups`) i una línia en blanc a sobre (llevat del primer grup). La lletra de capçalera va lligada a la primera entrada perquè mai no quedi sola al peu d'una columna; pel mateix motiu, una entrada sense pàgines pròpies que només fa de paraigua de subentrades viatja sempre amb la primera subentrada.
+- **Números de pàgina**: l'índex reprodueix el foli real de cada pàgina, incloses les xifres romanes dels preliminars. Les pàgines d'una entrada s'ordenen sense duplicats i les consecutives es fonen en un interval (`12–14` amb `index.mergeRanges`); si una pàgina solta cau dins d'un interval de la mateixa entrada s'hi integra (en negreta si és principal), i amb `index.rangeFormat: 'chicago'` el segon número s'abreuja (`234–37`). Les pàgines principals, en negreta, es mantenen separades. Al PDF, cada foli és un enllaç cap a la pàgina corresponent.
+- **Remissions**: tanquen l'entrada (*Terme. Vegeu Destí* si no hi ha números de pàgina, o *Terme, 12. Vegeu també Destí* si n'hi ha). Les fórmules s'adapten a la llengua del document (*Vegeu*, *See*…) i es poden personalitzar a `index.see`.
+- **Llibres de diversos capítols**: quan un llibre es compon capítol a capítol (al Sandbox o amb `buildBundle`), el capítol de l'índex rep totes les marques i folis de la resta de capítols i només es recompon quan alguna pàgina balla. En un sol document que conté alhora marques i `:::index`, el motor itera fins que els números de pàgina queden fixos, igual que fa amb `:::toc`.
 
-Vegeu [Índex analític](/ca/docs/configuration-notes-references#índex-analític) a la referència de configuració per a la tipografia, els sagnats i els separadors.
+Trobaràs totes les opcions de tipografia, sagnats i separadors a [Índex analític](/ca/docs/configuration-notes-references#índex-analític), dins de la referència de configuració.

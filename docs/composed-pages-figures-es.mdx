@@ -3,19 +3,20 @@
 export const metadata = {
   title: 'Páginas compuestas: figuras con rótulos',
   sidebarTitle: 'Figuras con rótulos',
-  description: 'Figuras que ponen palabras sobre una imagen: rótulos en los anclajes de un recurso, el texto alternativo, el pie y la nota propios de una figura, cómo se compone un rótulo, rótulos apartados de su punto con líneas de referencia, leyendas y símbolos en línea, y los avisos de los rótulos',
+  description: 'Cómo añadir rótulos de texto sobre mapas y esquemas en Markdown: anclas compartidas entre idiomas, textos propios de cada figura, composición tipográfica, líneas de referencia, leyendas con símbolos en línea y avisos de revisión.',
   lang: 'es',
   lastUpdated: '2026-10-20',
   readingTime: '9 min',
   order: 40,
   parent: 'composed-pages',
-  plainSummary: "Un mapa o un esquema de un libro suele llevar palabras encima: los nombres de mares y ciudades, las piezas de una máquina. Postext compone esas palabras como texto sobre la imagen, de modo que cada idioma tenga las suyas. Esta página explica cómo se escriben en el Markdown, cómo se coloca y se dibuja cada una y cómo un nombre puede quedar apartado de su sitio con una línea que lo señala. También trata las leyendas con símbolos y los avisos de los rótulos que no caben o que se tocan.",
+  plainSummary: "Los mapas, diagramas y esquemas de un libro suelen llevar nombres y etiquetas encima, como mares, ciudades o piezas de una máquina. En lugar de incrustar esas letras dentro de la imagen, Postext las compone como texto vivo sobre ella para que cada idioma pueda traducirlas sin rehacer la ilustración. En esta guía aprenderás a escribir figuras con rótulos en Markdown, a personalizar su pie o texto alternativo por edición y a usar líneas de referencia, leyendas y símbolos en línea. También verás cómo interpretar los avisos que saltan cuando falta un ancla o cuando dos rótulos chocan entre sí.",
 };
 
 # Páginas compuestas: figuras con rótulos
 
-Esta página trata de las figuras de una página compuesta, o del texto corrido, que ponen palabras sobre su imagen. Cómo se escribe una página compuesta está en [Páginas compuestas](/es/docs/composed-pages); los estilos de rótulo y los campos de rótulo de un anclaje, en [Configuración › Páginas compuestas](/es/docs/configuration-composed-pages#estilos-de-rótulo).
+En un libro ilustrado o en un manual técnico, incrustar textos dentro de una imagen convierte cualquier errata o traducción en un trabajo gráfico repetitivo. Postext resuelve ese problema permitiéndote colocar rótulos de texto real directamente sobre cualquier imagen, tanto en páginas compuestas como en texto corrido.
 
+Para aprender a estructurar una página compuesta en Markdown, consulta [Páginas compuestas](/es/docs/composed-pages); para definir los estilos de rótulo y configurar anclas, revisa [Configuración › Páginas compuestas](/es/docs/configuration-composed-pages#estilos-de-rótulo).
 
 <YouTubeVideo film="labelledImages" />
 
@@ -29,19 +30,18 @@ Esta página trata de las figuras de una página compuesta, o del texto corrido,
 :::
 ```
 
-`:::figure{resource="…"}` coloca un recurso, con su pie y su número, igual que `::resource`, y enumera los rótulos que se ponen sobre la imagen: una línea `::label[TEXTO]{…}` por rótulo, y se admiten líneas en blanco entre ellas.
+El contenedor `:::figure{resource="…"}` inserta un recurso gráfico con su pie y numeración —igual que `::resource`— y te deja declarar debajo todos los rótulos que van sobre la imagen, escribiendo una línea `::label[TEXTO]{…}` por cada uno (puedes dejar líneas en blanco entre ellos para leer mejor el código).
 
-- `at` remite a un ancla del recurso (un punto con nombre que se define una sola vez sobre la imagen y que comparten todos los idiomas) o indica un punto en porcentajes de la imagen, `at="x% y%"`, para un rótulo sin ancla.
-- `style` elige un estilo de rótulo y sustituye al del ancla.
-- `leader` traza una línea desde el rótulo hasta el punto de su ancla, y `leader="none"` la quita (véase [Líneas de referencia, leyendas y símbolos](#líneas-de-referencia-leyendas-y-símbolos)).
-- El texto entre corchetes es Markdown en línea: negrita, cursiva, chips y símbolos escritos con `:icon`.
+- `at` señala un **ancla** definida en el recurso (un punto con nombre creado una sola vez sobre la imagen y compartido por todas las traducciones) o unas coordenadas directas en porcentaje (`at="x% y%"`) si prefieres situar el rótulo sin ancla.
+- `style` aplica un estilo de rótulo específico, sobrescribiendo el que tuviera el ancla.
+- `leader` traza una línea guía entre el rótulo y su punto de ancla, y `leader="none"` la suprime (consulta [Líneas de referencia, leyendas y símbolos](#líneas-de-referencia-leyendas-y-símbolos)).
+- El texto entre corchetes admite Markdown en línea: negrita, cursiva, chips y símbolos insertados con `:icon`.
 
-
-Una figura funciona igual en el texto corrido que en un marco. Sus rótulos se dibujan como texto sobre la imagen y van adonde vaya la figura: una columna, un flotante, un marco girado o reducido por la escalera de reajuste (los pasos que hacen caber el contenido), una doble página. Si a una figura le falta el `:::` de cierre, la termina la primera línea que no sea un rótulo ni esté en blanco, y un aviso la marca como contenedor sin cerrar.
+Una figura se comporta igual en el texto corrido que dentro de un marco: sus rótulos acompañan siempre a la imagen, ya esté en una columna, en un flotante, en un marco girado o escalado por la escalera de reajuste, o en una doble página. Si olvidas cerrar el bloque con `:::`, Postext lo cierra automáticamente al encontrar la primera línea que no sea un rótulo ni esté en blanco y emite un aviso de contenedor sin cerrar.
 
 ### Las palabras propias de una figura
 
-Un recurso guarda una imagen, sus anclas y un solo juego de textos, pero cada edición de un libro necesita los suyos. Una figura puede fijar su propio `alt`, `caption` y `note`, en la línea de apertura o en líneas propias, y estos sustituyen a los del recurso en las páginas de ese archivo:
+Un recurso guarda la imagen, sus anclas y un único juego de textos por defecto, pero cuando preparas distintas ediciones o idiomas cada archivo necesita su propio texto alternativo, pie y nota. Puedes redefinir `alt`, `caption` y `note` directamente en la figura (en su cabecera o en líneas dedicadas) para sobrescribir los del recurso dentro de ese archivo:
 
 ```md
 :::figure{resource="relieve" alt="Mapa de relieve de Varenia"}
@@ -51,26 +51,26 @@ Un recurso guarda una imagen, sus anclas y un solo juego de textos, pero cada ed
 :::
 ```
 
-- En la línea de apertura, los atributos `alt`, `caption` y `note` admiten un texto breve entre comillas. Las líneas `::alt[…]`, `::caption[…]` y `::note[…]` contienen el texto entre corchetes, que puede incluir Markdown en línea y `\\` para un salto de línea, igual que el pie y la nota de un recurso. Una línea prevalece sobre el atributo del mismo nombre; las líneas se escriben entre los rótulos, y se admiten líneas en blanco.
-- Lo que la figura no fija se queda como en el recurso. Un valor vacío deja el texto en blanco: `caption=""` quita el pie y `alt=""` marca la imagen como decorativa.
-- Estos textos sustituyen a los del recurso en el capítulo en el que se escriben: la maquetación, el texto alternativo de todas las salidas y el PDF etiquetado los usan, mientras que el recurso en sí no cambia. En un capítulo, un recurso tiene un solo juego de textos, el de su primera figura: si una figura posterior del mismo recurso trae otros textos, no se muestran, y salta el aviso `figureWordsShared`. Una copia reducida que necesite un pie propio requiere un segundo recurso que apunte al mismo archivo de imagen. A diferencia de un rótulo, el pie no se asocia carácter a carácter con el Markdown; `sourceAt` responde a un clic sobre él igual que con el pie de un recurso.
+- **Atributos o líneas.** Los atributos `alt`, `caption` y `note` al abrir `:::figure` resultan cómodos para textos breves entre comillas. Las directivas `::alt[…]`, `::caption[…]` y `::note[…]` —escritas en cualquier orden entre los rótulos, con líneas en blanco si lo deseas— admiten Markdown en línea y `\\` para saltos de línea forzados, igual que en los recursos. Si usas ambos para el mismo campo, prevalece la línea sobre el atributo.
+- **Herencia y borrado.** Cualquier campo que omitas se hereda del recurso. Si pasas una cadena vacía, el texto desaparece: `caption=""` oculta el pie y `alt=""` marca la imagen como puramente decorativa.
+- **Un juego de textos por recurso y capítulo.** Estas sustituciones se aplican en toda la maquetación, en el texto alternativo de todas las salidas y en el PDF etiquetado del capítulo sin alterar el recurso original. Eso sí, dentro de un mismo capítulo cada recurso solo puede llevar un juego de textos (el de su primera figura): si una segunda figura del mismo recurso intenta asignar otros textos, se ignoran y salta el aviso `figureWordsShared`. Cuando necesites reutilizar la misma imagen con un pie diferente (por ejemplo, una miniatura), crea un segundo recurso que apunte al mismo archivo de imagen. A diferencia de los rótulos, el pie no se mapea carácter a carácter con el Markdown: `sourceAt` responde al clic sobre él igual que en el pie de un `::resource`.
 
 ### Cómo se compone un rótulo
 
-- **Dónde.** Un rótulo se coloca en el punto de su ancla, expresado como fracción de la imagen entera, de modo que si la imagen se recorta a su zona segura o se compone más pequeña, el rótulo se mueve con el dibujo. El `align` del ancla indica qué lado del rótulo queda en el punto, y `verticalAlign`, qué borde queda a su altura. `start` y `end` siguen la dirección del propio rótulo: en árabe, `start` es su borde derecho. `rotate` gira el rótulo alrededor del punto, en el sentido de las agujas del reloj y con cualquier ángulo: un río que sigue su curso, unas colinas en diagonal.
-- **Aspecto.** El `style` del rótulo, o si no tiene, el de su ancla, indica un estilo de rótulo (véase Configuración › Páginas compuestas); sin estilo, el rótulo se compone con la letra del texto base. El halo perfila las letras por debajo de su relleno; la placa (`background`) rellena la caja que rodea el texto, ampliada con `padding`.
-- **Ajuste.** Si su ancla tiene `width`, el rótulo se corta entre palabras dentro de esa medida, nunca dentro de una palabra. Cuando una palabra es más ancha que la medida, todo el rótulo se compone más pequeño, hasta el `minScale` de su estilo; si aun así no cabe, se dibuja con su palabra más ancha cortada. Sin `width`, el rótulo ocupa una sola línea, salvo donde se corta con `\\`, como en un pie.
-- **Texto.** El texto entre corchetes es Markdown en línea y se compone como un pie: negrita, cursiva, chips, marcas de resaltado, referencias y fórmulas en línea. Un nombre de varias palabras es un solo rótulo, cualquiera que sea el orden de sus palabras en cada idioma: `::label[OCÉANO ATLÁNTICO]` y `::label[ATLANTIC OCEAN]` se colocan en la misma ancla. Los rótulos de derecha a izquierda se componen de derecha a izquierda; los chinos y japoneses se cortan entre caracteres.
-- **Salidas.** El canvas, el PDF, el visor HTML, el EPUB de maquetación fija y Folio dibujan los rótulos. En una página de derecha a izquierda, el rótulo se queda donde lo muestra la imagen.
-- **Vertical.** Con `writingMode: 'vertical-rl'` en el ancla (o en su estilo de rótulo), el rótulo se compone como una página vertical: los caracteres derechos, en celdas una debajo de otra; las columnas, de derecha a izquierda; las palabras latinas y los números largos, girados de lado, y los números cortos, en una sola celda. `width` pasa a ser entonces una fracción de la altura de la imagen (la longitud de una columna), y un rótulo chino o japonés se reparte en más columnas. `align` actúa a lo largo de la columna (`start` es su extremo superior); `verticalAlign`, a lo ancho de las columnas (`top` es la primera, la de la derecha), y `rotate` gira el rótulo además. En la página en espejo de un libro de derecha a izquierda se lee igual, hacia abajo por sus columnas y con los caracteres derechos, en el mismo lugar de la imagen (desde postext 1.40).
-- **Comprobaciones.** Un rótulo que sigue siendo más ancho que su medida con el `minScale` de su estilo da el aviso `labelOverflow`; si las líneas de dos rótulos se tocan, el posterior da `labelOverlap`. Ambos se comprueban en cada edición, así que una traducción con palabras más largas muestra dónde necesita sitio. La paleta de una parte (`:::part{palette="…"}`) cambia el color de los rótulos de sus páginas, igual que el de los pies. La comprobación de contraste mide el rótulo sobre su placa o, si no la tiene, sobre su halo; un rótulo puesto directamente sobre la imagen se omite, porque su fondo es la propia imagen. La verificación previa a la impresión (preflight) también revisa los rótulos: la letra pequeña en colores de proceso, las tintas y la distancia al corte.
-- **En una doble página.** Una figura que cruza el lomo de una doble página (un marco con `crossGutter: true`) pinta una mitad en cada página, así que un rótulo que entrara en la banda del lomo quedaría cortado por el pliegue y no se leería en ninguna de las dos. Ese rótulo se desplaza en horizontal hasta el borde de la banda, del lado en que está el punto de su ancla, y conserva su altura; un punto justo sobre el lomo va a la primera página, como un marco. Un ancla con `gutter: 'cross'` conserva su sitio, para un título que se extiende por las dos páginas. Los bordes exteriores de la hoja no se tocan: un rótulo que sobrepasa el corte se corta igual que la imagen. Desde postext 1.43.
+- **Posición y giro.** Cada rótulo se coloca en el punto de su ancla expresado como fracción de la imagen completa; así, aunque la imagen se escale o se recorte a su zona segura, el rótulo sigue clavado a su detalle gráfico. `align` determina qué lado del rótulo coincide con el punto y `verticalAlign` qué borde queda a esa altura. Los valores `start` y `end` respetan la dirección de escritura del propio rótulo (en árabe, `start` es el borde derecho). Con `rotate` puedes girarlo alrededor del punto en sentido horario y en cualquier ángulo —ideal para nombres de ríos o cordilleras—.
+- **Aspecto visual.** El rótulo toma su `style` propio o, si no lo indica, el de su ancla (consulta [Configuración › Páginas compuestas](/es/docs/configuration-composed-pages#estilos-de-rótulo)); si ninguno tiene estilo, usa la tipografía del texto base. El halo contornea las letras por detrás de su relleno para ganar legibilidad sobre fondos complejos, mientras que la placa (`background`) pinta una caja rellena detrás del texto ampliada con `padding`.
+- **Ajuste de anchura.** Si el ancla define `width`, el rótulo salta de línea entre palabras dentro de ese límite sin partir nunca una palabra. Si una sola palabra supera ese ancho, Postext reduce todo el rótulo proporcionalmente hasta el `minScale` de su estilo; si aun así no entra, parte esa palabra más ancha. Sin `width`, el rótulo se compone en una sola línea salvo donde indiques saltos explícitos con `\\`.
+- **Formato e idiomas.** El texto admite todo el Markdown en línea de un pie: negrita, cursiva, chips, resaltados, referencias y fórmulas. Un rótulo de varias palabras se gestiona como una única unidad sea cual sea el orden sintáctico de cada idioma (`::label[OCÉANO ATLÁNTICO]` y `::label[ATLANTIC OCEAN]` comparten la misma ancla). Los textos de derecha a izquierda se componen en sentido RTL y los chinos o japoneses pueden partir entre caracteres.
+- **Salidas compatibles.** Los rótulos se dibujan en el canvas, en PDF, en el visor HTML, en EPUB de maquetación fija y en Folio. En una página reflejada de derecha a izquierda, el rótulo permanece anclado a su sitio exacto sobre la imagen.
+- **Escritura vertical.** Con `writingMode: 'vertical-rl'` en el ancla o en el estilo, el rótulo se compone en vertical: caracteres erguidos uno debajo de otro, columnas de derecha a izquierda, palabras latinas y números largos girados de lado, y números cortos encajados en una celda. En este modo, `width` representa una fracción de la altura de la imagen (la longitud de columna) y un rótulo CJK se reparte en varias columnas. `align` actúa a lo largo de la columna (`start` arriba), `verticalAlign` a lo ancho (`top` en la columna derecha) y `rotate` añade un giro adicional. En páginas reflejadas de derecha a izquierda conserva intacta su lectura vertical en la misma posición de la imagen (desde postext 1.40).
+- **Revisiones automáticas.** Si un rótulo sigue excediendo su `width` incluso en `minScale`, salta `labelOverflow`; si las líneas de dos rótulos se solapan, el segundo emite `labelOverlap`. Ambas comprobaciones corren por separado en cada edición para detectar de inmediato dónde una traducción necesita más espacio. La paleta de una parte (`:::part{palette="…"}`) recolora los rótulos igual que los pies. La comprobación de contraste evalúa el texto frente a su placa o, en su defecto, frente a su halo (se omite si va directamente sobre la imagen). Además, la verificación previa a impresión (preflight) revisa también tipografía pequeña en cuatricromía, tintas y distancia a la línea de corte.
+- **En dobles páginas.** Cuando una figura atraviesa el lomo (`crossGutter: true`), cada mitad se imprime en una página y cualquier rótulo que pisara la banda del pliegue quedaría ilegible. Postext lo desplaza automáticamente en horizontal hacia el borde seguro del lado donde cae su ancla, manteniendo su altura (si el punto cae justo sobre el lomo, pasa a la primera página, igual que un marco). Si quieres que un rótulo cruce el pliegue deliberadamente —como un gran título panorámico—, configura `gutter: 'cross'` en su ancla. Los bordes exteriores no se desplazan: si un rótulo sobresale del corte, se recorta junto con la imagen. Disponible desde postext 1.43.
 
 ### Líneas de referencia, leyendas y símbolos
 
-Desde postext 1.48, un rótulo puede quedar apartado de lo que nombra, un rótulo puede ser la leyenda de un mapa, y un rótulo, un pie o una celda de tabla pueden llevar símbolos.
+Desde postext 1.48, puedes apartar un rótulo del punto al que se refiere uniéndolo con una línea guía, montar leyendas alineadas para mapas e insertar símbolos gráficos en línea.
 
-**Líneas de referencia.** El `labelAt` de un ancla aparta su rótulo del punto (un nombre en el mar, una nota en el margen de un esquema), y una línea de referencia une el rótulo con el punto. Su aspecto es el `leader` del estilo de rótulo (véase [Configuración › Estilos de rótulo](/es/docs/configuration-composed-pages#estilos-de-rótulo)); el Markdown solo la activa o la quita en un rótulo concreto:
+**Líneas de referencia.** Cuando el espacio sobre un detalle gráfico es demasiado estrecho, define `labelAt` en el ancla para desplazar el texto a una zona despejada (por ejemplo, sobre el mar o en el margen de un esquema) y conectarlo con una línea de referencia. El aspecto de la línea lo define `leader` en el estilo de rótulo (consulta [Configuración › Estilos de rótulo](/es/docs/configuration-composed-pages#estilos-de-rótulo)); desde el Markdown solo decides si activar o suprimir la línea en un rótulo puntual:
 
 ```md
 :::figure{resource="relieve" slot="mapa"}
@@ -79,11 +79,11 @@ Desde postext 1.48, un rótulo puede quedar apartado de lo que nombra, un rótul
 :::
 ```
 
-`leader` con cualquier valor que no sea `none`, `false` u `off` la activa; sin el atributo decide el `leader` del ancla y, si tampoco lo hay, un rótulo apartado de su punto lleva línea cuando su estilo tiene `leader`. La nota de un marco también puede señalar un lugar de la imagen: un [conector](/es/docs/configuration-composed-pages#conectores) cuyo extremo nombra un ancla de la imagen (`anchor: 'lake'`). El aspecto decide las marcas y la tinta: un anillo en el punto (`endCap: 'ring'`) deja ver el lugar que nombra, y un color translúcido o un `opacity` dejan ver la imagen a través de la línea (desde postext 1.49).
+Escribir `leader` (con cualquier valor distinto de `none`, `false` u `off`) fuerza la línea; si omites el atributo, decide el `leader` del ancla y, si tampoco se fija allí, todo rótulo apartado de su punto dibuja línea siempre que su estilo incluya `leader`. También puedes conectar una nota situada en un marco externo con un punto concreto de la imagen usando un [conector](/es/docs/configuration-composed-pages#conectores) que apunte al ancla (`anchor: 'lake'`). Desde postext 1.49, el estilo permite remates como un anillo abierto (`endCap: 'ring'`) que no tapa el punto señalado, así como colores translúcidos u `opacity` para dejar transparentar el dibujo bajo la línea.
 
-**Rótulos de varias líneas.** `:::label{at="…" style="…"}` … `:::`, dentro de un `:::figure`, escribe un rótulo línea a línea: cada línea del original que no está en blanco es una línea del rótulo, así que una leyenda o una dirección no necesitan `\\` al final de cada línea. El primer `:::` cierra el rótulo, y el siguiente, la figura. `::label[…]` sigue siendo un rótulo de una sola línea, que solo se corta donde pone `\\`.
+**Rótulos de varias líneas.** Si necesitas varias líneas seguidas —una dirección, una ficha breve o una leyenda—, usa la forma de bloque `:::label{at="…" style="…"}` … `:::` dentro de `:::figure`. Cada línea no vacía se convierte en una línea del rótulo sin tener que añadir `\\` al final. El primer `:::` cierra el rótulo y el siguiente cierra la figura. La sintaxis en línea `::label[…]` sigue reservada para rótulos de una sola línea (salvo saltos explícitos con `\\`).
 
-**Leyendas.** Un rótulo con un estilo de `kind: 'legend'` es la leyenda de un mapa: cada línea es una fila, y el símbolo que abre la fila ocupa una columna tan ancha como el símbolo más ancho, de modo que las palabras de todas las filas empiezan en el mismo borde. Escribe el símbolo al principio de cada línea:
+**Leyendas.** Si el estilo del rótulo tiene `kind: 'legend'`, cada línea se trata como una fila de leyenda: el símbolo inicial de cada fila se alinea en una columna tan ancha como el símbolo más ancho, de modo que todas las descripciones arrancan limpiamente en la misma vertical.
 
 ```md
 :::figure{resource="mapa-politico" slot="mapa"}
@@ -97,7 +97,7 @@ Desde postext 1.48, un rótulo puede quedar apartado de lo que nombra, un rótul
 :::
 ```
 
-**Símbolos.** `:icon[alt]{…}` pone un símbolo pequeño en la línea, apoyado en la línea de base:
+**Símbolos.** La directiva `:icon[alt]{…}` inserta un pequeño icono apoyado en la línea de base del texto:
 
 <table>
   <thead>
@@ -107,36 +107,46 @@ Desde postext 1.48, un rótulo puede quedar apartado de lo que nombra, un rótul
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>resource="…"</code></td><td>Un recurso de mapa de bits o SVG, con sus proporciones.</td></tr>
-    <tr><td><code>glyph="…"</code></td><td>Un carácter, en la letra del texto o en la que nombra <code>font="…"</code>.</td></tr>
-    <tr><td><code>line="solid|dashed|dotted"</code></td><td>Una muestra de línea, el doble de larga que de alta: una frontera o una carretera en una leyenda.</td></tr>
-    <tr><td><code>color="…"</code></td><td>Un color hexadecimal o una entrada de la paleta: el tono de un carácter, una línea o una imagen.</td></tr>
-    <tr><td><code>size="…"</code></td><td>La altura del símbolo en em del texto. Por defecto <code>0.75</code>, la altura de una mayúscula.</td></tr>
+    <tr><td><code>resource="…"</code></td><td>Inserta un recurso de mapa de bits o SVG respetando sus proporciones.</td></tr>
+    <tr><td><code>glyph="…"</code></td><td>Dibuja un carácter usando la fuente del texto o la indicada en <code>font="…"</code>.</td></tr>
+    <tr><td><code>line="solid|dashed|dotted"</code></td><td>Traza una muestra de línea el doble de larga que de alta, perfecta para carreteras o fronteras en una leyenda.</td></tr>
+    <tr><td><code>color="…"</code></td><td>Aplica un color hexadecimal o una entrada de la paleta al glifo, la línea o la imagen.</td></tr>
+    <tr><td><code>size="…"</code></td><td>Fija la altura del símbolo en unidades <code>em</code> respecto al texto. Por defecto es <code>0.75</code> (la altura aproximada de una mayúscula).</td></tr>
   </tbody>
 </table>
 
-El primero que se escribe de `resource`, `glyph` y `line` decide el tipo; sin ninguno de ellos, la directiva sigue siendo texto. El texto entre corchetes es el texto alternativo del símbolo: los lectores de pantalla, el PDF etiquetado y el texto alternativo de la imagen lo leen en su lugar, y un símbolo con los corchetes vacíos es decoración. Los símbolos se leen en los rótulos de figura y en todos los textos breves de un recurso: pies, notas y celdas de tabla. En esta versión no se leen en el texto corrido, en los encabezados ni en los textos de diseño.
+El primer atributo presente entre `resource`, `glyph` y `line` determina el tipo de símbolo; si no indicas ninguno, la directiva se imprime como texto normal. El texto entre corchetes actúa como texto alternativo para lectores de pantalla, PDF etiquetado y el atributo `alt` de la imagen; dejar los corchetes vacíos (`:icon[]{…}`) indica que es puramente decorativo.
+
+Los símbolos funcionan en rótulos de figura y en textos breves ligados a recursos y tablas (pies, notas y celdas de tabla). En la versión actual no se interpretan en texto corrido, encabezados ni textos de diseño.
 
 ### labelAnchorUnknown
 
-El `at` de un `::label` remite a un ancla que no existe en el recurso de la figura. El rótulo no se dibuja; el EPUB de maquetación fluida lo sigue incluyendo en la lista y el texto alternativo de la imagen lo menciona. El aviso indica el recurso, el ancla, las anclas que sí tiene el recurso (`known`), el idioma, la página y el rango de origen del texto del rótulo. Corrige el id del ancla, añade el ancla al recurso o coloca el rótulo con `at="x% y%"`.
+El atributo `at` de un `::label` nombra un ancla que no existe en el recurso de la figura. Ese rótulo no se pinta sobre la imagen, aunque el EPUB de maquetación fluida lo conserva en su lista y lo menciona en el texto alternativo. El aviso informa del recurso, el ancla buscada, las anclas disponibles (`known`), el idioma, la página y el rango de origen del rótulo. Para resolverlo, corrige el nombre del ancla, créala sobre el recurso o sustitúyela por coordenadas porcentuales (`at="x% y%"`).
 
-En el panel **Revisión** del Sandbox, el aviso lleva al rótulo en el panel **Texto**, y su botón de la chincheta abre las anclas de la imagen con ese nombre listo para colocarlo: basta un clic en la imagen para añadir el ancla.
+En el panel **Revisión** del Sandbox, hacer clic en el aviso te lleva al rótulo en el panel **Texto**, y el botón de la chincheta abre el editor de anclas con ese nombre ya preparado: te bastará un clic sobre la imagen para colocarla.
 
 ### anchorUnlabelled
 
-Un ancla del recurso de la figura tiene un estilo de rótulo, pero en este idioma ningún `::label` de la figura se coloca en ella: el mapa tiene sitio para una palabra que esta edición no pone. Es una nota; `postext check` la muestra como `info`. Las anclas sin estilo, como la de un personaje de cómic, no dan aviso. El aviso indica el recurso, el ancla, su estilo, el idioma, la página y el rango de origen de la figura. Escribe el rótulo en el Markdown de este idioma o quita el estilo del ancla.
+Un ancla del recurso tiene asignado un estilo de rótulo, pero ningún `::label` de esta edición la utiliza: en la práctica, significa que el mapa tiene un hueco rotulable que se ha quedado sin texto en este idioma. Es un aviso informativo (`info` en `postext check`). Las anclas sin estilo —como las usadas para señalar personajes en un cómic— no lo disparan. Indica recurso, ancla, estilo, idioma, página y rango de origen de la figura. Puedes añadir el rótulo faltante en el Markdown o quitar el estilo del ancla si ya no lo necesitas.
 
-En el panel **Revisión** lleva a la figura en el panel **Texto**, y su botón de la chincheta abre las anclas de la imagen por esa ancla.
+En el panel **Revisión** te lleva directamente a la figura en el panel **Texto**, y el botón de la chincheta abre la imagen enfocada en esa ancla.
 
 ### labelOverflow
 
-Un rótulo sigue siendo más ancho que el `width` de su ancla incluso en la escala más pequeña que permite su estilo de rótulo (`minScale`): se dibuja a esa escala y sobrepasa su medida. El aviso indica el recurso, el texto del rótulo, su ancla (ninguna si el rótulo se coloca con porcentajes), el ancho asignado, la escala alcanzada, el idioma, la página y el rango de origen del texto del rótulo. Se comprueba en cada edición, así que en un idioma de palabras más largas puede desbordarse donde en otro no. Ensancha el `width` del ancla, acorta la palabra en el Markdown de esta edición o baja el `minScale` del estilo de rótulo. Un rótulo chino o japonés se corta entre caracteres y no se desborda de esta forma. Desde postext 1.39.
+El texto del rótulo sigue siendo más ancho que el `width` de su ancla incluso tras reducirlo hasta el `minScale` permitido por su estilo: se dibuja en esa escala mínima, pero rebasa el ancho asignado. El aviso informa del recurso, el texto, su ancla (si tiene), el ancho previsto, la escala alcanzada, el idioma, la página y el rango de origen. Al comprobarse en cada edición, avisa enseguida cuando una traducción tiene palabras más largas.
+
+Para solucionarlo, ensancha el `width` del ancla, busca una redacción más breve en esa edición o baja el `minScale` del estilo. Los rótulos en chino o japonés parten entre caracteres y no sufren este desbordamiento. Disponible desde postext 1.39.
 
 ### labelOverlap
 
-Dos rótulos de una misma figura se tocan; si un rótulo tiene placa, cuenta la placa. El aviso aparece en el rótulo posterior, según el orden en que están escritos, con el texto del primer rótulo anterior que toca y el número total de rótulos anteriores con los que choca. La prueba usa la caja de cada línea, girada con el rótulo, de modo que el espacio junto a una línea corta queda libre; además, tolera que dos líneas se solapen hasta una octava parte de la altura de una línea. Se comprueba en cada edición. Mueve una de las anclas, estrecha el `width` de un rótulo para que se corte en más líneas o acorta las palabras en el Markdown de esta edición. En el panel **Revisión** del Sandbox, el botón de la chincheta abre las anclas de la imagen por el ancla del rótulo. Desde postext 1.39. Con `overlap: 'allow'` en un ancla o en su estilo de rótulo, un rótulo que en el original se imprime tocando a sus vecinos (un mapa denso) queda fuera de la comprobación, y no se avisa de ninguna pareja en la que participe. Desde postext 1.42. Las zonas `avoid` de una imagen representan los símbolos de un mapa: rectángulos, en fracciones de la imagen, que se dibujan sobre sus puntos e iconos en el modo **Zonas libres** de las marcas de la imagen. Un rótulo que invade una de ellas da el mismo aviso, que menciona `symbol 2` en lugar de otro rótulo (`withSymbol` en los datos), y `overlap: 'allow'` deja el rótulo fuera de las dos comprobaciones. Desde postext 1.42.
+Dos rótulos de la misma figura chocan entre sí (si alguno lleva placa, se tiene en cuenta la caja de la placa). El aviso se muestra sobre el segundo rótulo según su orden en el Markdown, indicando el texto del primer rótulo que toca y con cuántos rótulos anteriores se solapa.
+
+La detección evalúa la caja exacta de cada línea —girada junto con el rótulo, de modo que el espacio libre junto a líneas cortas no genera falsos positivos— y permite un solapamiento mínimo de hasta un octavo de la altura de línea. Se comprueba en cada idioma por separado. Para corregirlo, desplaza una de las anclas, reduce el `width` de un rótulo para que parta en más líneas o acorta el texto. Desde el panel **Revisión**, el botón de la chincheta te lleva directamente al ancla del rótulo. Disponible desde postext 1.39.
+
+Si en un mapa denso quieres aceptar un toque puntual sin alertas, añade `overlap: 'allow'` en el ancla o en su estilo de rótulo (desde postext 1.42) para excluirlo de la comprobación. Asimismo, las zonas `avoid` de una imagen —rectángulos en fracciones de la imagen definidos sobre puntos e iconos en el modo **Zonas libres**— protegen los símbolos del propio mapa: si un rótulo invade una de ellas, salta este mismo aviso mencionando `symbol 2` en lugar de otro rótulo (`withSymbol` en los datos), y `overlap: 'allow'` también exime de esa comprobación (desde postext 1.42).
 
 ### figureWordsShared
 
-Una `:::figure` da textos (`alt`, `caption` o `note`) a un recurso al que una figura anterior del mismo capítulo ya había dado los suyos, y son distintos. Las páginas muestran los textos de la primera figura y omiten estos. El aviso indica el recurso, los textos omitidos y el rango de origen del primero de ellos; una figura posterior que no da textos propios no causa ningún problema. Dale a la figura un recurso propio: un segundo recurso que apunte al mismo archivo de imagen, con su propio pie, número y anclas. En el panel **Revisión** del Sandbox aparece en el grupo **Figuras y tablas**. Desde postext 1.42.
+Una `:::figure` intenta asignar textos propios (`alt`, `caption` o `note`) a un recurso que ya recibió textos distintos en una figura anterior del mismo capítulo. En la maquetación prevalecen los textos de la primera figura y los nuevos se descartan.
+
+El aviso detalla el recurso afectado, los campos ignorados y el rango de origen del primero de ellos (reutilizar el recurso sin declarar textos propios no genera ningún aviso). Para usar un pie o nota distintos con la misma imagen, define un segundo recurso que apunte al mismo archivo de imagen con su propio pie, número y anclas. En el panel **Revisión** del Sandbox aparece bajo **Figuras y tablas**. Disponible desde postext 1.42.

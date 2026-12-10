@@ -3,58 +3,60 @@
 export const metadata = {
   title: 'InDesign: import, export and porting',
   sidebarTitle: 'InDesign',
-  description: 'The two ways to bring an InDesign book into Postext, the IDML importer that copies what the document holds and the agent skill that works out its layout rules, when to use each, and how the IDML exporter hands a book back to InDesign',
+  description: 'Bring Adobe InDesign books into Postext—comparing the deterministic IDML importer with the rule-inferring postext-port agent skill—and export composed Postext books back to IDML for finishing in InDesign',
   lang: 'en',
   lastUpdated: '2026-11-14',
   readingTime: '9 min',
   order: 52,
-  plainSummary: "Postext can bring a book made in InDesign into Postext in two ways. The importer copies what the InDesign file holds: every page, frame and style as it is. It is quick, but the result is a copy of the old pages, hard to change and to translate. The agent skill studies the file, the printed PDF, the fonts and the pictures, works out the rules the designer followed and rebuilds the book from them, with the text free to flow. That gives a better book, so it is what we recommend. This page explains both ways, when each one fits, and how Postext sends a finished book back to InDesign.",
+  plainSummary: "Postext gives you two ways to bring an Adobe InDesign book into your workflow. The built-in importer copies every page, frame, and style from an IDML file in seconds, giving you an immediate replica that stays tied to the original fixed pages. By contrast, the agent skill studies the IDML file, printed PDF, fonts, and linked artwork to infer the designer's layout rules and rebuild the book as clean, reflowable Markdown. Because a rule-based book is far easier to edit, translate, and republish, we recommend the agent skill for any living publication. This guide explains both options, when each fits best, and how to export a Postext book back to InDesign whenever a designer needs to finish it there.",
 };
 
 # InDesign: import, export and porting
 
-**A book made in InDesign can come into Postext by copying its pages or by working out its design. We recommend working out the design.**
+**You can bring an InDesign book into Postext either by copying its pages verbatim or by reconstructing its underlying design rules. For any living book, reconstruct the rules.**
 
-Postext reads and writes InDesign Markup packages (`.idml`), the file InDesign saves with **File › Save As › InDesign Markup (IDML)**. Three tools use them:
+Postext reads and writes InDesign Markup Language packages (`.idml`), created in InDesign via **File › Save As › InDesign Markup (IDML)**. Three distinct tools bridge the two worlds:
 
-- the **importer**, which turns an `.idml` into a Postext book;
-- the **agent skill** [`postext-port`](/en/docs/skill), which ports a book from all its sources, the `.idml` among them;
-- the **exporter**, which writes a Postext book as an `.idml` for a designer to finish in InDesign.
+- the **importer**, which converts an `.idml` file straight into a Postext project;
+- the **agent skill** [`postext-port`](/en/docs/skill), which ports a book from its full packaged source—including the `.idml`, print PDF, fonts, and artwork;
+- the **exporter**, which turns a composed Postext book into an `.idml` package for a designer to polish in InDesign.
 
-The importer and the skill both bring a book in, and they do not give the same book. This page explains the difference so you can choose.
+Both the importer and the skill bring an InDesign book into Postext, yet they produce very different results. Understanding that difference makes it easy to pick the right tool for the job.
+
+<Illustration name="InDesignRoundTrip" data='{"title":"Round-trip workflow between Adobe InDesign (IDML) and Postext","desc":"Import InDesign IDML packages into Markdown and preset.json, or export a Postext-composed book back to IDML.","caption":"No need to start from scratch or stay locked in: move freely in and out of InDesign whenever needed.","indesignTitle":"Adobe InDesign (.idml)","indesignItems":["Spreads, styles, and frames","Images and typefaces","Traditional layout workflows"],"importArrow":"import IDML →","exportArrow":"← export IDML","postextTitle":"Postext project","postextItems":["Clean Markdown chapters","Open rules in preset.json","PDF, web, EPUB, and AI output"]}' />
 
 <YouTubeVideo film="indesign" />
 
 ## Two ways into Postext
 
-An InDesign document is a set of pages that someone made by hand. The designer followed rules, such as a type size, a grid, the way a chapter opens, where a box goes and how a caption sits under its figure. The `.idml` keeps the result of applying those rules, frame by frame, and does not record the rules themselves.
+An InDesign document is a collection of hand-crafted pages. Along the way, the designer applied implicit typographic rules: a baseline grid, type hierarchy, chapter openers, callout placement, and caption spacing. Yet an `.idml` file stores only the *outcome* of those decisions frame by frame—not the rules themselves.
 
-**The importer copies the result.** It reads the package and writes what it finds: each frame where it stood, each style with its values, each picture and table as a resource. Nothing is guessed, and the same file always gives the same book. Like the HTML of a web page, the copy shows the pages without the reasoning behind them. A frame placed by eye stays at its coordinates, a heading pushed down with an empty paragraph keeps the empty paragraph, and a local override stays an override. The book looks like the source, and it keeps the source's craft.
+**The importer copies the outcome.** It parses the package deterministically and reproduces exactly what is on the page: each frame at its coordinates, each style with its properties, and each image or table as a resource. Nothing is inferred, so running the same file always produces identical output. Much like inspecting raw HTML without the design system behind it, the copy preserves visual fidelity along with every manual workaround: a frame nudged by eye stays pinned to its coordinates, a heading pushed down with a blank paragraph keeps that blank paragraph, and local formatting overrides remain overrides.
 
-**The skill works out the rules.** An agent reads the whole source: the `.idml`, the print PDF, the fonts and the artwork. It measures the pages and writes down the rules they follow, such as the trim and margins, the baseline grid, the type roles, the openers, the running heads, the box families and where floats go. It then writes the text as reflowable Markdown that carries no page positions, and sets the design in the configuration from those rules. Postext lays the pages out from the rules, so the book can be edited, translated and set at another size, and it still looks like the original.
+**The agent skill recovers the design rules.** Rather than stopping at the `.idml`, the agent examines the complete source package—the `.idml`, print PDF, fonts, and linked artwork. It measures trim, margins, baseline grid, type roles, chapter openers, running heads, box families, and float patterns, then encodes them as reusable Postext configuration rules. The prose moves into clean, reflowable Markdown completely decoupled from page coordinates. Because Postext composes pages from those rules, you can revise text, translate editions, or change trim sizes while keeping the original publication's character intact.
 
 <table>
   <thead>
     <tr><th></th><th>Importer</th><th>Agent skill</th></tr>
   </thead>
   <tbody>
-    <tr><td>Reads</td><td>The <code>.idml</code> and its linked pictures</td><td>The <code>.idml</code>, the print PDF, the fonts and the linked artwork (<code>.ai</code>, <code>.psd</code>, <code>.eps</code>, <code>.tif</code>)</td></tr>
-    <tr><td>Method</td><td>Deterministic: copies what the document holds</td><td>Inference: measures the pages and works out the rules</td></tr>
-    <tr><td>Text</td><td>Bound to the document's frames (<code>--layout pages</code>) or flowing under its styles (<code>--layout flow</code>)</td><td>Reflowable Markdown with directives, free of page positions</td></tr>
-    <tr><td>Design</td><td>The values of the document's styles and frames</td><td>A configuration of rules: grid, type roles, openers, running heads, boxes, floats, page templates for composed pages</td></tr>
-    <tr><td>Time</td><td>Seconds</td><td>Hours for a book, with an agent and checks against the PDF</td></tr>
-    <tr><td>Result</td><td>A replica, with a report of what was lost</td><td>A Postext book that behaves like the original</td></tr>
+    <tr><td>Reads</td><td>The <code>.idml</code> and its linked images</td><td>The <code>.idml</code>, print PDF, fonts, and linked artwork (<code>.ai</code>, <code>.psd</code>, <code>.eps</code>, <code>.tif</code>)</td></tr>
+    <tr><td>Method</td><td>Deterministic: copies what the document stores</td><td>Inference: measures pages and reconstructs design rules</td></tr>
+    <tr><td>Text</td><td>Bound to document frames (<code>--layout pages</code>) or flowing under document styles (<code>--layout flow</code>)</td><td>Reflowable Markdown with directives, free of fixed page positions</td></tr>
+    <tr><td>Design</td><td>Direct copies of the document's styles and frame geometry</td><td>Rule-based configuration: grid, type roles, openers, running heads, boxes, floats, and composed-page templates</td></tr>
+    <tr><td>Time</td><td>Seconds</td><td>Hours for a full book, with agent iteration and page-by-page PDF verification</td></tr>
+    <tr><td>Result</td><td>A faithful replica plus a compatibility report</td><td>A native Postext book that behaves like the original</td></tr>
   </tbody>
 </table>
 
-**Use the skill by default.** It is the right route for any book you will keep: a book you will revise, translate, set at another trim or publish as EPUB as well as print.
+**Reach for the skill by default.** It is the right path for any publication you plan to maintain—anything you will revise, translate, re-set at another trim size, or publish to EPUB alongside print.
 
-**Use the importer** when a copy is the goal:
+**Use the importer** when a direct copy is what you actually want:
 
-- **A book that Postext exported.** An `.idml` written by Postext comes back with the same lines and the same pages, so a designer's InDesign changes return to the book.
-- **A quick look.** The import report lists the document's pages, stories, styles, fonts, pictures and tables in seconds, before you decide anything.
-- **A fixed page kept as it is.** A poster, a form, a single spread or a short brochure that will not be edited or reflowed.
-- **The first step of a port.** The skill itself can run the importer to get an inventory and a first draft, then correct it; see [below](#how-the-skill-uses-the-importer).
+- **Round-tripping a Postext export.** An `.idml` originally exported by Postext returns with its lines and pages intact, bringing a designer's InDesign tweaks straight back into Postext.
+- **Quick triage and inventory.** In seconds, the import report tallies pages, stories, styles, fonts, images, tables, and potential gaps before you commit to a full port.
+- **One-off fixed layouts.** Posters, forms, single spreads, or short brochures that will stay frozen rather than edited or reflowed.
+- **Kicking off a full port.** The skill itself can run the importer first for a fast inventory and rough draft before refactoring it into rules—see [below](#how-the-skill-uses-the-importer).
 
 ## The importer
 
@@ -65,53 +67,59 @@ postext import-idml book.idml --report --json
 postext import-idml package.zip -o book.postext
 ```
 
-The same import runs in the Sandbox, under **Books › New › New book from an InDesign document (IDML)** (see [Importing an InDesign document](/en/docs/indesign#importing-an-indesign-document)), which also opens a zipped InDesign package under **New book from an InDesign package (.zip)** and takes its fonts and linked pictures from it, and in code with `idmlToPostext` from the `postext-idml` package (see [Programmatic usage › InDesign packages](/en/docs/configuration-programmatic-usage#indesign-packages-postext-idml)). Every option of the command is in [Command line › import-idml](/en/docs/command-line#import-idml).
+You can invoke the same importer in three places: on the command line via [`postext import-idml`](/en/docs/command-line#import-idml), inside the Sandbox via **Books › New › New book from an InDesign document (IDML)** (or **New book from an InDesign package (.zip)** to pull fonts and linked images straight from a zipped package; see [Importing an InDesign document](/en/docs/indesign#importing-an-indesign-document)), and programmatically via `idmlToPostext` in `postext-idml` (see [Programmatic usage › InDesign packages](/en/docs/configuration-programmatic-usage#indesign-packages-postext-idml)).
 
 ### Importing an InDesign document
 
-**New book from an InDesign document (IDML)**, in the **New** menu of the Books panel, reads an `.idml` file in the browser and opens a dialog. It shows what the document holds: its pages and their size, its stories, the fonts it names, its pictures, linked and embedded, and its tables. **Layout** chooses between **Composed pages**, where every page keeps its frames where the document has them, and **Flowing book**, where the text runs through pages the book's design makes; **Automatic** leaves the choice to the importer, which gives its reason. An `.idml` does not carry the pictures it links to: choose the files, or the folder that holds them, and each one is matched by its file name. The import report follows every choice: a verdict, the counts, what was lost, approximated or noted, each with a count and an example, the fonts the book needs and the links still missing. **Create the book** adds the result to your books and opens it, and the books you had stay as they are. An `.indd` file is refused with a message that says to save it as IDML from InDesign. The command line does the same import with [`postext import-idml`](/en/docs/command-line#import-idml). The import is a copy of the document's pages; for a book you will keep, the [agent skill](/en/docs/skill) works out its layout rules instead (see [The skill](/en/docs/indesign#the-skill)).
+In the Sandbox, **Books › New › New book from an InDesign document (IDML)** parses an `.idml` file directly in your browser and opens an interactive import dialog. It previews the document's contents—page count and dimensions, stories, referenced fonts, linked and embedded images, and tables—and lets you choose a **Layout** mode: **Composed pages** (preserving every frame in place), **Flowing book** (reflowing text through design-driven pages), or **Automatic** (letting the importer choose and explain why).
 
-**New book from an InDesign package (.zip)** takes the folder InDesign's **File › Package** makes, zipped, with **Include IDML** ticked. When the package holds more than one IDML document, a dialog asks which one becomes the book. The import dialog then works as above, with what the package adds. Its linked pictures are taken from it, matched by file name and, between files of the same name, by folder. The font files of `Document fonts` go into the book: each face is matched to the one the document names by its PostScript name, so the text is set in the original faces. The report lists the fonts the package carries and the faces it has no file for, and names any font file the book cannot carry (Type 1, a Mac suitcase, a WOFF 1 file). A font collection (`.ttc`, `.otc`), the way macOS ships fonts such as PT Sans, is split into its faces: the ones the text is set in, with the other faces of their families, go into the book as single TrueType or OpenType files named after the face, and the collection's other faces are left out (since postext 1.83). A package that holds only an `.indd` is refused with a message that says how to get its IDML.
+Because a standalone `.idml` does not embed linked images, you can select image files or a links folder in the dialog to match them by filename. The import report updates live after every choice, displaying a verdict, element counts, any dropped, approximated, or notable features (with counts and concrete examples), required fonts, and still-missing links. Clicking **Create the book** adds and opens the new project without touching your existing books. Selecting a native `.indd` file prompts you to save it as IDML from InDesign first. The CLI runs the exact same workflow via [`postext import-idml`](/en/docs/command-line#import-idml). Remember that importing copies existing pages; for a publication you plan to maintain long-term, use the [agent skill](/en/docs/skill) to rebuild its layout rules instead (see [The skill](/en/docs/indesign#the-skill)).
+
+Choosing **New book from an InDesign package (.zip)** accepts the zipped folder produced by InDesign's **File › Package** (with **Include IDML** enabled). If the archive contains multiple IDML documents, Postext asks which one to open, then launches the same dialog with two extra conveniences:
+- **Automatic image linking:** linked images are pulled directly from the archive, matched by filename and disambiguated by folder when names collide.
+- **Bundled fonts:** font files from `Document fonts` are embedded in the book and matched to the document's referenced faces by PostScript name, preserving original typography. The report lists embedded fonts, missing faces, and unsupported formats (Type 1, Mac suitcases, WOFF 1). Font collections (`.ttc`, `.otc`)—such as macOS's bundled PT Sans—are unpacked automatically: faces used in the text along with sibling weights in their families become individual TrueType or OpenType files named after each face, while unused faces are omitted (since postext 1.83).
+
+Packages containing only an `.indd` file are rejected with instructions for exporting IDML.
 
 ### Pages or flow
 
-- **`--layout pages`** follows the document page for page. Each page becomes a [composed page](/en/docs/composed-pages) and each frame stays at its place, size and order, with a chain of linked frames kept as a chain. Use it for documents whose pages are each made by hand.
-- **`--layout flow`** writes the stories in reading order under the document's paragraph styles, and Postext sets them on pages the book's design makes. Use it for running text, such as a novel or an essay, where the pages only hold the text. Pages whose frames only read together are set whole (since postext 1.83.1). A page with no running text of its own, such as a cover or a part divider, becomes a [composed page](/en/docs/composed-pages) in the flow, its frames where InDesign has them and its shapes and pictures as decoration. A page whose running text starts under a title with a band, a picture or a filled frame is an opener: the title becomes a heading that opens the page, and its heading style's design draws the band, the kicker and any tab on the fore edge. The report lists them as `composedPagesInFlow` and `openerDesigns`.
-- **`auto`**, the default, picks one from the document and gives its reason.
+- **`--layout pages`** replicates the document page by page. Each page becomes a [composed page](/en/docs/composed-pages) retaining exact frame coordinates, sizes, stacking order, and threaded frame chains. Best for hand-composed layouts where every page is unique.
+- **`--layout flow`** extracts stories in reading order under the document's paragraph styles so Postext can compose them dynamically. Best for continuous prose such as novels and essays. Even in flow mode, tightly coupled spreads stay intact (since postext 1.83.1): pages without running prose—such as covers or part dividers—become inline [composed pages](/en/docs/composed-pages) with their shapes and images kept as decoration, while chapters opening beneath a banner, image, or filled header frame become styled chapter openers whose heading style draws the band, kicker, and fore-edge tab. The report lists these under `composedPagesInFlow` and `openerDesigns`.
+- **`auto`** (the default) inspects the document, selects the more appropriate mode, and explains its decision in the report.
 
 ### What comes through
 
-- Paragraph and character styles become the book's paragraph and heading styles, with their font, size, leading, indents, spacing, alignment, tab stops and colour.
-- Text with its emphasis, forced line breaks, tabs, footnotes, hyperlinks, ruby, emphasis marks and tate-chu-yoko.
-- Tables with their merged cells, header rows, insets and pictures in cells; pictures, anchored and placed; rules, rectangles and colour swatches.
-- Pages, their size and margins, master-page items and sections.
-- Text wrap. Text runs round a frame that wraps it. Behind an object whose wrap is **Jump Object**, the text frame is cut into linked frames above and below the object, with the wrap's top and bottom offsets, so the text stops above it and goes on below it as in InDesign; **Jump to Next Column** stops it above the object (since postext 1.82.2).
-- Spot swatches, as spot colours of the palette, each printing on its own plate. A spot ink with a finish becomes an entry of [`print.inks`](/en/docs/special-inks-die-cuts): the finish a Postext export recorded comes back as written, and any other is guessed from the ink's name (`PANTONE 871 C` metallic, `Varnish` a varnish) and listed under `inkFinishGuessed` for you to confirm with the printer (since postext 1.87.0).
-- The die line. The paths on a layer named as die lines are (Die line, Troquel, Stanzform…), or stroked with a `CutContour`, `Die` or `Dieline` swatch, on the pages or on their masters, become the book's [`dieCuts`](/en/docs/special-inks-die-cuts): each hole a shape placed on the first recto it cuts, with `leaves` when it goes through the next leaves too, and a trimmed edge as rounded `corners` or an `outline`. The swatch's name becomes `print.dieLine.ink`. The die paths are not copied as artwork (since postext 1.87.0).
+- **Styles:** paragraph and character styles translate into Postext paragraph and heading styles, preserving typeface, size, leading, indents, spacing, alignment, tab stops, and colour.
+- **Rich text:** emphasis, forced line breaks, tabs, footnotes, hyperlinks, ruby annotations, emphasis marks, and tate-chu-yoko.
+- **Objects and tables:** tables with merged cells, header rows, cell insets, and in-cell images; placed and anchored artwork; rules, rectangles, and colour swatches.
+- **Page structure:** trim dimensions, margins, master-page elements, and section starts.
+- **Text wrap:** text flows cleanly around wrapped frames. Behind objects set to **Jump Object**, Postext splits the text frame into linked frames above and below the object respecting its top and bottom offsets; **Jump to Next Column** stops the text cleanly above the object (since postext 1.82.2).
+- **Spot inks:** spot swatches become palette spot colours printing on their own separation plates. Spot inks with special finishes map to [`print.inks`](/en/docs/special-inks-die-cuts): finishes written by a Postext export return verbatim, while others are inferred from the swatch name (for instance, `PANTONE 871 C` as metallic, `Varnish` as varnish) and flagged under `inkFinishGuessed` so you can confirm them with your printer (since postext 1.87.0).
+- **Die lines:** paths on die-line layers (such as *Die line*, *Troquel*, or *Stanzform*) or stroked with `CutContour`, `Die`, or `Dieline` swatches—whether on document pages or masters—translate into [`dieCuts`](/en/docs/special-inks-die-cuts). Cutouts become shapes anchored on the first recto they pierce (with `leaves` when cutting through multiple leaves), while trimmed edges become rounded `corners` or an `outline`. The swatch name becomes `print.dieLine.ink`, and die paths are stripped from regular artwork (since postext 1.87.0).
 
 ### What it reports
 
-The `.idml` does not carry the fonts or the linked pictures. The importer lists the font families the book needs, which you then give to the build with `--font-dir`. It reads linked pictures from `--links` or from beside the file, and lists the ones it does not find. A zipped package carries both: on the command line (`postext import-idml package.zip`), in the Sandbox, and in code with `openIdmlArchive`, the importer takes the pictures from its `Links` folder and puts the font files of its `Document fonts` folder into the book.
+Because a standalone `.idml` excludes font files and linked images, the importer reports every required font family (supply them at build time via `--font-dir`), resolves linked images from `--links` or adjacent directories, and lists any missing files. Zipped InDesign packages solve both automatically: whether invoked via CLI (`postext import-idml package.zip`), the Sandbox, or `openIdmlArchive` in code, Postext reads artwork from `Links` and bundles fonts from `Document fonts`.
 
-InDesign can do things Postext has no equivalent for, such as text on a path, a rotated cell, a diagonal line in a cell, GREP and nested styles, or transparency effects. Each of these becomes a finding in the report, with a count and an example: a *loss* when it is left out, a *warning* when it is set close to the source (a table's footer rows, a gradient, a contour wrap). The report ends with a verdict:
+Certain InDesign-specific features have no direct Postext equivalent—text on a path, rotated table cells, diagonal cell rules, GREP and nested styles, or transparency blend effects. Every occurrence appears in the import report with a count and example, classified as either a *loss* (omitted) or a *warning* (approximated, such as table footer rows, gradients, or contour text wraps). Each report concludes with one of three verdicts:
 
-- **`faithful`**: nothing was lost or approximated. A book exported from Postext comes back faithful. Since postext 1.85.0 the export threads the running text of the pages laid out in columns through one story, a frame per column, and the importer reads it back as the flowing book it was: its paragraphs whole, its headings, its boxes and its figures with their captions where they stood. Its column guides are the page's columns, a side column included. Since postext 1.86.0 its running heads and page numbers come back as the book's header and footer, the chapter openers' own included, and the boxes floated into a side column (glosses) come back as floats of that column. The shapes Postext draws on each page are left out and reported as a loss (`pageArtInFlow`), so a book that has them comes back `lossy` as a flowing book; its design can draw them again. Exported with `--text frames` (a frame for each block, as before 1.85.0), it comes back as composed pages, each page with its frames where the export placed them, and the book's paragraph styles, character styles, boxes and pictures (since postext 1.84.0).
-- **`approximate`**: some things were set close to the source, and nothing was left out.
-- **`lossy`**: something was left out.
+- **`faithful`:** nothing was omitted or approximated. Books originally exported from Postext round-trip as `faithful`. Since postext 1.85.0, column-based running text exports as a single threaded story (one frame per column) and imports straight back as a flowing book—preserving whole paragraphs, headings, boxes, captioned figures, and column guides including side columns. Since postext 1.86.0, running heads and page numbers (including chapter-opener variants) restore cleanly as book headers and footers, and side-column glosses return as side-column floats. Custom per-page decorative shapes drawn by Postext are skipped in flow mode and reported as a loss (`pageArtInFlow`), making such books report `lossy` until regenerated by the design. Documents exported with `--text frames` (one frame per block, the pre-1.85.0 behaviour) round-trip as composed pages with their exact frame positions, styles, boxes, and images intact (since postext 1.84.0).
+- **`approximate`:** one or more features were approximated visually, with nothing dropped.
+- **`lossy`:** at least one feature had to be omitted.
 
 ### How close the copy is
 
-IDML stores the text and the frames, not the lines InDesign broke them into. Postext sets the lines again with its own composer, so a line of a document made in InDesign rarely ends on the same word. What should match is which text falls on which page. The importer is tested on a corpus of documents made in InDesign: a 15-page book, magazine pages, tables, links and notes, Japanese and Arabic, anchored objects and styles. On the six of them measured, 87 to 100 per cent of the words fall on the same page as in InDesign's own PDF (since postext 1.78).
+An IDML file records text and frame geometry—not InDesign's computed line breaks. Because Postext composes lines with its own Knuth–Plass engine, individual lines rarely break on the exact same word as InDesign; the right benchmark is pagination parity (which words land on which page). Against our benchmark corpus of real InDesign files—covering a 15-page book, magazine spreads, complex tables, links and notes, Japanese and Arabic layouts, anchored objects, and layered styles—87 to 100 per cent of words fall on the exact same page as InDesign's reference PDF across the six measured titles (since postext 1.78).
 
-A book that Postext exported keeps its lines. Every line of the export ends with a forced break, and the importer turns on [`bodyText.justifyHardBreaks`](/en/docs/configuration-text) so those lines stay justified.
+Books exported by Postext are the exception: because the exporter terminates every line with a forced break, the importer enables [`bodyText.justifyHardBreaks`](/en/docs/configuration-text) automatically so justified lines retain their exact original breaks.
 
 ## The skill
 
-The [agent skill](/en/docs/skill) ports a book in the steps that page describes: a brief, an inventory of the source, a sheet of measured facts, the configuration, the chapters, and checks of every page against the original. For an InDesign book, give it everything InDesign has.
+The [`postext-port` agent skill](/en/docs/skill) migrates a publication through a structured workflow: brief, source inventory, measured spec sheet, configuration rules, curated Markdown chapters, and page-by-page visual comparison. When porting from InDesign, give the agent everything InDesign packaged.
 
 ### The source folder
 
-In InDesign, **File › Package** gathers the document's fonts and linked pictures into one folder; tick **Include IDML** and **Include PDF (Print)**. Put that folder in the project as `source/`:
+In InDesign, run **File › Package** to collect fonts and linked assets into one folder, making sure both **Include IDML** and **Include PDF (Print)** are ticked. Drop that folder into your workspace as `source/`:
 
 ```
 my-book/
@@ -126,16 +134,18 @@ my-book/
       photo-12.psd
 ```
 
-- **The `.idml`** gives the text, the styles, the tables and the anchored pictures in story order. The skill reads it with its own `idml_extract.py`, which maps every paragraph style to a role.
-- **The print PDF** gives what the `.idml` lacks: where every line, box and figure landed on the printed page. The skill measures the grid, the margins and the openers there, and it compares its own pages with it at the end.
-- **The fonts** let Postext set the text in the original's faces, so the measurements hold. Check that their licence allows it; the skill asks when it cannot tell.
-- **The artwork** in `Links/` becomes the book's figures: Illustrator files as vector SVG, Photoshop and TIFF files as bitmaps.
+Each asset plays a distinct role during the port:
 
-Then ask the agent, for example: *"Port the InDesign book in `source/` to Postext: chapters 1 to 3 first, in Spanish, for print and EPUB."*
+- **The `.idml`** provides structured prose, style names, tables, and anchored figures in true story order, parsed by the skill's `idml_extract.py` script to map paragraph styles to semantic roles.
+- **The print PDF** supplies what IDML omits: exact composed visual geometry. The skill measures the baseline grid, margins, and chapter openers from the PDF and uses it as the visual benchmark during final verification.
+- **The fonts** allow Postext to compose in the original typefaces so measurements stay accurate. Confirm your font licences permit reuse; the agent will ask whenever licensing is unclear.
+- **The artwork** in `Links/` feeds the book's figures—Illustrator files convert to clean vector SVG, while Photoshop and TIFF assets convert to print-ready bitmaps.
+
+With the folder ready, prompt your agent—for example: *"Port the InDesign book in `source/` to Postext: chapters 1 to 3 first, in Spanish, for print and EPUB."*
 
 ### How the skill uses the importer
 
-The skill can run `postext import-idml source/Book.idml --report --json` at the start. The report gives an inventory in seconds: the styles in use, the stories, the fonts, the pictures, the tables and what has no equivalent. The skill starts from it, and it does not deliver the import itself. It replaces frames at fixed places with rules and templates, empty paragraphs and overrides with spacing and styles, and per-page positions with floats.
+At the outset of a port, the skill can run `postext import-idml source/Book.idml --report --json` to generate an instant inventory of styles, stories, fonts, images, tables, and unsupported InDesign constructs. That report accelerates discovery, but the skill never stops at the raw import: it systematically replaces pinned frames with rules and templates, blank spacer paragraphs and local overrides with clean styles, and hardcoded coordinates with dynamic floats.
 
 ## The exporter
 
@@ -145,22 +155,22 @@ postext idml book.postext -o book.idml --images link --fonts
 postext build book/ --pdf book.pdf --idml book.idml
 ```
 
-The exporter lays the book out as the PDF does and writes the pages as an `.idml` for a designer to finish in InDesign. It runs from the command line ([`postext idml`](/en/docs/command-line#idml), or `--idml` in `build`), from the Sandbox (**Export to InDesign (IDML)** in the Text panel header; see [Sandbox › Books and saving](/en/docs/sandbox-books-saving)), and in code with `idmlDocument` from `postext-idml`.
+When a book needs hand finishing in InDesign, the exporter composes the publication just as it does for PDF and writes out an `.idml` package. Run it from the command line ([`postext idml`](/en/docs/command-line#idml), or pass `--idml` to `postext build`), from the Sandbox (**Export to InDesign (IDML)** in the Text panel header; see [Sandbox › Books and saving](/en/docs/sandbox-books-saving)), or programmatically via `idmlDocument` in `postext-idml`.
 
-- **Pages and spreads.** The pages stand at their trim size, in spreads of facing pages for a book with mirrored margins and one page to a spread otherwise; `--spreads facing` or `--spreads single` sets them whatever the margins say.
-- **Lines.** `--lines keep`, the default, ends every line where Postext ended it, so InDesign shows the same lines as the PDF. `--lines reflow` leaves the paragraphs to InDesign's composer, for a book that will be set again there.
-- **Text.** The running text of the pages laid out in columns runs through one story, threaded through a text frame per column, as in a book set in InDesign, and the boxes of the flow are anchored in it (since postext 1.85.0); `--text frames` writes a frame and a story for each block where Postext painted it instead. Each composed-page frame becomes a text frame with its own story, and frames chained with `next` share one. Paragraph styles carry the book's style names, indents, tab stops and spacing. Footnotes, links, ruby, emphasis marks, right-to-left and vertical stories come through.
-- **Running heads.** With the text threaded, the running heads and page numbers stand on master spreads, as in a book set in InDesign (since postext 1.86.0). The page number is InDesign's current page number, `{chapterTitle}` is a running-header text variable that shows the last chapter title on the page, and other words are written as they are. Pages that show the same heads apply the same master, and the chapter openers get a master of their own, named Opener. A head InDesign cannot express, such as `{attr.place}`, stays on its page. The boxes floated into a side column (glosses) are anchored in the running text at a custom position, so they move with the paragraph they face.
-- **Page items.** Rules, boxes, paths and pictures become InDesign page items; tables become InDesign tables, and inline maths, music and swatches become anchored objects. Authored CMYK colours become process swatches, and form-field chips become InDesign form fields.
-- **Special inks and die line.** Each spot ink becomes a spot swatch with an ink of its own, and its finish is kept in the swatch's script label (`postext:finish`), since InDesign has no field for it. The Ink Manager gets the ink type the finish separates with: Transparent for a varnish, Opaque for a white, a metallic ink or a foil. White and varnish overprint, as in the PDF. The die-cuts are drawn on a locked layer called **Die line**, as paths stroked with the die swatch and set to overprint; the layer does not print when `print.dieLine.output` is `none`. Imported again, the package gives the same inks and die-cuts back (since postext 1.87.0).
-- **Pictures and fonts.** `--images link` writes the pictures to `Links/` beside the package instead of embedding them. Each file ends in the extension of its format (`.svg`, `.png`, `.jpg`, `.pdf`…), so it opens in its own program once unpacked. A picture imported from a TIFF or Photoshop file goes in as that original, the file the PDF prints, rather than its screen preview. `--fonts` writes the font files to `Document fonts/`, where InDesign finds them, and leaves out any family the book may not redistribute.
-- **Warnings.** Whatever InDesign cannot show as Postext set it is reported as an `idml.*` warning, such as a table's rounded frame or emphasis dots in vertical text.
+- **Pages and spreads.** Pages export at exact trim size—as facing spreads whenever the book uses mirrored margins, or single pages otherwise. Pass `--spreads facing` or `--spreads single` to override.
+- **Line breaks.** `--lines keep` (the default) inserts forced line breaks matching Postext's composition so InDesign mirrors the PDF line for line. Pass `--lines reflow` to let InDesign's composer re-break paragraphs when extensive text editing is planned.
+- **Threaded text and styles.** Column-based running text threads through a single InDesign story with one text frame per column and anchored callout boxes (since postext 1.85.0); pass `--text frames` to emit an individual frame and story per block at exact painted coordinates instead. Each composed-page frame becomes its own text frame and story, with `next`-chained frames linked together. Paragraph styles retain Postext style names, indents, tab stops, and spacing, alongside full support for footnotes, hyperlinks, ruby, emphasis marks, right-to-left text, and vertical stories.
+- **Running heads and glosses.** With threaded text, running heads and folios live on master spreads just as in native InDesign books (since postext 1.86.0). Page numbers use InDesign's Current Page Number marker, `{chapterTitle}` becomes a running-header text variable tracking the latest chapter title, and static text exports verbatim. Pages sharing identical heads share one master spread, while chapter openers receive a dedicated **Opener** master. Dynamic expressions InDesign cannot represent natively (such as `{attr.place}`) remain directly on their individual pages. Side-column boxes (glosses) export as custom-positioned anchored objects that travel with the paragraph they annotate.
+- **Page items and colours.** Rules, callouts, vector paths, and images become native InDesign page items; tables become InDesign tables; inline equations, music notation, and colour swatches become anchored objects. Authored CMYK colours export as process swatches, and form-field chips become native InDesign form fields.
+- **Special inks and die lines.** Spot inks export as individual spot swatches with their finish preserved in the swatch script label (`postext:finish`), since InDesign lacks a native finish property. Ink Manager types match each finish's separation behaviour—*Transparent* for varnish, *Opaque* for white, metallic, or foil—with white and varnish set to overprint just as in PDF output. Die-cuts export onto a locked **Die line** layer stroked in the die swatch and set to overprint (marked non-printing when `print.dieLine.output` is `none`). Re-importing the package restores every ink and die-cut accurately (since postext 1.87.0).
+- **Linked artwork and fonts.** `--images link` writes images to a sibling `Links/` folder instead of embedding them, preserving format extensions (`.svg`, `.png`, `.jpg`, `.pdf`, and so on) so designers can open them in native editors. Images sourced from TIFF or Photoshop files export as those original print assets rather than screen previews. `--fonts` writes redistributable font files into `Document fonts/` where InDesign discovers them automatically, omitting any family marked non-redistributable.
+- **Compatibility warnings.** Any feature InDesign cannot render identically—such as rounded table frames or vertical emphasis dots—is reported as an `idml.*` warning.
 
-Exporting is not porting in reverse. The `.idml` holds the pages Postext laid out, and the rules that laid them out stay in the Postext book. A change made in InDesign comes back to Postext through the importer, as a copy of the page. Rules you change, such as the type size, are best changed in the Postext book and exported again.
+Keep in mind that exporting is not porting in reverse: the `.idml` captures composed pages, while the layout rules remain in Postext. Edits made inside InDesign return via the importer as page copies, so structural design changes—like adjusting body type size or grid proportions—are always best made in Postext and re-exported.
 
 ## Choosing, in short
 
-- **To keep, edit or translate a book made in InDesign**, port it with the skill from a packaged source folder.
-- **To see what an `.idml` holds**, or to bring back a book Postext exported, use the importer.
-- **To keep a one-off fixed page exactly as it is**, import it with `--layout pages`.
-- **To send a Postext book to an InDesign studio**, export it with `postext idml`.
+- **Maintaining, editing, or translating an InDesign book:** port it with the agent skill from a packaged source folder.
+- **Inspecting an `.idml` or round-tripping a Postext export:** run the built-in importer.
+- **Preserving a frozen, one-off layout as is:** import with `--layout pages`.
+- **Handing a Postext book off to an InDesign studio:** export with `postext idml`.

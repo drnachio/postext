@@ -3,13 +3,13 @@
 export const metadata = {
   title: '設定：リストと数式',
   sidebarTitle: 'リストと数式',
-  description: '箇条書きリストと番号付きリスト、その行頭記号、字下げ、入れ子、タスクリスト、数式の大きさ、色、間隔',
+  description: '箇条書きリスト・番号付きリスト・タスクリストの記号や字下げ、入れ子・グリッド揃え、さらにLaTeX数式のサイズ・色・余白・数式番号の設定を解説します。',
   lang: 'ja',
   lastUpdated: '2026-11-10',
   readingTime: '18分',
   order: 11,
   parent: 'configuration',
-  plainSummary: "このページでは、リストと数式を説明します。箇条書きリストは各項目に記号を付け、番号付きリストは数字や文字で項目を数えます。リストごとに行頭の記号、字下げ、間隔を決め、リストの中のリストでは別の値にもできます。タスクリストには、チェックを入れられる四角が付きます。最後の節では、数式の大きさ、色、まわりの余白を決めます。",
+  plainSummary: "このページでは、書籍や文書に欠かせないリストと数式の組版設定を解説します。箇条書きや番号付きリストでは、最大5階層までの入れ子に対応し、行頭記号や番号書式、字下げ、ベースライングリッドへの揃え方を細かく調整できます。また、GFM形式のタスクリストでは、フォントに依存しない美しいチェックボックスを自動描画することも可能です。後半では、MathJaxで描画するLaTeX数式の倍率や配色、別行立て数式前後のアキ、数式番号の自動付番と旧バージョン互換設定まで網羅しています。",
 };
 
 # 設定：リストと数式
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## 箇条書きリスト
 
-`unorderedLists`プロパティは、箇条書きリスト（`-`、`*`、`+`）とGFMのタスクリスト（`- [ ]`、`- [x]`）の描画方法を制御します。入れ子は5階層までサポートしています。
+`unorderedLists`プロパティは、箇条書きリスト（`-`、`*`、`+`）およびGitHub Flavored Markdown（GFM）のタスクリスト（`- [ ]`、`- [x]`）の組版を制御します。最大5階層までの入れ子に対応しており、階層ごとにフォント・色・行頭記号を変えながら、親階層に連動したきれいな字下げを組めます。
 
 ### 箇条書きリストの既定値
 
@@ -35,92 +35,94 @@ export const metadata = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>bodyText.fontFamily</code>を継承</td>
-      <td>項目の文字に使うフォントです。</td>
+      <td>リスト項目の本文に使う書体です。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>メインカラー（<code>#295AA3</code>）</td>
-      <td>項目の文字と行頭記号の色です。既定のパレットの<code>main-color</code>エントリーに結び付けられています。</td>
+      <td>項目の文字と行頭記号の色です。既定ではカラーパレットの<code>main-color</code>に連動しています。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>項目の文字のウェイトです（100〜900）。レベルごとに上書きしない限り、行頭記号もこのウェイトを継承します。</td>
+      <td>項目の文字のウェイト（100〜900）です。レベル別の設定で上書きしない限り、行頭記号もこのウェイトを引き継ぎます。</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>項目の文字をイタリックで描画します。</td>
+      <td>項目の文字をイタリック体で組みます。</td>
     </tr>
     <tr>
       <td><code>bulletChar</code></td>
       <td><code>string</code></td>
       <td><code>'•'</code></td>
-      <td>行頭記号として使うグリフです。</td>
+      <td>行頭記号（ブレット）として用いるグリフです。</td>
     </tr>
     <tr>
       <td><code>bulletFontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>1 em</code></td>
-      <td>行頭記号のグリフのサイズです。相対単位は本文のフォントサイズに応じて拡大縮小します。</td>
+      <td>行頭記号のサイズです。相対単位を指定すると本文のフォントサイズに連動して拡大・縮小します。</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>行頭記号と項目の文字のあいだの水平方向のアキです。</td>
+      <td>行頭記号と項目の本文との間の水平方向のアキです。</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>レベル1の基本インデントです。それより深いレベルは、上書きしない限り、親の文字の開始位置から連鎖して決まります（後述）。</td>
+      <td>レベル1の基本インデント（字下げ幅）です。レベル2以降は上書きしない限り、親レベルの本文開始位置に連鎖して自動で決まります（後述）。</td>
     </tr>
     <tr>
       <td><code>bulletVerticalOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>行頭記号の垂直位置を微調整します。負の値で上へ、正の値で下へ移動します。</td>
+      <td>行頭記号の垂直位置の微調整です。負の値で上へ、正の値で下へ移動します。</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>リスト全体の前後のアキです。</td>
+      <td>リスト全体の上下（前後）に取るアキです。</td>
     </tr>
     <tr>
       <td><code>itemSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>行送りに加えて項目間に挿入する、垂直方向の追加のアキです。別のリストの項目の中に入れ子にしたリストの周囲では、外側のリストのアキが両側、つまり入れ子のリストの最初の項目の前と最後の項目の後に適用されます（postext 1.4までは、入れ子のリストの後の項目には入れ子のリストのアキが使われていました）。</td>
+      <td>行送りに加えて項目同士の間に挟む追加の縦アキです。外側の項目の中に入れ子にしたリストがある場合は、その入れ子リストの前後（最初の項目の前と最後の項目の後）の双方に外側のリストの<code>itemSpacing</code>が適用されます。（postext 1.4までは、入れ子リストの直後の項目に入れ子側の<code>itemSpacing</code>が引き継がれていました。）</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>見出しの下の本文と同じように、リストの上のアキを切り上げて、最初の行頭記号がベースライングリッドに乗るようにします。このとき<code>marginTop</code>は最小値になります。リストの終わりではどちらの設定でも流れがグリッドに戻るため、<code>itemSpacing</code>が0なら、すべての項目の行が隣の段の本文とそろいます。postext 1.4までと同じく、既定ではオフです。この場合、行の整数倍でない<code>marginTop</code>を指定すると、リストが終わるまで項目はグリッドから外れます。内部がグリッドから外れている囲みの中のリストは影響を受けません。</td>
+      <td>見出し下の本文と同様に、リストの上のアキを切り上げて最初の行頭記号がベースライングリッドに乗るようにします（この場合<code>marginTop</code>は最小値として扱われます）。リストの終了後はいずれにせよ流れがグリッドへ戻るため、この設定をオンにして<code>itemSpacing</code>を<code>0</code>にすると、リスト内の全行が隣の段組の本文と美しく揃います。既定ではpostext 1.4までと同じくオフになっており、行送りの整数倍でない<code>marginTop</code>を指定するとリストが終わるまで項目がグリッドから外れます。なお、内部でベースライングリッドを使わない囲みの中のリストには影響しません。</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>有効にすると、折り返した行を行頭記号の下ではなく、テキストの1文字目にそろえます。</td>
+      <td>有効にすると、2行目以降の折り返し行を行頭記号の下ではなく本文の1文字目に揃えます（ぶら下がりインデント）。</td>
     </tr>
     <tr>
       <td><code>levels</code></td>
       <td><code>UnorderedListLevelConfig[]</code></td>
       <td>—</td>
-      <td>レベル1〜5の深さごとの上書きです。後述します。</td>
+      <td>レベル1〜5の階層別の上書き設定です（後述）。</td>
     </tr>
   </tbody>
 </table>
 
 ### タスクリストの拡張
 
-GFMのタスク項目（`- [ ] …`、`- [x] …`）は、行頭記号の代わりにチェックボックスを置いた箇条書きの項目として描画されます。ボックスはエンジン自身が描きます。四角い枠線で、完了した項目にはチェックが入ります。フォントに字形を求めないので、どのマシンでも、canvas、PDF、HTML、EPUBのどれでも同じ形になり、支援技術は`☐`または`☑`と読み上げます。一辺はマーカーのサイズ（`bulletFontSize`、またはレベルの`fontSize`）の0.6 emで、`gap`の前に取る幅もこの長さです。マーカーが本文と同じサイズなら、項目の1行目のベースラインに載ります。線の太さはマーカーの`fontWeight`に、色はマーカーの`color`に従います。次のフィールドはタスク項目にだけ適用されます。
+GFM形式のタスク項目（`- [ ] …`、`- [x] …`）は、行頭記号の代わりにチェックボックスを備えた箇条書き項目として組まれます。OSやフォント環境によるグリフの差異・欠落を避けるため、Postextでは既定のチェックボックスをフォントに頼らずエンジン自身がベクター描画します（四角い枠線、完了時はチェック入り）。これによりCanvas・PDF・HTML・EPUBのすべてで同一の端正な見た目になり、スクリーンリーダーなどの支援技術には`☐`または`☑`として読み上げられます。
+
+描画されるボックスの一辺はマーカーのフォントサイズ（`bulletFontSize`、またはレベル別の`fontSize`）の`0.6 em`で、`gap`の手前に同じ幅を確保します。1行目のベースライン上に揃って配置され、線の太さは`fontWeight`、色は`color`に従います。タスク項目専用の設定は次のとおりです。
 
 <table>
   <thead>
@@ -136,38 +138,38 @@ GFMのタスク項目（`- [ ] …`、`- [x] …`）は、行頭記号の代わ�
       <td><code>taskCheckboxChar</code></td>
       <td><code>string</code></td>
       <td><code>'☐'</code></td>
-      <td>未完了のタスクの文字です。既定の文字はテキストとして組まず、エンジンがボックスを描きます。ほかの文字を指定すると、リストのフォントでテキストとして組むので、そのフォントがその文字を持っている必要があります。</td>
+      <td>未完了タスクの記号です。既定値ではエンジンがベクターの四角を描画します。別の文字を指定した場合はリストの書体でテキストとして組まれるため、その書体が該当グリフを含んでいる必要があります。</td>
     </tr>
     <tr>
       <td><code>taskCheckedChar</code></td>
       <td><code>string</code></td>
       <td><code>'☑'</code></td>
-      <td>完了したタスクの文字です。既定の文字はこちらもエンジンが描き、チェックの入ったボックスになります。ほかの文字を指定すると、リストのフォントでテキストとして組みます。</td>
+      <td>完了タスクの記号です。既定値ではエンジンがチェック入りの四角を描画し、別の文字を指定した場合はリストの書体で組みます。</td>
     </tr>
     <tr>
       <td><code>taskBox</code></td>
       <td><code>'drawn' | 'character'</code></td>
       <td><code>'drawn'</code></td>
-      <td>既定の2文字の組み方です。<code>'drawn'</code>ではエンジンがボックスを描きます。<code>'character'</code>では、postext 1.28までと同じく、<code>☐</code>と<code>☑</code>をリストのフォントでテキストとして組みます。フォントにこの文字がなければブラウザーがシステムのフォントを選び、項目のテキストはそのフォントが返す幅のあとから始まります。<code>configVersion</code> 13より前に保存した設定は<code>'character'</code>として読み込まれるので（<code>pinLegacyTaskBox</code>）、行の位置は変わりません。</td>
+      <td>既定の2記号の描画方式を切り替えます。<code>'drawn'</code>はエンジンによるベクター描画、<code>'character'</code>はpostext 1.28までと同様に<code>☐</code>と<code>☑</code>をリストの書体で組む方式です（書体にグリフがない場合はシステムフォントへフォールバックし、その文字幅に合わせてテキスト開始位置がずれます）。<code>configVersion</code> 13より前に保存された設定は既存の行組を保つため自動的に<code>'character'</code>（<code>pinLegacyTaskBox</code>）として読み込まれます。</td>
     </tr>
     <tr>
       <td><code>taskCompletedStrikethrough</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>完了したタスクの文字に取り消し線を引きます。</td>
+      <td>完了したタスク項目のテキストに取り消し線を引きます。</td>
     </tr>
     <tr>
       <td><code>taskCompletedColor</code></td>
       <td><code>ColorValue</code></td>
       <td>項目の色を継承</td>
-      <td>完了したタスクの文字に適用する色です（省略可）。省略すると通常の項目の色を使います。</td>
+      <td>完了したタスク項目のテキストに適用する色です（省略時は通常の項目の色を使用）。</td>
     </tr>
   </tbody>
 </table>
 
 ### 箇条書きリストのレベル別上書き
 
-`levels`の各エントリーは1つの深さ（1〜5）を対象とし、次のどの項目でも上書きできます。
+`levels`配列の各要素では特定の階層（`level: 1`〜`5`）を対象に、以下のプロパティを個別に上書きできます。
 
 <table>
   <thead>
@@ -178,18 +180,18 @@ GFMのタスク項目（`- [ ] …`、`- [x] …`）は、行頭記号の代わ�
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>bulletChar</code></td><td><code>string</code></td><td>この深さの行頭記号のグリフです。</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>この深さの項目のフォントファミリーです。</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>この深さの行頭記号のグリフのサイズです。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>項目の色です。</td></tr>
-    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>項目のウェイトです。</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>イタリックの切り替えです。</td></tr>
-    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td>この深さの行頭記号の明示的なインデントです。下記の連鎖の規則を参照してください。</td></tr>
-    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>この深さの行頭記号の垂直方向の微調整です。</td></tr>
+    <tr><td><code>bulletChar</code></td><td><code>string</code></td><td>この階層で使う行頭記号のグリフです。</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>この階層の項目本文に使う書体です。</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>この階層の行頭記号のサイズです。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>項目文字と行頭記号の色です。</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>項目文字のウェイト（100〜900）です。</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>項目文字をイタリック体にするかどうかを指定します。</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td>この階層の行頭記号の明示的なインデントです。下記の連鎖規則を参照してください。</td></tr>
+    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>この階層の行頭記号の垂直位置を微調整します。</td></tr>
   </tbody>
 </table>
 
-**インデントの連鎖**。レベル1は常に全体の`indent`の値から始まります（既定は`0 em`で、行頭記号は段の端に固定されます）。レベル2〜5では、`indent`を未定義のままにすると、エンジンは行頭記号を*1つ上の*レベルの文字の開始位置（親のインデント＋行頭記号の幅＋`gap`）に置きます。あるレベルに`indent`を明示すると連鎖が切れ、その深さを好きな位置に固定できます。
+**インデントの連鎖**：レベル1は常に全体の`indent`（既定は`0 em`で、行頭記号が段の端に揃います）から始まります。レベル2〜5で`indent`を未定義のままにしておくと、エンジンは行頭記号を「1つ上の階層の本文開始位置」（親のインデント＋行頭記号の幅＋`gap`）へ自動的に揃えます。特定のレベルに`indent`を明示するとその連鎖が断ち切られ、グリッドに合わせて自由な位置に固定できます。
 
 ```ts
 unorderedLists: {
@@ -206,7 +208,7 @@ unorderedLists: {
 
 ## 番号付きリスト
 
-`orderedLists`プロパティは番号付きリスト（`1.`、`2)`など）を制御します。入れ子は5階層までサポートしており、深さごとに異なる番号の書式を使えます。
+`orderedLists`プロパティは番号付きリスト（`1.`、`2)`など）を制御します。こちらも最大5階層までの入れ子に対応しており、階層ごとに異なる番号体系や接頭辞・区切り文字のスタイル、揃え方を指定できます。
 
 ### 番号付きリストの既定値
 
@@ -224,73 +226,73 @@ unorderedLists: {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>bodyText.fontFamily</code>を継承</td>
-      <td>項目の文字と番号に使うフォントです。</td>
+      <td>項目の本文と番号に使う書体です。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>メインカラー（<code>#295AA3</code>）</td>
-      <td>項目の文字と番号の色です。既定のパレットの<code>main-color</code>エントリーに結び付けられています。</td>
+      <td>項目の本文と番号の色です。既定ではカラーパレットの<code>main-color</code>に連動しています。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>項目の文字と番号のウェイトです（100〜900）。</td>
+      <td>項目の本文と番号のウェイト（100〜900）です。</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>項目の文字をイタリックで描画します。</td>
+      <td>項目の文字をイタリック体で組みます。</td>
     </tr>
     <tr>
       <td><code>numberFormat</code></td>
       <td><code>OrderedListNumberFormat</code></td>
       <td><code>'arabic'</code></td>
-      <td>番号のスタイルで、<code>'arabic'</code>、<code>'lower-alpha'</code>、<code>'upper-alpha'</code>、<code>'lower-roman'</code>、<code>'upper-roman'</code>、東アジアやアラビア文字のスタイル（<code>'simp-chinese-informal'</code>、<code>'circled-decimal'</code>、<code>'arabic-indic'</code>、<code>'abjad'</code>など）、またはキリル文字（<code>'lower-russian'</code>、<code>'upper-ukrainian'</code>など）のいずれかです。ほかの設定での表記も使えます（<code>'decimal'</code>、<code>'roman-lower'</code>、<code>'i'</code>…。<a href="/ja/docs/configuration-page-layout#番号書式の表記">番号書式の表記</a>を参照）。未知の値はアラビア数字で番号を付け、報告されます。</td>
+      <td>番号の書式です。<code>'arabic'</code>、<code>'lower-alpha'</code>、<code>'upper-alpha'</code>、<code>'lower-roman'</code>、<code>'upper-roman'</code>のほか、東アジア・アラビア文字圏の書式（<code>'simp-chinese-informal'</code>、<code>'circled-decimal'</code>、<code>'arabic-indic'</code>、<code>'abjad'</code>など）やキリル文字（<code>'lower-russian'</code>、<code>'upper-ukrainian'</code>など）を指定できます。他セクションで使う別名表記（<code>'decimal'</code>、<code>'roman-lower'</code>、<code>'i'</code>など。詳しくは<a href="/ja/docs/configuration-page-layout#番号書式の表記">番号書式の表記</a>を参照）も受け付けます。未知の値はアラビア数字へフォールバックし、警告が報告されます。</td>
     </tr>
     <tr>
       <td><code>prefix</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>番号の前に置く文字列で、区切りと同じスタイルで組みます。ここに<code>'（'</code>、区切りに<code>'）'</code>を指定すると、中国語のリストは（一）、（二）となります。区切りが独立したランとして描画される場合は、接頭辞も番号の直前で独立したランになります。</td>
+      <td>番号の前に付ける文字列で、区切り文字と同じスタイルで組まれます。たとえば<code>'（'</code>と区切り<code>'）'</code>を組み合わせると、（一）、（二）のような体裁になります。区切り文字が独立したランとして描画される場合は、接頭辞も番号の直前で独立したランになります。</td>
     </tr>
     <tr>
       <td><code>separator</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>番号と文字のあいだに置く文字です。通常は<code>'.'</code>または<code>')'</code>です。</td>
+      <td>番号と本文のあいだに置く文字です。通常は<code>'.'</code>や<code>')'</code>を使います。</td>
     </tr>
     <tr>
       <td><code>separatorFontFamily</code></td>
       <td><code>string</code></td>
       <td><code>fontFamily</code>を継承</td>
-      <td>区切りのフォントです。区切りのスタイルのどれかが番号と異なる場合、区切りは（右そろえの）番号の後に独立したランとして描画されます。たとえば、Optima Boldの黒の<code>1</code>の後に、DIN Pro Boldの青の<code>•</code>が続きます。</td>
+      <td>区切り文字の書体です。区切り文字のスタイルが番号と1つでも異なる場合は、揃えられた番号の後に独立したランとして組まれます（例：Optima Boldの黒の<code>1</code>に、DIN Pro Boldの青の<code>•</code>を続ける）。</td>
     </tr>
     <tr>
       <td><code>separatorFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>fontWeight</code>を継承</td>
-      <td>区切りのウェイトです（100〜900）。</td>
+      <td>区切り文字のウェイト（100〜900）です。</td>
     </tr>
     <tr>
       <td><code>separatorItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>italic</code>を継承</td>
-      <td>区切りをイタリックで描画します。</td>
+      <td>区切り文字をイタリック体で組みます。</td>
     </tr>
     <tr>
       <td><code>separatorColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>color</code>を継承</td>
-      <td>区切りの色です。パレットの参照も反映されます。</td>
+      <td>区切り文字の色です。カラーパレット参照も利用できます。</td>
     </tr>
     <tr>
       <td><code>separatorGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>番号と区切りのあいだのアキです。項目の文字は、これまでどおり区切りから<code>gap</code>離れた位置から始まります。</td>
+      <td>番号と区切り文字との間の追加アキです。項目の本文は引き続き区切り文字から<code>gap</code>だけ離して始まります。</td>
     </tr>
     <tr>
       <td><code>numberFontSize</code></td>
@@ -302,13 +304,13 @@ unorderedLists: {
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>番号と項目の文字のあいだの水平方向のアキです。</td>
+      <td>番号（および区切り文字）と項目本文との間の水平方向のアキです。</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>レベル1の基本インデントです。それより深いレベルは、上書きしない限り、親の文字の開始位置から連鎖して決まります。</td>
+      <td>レベル1の基本インデントです。レベル2以降は上書きしない限り、親レベルの本文開始位置から連鎖して決まります。</td>
     </tr>
     <tr>
       <td><code>numberVerticalOffset</code></td>
@@ -320,52 +322,52 @@ unorderedLists: {
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>リスト全体の前後のアキです。</td>
+      <td>リスト全体の上下に取るアキです。</td>
     </tr>
     <tr>
       <td><code>itemSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>項目間の垂直方向の追加のアキです。別のリストの項目の中に入れ子にしたリストの周囲では、外側のリストのアキが両側、つまり入れ子のリストの最初の項目の前と最後の項目の後に適用されます（postext 1.4までは、入れ子のリストの後の項目には入れ子のリストのアキが使われていました）。</td>
+      <td>項目同士の間に挿入する追加の縦アキです。入れ子リストの前後では、最初の項目の前と最後の項目の後の双方に外側のリストのアキが適用されます。（postext 1.4までは、入れ子リストの直後の項目に入れ子側のアキが使われていました。）</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>見出しの下の本文と同じように、リストの上のアキを切り上げて、最初の番号がベースライングリッドに乗るようにします。このとき<code>marginTop</code>は最小値になります。リストの終わりではどちらの設定でも流れがグリッドに戻るため、<code>itemSpacing</code>が0なら、すべての項目の行が隣の段の本文とそろいます。postext 1.4までと同じく、既定ではオフです。この場合、行の整数倍でない<code>marginTop</code>を指定すると、リストが終わるまで項目はグリッドから外れます。内部がグリッドから外れている囲みの中のリストは影響を受けません。</td>
+      <td>リスト上のアキを切り上げて最初の番号がベースライングリッドに乗るようにします（<code>marginTop</code>は最小値として扱われます）。リストの終了後はいずれもグリッドに戻るため、これをオンにして<code>itemSpacing</code>を<code>0</code>にすると隣の段組と行が揃います。既定ではpostext 1.4までと同じくオフで、行送りの整数倍でない<code>marginTop</code>を指定するとリスト終了までグリッドから外れます。囲みの中のリストは対象外です。</td>
     </tr>
     <tr>
       <td><code>numberWidth</code></td>
       <td><code>'run' | 'level' | 'item'</code></td>
       <td><code>'run'</code></td>
-      <td>項目の番号欄の幅で、これによって文字の開始位置が決まります。番号は欄の中で右そろえになります。<code>'run'</code>：その項目が属する連続部分（run）の中でもっとも幅の広い番号に合わせます。連続部分とは、同じ深さの項目が、より深い項目だけを挟んで続くまとまりです。2つの項目のあいだに図、段落、囲みがあると新しい連続部分が始まるため、表の後の<code>ii)</code>は、その前の<code>i)</code>より少し右から文字が始まることがあり、9項目のリストは12項目のリストより左から文字が始まります。<code>'level'</code>：文書全体（本では章）で、その項目の深さにあるもっとも幅の広い番号に合わせます。そのため、すべてのリストと、途中で中断されたリストの各部分が同じ位置から文字を始めます。より深いレベルのインデントがすでにそうなっているのと同じです。<code>'item'</code>：その項目自身の番号に合わせます。各項目の文字は自分の番号から<code>gap</code>だけ離れて始まります。<span lang="ja" className="font-body">第九條</span>と<span lang="ja" className="font-body">第十一條</span>の後ろのアキは同じになり、文字の開始位置は項目ごとに変わります。官報が法律の条文を組むときの体裁です。折り返しの行は<code>hangingIndent</code>に従い、<code>false</code>ではリストのインデントに戻り、<code>true</code>ではその項目自身の文字の下にぶら下がります。より深いレベルのインデントは、レベルごとに1つの値のままです（postext 1.28以降）。</td>
+      <td>番号欄として確保する幅（つまり項目本文の開始位置）を決めます。<code>'run'</code>：同じ階層で連続するまとまり（run）の中で最も広い番号に合わせます。図・段落・囲みなどを挟むと新しい連続部分が始まるため、表の後の<code>ii)</code>が前の<code>i)</code>よりわずかに右から始まったり、9項目のリストより12項目のリストの方が深くなったりします。<code>'level'</code>：文書全体（書籍では章全体）を通じて同じ階層で最も広い番号に合わせるため、中断を挟むリストや別のリスト同士でも本文の開始位置が統一されます（より深い階層のインデントと同じ振る舞いです）。<code>'item'</code>：各項目自身の番号幅に合わせ、どの項目も番号から常に<code>gap</code>だけ離して本文を始めます。<span lang="ja" className="font-body">第九條</span>と<span lang="ja" className="font-body">第十一條</span>で後ろのアキが均一になり、本文の開始位置は項目ごとに移動します（日本の官報・法令組版のような体裁です）。折り返し行は<code>hangingIndent</code>に従い、<code>false</code>ならリストのインデントへ戻り、<code>true</code>ならその項目自身の本文1文字目にぶら下がります。なお、さらに深い階層のインデントは階層ごとに単一の値に保たれます（postext 1.28以降）。</td>
     </tr>
     <tr>
       <td><code>numberAlign</code></td>
       <td><code>'end' | 'start'</code></td>
       <td><code>'end'</code></td>
-      <td>番号欄の中で番号をどこに置くかを指定します。<code>'end'</code>：本文側に寄せます。連続部分の番号は終わりがそろい、<code>9.</code>と<code>10.</code>のピリオドがそろいます。<code>'start'</code>：欄の先頭に寄せます（左から右へ組むページでは左、右から左へ組むページでは右、縦組みでは行頭）。長さの違う番号が同じ位置から始まり、法令の条番号（<span lang="ja" className="font-body">第九條</span>、<span lang="ja" className="font-body">第十一條</span>）のような体裁になります。欄の幅は<code>numberWidth</code>で決まるままなので、どちらの場合も項目の文字は同じ位置から始まります。区切り記号に独自のスタイルを指定している場合、区切り記号はそれぞれの番号の直後に続きます（postext 1.26以降）。<code>numberWidth: 'item'</code>では欄が番号そのものになるため、どちらの値でも同じ組みになります。</td>
+      <td>確保した番号欄の中で番号を左右どちらに寄せるかを指定します。<code>'end'</code>：本文側（終端側）に寄せます。<code>9.</code>と<code>10.</code>のピリオドが縦にきれいに揃います。<code>'start'</code>：欄の先頭側（左横書きでは左、右横書きでは右、縦組みでは行頭）に寄せます。<span lang="ja" className="font-body">第九條</span>や<span lang="ja" className="font-body">第十一條</span>のように長さの異なる番号でも先頭を揃えて並べられ、欄全体の幅は<code>numberWidth</code>に従うため本文の開始位置も揃います。区切り文字に独自スタイルを指定した場合は、各番号のすぐ後に区切り文字が続きます（postext 1.26以降）。<code>numberWidth: 'item'</code>では欄の幅と番号幅が一致するため、どちらを指定しても結果は同じになります。</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>折り返した行を、番号の下ではなくテキストの1文字目にそろえます。</td>
+      <td>折り返した2行目以降を、番号の下ではなく本文の1文字目に揃えます。</td>
     </tr>
     <tr>
       <td><code>levels</code></td>
       <td><code>OrderedListLevelConfig[]</code></td>
       <td>—</td>
-      <td>レベル1〜5の深さごとの上書きです。</td>
+      <td>レベル1〜5の階層別の上書き設定です。</td>
     </tr>
   </tbody>
 </table>
 
 ### 番号付きリストのレベル別上書き
 
-`levels`の各エントリーでは、`numberFormat`、`prefix`、`separator`、`fontFamily`、`fontSize`、`color`、`fontWeight`、`italic`、`indent`、`verticalOffset`と区切りのスタイル（`separatorFontFamily`、`separatorFontWeight`、`separatorItalic`、`separatorColor`、`separatorGap`）を上書きできます。箇条書きリストと同じインデントの連鎖が適用されます。あるレベルの区切りのスタイルは、リスト全体の区切りの設定が指定されていない限り、そのレベル自身の番号のスタイルを継承します。
+`levels`の各エントリーでは、`numberFormat`、`prefix`、`separator`、`fontFamily`、`fontSize`、`color`、`fontWeight`、`italic`、`indent`、`verticalOffset`に加え、区切り文字の全スタイル（`separatorFontFamily`、`separatorFontWeight`、`separatorItalic`、`separatorColor`、`separatorGap`）を上書きできます。インデントの連鎖規則は箇条書きリストと同じです。また、リスト全体に対する区切り文字スタイルが未指定であれば、各レベルの区切り文字はそのレベル自身の番号スタイルを継承します。
 
-**右そろえ**。パイプラインは連続部分の中でもっとも幅の広い書式付きの番号を測り、その連続部分のすべての項目をインデントして、番号の右端をそろえます。`1.`–`10.`と描画される10項目のリストでは、1桁の番号に余白を補い、区切りが同じ位置にそろうようにします。
+**番号の右揃え**（既定）：書籍組版の基本として、番号付きリストの数字は左端ではなく小数点やピリオドの位置で揃えるのが自然です。パイプラインは連続するまとまり（run）の中で最も幅の広い番号を計測し、桁数の少ない番号を右寄せに配置します。これにより`1.`〜`10.`が並ぶ場合でも1桁目の前に適切な余白が入り、すべてのピリオドが一直線に揃います。
 
 ```ts
 orderedLists: {
@@ -378,7 +380,7 @@ orderedLists: {
 }
 ```
 
-これで、定番の入れ子の組み合わせになります。
+これで、おなじみの3階層の組み合わせになります。
 
 ```
 1. First item
@@ -388,7 +390,7 @@ orderedLists: {
 2. Second item
 ```
 
-中国語の公文書の階層（GB/T 15834—2011、付録B.3）は5レベルで、一、→（一）→1.→（1）→①の順になります。
+公文書などの多階層の体裁もそのまま表現できます。たとえば中国語の公文書階層（GB/T 15834—2011、付録B.3）である「一、 → （一） → 1. → （1） → ①」の5レベルは、次の記述だけで組めます。
 
 ```ts
 orderedLists: {
@@ -405,7 +407,7 @@ orderedLists: {
 
 ## 数式
 
-`math`プロパティは、`$...$`（インライン）と`$$...$$`（別行立て）で囲んだLaTeXの数式の解析と描画の方法を制御します。基盤のエンジンはSVG出力モードのMathJax（`mathjax-full`パッケージ）で、canvasにはラスタライズして描画し、PDFには拡大縮小可能なグリフとして埋め込みます。
+`math`プロパティは、`$...$`（インライン数式）および`$$...$$`（別行立て数式）で囲んだLaTeX数式の解析と組版を制御します。描画エンジンにはSVG出力モードのMathJax（`mathjax-full`）を採用しており、Canvasには精細なラスタライズ画像として描画し、PDFには拡大縮小しても劣化しないベクターグリフとして埋め込みます。
 
 ```ts
 interface MathConfig {
@@ -440,61 +442,61 @@ interface MathConfig {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>falseの場合も`$...$`と`$$...$$`のスパンは解析されますが（そのため、閉じていない区切り記号の警告は出ます）、TeXのソースがそのまま描画されます。内容に意図的にドル記号が含まれる場合や、数式の描画を完全に無効にしたい場合に使います。</td>
+      <td><code>false</code>にすると数式としては描画されず、TeXのソース文字列がそのまま出力されます（<code>$...$</code>と<code>$$...$$</code>の解析自体は行われるため、閉じ忘れの警告は引き続き出ます）。本文中に通貨記号の<code>$</code>が多く登場する場合や、数式組版を完全に無効にしたいときに使います。</td>
     </tr>
     <tr>
       <td><code>fontSizeScale</code></td>
       <td><code>number</code></td>
       <td><code>1.0</code></td>
-      <td>描画の前に周囲のテキストのサイズに掛ける倍率です。数式のTeXフォントの1emは、そのサイズ×`fontSizeScale`になります。そのサイズとは、別行立て数式と本文中のインライン数式では`bodyText.fontSize`、見出し、段落スタイル、キャプション、囲みの本文の中のインライン数式では、それを含むブロックのサイズです。1.0で周囲のテキストと一致します。数式のフォントが本文のフォントよりわずかに大きく、または小さく見える場合は、0.9〜1.1の範囲の値が一般的です。**postext 1.5で変更**：1.4までは、数式がこれより約13%大きく組まれていました（後述）。</td>
+      <td>周囲の文字サイズに掛ける倍率です。数式用TeXフォントの1emが「基準サイズ × <code>fontSizeScale</code>」になります。基準サイズは、別行立て数式と本文中のインライン数式では<code>bodyText.fontSize</code>、見出し・段落スタイル・キャプション・囲みの中ではそのブロック自身のフォントサイズです。<code>1.0</code>で周囲の文字と揃い、書体との光学的なバランスを取りたい場合は<code>0.9</code>〜<code>1.1</code>あたりで微調整するのが一般的です。<strong>postext 1.5での変更</strong>：1.4までは数式がこれより約13%大きく組まれていました（後述）。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>本文の色を継承</td>
-      <td>描画される数式の色です。省略すると`bodyText.color`を継承します。数式を本文と異なる色にしたい場合、たとえば見出しのアクセントカラーに合わせたい場合に明示的に設定します。</td>
+      <td>数式の描画色です。省略時は<code>bodyText.color</code>を継承します。見出しのアクセントカラーなどに合わせたい場合に指定します。</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>別行立て数式の上のアキです。インライン数式では無視されます。</td>
+      <td>別行立て数式の上に取るアキです。インライン数式では無視されます。</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>別行立て数式の下のアキです。これは**最小値**で、次のベースラインがグリッド線に乗るように、グリッドへのスナップで広がることがあります（<code>page.baselineGrid</code>でグリッドを表示するかどうかにかかわらず）。</td>
+      <td>別行立て数式の下に取るアキです。これは<strong>最小値</strong>として扱われ、続く本文のベースラインをグリッドに乗せるため、グリッドスナップによって広がることがあります（<code>page.baselineGrid</code>の表示有無にかかわらず働きます）。</td>
     </tr>
     <tr>
       <td><code>indentAfterDisplay</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>別行立て数式に続く段落の1行目を、ほかの段落と同じく字下げします。<code>false</code>にすると、別行立て数式の直後の段落はすべて字下げせずに組まれ、数式が中断した文の続き（「ここで<em>L</em>は…」）として扱われます。段落の中に書いた数式（上にも下にも空行がないもの）の後は、常に字下げしません。閉じる<code>$$</code>の下の文はその段落の続きであり、字下げされることはありません（<a href="/ja/docs/document-format-inline#数式">数式</a>を参照）。</td>
+      <td>別行立て数式の直後に始まる新しい段落を、通常の段落と同じく1字下げします。<code>false</code>にすると、別行立て数式の次の段落はすべて字下げなしになり、数式で中断された文の続き（「ここで<em>L</em>は…」など）として組めます。なお、同じ段落の途中に書いた別行立て数式（前後に空行がない場合）の後は、閉じる<code>$$</code>に続く文が同一段落の続きであるため常に字下げされません（<a href="/ja/docs/document-format-inline#数式">数式</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>keepWithLeadIn</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>別行立て数式を、それを導入する行と同じ段に置きます。TeXのpredisplay penaltyに相当します。数式がその前の段落の最終行の下に収まらない場合、その行は数式と一緒に次の段またはページへ移ります。後に残る行が<code>bodyText.widowMinLines</code>未満になる場合（<code>bodyText.avoidWidows</code>がオフなら1行未満）は、その段で始まる段落が丸ごと次へ移ります（<code>headings.keepWithNext</code>により、その上で段を閉じている見出しも一緒に移ります）。持ち越された行は、オーファンの規則が何を求めていても、次の段の先頭に単独で置かれます。<code>false</code>の場合は数式だけが次へ移り、それを導入する行が上の段を閉じたり、次の段の先頭にある図の上に置かれたりすることがあります。</td>
+      <td>別行立て数式を、それを導く直前の行（リードイン行）と同じ段・ページに保ちます（TeXのpredisplay penaltyに相当）。前の段落の最終行の下に数式が収まらない場合、その最終行ごと数式と一緒に次の段またはページへ送られます。その結果、元の段に残る行数が<code>bodyText.widowMinLines</code>（<code>bodyText.avoidWidows</code>がオフなら1行）を下回るときは、その段で始まった段落全体を次へ送り、<code>headings.keepWithNext</code>が有効なら直前の見出しも一緒についていきます。なお、次の段へ連れ出されたリードイン行はオーファン規則にかかわらず次の段の先頭に単独で置かれます。<code>false</code>の場合は数式だけが次へ移るため、リードイン行が段末に残ったり、次段先頭の図の上に置かれたりすることがあります。</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>別行立ての数式をベースライングリッドに載せるかどうか。数式の下で流れがグリッドに戻ります。<code>false</code>では正確な余白を保ちます。Sandboxでは<strong>数式の後でグリッドに戻す</strong>です。</td>
+      <td>別行立て数式の後に本文をベースライングリッドへ戻すかどうかを指定します。<code>false</code>にすると正確な上下マージンを保ちます。Sandboxの項目名は<strong>数式の後でグリッドに戻す</strong>です。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>別行立ての数式をグリッド線から始めます。前のブロックがどこで終わっても、上の間隔を次のグリッド線まで切り上げます。既定ではオフです。Sandboxでは<strong>数式をグリッド線から始める</strong>です。</td>
+      <td>前のブロックがどこで終わったかにかかわらず、上のアキを切り上げて別行立て数式を常にグリッド線から開始します。Sandboxの項目名は<strong>数式をグリッド線から始める</strong>です。</td>
     </tr>
     <tr>
       <td><code>equationNumbering</code></td>
       <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
       <td><code>true</code>、<code>'&#123;n&#125;'</code>、<code>'never'</code>、<code>'decimal'</code>、<code>'(&#123;n&#125;)'</code></td>
-      <td><code>\label</code>を付けた別行立て数式の番号の付け方です（後述の<em>番号付きの数式</em>を参照）。<code>numberingTemplate</code>、<code>resetOn</code>、<code>counterFormat</code>はリソースの種類のものと同じ働きをします。<code>'&#123;h1&#125;.&#123;n&#125;'</code>と<code>resetOn: 'h1'</code>で章ごとに(2.1)、(2.2)…と、<code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code>と<code>'h2'</code>で節ごとに番号を付けます。<code>format</code>は数式と<code>\eqref</code>が印字する番号の形で、<code>&#123;n&#125;</code>が番号を表します。<code>'[&#123;n&#125;]'</code>なら[3]と組まれます。<code>enabled: false</code>ではどの数式にも番号を付けません。<code>\label</code>は捨てられ、それへの参照はページを印字します。トークンにはコロンの後に書式も書けます（<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>：アルファベットを振った付録では(A.1)）。</td>
+      <td><code>\label</code>を付けた別行立て数式への自動付番を設定します（後述の<em>番号付きの数式</em>を参照）。<code>numberingTemplate</code>、<code>resetOn</code>、<code>counterFormat</code>の仕組みはリソースカウンターと共通で、<code>'&#123;h1&#125;.&#123;n&#125;'</code>と<code>resetOn: 'h1'</code>なら章ごとに(2.1)、(2.2)…、<code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code>と<code>'h2'</code>なら節ごとに付番されます。<code>format</code>は数式横と<code>\eqref</code>に出力する書式で、<code>'[&#123;n&#125;]'</code>なら[3]と表示されます。トークンにはコロンの後に書式も添えられ、付録をアルファベット振りにした場合に<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>で(A.1)のように組めます。<code>enabled: false</code>にすると数式番号を付けず、<code>\label</code>への参照はページ番号を出力します。</td>
     </tr>
   </tbody>
 </table>
@@ -509,7 +511,9 @@ math: {
 }
 ```
 
-**数式のサイズ（postext 1.5で変更）**。MathJaxは数式のボックスを`ex`で返し、TeXフォントの1`ex`は0.442emです。postext 1.4まではエンジンがこれを0.5emとして扱っていたため、どの数式も`bodyText.fontSize × fontSizeScale`より約13%大きく組まれていました。現在は数式が仕様どおりのサイズで組まれ、数式を含む行とページは組み直されます。1.4向けにコードで書いた設定は、書いたままの状態で`postext/bundle`の`pinLegacyMathSize`に1回通すと、1.4の数式サイズを保てます。
+**数式のサイズ**（postext 1.5での変更）：MathJaxは数式のバウンディングボックスを`ex`単位で返し、TeXフォントの1`ex`は`0.442 em`にあたります。postext 1.4まではこれを`0.5 em`として計算していたため、数式がすべて`bodyText.fontSize × fontSizeScale`より約13%大きく組まれていました。1.5以降は仕様どおりのサイズで組まれるため、数式を含む行やページ送りが変わることがあります。
+
+1.4向けにコードで組んだ設定で当時の数式サイズをそのまま保ちたい場合は、`postext/bundle`の`pinLegacyMathSize`に1回通してください。
 
 ```ts
 import { pinLegacyMathSize } from 'postext/bundle';
@@ -517,7 +521,7 @@ import { pinLegacyMathSize } from 'postext/bundle';
 config = pinLegacyMathSize(config); // formulas, and the space around display formulas, as 1.4 set them
 ```
 
-1.5でのほかの規則の変更でも、ページが動くことがあります。対象は、見出しの改行位置、インラインの図の周囲のアキ（本文中と囲みの中）、見出しのインラインのマーク、ドロップキャップのサイズ、コロンで終わる行の下に、それが導入するリストのために確保する余地、囲みの分割で段落やリスト項目に残る行、ダッシュの後の改行、行末不ぞろいのテキストの改行、見出しの下での段落の分割、複合語のハイフンの後の改行、`:::paragraphs`コンテナーの下のアキです。その設定で組むMarkdownを渡して`migrateConfig`を1回実行すると、そのテキストに必要なものを、数式のサイズも含めて固定します（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）。
+1.5ではこのほかにも、見出しの改行位置、インライン図の周囲のアキ（本文内・囲み内）、見出し内のインラインマーク、ドロップキャップのサイズ、リストを導入するコロン終わりの行下に確保する余白、囲み分割時の残存行数、ダッシュ後の改行、ラグ組みの改行、見出し直下の段落分割、複合語のハイフン後改行、`:::paragraphs`コンテナー下の余白といった規則が改められています。原稿のMarkdownを渡して`migrateConfig`を1回実行すると、その原稿で実際に使われている旧規則を数式サイズも含めてピン留めできます（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）。
 
 ```ts
 import { migrateConfig } from 'postext/bundle';
@@ -525,27 +529,41 @@ import { migrateConfig } from 'postext/bundle';
 config = migrateConfig(config, undefined, { content: markdown }); // heading breaks, formulas, inline gaps, heading marks, drop caps, colon lines, box cuts, dash breaks, compound breaks, ragged breaking, splits under a heading and container space as 1.4 set them
 ```
 
-これで、こうした規則の変更によって動くものは抑えられますが、1.4のページがすべて保たれるわけではありません。バージョン1.5ではレイアウトのバグも修正しており、修正は固定できません。古い設定にも新しい設定と同じく修正が適用されるため、修正の影響を受けるページは動くことがあります。主なものは次のとおりです。独自のデザインがないページ幅の見出しは、ページ全体の幅で測られ、そのレベルの行送りで組まれます。見出しデザインの中のドロップキャップのベースラインの下には、何も確保されません。ドロップキャップはセクションのパレットの色を取り、`overflow`が`'wrap'`でないデザインテキストにも組まれ、そのテキストは回り込むようになります。囲みの中の段落は、測ったときのトラッキングで描画されます。分割された囲みは、すべての断片でアイコンの列を保ちます。語間を3倍を超えて広げることになる囲みの行は、本文と同じく行末不ぞろいで組まれます。ゆるい段落を調整する仕組みは、両端そろえの行を`maxWordSpacing`が許す以上に広げません。フロートとして配置した囲みは、フロートのアキより広い`marginBottom`（上の帯の場合）または`marginTop`（下の帯の場合）を保ちます。トラッキングを指定した中央そろえまたは右そろえのデザインテキスト（柱、章扉のタイトル）は、最後の文字の後のトラッキングを含めず、文字そのもので位置が決まります。ページ幅の章扉の下では、2段目を始めるテキストが、章扉の直下のテキストと同じ位置から始まります。章扉の後に見出しが続く場合も同様です。連続するドットをカーニングで離す書体でも、目次のリーダーはページ番号の手前で止まります。柱は見出しを書かれたとおりに読み、ハイフンやダッシュの後、または幅のために分割された語の途中で行が終わる箇所に空白を入れません（`MEDIOAMBIENTALE S`ではなく`MEDIOAMBIENTALES`）。見出しデザインの`{titleText}`も同じように読みます（`thousand- colour`ではなく`thousand-colour`）。見出しデザインの帯の下端または中央に固定したテキストは、それが収まる高さに帯を保つため、見出しの上のテキストに重なることがなくなりました。行より幅の広い語が、その語に含まれるハイフンの隣で分割される場合は、そのハイフンの後で分割され、2つ目のハイフンは付きません。別のリストに入れ子にしたリストの後の項目は、入れ子のリストではなく自分のリストの`itemSpacing`を使います。最後に、行より幅が広いために分割された語の残りは、その語自身の分割位置を保ちます。そのため、Webアドレスは区切りの位置で、複合語はハイフンの位置で改行され続け、辞書の音節で改行されることはありません。
+ただし、これらで固定できるのは規則の変更のみであり、1.5で修正されたレイアウト上のバグは新旧どちらの設定にも無条件で適用されます。以下の修正に影響するページでは、引き続き組版位置が動く場合があります。
 
-`pinLegacyMathSize`は倍率に1.1312（0.5 ÷ 0.442）を掛け、`em`で指定した別行立て数式のアキを同じ係数で割ります。別行立て数式を含む本では、倍率だけでは足りません。そのアキは数式自身のサイズに対する長さなので、同じく13%大きくなり、下のテキストを押し下げてしまいます。既定のアキについて書き出すと、3つの値は次のとおりです。
+- 独自デザインを持たないページ幅の見出しは、ページ全幅で計測され、その見出しレベルの行送りで組まれるようになりました。
+- 見出しデザイン内のドロップキャップのベースライン下に余分な空間を確保しなくなりました。また、ドロップキャップはセクションパレットの色を引き継ぎ、`overflow`が`'wrap'`でないデザインテキストでも描画され、テキストが正しく回り込むようになりました。
+- 囲みの中の段落は計測時と同じトラッキングで描画され、分割された囲みはすべての断片でアイコン列を保持します。また、語間が3倍を超えて広がる行は本文と同じくラグ組みへフォールバックします。
+- ゆるい段落を調整する処理でも、両端そろえの行が`maxWordSpacing`を超えて広がることはなくなりました。フロート配置の囲みでは、フロート間アキより大きい`marginBottom`（上端配置）や`marginTop`（下端配置）が維持されます。
+- トラッキングを指定した中央・右揃えのデザインテキスト（柱、章扉タイトルなど）は、末尾文字の後のトラッキングを含めず、文字そのものの境界で配置が決まるようになりました。
+- ページ幅の章扉の下では、直後に見出しが続く場合を含め、第2段の開始位置が章扉直下のテキストと揃うようになりました。
+- 連続ドットに広いカーニングが入る書体でも、目次のリーダーがページ番号の手前で正しく止まるようになりました。
+- 柱および見出しデザインの`{titleText}`が折り返された見出しを復元する際、ハイフン・ダッシュの後や幅超過による途中分割の箇所に余計な空白が入らなくなりました（`MEDIOAMBIENTALE S`ではなく`MEDIOAMBIENTALES`、`thousand- colour`ではなく`thousand-colour`）。
+- 見出しデザインの帯の下端や中央に固定したテキストが収まるよう帯の高さが確保され、上のテキストと重ならなくなりました。
+- 行長を超える語が既存のハイフンの隣で分割される場合、そのハイフンの後で改行し、二重のハイフンを付けなくなりました。また分割後の残り部分でも、URLはスラッシュやドットで、複合語はハイフンで改行し、辞書の音節分割には戻らなくなりました。
+- 入れ子リストの直後に続く項目では、入れ子側ではなく外側のリスト自身の`itemSpacing`が適用されるようになりました。
+
+`pinLegacyMathSize`の内部では、`fontSizeScale`に`1.1312`（`0.5 ÷ 0.442`）を掛け、`em`単位の別行立て数式マージンを同じ係数で割っています。別行立て数式では倍率だけを大きくすると、数式サイズに連動する`em`単位のマージンまで13%広がって後続の本文を押し下げてしまうためです。既定マージンに適用した場合の値は次のとおりです。
 
 ```ts
 math: {
   fontSizeScale: 1.131,
   marginTop: { value: 0.7072, unit: 'em' },
   marginBottom: { value: 0.7072, unit: 'em' },
-} // formulas as large as 1.4 set them, with the space 1.4 left around them
+} // matches 1.4 formula size and display spacing
 ```
 
-設定が保存されていた場合は、エンジンがそれを判別して自動的に処理します。1.5より前に書かれた`.postext`バンドルでは`openBundle` / `readBundle`が（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）、その時期に保存された本、作業コピー、`postext-config.json`ファイルではSandboxが処理します（**Sandbox › 作業内容の保存**を参照）。これらは`migrateConfig`を通して読み込まれ、サイズが固定されます（`pinLegacyMathSize`）。`fontSizeScale`は保存されていた倍率（未設定なら1）×1.1312になり、`em`または`rem`で指定した別行立て数式のアキ（数式自身のサイズに対する長さ）は同じ係数で割られるため、別行立て数式の周囲のアキは1.4のときのまま保たれます（既定の0.8emは0.7072emになります）。ページの単位（`pt`、`mm`…）で指定したアキはそのままで、`enabled: false`の設定や、本に`$`がない設定も変更されません。こうして古い本は1.4と同じように組まれ、その`math`セクションには実際に組まれるサイズが表示されます。そのような本を現在のサイズで組みたい場合は、これらの値をリセットします。Sandboxでは**数式 › サイズの倍率**、**別行立て数式の上のアキ**、**別行立て数式の下のアキ**で、コードでは次のようにします。
+保存済みの出版物については、エンジンが自動判別して処理します。1.5より前に書き出された`.postext`バンドルは`openBundle` / `readBundle`が（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）、同時期の書籍・作業コピー・`postext-config.json`はSandboxが（**Sandbox › 作業内容の保存**を参照）それぞれ`migrateConfig`を通して読み込みます。元の`fontSizeScale`（未設定なら1）に`1.1312`を掛け、`em`・`rem`単位のマージンは`1.1312`で割るため（既定の`0.8 em`は`0.7072 em`）、1.4と同じ体裁が再現されます。`pt`や`mm`など絶対単位のマージンや、`enabled: false`の設定、原稿に`$`が含まれない場合は変更されません。移行した書籍を現在のサイズへ切り替えたい場合は、Sandboxの**数式 › サイズの倍率**・**別行立て数式の上のアキ**・**別行立て数式の下のアキ**を戻すか、コードで次のようにリセットしてください。
 
 ```ts
 math: { ...config.math, fontSizeScale: 1, marginTop: undefined, marginBottom: undefined } // today's size and margins
 ```
 
-**番号付きの数式**。番号の付いた別行立て数式は、その組幅（段、または囲みの内側の幅）いっぱいに広がります。数式は中央に置かれ、その番号は数式の行の右端にそろえて組まれます。`align`では、番号の付いたすべての行でそうなります。番号は`\label{eq:x}`から付きます（postext 1.19以降）。ラベルを付けた数式と、`align`、`gather`、`alignat`、`flalign`、`eqnarray`のラベルを付けた行には、`\nonumber`や`\notag`を書いた行を除き、`equationNumbering`に従って読む順に番号が振られます。`equation`などの環境はそれだけでは番号が付かず、ラベルのない数式には番号がありません。`\tag{…}`は指定したラベルを括弧に入れて、`\tag*{…}`は書かれたとおりに印字します。どちらも番号の数には入りません。その横に置いた`\label`は、参照に使える名前をそれに付けます。組幅より広い番号付きの数式は、ほかの別行立て数式と同じく右へはみ出します。（postext 1.4までは、`\tag`を含む数式はまったく描画されず、1.18までは`\tag`だけが番号を付けていました。）
+**番号付きの数式**：番号の付いた別行立て数式は使用可能な組幅（段組の幅、または囲みの内側幅）いっぱいに広がり、数式自体は中央、番号はその行の右端に揃えて配置されます（`align`環境では番号が付いた各行の右端に並びます）。
 
-本文の`\eqref{eq:x}`は番号をその`format`で（(3)）、`\ref{eq:x}`は番号だけを印字します。`:ref{id="eq:x"}`と`@eq:x`も同じです（[相互参照](/ja/docs/document-format-notes-references#相互参照とアンカー)を参照）。数式の中では、`\eqref`は番号をテキストとして印字します。章ごとに組む本では、カウンターは前の章から続きます。`continuationAfter`がそれを`LayoutContinuation.statementCounters`（`equation`）で引き継ぎ、本のアウトラインがすべてのラベルに番号を与える（`OutlineEntry.numberLabel`）ので、別の章の数式への参照もその番号を印字します。
+postext 1.19以降では`\label{eq:x}`を付けることで自動付番が有効になり、ラベルを持つ別行立て数式および`align`・`gather`・`alignat`・`flalign`・`eqnarray`内のラベル付き各行に、`\nonumber`または`\notag`がない限り`equationNumbering`の規則で読み順の番号が振られます。`equation`環境などのみでは番号は付かず、ラベルのない数式には番号が入りません。`\tag{…}`は括弧付きの任意ラベル、`\tag*{…}`はそのままの文字列を印字し、どちらも自動カウンターは進めません（`\label`を併用すれば相互参照も可能です）。なお、組幅を超える番号付き数式は通常の別行立て数式と同様に右方向へはみ出します。（postext 1.4までは`\tag`を含む数式は描画されず、1.18までは`\tag`のみが付番を行っていました。）
+
+本文中で`\eqref{eq:x}`と書くと`format`付きの番号（`(3)`など）、`\ref{eq:x}`と書くと番号のみが出力され、`:ref{id="eq:x"}`や`@eq:x`も同じ結果になります（[相互参照](/ja/docs/document-format-notes-references#相互参照とアンカー)を参照）。数式内で使った`\eqref`も番号をテキストとして印字します。章ごとに組む書籍では、前の章からのカウンターが`continuationAfter`経由で`LayoutContinuation.statementCounters`（`equation`）に引き継がれ、書籍のアウトラインがすべてのラベル番号（`OutlineEntry.numberLabel`）を保持するため、別の章の数式への参照も正しく印字されます。
 
 ```ts
 math: {
@@ -553,7 +571,7 @@ math: {
 }
 ```
 
-解決関数（resolver）と既定値の除去関数（stripper）は、ほかのセクションと同じ形です。
+ほかの設定セクションと同じく、既定値定数・解決関数（resolver）・既定値除去関数（stripper）が用意されています。
 
 ```ts
 import {
@@ -568,7 +586,7 @@ const minimal  = stripMathDefaults(config.math);
 
 ### 数式エンジンの起動
 
-MathJaxはエンジンのほかの部分と一緒には読み込まれず、必要になったときに読み込まれます。メインスレッドでレイアウトする場合は、数式を含む文書を構築する前に起動してください。
+数式を含まない書籍の初期読み込みを軽く保つため、MathJaxは必要なときにだけ遅延読み込みされます。メインスレッドで組版を行う場合は、数式を含む文書を構築する前にエンジンを起動しておいてください。
 
 ```ts
 import { buildDocument, initMathEngine, renderPage } from 'postext';
@@ -578,11 +596,11 @@ const doc = buildDocument({ markdown: 'Euler: $e^{i\\pi}+1=0$.' }, config);
 document.body.append(renderPage(doc.pages[0], doc));
 ```
 
-- **エンジンが動くまで、数式はプレースホルダーです**。各数式は推定サイズの灰色のボックスとして配置されます。`initMathEngine()`を一度も呼ばずに数式を含む文書をレイアウトすると、コンソールにその旨の警告が1回表示されます。
-- **レイアウトワーカーは自動で起動します**。`postext/worker`でのビルドは、Markdownに`$`が含まれていれば自ら`initMathEngine()`を呼びます。
-- **すぐにレイアウトし、準備ができたらもう一度**。`isMathReady()`はエンジンが動いているかどうかを返します。`onMathReady(fn)`はエンジンが動き出したときに（すでに動いていればすぐに）`fn`を1回呼び、その呼び出しを取り消す関数を返します。エディターはすぐにプレースホルダーを表示し、MathJaxが届いたらもう一度レイアウトできます。`initMathEngine()`の実行中は警告は出ません。
-- **失敗**。MathJaxを読み込めない場合、`initMathEngine()`はrejectされます。次の呼び出しで再び読み込みを試みます。
-- **どのバンドラーでも、Nodeでも、CDNでも**。MathJaxは、事前にバンドルした1つのモジュールとしてパッケージに同梱されています（圧縮前で約1.8MB、`initMathEngine`が呼ばれたときにだけ取得されます）。単純な`import { initMathEngine } from 'https://esm.sh/postext'`で動作し、`?bundle`は不要です。`mathjax-full`パッケージはpostextのビルドにだけ必要なため、postextをインストールしてもインストールされません。MathJaxと、それに同梱されたmhchemパーサーはApache-2.0ライセンスです。それらの告知とライセンス文は、モジュールの隣に`dist/math/THIRD_PARTY_LICENSES.txt`として同梱されています。
-- **1ページにエンジンは1つ**。エンジンと、描画済みの数式のキャッシュは、同じJavaScriptレルムで`postext`をインポートするすべてのコードで共有されます（[1つのページで共有されるグローバルな状態](/ja/docs/configuration-programmatic-usage#1つのページで共有されるグローバルな状態)を参照）。
+- **起動前のプレースホルダー**：`initMathEngine()`が完了する前に数式入り文書をレイアウトすると、各数式は推定サイズの灰色ボックスとして仮配置されます。`initMathEngine()`を一度も呼ばずにレイアウトした場合はコンソールに警告が1回出力されます。
+- **レイアウトワーカーでの自動起動**：`postext/worker`経由のビルドでは、Markdown内に`$`が含まれていれば自動的に`initMathEngine()`が呼び出されます。
+- **エディターでの段階的な描画**：`isMathReady()`で起動済みかを確認できるほか、`onMathReady(fn)`にコールバックを登録できます（すでに起動済みなら即座に1回呼ばれ、解除用の関数を返します）。これを使えば、待機中はプレースホルダーを先に出してMathJax到着と同時に清書へ切り替えることができ、`initMathEngine()`の読み込み中に警告が出ることもありません。
+- **読み込み失敗時のリカバリー**：MathJaxの読み込みに失敗した場合、`initMathEngine()`はrejectされますが、再度呼び出せば改めて読み込みを試みます。
+- **バンドラー・Node・CDNを問わない構成**：MathJaxは事前バンドル済みの単一モジュールとしてパッケージに同梱されており（非圧縮で約1.8MB、`initMathEngine()`実行時にのみ取得）、`import { initMathEngine } from 'https://esm.sh/postext'`のように`?bundle`フラグなしでもそのまま動作します。`mathjax-full`自体はビルド時のみの依存関係であるため、利用側にはインストールされません。MathJaxおよび同梱のmhchemパーサーはApache-2.0ライセンスで提供されており、告知とライセンス文はモジュール隣の`dist/math/THIRD_PARTY_LICENSES.txt`に収録されています。
+- **JavaScriptレルムごとに1つの共有エンジン**：エンジン本体と描画済み数式のキャッシュは、同一JavaScriptレルム内で`postext`を読み込むすべてのコード間で共有されます（[1つのページで共有されるグローバルな状態](/ja/docs/configuration-programmatic-usage#1つのページで共有されるグローバルな状態)を参照）。
 
-文書側の文法（`$...$`、`$$...$$`、ドル記号そのもののエスケープ）については、[文書形式](/ja/docs/document-format-inline#数式)を参照してください。
+原稿側のMarkdown記法（インラインの`$...$`、別行立ての`$$...$$`、ドル記号そのもののエスケープ）については、[文書形式](/ja/docs/document-format-inline#数式)をご覧ください。

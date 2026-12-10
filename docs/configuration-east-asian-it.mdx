@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configurazione: tipografia dell’Asia orientale',
   sidebarTitle: 'Tipografia dell’Asia orientale',
-  description: 'Le impostazioni cjk: divisione in righe, larghezza della punteggiatura, spaziatura, griglia di caratteri, ruby e segni del testo cinese, giapponese e coreano',
+  description: 'Configura la tipografia cjk: regole di a capo, larghezza della punteggiatura, spaziatura tra caratteri han e latini, griglia di caratteri, numeri nel testo verticale, ruby e segni tradizionali',
   lang: 'it',
   lastUpdated: '2026-10-19',
   readingTime: '36 min',
   order: 13,
   parent: 'configuration',
-  plainSummary: "Questa pagina tratta le impostazioni per il testo cinese, giapponese e coreano. Decidono dove può andare a capo una riga e quanto sono larghi i segni di punteggiatura. Fissano lo spazio tra questi caratteri e le lettere o i numeri latini. Controllano anche le piccole guide alla lettura stampate accanto ai caratteri e i segni tracciati accanto a nomi e titoli. Le guide all’impaginazione cinese e giapponese mostrano queste impostazioni all’opera.",
+  plainSummary: "Questa pagina raccoglie tutte le impostazioni dedicate alla tipografia cinese, giapponese e coreana in Postext. Puoi decidere dove una riga può andare a capo, quanto spazio occupa la punteggiatura e quanto respiro lasciare tra gli ideogrammi e le lettere o le cifre latine. Qui configuri anche le griglie di caratteri, i numeri raddrizzati nel testo verticale, le piccole guide alla lettura accanto ai caratteri e i segni tradizionali per nomi, titoli e note. La maggior parte delle opzioni si adatta in automatico alla lingua del documento, applicando da subito le convenzioni editoriali della regione scelta. Per vedere esempi completi e configurazioni pronte all’uso, consulta le guide sulla composizione cinese e giapponese.",
 };
 
 # Configurazione: tipografia dell’Asia orientale
@@ -17,7 +17,9 @@ export const metadata = {
 
 ## Tipografia dell’Asia orientale
 
-La proprietà `cjk` stabilisce come si compone il testo cinese, giapponese e coreano: quali convenzioni regionali segue, dove possono andare a capo le sue righe, quanto è larga la sua punteggiatura e se sporge oltre il margine, lo spazio tra han e latino, la griglia di caratteri della gabbia del testo e come vengono stampati i segni di enfasi, le linee laterali, le letture ruby, le note warichu e i segni kanbun del testo. Ogni campo è facoltativo, e `'auto'` segue la regione della lingua del documento (`locale`), così un libro con `locale: 'zh-Hant'` va a capo e compone la punteggiatura all’uso di Taiwan, e uno con `locale: 'ja'` all’uso giapponese, senza impostare nient’altro. [Composizione del cinese](/it/docs/chinese-layout) e [Composizione giapponese](/it/docs/japanese-layout) spiegano le regole alla base di queste impostazioni, con due configurazioni complete ciascuna. I campi e i valori giapponesi ci sono da postext 1.16.
+La composizione di libri in cinese, giapponese e coreano poggia su una tradizione tipografica secolare, fatta di regole precise: dal *kinsoku* a fine riga alla compressione della punteggiatura, fino alle griglie di caratteri, alle glosse *ruby* e ai numeri raddrizzati nelle colonne verticali. La proprietà `cjk` raccoglie tutte queste scelte in un unico blocco di configurazione.
+
+Ogni campo è facoltativo e ogni opzione impostata su `'auto'` ricava le convenzioni regionali più adatte direttamente dalla lingua del documento (`locale`). Così un libro con `locale: 'zh-Hant'` adotta subito le regole di a capo e di punteggiatura di Taiwan, mentre uno con `locale: 'ja'` segue le convenzioni giapponesi JLReq senza dover impostare nient’altro. Per una panoramica visiva delle regole e due configurazioni editoriali complete per ciascuna tradizione, consulta [Composizione del cinese](/it/docs/chinese-layout) e [Composizione giapponese](/it/docs/japanese-layout). (I campi e i valori specifici per il giapponese sono disponibili da postext 1.16.)
 
 ```ts
 interface CjkConfig {
@@ -73,148 +75,150 @@ interface CjkConfig {
       <td><code>region</code></td>
       <td><code>'auto' | 'mainland' | 'taiwan' | 'hongkong' | 'japan'</code></td>
       <td><code>'auto'</code></td>
-      <td>Le convenzioni che il testo segue, secondo le regioni descritte dai <a href="https://www.w3.org/TR/clreq/">Requirements for Chinese Text Layout</a> (clreq) del W3C. <code>'auto'</code> ricava la regione da <code>locale</code>, o da <code>bodyText.hyphenation.locale</code> quando <code>locale</code> non è impostato: <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code> e <code>zh-SG</code> danno <code>'mainland'</code>; <code>zh-Hant</code> e <code>zh-TW</code> danno <code>'taiwan'</code>; <code>zh-HK</code> e <code>zh-MO</code> danno <code>'hongkong'</code>; <code>ja</code> e ogni tag <code>ja-*</code> danno <code>'japan'</code>, le cui convenzioni seguono i <a href="https://www.w3.org/TR/jlreq/">Requirements for Japanese Text Layout</a> (JLReq) del W3C; qualsiasi altra lingua dà <code>'mainland'</code>. La regione sceglie i valori predefiniti di ogni campo <code>'auto'</code> qui sotto. <code>'japan'</code> impostato a mano compone qualsiasi documento all’uso giapponese; le stringhe predefinite e i valori predefiniti delle note e dell’indice analitico seguono comunque la lingua.</td>
+      <td>Sceglie le convenzioni tipografiche regionali secondo i documenti del W3C <a href="https://www.w3.org/TR/clreq/">Requirements for Chinese Text Layout</a> (clreq) e <a href="https://www.w3.org/TR/jlreq/">Requirements for Japanese Text Layout</a> (JLReq). Con <code>'auto'</code> Postext legge <code>locale</code> (o <code>bodyText.hyphenation.locale</code> se non impostato): <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code> e <code>zh-SG</code> attivano <code>'mainland'</code>; <code>zh-Hant</code> e <code>zh-TW</code> attivano <code>'taiwan'</code>; <code>zh-HK</code> e <code>zh-MO</code> attivano <code>'hongkong'</code>; <code>ja</code> e ogni tag <code>ja-*</code> attivano <code>'japan'</code>; qualsiasi altra lingua ricade su <code>'mainland'</code>. Questa scelta determina tutti i valori predefiniti di <code>'auto'</code> elencati sotto. Impostando <code>'japan'</code> a mano puoi comporre qualsiasi documento secondo le regole giapponesi, mentre etichette predefinite, note e indice analitico continuano a seguire la lingua del testo.</td>
     </tr>
     <tr>
       <td><code>lineBreak</code></td>
       <td><code>'auto' | 'none' | 'basic' | 'gb' | 'strict' | 'ja-very-strict' | 'ja-strict' | 'ja-loose'</code></td>
       <td><code>'auto'</code></td>
-      <td>Quali segni non possono aprire o chiudere una riga (clreq §6.1.1 e JLReq Appendice C.3; vedi le tabelle qui sotto). <code>'auto'</code>: <code>'gb'</code> per la Cina continentale, <code>'basic'</code> per Taiwan e Hong Kong, <code>'ja-very-strict'</code> per il Giappone. Ogni livello si può scegliere in qualsiasi documento.</td>
+      <td>Stabilisce quali segni di punteggiatura non possono aprire o chiudere una riga (clreq §6.1.1 e JLReq Appendice C.3; vedi le tabelle qui sotto). Con <code>'auto'</code> seleziona <code>'gb'</code> per la Cina continentale, <code>'basic'</code> per Taiwan e Hong Kong e <code>'ja-very-strict'</code> per il Giappone. Puoi comunque scegliere qualsiasi livello in qualunque documento.</td>
     </tr>
     <tr>
       <td><code>punctuationWidth</code></td>
       <td><code>'auto' | 'fullwidth' | 'kaiming' | 'lineEndHalf' | 'halfwidth'</code></td>
       <td><code>'auto'</code></td>
-      <td>Quanto sono larghi i segni a larghezza piena (vedi <a href="#larghezza-della-punteggiatura">Larghezza della punteggiatura</a>). <code>'auto'</code>: <code>'kaiming'</code> per la Cina continentale, <code>'fullwidth'</code> per Taiwan, Hong Kong e il Giappone (in Giappone con le regole JLReq per le coppie, le fini di riga e i punti mediani).</td>
+      <td>Regola la larghezza dei segni a larghezza piena (vedi <a href="#larghezza-della-punteggiatura">Larghezza della punteggiatura</a>). Con <code>'auto'</code> sceglie <code>'kaiming'</code> per la Cina continentale e <code>'fullwidth'</code> per Taiwan, Hong Kong e il Giappone (dove applica le regole JLReq per coppie di segni, fine riga e punti mediani).</td>
     </tr>
     <tr>
       <td><code>compressAdjacent</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Due segni che si incontrano (<code>。」</code>, <code>》（</code>, <code>：“</code>) rinunciano al mezzo em di bianco tra loro, così la coppia occupa 1,5 em invece di 2. <code>'auto'</code>: attivo per la Cina continentale, Hong Kong e il Giappone, disattivo per Taiwan.</td>
+      <td>Quando due segni si incontrano (come <code>。」</code>, <code>》（</code> o <code>：“</code>), elimina il mezzo em di bianco che li separa in modo che la coppia occupi 1,5 em anziché 2. Con <code>'auto'</code> è attivo per Cina continentale, Hong Kong e Giappone, disattivo per Taiwan.</td>
     </tr>
     <tr>
       <td><code>trimLineStart</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Una parentesi o una virgoletta di apertura che comincia una riga rinuncia al suo mezzo em iniziale, e una di chiusura che termina una riga al suo mezzo em finale. <code>'auto'</code>: attivo per la Cina continentale, Hong Kong e il Giappone, disattivo per Taiwan. In Giappone un segno di chiusura mantiene il suo mezzo em a fine riga finché la riga non ne ha bisogno (vedi <a href="#larghezza-della-punteggiatura">Larghezza della punteggiatura</a>).</td>
+      <td>Riduce il mezzo em iniziale di una parentesi o virgoletta di apertura a inizio riga, e il mezzo em finale di una di chiusura a fine riga. Con <code>'auto'</code> è attivo per Cina continentale, Hong Kong e Giappone, disattivo per Taiwan. In Giappone un segno di chiusura conserva il proprio mezzo em a fine riga finché la riga non ha bisogno di recuperare spazio (vedi <a href="#larghezza-della-punteggiatura">Larghezza della punteggiatura</a>).</td>
     </tr>
     <tr>
       <td><code>hangingPunctuation</code></td>
       <td><code>'auto' | 'none' | 'allow' | 'force'</code></td>
       <td><code>'auto'</code></td>
-      <td>Se un segno di pausa o di fine frase può sporgere oltre la fine della riga (vedi <a href="#punteggiatura-sporgente">Punteggiatura sporgente</a>). <code>'auto'</code>: <code>'allow'</code> in Giappone (solo 、。，．), <code>'none'</code> altrove. Fino a postext 1.15 il predefinito era <code>'none'</code>, che <code>'auto'</code> è ancora fuori dal Giappone.</td>
+      <td>Stabilisce se i segni di pausa o di fine frase possono sporgere oltre la giustezza (vedi <a href="#punteggiatura-sporgente">Punteggiatura sporgente</a>). Con <code>'auto'</code> imposta <code>'allow'</code> in Giappone (solo per 、。，．) e <code>'none'</code> altrove. Fino a postext 1.15 il valore predefinito era <code>'none'</code>, che <code>'auto'</code> mantiene fuori dal Giappone.</td>
     </tr>
     <tr>
       <td><code>spaceAfterQuestion</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Un em di spazio dopo un ？ o un ！ a larghezza piena (anche ‼⁇⁈⁉, e dopo un richiamo di nota attaccato a essi) dentro un paragrafo, come lo compone il giapponese (JLReq §3.1.6): non prima di una parentesi di chiusura o di un altro segno dello stesso tipo, non alla fine di un paragrafo, ed eliminato a fine riga. Un U+3000 o uno spazio che l’autore ha digitato lì diventa quello spazio. Non si allarga né si restringe mai. <code>'auto'</code>: attivo in Giappone, disattivo altrove.</td>
+      <td>Inserisce un em fisso di spazio dopo un ？ o un ！ a larghezza piena (inclusi ‼⁇⁈⁉ e l’eventuale richiamo di nota allegato) all’interno di un paragrafo, secondo l’uso giapponese (JLReq §3.1.6). Non viene inserito prima di una parentesi di chiusura o di un altro segno interrogativo/esclamativo, né a fine paragrafo o a fine riga; eventuali spazi o U+3000 digitati dall’autore in quel punto confluiscono in questo spazio, che non si dilata né si restringe mai in giustificazione. Con <code>'auto'</code> è attivo in Giappone e disattivo altrove.</td>
     </tr>
     <tr>
       <td><code>paragraphStartBracket</code></td>
       <td><code>'auto' | 'indent' | 'half' | 'flush'</code></td>
       <td><code>'auto'</code></td>
-      <td>Come si compone una parentesi di apertura che comincia un paragrafo con rientro della prima riga (JLReq §3.1.5): <code>'indent'</code> mantiene il rientro e dà alla parentesi il suo em dopo di esso (schema ①); <code>'half'</code> lascia che la parentesi rinunci al bianco prima del suo glifo, che riempie così la seconda metà di un rientro di un em, e il testo comincia dove comincia il testo degli altri paragrafi (schema ③); <code>'flush'</code> mette la parentesi al margine senza rientro (天付き). Un paragrafo senza rientro o con rientro sporgente resta com’è. <code>'auto'</code>: <code>'half'</code> in Giappone; altrove la parentesi si compone come a qualsiasi inizio riga, come prima.</td>
+      <td>Controlla l’allineamento di una parentesi di apertura all’inizio di un paragrafo con rientro di prima riga (JLReq §3.1.5): <code>'indent'</code> conserva il rientro pieno e lascia alla parentesi un em intero dopo di esso (schema ①); <code>'half'</code> elimina il bianco iniziale della parentesi così che occupi la seconda metà di un rientro di un em, allineando il primo carattere di testo agli altri paragrafi (schema ③); <code>'flush'</code> appoggia la parentesi al margine senza rientro (天付き). I paragrafi privi di rientro o con rientro sporgente restano invariati. Con <code>'auto'</code> sceglie <code>'half'</code> in Giappone; altrove la parentesi si comporta come a qualsiasi altro inizio riga.</td>
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>'normal'</code></td>
-      <td>Dove va a capo una riga tra due caratteri. <code>'keep-all'</code> va a capo solo a uno spazio (U+0020, U+3000) e accanto alla punteggiatura dove <code>lineBreak</code> lo permette (dopo 、。」, prima di 「), mai tra due lettere (kana, kanji, hangul, latino): per i kana scritti con uno spazio tra i sintagmi (分かち書き), come negli albi illustrati e nei primi libri di lettura, e per il coreano. Un sintagma più lungo della riga viene spezzato al suo interno come lo spezzerebbe <code>'normal'</code>. La regola vale ovunque si compongano questi caratteri: in un paragrafo cinese o giapponese, e per i pochi caratteri che un paragrafo inglese o spagnolo cita, che allora restano uniti (da postext 1.28; prima, un paragrafo latino spezzava una citazione tra due caratteri qualsiasi, qualunque fosse questa impostazione). Uno stile di paragrafo può impostare il proprio (<code>wordBreak</code>), e così le note (<code>footnotes.wordBreak</code>). Da postext 1.16.</td>
+      <td>Controlla se una riga può andare a capo tra due lettere adiacenti. Con <code>'keep-all'</code> l’a capo avviene solo agli spazi (U+0020, U+3000) e presso la punteggiatura ammessa da <code>lineBreak</code> (dopo 、。」, prima di 「), senza mai spezzare kana, kanji, hangul o parole latine: è essenziale per i testi in kana separati per sintagmi (分かち書き), come albi illustrati e prime letture, e per il coreano. Un sintagma più lungo della giustezza ripiega sulle regole di <code>'normal'</code>. La regola vale sia nei paragrafi CJK sia per le brevi citazioni CJK dentro paragrafi latini (da postext 1.28; prima un paragrafo latino spezzava le citazioni CJK tra due caratteri qualsiasi). Si può sovrascrivere per stile di paragrafo (<code>wordBreak</code>) e nelle note (<code>footnotes.wordBreak</code>). Da postext 1.16.</td>
     </tr>
     <tr>
       <td><code>titleMinChars</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Quanti caratteri del titolo di un’opera un a capo lascia almeno su ciascun lato: dentro <code>《…》</code> o <code>〈…〉</code>, digitate o aggiunte da <code>bookTitleMark</code>, e dentro un titolo <code>:book[…]</code> composto con la linea ondulata o senza segni. Con 2 nessuna riga finisce su <code>《說</code> con <code>文》</code> che apre la successiva, e un titolo di tre caratteri o meno non viene mai spezzato; un titolo lungo fino al doppio di questo valore meno uno non lo è mai. La regola cede quando una riga non ha altri punti di a capo (un titolo più lungo della riga va comunque a capo al suo interno, dove <code>lineBreak</code> lo permette). <code>1</code> lascia andare a capo ovunque il livello lo permetta. Una configurazione salvata prima di postext 1.25 (<code>configVersion</code> 10 o precedente) in un libro che compone un titolo viene letta con <code>1</code>. Da postext 1.25.</td>
+      <td>Numero minimo di caratteri del titolo di un’opera da mantenere su entrambi i lati di un’andata a capo, sia per titoli digitati con <code>《…》</code> e <code>〈…〉</code> sia per <code>:book[…]</code> composti con parentesi, linea ondulata o senza segni. Con il valore predefinito <code>2</code> si evita di lasciare isolato un singolo carattere come <code>《說</code> / <code>文》</code>, e i titoli fino a tre caratteri (in generale, fino a <code>2 × titleMinChars − 1</code>) non vengono mai spezzati. La regola cede se la riga non offre altri punti di a capo (un titolo più largo della giustezza va comunque a capo dove <code>lineBreak</code> lo permette). Imposta <code>1</code> per consentire l’a capo ovunque il livello lo ammetta. Le configurazioni salvate prima di postext 1.25 (<code>configVersion</code> 10 o precedente) che contengono titoli d’opera si caricano con <code>1</code>. Da postext 1.25.</td>
     </tr>
     <tr>
       <td><code>circledNumbers</code></td>
       <td><code>'cjk' | 'western'</code></td>
       <td><code>'cjk'</code></td>
-      <td>Come si compongono in un paragrafo CJK i numeri e le lettere cerchiati, tra parentesi e con il punto: ①–⑳, ⑴–⒇, ⒈–⒛, ⓐ–ⓩ e il resto di U+2460–U+24FF, e i numeri dingbat ❶–❿, ➀–➓. <code>'cjk'</code>: come caratteri cinesi, una cella senza spazio tra han e latino attorno, e nessuna riga finisce su uno di essi, perché numera il testo che segue: a ogni livello di <code>lineBreak</code> che tiene un simbolo di valuta lontano dalla fine della riga (tutti tranne <code>none</code> e <code>ja-loose</code>). <code>'western'</code>: come lettere latine, con lo spazio tra han e latino su entrambi i lati, e una riga può finire su uno di essi. Il testo verticale li tiene comunque in piedi. Una configurazione salvata prima di postext 1.25 in un libro che ne compone uno viene letta con <code>'western'</code>. Da postext 1.25.</td>
+      <td>Stabilisce come si comportano nei paragrafi CJK i numeri e le lettere cerchiati, tra parentesi o seguiti da punto (①–⑳, ⑴–⒇, ⒈–⒛, ⓐ–ⓩ, il resto di U+2460–U+24FF e i dingbat ❶–❿, ➀–➓). Con <code>'cjk'</code> occupano una cella CJK piena senza spazio han-latino attorno e non possono chiudere una riga (poiché introducono il testo che segue) a ogni livello di <code>lineBreak</code> che vieta i simboli di valuta a fine riga (tutti tranne <code>none</code> e <code>ja-loose</code>). Con <code>'western'</code> prendono lo spazio han-latino su entrambi i lati e possono chiudere una riga. Nel testo verticale restano comunque in piedi. Le configurazioni anteriori a postext 1.25 che usano questi caratteri si caricano con <code>'western'</code>. Da postext 1.25.</td>
     </tr>
     <tr>
       <td><code>composeDesignText</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se il testo grafico in cinese o in giapponese (grafiche dei titoli e aperture, testatine e numeri di pagina, grafiche di pagina, pagine di parte) si compone con le regole del testo corrente: le regole di inizio e fine riga di <code>lineBreak</code>, la larghezza dei segni di <code>punctuationWidth</code> e <code>compressAdjacent</code>, <code>latinSpacing</code>, <code>hangingPunctuation</code> e <code>titleMinChars</code>. Una riga del testo (le righe tra due <code>\n</code>) si compone così quando contiene più lettere CJK che spazi tra parole, come succederebbe a un paragrafo; le altre righe vanno a capo agli spazi come prima. Gli a capo espliciti, <code>paragraphIndent</code>, i capilettera e i segni in linea continuano a funzionare; le righe restano in bandiera (non allargate tra i caratteri) e letture, warichu e segni di enfasi vengono stampati come testo semplice. <code>false</code> manda a capo questo testo agli spazi con ogni segno alla larghezza propria del font. Una configurazione salvata prima di postext 1.25 il cui testo contiene caratteri CJK viene letta con <code>false</code>. Da postext 1.25.</td>
+      <td>Applica le regole tipografiche del testo corrente — <code>lineBreak</code>, <code>punctuationWidth</code>, <code>compressAdjacent</code>, <code>latinSpacing</code>, <code>hangingPunctuation</code> e <code>titleMinChars</code> — anche al testo grafico CJK (grafiche dei titoli, aperture di capitolo, testatine, numeri di pagina, grafiche di pagina e pagine di parte). Ogni riga delimitata da <code>\n</code> che contiene più caratteri CJK che spazi segue queste regole, mentre le righe occidentali continuano ad andare a capo agli spazi. Gli a capo espliciti, <code>paragraphIndent</code>, i capilettera e i segni in linea funzionano normalmente; le righe restano in bandiera (senza giustificazione tra caratteri) e glosse ruby, warichu e punti di enfasi vengono resi come testo semplice. Impostando <code>false</code> si torna all’a capo agli spazi con le larghezze native del font. Le configurazioni anteriori a postext 1.25 con testo grafico CJK si caricano con <code>false</code>. Da postext 1.25.</td>
     </tr>
     <tr>
       <td><code>latinSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 0.25, unit: 'em' &#125;</code></td>
-      <td>Lo spazio tra un carattere han e una lettera o una cifra latina adiacente, in em del corpo del testo CJK o in qualsiasi lunghezza; <code>0</code> lo disattiva (vedi <a href="#spazio-tra-cinese-e-latino">Spazio tra cinese e latino</a>).</td>
+      <td>Spazio automatico inserito tra un carattere han (o kana) e una lettera latina o cifra europea adiacente, espresso in <code>em</code> del corpo CJK o in qualsiasi unità esplicita; imposta <code>0</code> per disattivarlo (vedi <a href="#spazio-tra-cinese-e-latino">Spazio tra cinese e latino</a>).</td>
     </tr>
     <tr>
       <td><code>latinSpacingEdge</code></td>
       <td><code>'auto' | 'letters' | 'western'</code></td>
       <td><code>'auto'</code></td>
-      <td>Quale lato di una parola occidentale prende <code>latinSpacing</code>. <code>'letters'</code>: un lato che finisce con una lettera o una cifra (<code>abc関数</code>, non <code>normalize()関数</code>). <code>'western'</code>: qualsiasi lato di una parola che contiene una lettera o una cifra, parentesi e segni compresi. <code>'auto'</code>: <code>'western'</code> nella regione del Giappone, <code>'letters'</code> altrove. Una configurazione giapponese salvata prima di postext 1.28 viene letta con <code>'letters'</code>. Da postext 1.28 (vedi <a href="#spazio-tra-cinese-e-latino">Spazio tra cinese e latino</a>).</td>
+      <td>Sceglie quale bordo di un elemento occidentale riceve <code>latinSpacing</code>. Con <code>'letters'</code> lo spazio entra solo sul lato che termina con una lettera o una cifra (<code>abc関数</code>, non <code>normalize()関数</code>). Con <code>'western'</code> entra su qualsiasi lato di un elemento che contenga una lettera o una cifra, inclusi parentesi e segni adiacenti. <code>'auto'</code> sceglie <code>'western'</code> in Giappone e <code>'letters'</code> altrove. Le configurazioni giapponesi anteriori a postext 1.28 si caricano con <code>'letters'</code>. Da postext 1.28 (vedi <a href="#spazio-tra-cinese-e-latino">Spazio tra cinese e latino</a>).</td>
     </tr>
     <tr>
       <td><code>uprightDigits</code></td>
       <td><code>0 | 2 | 3 | 4</code></td>
       <td><code>2</code></td>
-      <td>Testo verticale: un numero di al massimo questo numero di cifre sta in piedi in una sola cella (tate-chu-yoko), a meno che non si trovi in una frase latina, di cui allora segue le parole coricato; <code>0</code> lo disattiva (vedi <a href="#numeri-nel-testo-verticale">Numeri nel testo verticale</a>).</td>
+      <td>Nel testo verticale, indica il numero massimo di cifre raddrizzate insieme in una sola cella di un em (<em>tate-chu-yoko</em>), salvo quando il numero fa parte di una frase latina coricata; imposta <code>0</code> per disattivarlo (vedi <a href="#numeri-nel-testo-verticale">Numeri nel testo verticale</a>).</td>
     </tr>
     <tr>
       <td><code>grid</code></td>
       <td><code>&#123; enabled?, charsPerLine?, linesPerPage?, show?, fullLines? &#125;</code></td>
       <td>disattivato</td>
-      <td>La gabbia del testo in caratteri per riga e righe per pagina (vedi <a href="#griglia-di-caratteri">Griglia di caratteri</a>).</td>
+      <td>Imposta la gabbia del testo in un numero esatto di caratteri per riga e righe per pagina (vedi <a href="#griglia-di-caratteri">Griglia di caratteri</a>).</td>
     </tr>
     <tr>
       <td><code>emphasis</code></td>
       <td><code>'auto' | 'italic' | 'dots'</code></td>
       <td><code>'auto'</code></td>
-      <td>Che cosa fa l’enfasi Markdown (<code>*…*</code>) ai caratteri cinesi e giapponesi: <code>'dots'</code> mette un segno di enfasi accanto a ciascuno, come fa <code>:dots[…]</code> (la forma e il lato di <code>emphasisMark</code>), e le lettere latine nella stessa enfasi mantengono il corsivo; <code>'italic'</code> li inclina, cosa che un carattere CJK può solo simulare. <code>'auto'</code>: <code>'dots'</code> quando la lingua del documento è cinese o giapponese, <code>'italic'</code> altrimenti (vedi <a href="#segni-ruby-e-warichu">Segni, ruby e warichu</a>).</td>
+      <td>Stabilisce come l’enfasi Markdown (<code>*…*</code>) rende i caratteri cinesi e giapponesi: <code>'dots'</code> aggiunge un segno di enfasi accanto a ogni carattere proprio come <code>:dots[…]</code> (usando <code>emphasisMark</code>), mentre le eventuali parole latine all’interno restano in vero corsivo; <code>'italic'</code> inclina i caratteri, un effetto che la maggior parte dei font CJK può solo simulare. Con <code>'auto'</code> sceglie <code>'dots'</code> quando la lingua è cinese o giapponese e <code>'italic'</code> altrimenti (vedi <a href="#segni-ruby-e-warichu">Segni, ruby e warichu</a>).</td>
     </tr>
     <tr>
       <td><code>emphasisMark</code></td>
       <td><code>&#123; style?, fill?, position? &#125;</code></td>
       <td><code>'auto'</code> ciascuno</td>
-      <td>Il segno che tracciano <code>*…*</code> e un <code>:dots[…]</code> senza attributi: <code>style</code> <code>'dot'</code>, <code>'circle'</code> o <code>'sesame'</code> (﹅); <code>fill</code> <code>'filled'</code> o <code>'open'</code> (auto: vuoto per un cerchio); <code>position</code> <code>'over'</code> (a destra del testo verticale) o <code>'under'</code> (a sinistra). Auto: in Giappone un sesamo pieno sopra il testo e alla sua destra nel testo verticale (JLReq §3.3.9); altrove un punto sotto il testo e alla sua destra nel testo verticale, come prima. Gli attributi propri di un segno prevalgono.</td>
+      <td>Aspetto e posizione predefiniti per il segno di <code>*…*</code> e di <code>:dots[…]</code> senza attributi: <code>style</code> sceglie tra <code>'dot'</code>, <code>'circle'</code> o <code>'sesame'</code> (﹅); <code>fill</code> tra <code>'filled'</code> o <code>'open'</code> (con <code>'auto'</code>: vuoto per i cerchi); <code>position</code> tra <code>'over'</code> (a destra nel testo verticale) o <code>'under'</code> (a sinistra). Con <code>'auto'</code> il Giappone usa un sesamo pieno sopra il testo orizzontale e a destra di quello verticale (JLReq §3.3.9), mentre le altre regioni usano un punto sotto il testo orizzontale e a destra di quello verticale. Gli attributi indicati sul singolo segno prevalgono sempre.</td>
     </tr>
     <tr>
       <td><code>bookTitleMark</code></td>
       <td><code>'auto' | 'brackets' | 'wavy' | 'none'</code></td>
       <td><code>'auto'</code></td>
-      <td>Che cosa stampa <code>:book[…]</code>: parentesi attorno al titolo (<code>bookTitleBrackets</code>), la linea ondulata dei titoli sotto di esso o il titolo senza segni. <code>'auto'</code>: parentesi per la Cina continentale e il Giappone, la linea ondulata per Taiwan e Hong Kong.</td>
+      <td>Controlla come <code>:book[…]</code> compone i titoli delle opere: racchiusi tra parentesi (<code>bookTitleBrackets</code>), sottolineati con la tradizionale linea ondulata o lasciati senza segni. Con <code>'auto'</code> usa le parentesi in Cina continentale e in Giappone, e la linea ondulata a Taiwan e Hong Kong.</td>
     </tr>
     <tr>
       <td><code>bookTitleBrackets</code></td>
       <td><code>'auto' | &#123; open, close &#125;[]</code></td>
       <td><code>'auto'</code></td>
-      <td>Le parentesi di <code>:book[…]</code> con <code>'brackets'</code>, dalla più esterna; un titolo annidato più in profondità della lista prende l’ultima coppia. <code>'auto'</code> (o una lista vuota): 『』 poi 「」 in Giappone, 《》 poi 〈〉 altrove.</td>
+      <td>Coppie di parentesi usate da <code>:book[…]</code> in modalità <code>'brackets'</code>, elencate dalla più esterna alla più interna; eventuali annidamenti più profondi riutilizzano l’ultima coppia. Con <code>'auto'</code> (o una lista vuota) usa 『』 poi 「」 in Giappone, 《》 poi 〈〉 altrove.</td>
     </tr>
     <tr>
       <td><code>annotationColor</code></td>
       <td><code>ColorValue</code></td>
       <td>il colore del testo</td>
-      <td>Colore dei punti di enfasi, delle linee dei nomi propri e dei titoli e delle linee laterali (<code>:sideline[…]</code>); il predefinito dei colori di ruby, warichu e segni kanbun.</td>
+      <td>Colore per punti di enfasi, linee dei nomi propri, linee dei titoli e linee laterali (<code>:sideline[…]</code>); funge anche da colore di ripiego per ruby, warichu e segni kanbun quando non impostano il proprio.</td>
     </tr>
     <tr>
       <td><code>ruby</code></td>
       <td><code>&#123; fontFamily?, fontSize?, color?, position?, overhang?, align?, smallKana? &#125;</code></td>
       <td>metà corpo, <code>'auto'</code></td>
-      <td>Le letture di <code>:ruby[…]</code> e <code>&#123;紅樓|hóng|lóu&#125;</code>: carattere (predefinito quello del testo), corpo (predefinito <code>&#123; value: 0.5, unit: 'em' &#125;</code> del testo; lo zhuyin al 60 % di questo), colore e dove vanno quando un ruby non lo indica (<code>'auto'</code>: zhuyin a destra di ogni carattere, pinyin e kana sopra il testo in orizzontale e alla sua destra nel testo verticale). <code>overhang</code>: quanto una lettura più lunga della sua base può invadere i vicini: <code>'kana'</code> un carattere ruby sui kana, su ー e sul lato bianco di un segno, metà di uno su una parentesi di apertura, niente sui kanji (JLReq §3.3.8); <code>'any'</code> mezzo carattere ruby su qualsiasi vicino senza lettura; <code>'none'</code> niente; auto <code>'kana'</code> in Giappone, altrove un quarto del corpo ruby su qualsiasi vicino senza lettura, come prima. <code>align</code>: come si spazia una lettura più corta della sua base: <code>'jis'</code> 1:2:1 (mezza unità alle estremità, una tra i caratteri), <code>'center'</code> compatta e centrata, <code>'start'</code> dall’inizio della base; auto <code>'jis'</code> in Giappone, <code>'center'</code> altrove. <code>smallKana: 'full'</code> compone a corpo pieno i kana piccoli delle letture (<code>'keep'</code>, il predefinito, come sono scritti). <code>mode</code> e <code>align</code> propri di un ruby prevalgono.</td>
+      <td>Configura le guide alla lettura di <code>:ruby[…]</code> e <code>&#123;紅樓|hóng|lóu&#125;</code>: font (predefinito quello del testo), corpo (predefinito <code>&#123; value: 0.5, unit: 'em' &#125;</code>; lo zhuyin al 60%), colore e posizione predefinita (<code>'auto'</code> mette lo zhuyin a destra di ogni carattere, pinyin e kana sopra il testo orizzontale e a destra nel testo verticale). <code>overhang</code> regola di quanto una lettura più larga della base può sporgere sui caratteri vicini: <code>'kana'</code> concede un carattere ruby su kana, ー o sul bianco della punteggiatura, mezzo su una parentesi di apertura e nulla sui kanji (JLReq §3.3.8); <code>'any'</code> concede mezzo carattere ruby su qualsiasi vicino privo di glossa; <code>'none'</code> vieta lo sbordamento; <code>'auto'</code> usa <code>'kana'</code> in Giappone e un quarto di em ruby sui vicini non annotati altrove. <code>align</code> allinea le letture più corte della base: <code>'jis'</code> applica la spaziatura 1:2:1 (mezza unità ai bordi, una tra i caratteri), <code>'center'</code> le compatta al centro e <code>'start'</code> le appoggia all’inizio della base (<code>'auto'</code> sceglie <code>'jis'</code> in Giappone e <code>'center'</code> altrove). <code>smallKana: 'full'</code> ingrandisce a corpo pieno i kana piccoli nelle glosse (<code>'keep'</code> li lascia come scritti). Gli attributi <code>mode</code> e <code>align</code> sul singolo ruby prevalgono.</td>
     </tr>
     <tr>
       <td><code>warichu</code></td>
       <td><code>&#123; fontSize?, color?, open?, close?, minChars? &#125;</code></td>
       <td>metà corpo; parentesi （） in Giappone, nessuna altrove</td>
-      <td>Le note su due righe di <code>:warichu[…]</code>: il corpo della nota (predefinito mezzo em, così le due righe riempiono l’em della riga), il suo colore e le parentesi composte al corpo del testo prima della prima riga e dopo l’ultima (<code>open</code> / <code>close</code> propri di una nota prevalgono). In Giappone un <code>open</code> o un <code>close</code> vuoto (<code>''</code>) compone la nota senza quella parentesi. <code>minChars</code> (predefinito <code>2</code>) è quanti caratteri di una nota un a capo lascia almeno su ciascun lato: una nota fino a tre caratteri non viene mai divisa, una riga senza altri punti di a capo ripiega su quelli che <code>lineBreak</code> permette, e <code>1</code> va a capo ovunque questi lo permettano, come fino a postext 1.27. Una configurazione salvata prima di postext 1.28 il cui testo contiene una nota viene letta con <code>1</code>. Da postext 1.28.</td>
+      <td>Configura le note in linea su due righe di <code>:warichu[…]</code>: corpo della nota (predefinito 0,5 em, così le due righe occupano l’altezza di un em), colore e parentesi a corpo pieno prima della prima riga e dopo l’ultima (gli attributi <code>open</code> / <code>close</code> della singola nota prevalgono; in Giappone passa <code>''</code> per omettere una parentesi). <code>minChars</code> (predefinito <code>2</code>) stabilisce il minimo di caratteri da lasciare su ciascun lato quando una nota va a capo tra due righe: le note fino a tre caratteri restano unite salvo mancanza di altri punti di rottura, mentre <code>1</code> ripristina l’a capo anteriore alla 1.28 ovunque <code>lineBreak</code> lo consenta. Le configurazioni anteriori a postext 1.28 con note warichu si caricano con <code>1</code>. Da postext 1.28.</td>
     </tr>
     <tr>
       <td><code>kunten</code></td>
       <td><code>&#123; fontSize?, color?, placement? &#125;</code></td>
       <td>metà corpo, <code>'inline'</code></td>
-      <td>I segni kanbun di <code>:kunten[…]</code> (返り点, 送り仮名, 竪点): il loro corpo (predefinito <code>&#123; value: 0.5, unit: 'em' &#125;</code>, JIS X 4051 §5.5), il loro colore (predefinito <code>annotationColor</code>, altrimenti quello del testo) e <code>placement</code>: <code>'inline'</code> compone i segni di ritorno dopo il loro carattere, occupando mezzo em, come li compone JIS; <code>'interlinear'</code> mette ogni segno nello spazio tra le righe, senza occupare avanzamento. Lo stesso in ogni regione (vedi <a href="#segni-ruby-e-warichu">Segni, ruby e warichu</a>).</td>
+      <td>Configura i segni kanbun di <code>:kunten[…]</code> (返り点, 送り仮名, 竪点): corpo (predefinito <code>&#123; value: 0.5, unit: 'em' &#125;</code>, JIS X 4051 §5.5), colore (predefinito <code>annotationColor</code>, poi il colore del testo) e <code>placement</code>: <code>'inline'</code> pone i segni di ritorno dopo il carattere di base occupando mezzo em (standard JIS), mentre <code>'interlinear'</code> colloca tutti i segni nello spazio tra le righe senza occupare avanzamento. Si comporta allo stesso modo in ogni regione (vedi <a href="#segni-ruby-e-warichu">Segni, ruby e warichu</a>).</td>
     </tr>
   </tbody>
 </table>
+
+**Livelli di a capo cinesi** (`lineBreak`):
 
 <table>
   <thead>
@@ -225,14 +229,14 @@ interface CjkConfig {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>none</code></td><td>Niente: una riga può andare a capo tra due caratteri qualsiasi, come fanno i giornali di Taiwan e Hong Kong.</td><td>Niente.</td></tr>
-    <tr><td><code>basic</code></td><td>Segni di pausa e di fine frase 、，；：。！？．‼⁇⁈⁉; virgolette di chiusura ” ’ 」 』 e parentesi di chiusura ）〕］｝】〗》〉; connettori – ～ ~ e un singolo — tra due parole; punti mediani · ‧ ・; segni di iterazione 々〻ゝゞヽヾ e ー; unità numeriche % ‰ ° ℃ ％ e i quadrati di unità ㎡ ㎏ ㏄.</td><td>Virgolette di apertura “ ‘ 「 『 e parentesi di apertura （〔［｛【〖《〈; simboli di valuta ¥ $ € £.</td></tr>
+    <tr><td><code>none</code></td><td>Nessuna restrizione: una riga può andare a capo tra due caratteri qualsiasi, come nei quotidiani di Taiwan e Hong Kong.</td><td>Nessuna restrizione.</td></tr>
+    <tr><td><code>basic</code></td><td>Segni di pausa e di fine frase 、，；：。！？．‼⁇⁈⁉; virgolette di chiusura ” ’ 」 』 e parentesi di chiusura ）〕］｝】〗》〉; connettori – ～ ~ e un singolo — tra due parole; punti mediani · ‧ ・; segni di iterazione 々〻ゝゞヽヾ e ー; unità numeriche % ‰ ° ℃ ％ e unità quadrate/cubiche ㎡ ㎏ ㏄.</td><td>Virgolette di apertura “ ‘ 「 『 e parentesi di apertura （〔［｛【〖《〈; simboli di valuta ¥ $ € £.</td></tr>
     <tr><td><code>gb</code></td><td><code>basic</code>, più la barra / ／ (GB/T 15834—2011 §5.1.9).</td><td><code>basic</code>, più la barra.</td></tr>
     <tr><td><code>strict</code></td><td><code>gb</code>, più la lineetta di due em —— ⸺ e i puntini di sospensione …… ⋯⋯.</td><td><code>gb</code>.</td></tr>
   </tbody>
 </table>
 
-I livelli giapponesi seguono le tre convenzioni dell’Appendice C.3 di JLReq. A ciascuno di essi nessuna riga finisce con una parentesi o una virgoletta di apertura, un simbolo di valuta resta con il suo numero (tranne a <code>ja-loose</code>), la barra non ha regole, e ——, ―― e …… possono aprire una riga ma non si dividono mai (né si divide 〳〵):
+**Livelli di a capo giapponesi:** seguono le tre fasce dell’Appendice C.3 di JLReq. In tutte e tre nessuna riga termina con una parentesi o virgoletta di apertura, i simboli di valuta restano legati al numero (tranne in `ja-loose`), la barra non ha vincoli, e i segni ——, ――, …… e 〳〵 possono aprire una riga ma non si spezzano mai in due:
 
 <table>
   <thead>
@@ -242,26 +246,30 @@ I livelli giapponesi seguono le tre convenzioni dell’Appendice C.3 di JLReq. A
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>ja-very-strict</code></td><td>Parentesi e virgolette di chiusura; 、，。．; i trattini ‐ – ゠ 〜 ～; ？！‼⁇⁈⁉; ・：；; i segni di iterazione ゝゞヽヾ〻 e 々; ー; i kana piccoli ぁぃぅぇぉっゃゅょゎゕゖ ァィゥェォッャュョヮヵヶ ㇰ–ㇿ (e le loro forme a mezza larghezza); le unità ％ ℃. Il predefinito di JIS X 4051.</td></tr>
-    <tr><td><code>ja-strict</code></td><td><code>ja-very-strict</code>, esclusi i kana piccoli, ー e 々 (i libri generici di JLReq).</td></tr>
-    <tr><td><code>ja-loose</code></td><td>Solo parentesi e virgolette di chiusura, 、， e 。． (giornali).</td></tr>
+    <tr><td><code>ja-very-strict</code></td><td>Parentesi e virgolette di chiusura; 、，。．; trattini ‐ – ゠ 〜 ～; ？！‼⁇⁈⁉; ・：；; segni di iterazione ゝゞヽヾ〻 e 々; ー; kana piccoli ぁぃぅぇぉっゃゅょゎゕゖ ァィゥェォッャュョヮヵヶ ㇰ–ㇿ (comprese le forme a mezza larghezza); unità ％ ℃. Coincide con il predefinito di JIS X 4051.</td></tr>
+    <tr><td><code>ja-strict</code></td><td><code>ja-very-strict</code>, esclusi i kana piccoli, ー e 々 (livello JLReq per i libri generici).</td></tr>
+    <tr><td><code>ja-loose</code></td><td>Solo parentesi e virgolette di chiusura, 、， e 。． (quotidiani).</td></tr>
   </tbody>
 </table>
 
-A ogni livello:
+**Regole attive a ogni livello:**
 
-- —— e …… sono un’unica unità larga due em e non si dividono mai; due unità di questo tipo consecutive possono separarsi tra loro.
-- Un numero mantiene i suoi segni e la sua unità (¥5,999, 50%, 50％, 120㎡), anche attraverso uno spazio (−3 ℃, 50 %), e una parola latina resta intera: il testo occidentale tra caratteri CJK si compone come una sequenza al cui interno una riga non va mai a capo, a meno che la sequenza da sola non sia più larga della riga (allora viene divisa in una sillaba con un trattino, o all’ultimo carattere che entra; un indirizzo web nei suoi punti di giunzione). I quadrati di unità ㎡ ㎏ ㎞ ㏄ (U+3371–337A, U+3380–33DF, U+33FF) appartengono alla sequenza del loro numero e non rendono CJK un paragrafo latino.
-- Nemmeno un numero o una parola in cifre e lettere a larghezza piena (１２３４５６, ５０％, ￥５９９, ３．１４, １２：３０, ＡＢＣ) si divide mai; una riga giustificata ne allarga comunque i caratteri come allarga gli han.
-- Uno spazio tra parole è un punto di a capo solo dove le regole lo permettono: la riga non va a capo lì quando il carattere successivo non può aprire una riga (`参见图表 （ 第三章 ）` non apre mai una riga con ）) o l’ultimo prima di esso non può chiuderne una.
-- Un richiamo di nota, un `:ref` e un apice o un pedice restano con il carattere che li precede.
-- Lo spazio ideografico U+3000 è un carattere largo un em: una riga può andare a capo dopo di esso, mai prima; non viene mai allargato né eliminato a inizio riga. Per il rientro di due caratteri dei paragrafi cinesi imposta `bodyText.firstLineIndent: { value: 2, unit: 'em' }` invece di digitare due U+3000 (il parser elimina quelli con cui si apre un paragrafo).
+- **Coppie inseparabili.** Le lineette di due em (`——`) e i puntini di sospensione (`……`) formano un’unica unità larga due em che non si divide mai; due unità consecutive possono però separarsi tra loro.
+- **Numeri, unità e sequenze occidentali.** I numeri restano legati ai propri segni e alle unità (`¥5,999`, `50%`, `50％`, `120㎡`), anche attraverso uno spazio (`−3 ℃`, `50 %`), e le parole latine restano intere. Una sequenza occidentale inserita in un testo CJK non va mai a capo al proprio interno, salvo quando da sola supera la giustezza (in tal caso si sillaba con un trattino, si spezza all’ultimo carattere utile oppure, se è un indirizzo web, nei punti di giunzione). Le unità come ㎡ ㎏ ㎞ ㏄ (U+3371–337A, U+3380–33DF, U+33FF) fanno corpo con il proprio numero e non trasformano in CJK un paragrafo latino.
+- **Cifre e lettere a larghezza piena.** Le sequenze di cifre o lettere a larghezza piena (`１２３４５６`, `５０％`, `￥５９９`, `３．１４`, `１２：３０`, `ＡＢＣ`) non si spezzano mai al proprio interno, anche se in una riga giustificata lo spazio tra i loro caratteri si allarga proprio come tra gli han.
+- **Spazi tra parole e kinsoku.** Uno spazio funge da punto di a capo solo dove i caratteri su entrambi i lati lo consentono: così `参见图表 （ 第三章 ）` non aprirà mai la riga successiva con `）`.
+- **Segni in linea solidali.** Richiami di nota, link `:ref`, apici e pedici restano uniti al carattere che li precede.
+- **Spazio ideografico (U+3000).** È trattato come un carattere fisso largo un em: una riga può andare a capo dopo di esso, mai prima; non viene né allargato né eliminato a inizio riga. Per il classico rientro cinese di due caratteri, imposta `bodyText.firstLineIndent: { value: 2, unit: 'em' }` invece di digitare due U+3000 in apertura (che il parser elimina).
 
-Quando un carattere non entra nella riga e può aprire la successiva, scende e una riga giustificata allarga ciò che resta. Quando non può aprire la riga successiva (una virgola, una parentesi di chiusura, il carattere dopo una di apertura), la riga prova prima ad accoglierlo comprimendosi (push-in, clreq §6.2.2.3): se il bianco a cui può rinunciare (vedi [Larghezza della punteggiatura](#larghezza-della-punteggiatura)) copre l’eccedenza, il carattere (con i segni che devono restare con esso, una virgoletta di chiusura dopo un punto) va nella riga e la riga viene composta alla giustezza. Altrimenti la riga gli cede dei caratteri (push-out): l’a capo arretra all’ultimo punto che le regole permettono, e una riga giustificata allarga ciò che resta. In una riga più stretta di un numero con il suo punto, niente può chiudere la riga, e alla fine va a capo prima del punto.
+**Compressione in rientro (push-in) e spinta fuori (push-out).** Quando un carattere supera la fine della riga e può aprire la successiva, scende pulito a capo e una riga giustificata distribuisce lo spazio residuo. Se invece quel carattere è vietato a inizio riga (una virgola, una parentesi di chiusura, il carattere dopo una virgoletta di apertura), Postext tenta prima il **push-in** (clreq §6.2.2.3): se il bianco comprimibile della punteggiatura (vedi [Larghezza della punteggiatura](#larghezza-della-punteggiatura)) basta ad assorbire l’eccedenza, il carattere — insieme agli eventuali segni legati a esso, come una virgoletta di chiusura dopo un punto — rientra nella riga corrente alla giustezza esatta. Altrimenti scatta il **push-out**: l’a capo arretra fino all’ultimo punto ammesso dalle regole e la giustificazione allarga il resto della riga. In una colonna talmente stretta che un numero non entra insieme al proprio punto, Postext ripiega sull’a capo prima del punto.
 
-A quali paragrafi si applica: a quelli che contengono più caratteri CJK (han, kana, bopomofo, hangul) che spazi tra parole, anche senza due di essi consecutivi (`第1条、第2条`, `价¥5,999。好`). Uno spazio accanto a un carattere o a un segno CJK non è uno spazio tra parole: `2026 年 9 月 28 日` si compone come `2026年9月28日`. Si compongono riga per riga, sul percorso semplice e su quello formattato allo stesso modo, così un paragrafo con una parola in grassetto va a capo esattamente come lo stesso testo senza. Un paragrafo latino che cita un titolo o un nome cinese ha più spazi che caratteri: mantiene la divisione ottimale in righe, e una riga può andare a capo accanto ai suoi caratteri CJK secondo le stesse regole. Anche didascalie, celle di tabella, note e riquadri vanno a capo secondo il livello del documento. La sillabazione con dizionario non raggiunge le parole latine di un paragrafo CJK.
+**Quali paragrafi usano la composizione CJK.** Qualsiasi paragrafo che contenga più caratteri CJK (han, kana, bopomofo, hangul) che spazi tra parole attiva la composizione CJK, anche quando i caratteri non sono contigui (`第1条、第2条`, `价¥5,999。好`). Gli spazi adiacenti a caratteri o segni CJK non contano come spazi tra parole, per cui `2026 年 9 月 28 日` si compone esattamente come `2026年9月28日`. I paragrafi CJK vengono composti riga per riga in modo identico sia sul percorso semplice sia su quello formattato, così l’aggiunta di un grassetto non altera mai gli a capo. Un paragrafo latino che cita un nome o un titolo cinese ha più spazi che caratteri CJK: conserva quindi la divisione ottimale in righe di Knuth-Plass, rispettando comunque le regole di a capo attorno ai caratteri citati. Anche didascalie, celle di tabella, note e riquadri seguono il livello del documento, mentre la sillabazione da dizionario non interviene sulle parole latine nei paragrafi CJK.
 
-Una riga CJK giustificata che non è l’ultima del suo paragrafo viene allargata alla giustezza, in quest’ordine (clreq §6.2.2.4): gli spazi tra parole occidentali, fino a mezzo em ciascuno; gli spazi tra han e latino, fino a mezzo em ciascuno; poi ogni intervallo tra caratteri, e quegli spazi, in parti uguali. Nessuno spazio entra dentro una parola latina, un numero o un segno di due em, né accanto a un connettore o a una barra. La spaziatura si imposta per segmento di riga (`VDTLineSegment.tracking`, px dopo ogni carattere, parte della `width` del segmento), che gli output canvas, HTML e PDF disegnano come spaziatura tra lettere; una parola latina seguita da un intervallo dà alla sua ultima lettera un segmento a sé. Un segmento contiene una sequenza occidentale, o caratteri di uno stesso stile, collegamento e spaziatura che avanzano allo stesso modo, così la Sandbox ne distribuisce la larghezza in modo uniforme quando posiziona il cursore, e un collegamento copre solo i propri caratteri. Quando una riga avrebbe bisogno di più di mezzo em tra i caratteri (o di più di `bodyText.maxJustifyTracking`, quando è impostato), viene composta con quel valore e finisce prima della giustezza: la riga viene marcata `cjkLoose` e `ragged`, e la build segnala un avviso di contenuto `cjkLooseLine` con il testo della riga. La causa abituale è una lunga parola latina o un indirizzo web che non può risalire. Una riga senza alcun carattere CJK (l’inizio di un lungo indirizzo web) si compone in bandiera senza avviso, come una riga latina di una sola parola. Vedi [Sillabazione e giustificazione](/it/docs/justification#cinese-giapponese-e-coreano).
+**Giustificazione delle righe CJK.** Ogni riga non finale di un paragrafo CJK giustificato raggiunge la giustezza espandendo gli spazi in quest’ordine rigoroso (clreq §6.2.2.4): prima gli spazi tra parole occidentali (fino a 0,5 em ciascuno), poi gli spazi han-latino (fino a 0,5 em ciascuno) e infine tutti gli intervalli tra caratteri insieme a quegli spazi in parti uguali. Nessuno spazio entra mai all’interno di una parola latina, di un numero o di un segno di due em, né accanto a un connettore o a una barra.
+
+La spaziatura risultante viene salvata per segmento in `VDTLineSegment.tracking` (pixel aggiunti dopo ogni carattere, inclusi nella `width` del segmento) e resa da canvas, HTML e PDF come spaziatura tra lettere (una parola latina seguita da un intervallo isola l’ultima lettera in un proprio segmento). Poiché ogni segmento raccoglie una sequenza occidentale oppure caratteri CJK uniformi per stile e avanzamento, la Sandbox posiziona il cursore con esattezza e i collegamenti evidenziano solo i propri glifi.
+
+Se per giustificare la riga servisse più di 0,5 em tra i caratteri (o più di `bodyText.maxJustifyTracking`, se impostato) — di solito per via di una lunga parola latina o di un URL sceso a capo — la riga blocca la spaziatura a quel tetto, chiude prima della giustezza, riceve i flag `cjkLoose` e `ragged` ed emette un avviso di contenuto `cjkLooseLine` con il testo della riga. Una riga priva di caratteri CJK (come l’inizio di un lungo URL) rimane in bandiera senza avvisi, esattamente come una riga latina di una sola parola. Vedi [Sillabazione e giustificazione](/it/docs/justification#cinese-giapponese-e-coreano).
 
 ### Larghezza della punteggiatura
 

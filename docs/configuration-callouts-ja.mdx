@@ -3,21 +3,25 @@
 export const metadata = {
   title: '設定：囲み',
   sidebarTitle: '囲み',
-  description: ':::calloutの囲みに付ける名前付きスタイル：枠線、背景、帯、タイトル、アイコン、外側のマーカー、ラベルのタブ、角ごとの半径・辺ごとの枠線・つながったタブによる囲みの形、番号付きの定理、囲みの中の文字組み、ページをまたいで分割された囲み、囲みの中に描くデザイン',
+  description: ':::calloutによる囲みボックスのスタイル設定：枠線・背景・アクセント帯・タイトル・アイコン・外側マーカー・ラベルタブの装飾、角ごとの丸みや辺ごとの罫線・つながったタブの造形、番号付きの定理と証明、囲み内部の文字組み、ページまたぎの分割制御と続きの目印、カスタムデザイン帯の構築',
   lang: 'ja',
   lastUpdated: '2026-11-10',
   readingTime: '27分',
   order: 16,
   parent: 'configuration',
-  plainSummary: "このページでは、注記、ヒント、警告、学習目標などを本文から切り離して見せる囲みを説明します。囲みの種類ごとに名前を付け、背景、枠線、色の帯、タイトル、アイコンといった見た目を決めます。教科書の定理や例題のように、囲みに番号を付けることもできます。囲みの中のフォントも選べます。長い囲みが次のページへ続くときは、その切れ目に何を示すかを選びます。",
+  plainSummary: "このページでは、注記やヒント、警告、学習目標などを本文から視覚的に切り離して見せる「囲み」のスタイリングを解説します。囲みの種類ごとに名前付きスタイルを用意し、背景色や枠線、角丸、アクセント帯、タイトル、アイコン、タブといった見た目を細かく設計できます。また、数学書の定理や例題のように自動で連番を振ったり、親スタイルから設定を継承して効率よく管理したりすることも可能です。囲み内部のフォントやぶら下げインデント、段やページをまたいで分割されたときの区切り方や目印も自在に決められます。さらに、囲みの見出し下に独自のデザイン帯を組み込んで、定型のカードや書き取り練習帳の行をMarkdownから自動生成する方法も紹介します。",
 };
 
 # 設定：囲み
 
+<Illustration name="CalloutAnatomy" data='{"title":"囲みの各部と再利用できるインラインスタイル","desc":"囲みは側面の帯、タイトルタブ、本文で構成されます。ほかにチップ、スパン、段落スタイルも定義できます。","caption":"囲みの各部の構成と、再利用できるチップ・スパン・段落スタイルの一覧。","calloutTitle":"囲みの構造（:::callout）","accentBar":"種別ごとの帯と色","headerTab":"タブ／タイトル","bodyCopy":"通常のMarkdownがそのまま使える本文","inlineTitle":"その他の再利用スタイル","chipLabel":"ラベル、キー表記、用語チップ","spanLabel":"色、スモールキャピタル、強調","paraStyleLabel":"参考文献、用語集、注記ブロック"}' />
+
 
 ## 囲みスタイル
 
-`calloutStyles`プロパティは、文書が`:::callout{type="…"}`コンテナーで適用する名前付きの囲みスタイルを宣言します。注記、ヒント、警告、学習目標など、色付きの背景や枠線で本文から切り離して組む内容に使います。既定では中立的なスタイル`note`が1つ用意されています（薄いグレーの背景、枠線・帯・アイコン・タイトルなし）。そのため`:::callout`は何も設定しなくても使えます。`calloutStyles`を宣言すると、この既定のリストは置き換えられます。
+注記やヒント、警告、学習目標、あるいは定理やコラムなどを本文の流れから視覚的に切り離し、枠や背景で際立たせたいときに使うのが「囲み」です。設定の`calloutStyles`プロパティで名前付きのスタイルを定義しておくと、Markdown側で`:::callout{type="…"}`コンテナーを使って自在に呼び出せます。
+
+Postextにはあらかじめ中立的な既定スタイル`note`（淡いグレーの背景のみで、枠線・帯・アイコン・タイトルはなし）が1つ組み込まれているため、設定を何も書かなくても`:::callout`はすぐに使えます。なお、設定ファイルで`calloutStyles`を明示的に宣言すると、この既定リストはユーザーが定義したリストで置き換えられます。
 
 ```ts
 const config: PostextConfig = {
@@ -69,233 +73,233 @@ The glass stays hot for an hour after the flame is out.
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td><code>:::callout&#123;type="…"&#125;</code>で選ぶ識別子です。<code>type</code>が未知または未指定のブロックには、設定した最初のスタイルが適用されます（未知のtypeはSandboxが警告します）。</td>
+      <td><code>:::callout&#123;type="…"&#125;</code>でスタイルを呼び出す際の識別子です。<code>type</code>を省略した場合や未知のIDを指定した場合は、設定された先頭のスタイルがフォールバックとして適用されます（未知のIDはSandboxで警告表示されます）。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>人が読むための名前です（エディターのUIでのみ使います）。</td>
+      <td>エディターのUI上に表示される人間向けのスタイル名です。</td>
     </tr>
     <tr>
       <td><code>extends</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>このスタイルが元にする別のスタイルのidです。設定していない項目は、そのスタイルから受け継ぎます。<a href="#ほかのスタイルを元にしたスタイル">ほかのスタイルを元にしたスタイル</a>を参照してください。</td>
+      <td>継承元となる別スタイルの<code>id</code>です。未設定の項目はすべて親スタイルから引き継がれます。詳しくは<a href="#ほかのスタイルを元にしたスタイル">ほかのスタイルを元にしたスタイル</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>title</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>既定のタイトルの文字列です。空ならタイトルはありません。ブロックの<code>title</code>属性で個別に上書きできます。</td>
+      <td>既定のタイトル文字列です（空文字ならタイトルを表示しません）。Markdown側の<code>title</code>属性で囲みごとに上書きできます。</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page' | 'side'</code></td>
       <td><code>'column'</code></td>
-      <td>横方向の広がりです。段、版面の全幅、または1段半レイアウトのフロート専用のサイド段（<code>layout.sideColumnRole: 'floats'</code>）のいずれかです。サイド段のとき、囲みは流れから外れ、割り込んだ位置のテキストの横にあるその段に積まれます。<code>span</code>属性で個別に上書きできます。段組みのレイアウトでは<code>'page'</code>の囲みは<em>ページ幅のブロック</em>（span block）になります。ページを段の帯に分け、全幅の独自の段に収まります（後述のコンテナーの節を参照）。そのページのサイド段に収まらないサイド段の囲みは、次のページのサイド段に置かれます。その前に章（または文書）が終わると、待っている囲みはそれぞれ、ブロックの順に、本文の後のページのサイド段に置かれ、ビルドがそれを知らせます（<code>afterText</code>。postext 1.24までは、そうした最初のページより後の囲みは失われていました）。</td>
+      <td>横方向の広がりを指定します。<code>'column'</code>は現在の段幅、<code>'page'</code>は版面の全幅、<code>'side'</code>は1段半レイアウトのフロート専用サイド段（<code>layout.sideColumnRole: 'floats'</code>）です。サイド段を指定すると囲みは本流から外れ、挿入箇所の本文の横に積み上がります。囲みごとに<code>span</code>属性で上書き可能です。段組みレイアウトで<code>'page'</code>を使うと、ページを水平方向の段の帯に分割する<em>ページ幅のブロック</em>（span block）として振る舞います（後述のコンテナーの節を参照）。なお、そのページのサイド段に収まりきらないサイド囲みは次ページのサイド段へ送られます。その前に章や文書が終わってしまった場合は、残ったサイド囲みがMarkdownの登場順に本文末尾の追加ページのサイド段へ配置され、ビルド時に<code>afterText</code>警告が出ます（postext 1.24以前は、最初の追加ページから溢れた囲みが失われていました）。</td>
     </tr>
     <tr>
       <td><code>columns</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>フロートする囲み（<code>placement</code>が<code>'auto'</code>、<code>'top'</code>、<code>'bottom'</code>のいずれかで、<code>span: 'column'</code>）がまたがる隣り合う段の数です。図の<code>placement.columns</code>と同じ働きで、新聞の5段のうち3段にまたがる記事の囲みなどに使います。ページの段数以上を指定すると、ページ幅の囲みになります。流れの中に組む囲み（<code>'here'</code>）は自分の段に収まります。インスタンスごとに<code>columns</code>属性で上書きできます。postext 1.18以降。</td>
+      <td>フロート配置の囲み（<code>placement</code>が<code>'auto'</code>・<code>'top'</code>・<code>'bottom'</code>のいずれかで、かつ<code>span: 'column'</code>）がまたがる隣接段数です。図版の<code>placement.columns</code>と同じ働きで、たとえば新聞の5段組みのうち3段ぶち抜きのコラムを作る用途に向いています。ページの総段数以上を指定するとページ全幅になり、流れの中に組む囲み（<code>'here'</code>）は常に1段内に収まります。囲みごとの<code>columns</code>属性で上書きできます（postext 1.18以降）。</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'here' | 'auto' | 'top' | 'bottom' | 'fixed'</code></td>
       <td><code>'here'</code></td>
-      <td>囲みを置く場所です。<code>'here'</code>は流れの中にそのまま組みます。<code>'top'</code>/<code>'bottom'</code>はリソースと同じように<strong>フロート</strong>として配置します（<code>'auto'</code>はページの上と下のうち先に空いた帯を使います）。囲みは現れた位置で流れから外れ、その位置以降で最初に空いている帯（現在のページの下、または流れが次に開くページの上か下）に入り、後に続くテキストがその周りのページを埋めます。<code>'fixed'</code>は後述の<code>fixed</code>でページ座標に固定し、段の流れから外します。詳しくはコンテナーの節を参照してください。<code>placement</code>属性で個別に上書きできます。</td>
+      <td>囲みをページ上のどこに配置するかを決めます。<code>'here'</code>は本文の流れの中にそのまま組み込みます。<code>'top'</code>・<code>'bottom'</code>・<code>'auto'</code>は図版と同じく<strong>フロート</strong>として扱い（<code>'auto'</code>はページの上下うち先に空いた帯を選択）、囲みを記述位置で本流から切り離して、その箇所以降で最初に空いている帯（現在のページ下端、または次ページの上端・下端）へ配置し、空いたスペースには後続の本文を流し込みます。<code>'fixed'</code>は後述の<code>fixed</code>を用いてページ座標へ固定し、段の流れから外します。囲みごとの<code>placement</code>属性で上書きできます。</td>
     </tr>
     <tr>
       <td><code>sideAtColumnEnd</code></td>
       <td><code>'before' | 'after'</code></td>
       <td><code>'before'</code></td>
-      <td>ブロックの後のテキストが同じ段で続かないときに、サイドの囲み（<code>span: 'side'</code>）を置く位置です。続かないのは、段にそのテキストの入る余地がないときや、改段・改ページの規則がテキストを先へ送るとき（ウィドウとオーファンの規則で段落ごと送られる場合、見出しが本文と一緒に送られる場合）です。<code>'before'</code>は囲みをブロックの位置、つまりそのページで前のテキストの横に置きます。その位置から下に収まらないときは、段の下端からせり上げます。説明する箇所の後に書いた注釈に向いています。<code>'after'</code>はブロックの後のテキストの最初の行と高さをそろえ、そのテキストが続くページのサイド段に置きます。行の前に書いた行番号や欄外見出しに向いています。テキストが同じ段で続くときは、どちらもブロックの位置に置きます。章の中で後に何も続かない囲みは、どちらの場合も前のテキストとともに残り、続けて書いたサイドの囲みは順序を保ちます。postext 1.4まではすべてのサイドの囲みが<code>'before'</code>として動作しており、これが既定のままです。注釈用のスタイルでは、囲みは説明する箇所のページにとどまります。</td>
+      <td>ブロック直後の本文が同じ段に続かず次の段・ページへ送られたときに、サイド囲み（<code>span: 'side'</code>）をどちらに残すかを指定します（余白不足のほか、ウィドウ・オーファン制御や見出しの「次の段落と分離しない」規則で本文が送られた場合を含みます）。<code>'before'</code>は囲みを元のページに留め、直前の本文の横に置きます（下端に収まらない場合は段の下端からせり上げます）。解説対象の文章の直後に置く語注などに適しています。<code>'after'</code>は本文が移動した先のページへ囲みも送り、後続テキストの1行目と高さを揃えます。対象テキストの前に書く行番号や欄外見出しに最適です。後続テキストが同じ段に収まる場合は、どちらもブロックの記述位置に揃います。章末の後ろに何もないサイド囲みは常に直前の本文側に残り、連続したサイド囲みの順序も保たれます（postext 1.4まではすべて<code>'before'</code>として動作しており、現在もこれが既定です）。</td>
     </tr>
     <tr>
       <td><code>fixed</code></td>
       <td><code>{'{ anchor?, offset? }'}</code></td>
       <td><code>{'{ anchor: { to: \'container\', edge: \'bottom-left\' } }'}</code></td>
-      <td><code>'fixed'</code>の囲みの位置です。<code>ElementAnchor</code>（<code>to</code>：<code>'container'</code>＝版面、偶数ページでは左右反転、<code>'page'</code>＝仕上がり枠、<code>'bleed'</code>＝塗り足しを含む枠。<code>edge</code>：コンテナーの9つの基準位置のいずれか）と、省略できる<code>offset</code>（<code>x</code>/<code>y</code>の寸法）で指定します。</td>
+      <td><code>'fixed'</code>指定時の配置座標です。<code>ElementAnchor</code>（<code>to</code>は版面を表す<code>'container'</code>［偶数ページでは左右反転］、仕上がり寸法の<code>'page'</code>、塗り足し込みの<code>'bleed'</code>のいずれか。<code>edge</code>はコンテナーの9か所の基準点のいずれか）と、任意の<code>offset</code>（<code>x</code>・<code>y</code>の寸法）で指定します。</td>
     </tr>
     <tr>
       <td><code>floatBarrier</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>囲みをフロートの区切りにします。囲みより前で参照された図や表は、すべて囲みより前に配置されます（ページの空いている場所、なければ囲みより先に開くページ）。こうして、章を締めくくる囲み（典型的には「要点」のまとめ）を越えてフロートが流れ出ることはありません。章扉、<code>:::part</code>、文書の末尾は常に区切りになります。</td>
+      <td>囲みをフロートの区切り（バリア）にします。<code>true</code>にすると、この囲みより前で参照された未配置の図や表をすべて手前で出し切ってから（現在ページの空き枠、入り切らなければ中間ページを設けて）囲みを配置します。章末の「要点まとめ」のような囲みを追い越して図表が流れ出すのを防ぎたいときに便利です。なお、章扉、<code>:::part</code>区切り、文書末尾は常にフロートバリアとして機能します。</td>
     </tr>
     <tr>
-      <td colSpan="4">段組みのページにある<code>span: 'page'</code>の囲みは、直前のテキストの下で帯を切ります。囲みより前で参照された全幅の図は、先にその切れ目を使います。テキストの段の高さをそろえ、テキストが終わった位置に図を置き、囲みはその下に続きます（収まらなくなったときは次のページへ送ります）。高さをそろえたテキストの後に収まらないほど高い図は次のページの先頭に置き、囲みはその後に続きます。図が抜けた帯も高さをそろえて終わります。分割できる囲み（<code>keepTogether: false</code>）は、テキストと図の下で、入るだけの項目を収めて始まり、残りは次のページに続きます。</td>
+      <td colSpan="4">段組みページで<code>span: 'page'</code>の囲みを使うと、直前の本文のすぐ下に水平の帯を切り出します。手前で全幅の図が参照されていた場合はその図が先にこの区切りを使い、上の段末の高さを揃えたうえでテキスト直下に図を置き、その下に囲みが続きます（収まらなければ次ページへ送られます）。図自体が残り高さに入らないほど大きい場合は次ページの先頭に図と囲みを置き、前のページの段組は高さを揃えて閉じます。また、分割可能な囲み（<code>keepTogether: false</code>）であれば、揃えた段と図の下に入るだけの項目を収めて始まり、残りを次ページへ送ります。</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>'fill' | 'auto'</code></td>
       <td><code>'fill'</code></td>
-      <td><code>'fill'</code>は使える幅いっぱいに広がります。<code>'auto'</code>はタイトルに合わせて縮み（バッジ用）、子要素は無視します。</td>
+      <td><code>'fill'</code>は利用可能な幅いっぱいに広がります。<code>'auto'</code>はタイトル文字の幅に合わせて縮み（バッジ用途）、子要素の内容は無視します。</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>囲みの塗りです。</td>
+      <td>囲みの背景塗りの有効・無効と色を設定します。</td>
     </tr>
     <tr>
       <td><code>border</code></td>
       <td><code>&#123; enabled, color, width, sides &#125;</code></td>
       <td><code>false</code>, <code>#cccccc</code>, <code>0.5pt</code></td>
-      <td>囲みの枠線です。ボックス要素の枠線と同じく、囲みの縁の内側に引きます（<a href="/ja/docs/configuration-headers-footers#ボックス要素">ボックス要素</a>を参照）。postext 1.48以降、<code>sides</code>で各辺（<code>top</code>、<code>right</code>、<code>bottom</code>、<code>left</code>）に、枠線全体の値より優先する<code>&#123; enabled?, color?, width? &#125;</code>を指定できます。囲みの上だけの罫線や、太い下辺に使います（<a href="#角辺つながったタブ">角、辺、つながったタブ</a>を参照）。</td>
+      <td>囲みの枠線です。ヘッダー・フッターのボックス要素と同様に、枠線は囲みの外縁の内側に描画されます（<a href="/ja/docs/configuration-headers-footers#ボックス要素">ボックス要素</a>を参照）。postext 1.48以降では、<code>sides</code>を使って<code>top</code>・<code>right</code>・<code>bottom</code>・<code>left</code>の各辺ごとに<code>&#123; enabled?, color?, width? &#125;</code>を個別上書きできます。上辺だけの罫線や、下辺だけ太くした枠組みなどに使えます（<a href="#角辺つながったタブ">角、辺、つながったタブ</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension | &#123; topLeft?, topRight?, bottomRight?, bottomLeft? &#125;</code></td>
       <td><code>0</code></td>
-      <td>背景と枠線の角の半径です（囲みの幅と高さの半分までに制限されます）。帯もこれに従います。角の丸い囲みでは、CSSが<code>border-left</code>を<code>border-radius</code>で切り抜くのと同じように、帯を丸い枠で切り抜きます。<code>label</code>のタブは、囲みとつながっていなければ角を四角いまま保ちます。postext 1.48以降は角ごとに半径を指定でき、オブジェクトに書かなかった角は四角になります。上の2つの角だけを丸めた囲みなどに使います。</td>
+      <td>背景と枠線の角丸半径です（囲みの幅・高さの半分が上限）。アクセント帯もこの丸みに合わせてクリップされます（CSSで<code>border-left</code>が<code>border-radius</code>に沿って切り抜かれるのと同じ仕組みです）。独立した<code>label</code>タブの角は、つながっていない限り直角のまま保たれます。postext 1.48以降は角ごとの個別指定も可能で、オブジェクトで省略した角は直角になります（上の2角だけを丸めるといった造形が可能です）。</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
       <td>各<code>0.75em</code></td>
-      <td>囲みの縁と内容の間の内側余白です。<code>em</code>の値は囲みの本文のサイズが基準です。</td>
+      <td>囲みの枠内と本文内容との間の内側余白（パディング）です。<code>em</code>単位は囲み内の本文フォントサイズを基準に計算されます。</td>
     </tr>
     <tr>
       <td><code>stripe</code></td>
       <td><code>&#123; enabled, side, width, color &#125;</code></td>
       <td><code>false</code>、<code>'left'</code>、<code>1.5em</code>、メインカラー</td>
-      <td>1辺に沿った塗りの帯です。<code>'left'</code>/<code>'right'</code>の帯は内容の幅を狭め、<code>'top'</code>の帯は内容を下へ押し下げます。<code>'left'</code>と<code>'right'</code>は本文の流れから見た側です（右から左の本では<code>'left'</code>は紙面の右になります）。<code>'start'</code>と<code>'end'</code>は囲み自身の方向に従うので、アラビア語の本の中の<code>:::callout&#123;dir=ltr&#125;</code>では<code>'start'</code>の帯は左に付きます。<code>borderRadius</code>のある囲みでは、帯の外側の角は枠と同じく丸くなります（postext 1.4までは四角いままで、丸みからはみ出していました）。</td>
+      <td>1辺に沿わせるベタ塗りのアクセント帯です。左右の帯（<code>'left'</code>・<code>'right'</code>）は内容領域の幅をその分狭め、上の帯（<code>'top'</code>）は内容を押し下げます。<code>'left'</code>・<code>'right'</code>は書籍本文の書字方向基準（右から左の書籍では<code>'left'</code>が紙面の右辺）になるのに対し、<code>'start'</code>・<code>'end'</code>は囲み自身の書字方向に追従します（アラビア語書籍内の<code>:::callout&#123;dir=ltr&#125;</code>で<code>'start'</code>の帯を物理的な左辺に置く用途など）。<code>borderRadius</code>が指定されている場合、帯の外側の角も枠に合わせて丸められます（postext 1.4以前は直角のままはみ出していました）。</td>
     </tr>
     <tr>
       <td><code>icon</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, width, color, align, position, cornerSide, shape, strokeWidth, tint &#125;</code></td>
       <td><code>'none'</code>、見出しのフォント、<code>400</code>、<code>1.5em</code>、メインカラー、<code>'top'</code>、<code>'inline'</code>、<code>'right'</code></td>
-      <td>内容の横に置く、文字のグリフ（<code>kind: 'glyph'</code>）またはビットマップやSVGのリソース（<code>kind: 'resource'</code>＋<code>resourceId</code>）です。側辺に帯があるときアイコンは帯の上の中央に置き、帯がなければ専用の列（<code>size</code>＋<code>titleStyle.gap</code>）を確保します。<code>align: 'center'</code>は内容に対して縦方向の中央に置きます。リソースの画像は縦横比を保って正方形の中に収めます。<code>width</code>を設定すると<code>width</code>×<code>size</code>の枠の中に収めます（横長のアイコンの列など）。内容より高いアイコンは、囲みをその高さまで広げます（<code>align: 'center'</code>のときは内容をアイコンの中央にそろえます）。<code>position: 'corner'</code>はアイコンをバッジとして上の角に掛け、半分を枠の外に出し、内容の場所は取りません。横長のアイコン（<code>width</code>）は描画される幅を基準に角の中央に置き、左の角ではタイトルをアイコンの内側の半分より先から始めます（postext 1.4までは高さを基準に置いていたため、横長の列が囲みからはみ出してタイトルに重なっていました）。<code>cornerSide</code>は角を選びます。<code>'right'</code>/<code>'left'</code>、左右対称の余白のページの奇偶に従う<code>'outer'</code>/<code>'inner'</code>（outerは奇数ページでは右、偶数ページでは左）、または帯と同じく囲み自身の書字方向に従う<code>'start'</code>/<code>'end'</code>です。postext 1.52 からは<code>kind: 'shape'</code>でアイコンを描画できます。<code>color</code>で直径<code>size</code>の<code>shape: 'ring'</code>（輪、既定）または<code>'dot'</code>（点）を描き、輪の線の太さは<code>strokeWidth</code>（既定は<code>size</code>の八分の一）です。フォントも画像も要らず、どの出力でも同じになります。<code>tint</code>はリソースの画像を一色で塗ります。<code>true</code>なら<code>color</code>で、色を指定すればその色で塗ります（パレットの色はパレットに従います）。一枚の輪の画像を本のどの色にも使えます。アイコンにラベルや見出しは要りません。<code>icon</code>があって<code>label</code>のない囲みは、アイコンを自分の列に、<code>position: 'corner'</code>なら角のバッジとして置きます。</td>
+      <td>内容の横に添えるアイコンです。フォントのグリフ（<code>kind: 'glyph'</code>）、ビットマップまたはSVGリソース（<code>kind: 'resource'</code>＋<code>resourceId</code>）、そしてpostext 1.52以降は組み込みのベクター図形（<code>kind: 'shape'</code>：<code>color</code>色の直径<code>size</code>で描く<code>shape: 'ring'</code>［既定の輪］または<code>'dot'</code>［点］、輪の太さ<code>strokeWidth</code>の既定は<code>size</code>の8分の1。フォントも画像も不要でどの出力でも同一に描画）を指定できます。側面に帯がある場合は帯の上の中央に配置され、帯がなければ専用の列（<code>size</code>＋<code>titleStyle.gap</code>）を確保します。<code>align: 'center'</code>はアイコンを内容に対して上下中央に揃えます。リソース画像は縦横比を保って<code>size</code>四方の枠内に収まり、<code>width</code>を指定すると<code>width</code>×<code>size</code>の横長枠に収まります（アイコン列などに便利）。アイコンが内容より高い場合は囲み全体をその高さまで広げ、<code>align: 'center'</code>時は内容をアイコンの上下中央に配置します。<code>position: 'corner'</code>を選ぶとアイコンを角バッジとして上角に掛け、半分を枠外へはみ出させて本文領域を圧迫しません（横長アイコンは描画幅を基準に角へ中央合わせし、左角時はタイトルをアイコン内側の半分より先から開始します。postext 1.4以前は高さ基準で配置していたため横長アイコンがタイトルに重なることがありました）。<code>cornerSide</code>は掛ける角を指定します（<code>'right'</code>・<code>'left'</code>、見開き対称の<code>'outer'</code>・<code>'inner'</code>［outerは奇数ページ右・偶数ページ左］、囲みの書字方向に従う<code>'start'</code>・<code>'end'</code>）。<code>tint</code>を指定するとリソース画像を指定単色で着色します（<code>true</code>なら<code>color</code>、色値を渡せばその色で着色し、パレット色ならパレット変更にも追従）。なお、アイコンはタイトルやラベルタブがなくても単独で表示できます。</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, color, align, gap, rule, shape, strokeWidth, tint &#125;</code></td>
       <td><code>'none'</code>、見出しのフォント、<code>400</code>、<code>1.5em</code>、メインカラー、<code>'center'</code>、<code>0.5em</code>、罫線なし（<code>0.5pt</code>、メインカラー、長さ<code>0</code>）</td>
-      <td>囲みの<em>外</em>、左側の列に描く2つ目のアイコンです。囲みとの間に縦の<code>rule</code>を引くこともできます。自己評価のバッジの横に置く「ここをタップ」の手のマークなどに使います。全体の枠は<code>[marker][rule][gap][box]</code>となり、高さは3つのうち最も高いものに合わせます。<code>align</code>はそれらを互いの中央にそろえるか、上端にそろえます。<code>rule.length</code>は最小値で、罫線は常に少なくとも囲みの高さ分の長さになります。マーカーもアイコンと同じく<code>kind: 'shape'</code>、<code>shape</code>、<code>strokeWidth</code>、<code>tint</code>を使えます。</td>
+      <td>囲みの<em>外側</em>、左側の列に添える第2のアイコンです。囲みとの間に縦の罫線（<code>rule</code>）を引くこともでき、自己チェック用バッジの横に「ここを確認」といった指差しマークを置くような用途に向いています。全体の構成は<code>[marker][rule][gap][box]</code>となり、最も高い要素に合わせて高さを決め、<code>align</code>で上揃えまたは中央揃えにします。<code>rule.length</code>は最小長であり、罫線は常に少なくとも囲みの高さ分は引かれます。<code>icon</code>と同じく<code>kind: 'shape'</code>・<code>shape</code>・<code>strokeWidth</code>・<code>tint</code>に対応しています。</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, italic, color, textTransform, gap, letterSpacing, indent, lineHeight &#125;</code></td>
       <td>見出しのフォント、本文のサイズ、<code>700</code>、<code>false</code>、メインカラー、<code>'none'</code>、<code>0.5em</code>、<code>0</code>、<code>0</code>、<code>1.2em</code></td>
-      <td>タイトルの文字組みです。<code>gap</code>はタイトルと最初の子要素の間のアキです（アイコンの列とのアキにもなります）。<code>lineHeight</code>はタイトルの行送りで、<code>em</code>はタイトル自身のサイズが基準です。本文と同じく、ベースラインは各行の上から行送りの0.8の位置に来ます。そのため本文の行送りに合わせたタイトル（12 ptのグリッドで<code>lineHeight: 12pt</code>）なら、囲みの高さは行の整数倍のままで、タイトルもグリッドに乗ります。既定の1.2 emでは、囲みごとに1行の端数が加わります。<code>textTransform: 'uppercase'</code>は文字数を変えません。<code>letterSpacing</code>はタイトルにトラッキングをかけます（canvasの<code>letterSpacing</code>、PDFの<code>Tc</code>）。<code>indent</code>はタイトルを囲みの内側の縁から右へ押し出します。タイトル側（左の角）に掛かる角のバッジは、先に自分の場所（バッジの内側の半分＋<code>gap</code>）を確保するので、どのページに来てもタイトルはバッジにかかりません。<code>indent</code>はそれに上乗せされるだけです。<code>letterSpacing</code>を負の値にするとタイトルが詰まり、囲みもその幅で測ります。連結する文字（アラビア文字）のタイトルは字間を変えません。</td>
+      <td>タイトルの文字組みを指定します。<code>gap</code>はタイトルと最初の子要素とのアキ（およびインラインアイコン列との間隔）です。<code>lineHeight</code>はタイトルの行送りで、<code>em</code>はタイトル自身のサイズが基準です（本文と同じく各行の上から行送りの0.8の位置にベースラインが来るため、12 ptのベースライングリッド上で<code>lineHeight: 12pt</code>のように本文の行送りと揃えれば、囲みの高さをグリッドの整数倍に保ち、タイトル自体もグリッドに乗せられます。既定の<code>1.2em</code>では囲みごとに端数が生じます）。<code>textTransform: 'uppercase'</code>は文字列長を変えずに大文字化します。<code>letterSpacing</code>はタイトルにトラッキングを掛けます（Canvasの<code>letterSpacing</code>／PDFの<code>Tc</code>相当。負の値で字間を詰めた場合も計測に正しく反映されますが、アラビア文字などの連結文字は字間を固定します）。<code>indent</code>は内側の縁からタイトルを右へ字下げします。タイトル側の左角に角バッジがある場合は、バッジ側が先に「内側の半分＋<code>gap</code>」の領域を確保して衝突を避け、<code>indent</code>はその先から加算されます。</td>
     </tr>
     <tr>
       <td><code>body</code></td>
       <td><code>&#123; fontFamily, fontSize, lineHeight, color, boldColor, italicColor, fontWeight, boldFontWeight, italic, smallCaps, letterSpacing, textAlign, hyphenation, paragraphSpacing, firstLineIndent, hangingIndent, tabStops, tabInterval &#125;</code></td>
       <td><code>bodyText</code>を継承。<code>italic</code>/<code>smallCaps</code>は<code>false</code></td>
-      <td>囲みの中の段落とリスト項目の文字組みです。未設定のフィールドはすべて本文テキストを継承します。<code>italicColor</code>はイタリックの部分の色を設定します（囲みの色でイタリックにした引用文など）。<code>fontWeight</code>/<code>boldFontWeight</code>は通常と太字の部分のウェイトを設定します。<code>italic</code>は囲み全体をイタリックにし、<code>*…*</code>の部分は正体に戻ります。<code>smallCaps</code>は囲み全体をスモールキャピタルにします。<code>tabStops</code>と<code>tabInterval</code>は囲みの中で本文のものを置き換えます（<a href="/ja/docs/configuration-text#タブ位置">タブ位置</a>を参照）。囲みのテキストがほかに何を引き継ぐかは<a href="#囲みの中の文字組み">囲みの中の文字組み</a>を参照してください。postext 1.42以降は、<code>letterSpacing</code>で囲みの段落とリスト項目の字間を調整できます。<code>em</code>は本文のサイズが基準で、負の値は字間を詰めます。字間は行の測定に含まれるので、数パーセント詰めて組んだ囲みは原稿と同じ位置で改行します。<code>:::paragraphs</code>ブロック内の段落は、そのスタイル自身の字間を保ちます。このスタイルを使う枠にも同じ設定が適用されます。postext 1.71以降は、<code>hangingIndent</code>で囲みの段落をぶら下げインデントにできます（<a href="#囲みの中の文字組み">囲みの中の文字組み</a>を参照）。長さを指定すると、段落スタイルの<code>hangingIndent</code>と同じく2行目以降をその距離まで下げます。<code>true</code>にすると、<code>bodyText.hangingIndent</code>と同じく<code>firstLineIndent</code>を1行目以外のすべての行のインデントとして読みます。</td>
+      <td>囲み内の段落とリスト項目の文字組みです。未設定の項目は<code>bodyText</code>を継承します。<code>italicColor</code>はイタリック箇所の文字色（囲み色に合わせた引用など）、<code>fontWeight</code>と<code>boldFontWeight</code>は標準と太字のウェイトを制御します。<code>italic</code>は囲み全体をイタリック体にし（<code>&#42;…&#42;</code>で囲んだ部分は正体に戻ります）、<code>smallCaps</code>はスモールキャピタルにします。<code>tabStops</code>と<code>tabInterval</code>は囲み内で文書のタブ設定を上書きします（<a href="/ja/docs/configuration-text#タブ位置">タブ位置</a>を参照）。postext 1.42以降は<code>letterSpacing</code>（<code>em</code>は本文サイズ基準。負の値で詰め、改行位置にも影響）で囲み内の段落とリスト項目の字間を調整でき、このスタイルを使うフレームにも引き継がれます（<code>:::paragraphs</code>内の段落は自身のスタイル字間を保ちます）。postext 1.71以降は<code>hangingIndent</code>でぶら下げインデントを組めます（長さを指定すれば段落スタイルの<code>hangingIndent</code>同様に2行目以降を下げ、<code>true</code>なら<code>bodyText.hangingIndent</code>同様に<code>firstLineIndent</code>を2行目以降のインデントとして解釈します）。詳しくは<a href="#囲みの中の文字組み">囲みの中の文字組み</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>lists</code></td>
       <td><code>&#123; bulletChar, color, indent, gap, itemSpacing, bulletFontSize, bulletFontWeight, bulletFontFamily, marginTop, marginBottom &#125;</code></td>
       <td><code>unorderedLists</code>を継承</td>
-      <td>囲みの中のリストの文字組みです（<code>color</code>、<code>indent</code>、<code>gap</code>、<code>itemSpacing</code>は番号付きリストにも適用されます）。<code>bulletFontSize</code>/<code>bulletFontWeight</code>は、行頭記号のグリフを囲みの本文の書体でそのサイズとウェイトにします（太い色付きの行頭記号など）。<code>bulletFontFamily</code>は行頭記号を専用の書体（記号フォントなど）で組みます。未指定のとき、独自の書体を持つリスト（<code>unorderedLists.fontFamily</code>や階層ごとの<code>fontFamily</code>）は、囲みの中でもその書体で行頭記号を組みます。<code>marginTop</code>/<code>marginBottom</code>は囲みの中のリスト（番号付きリストも）の前後のアキです。未指定のときは文書のリストのアキになります。</td>
+      <td>囲み内のリストの文字組みを指定します（<code>color</code>・<code>indent</code>・<code>gap</code>・<code>itemSpacing</code>は番号付きリストにも適用されます）。<code>bulletFontSize</code>と<code>bulletFontWeight</code>は囲みの本文書体を使って行頭記号のサイズとウェイトを指定し、<code>bulletFontFamily</code>は記号専用の書体を指定します（未設定の場合、<code>unorderedLists.fontFamily</code>や各階層の<code>fontFamily</code>がそのまま引き継がれます）。<code>marginTop</code>と<code>marginBottom</code>は、囲み内の箇条書き・番号付きリスト双方の上下のアキを上書きします。</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, color, background, position, height, paddingX, offset, inset, icon, rule, joined, fillet, borderRadius, ownBackground &#125;</code></td>
       <td>未設定（タブなし）</td>
-      <td>囲みの上辺に付け、ブロックの<code>label</code>属性を印字するタブです。番号付きの囲みの番号（「BOX 1-1」）に使います。<code>position</code>の角（<code>'top-right'</code>/<code>'top-left'</code>、または帯の<code>'start'</code>/<code>'end'</code>と同じく囲み自身の書字方向に従う<code>'top-start'</code>/<code>'top-end'</code>）に寄せて<code>inset</code>だけ内側に置き、囲みの上端から<code>offset</code>だけ突き出します（この分はブロックの一部として<code>marginTop</code>に上乗せされるので、段の先頭でもタブの場所が確保されます）。高さは<code>height</code>で、テキストの左右に<code>paddingX</code>を取ります。横に<code>icon</code>リソース（<code>&#123; resourceId, width, gap &#125;</code>、角と反対側）を付けることも、上辺に沿って反対側の角からタブまで<code>rule</code>（<code>&#123; enabled, color, width &#125;</code>）を引くこともできます。既定値は見出しのフォント、本文のサイズ、<code>700</code>、メインカラーの地に白、高さ<code>1.4em</code>、内側余白<code>0.6em</code>、持ち上げと内側へのずらしはなし、画像は幅<code>1em</code>で文字から<code>0.3em</code>離します。タブは枠の上に立つ独立した形なので、囲みの<code>borderRadius</code>にかかわらず角は四角いままです。<code>joined: true</code>（postext 1.48以降）を指定すると、タブと囲みは1つの輪郭になり、<code>fillet</code>が両者の接する内側の角を丸めます。<code>bottom-right</code>、<code>bottom-left</code>、<code>bottom-start</code>、<code>bottom-end</code>の位置（postext 1.48以降）は、タブを囲みの下端から下げ、<code>rule</code>を下辺に沿って引きます。postext 1.48以降は、アイコンにフォントの文字も使えます（<code>icon.kind: 'glyph'</code>。<a href="#タブの上のグリフ">タブの上のグリフ</a>を参照）。postext 1.42以降は、<code>icon.placement: 'inside'</code>で画像をタブの内側の先頭（右から左に組む囲みでは右端）、文字の前に<code>gap</code>だけ離して置けます。タブの幅は画像、間隔、文字、内側余白の合計になり、画像は<code>icon.width</code>とタブの高さに収めて中央に置かれます。画像は元の色のままなので、色付きのタブの白い輪と、白いタブの色付きの輪は別々のリソースとして、スタイルごとに指定します。既定の<code>'beside'</code>は、タブの縁の外に画像を置きます。postext 1.43以降は、<code>icon.tint: true</code>で画像を本来の色ではなくタブの<code>color</code>で描けます。画像が覆っている形を文字と同じ色で塗るので、1つの輪で本のすべての色調をまかなえます。透明部分のない画像は単色の長方形になります。PDFではSVGは縁をそのまま保ち、ビットマップは半透明になる境で切り抜かれます。印刷用の原版（<code>svg.pdfFileId</code>）はPDFのページで色を変えられないため使われません。postext 1.52 からはタブのアイコンも描画できます。<code>icon: &#123; kind: 'shape', shape: 'ring' &#125;</code>（または<code>'dot'</code>）は、文字サイズの<code>scale</code>倍のグリフと同じ大きさで、<code>color</code>（既定は文字の色）で描かれ、タブの横にも中にも置けます。<code>icon.tint</code>には<code>true</code>のほか色も指定できるので、色付きの輪を黒い文字の前に置けます。</td>
+      <td>Markdownの<code>label</code>属性の内容（「BOX 1-1」などの番号や分類）を囲みの縁に表示するタブです。<code>position</code>で配置角（<code>'top-right'</code>・<code>'top-left'</code>・<code>'top-start'</code>・<code>'top-end'</code>、またはpostext 1.48以降の下辺用の<code>'bottom-right'</code>・<code>'bottom-left'</code>・<code>'bottom-start'</code>・<code>'bottom-end'</code>）を指定し、角から<code>inset</code>だけ内側へ寄せ、枠線から<code>offset</code>だけ突き出させます（突き出し分は<code>marginTop</code>より上側のブロック高さに加算されるため、段頭でも見切れません）。サイズは高さ<code>height</code>、左右余白<code>paddingX</code>で決まります。また、反対側の角からタブまで伸ばす<code>rule</code>（<code>&#123; enabled, color, width &#125;</code>）も追加できます。既定値は見出しフォント・本文サイズ・ウェイト<code>700</code>・メインカラー地に白文字・高さ<code>1.4em</code>・<code>paddingX</code> <code>0.6em</code>・突き出しとインセットなし・アイコン幅<code>1em</code>・間隔<code>0.3em</code>です。独立したタブの角は<code>borderRadius</code>を設定しない限り直角ですが、<code>joined: true</code>（postext 1.48以降）にするとタブと本体が1つの輪郭に融合し、接点の内角を<code>fillet</code>で丸められます。タブのアイコンには、画像リソース（既定はタブ外側の<code>placement: 'beside'</code>、postext 1.42以降はタブ内側テキスト前の<code>'inside'</code>）、<code>icon.tint</code>による単色着色（postext 1.43以降は<code>true</code>で文字色、postext 1.52以降は任意の色指定。SVGは輪郭を保ち、ビットマップは透明度50%境界でマスク。印刷原版<code>svg.pdfFileId</code>は再着色不可のためスキップ、不透明画像は単色矩形化）、フォントグリフ（postext 1.48以降の<code>icon.kind: 'glyph'</code>。<a href="#タブの上のグリフ">タブの上のグリフ</a>を参照）、そして描画図形（postext 1.52以降の<code>icon: &#123; kind: 'shape', shape: 'ring' &#125;</code>または<code>'dot'</code>、<code>scale</code>と<code>color</code>で指定）が使えます。</td>
     </tr>
     <tr>
       <td><code>columnGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5em</code></td>
-      <td>囲みの中の<code>:::columns</code>グループの段間です（後述のコンテナーの節を参照）。</td>
+      <td>囲み内に入れ子にした<code>:::columns</code>グループの段間（ガター幅）です（後述のコンテナーの節を参照）。</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code> / <code>0.75em</code></td>
-      <td>囲みの上のアキ（前のブロックの下のアキと相殺されます）と、下の最小のアキ（<code>snapToGrid: false</code>のときは正確なアキ）です。フロートとして配置した囲み（<code>placement: 'top'</code>、<code>'bottom'</code>、<code>'auto'</code>）は、帯とテキストの間にフロートのアキ（本文1行分）を保ちます。それより広い<code>marginBottom</code>は上の帯にある囲みの下のアキを、それより広い<code>marginTop</code>は下の帯にある囲みの上のアキを決め、帯とともにグリッドに切り上げられます。postext 1.4までは、フロートとして配置した囲みはこれらのアキを無視していました。</td>
+      <td>囲みの上のアキ（直前ブロックの下のアキと相殺されます）と、下のアキの最小値（<code>snapToGrid: false</code>時は正確なアキ）です。フロート配置（<code>'top'</code>・<code>'bottom'</code>・<code>'auto'</code>）の囲みは、本文との間に通常のフロート間隔（本文1行分）を確保しますが、上側フロートの下ではそれより大きい<code>marginBottom</code>が、下側フロートの上ではそれより大きい<code>marginTop</code>が優先され、帯ごとグリッド単位に切り上げられます（postext 1.4以前はフロート囲みのマージンが無視されていました）。</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>true</code>のとき、囲みの後の流れはベースライングリッドに戻るので、下のアキは<code>marginBottom</code>をグリッドの行単位に切り上げた値になります。<code>false</code>のとき、囲みは正確な<code>marginBottom</code>を保ち、それが次のブロックの上のアキと相殺されます。このスタイルの囲みが2つ続けば、間隔はちょうど<code>max(marginBottom, marginTop)</code>です。囲みの後のテキストは、次にグリッドに戻る位置（見出し、リストの終わり）までグリッドから外れることがあり、<code>headings.snapToGrid: false</code>の見出しの後と同じ動作になります。囲みを積み重ねて作る文書（ワークシート、書式）向けです。これが効くのは流れの中の囲みです。段組みのレイアウトのページ全幅の囲み、フロートとして配置した囲み、固定の囲み、サイドの囲みはグリッドを保ちます。段の帯とフロートの領域はグリッドに沿って組まれるためです。段末そろえの手段は変わりません。段を締めくくる囲みは、引き続き段の最後のグリッド位置まで押し下げられます。</td>
+      <td><code>true</code>のとき、囲みの後に続く本文をベースライングリッドへ戻すため、下のアキは<code>marginBottom</code>をグリッドの行単位に切り上げた値になります。<code>false</code>にすると正確な<code>marginBottom</code>を保ち、次ブロックの<code>marginTop</code>と相殺されるため、同じ囲みを連続させると間隔が厳密に<code>max(marginBottom, marginTop)</code>になります。後続の本文も次のグリッド復帰点（見出しやリストの終わり）までグリッドから外れたままになるため（<code>headings.snapToGrid: false</code>と同様）、ワークシートや帳票のように囲みを隙間なく積み上げる組版に最適です。適用対象は流れの中の囲みのみで、段組みのページ全幅囲み・フロート・固定・サイド囲みは常にグリッドに従います。なお、段末そろえ時には最後の囲みが段末のグリッド線まで押し下げられます。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>囲みをグリッド線から始めます。前のブロックがどこで終わっても、上の間隔を次のグリッド線まで切り上げ、その間隔を含めて囲みが段に収まるかを判定します。既定ではオフです。本文の流れの中の囲みに適用され、フロート、固定、サイドの囲みはすでにグリッド上に配置された帯に入ります。Sandboxでは<strong>グリッド線から始める</strong>です。</td>
+      <td>前のブロックがどこで終わっていても、流れの中の囲みの上端を次のベースライングリッド線に揃えて開始します。その際、切り上げられたアキも含めて段に収まるかを判定します。既定はオフです（フロート・固定・サイド囲みは元々グリッド上の帯に配置されます）。Sandboxでは<strong>グリッド線から始める</strong>に対応します。</td>
     </tr>
     <tr>
       <td><code>keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>true</code>のとき、囲みは分割しません。残りの場所に収まらない囲みは、まるごと次の段かページに送ります。分割せずに保てないのは、何も入っていない1段分（<code>span: 'page'</code>の囲みでは1ページ分）より高い囲みだけです。そうした囲みは、はみ出す代わりに後述の<code>false</code>の規則で分割し、現れた位置から始めます。1段に収まる続きは、そこからまるごと送ります。それほど高いフロートの囲み（<code>placement: 'top' | 'bottom' | 'auto'</code>）はフロートにならず、現れた位置で流れの中にとどまります。<code>false</code>のとき、どの囲みも子ブロックの間、または段落やリスト項目の行の間で分割できます。収まる最も深い切れ目で現在の段（<code>span: 'page'</code>の囲みではページ。段の下端にそろえます）を閉じ、残りは次の段の先頭で独立した囲みとして続きます。枠と帯は同じで、アイコンはなく、<code>repeatTitle</code>で繰り返さない限りタイトルもありません。それでも高すぎれば、さらに分割します。インラインのアイコンが先頭の部分で占める列は、どの断片でも空けたまま残すので、囲みはどのページでも同じ行長になります。リスト項目の中で切るときは、行頭記号を先頭の部分に残します。どの断片の枠もブロックの<code>contentIndex</code>/<code>containerId</code>を共有し、<code>callout.part</code>/<code>callout.continued</code>を記録します。章を締めくくる長い「要点」の囲みには<code>headings.balancing.beforeSpan</code>と組み合わせて、また囲みが図をページから押し出してはならない注記のスタイルに使います。入れ子の囲み（別の囲みの中の<code>:::callout</code>）は親の子要素の1つとして扱います。切れ目はその前後に入り、入れ子の囲みの中で切るのは、そのスタイルが分割を許すとき（<code>keepTogether: false</code>、または1段より高いとき）だけで、そのスタイル自身の<code>splitMinLines</code>に従います。postext 1.39以降は、テンプレートページの枠と同じく本文の規則に従って切ります。見出しで断片が終わることはなく（<code>headings.keepWithNext</code>）、リスト項目の間で切るときは前後に少なくとも2項目を残し（<code>bodyText.avoidOrphansInLists</code> / <code>avoidWidowsInLists</code>。オフなら1項目）、<code>shortListSplit: 'avoid'</code>のもとでは、<code>bodyText.shortListMaxItems</code>項目以下のリストを項目の間で切りません。どの切り方も規則を満たさないときは、見出しやリストの前で断片を終えるか、項目の途中で切ります。</td>
+      <td><code>true</code>の場合、残り領域に収まらない囲みは分割せず、まるごと次の段またはページへ送ります。自動的に分割されるのは、空の1段分（<code>span: 'page'</code>では1ページ分）より背が高い囲みだけで、その場合ははみ出す代わりに<code>false</code>時の規則で分割されます（フロート指定であってもその場にとどまり、1段に収まる最終断片だけを送ります）。<code>false</code>にすると、任意の囲みを子ブロック間や段落とリスト項目の行間で分割できるようになります。収まる最も深い切れ目で現在の段（または<code>span: 'page'</code>では段末を揃えたページ）を閉じ、残りを次段の先頭で新しい囲みとして続けます。断片には枠線と帯が保たれますが、アイコンは省かれ、<code>repeatTitle</code>を指定しない限りタイトルも繰り返しません。インラインアイコン用の列幅は後続断片でも空けたまま保つため、すべてのページで同じ行長が維持されます。リスト項目の途中で切る場合は、行頭記号が先頭断片に残ります。各断片は同じ<code>contentIndex</code>・<code>containerId</code>を共有し、<code>callout.part</code>・<code>callout.continued</code>を記録します。<code>headings.balancing.beforeSpan</code>と組み合わせた章末の長い要約囲みや、図を次ページへ追い出したくない注記スタイルに有効です。入れ子の囲みは1つの子要素として扱われ、そのスタイル自身が分割を許す場合にのみ自身の<code>splitMinLines</code>に従って内部で分割されます。postext 1.39以降はテンプレートページの枠と同じ本文の禁則ルールが適用され、見出しが断片末尾に残らず（<code>headings.keepWithNext</code>）、リスト項目間では前後に最低2項目を残し（<code>bodyText.avoidOrphansInLists</code>／<code>avoidWidowsInLists</code>。オフ時は1項目）、<code>shortListSplit: 'avoid'</code>時は<code>bodyText.shortListMaxItems</code>項目以下のリストを途中で切りません（条件を満たせない場合は見出しやリストの手前で切るか、項目内で分割します）。</td>
     </tr>
     <tr>
       <td><code>splitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>分割された囲み（<code>keepTogether: false</code>、または1段より高い分割しない囲み）の断片が、切れ目の前後それぞれに残すテキストの最小行数です。対象はテキストだけです。図、表、別行立ての数式、入れ子の囲みを1つ以上含む側は、行数にかかわらず認められるので、図版の囲みは1点だけをページに残すことがあります。段落やリスト項目の中で切るときも、前後それぞれのすべての行を数えます（そこにある図や数式は1行と数えます）。加えて、その段落や項目の行を前後それぞれに少なくとも<code>layout.boxChildSplitMinLines</code>行残します（既定は2行。この最小値のほうが小さければその値なので、1にすれば1行を許します）。既定値では、2行や3行の項目は分割されず、4行の項目は2行ずつにだけ分割されます。既定値では、段の下端や次の段の先頭にテキストが1行だけ残るような分割はしません。最小値を満たす切れ目がないときは、囲みをまるごと送ります。（postext 1.5より前は、段落の中で切るときに側全体の行数しか確かめなかったため、囲みのほかの行で最小値に達すれば、2行の項目が1行ずつに分割されることがありました。）</td>
+      <td>分割された囲み（<code>keepTogether: false</code>、または1段超の囲み）において、切れ目の前後それぞれの断片に残すべきテキストの最小行数です。対象はテキスト行のみで、図・表・別行立て数式・入れ子の囲みを1つ以上含む側は行数にかかわらず有効とみなされます（画像だけの囲みなら1点だけを残して次へ送れます）。段落やリスト項目の途中で切る場合は、前後それぞれの全行数を数え（図や数式は1行換算）、さらにその段落・項目自身の行を前後最低<code>layout.boxChildSplitMinLines</code>行ずつ残します（既定2行。<code>splitMinLines</code>の方が小さければそちらを上限とします）。既定値では2行や3行の項目は分割されず、4行の項目は2＋2行でのみ分割され、1行だけの孤立を防ぎます。条件を満たす切れ目がどこにもなければ、囲みごと次へ送ります（postext 1.5より前は断片全体の行数のみを見ていたため、周囲に行があると2行項目が1＋1行で割れることがありました）。</td>
     </tr>
     <tr>
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>分割された囲みの続きの先頭ごとに、タイトルの後に<code>continuedSuffix</code>を付けて繰り返します（「Key points (cont.)」）。繰り返したタイトルにはタイトルのスタイルが適用されます。タイトルのない囲みは何も繰り返しません。<a href="#分割された囲みの目印">分割された囲みの目印</a>を参照してください。</td>
+      <td>分割された囲みの2番目以降の断片の先頭に、タイトルと<code>continuedSuffix</code>を繰り返して表示します（例：「Key points (cont.)」）。繰り返したタイトルには<code>titleStyle</code>が適用されます。タイトルを持たない囲みでは無視されます。<a href="#分割された囲みの目印">分割された囲みの目印</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>continuedSuffix</code></td>
       <td><code>string</code></td>
       <td><code>'(cont.)'</code></td>
-      <td>繰り返したタイトルの後に付ける文字列です。分割された表と同じく文書の言語（<code>locale</code>、なければハイフネーションのロケール）に従い、表と同じ方法でタイトルにつなげます。</td>
+      <td>繰り返されるタイトルの末尾に添える接尾辞です。文書の言語（<code>locale</code>、未指定時はハイフネーションのロケール）に応じて自動ローカライズされ、分割された表のタイトルと同じ規則で連結されます。</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>分割された囲みのうち、続きのある各部分の最終行の下、囲みの中に<code>continuesMarker</code>を置きます。</td>
+      <td>分割された囲みのうち、次へ続く各断片の最下行の下（枠の内側）に<code>continuesMarker</code>を表示します。</td>
     </tr>
     <tr>
       <td><code>continuesMarker</code></td>
       <td><code>string</code></td>
       <td><code>'Continued'</code></td>
-      <td>そのマーカーの文字列です（脚本の「(MORE)」など）。囲みの本文の書体とサイズで組みます。既定値は分割された表と同じく文書の言語に従い、日本語では<code>'次ページへ続く'</code>、スペイン語では<code>'Continúa'</code>です。</td>
+      <td>続きがある断片の下に表示する目印の文言です（脚本の「(MORE)」など）。囲み本文の書体とサイズで組まれます。既定値は文書言語に応じてローカライズされ、英語では<code>'Continued'</code>、日本語では<code>'次ページへ続く'</code>、スペイン語では<code>'Continúa'</code>になります。</td>
     </tr>
     <tr>
       <td><code>continuesMarkerAlign</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
       <td><code>'right'</code></td>
-      <td>囲みの内側の幅の中でマーカーを置く位置です。</td>
+      <td>囲みの内側幅における続き目印の水平配置を指定します。</td>
     </tr>
     <tr>
       <td><code>continuesMarkerItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>マーカーをイタリックで組みます。</td>
+      <td>続きの目印をイタリック体で組みます。</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>&#123; label, counter, numberingTemplate, resetOn, counterFormat, placement, bold, italic, suffix &#125;</code></td>
       <td>未設定</td>
-      <td>このスタイルの囲みを、定理、補題、定義のような番号付きの命題として数えます。<a href="#番号付きの定理と証明">番号付きの定理と証明</a>を参照してください。</td>
+      <td>このスタイルの囲みを、定理・補題・定義のような自動連番付きの命題環境として扱います。<a href="#番号付きの定理と証明">番号付きの定理と証明</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>endMark</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>囲みの最終行の末尾に右端そろえで置く記号です。証明を<code>'∎'</code>や<code>'□'</code>で終えるときに使います。スペースを空けて収まれば最終行に、収まらなければ独立した行に置きます。番号のない別行立て数式で終わる囲みでは、その数式のタグとして置きます。数式が有効なときは、四角（∎ □ ■ ▪ ◻ ▫）をTeXのグリフで描くため、書体にその字形がなくても（Fontsourceのlatinファイルなど）印字されます。数式が無効なときは囲みの本文の書体で組まれます。</td>
+      <td>囲みの最終行の右端に配置する結びの記号です（証明終わりの<code>'∎'</code>や<code>'□'</code>など）。スペースを挟んで最終行に収まれば同行の右端に、収まらなければ独立した次の行の右端に置かれます。番号なしの別行立て数式で終わる囲みでは、その数式のタグの位置に配置されます。数式機能が有効なときは正方形記号（∎ □ ■ ▪ ◻ ▫）がTeX用フォントから描画されるため、本文の欧文フォントに字形がなくても欠落しません（数式無効時は囲み本文の書体で組まれます）。</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>&#123; enabled, slot, minHeight, setsContent &#125;</code></td>
       <td>未設定</td>
-      <td>囲みのタイトルの下に内側の幅いっぱいに置く帯のデザイン。見出しのデザインと同じ要素（テキスト、画像、罫線、ボックス）で組み、囲み自身の内容を印字することもできます。<a href="#囲みのデザイン">囲みのデザイン</a>を参照。</td>
+      <td>囲みのタイトル直下に、内側幅いっぱいのカスタムデザイン帯を描画します。見出しのデザインと同様にテキスト・画像・罫線・ボックスを組み合わせられ、囲み自身のテキストや属性を差し込んで描画することも可能です。<a href="#囲みのデザイン">囲みのデザイン</a>を参照してください。</td>
     </tr>
   </tbody>
 </table>
 
 ### 角、辺、つながったタブ
 
-囲みは、4つの角が等しく枠線が1本の長方形である必要はありません。postext 1.48以降、スタイルは一部の角だけを丸め、一部の辺だけに枠線を引き、タブを囲みから1つの形として生やせます。題名のタブと本体が1つの輪郭になった教科書のカードを、ページの裏に置いた画像ではなく、スタイルで描けます。
+囲みは、4つの角が同じ丸みで、4辺が同じ太さの枠線で囲まれた均一な長方形である必要はありません。postext 1.48からは、特定の角だけを丸めたり、必要な辺だけに枠線を引いたり、さらにはラベルタブと本体を1つの連続した輪郭に融合させたりできます。教科書や参考書で見かける「見出しタブ付きのカード」を、背景画像に頼らずスタイルの定義だけで美しく描き出せます。
 
 ```ts
 calloutStyles: [
@@ -312,17 +316,17 @@ calloutStyles: [
 ]
 ```
 
-- **角**：`borderRadius`は4つの角に共通の1つの長さか、`{ topLeft, topRight, bottomRight, bottomLeft }`です。オブジェクトに書かなかった角は四角になります。角は紙面の上での角です。2つの角が、その間の辺より多くを取ることはなく、それぞれが比率に応じて譲ります。
-- **辺**：`border.sides.top`、`right`、`bottom`、`left`は`enabled`、`color`、`width`を取り、書かなかった項目は枠線全体の値になります。上辺だけに枠線のある囲みは`border: { enabled: false, sides: { top: { enabled: true } } }`か、`enabled: true`にしてほかの3辺を切ります。辺の内側の縁はその太さに従うので、細い辺と太い辺の間の丸い角は、CSSと同じ曲線になります。
-- **つながったタブ**：`label.joined: true`にすると、タブと囲みは1つの輪郭、1つの塗り（囲みの`background`。タブ自身の`background`は塗りません）、タブの周りを回る1本の枠線になります。タブは辺の上に立ち、その高さだけ囲みの外に出るので、`offset`は`0`でなければなりません（ほかの値は`unknownConfigValue`として報告され、`0`として読みます）。タブの外側の角は、寄せている囲みの角の半径を取り、囲みと接する内側の角は`fillet`で丸めます（既定はその半径）。囲みの辺にぴったり寄せたタブ（`inset`が半ピクセル未満）は、その辺からまっすぐ立ち上がります。タブにはもう自分の塗りがないので、文字には囲みの塗りの上で読める色を付けます（`label.color`）。`label.ownBackground: true`にすると、つながったタブはラベル自身の`background`で塗られます。ボックスの塗りの上、枠線の下に描くので、色付きのボックスに白いタブを、塗りのないボックスに色付きのタブをつなげられます。
-- **タブの角**：`label.borderRadius`でタブに独自の角を与えます。一つの長さか、ボックスの`borderRadius`と同じく紙面の角ごとの`{ topLeft, topRight, bottomRight, bottomLeft }`です。ボックスから離れたタブは、指定しなければ角が直角です。つながったタブは外側の二つの角をこれで丸めます（上のタブは`topLeft`と`topRight`、下のタブは`bottomLeft`と`bottomRight`）。指定がなければボックスの角の半径になります。へこみの曲線はどちらの場合も`fillet`のままです。
-- **下のタブ**：`position: 'bottom-right'`、`'bottom-left'`、`'bottom-start'`、`'bottom-end'`は、タブを囲みの下端から下げます。つながったタブでも、そうでないタブでも使えます。上のタブを裏返したもので、`offset`は下端より下、`rule`は下辺に沿います。横のタブはありません。タブの文字は横に進むからです。
+- **角ごとの丸み**：`borderRadius`には4隅共通の1つの長さ、または`{ topLeft, topRight, bottomRight, bottomLeft }`を指定できます（紙面上の物理的な角を指し、省略した角は直角になります）。隣り合う角の丸みが1辺の長さの合計を超える場合は、互いに干渉しないよう比率を保って縮小されます。
+- **辺ごとの枠線**：`border.sides`の`top`・`right`・`bottom`・`left`は、それぞれ`enabled`・`color`・`width`を指定でき、未指定の項目は上位の`border`設定を引き継ぎます。上辺だけに罫線を引きたい場合は、`border: { enabled: false, sides: { top: { enabled: true } } }`とするか、`enabled: true`のまま他の3辺を無効にしてください。内側の角丸曲線は各辺の太さに合わせて滑らかに接続され、太さの異なる辺同士の境界もCSSと同じ自然なカーブを描きます。
+- **つながったタブ**：`label.joined: true`にすると、タブと囲み本体が1つの連続したシルエットに統合されます。塗りは囲みの`background`が共通で使われ（`label.background`は無視）、枠線もタブの外周まで途切れなく回ります。タブは枠の辺に密着して高さ分だけ外へ突き出す形になるため、`offset`は`0`でなければなりません（`0`以外は`unknownConfigValue`警告が出て`0`に補正されます）。タブの外側の2つの角は接する囲みの角丸を引き継ぎ、囲みと交わる内側のくぼみは`fillet`で丸められます（既定は同じ角丸半径）。`inset`が0.5ピクセル未満のときは、側辺からそのまま垂直に立ち上がります。タブが本体と同じ背景色で塗られるため、`label.color`にはその背景上で読みやすい色を指定してください。色付きの囲みに白いタブを乗せたり、背景なしの囲みに色付きタブを付けたりしたい場合は、`label.ownBackground: true`を設定すると、共通の枠線の内側にラベル独自の`background`を塗ることができます。
+- **タブの角丸**：`label.borderRadius`でタブ独自の角丸を指定できます。1つの長さ、または`borderRadius`と同じく物理的な角ごとの`{ topLeft, topRight, bottomRight, bottomLeft }`を受け取ります。分離したタブは未指定なら直角のままになり、つながったタブでは外側の2つの角（上タブなら`topLeft`と`topRight`、下タブなら`bottomLeft`と`bottomRight`）に適用されます（未指定時は囲み本体の角丸を継承）。内側のくぼみには引き続き`fillet`が使われます。
+- **下辺のタブ**：`position`に`'bottom-right'`・`'bottom-left'`・`'bottom-start'`・`'bottom-end'`を指定すると、通常タブでもつながったタブでも、囲みの下辺からタブを垂れ下げることができます。上タブを上下反転させた挙動となり、`offset`は下端より外側へ突き出し、`rule`は下辺に沿って引かれます（なお、タブの文字は横組みで進行するため、左右の側辺にタブを付ける機能はありません）。
 
-これらの形はどの出力でも描かれます。キャンバスとPDFはベクターの輪郭として、HTMLビューアーと固定レイアウトのEPUBは角ごと・辺ごとのCSSで描きます。リフロー型EPUBは角と辺をCSSに書き、つながったタブはふつうのタブとして組みます。枠の`look.border.color`はすべての辺の色を変え、部のパレットは各辺の色を変えます。角と辺がすべて同じスタイルは、これまでと同じように組まれます。
+これらの造形はすべての出力形式で再現されます。CanvasとPDFではネイティブのベクターパスとして、HTMLビューアーと固定レイアウトEPUBでは角ごと・辺ごとのCSSとして描画されます。リフロー型EPUBでは角丸と辺ごとの枠線をCSSで保ちつつ、つながったタブは標準的な分離タブとしてフォールバックします。フレームの上書き（`look.border.color`）や部のパレットを指定すれば、有効なすべての辺の色が一括で切り替わります。もちろん、4隅・4辺が均一なスタイルではこれまでと完全に同じ結果になります。
 
 ### タブの上のグリフ
 
-`label.icon`には、画像の代わりにフォントの文字を置けます。`kind: 'glyph'`と`glyph: '◉'`です。タブに画像のリソースはいらず、グリフは自分の色を指定しなければ文字の色になるので、1つのスタイルで本のすべての色調をまかなえます。postext 1.48以降。
+postext 1.48からは、`label.icon`に画像ファイルの代わりにフォントの文字（グリフ）を指定できるようになりました（`kind: 'glyph'`、`glyph: '◉'`など）。画像リソースを別途用意する必要がなく、色を指定しなければラベルの文字色を自動で引き継ぐため、1つのスタイル定義だけで書籍全体のさまざまなカラーテーマに柔軟に対応できます。
 
 ```ts
 label: {
@@ -345,46 +349,46 @@ label: {
       <td><code>kind</code></td>
       <td><code>'resource' | 'glyph'</code></td>
       <td>説明を参照</td>
-      <td><code>resourceId</code>があれば<code>'resource'</code>、<code>glyph</code>だけなら<code>'glyph'</code>です。書いた場合は<code>kind</code>が優先され、<code>kind: 'glyph'</code>なら<code>resourceId</code>にかかわらずグリフを置きます。</td>
+      <td><code>resourceId</code>が指定されていれば<code>'resource'</code>、<code>glyph</code>のみであれば<code>'glyph'</code>になります。明示した場合は<code>kind</code>が優先され、<code>kind: 'glyph'</code>なら<code>resourceId</code>を無視してグリフを描画します。</td>
     </tr>
     <tr>
       <td><code>glyph</code></td>
       <td><code>string</code></td>
       <td>なし</td>
-      <td>アイコンとして置く文字です（<code>'◉'</code>、<code>'★'</code>、<code>'✎'</code>）。</td>
+      <td>アイコンとして表示する文字です（例：<code>'◉'</code>、<code>'★'</code>、<code>'✎'</code>）。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>、<code>fontWeight</code></td>
       <td><code>string</code>、<code>number</code></td>
       <td>ラベルの値</td>
-      <td>グリフの書体とウェイトです。ラベル自身のもの、なければ見出しの書体と<code>700</code>です。その文字を持たない書体は、ブラウザーと同じく代替の書体に切り替わり、PDFでは<code>missingGlyph</code>が出ます。</td>
+      <td>グリフの書体とウェイトです。ラベル自身の設定を引き継ぎ、未設定なら見出し書体のウェイト<code>700</code>になります。その文字を持たない書体の場合は、ブラウザーでは代替書体へ切り替わり、PDF書き出しでは<code>missingGlyph</code>警告が出ます。</td>
     </tr>
     <tr>
       <td><code>scale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>タブの文字サイズに対する倍率で表したグリフの大きさです。<code>1</code>では文字とベースラインを共有し、それ以外の大きさではタブの中央にとどまります。</td>
+      <td>タブの文字サイズに対するグリフの大きさの倍率です。<code>1</code>のときはラベルとベースラインを共有し、それ以外の倍率ではタブ内で上下中央に揃います。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>ラベルの<code>color</code></td>
-      <td>グリフの色です。指定しなければ文字の色に従い、枠の<code>look.label.color</code>は両方の色を変えます。</td>
+      <td>グリフの文字色です。未指定時はラベル文字色に追従し、枠の上書き（<code>look.label.color</code>）で両方の色をまとめて変更できます。</td>
     </tr>
     <tr>
       <td><code>placement</code>、<code>gap</code></td>
       <td><code>'beside' | 'inside'</code>、<code>Dimension</code></td>
       <td><code>'beside'</code>、<code>0.3em</code></td>
-      <td>画像と同じです。<code>'inside'</code>はグリフをタブの中の文字の前に置き、タブはその幅と間隔の分だけ広がります。<code>'beside'</code>はタブの縁の外に置きます。画像の<code>width</code>と<code>tint</code>は働きません。</td>
+      <td>画像アイコンと同様に配置を指定します。<code>'inside'</code>はタブ内の文字列の前に置き（グリフと間隔の分だけタブ幅が広がります）、<code>'beside'</code>はタブの外側に添えます。画像専用の<code>width</code>と<code>tint</code>は無効です。</td>
     </tr>
   </tbody>
 </table>
 
-グリフは装飾です。タグ付きPDFではレイアウトのアーティファクト、HTMLでは支援技術から隠され、リフロー型EPUBでは囲みのタイトルから外されるので、タブは文字だけで読まれます。
+アクセシビリティ対応として、タブ上のグリフは純粋な装飾要素として扱われます。タグ付きPDFではレイアウトのアーティファクトに指定され、HTMLでは支援技術から隠され、リフロー型EPUBでは囲みのタイトルから除外されるため、スクリーンリーダーにはラベルの文字列だけが自然に読み上げられます。
 
 ### ほかのスタイルを元にしたスタイル
 
-`extends`には`calloutStyles`の別のスタイルを指定します。このスタイルで設定していない項目は、すべてそのスタイルから受け継ぎます。`padding`、`border`、`titleStyle`、`fixed`のようなオブジェクトはキーごとに合成するので、内側余白の1辺だけ、あるいは`fixed.offset`だけを変えられます。色と長さは丸ごと受け継ぎ、`id`と`name`は受け継ぎません。元のスタイル自体が、さらに別のスタイルを元にしていてもかまいません。囲みをいろいろな場所に置く本では、見た目を1つのスタイルにまとめ、置き場所ごとに、場所だけを書いた小さなスタイルを作れます。
+ページのあちこちに同じデザインの固定バッジを配置したいときなど、視覚設定を何度も書き直す必要はありません。`extends`プロパティを使えば、`calloutStyles`内の別スタイルから未設定のフィールドをすべて継承できます。`padding`・`border`・`titleStyle`・`fixed`といった入れ子オブジェクトはキー単位でマージされるため、たとえばパディングの1辺だけ、あるいは`fixed.offset`だけを上書きするといった微調整が可能です。一方、色や長さなどの単一値はまるごと置き換わります。なお、`id`と`name`は継承されません。継承の階層は親から子、孫へと何段階でも重ねられます。
 
 ```ts
 calloutStyles: [
@@ -398,38 +402,42 @@ calloutStyles: [
 ]
 ```
 
-`caja`の見た目を変えれば、どの囲みもそれぞれの場所のまま見た目が変わります。存在しないスタイルを指す`extends`は`calloutStyleExtendsUnknown`の警告を出し（警告はいちばん近いidを示し、スタイルは既定値をもとに単独で使われます）、互いを元にして循環するスタイルは`calloutStyleExtendsCycle`の警告を出します（どれかが循環の外のスタイルを元にするまで、単独で使われます）。Sandboxでは、囲みスタイルの**元にするスタイル**で設定します。ほかのスタイルの元になっているスタイルを削除すると、その設定を子のスタイルに書き込むので、囲みは変わりません。**枠のスタイル**の節で**見た目だけを比べる**を使って統合するとき、**囲みを今の場所に残す**がオン（既定）なら、置き場所の違うスタイルはこうした小さなスタイルとして残り、囲みは動きません（postext 1.39以降）。
+親である`caja`の見た目を調整すれば、配置場所を保ったまま派生したすべての囲みにデザイン変更が行き渡ります。存在しないIDを`extends`に指定すると`calloutStyleExtendsUnknown`警告（最も近いID候補を提案し、スタイル自体は既定値ベースで独立動作）が、互いに参照し合う循環があると`calloutStyleExtendsCycle`警告（循環が解消されるまで単独スタイルとして動作）が出ます。
+
+Sandboxでは、囲みスタイルの**元にするスタイル**で継承元を設定します。ほかのスタイルから参照されている親スタイルを削除しても、その設定が子スタイルへ自動的に書き出されるため、既存の囲みの見た目は崩れません。また、**枠のスタイル**パネルで**見た目だけを比べる**を使ってスタイルを統合する際、**囲みを今の場所に残す**（既定でオン）が有効であれば、配置場所だけが異なるバリエーションはこのような軽量な派生スタイルとして残され、囲みの位置が動いてしまうのを防ぎます（postext 1.39以降）。
 
 ### `:::callout`コンテナー
 
-`:::callout{type="<id>"}`の行で囲みを開き、`:::`だけの行で閉じます。開始行には5つの属性を書けます。`type`（スタイルのid）、`title`（スタイルのタイトルを上書き）、`span`、`placement`、`columns`（スタイルの値を上書き）です。間の内容は囲みの中に組まれます。省略できるタイトルの後に段落、リスト、引用、数式、リソースの埋め込みが続き、それぞれスタイルの`body`/`lists`の文字組みで組まれます（見出しは通常のスタイルのままです）。子要素の間のアキは本文と同じく相殺されます。囲みの内部はベースライングリッドから外れ、囲みの後で流れはグリッドに戻り、下に少なくとも`marginBottom`のアキを取ります（グリッドが優先され、`marginBottom`は最小値です。リソースと同じ約束です）。`snapToGrid: false`のスタイルでは代わりに正確な`marginBottom`を保ち、囲みの後のテキストは次の見出しかリストの終わりまでグリッドから外れます。囲みの直前の見出しは囲みと一緒に送られます。
+囲みは`:::callout{type="<id>"}`の行で開き、`:::`だけの行で閉じます。開始行（フェンス）には最大6つの属性を書けます。スタイルIDを選ぶ`type`、スタイルの既定タイトルを上書きする`title`、配置設定を上書きする`span`・`placement`・`columns`、そしてスタイルのラベルタブに印字する`label`です（`label`設定のないスタイルでは無視されます）。
 
-このバージョンでの制約は次のとおりです。
+フェンスの内部には、任意のタイトルに続けて段落・箇条書き・引用・数式・リソースの埋め込みなどを記述でき、囲みスタイルの`body`および`lists`設定で組まれます（見出しだけは文書全体の見出しスタイルを維持します）。子要素同士の垂直マージンは本文と同じく相殺されます。囲みの内部はベースライングリッドから外れて組まれ、囲みを抜けた後の本文が再びグリッド線へ戻ります。その際、下に少なくとも`marginBottom`分のアキが確保されます（図表と同じくグリッド優先で、`marginBottom`は下限として働きます）。`snapToGrid: false`を指定した場合は正確な`marginBottom`が保たれ、後続の本文は次の見出しやリスト末尾に到達するまでグリッドから外れたままになります。なお、囲みの直前に置いた見出しは、囲みと切り離されないよう一緒に送られます。
 
-- 囲みは、スタイルで`keepTogether: false`を設定しない限り分割しません。段の残りの場所に収まらないときは、まるごと次の段かページに送ります。フロートの帯や帯の上限で短くなった空の段からも、1段分あれば収まる限り送ります。1段より高い囲みは、分割できる囲みと同じように分割します。どの切れ目でも分割できない囲み（段より高い図や表を含むもの、またはどの切れ目でも`splitMinLines`を満たせないもの）だけは、そのまま配置してはみ出させます。このときレイアウトは`calloutOverflow`警告（`VDTDocument.warnings`）を記録し、Sandboxはそれを一覧に表示します。`:::columns`グループは、それを囲む囲みと同じように、グループの段と段の間で切られます（postext 1.25から）。グループがまるごと保たれ、同じようにはみ出すことがあるのは、`layout.flowColumns: false`のときと、入れ子の囲みの中にあるときだけです。分割できる囲みは、収まる部分（子要素まるごと、または前後それぞれに`splitMinLines`行まで残した段落の行。図、表、別行立ての数式は1つで1つの側として足ります）を残し、次の段かページでアイコンのない囲みとして続きます。スタイルで繰り返さない限りタイトルはなく、残した部分の下にマーカーを付けることもできます（[分割された囲みの目印](#分割された囲みの目印)を参照）。
-- フロートは分割できない囲みに譲ります。図の参照の直後のブロックが`keepTogether`の囲みのとき、その囲みが現在の帯の中で入る段（フロートの前に囲みを収めていた参照元の段、またはその後の空の段）をなくしてしまう位置は使いません。図は次の候補の位置（たいていは次のページ）に移り、囲みは流れの中にとどまります。囲みをページから押し出して段に図だけを残すのではなく、組版者が組むとおりに組みます。
-- 段組みのレイアウトで`span: 'page'`を指定すると、囲みは**ページ幅のブロック**になります。版面の全幅で組まれ、ページを段の帯に分けます。囲みの上の段は切れ目の線で閉じ、囲みは全幅の独自の段に入り、その下で新しい段の帯が始まるので、流れはすべての段で囲みの下に続きます。段の高さが*そろっている*位置（ページの先頭、`span: 'page'`の章扉の見出しの直下、別のページ幅のブロックの直下、上のフロートの帯の直下）では、囲みはそこでそのまま切ります。段の高さがそろわないページの途中に来たときは、組版者が組むとおりに組みます。囲みの上のテキストをすべての段で同じ高さに切り（エンジンは帯の段を同じグリッド行数に縮めて配置をやり直すので、テキストは段から段へ自然にあふれ、オーファン、ウィドウ、次と分離しない規則もすべて適用されます）、囲みはページ全幅に広がり、その下で段が再開します。切るには配置を何回か余分にやり直します。切れ目の線で、囲みと、その下にウィドウの最小行数分の本文行を入れる余地がなくなるとき、または数回試しても収まる配置がないときは、囲みを次のページの先頭へ送ります。囲みの上のテキストは切れ目に従います。図の下で段が上に残す数行に入りきらない段落は次の段に送り（その図は段の中で単独になります）、それでもあるブロックが切れ目を越えるときは、そのブロックの終わる位置ではなく、切れ目を1行下げます。帯を開く分割された囲みもそこで切るので、残りが切れ目を越えることはありません。`headings.balancing.beforeSpan`（既定）のときは、囲みが抜けた帯は章の最後の帯と同じように後ろで高さをそろえて切ります。スタイルが分割を許す（`keepTogether: false`）ときは、高さをそろえた段の下に収まる囲みの部分がページを締めくくり、残りが次のページの先頭に来ます。`beforeSpan: false`のときは、抜けたページは通常どおり段末をそろえるだけで、改ページは強制しません。ページ幅のブロックの直前の見出しは、囲みと一緒には送られません。1段のレイアウトでは、`span: 'page'`はただのインラインです。
-- `placement: 'fixed'`は囲みを流れから外します。囲みは組まれた後（`width: 'auto'`はタイトルに合わせて縮み、`'fill'`はアンカーの点の下にあるテキストの段の幅を取ります）、流れの中で現れたページの、`fixed.anchor`/`fixed.offset`が示す位置に固定されます。既定は版面の左下の角です。囲みが覆うテキストの段は、フロートの帯とまったく同じようにその領域を明け渡します（下から削り、段がまだ空なら上から削ります）。その領域にすでにテキスト、フロート、ページ幅のブロックがあるときは、囲みを次のページへ送ります。章を締めくくる固定の囲み（次のブロックが章扉、`:::part`、フロートの区切りの囲み、または文書の末尾のもの）は、まず上の段の高さをそろえる（`headings.balancing.trailing`）ので、短い最終ページは下のバッジとそろって終わります。枠と子要素は`page.floats`に入り、どのバックエンドでも段のクリップの外に描画されます。
-- `placement: 'top' | 'bottom'`は囲みをリソースと同じように**フロート**として配置します。囲みは現れた位置で流れから外れ、その位置以降で最初に空いている帯（現在のページの下（`'bottom'`）、または流れが次に開くページの上か下）に、段の幅（`span: 'column'`）または版面の全幅（`span: 'page'`）で入ります。後に続くテキストが、囲みの抜けたページを埋めます。枠と子要素は、固定の囲みと同じく`page.floats`に入ります。新しいページの先頭に来るフロートの囲みは、そのページを待っている図より先に組まれます。前のページで引用され、その下に収まる図は、テキストが3行未満しか残らないときでも、そのページの残りを使います（図版のページ：囲みと図だけで、間にテキストはありません）。`span: 'side'`の囲みはフロートになりません。placementにかかわらず、テキストの横に積まれます。`columns`が1より大きいとき（スタイルでもブロックの属性でも指定できます。postext 1.18以降）、`span: 'column'`の囲みはその数の隣り合う段を使います。上端のそろった空の段の並びの頭か、現在の段とその後の空の段の足です。例：`:::callout{placement="top" columns="2"}`。
-- `width: 'auto'`はタイトルにだけ合わせて縮み、子要素は無視します。
-- ほかの囲みの中に入れ子にした`:::callout`は、独立した囲みです。自分のスタイル（背景、枠線、角の半径、内側余白、帯、タイトル、アイコン、マーカー、ラベル、文字組み）で、親の内側の全幅に組まれ、親の子要素の1つとして積まれます。`marginTop`/`marginBottom`は隣の要素と相殺されます。`span`と`placement`（ブロックの属性でもスタイルでも）は無視され、入れ子の囲みは常に親の中を流れます。`floatBarrier`と`snapToGrid`も無視されます。囲みは何重にでも入れ子にでき、`:::columns`グループの中にも置けます（それぞれ1つの段にまるごと入ります）。親が分割されるとき、切れ目は入れ子の囲みの前後に入り、入れ子のスタイルが分割を許すときはその中にも入ります。どの断片も、切れ目が通る枠を描き直します。前の断片から続く入れ子の囲みは、トップレベルの続きと同じく、タイトルとアイコンを省きます。
-- 子要素の中の`:::columns{count=N}`…`:::`グループは、囲みの中で、その子要素を等幅の`N`段に`columnGap`の間隔で組みます。段の高さが最もそろうブロックや行の境界で切り（途中で切れた段落やリスト項目は、次の段の先頭で行頭記号なしに続きます）、どの段もグループの上端から始まり、グループの高さは最も高い段に合わせます。グループの後の子要素は全幅に戻ります。分割される囲み（`keepTogether: false`、または段より高い囲み）は、グループの中でも段と段の間で切ります。snakeのグループは段を順に埋めて次の断片に続き、parallelのグループ（`breaks`）は流れごとに続きます（postext 1.25以降。[文書形式 › `:::columns`](/ja/docs/document-format-directives#columns)を参照）。ブロックの`gap`はそのグループについて`columnGap`の代わりになり、`rule`は各段間に罫線を引きます。要点を2段にまとめたり、幅の広い囲みで表を横に並べたりするのに使います。
-- ブロックの6つ目の属性`label`は、スタイルのラベルタブに印字されます（前述の`label`を参照）。例：`:::callout{type="box" label="BOX 1-1" title="The octet rule"}`。`label`スタイルがなければこの属性は無視されます。
+現在のバージョンにおける組版上の挙動と制約は次のとおりです。
 
-VDTでは、囲みは`type: 'callout'`の枠ブロックになり、その装飾（背景、帯、アイコン、タイトル）は`designOverlay`に入ります。その後に、同じ段の中で子ブロックが続きます。枠とすべての子要素には、そのブロックの`containerId`が付きます。入れ子の囲みは、子要素の中の独立した`type: 'callout'`の枠で、その後に自分のブロックが続きます。それらはトップレベルのブロックの`containerId`を保ち（配置と段末そろえからは1つの単位に見えます）、さらに`calloutPath`が加わります。これは、周りを囲む入れ子のブロックのコンテナーidを外側から順に並べたものです（入れ子の枠自身のidが最後の要素です）。タグ付きPDFは、入れ子の囲みごとに、親の囲みの中に`Div`を作ります。アイコンの画像は、リソースの画像と同じ方法で取得されます。canvasの画像レジストリー、HTMLの`resourceImageUrl`オプション、PDFの`resourceBytes`プロバイダーです。リフロー型EPUBは、アイコンを囲みの先頭に支援技術から隠して書き、ページが描く位置にフロートさせます。側面の帯の上、専用の列、または上の角です。縦組みの本では行の方向に沿って置きます。一色で塗る画像（`tint`、`#rrggbb`の色）は、その色で塗ったSVGの複製として本に入ります。ビットマップはそこでは元の色のままです。
+- **分割の可否と挙動**：スタイルで`keepTogether: false`を指定しない限り、囲みは分割されません。現在の段の残りスペースに収まらなければ、丸ごと次の段またはページへ送られます（フロート帯や帯上限によって短くなった空の段よりも、まるごと収まる先があればそちらへ送ります）。1段分の全高を超える背の高い囲みだけは、はみ出しを防ぐために`keepTogether: false`の規則に従って自動分割されます（フロート指定であっても流れの中に留まり、1段に収まる末尾断片だけを送ります）。どう切っても分割できない囲み（段高を超える図表を含むもの、または`splitMinLines`を満たす切れ目がないもの）のみがその場で溢れ、`VDTDocument.warnings`に`calloutOverflow`警告を記録してSandboxに表示します。postext 1.25以降、分割可能な囲みの中の`:::columns`グループもサブ段の間で自然に分割されるようになりました（`layout.flowColumns: false`の場合や入れ子の囲み内部にある場合のみ丸ごと保持され、溢れることがあります）。囲みが分割されると、収まる最大限の箇所（子要素単位、または前後それぞれに`splitMinLines`行を残した段落途中。図・表・別行立て数式は1つあれば片側の条件を満たします）で現在の段を閉じ、残りは次段や次ページでアイコンなし・タイトルなし（`repeatTitle`設定時を除く）の新たな囲みとして再開します。なお、先頭断片のインラインアイコン用列幅は後続断片でも空けたまま保たれ、リスト項目内で切る場合は行頭記号が先頭断片に残ります。分割時の目印については[分割された囲みの目印](#分割された囲みの目印)を参照してください。
+- **フロートは分割不可の囲みに譲る**：図版の参照の直後に`keepTogether`の囲みが続いている場合、その図の配置によって囲みが現在の帯（参照元の段、または直後の空いた段）から追い出されてしまうようなフロート枠は使われません。代わりに図のほうが次の候補枠（通常は次ページ）へ回り、囲みは本文の流れの中に留まります。囲みを追い出して段に図だけを残すのではなく、熟練の組版工が組むのと同じ自然な紙面を優先するためです。
+- **ページ幅のブロック（`span: 'page'`）**：段組みレイアウトで`span: 'page'`を指定すると、囲みは版面の全幅を使う**ページ幅のブロック**（span block）となり、ページを水平方向の段の帯へと区切ります。ページ先頭や`span: 'page'`の章扉直下、ほかのページ幅ブロック直下、上部フロート帯の直下など、段の高さが自然に揃っている場所であればそのまま挿入されます。ページの途中で段の高さが揃っていない位置に来たときは、組版者が手で揃えるのと同じように処理します。囲みより上のテキストを全段同じグリッド行数に縮めて再組版し（オーファン・ウィドウ・次要素との分離禁止もすべて適用）、その下にページ幅の囲みを置いてから新しい段組帯を再開します。もしその切れ目の下に囲みとウィドウ最小行数分の本文を入れる余地がない場合や、数回の再組版でも収まる配置が見つからない場合は、囲みを次ページの先頭へ送ります。切れ目の手前の本文も厳密に制御され、図の下のわずかな残り行に入りきらない段落は次段へ送られ（図は段内で単独になります）、ブロックが切れ目をまたぐ場合はブロック末尾ではなく切れ目自体を1行下げます。帯の始まりで分割された囲みも同様にそこで切られます。`headings.balancing.beforeSpan`（既定でオン）が有効なら、囲みが抜けた帯は章末と同様に高さを揃えて閉じ、囲みが分割可（`keepTogether: false`）であれば揃えた段の下に入る部分だけでページを締めくくって残りを次ページへ送ります。`beforeSpan: false`のときは、抜けたページは通常どおり段末を揃えるだけで強制改ページはしません。なお、ページ幅ブロックの直前の見出しは囲みに追従して送られません。1段組みのレイアウトでは、`span: 'page'`は通常のインライン配置と同じく振る舞います。
+- **座標固定の囲み（`placement: 'fixed'`）**：囲みを本文の流れから切り離し、`width: 'auto'`ならタイトル幅に、`width: 'fill'`ならアンカー下の段幅に合わせて組んだあと、登場したページの`fixed.anchor`と`fixed.offset`で指定した位置（既定は版面の左下隅）へ固定します。囲みが占める領域は、フロート帯とまったく同じ仕組みで本文の段から明け渡されます（下端から削り、段が空なら上端から削ります）。その座標領域にすでに本文・フロート・ページ幅ブロックが存在する場合は、次のページへ送られます。章を締めくくる位置（直後が章扉、`:::part`、フロートバリア、または文書末尾）に置かれた固定囲みは、先に上の段組の高さを揃えるため（`headings.balancing.trailing`）、短い最終ページも下端のバッジと美しく釣り合って終わります。枠と子要素は`page.floats`に格納され、どのバックエンドでも段のクリップ枠の外側に描画されます。
+- **フロート配置の囲み（`placement: 'top' | 'bottom'`）**：図版と同じ**フロート**として、記述位置で本流から外れ、その箇所以降で最初に空いている上端または下端の帯（現在ページの下端、または次ページ以降の上端・下端）に配置されます。幅は`span: 'column'`（1段幅）または`span: 'page'`（全幅）になり、抜けたあとの空き領域は後続の本文が埋めます。固定囲みと同じく`page.floats`に格納されます。新しいページの先頭に来るフロート囲みは待機中の図より優先して組まれ、直前ページで参照されてその下に収まる図があれば、残りの本文が3行未満でも同じページに組まれます（囲みと図だけで構成される図版ページ）。なお、`span: 'side'`の囲みは`placement`の設定にかかわらずフロートにはならず、常に本文の横に積まれます。postext 1.18以降、`span: 'column'`のフロート囲みに1より大きい`columns`（スタイルまたは`:::callout{placement="top" columns="2"}`のように属性で指定）を設定すると、高さの揃った空の段群の先頭や、現在段とその後に続く空段の末尾にまたがって配置されます。
+- **タイトル幅フィット（`width: 'auto'`）**：囲みの幅をタイトル文字列だけに合わせて縮め、子要素の内容はすべて無視します。
+- **入れ子の囲み**：`:::callout`の中に別の`:::callout`を記述すると、親の内側幅いっぱいに組まれる独立した囲みとして振る舞います。背景・枠線・角丸・パディング・帯・タイトル・アイコン・マーカー・ラベル・文字組みはすべて自身のスタイルに従い、上下マージンは隣接する要素と相殺されます。ただし`span`・`placement`・`floatBarrier`・`snapToGrid`は親の指定を問わず無視され、常に親の内部を流れます。何重でも入れ子にでき、`:::columns`グループの各段内にも収まります（1段内に丸ごと配置）。親囲みが分割されるときは入れ子の前後で切れるほか、入れ子側のスタイルが分割を許していればその内部でも切れ、どの断片でも外側の枠が正しく描き直されます（続きとなる断片でタイトルとアイコンが省かれる点もトップレベルと同じです）。
+- **囲み内の段組み（`:::columns`）**：囲みの子要素として`:::columns{count=N}`…`:::`を置くと、その中身を`columnGap`（グループの`gap`属性で上書き可、`rule`で段間罫線も追加可）の間隔で等幅の`N`段に組みます。段の高さが最もよく揃うブロックや行の境界で改段し（途中で切れた段落やリスト項目は、次段の先頭で行頭記号なしに続きます）、各段は上端を揃えてグループ全体の高さを最も高い段に合わせ、グループ終了後は再び全幅に戻ります。分割可能な囲み（`keepTogether: false`または1段超）では段と段の間での分割にも対応しており、snakeグループは段を順に埋めて次断片へ続き、parallelグループ（`breaks`）は各流れごとに継続します（postext 1.25以降。[文書形式 › `:::columns`](/ja/docs/document-format-directives#columns)を参照）。要点を2段に整理したり、幅広の囲みで表を横に並べたりする際に便利です。
+- **ラベルタブ（`label`）**：開始行の6つ目の属性として`label="BOX 1-1"`のように渡すと（例：`:::callout{type="box" label="BOX 1-1" title="The octet rule"}`）、スタイルの`label`タブにその文字列が印字されます（スタイルに`label`設定がない場合は無視されます）。
+
+VDT（Virtual Document Tree）上では、囲みは`type: 'callout'`の枠ブロックとして表現され、背景・帯・アイコン・タイトルなどの装飾要素は`designOverlay`に収められ、同じ段の中に子ブロックが続きます。枠とすべての子要素にはブロックの`containerId`が付与されます。入れ子の囲みは独自の`type: 'callout'`枠を持ちつつ、最上位ブロックの`containerId`を共有し（配置計算や段末そろえからは一体の単位とみなされます）、さらに外側から内側へのコンテナーID配列である`calloutPath`（末尾が入れ子自身のID）が加わります。タグ付きPDFでは入れ子ごとに親の内部にネストした`Div`タグが生成されます。アイコン画像の取得は通常のリソース画像と同じ経路（Canvasの画像レジストリー、HTMLの`resourceImageUrl`、PDFの`resourceBytes`）で行われます。リフロー型EPUBでは、アイコンは支援技術から隠した状態で囲み先頭に出力され、紙面どおりの位置（側面帯の上、専用列、上角、縦書き書籍では行方向に沿った位置）へフロート配置されます。なお、`tint`に`#rrggbb`色を指定した画像は、着彩済みのSVG複製として埋め込まれます（ビットマップは元の色のまま保持されます）。
 
 ```ts
 const resolved = resolveCalloutStylesConfig(config.calloutStyles, resolvedBodyText, resolvedHeadings, resolvedUnorderedLists, config.locale);
-// => every inherited field filled from the resolved sections; the optional
-//    locale picks the language of the continuation strings
+// => 解決済みの各セクションからすべての継承フィールドを補完する。
+//    任意の locale により、続き表示の文字列の言語が選ばれる
 
 const minimal  = stripCalloutStylesDefaults(config.calloutStyles);
-// => undefined for the built-in `note` default; static defaults dropped
+// => 組み込みの既定値 `note` のみの場合は undefined を返し、静的な既定値を省く
 ```
 
 ### 番号付きの定理と証明
 
-`numbering`を設定したスタイルは、LaTeXの`amsthm`が定理環境を数えるように、その囲みを数えます（postext 1.19以降）。各囲みはラベルと番号を印字し（最初の段落の先頭に「**定理2.**」）、ブロックの`title`は番号の後に括弧に入れて続きます。`:::callout{type="theorem" title="Bradley–Terry"}`は「**定理2**（Bradley–Terry）**.**」で始まります。識別子を付けて開いた囲み（`{#thm:main}`）は相互参照の対象になり、参照は「定理2」と印字し（`:ref{id="thm:main"}`）、`\ref{thm:main}`や`style=number`は2を印字します。
+postext 1.19以降、スタイルに`numbering`を設定すると、LaTeXの`amsthm`パッケージのように定理・補題・系・定義などへ自動的に連番を振ることができます。各囲みでは最初の段落の先頭にラベルと番号（<strong>定理2.</strong> など）が印字され、フェンスに`title`が指定されていれば番号の後ろに括弧書きで続きます（`:::callout{type="theorem" title="Bradley–Terry"}`なら <strong>定理2</strong>（Bradley–Terry）<strong>.</strong>）。さらに開始行にID（`{#thm:main}`）を付けておけば相互参照のターゲットになり、`:ref{id="thm:main"}`で「定理2」、`\ref{thm:main}`や`style=number`で「2」を出力できます。
 
 <table>
   <thead>
@@ -445,42 +453,42 @@ const minimal  = stripCalloutStylesDefaults(config.calloutStyles);
       <td><code>label</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>番号の前に置く語です。<code>'定理'</code>、<code>'Lemma'</code>、<code>'Definición'</code>など。</td>
+      <td>番号の前に置く見出し語です（<code>'定理'</code>、<code>'Lemma'</code>、<code>'Definición'</code>など）。</td>
     </tr>
     <tr>
       <td><code>counter</code></td>
       <td><code>string | false</code></td>
       <td>スタイルの<code>id</code></td>
-      <td>囲みが進めるカウンターです。同じカウンターを指定したスタイルは、<code>\newtheorem&#123;lemma&#125;[theorem]</code>と同じようにそれを共有します（定理1、補題2、定理3）。<code>'equation'</code>は、ラベルを付けた数式と一緒に数えます。<code>false</code>は番号なしでラベルを印字します（証明の「<em>証明.</em>」）。</td>
+      <td>このスタイルが進めるカウンター名です。同じ名前を指定したスタイル同士は、<code>\newtheorem&#123;lemma&#125;[theorem]</code>と同様に1つの連番を共有します（定理1、補題2、定理3）。<code>'equation'</code>を指定するとラベル付き数式と番号を共有でき、<code>false</code>にすると番号を振らずにラベルだけを印字します（証明の「<em>証明.</em>」など）。</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code> / <code>resetOn</code> / <code>counterFormat</code></td>
       <td><code>string</code> / <code>ResourceCounterReset</code> / <code>ResourceCounterFormat</code></td>
       <td><code>'&#123;n&#125;'</code> / <code>'never'</code> / <code>'decimal'</code></td>
-      <td>リソースの種類のものと同じです。<code>'&#123;h1&#125;.&#123;n&#125;'</code>と<code>resetOn: 'h1'</code>で章ごとに定理2.1、2.2…と、<code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code>と<code>'h2'</code>で節ごとに番号を付けます。複数のスタイルが共有するカウンターは、それぞれのテンプレートが何を印字するかにかかわらず数え続けます。トークンは、リソースタイプのテンプレートと同じく、コロンの後に書式を取れます。<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>は、アルファベットを振った付録で<em>定理 A.1</em>になります。</td>
+      <td>リソース種別の設定と同じ書式です。<code>'&#123;h1&#125;.&#123;n&#125;'</code>と<code>resetOn: 'h1'</code>で章ごとに定理2.1・2.2…を、<code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code>と<code>'h2'</code>で節ごとの連番を組めます。共有カウンターは、各スタイルがどのテンプレートで印字するかに関係なく共通でカウントアップされます。また、コロンの後に書式指定子を添えられる点もリソースと同様で、<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>とすればアルファベット番号の付録で<em>定理 A.1</em>になります。</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'runIn' | 'title'</code></td>
       <td><code>'runIn'</code></td>
-      <td><code>'runIn'</code>は囲みの最初の段落をラベルで始めます（リスト、数式、別の囲みで始まる囲みには、そのための段落を加えます）。<code>'title'</code>はラベルを囲みのタイトルにして、その<code>titleStyle</code>で組みます。「定理2（Bradley–Terry）」のようになります。</td>
+      <td><code>'runIn'</code>は囲みの最初の段落の先頭にラベルを差し込みます（リスト・数式・入れ子の囲みから始まる場合は、ラベル用の段落を自動で補います）。<code>'title'</code>はラベルを囲みの独立タイトル行に昇格させ、<code>titleStyle</code>で組みます（「定理2（Bradley–Terry）」など）。</td>
     </tr>
     <tr>
       <td><code>bold</code> / <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code> / <code>false</code></td>
-      <td>段落頭のラベルとその後に付く文字の書体で、囲みの本文にかかわりません。本文がイタリック（<code>body.italic</code>）でも、正体のラベルは正体のままです。括弧内のタイトルは、通常のウェイトの正体で組みます。</td>
+      <td>段落頭に差し込まれるラベルと接尾辞の書体設定です。囲み本文のスタイルとは独立しているため、本文がイタリック体（<code>body.italic: true</code>）であっても正体太字のラベルは正体のまま組まれます。括弧内のタイトルは常に標準ウェイトの正体になります。</td>
     </tr>
     <tr>
       <td><code>suffix</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>段落頭のラベルとそのタイトルの後に置く文字です。</td>
+      <td>段落頭のラベル（および括弧付きタイトル）の末尾に添える区切り文字です。</td>
     </tr>
   </tbody>
 </table>
 
-証明は、番号のないラベルと終わりの記号を設定したスタイルです。
+証明用のスタイルを作るなら、番号を無効にしたイタリックのラベルと、末尾記号（QED記号）の`endMark`を組み合わせるだけです。
 
 ```ts
 calloutStyles: [
@@ -492,29 +500,29 @@ calloutStyles: [
 ]
 ```
 
-章ごとに組む本では、カウンターは前の章から続きます（`LayoutContinuation.statementCounters`。`continuationAfter`が埋めます）。本のアウトラインは番号付きの囲みのアンカーごとにそのラベルを与える（`OutlineEntry.numberLabel`）ので、別の章からの参照もそれを印字します。
+章単位で分割ビルドする書籍でも、カウンターの値は`LayoutContinuation.statementCounters`（`continuationAfter`が自動設定）を通じて前の章から次の章へ途切れなく引き継がれます。また、書籍のアウトライン情報では番号付き囲みの各アンカーに`OutlineEntry.numberLabel`が保持されるため、別の章からの相互参照も正しい番号で印字されます。
 
 ### 囲みの中の文字組み
 
-囲みは内容を自分の`body`と`lists`の文字組みで組みます。それ以外はすべて文書のスタイルのままです。
+囲みの`body`と`lists`は、その内部の本文とリストの文字組みを上書きします。それ以外の特殊な要素は、原則として文書全体のスタイルをそのまま引き継ぎます。
 
-- **段落**は囲みの`body`に従います。書体、サイズ、行送り、色、強調の色、ウェイト、`italic`、`smallCaps`、行そろえ、ハイフネーション、字下げ、段落間隔です。未設定のフィールドは`bodyText`を継承します。継承した強調の色はパレットとのリンクを保つので、囲みの中の太字、イタリック、`:ref`のラベルは、囲みの外と同じく`colorPalette`に合わせて変わります。（postext 1.4までは、囲みの中の太字はメインカラーにかかわらず`#295AA3`のままでした。）
-- **箇条書きリスト**は`unorderedLists`より囲みの`lists`（行頭記号の文字、色、グリフのサイズ、ウェイトと書体、字下げ、アキ、項目の間隔、リストの前後のアキ）を優先し、テキストは囲みの本文テキストになります。`lists.bulletChar`や`lists.color`が文書の値（`unorderedLists`）と異なるときは、すべてのレベルの行頭記号や色を置き換えます。同じ値を繰り返すとき、または未設定のときは、各レベルの値（`unorderedLists.levels`）をそのまま残すので、入れ子のダッシュも囲みの中で保たれます。
-- **番号付きリスト**は`lists.indent`、`gap`、`itemSpacing`に従い、スタイルが`lists.color`を設定していれば、文書の行頭記号の色と同じ値でもそれに従います。設定していないスタイルでは、番号は`orderedLists.color`のままです。（postext 1.4までは、色が`unorderedLists.color`と異なるときにしか番号に反映されなかったため、まさにその色に設定しても何も変わりませんでした。）番号そのもの（書体、サイズ、区切り）は全体の`orderedLists`から取ります。`lists`には行頭記号のフィールドしかないので、囲みの番号はそちらで設定してください。
-- **囲みの中の`:::paragraphs`コンテナー**は、入れ子の囲みの中でも、その段落スタイルに従います。スタイルが設定しないフィールドは、囲みの`body`ではなく文書の`bodyText`を継承します（囲みのイタリックやスモールキャピタルも継承しません）。
-- **`:::columns`グループ**には独自のスタイルはありません。どの段も囲みの本文とリストの文字組みを共有し、`columnGap`が段間を決めます。
-- **引用**は、囲みの本文の書体、サイズ、ウェイト（本文と同じくイタリックでグレー）と、スモールキャピタルに従います。**見出し**は見出しのスタイルのまま、**別行立ての数式**は数式の設定のままです。
-- **図と表**は文書のキャプションと表のスタイルのまま、囲みの内側の幅で組まれます。通常と太字のウェイトは囲みの`body`のウェイトに従います。
-- **チップ**はチップのスタイルのままです。`em`のサイズは囲みの本文のサイズを基準に読みます。
-- **`:::space`のアキ**は囲みの本文の行で測ります（どこで省かれるかは[`:::space`](/ja/docs/document-format-directives#space)を参照）。
-- **入れ子の囲み**は自分のスタイルにすべて従います。`span`、`placement`、`floatBarrier`、`snapToGrid`は無視されます。
+- **段落**：書体・サイズ・行送り・色・強調色・ウェイト・`italic`・`smallCaps`・行揃え・ハイフネーション・字下げ・段落間隔のすべてが囲みの`body`に従い、未設定の項目は`bodyText`を継承します。継承された強調色はカラーパレットとの結びつきを保つため、囲み内の太字・イタリック・`:ref`ラベルも本文と同じく`colorPalette`に連動して色が切り替わります（postext 1.4以前は、メインカラーにかかわらず囲み内の太字が`#295AA3`に固定されていました）。
+- **箇条書きリスト**：`unorderedLists`に代わって囲みの`lists`（行頭記号の文字・色・サイズ・ウェイト・書体、字下げ、アキ、項目間隔、リスト上下のマージン）が優先され、項目の本文は囲みの`body`で組まれます。`lists.bulletChar`や`lists.color`に文書の`unorderedLists`と異なる値を指定した場合はすべての階層が一括で置き換わりますが、同じ値を指定するか未設定のままにしておけば`unorderedLists.levels`による階層ごとのデザイン（ネスト時のダッシュ記号など）がそのまま維持されます。
+- **番号付きリスト**：`lists.indent`・`gap`・`itemSpacing`を継承し、さらにスタイル側で`lists.color`が明示されていれば（たとえ文書の行頭記号色と同じ値であっても）番号の色に反映されます。未設定のときは`orderedLists.color`のままになります（postext 1.4以前は`unorderedLists.color`と異なる色を指定したときだけ反映される仕様でした）。なお、`lists`は行頭記号用の設定であるため、番号自体の書体・サイズ・区切り記号は文書全体の`orderedLists`から取得します。
+- **囲み内の`:::paragraphs`コンテナー**：入れ子の囲みの中であっても、指定された段落スタイルがそのまま適用されます。段落スタイルで未設定の項目は、囲みの`body`ではなく文書の`bodyText`から継承されるため、囲み全体のイタリックやスモールキャピタルが意図せず混ざり込むことはありません。
+- **`:::columns`グループ**：独自の文字組み設定は持たず、すべての段で囲みの本文・リストのスタイルを共有し、段間には`columnGap`を使います。
+- **引用・見出し・数式**：引用は囲み本文の書体・サイズ・ウェイト・スモールキャピタルに従います（本文と同じくイタリック・グレー表示になります）。見出しは文書の見出しスタイルを、別行立ての数式は文書の数式設定をそのまま使います。
+- **図と表**：囲みの内側幅に収まる範囲で文書のキャプションと表スタイルを保ちつつ、標準・太字のウェイトだけは囲みの`body`に合わせます。
+- **チップ**：チップ自身のスタイルを保ちます（`em`単位は囲み本文のフォントサイズ基準で計算されます）。
+- **`:::space`のアキ**：囲み本文の行送りを1行分として測ります（アキが省略される条件は[`:::space`](/ja/docs/document-format-directives#space)を参照してください）。
+- **入れ子の囲み**：完全に自身のスタイルに従って組まれ、`span`・`placement`・`floatBarrier`・`snapToGrid`のみ無視されます。
 
-<strong>ぶら下げの注記。</strong>表の下の注、番号付きの凡例、出典一覧では、記号を本文の前に突き出します。記号は囲みの内側の縁に置き、本文とその折り返しの行はすべて少し内側に下げます。`body.hangingIndent`（postext 1.71以降）は、このスタイルを使う囲みや枠のすべての段落をこの形に組みます。
+**ぶら下げインデントの注記**：表の下の脚注や番号付きの凡例、出典一覧などでは、先頭の記号だけを左の縁に出し、本文と折り返し行を一定の位置に揃えて組む「ぶら下げインデント」がよく使われます。postext 1.71以降の`body.hangingIndent`を使うと、そのスタイルを適用した囲みやテンプレート枠内のすべての段落をこの体裁に整えられます。
 
-- <strong>長さ</strong>を指定すると、1行目以外のすべての行を囲みの内側の縁からその距離に置きます。段落スタイルの`hangingIndent`と同じです（[段落スタイル](/ja/docs/configuration-styles#段落スタイル)を参照）。1行目は縁から始まり、スタイル自身が`body.firstLineIndent`を設定していればその位置から始まります。`bodyText`から引き継いだ1行目の字下げは使われません。
-- <strong>`true`</strong>にすると、本文での`bodyText.hangingIndent`と同じく、`body.firstLineIndent`を1行目以外のすべての行のインデントとして読みます。本文がぶら下げインデントの本で囲みをぶら下げずに組むには`false`にします。未設定の場合、囲みは`bodyText.hangingIndent`に従います。
+- **長さ（`Dimension`）を指定する**：段落スタイルの`hangingIndent`（[段落スタイル](/ja/docs/configuration-styles#段落スタイル)を参照）と同様、2行目以降を囲みの内縁から指定距離だけ字下げします。1行目は内縁から（`body.firstLineIndent`を明示していればその位置から）始まり、`bodyText`から継承した1行目の字下げは無効化されます。
+- **`true`または`false`を指定する**：`true`にすると、`bodyText.hangingIndent`と同じく`body.firstLineIndent`を「2行目以降のインデント量」として解釈します。逆に、本文がぶら下げインデントの書籍で囲み内だけを通常どおり組みたいときは`false`を指定してください（未設定時は`bodyText.hangingIndent`を継承します）。
 
-同じ位置にタブ位置を置くと、記号の幅にかかわらず、記号の後の文字列が折り返しの行の縁にそろいます。
+あわせて同じ位置にタブストップ（`tabStops`）を設定しておけば、先頭記号の幅が`*`と`**`のように違っても、記号の後に続く本文の書き出し位置を折り返し行の左端にピタリと揃えられます。
 
 ```ts
 calloutStyles: [{
@@ -536,14 +544,14 @@ calloutStyles: [{
 :::
 ```
 
-注記はそれぞれ独立した段落にします。記号と本文の間にはタブ文字か`:tab`を入れます。行頭の`*`とタブは箇条書きの項目を始めるので、アスタリスクはエスケープしています。行はこの形で測られるので、canvas、PDF、ディスプレイリスト、EPUB（`padding-inline-start`と負の`text-indent`）は同じように組み、Wordへの書き出しも同じぶら下げを書き込みます。リスト項目は自分のインデント（`lists.indent`、`lists.gap`）を保ち、`:::paragraphs`ブロック内の段落はそのスタイルのインデントを保ちます。負の`firstLineIndent`はこれまでどおり`0`として扱います。1行目が囲みの内側余白の中から始まることはありません。囲みの中の引用は、`hangingIndent`が`true`なら囲みと一緒にぶら下がります。長さを指定した場合にぶら下がるのは囲み自身の段落だけです。
+各注記は独立した段落として書き、記号と本文の間は実際のタブ文字か`:tab`で区切ってください（行頭の`*`はそのまま書くと箇条書きと解釈されるため、`\*`とエスケープします）。このぶら下げ量は改行計算時に直接計測されるため、Canvas・PDF・ディスプレイリスト・EPUB（`padding-inline-start`と負の`text-indent`）・Word書き出しのすべてで同じ組版結果になります。なお、リスト項目は独自のインデント（`lists.indent`・`lists.gap`）を保ち、`:::paragraphs`ブロック内の段落もそれぞれの段落スタイルの設定を維持します。負の`firstLineIndent`を指定しても`0`に切り上げられるため、文字が囲みの余白へはみ出すことはありません。また、囲み内の引用がぶら下げに追従するのは`hangingIndent: true`の場合のみで、長さを直接指定した場合は囲み自身の段落だけに適用されます。
 
 ### 分割された囲みの目印
 
-囲みが段やページをまたいで分割されるとき（`keepTogether: false`、または段より高い囲み）、最初の部分の後の各部分はタイトルとアイコンなしで始まり、既定では囲みが続いていることを読者に示すものは何もありません。2つのオプションで、本や脚本で使う目印を加えられます。
+囲みが段やページをまたいで分割されると（`keepTogether: false`、または1段より高い囲み）、2番目以降の断片は既定ではタイトルもアイコンも付かずに始まるため、前のページからの続きであることが読者に伝わりにくくなります。書籍や脚本の伝統的な組版慣習に合わせて、次の2つの目印を追加できます。
 
-- **`repeatTitle: true`にすると**、続きの先頭ごとにタイトルを繰り返し、その後に`continuedSuffix`を付けます。既定は「Key points (cont.)」の形です。繰り返したタイトルにはタイトルのスタイルが適用されるので、`textTransform: 'uppercase'`と組み合わせれば脚本の「HAMLET (CONT'D)」になります。アイコンとラベルタブは最初の部分にだけ付きます。
-- **`continuesMarkerEnabled: true`にすると**、続きのある各部分の最終行の下、囲みの中に`continuesMarker`（「Continued」、スペイン語の文書では「Continúa」）を、囲みの本文の書体とサイズで置きます。`continuesMarkerItalic`が`false`でない限りイタリックで、`continuesMarkerAlign`が`'left'`か`'center'`でない限り右そろえです。マーカーは自分が締めくくる部分の中に場所を取り、切れ目はマーカーが収まるように選ばれます。
+- **`repeatTitle: true`**：続きとなる各断片の先頭にタイトルをもう一度印字し、末尾に`continuedSuffix`を添えます（既定は「Key points (cont.)」の形式）。タイトルには`titleStyle`がそのまま適用されるため、`textTransform: 'uppercase'`と組み合わせれば脚本の「HAMLET (CONT'D)」のような表記も自在に作れます。なお、アイコンとラベルタブは最初の断片にのみ付きます。
+- **`continuesMarkerEnabled: true`**：次へ続く各断片の最終行の下（枠の内側）に、`continuesMarker`（既定は文書言語に合わせてローカライズされ、英語で「Continued」、日本語で「次ページへ続く」、スペイン語で「Continúa」）を囲み本文の書体とサイズで表示します。`continuesMarkerItalic`を`false`にしない限りイタリック体となり、`continuesMarkerAlign`で`'left'`や`'center'`を選ばない限り右揃えになります。改行エンジンはこの目印が収まるスペースを見込んだうえで切れ目を決定します。
 
 ```ts
 calloutStyles: [{
@@ -565,11 +573,11 @@ A speech long enough to run over the foot of the page…
 :::
 ```
 
-ページを締めくくる部分は「(MORE)」で終わり、次のページは「HAMLET (CONT'D)」で始まります。どちらもページ割りのための補助的な表示です。アクセシブルなPDFではアーティファクトになり、HTMLでは支援技術から隠されるので、タイトルは1度だけ読み上げられます。VDTでは、`artifact: true`の付いた`designOverlay`のテキストブロックです。
+この設定では、ページ末尾の断片が「(MORE)」で終わり、次ページの先頭が「HAMLET (CONT'D)」で始まります。これらはどちらもページ割り上の補助表示（ページネーション用の装飾）として扱われ、タグ付きPDFではアーティファクトに、HTMLでは支援技術から非表示になり、VDT上では`artifact: true`付きの`designOverlay`テキストブロックとして格納されます。そのため、スクリーンリーダーが同じタイトルを二度読み上げる心配はありません。
 
 ### 囲みのデザイン
 
-`design`は、見出しのデザインの要素（テキスト、画像、罫線、ボックス。[幅と詳細デザイン](/ja/docs/configuration-headings#幅と詳細デザイン)を参照）を、囲みのタイトルの下の帯に、囲みの内側の幅いっぱいに組みます。囲みの内容は帯の後に続き、両者の間はタイトルと同じアキになります。段やページをまたいで分割された囲みは、最初の部分にだけ帯を描きます。postext 1.45 から。
+postext 1.45から導入された`design`を使うと、見出しデザインで使うものと同じ要素群（テキスト、画像、罫線、ボックス。[幅と詳細デザイン](/ja/docs/configuration-headings#幅と詳細デザイン)を参照）を、囲みタイトルのすぐ下に内側幅いっぱいの帯として組み込めます。通常の囲み本文はその帯の下から`titleStyle.gap`のアキを挟んで始まります。囲みが段やページをまたいで分割された場合、このデザイン帯が描画されるのは最初の断片だけです。
 
 <table>
   <thead>
@@ -585,40 +593,40 @@ A speech long enough to run over the foot of the page…
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>デザインは設定した時点で有効になります。<code>false</code>にすると、スタイルに残したまま帯を描きません。</td>
+      <td><code>design</code>を設定した時点で有効になります。定義を残したまま一時的に描画を止めたいときは<code>false</code>を指定します。</td>
     </tr>
     <tr>
       <td><code>slot</code></td>
       <td><code>DesignSlot</code></td>
       <td>—</td>
-      <td>帯に対して配置する要素。<code>anchor.to: 'container'</code>が帯で、タイトルの下から内側の幅いっぱいに広がります。囲みの中では<code>'page'</code>と<code>'bleed'</code>のアンカーは読まれません。</td>
+      <td>帯に対して配置する要素群です。<code>anchor.to: 'container'</code>はタイトル直下・内側幅いっぱいの帯そのものを指します（囲みの内部では<code>'page'</code>と<code>'bleed'</code>アンカーは無視されます）。</td>
     </tr>
     <tr>
       <td><code>minHeight</code></td>
       <td><code>Dimension</code></td>
       <td>未設定</td>
-      <td>帯の最小の高さ。指定しなければ、帯は要素が届くところまでの高さになります。<code>reserve: false</code>の要素と、帯の中央や下端にアンカーした要素は数えません。</td>
+      <td>帯の最小高さです。省略時は要素が届く位置まで自動的に縮みます（<code>reserve: false</code>の要素や帯の中央・下端にアンカーした要素は高さ計算に含みません）。</td>
     </tr>
     <tr>
       <td><code>setsContent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>デザインが囲みの内容（<code>&#123;boxText&#125;</code>）を印字し、囲みは帯の下にその内容をもう一度組みません。デザインが内容を印字する囲みは分割されず、丸ごと次の段か次のページに移ります。</td>
+      <td><code>true</code>にすると、デザイン帯自身が（通常は<code>&#123;boxText&#125;</code>を用いて）囲みの本文を描画し、帯の下への通常の本文出力を抑止します。<code>setsContent: true</code>の囲みは分割されず、常に丸ごと次の段・ページへ送られます。</td>
     </tr>
   </tbody>
 </table>
 
-デザインのテキストは次のプレースホルダーを読みます。
+デザイン内のテキスト要素では、次のプレースホルダーを利用できます。
 
-- `{titleText}`：囲みが印字するタイトル。フェンスの`title`、なければスタイルのタイトルです。
-- `{boxText}`：囲みの内容をプレーンテキストにしたもの。段落またはリスト項目を1行に1つずつ並べ、空のものは省きます。
-- `{boxText.<n>}`：`n`番目（1から数える）の段落またはリスト項目。囲みにそれだけの数がなければ空になります。
-- `{attr.<key>}`：フェンスに書いた属性。フェンス自身が読む属性のほかに、どんな名前でも使えます。`:::callout{type="card" kicker="メモ"}`なら`{attr.kicker}`は`メモ`になります。存在しない属性は何も印字しません。
-- 文書のプレースホルダー`{title}`、`{subtitle}`、`{author}`、`{publishDate}`。
+- `{titleText}`：囲みに実際に印字されるタイトル文字列です（フェンスの`title`属性、未指定時はスタイルの`title`）。
+- `{boxText}`：囲みの内容をプレーンテキスト化した文字列です。段落やリスト項目が1行に1つずつ並び、空行は省かれます。
+- `{boxText.<n>}`：1から数えて`n`番目の段落またはリスト項目です。該当する項目がなければ空になります。
+- `{attr.<key>}`：Postextの組み込み属性以外にフェンスへ記述した任意のカスタム属性です。たとえば`:::callout{type="card" kicker="メモ"}`と書けば、`{attr.kicker}`が`メモ`に展開されます（未指定の属性は空になります）。
+- 文書全体のプレースホルダー：`{title}`、`{subtitle}`、`{author}`、`{publishDate}`。
 
-画像の`resourceId`にも同じプレースホルダーが使えるため、囲みごとに別のリソースを描けます。`{boxText}`を読むのは囲みのデザインだけで、見出しのデザインでは何も印字されません。
+画像の`resourceId`にも同じプレースホルダーが使えるため、囲みごとに異なる画像リソースを動的に差し替えられます（なお、`{boxText}`が機能するのは囲みのデザインだけで、見出しのデザインでは空になります）。
 
-`setsContent: true`にすると、同じ形の囲みすべてに1つのスタイルを使い、それぞれに別の言葉を入れられます。書き方練習帳では、練習の1行ごとに、なぞる言葉を内容とする囲みを置きます。デザインはその言葉を手本の書体で印字し、続けてなぞるための点線の文字（`dotted`）で、行に入るだけ繰り返して組みます（`repeat`。[インラインの書式記号と輪郭線](/ja/docs/configuration-headers-footers#インラインの書式記号と輪郭線)を参照）。
+`setsContent: true`と`{boxText}`を組み合わせれば、1つのスタイルから定型のカードや練習帳の行を自動生成できます。たとえば書き取り練習帳では、練習したい語句だけを囲みの中に書いておけば、デザイン側がその語句を手本の書体で左端に組み、右側の空き幅いっぱいに点線のなぞり書き文字（`dotted`＋`repeat`。[インラインの書式記号と輪郭線](/ja/docs/configuration-headers-footers#インラインの書式記号と輪郭線)を参照）を自動で並べてくれます。
 
 ```ts
 calloutStyles: [{
@@ -649,6 +657,6 @@ calloutStyles: [{
 :::
 ```
 
-1行目は「ねこ」を印字し、その後に点線の「ねこ」を並べます。2行目は「つき」で同じように組みます。どちらの言葉も帯の下にもう一度組まれることはありません。Markdownの言葉を書き換えると、手本もすべての写しも変わります。`setsContent`が`false`のままでも、デザインは同じように`{boxText}`を読み、内容は帯の下に組まれます。
+1つ目の囲みでは「ねこ」の手本に続いて点線の「ねこ」が並び、2つ目では「つき」が同じ形式で組まれます。元の文字列が帯の下に重複して出力されることもありません。Markdown側の語句を書き換えるだけで、手本もなぞり書きの複製も一斉に更新されます。もちろん、`setsContent`を`false`のままにしておけば、`{boxText}`をデザイン帯で参照しつつ、その下に通常どおり囲みの本文を組むことも可能です。
 
-VDTでは、帯の要素はタイトルと並んで、枠の`designOverlay`のデザインブロックになります。
+VDT上では、デザイン帯の各要素はタイトルと並んで枠の`designOverlay`内のデザインブロックとして保持されます。

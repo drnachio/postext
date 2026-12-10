@@ -3,21 +3,24 @@
 export const metadata = {
   title: 'Configuració: estils i parts',
   sidebarTitle: 'Estils i parts',
-  description: 'Com es defineixen estils amb nom per a paràgrafs, xips, ressaltats, llistats de codi i encapçalaments, i com es dissenyen les pàgines que obren cada part del llibre',
+  description: 'Com definir estils amb nom per a paràgrafs, xips, caràcters, ressaltats, llistats de codi, encapçalaments i capítols, i com dissenyar les pàgines d\'obertura de part',
   lang: 'ca',
   lastUpdated: '2026-11-10',
   readingTime: '49 min',
   order: 15,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina reuneix els estils amb nom, que defineixes una vegada i fas servir tantes vegades com vulguis. Un estil de paràgraf dona aspecte a una classe de text, com ara una bibliografia o un glossari. Un estil de xip dibuixa una etiqueta petita dins de la línia, i un estil de ressaltat, una banda de color darrere d'una frase o una línia per sota o que la travessa; un estil de caràcter compon unes quantes paraules en una altra lletra, un altre cos o un altre color, i pot anomenar un estil de ressaltat que les acompanyi. Els llistats de codi tenen una lletra, una caixa i uns colors propis. La pàgina també explica les pàgines que obren cada part del llibre i els estils dels títols especials. Els requadres tenen una pàgina pròpia.",
+  plainSummary: "Aquesta pàgina reuneix els estils amb nom que defineixes una vegada i reutilitzes per tot el llibre. Els estils de paràgraf donen forma a blocs sencers, com una bibliografia o un glossari, mentre que els estils de caràcter, de xip i de ressaltat formaten paraules o frases dins d'una línia amb lletres, caixes, bandes de color o subratllats propis. Els llistats de codi tenen la seva pròpia configuració per a la lletra monoespaiada, la caixa, la numeració de línies i els colors de sintaxi. També hi veuràs com dissenyar les pàgines que obren cada part, com crear estils d'encapçalament per a seccions especials i com adaptar la configuració de capítols sencers. Els requadres disposen d'una pàgina pròpia.",
 };
 
 # Configuració: estils i parts
 
+<Illustration name="CalloutAnatomy" data='{"title":"Estils amb nom per a requadres, xips, caràcters i paràgrafs","desc":"Defineix estils un sol cop a la configuració i aplica’ls des del Markdown amb :chip, :span o :::paragraphs.","caption":"Separa la intenció semàntica al Markdown de l’aspecte visual definit a la configuració.","calloutTitle":"Requadre amb estil propi","accentBar":"Vora, fons i farciment","headerTab":"Rètol opcional","bodyCopy":"Tipografia heretada o pròpia","inlineTitle":"Estils amb nom en acció","chipLabel":"Xips i bancs de paraules","spanLabel":"Trams amb estil de caràcter","paraStyleLabel":"Blocs de paràgrafs amb format"}' />
 
 ## Estils de paràgraf
 
-La propietat `paragraphStyles` declara estils amb nom que el document aplica a una sèrie de paràgrafs amb un contenidor `:::paragraphs{style="…"}`: bibliografies, glossaris, notes, qualsevol bloc d'entrades que necessiti una lletra, un pes, una cursiva, una mida, un interlineat, unes majúscules, unes versaletes o un sagnat francès propis. Tots els camps tipogràfics són opcionals i, si no s'indiquen, hereten el valor del text de cos, de manera que un estil només descriu el que el diferencia del text corregut.
+En qualsevol publicació apareixen blocs que demanen un tractament tipogràfic propi: una bibliografia amb sagnat francès, un glossari, unes acotacions teatrals o un epígraf. Amb `paragraphStyles` defineixes aquests estils amb nom una sola vegada a la configuració i els apliques al document amb el contenidor `:::paragraphs{style="…"}`.
+
+Tots els camps tipogràfics són opcionals i hereten per defecte els valors del text de cos. Així, cada estil només ha de declarar allò que el distingeix del text corregut: una família o un cos diferents, pes, cursiva, interlineat, majúscules, versaletes o sagnats.
 
 ```ts
 const config: PostextConfig = {
@@ -72,186 +75,186 @@ Bringhurst, R. (2004). *The Elements of Typographic Style*. Hartley & Marks.
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>font del text de cos</td>
-      <td>Família tipogràfica. Els pesos es fixen amb <code>fontWeight</code> / <code>boldFontWeight</code>, més avall (si no s'indiquen, són els del text de cos).</td>
+      <td>Família tipogràfica. Els pesos es controlen amb <code>fontWeight</code> i <code>boldFontWeight</code>, més avall; si els deixes sense definir, s'hereten els del text de cos.</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>les de la seva família</td>
-      <td>Les xifres de l'estil: <code>'lining-tabular'</code> per a una llista de dates o d'hores. Sense fixar, l'estil pren les xifres del cos amb la seva família; un estil que nomena el seu <code>fontFamily</code> posa les d'aquesta font. Vegeu [Estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres).</td>
+      <td>Estil de xifres per als paràgrafs (per exemple, <code>'lining-tabular'</code> en una llista de dates o d'hores). Si no s'indica, l'estil hereta les xifres del text de cos quan en comparteix la família, o bé aplica les pròpies del seu <code>fontFamily</code> si n'especifica un de propi. Vegeu [Estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>mida del text de cos</td>
-      <td>Mida de la font.</td>
+      <td>Cos de la lletra.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>interlineat del text de cos</td>
-      <td>Interlineat. <code>em</code>/<code>rem</code> són relatius a la mida del mateix estil, així que un <code>1.5em</code> heretat es redueix si la mida és més petita.</td>
+      <td>Interlineat. Les unitats <code>em</code> i <code>rem</code> es calculen respecte del cos d'aquest estil, de manera que un <code>1.5em</code> heretat s'adapta automàticament si redueixes <code>fontSize</code>.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>color del text de cos</td>
-      <td>Color del text. Les negretes i les cursives conserven els colors d'èmfasi del text de cos, llevat que <code>boldColor</code> / <code>italicColor</code> en fixin uns de propis per a l'estil.</td>
+      <td>Color del text. Les negretes i les cursives mantenen els colors d'èmfasi del text de cos, tret que fixis <code>boldColor</code> o <code>italicColor</code> en aquest estil.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td>alineació del text de cos</td>
-      <td>Alineació horitzontal. <code>'center'</code> i <code>'right'</code> deixen cada línia en bandera per l'altre costat: una dedicatòria, una signatura. En un paràgraf de dreta a esquerra, <code>'left'</code> és el costat d'inici, és a dir, la dreta.</td>
+      <td>Alineació horitzontal. <code>'center'</code> i <code>'right'</code> deixen cada línia en bandera (ideal per a dedicatòries o signatures). En un paràgraf de dreta a esquerra, <code>'left'</code> correspon al costat d'inici, és a dir, la dreta.</td>
     </tr>
     <tr>
       <td><code>boldColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>bodyText.boldColor</code></td>
-      <td>Color de les negretes (una llista d'autors amb els noms en el color de la casa).</td>
+      <td>Color de les negretes (útil, per exemple, per destacar noms d'autors amb el color corporatiu).</td>
     </tr>
     <tr>
       <td><code>italicColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>bodyText.italicColor</code></td>
-      <td>Color de les cursives (<code>*…*</code>); en un estil <code>italic</code>, el dels trams que tornen a rodona. No segueix <code>color</code>: si en un estil de color les cursives han de tenir el mateix color, cal fixar tots dos valors.</td>
+      <td>Color de les cursives (<code>*…*</code>) o, dins d'un estil amb <code>italic: true</code>, dels trams que tornen a rodona. No hereta <code>color</code>: si vols que les cursives comparteixin el color de l'estil, cal indicar tots dos valors.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>bodyText.fontWeight</code></td>
-      <td>Gruix del text normal (100–900): una pregunta en seminegreta en una fitxa, un epígraf lleuger.</td>
+      <td>Gruix del text normal (100–900): per exemple, seminegreta per als enunciats d'una fitxa o un pes lleuger per a un epígraf.</td>
     </tr>
     <tr>
       <td><code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>bodyText.boldFontWeight</code></td>
-      <td>Pes dels trams en negreta (<code>**…**</code>).</td>
+      <td>Gruix dels trams en negreta (<code>**…**</code>).</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compon els paràgrafs en cursiva: acotacions, un epígraf. Un tram en cursiva <code>*…*</code> dins d'aquests paràgrafs torna a rodona, com en una cita.</td>
+      <td>Compon els paràgrafs en cursiva (ideal per a acotacions o epígrafs). Qualsevol tram marcat amb <code>*…*</code> a dins torna a rodona, seguint la convenció editorial habitual.</td>
     </tr>
     <tr>
       <td><code>smallCaps</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compon els paràgrafs en versaletes: les minúscules com a majúscules al 70 % del cos i les majúscules a mida completa, dibuixades igual a tots els backends (vegeu <a href="/ca/docs/document-format-inline#versaletes">Versaletes</a>): un repartiment, les entrades d'un glossari.</td>
+      <td>Compon els paràgrafs en versaletes: les minúscules es dibuixen com a majúscules al 70 % del cos i les majúscules a mida completa, de manera idèntica a tots els backends (vegeu <a href="/ca/docs/document-format-inline#versaletes">Versaletes</a>). Ideal per a repartiments teatrals o entrades de glossari.</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>boolean</code></td>
       <td>partició del text de cos</td>
-      <td>Partició de mots en justificar (segons la llengua del document).</td>
+      <td>Activa o desactiva la partició de mots en justificar, segons la llengua del document.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Sagnat de totes les línies des de la vora esquerra de la columna (o del requadre on són els paràgrafs); <code>em</code> és el cos del mateix estil. El sagnat de primera línia i el francès es mesuren a partir d'aquest, així que un vers sagnat pot posar la part que no li cap a la línia més endins que el seu començament: <code>indent: 1.5em</code> amb <code>hangingIndent: 2.5em</code> posa el vers a 1,5 em i la continuació a 4 em. Un valor negatiu compta com a <code>0</code>.</td>
+      <td>Sagnat de totes les línies des de la vora esquerra de la columna (o del requadre); <code>em</code> es mesura sobre el cos d'aquest estil. Tant <code>firstLineIndent</code> com <code>hangingIndent</code> es sumen a partir d'aquest punt: per exemple, <code>indent: 1.5em</code> amb <code>hangingIndent: 2.5em</code> situa el començament d'un vers a 1,5 em i la continuació a 4 em. Els valors negatius es tracten com a <code>0</code>.</td>
     </tr>
     <tr>
       <td><code>endIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Sagnat de totes les línies des del costat final (la dreta d'una línia horitzontal, el peu d'una línia vertical); <code>em</code> és el cos del mateix estil. Amb <code>textAlign: 'end'</code>, compon una línia uns quants caràcters per sobre del peu: el 地からN字上げ de la data o de la signatura d'una carta japonesa. Des de postext 1.16.</td>
+      <td>Sagnat de totes les línies des del costat final (la dreta en una línia horitzontal, el peu en una de vertical); <code>em</code> es mesura sobre el cos de l'estil. Combinat amb <code>textAlign: 'end'</code>, permet situar una línia uns quants caràcters abans del final, com la data o la signatura d'una carta japonesa (地からN字上げ). Des de postext 1.16.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td>sagnat del cos</td>
-      <td>Sagnat de la primera línia, a partir d'<code>indent</code>. Amb un <code>hangingIndent</code> diferent de zero, només s'aplica quan l'estil el fixa explícitament: la primera línia comença a <code>indent + firstLineIndent</code> i les següents a <code>indent + hangingIndent</code>, de manera que un vers pot entrar 1 em i la resta penjar a 3 em. Si s'hereta del text de cos, cedeix davant del sagnat francès i la primera línia comença a <code>indent</code>, com fins a postext 1.22 (en una configuració desada abans, se li treu el valor explícit en un estil d'aquesta mena).</td>
+      <td>Sagnat de la primera línia, comptat a partir d'<code>indent</code>. Quan hi ha un <code>hangingIndent</code> diferent de zero, només s'aplica si l'estil defineix <code>firstLineIndent</code> explícitament: la primera línia arrenca a <code>indent + firstLineIndent</code> i les següents a <code>indent + hangingIndent</code> (útil perquè un vers entri 1 em i la resta pengi a 3 em). Si en canvi s'hereta del text de cos, cedeix davant del sagnat francès i la primera línia comença a <code>indent</code>, com fins a postext 1.22 (les configuracions desades abans suprimeixen aquest valor explícit en estils amb sagnat francès).</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Sagnat aplicat a totes les línies excepte la primera, a partir d'<code>indent</code>: la forma clàssica d'una bibliografia o d'un glossari, i la resta d'un vers partit. La primera línia comença a <code>indent</code>, o al <code>firstLineIndent</code> propi de l'estil, si en té.</td>
+      <td>Sagnat aplicat a totes les línies menys la primera, a partir d'<code>indent</code>: el recurs clàssic per a bibliografies, glossaris o versos partits. La primera línia comença a <code>indent</code>, o bé al <code>firstLineIndent</code> declarat a l'estil.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Separació vertical entre paràgrafs consecutius dins del contenidor. Amb <code>0</code> les entrades queden enganxades.</td>
+      <td>Separació vertical entre paràgrafs consecutius dins del contenidor. Amb <code>0</code>, les entrades queden seguides sense espai addicional.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espai sobre el primer paràgraf del contenidor. Es fusiona amb l'espaiat que ja hi hagi pendent i desapareix al principi d'una columna, com qualsevol altre marge.</td>
+      <td>Espai abans del primer paràgraf del contenidor. Es fusiona amb l'espai pendent del bloc anterior i desapareix al capdamunt d'una columna, com qualsevol altre marge.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espai mínim sota l'últim paràgraf del contenidor. <code>bodyText.paragraphContainerSpacing</code> decideix com es combina amb l'espai del bloc que ve després del contenidor.</td>
+      <td>Espai mínim després de l'últim paràgraf del contenidor. <code>bodyText.paragraphContainerSpacing</code> determina com es combina amb l'espai superior del bloc següent.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Torna el flux a la retícula de base sota el contenidor, i l'espai de sota és un mínim. Amb <code>false</code>, es conserva l'espai exacte: el text que ve després del contenidor queda fora de la retícula fins al bloc següent que s'hi ajusta (un encapçalament, el final d'una llista, una fórmula en bloc); és útil en un document que no segueix la retícula o en un grup amb un interlineat propi. Dins d'un requadre, que no té retícula, no canvia res.</td>
+      <td>Fa que el text següent torni a la retícula de base després del contenidor, tractant <code>marginBottom</code> com un mínim. Amb <code>false</code>, es respecta l'espai exacte i el text posterior queda fora de la retícula fins al següent bloc que s'hi ajusti (un encapçalament, el final d'una llista o una fórmula en bloc); convé en documents sense retícula o en blocs amb interlineat propi. Dins d'un requadre no té cap efecte, ja que els requadres no tenen retícula.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Comença el primer paràgraf del contenidor en una línia de la retícula, acabi com acabi el bloc anterior; <code>marginTop</code> passa a ser un mínim. Apagat, el paràgraf comença on l’ha deixat el bloc anterior. Al Sandbox: <strong>Començar en una línia de la retícula</strong>.</td>
+      <td>Força el primer paràgraf del contenidor a començar sobre una línia de la retícula, independentment d'on hagi acabat el bloc anterior; en aquest cas, <code>marginTop</code> actua com a mínim. Si està desactivat, el paràgraf arrenca exactament on l'ha deixat el bloc precedent. Al Sandbox apareix com a <strong>Començar en una línia de la retícula</strong>.</td>
     </tr>
     <tr>
       <td><code>containerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td>sense fixar</td>
-      <td>La regla de l'espai sota els contenidors d'aquest estil, al text corregut i dins d'un requadre: un dels dos valors de <code>bodyText.paragraphContainerSpacing</code>, per als contenidors que fan servir l'estil. Si no es fixa, segueixen la regla del document. Amb <code>'add'</code>, els grups de l'estil acaben amb el seu propi espai, sense afegir-hi la separació entre paràgrafs, mentre que la resta del document conserva <code>'collapse'</code>. Des de postext 1.28.</td>
+      <td>Defineix la regla d'espaiat sota els contenidors d'aquest estil, tant al text corregut com dins d'un requadre, amb els mateixos valors que <code>bodyText.paragraphContainerSpacing</code>. Si es deixa sense definir, hereta la regla del document. Amb <code>'add'</code>, els grups d'aquest estil tanquen amb el seu propi espai sense sumar-hi la separació entre paràgrafs, mentre la resta del document manté <code>'collapse'</code>. Des de postext 1.28.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Majúscules o minúscules dels paràgrafs: <code>'uppercase'</code> els compon en majúscules (un repartiment, una acotació), incloses les paraules d'un xip i l'etiqueta d'una <code>:ref</code>. Conserva la longitud lletra per lletra, perquè el mapa de posicions de l'editor continuï sent d'un a un: una lletra amb una majúscula més llarga (<code>ß</code>) queda com està. Les fórmules no canvien, i una capçalera que llegeix el paràgraf com a marca (<code>&#123;firstMark.<em>estil</em>&#125;</code>) agafa el text tal com està escrit; el <code>textTransform</code> propi d'un text de disseny el passa a majúscules.</td>
+      <td>Transforma el text dels paràgrafs: <code>'uppercase'</code> els compon en majúscules (per exemple, un repartiment o una acotació), inclosos el text dels xips i l'etiqueta de les referències <code>:ref</code>. Preserva la correspondència caràcter per caràcter perquè el mapa de posicions de l'editor continuï sent exacte, de manera que lletres amb una majúscula més llarga (com <code>ß</code>) es mantenen sense canvis. Les fórmules no es transformen, i una capçalera que llegeixi el paràgraf com a marca (<code>&#123;firstMark.<em>estil</em>&#125;</code>) pren el text original; si el vols en majúscules a la capçalera, aplica <code>textTransform</code> a l'element de disseny.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espai després de cada lletra dels paràgrafs, com el <code>letter-spacing</code> de CSS: un valor positiu obre les lletres (un títol de pàgina en versals, <code>&#123; value: 0.015, unit: 'em' &#125;</code> per a +15/1000 em) i un de negatiu estreny un cos gran. Un valor en <code>em</code> es compta sobre el <code>fontSize</code> del mateix estil. Es té en compte en mesurar les línies, de manera que un paràgraf espaiat talla allà on cauen les paraules, ara més amples; les línies justificades reparteixen els espais entre paraules a més d'aquest espaiat, i una línia curta final que la composició estreny (<code>bodyText.maxRuntTracking</code>) parteix d'aquest valor. Canvas, HTML, PDF i EPUB el pinten igual, i en exportar a Word s'escriu com l'espaiat de caràcters de l'estil. Les paraules d'una escriptura lligada (àrab, siríac, n'ko) queden sense espaiar, i Postext en dona l'avís <code>joiningScriptLetterSpacing</code>. Des de postext 1.37.</td>
+      <td>Espai addicional després de cada lletra, equivalent a <code>letter-spacing</code> en CSS: un valor positiu obre el text (com un títol en versals amb <code>&#123; value: 0.015, unit: 'em' &#125;</code> per a +15/1000 em) i un de negatiu estreny un cos gran. Els valors en <code>em</code> es calculen sobre el <code>fontSize</code> de l'estil. Com que es té en compte en mesurar les línies, el tall de línia s'adapta a l'amplada real de les paraules, la justificació reparteix els espais entre paraules sobre aquesta base i l'estrenyiment de línies curtes finals (<code>bodyText.maxRuntTracking</code>) parteix d'aquest valor. Canvas, HTML, PDF i EPUB el reprodueixen igual, i l'exportació a Word el desa com a espaiat de caràcters de l'estil. En escriptures lligades (àrab, siríac, n'ko) no s'aplica i Postext emet l'avís <code>joiningScriptLetterSpacing</code>. Des de postext 1.37.</td>
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>cjk.wordBreak</code></td>
-      <td>On es tallen les línies dels paràgrafs entre caràcters xinesos, japonesos i coreans (vegeu <code>cjk.wordBreak</code>): <code>'keep-all'</code> per a una cartilla en kana amb espais entre frases citada en un llibre de prosa normal, i <code>'normal'</code> per al cas contrari. S'aplica a un paràgraf escrit en aquest text i als caràcters que cita un paràgraf en escriptura llatina. Des de postext 1.16.</td>
+      <td>Controla on es poden tallar les línies entre caràcters xinesos, japonesos i coreans (vegeu <code>cjk.wordBreak</code>): útil per aplicar <code>'keep-all'</code> a una cartilla en kana amb espais dins d'un llibre de prosa normal, o <code>'normal'</code> en el cas invers. Afecta tant els paràgrafs escrits en aquestes escriptures com els fragments CJK citats dins d'un paràgraf en escriptura llatina. Des de postext 1.16.</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code></td>
       <td><code>boolean</code></td>
       <td>sense fixar</td>
-      <td>Si la <a href="/ca/docs/configuration-notes-references#numeració-de-línies">numeració de línies</a> compta les línies dels paràgrafs. Sense fixar: es compten quan <code>lineNumbers.count</code> és <code>'all'</code> i, en un poema compost amb l'estil, quan es compten versos. <code>true</code>: es compten també amb <code>'verse'</code> i dins d'un requadre, on altrament el text no es compta mai. <code>false</code>: no es compten mai. Des de postext 1.23.</td>
+      <td>Controla si la <a href="/ca/docs/configuration-notes-references#numeració-de-línies">numeració de línies</a> inclou els paràgrafs d'aquest estil. Sense definir: es compten quan <code>lineNumbers.count</code> és <code>'all'</code> i, en un poema compost amb l'estil, quan es compten versos. Amb <code>true</code>: es compten també amb <code>'verse'</code> i dins d'un requadre (on el text normalment no es numera). Amb <code>false</code>: no es numeren mai. Des de postext 1.23.</td>
     </tr>
     <tr>
       <td><code>tabStops</code></td>
       <td><code>TabStop[]</code></td>
       <td><code>bodyText.tabStops</code></td>
-      <td>Tabulacions dels paràgrafs de l'estil (vegeu <a href="/ca/docs/configuration-text#tabulacions">Tabulacions</a>), mesurades des de l'<code>indent</code> de l'estil. Un caràcter de tabulació en el text funciona com a tabulador quan l'estil té tabulacions o un interval, propis o heretats del text de cos. Sense fixar: les del text de cos; una llista buida no en fixa cap. Des de postext 1.23.</td>
+      <td>Tabulacions dels paràgrafs de l'estil (vegeu <a href="/ca/docs/configuration-text#tabulacions">Tabulacions</a>), mesurades a partir d'<code>indent</code>. Un caràcter de tabulació actua com a tabulador sempre que l'estil tingui tabulacions o un interval, propis o heretats del text de cos. Sense definir: hereta les del text de cos; una llista buida no en defineix cap. Des de postext 1.23.</td>
     </tr>
     <tr>
       <td><code>tabInterval</code></td>
       <td><code>Dimension</code></td>
       <td><code>bodyText.tabInterval</code></td>
-      <td>Tabulacions per defecte després de l'última de <code>tabStops</code>. Sense fixar: el del text de cos. Des de postext 1.23.</td>
+      <td>Interval regular de tabulacions després de l'última entrada de <code>tabStops</code>. Si no es fixa, hereta el del text de cos. Des de postext 1.23.</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>ParagraphDropCap</code></td>
       <td>cap</td>
-      <td>Una caplletra que obre el primer paràgraf de cada grup <code>:::paragraphs</code> de l'estil, o tots els paràgrafs amb <code>each: true</code> (vegeu <a href="/ca/docs/configuration-text#caplletres">Caplletres</a>). <code>&#123;dropcap=false&#125;</code> a la línia d'obertura d'un grup la desactiva, <code>&#123;dropcap=2&#125;</code> en fixa les línies. Des de postext 1.23.</td>
+      <td>Caplletra al començament del primer paràgraf de cada contenidor <code>:::paragraphs</code> amb aquest estil, o a tots els paràgrafs si s'indica <code>each: true</code> (vegeu <a href="/ca/docs/configuration-text#caplletres">Caplletres</a>). A la línia d'obertura d'un contenidor concret, <code>&#123;dropcap=false&#125;</code> la desactiva i <code>&#123;dropcap=2&#125;</code> en fixa l'alçada en línies. Des de postext 1.23.</td>
     </tr>
   </tbody>
 </table>
 
-Una obra de teatre compon les acotacions en cursiva i el repartiment en versaletes:
+Per exemple, en una obra de teatre pots compondre les acotacions en cursiva i el repartiment en versaletes:
 
 ```ts
 paragraphStyles: [
@@ -266,9 +269,9 @@ Elsinor. Una esplanada davant del castell. *Francisco* al seu lloc.
 :::
 ```
 
-L'acotació s'imprimeix en cursiva, i el nom que conté, en rodona; els pesos, `italic` i `smallCaps` d'un estil també s'apliquen dins dels requadres.
+L'acotació surt en cursiva i el nom marcat amb `*…*` torna a rodona; els pesos, `italic` i `smallCaps` d'un estil també s'apliquen quan el contenidor va dins d'un requadre.
 
-Un llibre de poemes sagna alguns versos i, quan un vers no cap a l'amplada de línia, posa la part que sobra més endins que el mateix vers. `indent` desplaça cap endins totes les línies del paràgraf, i el sagnat francès es compta a partir d'aquí:
+En un recull de poesia, sovint convé sagnar alguns versos i fer que, quan un vers excedeix l'amplada de la columna, la continuació entri encara més endins. Amb `indent` desplaces totes les línies del paràgraf, i `hangingIndent` s'hi suma a partir d'aquest punt:
 
 ```ts
 paragraphStyles: [
@@ -277,9 +280,9 @@ paragraphStyles: [
 ],
 ```
 
-Un vers en `verso-sangrado` comença a 1,5 em i la continuació a 4 em, a l'altura de les continuacions dels versos en `verso`. Sense `indent`, un estil pot sagnar la primera línia o les altres, no totes dues: `firstLineIndent` s'ignora tan bon punt hi ha `hangingIndent`.
+Així, un vers amb `verso-sangrado` comença a 1,5 em i la seva continuació a 4 em, perfectament alineada amb les continuacions dels versos en `verso`. Recorda que, sense `indent`, un estil no pot combinar el sagnat heretat de primera línia amb el sagnat francès: `firstLineIndent` només s'aplica juntament amb `hangingIndent` si l'estil el defineix explícitament.
 
-Un menú posa cada preu arran del final de la línia, després d'una línia de punts:
+Un altre cas clàssic és una carta o un menú amb els preus alineats al marge dret i enllaçats amb una línia de punts:
 
 ```ts
 paragraphStyles: [
@@ -300,23 +303,25 @@ Orada a la brasa amb fonoll i llimona :tab 21,00
 :::
 ```
 
-Els punts de cada línia acaben mig quadratí abans del preu (`leaderGap`). Un plat que no cap en una línia continua a la línia següent, i l'última línia conserva el farciment i el preu; quan el preu no cap al costat de l'última paraula, aquesta paraula baixa amb el preu.
+Els punts s'aturen mig quadratí abans del preu (`leaderGap`). Si el nom d'un plat ocupa més d'una línia, l'última línia conserva el farciment de punts i el preu; i si el preu no cap al costat de l'última paraula, aquesta paraula baixa junta amb el preu.
 
 ### El contenidor `:::paragraphs`
 
-Una línia `:::paragraphs{style="<id>"}` obre el contenidor, i una línia amb només `:::` el tanca; tots els paràgrafs que hi ha entremig agafen l'estil indicat, mentre que els encapçalaments, les llistes i els altres blocs de dins conserven l'estil habitual. Els contenidors es poden niar dins d'altres contenidors. Un `style` desconegut no és un error: els paràgrafs es componen com a text de cos normal, i el Sandbox assenyala l'id.
+Un contenidor s'obre amb `:::paragraphs{style="<id>"}` i es tanca amb una línia que només contingui `:::`. Tots els paràgrafs de dins adopten l'estil indicat, mentre que els encapçalaments, les llistes i la resta de blocs conserven el seu estil habitual. Els contenidors es poden niar els uns dins dels altres. Si indiques un `style` desconegut, no es produeix cap error: els paràgrafs es componen com a text de cos i el Sandbox t'avisa de l'identificador desconegut.
 
-La línia d'obertura també admet `align` (`start`, `end`, `left`, `right`, `center`, `justify`), `indent` i `endIndent` (els nombres sense unitat són em), amb estil o sense: si hi ha estil, tenen prioritat sobre el que fixa l'estil; si no n'hi ha, s'apliquen sobre l'estil del contenidor que l'envolta o sobre l'estil de text del lloc on és el bloc (el text de cos, una part, una secció amb estil o un requadre). `:::paragraphs{align=end}` compon un bloc arran del final de la línia (地付き) i `:::paragraphs{align=end endIndent=1}`, a un caràcter d'aquest. Des de postext 1.16.
+Des de postext 1.16, la línia d'obertura també accepta `align` (`start`, `end`, `left`, `right`, `center`, `justify`), `indent` i `endIndent` (els valors sense unitat s'interpreten en `em`), tant amb estil com sense. Si combines aquests atributs amb un `style`, tenen prioritat sobre l'estil; si no indiques cap estil, s'apliquen sobre l'estil del contenidor pare o sobre el context on es troba el bloc (el text de cos, una part, una secció amb estil o un requadre). Per exemple, `:::paragraphs{align=end}` compon un bloc arran del final de la línia (地付き) i `:::paragraphs{align=end endIndent=1}`, a un caràcter d'aquest.
 
-Dins del contenidor, el flux surt de la retícula de base (una entrada de 7pt amb un interlineat d'1.2em no pot encaixar en una retícula de 8pt/1.5em), i l'últim paràgraf torna el flux a la retícula (la retícula té prioritat i l'espai de sota és un mínim, la mateixa convenció que segueixen els encapçalaments). Les entrades es parteixen entre columnes i pàgines com els paràgrafs del text de cos, amb la mateixa protecció contra vídues i òrfenes; un encapçalament just abans del contenidor es manté unit al primer paràgraf.
+Dins del contenidor, el text surt temporalment de la retícula de base —una entrada de bibliografia a 7 pt amb interlineat d'1,2 em no podria encaixar en una retícula de 8 pt / 1,5 em— i torna a la retícula després de l'últim paràgraf (on la retícula mana i l'espai inferior actua com a mínim, igual que als encapçalaments). Les entrades es parteixen entre columnes i pàgines amb la mateixa protecció contra vídues i òrfenes que el text de cos, i un encapçalament situat just abans del contenidor es manté unit al primer paràgraf.
 
-L'espai sota el contenidor és el més gran entre el `spaceBetween` i el `marginBottom` de l'estil i la separació entre paràgrafs del text que l'envolta (una línia quan `bodyText.paragraphSpacing` està activat), i es fusiona amb l'espai que el bloc següent deixa al damunt, com l'espai entre dos paràgrafs del text de cos: un encapçalament després d'una bibliografia queda a la distància del seu `marginTop` respecte de l'última entrada (o a l'espai de l'estil, si és més gran), i un paràgraf després d'un grup d'entrades més atapeïdes conserva la separació entre paràgrafs del text. El flux torna primer a la retícula sota el text, i la part de l'espai que l'ajust no ha cobert s'afegeix en línies senceres de la retícula, perquè el text que ve després del contenidor hi caigui. Fins a postext 1.4, l'espai de l'estil es posava sota l'última línia abans de l'ajust, l'espai del bloc següent s'hi sumava per sota i la separació entre paràgrafs no comptava; `bodyText.paragraphContainerSpacing: 'add'` manté aquella regla, i les configuracions desades abans es llegeixen amb aquesta regla. Un estil amb `snapToGrid: false` no s'ajusta: el text que ve després del contenidor queda a l'espai exacte, fora de la retícula fins al bloc següent que s'hi ajusti. Un contenidor que acaba amb una llista es compon com a la 1.4 amb qualsevol de les dues regles: la llista conserva el seu espai a sota, i el `marginBottom` s'hi afegeix i es fusiona amb el del bloc següent.
+Pel que fa a l'espai posterior, el motor tria el valor més gran entre el `spaceBetween` de l'estil, el seu `marginBottom` i la separació entre paràgrafs del text que l'envolta (una línia quan `bodyText.paragraphSpacing` està activat), i el fusiona amb l'espai superior del bloc següent, tal com fa entre dos paràgrafs normals. Així, un encapçalament darrere d'una bibliografia respecta el seu `marginTop` (o l'espai de l'estil, si és més gran), i un paràgraf després d'un bloc atapeït manté la separació habitual. Primer el flux torna a la retícula i, si encara falta espai per cobrir, s'hi afegeixen línies senceres de la retícula perquè el text següent hi caigui exactament a sobre.
 
-Un estil pot fixar la regla dels seus contenidors amb `containerSpacing`: `'add'` a l'estil d'una xifra gran o d'una llista de referències tanca els grups amb l'espai del mateix estil, al text i dins d'un requadre, mentre que els altres contenidors del document conserven `'collapse'`; `'collapse'` en un estil fa el contrari en un document que es llegeix amb `'add'`. Un contenidor que no indica cap estil segueix el document.
+Si necessites conservar el comportament anterior a postext 1.4 —en què l'espai de l'estil s'afegia abans de tornar a la retícula, l'espai del bloc següent s'hi sumava per sota i la separació entre paràgrafs no intervenia—, activa `bodyText.paragraphContainerSpacing: 'add'` (les configuracions desades abans ja es llegeixen així). Amb `snapToGrid: false`, en canvi, el text posterior manté l'espai exacte i queda fora de la retícula fins al següent bloc que s'hi ajusti. Un contenidor que acabi amb una llista segueix sempre la regla de la 1.4: la llista conserva el seu espai inferior i el `marginBottom` del contenidor s'hi suma i es fusiona amb el del bloc següent.
 
-Dins d'un `:::callout`, el contenidor aplica els marges del seu estil de la mateixa manera: `marginTop` i `marginBottom` es fusionen amb l'espaiat dels blocs del voltant (un valor negatiu els acosta), i un contenidor que obre el requadre no té marge superior, igual que al capdamunt d'una columna. El requadre no té retícula de base on tornar, així que l'espai sota l'últim paràgraf és el més gran entre `marginBottom`, `spaceBetween` i la separació entre paràgrafs del mateix requadre (el seu `body.paragraphSpacing`, una línia del text; no compta amb `paragraphContainerSpacing: 'add'`), o el marge superior del bloc següent, si és encara més gran; en canvi, un `marginBottom` negatiu acosta el bloc següent. (Fins a postext 1.4, un contenidor dins d'un requadre no aplicava cap dels dos marges.)
+Pots triar aquesta regla per estil mitjançant `containerSpacing`: posar `'add'` en l'estil d'una xifra destacada o d'una llista de referències fa que aquests grups tanquin amb el seu propi espai (tant al text com dins d'un requadre) mentre la resta del document manté `'collapse'`; a la inversa, `'collapse'` en un estil permet contraure l'espai dins d'un document configurat amb `'add'`. Els contenidors sense estil segueixen sempre la regla general del document.
 
-Dins d'una caixa, els camps tipogràfics que un estil deixa sense fixar venen de la caixa (des de postext 1.52): la lletra, la mida, l'interlineat, els gruixos i el color que l'estil deixa al text són els del text de la caixa, així `:::paragraphs{style="centred"}` amb un estil que només fixa `textAlign: 'center'` es compon en la de pal sec d'una caixa i en la romana d'una altra. Els camps que l'estil fixa es mantenen. `bodyText.paragraphStylesInBoxes: 'document'` manté en canvi el text del document, com fins a postext 1.51.
+Dins d'un requadre (`:::callout`), el contenidor aplica igualment `marginTop` i `marginBottom`, fusionant-los amb l'espaiat dels blocs veïns (un valor negatiu els acosta) i suprimint el marge superior si el contenidor obre el requadre, igual que al capdamunt d'una columna. Com que un requadre no té retícula de base, l'espai sota l'últim paràgraf és el màxim entre `marginBottom`, `spaceBetween`, la separació entre paràgrafs del requadre (`body.paragraphSpacing`, una línia; no intervé amb `paragraphContainerSpacing: 'add'`) i el marge superior del bloc següent; un `marginBottom` negatiu, però, acosta el bloc posterior. (Fins a postext 1.4, els contenidors dins d'un requadre no aplicaven cap d'aquests marges.)
+
+A partir de postext 1.52, dins d'un requadre o caixa, tots els camps tipogràfics que l'estil deixi sense definir s'hereten de la caixa (família, cos, interlineat, gruixos i color). Així, un estil `centred` que només indiqui `textAlign: 'center'` es compon automàticament en la de pal sec d'una caixa i en la romana d'una altra, mantenint només allò que l'estil fixa explícitament. Si prefereixes heretar sempre la tipografia del document, com fins a postext 1.51, defineix `bodyText.paragraphStylesInBoxes: 'document'`.
 
 ```ts
 const resolved = resolveParagraphStylesConfig(config.paragraphStyles, resolvedBodyText);
@@ -329,7 +334,9 @@ const minimal  = stripParagraphStylesDefaults(config.paragraphStyles);
 
 ## Estils de xip
 
-La propietat `chipStyles` declara els estils amb nom de l'element en línia `:chip[texto]{style="…"}`: les caixes arrodonides i acolorides d'un banc de paraules, una tecla, una etiqueta (la sintaxi i les regles de tall de línia són a la referència del format de document). Inclou un estil per defecte, `chip` (farciment blau pàl·lid amb un filet del color principal, cantonades una mica arrodonides i el text igual que les paraules del voltant), així que `:chip[…]` funciona sense configurar res; si declares `chipStyles`, substitueixes aquesta llista. Un xip sense `style`, o amb un id que cap estil no declara, agafa el primer estil (el Sandbox assenyala l'id desconegut).
+Quan necessites etiquetes compactes dins d'una línia —un banc de paraules, una drecera de teclat, un distintiu o un buit per omplir en un exercici—, els **xips** (`:chip[text]{style="…"}`) dibuixen una petita caixa arrodonida que viatja com una peça indivisible dins del text (la sintaxi i les regles de tall de línia es detallen a la referència del format de document).
+
+Postext ja inclou un estil integrat anomenat `chip` (fons blau pàl·lid, filet del color principal, cantonades suaument arrodonides i la mateixa tipografia del text que l'envolta), de manera que `:chip[…]` funciona sense tocar la configuració. Si declares `chipStyles`, substitueixes aquesta llista per defecte; qualsevol xip sense `style` o amb un identificador inexistent adopta el primer estil de la llista (i el Sandbox t'avisa de l'id desconegut).
 
 ```ts
 const config: PostextConfig = {
@@ -379,13 +386,13 @@ Prem :chip[Ctrl]{style="key"} + :chip[C]{style="key"}.
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Pinta el farciment de la caixa.</td>
+      <td>Activa o desactiva el color de fons de la caixa.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#e8eef7</code></td>
-      <td>Farciment de la caixa (es pot vincular a la paleta).</td>
+      <td>Color de fons de la caixa (es pot vincular a la paleta).</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
@@ -397,37 +404,37 @@ Prem :chip[Ctrl]{style="key"} + :chip[C]{style="key"}.
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5pt</code></td>
-      <td>Gruix del contorn; <code>0</code> no en dibuixa cap. Es traça per dins de la vora de la caixa.</td>
+      <td>Gruix del contorn; amb <code>0</code> no se'n dibuixa cap. Es traça cap a l'interior de la caixa.</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>Radi de les cantonades, limitat a la meitat de l'alçada de la caixa (un valor gran dona una píndola).</td>
+      <td>Radi de les cantonades, limitat a la meitat de l'alçada de la caixa (un valor generós crea una píndola).</td>
     </tr>
     <tr>
       <td><code>paddingX</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>Espai entre el contorn i el text, a l'esquerra i a la dreta. Forma part de l'avanç del xip.</td>
+      <td>Marge interior esquerre i dret entre el contorn i el text. Suma a l'amplada d'avanç del xip.</td>
     </tr>
     <tr>
       <td><code>paddingY</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.1em</code></td>
-      <td>Espai per sobre i per sota de la banda del text. Es pinta fora de la caixa de línia: mai no canvia l'interlineat.</td>
+      <td>Marge interior superior i inferior al voltant de la banda del text. Es pinta fora de la caixa de línia i mai no altera l'interlineat.</td>
     </tr>
     <tr>
       <td><code>paddingTop</code>, <code>paddingBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>paddingY</code></td>
-      <td>Espai per sobre o per sota de la banda del text, cadascun en lloc de <code>paddingY</code>. La banda va 0,8 em per sobre de la línia de base i 0,25 em per sota, així que el seu centre queda 0,275 em per sobre de la línia de base, més avall que el centre d'una majúscula (uns 0,35 em en la majoria de les fonts): una majúscula o una xifra en un xip rodó (<code>borderRadius: 1em</code>) es veu alta. Per centrar-la, el farciment superior ha de superar l'inferior en el doble de la diferència: <code>paddingTop: 0.2em</code> amb <code>paddingBottom: 0.05em</code> en una font amb majúscules de 0,7 em.</td>
+      <td>Substitueixen <code>paddingY</code> per separat a dalt o a baix. Com que la banda del text s'estén 0,8 em per sobre de la línia de base i 0,25 em per sota, el seu centre queda a 0,275 em per sobre de la base —més avall que el centre òptic d'una majúscula (uns 0,35 em en la majoria de fonts)—, cosa que fa que una majúscula o una xifra en un xip rodó (<code>borderRadius: 1em</code>) sembli una mica alta. Per centrar-la visualment, dona al marge superior el doble d'aquesta diferència per sobre de l'inferior (per exemple, <code>paddingTop: 0.2em</code> i <code>paddingBottom: 0.05em</code> en una font amb majúscules de 0,7 em).</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>text que l'envolta</td>
-      <td>Família del text del xip. Els pesos segueixen el text que l'envolta.</td>
+      <td>Família tipogràfica del xip. Els pesos segueixen el text circumdant.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -439,52 +446,54 @@ Prem :chip[Ctrl]{style="key"} + :chip[C]{style="key"}.
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>text que l'envolta</td>
-      <td>Color del text del xip. Si no es fixa, les negretes i les cursives conserven els colors d'èmfasi.</td>
+      <td>Color del text del xip. Si no es defineix, les negretes i les cursives mantenen els seus colors d'èmfasi.</td>
     </tr>
     <tr>
       <td><code>bold</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compon el text del xip en negreta, a més de les marques que ja tingui.</td>
+      <td>Compon el text del xip en negreta, sumant-se a les marques que ja porti el text.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compon el text del xip en cursiva, a més de les marques que ja tingui.</td>
+      <td>Compon el text del xip en cursiva, sumant-se a les marques que ja porti el text.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.25em</code></td>
-      <td>Espai mínim entre la caixa i la paraula o el xip veí, separats per un espai; si l'espai és més estret, es completa dins de l'avanç del xip, de manera que la justificació no se'l menja mai. No s'hi afegeix res a la vora de la línia ni al costat de la puntuació enganxada.</td>
+      <td>Separació mínima entre la caixa i una paraula o un xip veí separats per un espai. Si l'espai normal resulta més estret, la diferència s'afegeix a l'avanç del xip perquè la justificació no la comprimeixi mai. No s'aplica als extrems de línia ni davant de puntuació enganxada.</td>
     </tr>
     <tr>
       <td><code>dotted</code></td>
       <td><code>&#123; spacing?, size? &#125;</code></td>
       <td>—</td>
-      <td>Pinta les lletres del xip com a fileres de punts per repassar, igual que el <a href="/ca/docs/configuration-headers-footers#marques-en-línia-i-contorns"><code>dotted</code></a> d’un text de disseny, amb les longituds en em relatives al text del xip. Sense fons, sense contorn i sense marges interiors, el xip és una paraula puntejada dins de la línia: <code>:chip[gato]&#123;style="dots"&#125;</code>.</td>
+      <td>Dibuixa les lletres del xip amb fileres de punts per resseguir, igual que el <a href="/ca/docs/configuration-headers-footers#marques-en-línia-i-contorns"><code>dotted</code></a> d'un text de disseny, amb les mides en em relatives al text del xip. Si desactives el fons, el contorn i els marges interiors, obtens una paraula puntejada integrada dins la línia: <code>:chip[gat]&#123;style="dots"&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>underline</code></td>
       <td><code>'solid' | 'dotted' | 'dashed'</code></td>
       <td>—</td>
-      <td>Dibuixa el contorn només com una línia sota el text, amb el gruix de <code>borderWidth</code> i el color de <code>borderColor</code>, en lloc de tota la caixa: un buit per escriure-hi. Sense valor, es dibuixa el contorn sencer.</td>
+      <td>Substitueix el contorn complet per una sola línia sota el text, amb el gruix de <code>borderWidth</code> i el color de <code>borderColor</code>: molt pràctic per a buits d'escriptura. Si no es defineix, es dibuixa la caixa sencera.</td>
     </tr>
     <tr>
       <td><code>minWidth</code></td>
       <td><code>Dimension</code></td>
       <td>—</td>
-      <td>L'amplada mínima de la caixa, contorn i marges interiors inclosos; un text més curt hi queda centrat. La fan servir els buits dels exercicis i les caselles per marcar. Sense valor, la caixa fa l'amplada del text.</td>
+      <td>Amplada mínima de la caixa, inclosos contorn i marges interiors; si el text és més curt, queda centrat. S'utilitza sovint en buits d'exercicis i caselles per marcar. Sense valor, la caixa s'ajusta a l'amplada del text.</td>
     </tr>
   </tbody>
 </table>
 
-Les longituds en em de la caixa (`paddingX`, `paddingY`, `borderRadius`, `borderWidth`, `gap`) són relatives al cos del mateix xip. La caixa és una banda de 0,8 em per sobre i 0,25 em per sota de la línia de base, que creix amb `paddingY` i amb el contorn; es pinta fora de la caixa de línia i no canvia mai l'interlineat, així que la retícula es manté. Quan la caixa és més alta que l'interlineat, un xip pot envair un xip de la línia de sobre o de sota: el Sandbox mostra l'avís «Els xips toquen la línia següent» quan dos xips de línies diferents se superposen, amb la superposició en punts, perquè redueixis `paddingY`, el contorn o `fontSize`. Un xip alt sense cap xip a sobre ni a sota no genera cap avís.
+Totes les longituds en `em` de la caixa (`paddingX`, `paddingY`, `borderRadius`, `borderWidth`, `gap`) es mesuren sobre el cos del xip. La caixa parteix d'una banda de 0,8 em per sobre i 0,25 em per sota de la línia de base i creix amb `paddingY` i el contorn; com que es pinta fora de la caixa de línia, mai no altera l'interlineat ni trenca la retícula.
 
-Un xip amb l'atribut `field` és un camp de formulari emplenable al PDF i un camp de formulari d'InDesign a l'exportació IDML. El seu estil dona al camp l'aspecte, i `minWidth` l'espai per escriure-hi (vegeu [Sortida PDF › Camps de formulari](/ca/docs/configuration-pdf-output#camps-de-formulari)).
+Si la caixa supera l'interlineat, dos xips en línies consecutives poden tocar-se: el Sandbox t'avisa amb «Els xips toquen la línia següent» i t'indica la superposició en punts perquè puguis ajustar `paddingY`, `borderWidth` o `fontSize`. Un xip alt sense cap altre xip a sobre ni a sota no dispara l'avís.
 
-Al VDT, un xip és un segment de línia de `kind: 'chip'`, amb un camp `chip` que conté els trams de text (cadascun amb la cadena de font i l'amplada), la geometria de la caixa (`boxWidth`, `ascent`, `descent`, `paddingX`, `borderWidth`, `borderRadius`, els marges del `gap`) i els colors; el `text` del segment és un marcador d'un caràcter, de manera que els desplaçaments de text pla i els mapes de font compten un xip com un caràcter.
+Quan un xip porta l'atribut `field`, es converteix en un camp de formulari emplenable al PDF i en un camp de formulari d'InDesign a l'exportació IDML. L'estil en defineix l'aparença i `minWidth` l'espai d'escriptura (vegeu [Sortida PDF › Camps de formulari](/ca/docs/configuration-pdf-output#camps-de-formulari)).
+
+Al VDT, cada xip és un segment de línia amb `kind: 'chip'` i un objecte `chip` que recull els trams de text (amb la seva cadena de font i amplada), la geometria de la caixa (`boxWidth`, `ascent`, `descent`, `paddingX`, `borderWidth`, `borderRadius` i els marges de `gap`) i els colors. El `text` del segment és un marcador d'un sol caràcter, de manera que els desplaçaments de text pla i els mapes de font compten el xip com una única posició.
 
 ```ts
 const resolved = resolveChipStylesConfig(config.chipStyles);
@@ -500,7 +509,11 @@ const style = pickChipStyle(resolved, 'key');
 
 ## Estils de caràcter
 
-La propietat `characterStyles` declara els aspectes amb nom d'un grup de paraules. Un grup en rep un amb la directiva `:span`, `:span[unes paraules]{style="id"}`, que és l'única manera de donar a un grup un aspecte amb nom. Un estil de caràcter fixa el text: una lletra (família, cos, pes, inclinació), un color, un espaiat entre lletres, majúscules o versaletes. Una franja darrere de les paraules, o una línia per sota o que les travessa, pertany a un [estil de ressaltat](#estils-de-ressaltat), que l'estil de caràcter anomena amb `mark`. A diferència d'un xip, un grup amb estil es parteix entre línies i es divideix amb guionet com el text que l'envolta. No ve cap estil per defecte, i un llibre no en té cap fins que els declara. Un grup amb un id que cap estil no declara es compon com el text que l'envolta, i el Tauler de revisió en dona avís (*Estil de caràcter desconegut*).
+Quan vols donar un tractament consistent a termes recurrents dins d'una frase —noms de fàrmacs, conceptes clau, respostes errònies o termes tècnics—, `characterStyles` et permet definir estils de caràcter amb nom i aplicar-los al Markdown amb la directiva `:span[unes paraules]{style="id"}` (l'única manera d'invocar-los).
+
+Un estil de caràcter controla la tipografia del tram: família, cos, pes, cursiva, color, espaiat entre lletres, majúscules o versaletes. Si a més vols afegir-hi una banda de color darrere les paraules o una línia per sota o que les travessi, només cal que l'enllacis a un [estil de ressaltat](#estils-de-ressaltat) mitjançant `mark`. A diferència d'un xip, un tram `:span` flueix amb naturalitat, salta de línia i admet partició de mots igual que el text que l'envolta.
+
+No hi ha cap estil de caràcter integrat per defecte: cal declarar els que necessiti el llibre. Si el Markdown fa servir un identificador que no existeix, el text es compon sense canvis i el Tauler de revisió mostra l'avís *Estil de caràcter desconegut*.
 
 ```ts
 const config: PostextConfig = {
@@ -563,68 +576,68 @@ Propietats (les que no es fixen conserven les del text):
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>la del text</td>
-      <td>Família del grup.</td>
+      <td>Família tipogràfica del tram.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>el del text</td>
-      <td>Cos del grup; <code>em</code> és relatiu al text que l'envolta. Un cos més gran no canvia mai l'interlineat: les línies mantenen la retícula, de manera que un cos molt més gran pot tocar la línia de sobre.</td>
+      <td>Cos del tram; <code>em</code> és relatiu al text que l'envolta. Un cos més gran mai no modifica l'interlineat per preservar la retícula, així que un valor excessiu pot arribar a tocar la línia de sobre.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td>el del text</td>
-      <td>Pes de les paraules redones del grup (100–900, arrodonit a la centena); les seves paraules en negreta conserven la negreta.</td>
+      <td>Pes de les paraules rodones del tram (100–900, arrodonit a la centena); les paraules marcades en negreta a dins mantenen la negreta.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compon el grup en cursiva.</td>
+      <td>Compon el tram en cursiva.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el del text</td>
-      <td>Color del grup, també el de les paraules en negreta i en cursiva. És només pintura: no canvia mai la composició. Un ressaltat que fixa el seu propi color de text (el <code>mark</code> de l'estil, o un <code>:mark[…]</code> al voltant del grup) hi preval.</td>
+      <td>Color del tram, incloses les negretes i les cursives de dins. Com que només afecta el pintat, mai no altera la partició de línies. Si el ressaltat associat (via <code>mark</code> o un <code>:mark[…]</code> exterior) defineix el seu propi color de text, aquest té prioritat.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>cap</td>
-      <td>Tracking que s'afegeix després de cada caràcter del grup (<code>em</code> del text que l'envolta; negatiu, l'estreny). Es mesura amb el grup, de manera que la línia es parteix allà on es pinta.</td>
+      <td>Espaiat addicional (tracking) després de cada caràcter del tram (<code>em</code> del text circumdant; un valor negatiu l'estreny). Com que entra en el càlcul de mesura, els salts de línia s'ajusten exactament a l'amplada pintada.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td><code>uppercase</code> compon el grup en majúscules segons les regles de la llengua en què és (una <em>i</em> turca passa a <em>İ</em>, les majúscules gregues perden l'accent). El text escrit conserva les seves lletres: la cerca i el mapa de font el llegeixen tal com està escrit, i el PDF dona a les majúscules la paraula escrita com a text (<code>/ActualText</code>), de manera que en copiar-les s'obtenen les paraules tal com es van teclejar. L'HTML i l'EPUB porten les majúscules mateixes.</td>
+      <td>Amb <code>uppercase</code>, compon el tram en majúscules respectant les regles de la llengua (una <em>i</em> turca passa a <em>İ</em>; les majúscules gregues perden l'accent). El text subjacent conserva les lletres originals: la cerca i el mapa de font el llegeixen tal com s'ha escrit, i el PDF hi adjunta la paraula original amb <code>/ActualText</code> perquè copiar-lo retorni el text teclejat. L'HTML i l'EPUB, en canvi, contenen les majúscules directament.</td>
     </tr>
     <tr>
       <td><code>smallCaps</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compon el grup en versaletes, com fa <code>:smallcaps[…]</code>.</td>
+      <td>Compon el tram en versaletes, igual que <code>:smallcaps[…]</code>.</td>
     </tr>
     <tr>
       <td><code>mark</code></td>
       <td><code>string</code></td>
       <td>cap</td>
-      <td>L'id d'un <a href="#estils-de-ressaltat">estil de ressaltat</a> que es dibuixa amb el grup: la seva franja, la seva línia, el seu color de text. Un id que cap estil de ressaltat no declara es descarta, i el grup es queda sense ressaltat.</td>
+      <td>Identificador d'un <a href="#estils-de-ressaltat">estil de ressaltat</a> que acompanya el tram (franja, línia i color de text). Si l'id no correspon a cap estil de ressaltat declarat, s'ignora i el tram es pinta sense ressaltat.</td>
     </tr>
   </tbody>
 </table>
 
-**Un mecanisme per a cada cosa.** Un estil de caràcter fixa les lletres; un estil de ressaltat dibuixa el que les acompanya, una franja o una línia, igual que per a `:mark[…]`. Un subratllat sense més continua sent `:underline[…]`, un ratllat sense més `~~…~~` i un ressaltat sense més `:mark[…]`; un estil de caràcter és per a un aspecte al qual el llibre dona nom i que fa servir més d'una vegada. La forma de claudàtors i barres que fan servir altres eines (`[paraules]|id|`) no és sintaxi de Postext: es queda com a text, tal com està escrita.
+**Un mecanisme per a cada funció**. L'estil de caràcter controla la lletra; l'estil de ressaltat dibuixa l'acompanyament visual (franja o línia), igual que a `:mark[…]`. Per a usos puntuals sense estil amb nom, continua fent servir `:underline[…]` (subratllat), `~~…~~` (ratllat) o `:mark[…]` (ressaltat); reserva els estils de caràcter per a convencions semàntiques que reutilitzes al llarg del llibre. Tingues en compte que la notació amb claudàtors i barres d'altres eines (`[paraules]|id|`) no és sintaxi de Postext i es mostra literalment com a text.
 
-**Imbricació.** Un grup pot contenir altres marques en línia (`:span[una paraula **negreta**]{style="marker"}`, un enllaç, una referència, una fórmula) i altres grups: guanya l'estil més intern (`:span[a :span[b]{style="drug"} c]{style="marker"}`). Un grup no pot travessar un paràgraf.
+**Imbricació**. Un tram `:span` pot contenir altres marques en línia (`:span[una paraula **negreta**]{style="marker"}`, enllaços, referències o fórmules) i fins i tot altres `:span`, on preval sempre l'estil més intern (`:span[a :span[b]{style="drug"} c]{style="marker"}`). Un mateix `:span`, però, no pot travessar un salt de paràgraf.
 
-**On.** Paràgrafs, elements de llista, cites, avisos, notes a peu de pàgina, peus, notes i cel·les de taula, i encapçalaments mentre `headings.inlineMarks` estigui activat. Les capçaleres, l'índex de continguts i les entrades de l'índex alfabètic prenen les paraules sense l'estil. En una pàgina vertical (llibres xinesos i japonesos compostos en vertical) el grup es compon com el text que l'envolta, i la línia del seu ressaltat va a la dreta dels caràcters, com una línia lateral.
+**On s'aplica**. Funciona en paràgrafs, elements de llista, cites, requadres, notes a peu de pàgina, peus de recurs, notes i cel·les de taula, així com en encapçalaments sempre que `headings.inlineMarks` estigui activat. Les capçaleres, l'índex de continguts i les entrades de l'índex alfabètic prenen el text sense l'estil. En composició vertical (llibres xinesos i japonesos), el tram segueix el flux del text circumdant i la línia del seu ressaltat se situa a la dreta dels caràcters, com una línia lateral.
 
-**Sortida.** El llenç, el PDF, l'HTML i les sortides vectorials (SVG, IDML) dibuixen el ressaltat que anomena un estil amb la mateixa geometria que qualsevol `:mark[…]`. L'EPUB compon cada estil com una classe (`pt-cs-<id>`) amb la seva lletra, el seu cos, el seu pes, la seva inclinació, el seu color, el seu espaiat entre lletres i les seves versaletes; no dibuixa cap ressaltat, de la mateixa manera que no dibuixa cap `:mark[…]`. Una exportació a Word converteix cada estil en un estil de caràcter de Word anomenat *Postext Style: …*, amb la franja del ressaltat com a ombrejat i la seva línia com el subratllat de Word més semblant o un ratllat, i una importació de Word fa correspondre a un estil del llibre l'estil de caràcter que es diu com ell, o *Postext Style: …* en qualsevol de les llengües del lloc.
+**Sortides**. El llenç, el PDF, l'HTML i les sortides vectorials (SVG, IDML) pinten el ressaltat associat a l'estil amb la mateixa geometria que `:mark[…]`. L'EPUB genera una classe CSS per a cada estil (`pt-cs-<id>`) amb família, cos, pes, cursiva, color, espaiat entre lletres i versaletes, però no pinta ressaltats (igual que amb `:mark[…]`). L'exportació a Word crea un estil de caràcter anomenat *Postext Style: …* —convertint la franja en ombrejat i la línia en el subratllat o ratllat equivalent de Word—, i la importació des de Word reconeix tant els estils de caràcter amb el mateix nom com *Postext Style: …* en qualsevol de les llengües del lloc.
 
-Al VDT un segment amb estil porta `charStyle: { id, style }` (el grup i l'id de l'estil); la seva lletra i el seu tracking ja són a `fontString` i `tracking`, el seu color a `color`, i un segment que l'estil compon en majúscules porta el text escrit a `sourceText`.
+Al VDT, cada segment amb estil porta `charStyle: { id, style }` (el tram i l'identificador de l'estil); la font i el tracking ja queden reflectits a `fontString` i `tracking`, el color a `color`, i si l'estil transforma el text en majúscules, `sourceText` conserva el text original escrit al Markdown.
 
 ```ts
 const resolved = resolveCharacterStylesConfig(config.characterStyles, new Set(['pen', 'struck']));
@@ -639,15 +652,17 @@ const style = pickCharacterStyle(resolved, 'drug');
 
 ## Estils de ressaltat
 
-La propietat `markStyles` declara els estils amb nom de l'element en línia `:mark[text]{style="…"}` (i dels ressaltats que els estils de caràcter anomenen amb `mark`): la franja de color darrere d'una frase, i una línia per sota o que la travessa, com quan un llibre de text ressalta les paraules clau (la sintaxi i les regles de tall de línia són a la referència del format de document). Inclou un estil per defecte, `mark` (una franja groc pàl·lid que sobresurt una mica de la frase, amb els extrems rectes i el text amb el color habitual), de manera que `:mark[…]` funciona sense configurar res; si declares `markStyles`, substitueixes aquesta llista. Una marca sense `style`, o amb un id que cap estil no declara, agafa el primer estil (el Sandbox assenyala l'id desconegut).
+Per destacar idees clau en un llibre de text, subratllar definicions o ratllar exemples erronis sense alterar el ritme de les línies, `markStyles` defineix els estils amb nom de la directiva `:mark[text]{style="…"}` —i també els ressaltats que els estils de caràcter referencien amb `mark` (la sintaxi i el comportament en salts de línia es descriuen a la referència del format de document).
+
+Postext porta un estil `mark` integrat (una franja groc pàl·lid d'extrems rectes que sobresurt lleugerament del text i en manté el color habitual), així que `:mark[…]` es pot usar directament sense configurar res. Si declares `markStyles`, substitueixes aquesta llista: qualsevol marca sense `style` o amb un id desconegut adopta el primer estil definit (i el Sandbox assenyala l'id desconegut).
 
 ```ts
 const config: PostextConfig = {
   markStyles: [
-    { id: 'mark', name: 'Key idea' },
+    { id: 'mark', name: 'Idea clau' },
     {
       id: 'key',
-      name: 'Definition',
+      name: 'Definició',
       background: { hex: '#cdebd5', model: 'hex' },
       color: { hex: '#14532d', model: 'hex' },
     },
@@ -656,9 +671,9 @@ const config: PostextConfig = {
 ```
 
 ```md
-The sun warms the sea and :mark[water rises into the air as vapour].
+El sol escalfa el mar i :mark[l'aigua puja a l'aire en forma de vapor].
 
-- :mark[Evaporation]{style="key"}: water turns into vapour.
+- :mark[Evaporació]{style="key"}: pas de l'aigua a estat de vapor.
 ```
 
 <table>
@@ -699,60 +714,60 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Radi dels dos extrems de la franja, limitat a la meitat de l'alçada de la franja. Els extrems rectes són la norma a la impremta. Fins a postext 1.51 el valor per defecte era <code>0.2em</code>; una configuració desada aleshores amb alguna marca al text es llegeix amb <code>0.2em</code> escrit a cada estil que no indiqui radi.</td>
+      <td>Radi dels extrems de la franja, limitat a la meitat de la seva alçada. Els extrems rectes són la convenció habitual en impremta. Fins a postext 1.51 el valor per defecte era <code>0.2em</code>; qualsevol configuració desada aleshores que contingui marques al text es llegeix amb <code>0.2em</code> aplicat als estils sense radi explícit.</td>
     </tr>
     <tr>
       <td><code>paddingX</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.15em</code></td>
-      <td>Quant sobresurt la franja de la primera i l'última lletra de la frase, cap a l'espai del costat.</td>
+      <td>Quant s'estén la franja més enllà de la primera i l'última lletra, envaint lleugerament l'espai veí.</td>
     </tr>
     <tr>
       <td><code>paddingY</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.05em</code></td>
-      <td>Espai per sobre i per sota de la franja del text.</td>
+      <td>Marge superior i inferior al voltant de la banda del text.</td>
     </tr>
     <tr>
       <td><code>paddingTop</code>, <code>paddingBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>paddingY</code></td>
-      <td>Espai per sobre i per sota, cadascun en lloc de <code>paddingY</code>. Tots dos poden ser negatius: un <code>paddingTop</code> negatiu baixa la vora superior de la franja dins de les lletres (uns <code>-0.35em</code> en cobreixen la meitat inferior, com un traç de retolador), i un <code>paddingBottom</code> negatiu puja la vora inferior per sobre dels descendents. Una franja que es queda sense alçada no es dibuixa.</td>
+      <td>Substitueixen <code>paddingY</code> per separat a dalt o a baix. Tots dos admeten valors negatius: un <code>paddingTop</code> negatiu fa baixar la vora superior dins les lletres (cap a <code>-0.35em</code> en pinta només la meitat inferior, com un traç de retolador), i un <code>paddingBottom</code> negatiu apuja la vora inferior per sobre dels descendents. Si la franja es queda sense alçada, no es dibuixa.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Pinta la franja. <code>false</code> deixa a l'estil la seva línia i el seu color de text, per a una marca que només subratlla o ratlla.</td>
+      <td>Activa el fons de color. Amb <code>false</code>, l'estil conserva només la seva línia i el color de text, ideal per a marques que únicament subratllen o ratllen.</td>
     </tr>
     <tr>
       <td><code>opacity</code></td>
       <td><code>number</code></td>
       <td><code>100</code></td>
-      <td>L'opacitat de la franja, en percentatge (de 0 a 100). La franja es pinta darrere del text, de manera que les lletres conserven el seu color. Vegeu la nota sobre la transparència més avall.</td>
+      <td>Opacitat de la franja en percentatge (de 0 a 100). Com que es pinta darrere les lletres, el text manté el seu color intacte. Vegeu la nota sobre transparència més avall.</td>
     </tr>
     <tr>
       <td><code>rough</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>De 0 a 100: <code>0</code> dona una franja neta; amb valors més alts les vores superior i inferior ondulen i els extrems es tallen en diagonal, com un retolador passat a mà. L'ondulació segueix una llavor presa de la marca i del seu lloc, de manera que és la mateixa a cada composició, al llenç, al PDF, a l'HTML i a les sortides vectorials. Word dibuixa una franja neta.</td>
+      <td>De 0 a 100: <code>0</code> produeix una franja perfectament recta; valors més alts ondulen les vores superior i inferior i tallen els extrems en diagonal, imitant un retolador passat a mà. L'efecte és determinista (parteix d'una llavor vinculada a la marca i a la seva posició), de manera que surt idèntic a cada composició i en llenç, PDF, HTML i sortides vectorials. Word pinta sempre una franja neta.</td>
     </tr>
     <tr>
       <td><code>line</code></td>
       <td><code>MarkLineConfig</code></td>
       <td>cap</td>
-      <td>Una línia que es dibuixa amb la marca, per sota de les paraules o travessant-les (vegeu més avall).</td>
+      <td>Línia decorativa dibuixada sota les paraules o travessant-les (vegeu la taula següent).</td>
     </tr>
     <tr>
       <td><code>decorationBreak</code></td>
       <td><code>'slice' | 'clone'</code></td>
       <td><code>'slice'</code></td>
-      <td>Com es talla la franja d'una frase que passa a una altra línia, com <code>box-decoration-break</code> en CSS. <code>'slice'</code>: una sola franja, recta on es parteix la línia, amb el farciment i les cantonades arrodonides només al principi i al final de la frase. <code>'clone'</code>: cada tros de línia porta una franja completa, amb <code>paddingX</code> i les cantonades als dos extrems, per a un títol compost sobre una banda de color tallada per línies. La composició és la mateixa en els dos casos.</td>
+      <td>Determina com es talla la franja quan el text ressaltat salta de línia, igual que <code>box-decoration-break</code> en CSS. Amb <code>'slice'</code>, es comporta com una banda única tallada en recte als salts, amb <code>paddingX</code> i cantonades arrodonides només al principi i al final de la frase. Amb <code>'clone'</code>, cada fragment de línia dibuixa una franja completa amb farciment i cantonades a banda i banda —molt útil per a titulars sobre bandes de color. En tots dos casos la composició del text és idèntica.</td>
     </tr>
   </tbody>
 </table>
 
-`line` (les longituds en em es mesuren amb la mida del text marcat):
+Propietats de `line` (les mesures en `em` es calculen sobre el cos del text marcat):
 
 <table>
   <thead>
@@ -768,50 +783,54 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>position</code></td>
       <td><code>'under' | 'through'</code></td>
       <td><code>'under'</code></td>
-      <td>Per sota de les paraules, on la lletra posa el seu subratllat, o travessant-les, on posa el seu ratllat. En el text xinès i japonès, una línia que travessa va per l'eix central del quadratí; en una pàgina vertical, una línia per sota va a la dreta dels caràcters, com una línia lateral.</td>
+      <td>Situa la línia sota les paraules (a la posició de subratllat de la font) o travessant-les (a la posició de ratllat). En text xinès i japonès, el ratllat passa per l'eix central del quadratí; en composició vertical, el subratllat se situa a la dreta dels caràcters com una línia lateral.</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>'solid' | 'double' | 'dotted' | 'dashed' | 'wavy'</code></td>
       <td><code>'solid'</code></td>
-      <td>Com es dibuixa la línia. Una línia doble aparta el segon traç de les lletres; els punts, les ratlles i les ones es dimensionen a partir del gruix i de la mida del text.</td>
+      <td>Traç de la línia. En una línia doble, el segon traç s'allunya de les lletres; en les variants de punts, guions i ones, les proporcions s'escalen segons el gruix i el cos del text.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el del text marcat</td>
-      <td>Color de la línia.</td>
+      <td>Color del traç.</td>
     </tr>
     <tr>
       <td><code>thickness</code></td>
       <td><code>Dimension</code></td>
       <td>el de la lletra</td>
-      <td>Gruix del traç; sense fixar, el gruix del subratllat o del ratllat de la mateixa lletra.</td>
+      <td>Gruix del traç; si es deixa sense definir, adopta el gruix de subratllat o de ratllat de la mateixa font.</td>
     </tr>
   </tbody>
 </table>
 
-La línia continua per sota dels espais entre les paraules de la frase i s'atura a la seva última lletra on la frase passa a la línia següent. Són les mateixes línies que dibuixen `:underline[…]` i `~~…~~`, de manera que una línia de marca se situa on se situen aquelles.
+La línia recorre contínuament els espais entre les paraules de la frase i s'atura a l'última lletra abans d'un salt de línia. Comparteix exactament el mateix motor que `:underline[…]` i `~~…~~`, de manera que l'alineació vertical coincideix sempre.
 
-**Transparència.** Una franja amb menys del 100 % d'opacitat és translúcida al llenç, a l'HTML, en un PDF digital i en un PDF/X-4, que admeten transparència. Un PDF/X-1a no n'admet gens: allà la franja es compon tal com s'imprimeix sobre paper blanc, com un to del seu color, a la planxa de la seva tinta si és una tinta plana. L'exportació a Word i les sortides vectorials (SVG, IDML) la componen igual, sobre blanc; sobre una pàgina de color o damunt d'una imatge, aquest to no coincideix amb la franja translúcida.
+**Transparència**. Una franja amb menys del 100 % d'opacitat es dibuixa translúcida al llenç, a l'HTML, al PDF digital i al PDF/X-4. Com que el PDF/X-1a no admet transparències, allà la franja s'aplana sobre paper blanc com un tint del seu color (mantenint la planxa pròpia si es tracta d'una tinta plana). L'exportació a Word i les sortides vectorials (SVG, IDML) apliquen el mateix aplanament sobre blanc; tingues-ho en compte si el ressaltat cau sobre un fons de color o damunt d'una imatge, on el to aplanat no coincidirà amb una franja translúcida.
 
-Les longituds en em (`paddingX`, `paddingY`, `paddingTop`, `paddingBottom`, `borderRadius`) es mesuren amb la mida del text marcat. La franja no ocupa lloc: el text es compon igual que sense la marca, la franja es pinta a sota i el farciment s'estén pels espais entre paraules i per l'interlineat. Al VDT, els segments de les paraules marcades porten un `mark` (`{ style, id, start?, end?, from?, to? }`) i cada línia desa les seves franges a `highlights` (`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`, relatives al `bbox.x` i a la línia de base de la línia), que els renderitzadors de canvas, PDF i HTML pinten abans del text de la línia; les línies van als `marks` de la línia, marcades amb `markLine`, i es pinten després del text.
+Les mesures en `em` (`paddingX`, `paddingY`, `paddingTop`, `paddingBottom`, `borderRadius`) són relatives al cos del text marcat. La franja no ocupa espai de composició: el text es talla exactament igual que sense marca, la banda es pinta darrere seu i els marges interiors s'estenen pels espais entre paraules i per l'interlineat.
+
+Al VDT, els segments de text marcat porten `mark` (`{ style, id, start?, end?, from?, to? }`), cada línia desa les franges a `highlights` (`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`, relatives al `bbox.x` i a la línia de base) perquè el llenç, el PDF i l'HTML les pintin abans del text, i les línies decoratives s'emmagatzemen a `marks` (amb `markLine`) i es pinten després del text.
 
 ```ts
 const resolved = resolveMarkStylesConfig(config.markStyles);
-// => the built-in `mark` style when unset; every field filled
+// => l'estil `mark` integrat si no se'n declara cap; tots els camps omplerts
 
 const minimal  = stripMarkStylesDefaults(config.markStyles);
-// => undefined for the built-in default; static defaults dropped
+// => undefined per al valor integrat; s'eliminen els valors per defecte estàtics
 
 const style = pickMarkStyle(resolved, 'key');
-// => the `key` style, else the first one
+// => l'estil `key`, o el primer de la llista
 ```
 
 
 ## Llistats de codi
 
-La propietat `codeStyle` fixa l'aspecte dels llistats de codi, és a dir, dels blocs ```` ``` ```` i `~~~` del text (vegeu [Format del document › Blocs de codi](/ca/docs/document-format#blocs-de-codi)), i també del codi en línia quan se li demana una lletra de codi. Un llistat es compon línia a línia tal com està escrit, amb una lletra monoespaiada, dins d'una caixa: cap línia no es parteix amb guionet ni es justifica, cada espai conserva l'amplada i un tabulador avança fins a la tabulació següent. La caixa es construeix amb el mateix mecanisme que la d'un `:::callout`, de manera que un llistat es pot dividir entre línies per diverses columnes i pàgines, cada part en una caixa pròpia, i un bloc de codi dins d'un requadre és una caixa niada. Totes les propietats són opcionals. Des de postext 1.23.
+Quan un llibre tècnic, un manual o una documentació inclou fragments de codi, necessita conservar exactament els espais, la indentació i l'alineació vertical. Amb `codeStyle` configures l'aspecte dels blocs delimitats amb ```` ``` ```` o `~~~` (vegeu [Format del document › Blocs de codi](/ca/docs/document-format#blocs-de-codi)), així com el codi en línia si vols compondre'l amb una lletra monoespaiada.
+
+Cada llistat es compon línia per línia dins d'una caixa sense justificació ni partició de mots: cada espai manté la seva amplada real i els tabuladors salten a la parada següent. Com que la caixa utilitza el mateix motor que `:::callout`, un llistat llarg es pot dividir automàticament entre columnes i pàgines (cadascuna amb la seva caixa), i un bloc de codi dins d'un requadre s'hi nia sense problemes. Totes les propietats són opcionals. Des de postext 1.23.
 
 ```ts
 const config: PostextConfig = {
@@ -847,200 +866,202 @@ const config: PostextConfig = {
       <td><code>blocks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Interpreta com a blocs de codi els blocs delimitats amb accents greus o amb titlles. Amb <code>false</code>, la línia d'obertura i les línies del bloc es llegeixen com a Markdown, com feia postext 1.22; una configuració desada abans de la 1.23 amb algun bloc d'aquests al text rep aquest valor (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>).</td>
+      <td>Interpreta com a llistats de codi els blocs delimitats amb accents greus o titlles. Amb <code>false</code>, tant la línia d'obertura com el contingut es llegeixen com a Markdown normal, tal com feia postext 1.22; les configuracions desades abans de la 1.23 que ja contenien blocs d'aquest tipus reben <code>false</code> automàticament (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>).</td>
     </tr>
     <tr>
       <td><code>indentedCode</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>També llegeix com a llistat una sèrie de línies sagnades quatre columnes (quatre espais o un tabulador) després d'una línia en blanc; a cada línia se li treuen aquestes quatre columnes. Desactivat per defecte: els textos de Postext sovint fan servir espais per sagnar, i les llistes niades tenen en compte els espais del principi.</td>
+      <td>Reconèixer també com a llistat un bloc de línies sagnades quatre columnes (quatre espais o un tabulador) després d'una línia en blanc, eliminant aquestes quatre columnes de cada línia. Ve desactivat per defecte perquè molts documents de Postext fan servir espais inicials i les llistes niades depenen de la indentació.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'Source Code Pro'</code></td>
-      <td>La lletra del codi. Una lletra monoespaiada manté les columnes alineades; per a comentaris en xinès o japonès, cal una lletra amb kanji (BIZ UDGothic), en què els caràcters d'amplada completa ocupen dues cel·les.</td>
+      <td>Família tipogràfica del codi. Una font monoespaiada manté les columnes alineades; si tens comentaris en xinès o japonès, tria una font amb kanji (com BIZ UDGothic), on cada caràcter d'amplada completa ocupa exactament dues cel·les.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.85em</code></td>
-      <td><code>em</code> és el cos del text principal.</td>
+      <td>Cos del codi; <code>em</code> es calcula sobre el cos del text principal.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code> / <code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>400</code> / <code>700</code></td>
-      <td>Els pesos del codi i dels elements en negreta.</td>
+      <td>Gruixos del codi normal i dels elements en negreta.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>la línia de la retícula del text principal</td>
-      <td>L'interlineat de les línies de codi; <code>em</code> és el cos del codi. Sense fixar, les línies cauen a la retícula de base.</td>
+      <td>Interlineat del llistat; <code>em</code> es mesura sobre el cos del codi. Si es deixa sense definir, cada línia s'ajusta a la retícula de base.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>El text que ve després d'un llistat torna a la retícula de base; <code>false</code> conserva el <code>marginBottom</code> exacte, com el d'un requadre.</td>
+      <td>Fa que el text següent torni a la retícula de base després del llistat; amb <code>false</code> es manté el <code>marginBottom</code> exacte, igual que en un requadre.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el color del text principal</td>
-      <td>El color del codi, que conserven els elements sense color propi.</td>
+      <td>Color base del codi, aplicat a tots els elements sense color de sintaxi propi.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>El fons de la caixa.</td>
+      <td>Activa i defineix el color de fons de la caixa.</td>
     </tr>
     <tr>
       <td><code>border</code></td>
       <td><code>&#123; enabled, color, width &#125;</code></td>
       <td>desactivada, <code>#cccccc</code>, <code>0.5pt</code></td>
-      <td>La vora de la caixa.</td>
+      <td>Vora exterior de la caixa.</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Cantonades arrodonides; cada part d'un llistat dividit les conserva, com una caixa partida.</td>
+      <td>Radi de les cantonades; si el llistat es divideix entre columnes o pàgines, cada fragment manté el radi, igual que un requadre dividit.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
       <td><code>0.6em</code> cadascun</td>
-      <td><code>em</code> és el cos del codi.</td>
+      <td>Marges interiors de la caixa; <code>em</code> és relatiu al cos del codi.</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code></td>
-      <td>L'espai de damunt i de sota de la caixa.</td>
+      <td>Espai vertical abans i després de la caixa.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page'</code></td>
       <td><code>'column'</code></td>
-      <td>Un llistat a l'amplada de la pàgina travessa totes les columnes d'una pàgina de diverses columnes, com una caixa <code>span: 'page'</code>. Un bloc de codi el fixa per a si mateix amb <code>span=page</code>.</td>
+      <td>Amb <code>'page'</code>, el llistat travessa totes les columnes d'una pàgina multicolumna, com una caixa <code>span: 'page'</code>. Un bloc concret pot activar-ho individualment amb <code>span=page</code>.</td>
     </tr>
     <tr>
       <td><code>tabSize</code></td>
       <td><code>number</code></td>
       <td><code>4</code></td>
-      <td>Un tabulador avança fins al múltiple següent d'aquest nombre de cel·les de caràcter (un caràcter d'amplada completa en compta dues). Continua sent un tabulador: el text copiat el conserva.</td>
+      <td>Cada tabulador avança fins al següent múltiple d'aquest nombre de cel·les (un caràcter d'amplada completa en compta dues). Al text subjacent continua sent un tabulador real, de manera que en copiar el codi es conserva intacte.</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
       <td><code>'wrap' | 'shrink' | 'clip'</code></td>
       <td><code>'wrap'</code></td>
-      <td>Què passa amb una línia més ampla que la caixa. <code>'wrap'</code>: es talla després de l'últim espai o signe de puntuació que hi cap (o entre dos caràcters si no n'hi ha cap), i la resta continua a sota, <code>wrapIndent</code> cel·les més endins, després de <code>wrapMarker</code>; si és possible un altre tall, una part d'un llistat dividit no comença mai amb una d'aquestes continuacions. <code>'shrink'</code>: tot el llistat es compon més petit fins que hi cap la línia més ampla, com a màxim fins a <code>minFontScale</code>, i el que tot i així no hi cap es parteix. <code>'clip'</code>: la línia s'atura a la vora interior de la caixa, i els caràcters que la sobrepassen no s'imprimeixen. Cada cas genera un avís <code>codeOverflow</code>.</td>
+      <td>Comportament quan una línia sobrepassa l'amplada de la caixa. <code>'wrap'</code> talla la línia després de l'últim espai o signe de puntuació que hi cap (o entre dos caràcters si no n'hi ha) i situa la continuació a sota, sagnada <code>wrapIndent</code> cel·les i precedida de <code>wrapMarker</code>; sempre que hi hagi un altre punt de tall possible, una divisió entre pàgines mai no comença amb una línia de continuació. <code>'shrink'</code> redueix el cos de tot el llistat fins que hi càpiga la línia més ampla, amb el límit de <code>minFontScale</code>, i talla les línies que encara sobrin. <code>'clip'</code> retalla la línia a la vora interior i omet els caràcters que sobresurten. Qualsevol d'aquests casos emet l'avís <code>codeOverflow</code>.</td>
     </tr>
     <tr>
       <td><code>wrapIndent</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>El sagnat de la resta d'una línia partida, en cel·les de caràcter.</td>
+      <td>Sagnat de les línies de continuació quan <code>overflow</code> és <code>'wrap'</code>, expressat en cel·les de caràcter.</td>
     </tr>
     <tr>
       <td><code>wrapMarker</code></td>
       <td><code>string</code></td>
       <td><code>'»'</code></td>
-      <td>Va dins d'aquest sagnat, amb el color dels números de línia; no forma part del text (quan es copia, queda fora, i un PDF etiquetat el pinta com a artefacte). <code>''</code> no en posa cap. <code>↪</code> no és a la majoria de lletres de codi, i s'hi imprimeix com un quadre buit.</td>
+      <td>Marca visual que apareix dins del sagnat de continuació amb el color dels números de línia. No forma part del text seleccionable (no es copia i, en PDF etiquetat, es marca com a artefacte). Posa-hi <code>''</code> per suprimir-la. Evita <code>↪</code>, ja que poques fonts de codi el contenen i sol imprimir-se com un quadre buit.</td>
     </tr>
     <tr>
       <td><code>minFontScale</code></td>
       <td><code>number</code></td>
       <td><code>0.8</code></td>
-      <td>Amb <code>'shrink'</code>, la fracció més petita de <code>fontSize</code> a què es compon un llistat.</td>
+      <td>Factor d'escala mínim respecte de <code>fontSize</code> quan <code>overflow</code> és <code>'shrink'</code>.</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Numera les línies de tots els llistats, en un marge davant del codi. Cada bloc de codi pot fixar el seu valor amb <code>lineNumbers</code>, <code>lineNumbers=false</code> i <code>start=N</code>. La continuació d'una línia partida no porta número. Els números es componen al costat del text, no a dins: el visor HTML els amaga de la selecció i de les tecnologies d'assistència, i un PDF etiquetat els pinta com a artefactes.</td>
+      <td>Mostra números de línia en un marge a l'esquerra de tots els llistats. Cada bloc individual pot sobrescriure-ho amb <code>lineNumbers</code>, <code>lineNumbers=false</code> i <code>start=N</code>. Les línies de continuació no porten número. Els números queden fora del flux de text: el visor HTML els exclou de la selecció i de les tecnologies d'assistència, i el PDF etiquetat els marca com a artefactes.</td>
     </tr>
     <tr>
       <td><code>lineNumberColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#8a8a8a</code></td>
-      <td>El color dels números (i el de la marca de continuació).</td>
+      <td>Color dels números de línia i de la marca de continuació (<code>wrapMarker</code>).</td>
     </tr>
     <tr>
       <td><code>lineNumberGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>L'espai entre el número més ample i el codi; <code>em</code> és el cos del codi.</td>
+      <td>Separació entre el número més ample i l'inici del codi; <code>em</code> es mesura sobre el cos del codi.</td>
     </tr>
     <tr>
       <td><code>highlightBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fff4c2</code></td>
-      <td>La banda, d'un costat a l'altre de la caixa, darrere de les línies que un bloc de codi indica amb <code>highlight="3,5-7"</code>.</td>
+      <td>Color de la banda horitzontal, d'extrem a extrem de la caixa, darrere de les línies ressaltades amb <code>highlight="3,5-7"</code>.</td>
     </tr>
     <tr>
       <td><code>keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Com el d'un estil de requadre: <code>false</code> divideix entre línies un llistat més alt que l'espai que queda; <code>true</code> el fa passar sencer, i només el divideix quan és més alt que una columna.</td>
+      <td>Funciona igual que en un requadre: amb <code>false</code>, un llistat que no cap a la columna es divideix entre línies; amb <code>true</code>, salta sencer a la columna següent i només es divideix si supera l'alçada d'una columna completa.</td>
     </tr>
     <tr>
       <td><code>splitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>El mínim de línies a cada costat d'una divisió, perquè cap part no tingui una sola línia.</td>
+      <td>Nombre mínim de línies a cada banda d'un salt de columna o de pàgina, per evitar fragments d'una sola línia.</td>
     </tr>
     <tr>
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Repeteix el títol al principi de cada part, amb el sufix «(cont.)» de la llengua del document.</td>
+      <td>Repeteix el títol del llistat al començament de cada fragment quan es divideix, afegint-hi el sufix «(cont.)» en la llengua del document.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code> / <code>continuesMarker</code></td>
       <td><code>boolean</code> / <code>string</code></td>
       <td><code>false</code> / «Continua»</td>
-      <td>Una indicació sota l'última línia d'una part que continua.</td>
+      <td>Mostra un avís sota l'última línia d'un fragment quan el llistat continua a la columna o pàgina següent.</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>CalloutTitleStyleConfig</code></td>
       <td>la lletra del codi, en negreta, a 0,9 del seu cos</td>
-      <td>La fila de títol que imprimeix el <code>title</code> d'un bloc de codi (els camps són a <a href="/ca/docs/configuration-callouts#estils-de-requadre">Estils de requadre</a>).</td>
+      <td>Estil de la barra de títol quan el bloc defineix <code>title</code> (consulta tots els camps a <a href="/ca/docs/configuration-callouts#estils-de-requadre">Estils de requadre</a>).</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>CalloutLabelConfig</code></td>
       <td>cap</td>
-      <td>Si es fixa, el títol s'imprimeix en una pestanya sobre la vora superior de la caixa (amb la lletra i el cos del codi, llevat que la pestanya en tingui uns de propis).</td>
+      <td>Si es configura, el títol es dibuixa dins d'una pestanya sobre la vora superior de la caixa (heretant la lletra i el cos del codi, tret que la pestanya en defineixi de propis).</td>
     </tr>
     <tr>
       <td><code>highlight</code></td>
       <td><code>'builtin' | 'none'</code></td>
       <td><code>'builtin'</code></td>
-      <td>Acoloreix els elements amb l'analitzador integrat (i qualsevol ressaltador registrat); <code>'none'</code> compon tots els llistats en <code>color</code>.</td>
+      <td>Acoloreix la sintaxi amb l'analitzador integrat (o amb un ressaltador personalitzat); amb <code>'none'</code>, tots els llistats es pinten en <code>color</code>.</td>
     </tr>
     <tr>
       <td><code>tokens</code></td>
       <td><code>Partial&lt;Record&lt;CodeTokenKind, &#123; color?, bold?, italic? &#125;&gt;&gt;</code></td>
       <td>una paleta discreta</td>
-      <td>L'aspecte de cada tipus d'element, combinat tipus per tipus amb els valors per defecte (vegeu més avall). Un color vinculat a la paleta canvia amb <code>colorPalette</code> i amb la paleta d'una part.</td>
+      <td>Personalitza l'estil de cada tipus de token, fusionat un per un amb els valors per defecte (vegeu la taula següent). Si vincules un color a la paleta del llibre, s'actualitza automàticament amb <code>colorPalette</code> i amb la paleta de cada part.</td>
     </tr>
     <tr>
       <td><code>inline</code></td>
       <td><code>InlineCodeStyleConfig</code></td>
       <td>sense fixar</td>
-      <td>El codi en línia en una lletra de codi (vegeu més avall). Sense fixar, el codi en línia es compon en la lletra del text, com abans de la 1.23.</td>
+      <td>Estil del codi en línia en lletra monoespaiada (vegeu més avall). Si no es defineix, el codi entre accents greus manté la lletra del text, com abans de la 1.23.</td>
     </tr>
   </tbody>
 </table>
 
 ### Colors de sintaxi
 
-Un petit analitzador integrat al motor identifica els elements de `js` i `ts` (`javascript`, `jsx`, `typescript`, `tsx`), `json`, `python`, `bash` (`sh`, `zsh`, `shell`), `console` (una sessió de terminal), `css`, `html` i `xml` (`svg`), `markdown` i `sql`; un llistat en qualsevol altre llenguatge, o sense llenguatge, es compon en `color`. Llegeix el llistat sencer, de manera que un comentari o una cadena que ocupa diverses línies continua sent un sol element. En un llistat `console`, una línia que comença amb un indicador d'ordres (`$ `, `% `, `# `, `> `, `>>> `, `PS …> `) és el que ha escrit l'usuari (`prompt`), i totes les altres són el que han imprès els programes (`output`).
+El motor integra un analitzador lleuger que reconeix `js` i `ts` (`javascript`, `jsx`, `typescript`, `tsx`), `json`, `python`, `bash` (`sh`, `zsh`, `shell`), `console` (sessions de terminal), `css`, `html` i `xml` (`svg`), `markdown` i `sql`. Qualsevol altre llenguatge —o un bloc sense etiqueta de llenguatge— es compon directament en `color`. L'analitzador recorre tot el bloc d'una vegada, així que els comentaris i les cadenes multilínia conserven el seu tipus de principi a fi.
+
+En els blocs marcats com a `console`, tota línia que comenci amb un indicador d'ordres (`$ `, `% `, `# `, `> `, `>>> `, `PS …> `) s'identifica com a entrada de l'usuari (`prompt`), mentre que la resta de línies es classifiquen com a sortida del programa (`output`).
 
 <table>
   <thead>
@@ -1066,7 +1087,7 @@ Un petit analitzador integrat al motor identifica els elements de `js` i `ts` (`
   </tbody>
 </table>
 
-Una aplicació amfitriona connecta el seu propi ressaltador (Shiki, Prism, highlight.js) amb `registerCodeHighlighter`. Les configuracions són dades serialitzables, així que la funció es registra al motor, no s'escriu a `codeStyle`:
+Si necessites suport per a altres llenguatges o una gramàtica completa, l'aplicació amfitriona pot connectar el seu propi ressaltador (Shiki, Prism, highlight.js) amb `registerCodeHighlighter`. Com que les configuracions han de ser dades serialitzables, la funció es registra directament al motor i no dins de `codeStyle`:
 
 ```ts
 import { registerCodeHighlighter } from 'postext';
@@ -1078,11 +1099,13 @@ registerCodeHighlighter('rust', (code) => code.split('\n').map((line) => [
 registerCodeHighlighter('*', null); // treu el registrat per a tots els llenguatges
 ```
 
-Un ressaltador registrat per a un llenguatge té preferència sobre un de registrat per a `'*'`, i aquest, sobre l'analitzador integrat. Un tram indica un tipus d'element `token` (amb el color que fixa `tokens`) o un `color` propi (un hexadecimal CSS). Es descarta el ressaltador que retorna `undefined`, que llança una excepció o que retorna línies que, unides, no reprodueixen les del llistat. La composició consulta el registre en compondre cada llistat: registra el ressaltador abans de compondre i, si fas servir un web worker (el Sandbox compon en un), dins del worker.
+Pel que fa a la prioritat, un ressaltador registrat per a un llenguatge concret preval sobre el registrat per a `'*'`, i aquest preval sobre l'analitzador integrat. Cada tram pot retornar un tipus `token` (que prendrà l'estil de `tokens`) o un `color` propi en format hexadecimal CSS.
+
+Si un ressaltador retorna `undefined`, llança una excepció o retorna un text que no coincideix fidelment amb les línies originals, el motor el descarta amb seguretat. Tingues en compte que el registre es consulta en el moment de compondre cada llistat: registra el ressaltador abans d'iniciar la composició i, si el motor corre dins d'un web worker (com fa el Sandbox), fes-ho dins del worker.
 
 ### Codi en línia
 
-`codeStyle.inline` compon el text entre accents greus en una lletra de codi, dins d'una caixa com la d'un xip. Una línia pot tallar el codi en un espai o després d'un guionet situat entre una lletra o una xifra i una lletra: la caixa es talla en dues i no s'hi afegeix res. Els espais del codi conserven l'amplada de la lletra de codi, i la justificació de la línia no els estira. Sense fixar, el codi en línia conserva la lletra del text.
+Amb `codeStyle.inline` pots compondre el text entre accents greus amb una lletra monoespaiada i, opcionalment, dins d'una caixa similar a un xip. A diferència d'un xip, però, el codi en línia es pot partir entre línies en un espai o després d'un guionet situat entre una lletra o xifra i una lletra (la caixa es divideix en dues sense afegir-hi cap signe). Els espais interiors mantenen l'amplada pròpia de la font de codi i la justificació no els estira mai. Si no configures `inline`, el codi en línia conserva la tipografia del text.
 
 <table>
   <thead>
@@ -1094,28 +1117,30 @@ Un ressaltador registrat per a un llenguatge té preferència sobre un de regist
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td><code>codeStyle.fontFamily</code></td><td>La lletra.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>0.9em</code></td><td><code>em</code> és el cos del text que l'envolta.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>el del text</td><td></td></tr>
-    <tr><td><code>bold</code> / <code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>S'afegeixen a les marques que ja té el text (el codi dins d'una negreta va en negreta).</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>cap</td><td>Un fons darrere del tram.</td></tr>
-    <tr><td><code>borderColor</code> / <code>borderWidth</code></td><td><code>ColorValue</code> / <code>Dimension</code></td><td>cap / <code>0.5pt</code></td><td>Un contorn.</td></tr>
-    <tr><td><code>borderRadius</code></td><td><code>Dimension</code></td><td><code>0.2em</code></td><td><code>em</code> és el cos del tram.</td></tr>
-    <tr><td><code>paddingX</code> / <code>paddingY</code></td><td><code>Dimension</code></td><td><code>0.2em</code> amb fons o contorn, i si no <code>0</code> / <code>0.1em</code></td><td>L'espai dins del fons; el farciment vertical es pinta fora de la caixa de la línia.</td></tr>
-    <tr><td><code>otherScripts</code></td><td><code>'text' | 'code'</code></td><td><code>'text'</code></td><td>La lletra dels caràcters àrabs, hebreus i CJK del codi: la del text (<code>'text'</code>), perquè poques lletres de codi els tenen, o la de codi (<code>'code'</code>), si en té.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td><code>codeStyle.fontFamily</code></td><td>Família tipogràfica del codi en línia.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>0.9em</code></td><td>Cos del codi; <code>em</code> es mesura sobre el text que l'envolta.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>el del text</td><td>Color del text del codi.</td></tr>
+    <tr><td><code>bold</code> / <code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Se sumen a les marques existents (per exemple, codi dins d'una negreta surt en negreta).</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>cap</td><td>Color de fons darrere del tram.</td></tr>
+    <tr><td><code>borderColor</code> / <code>borderWidth</code></td><td><code>ColorValue</code> / <code>Dimension</code></td><td>cap / <code>0.5pt</code></td><td>Color i gruix del contorn.</td></tr>
+    <tr><td><code>borderRadius</code></td><td><code>Dimension</code></td><td><code>0.2em</code></td><td>Radi de les cantonades; <code>em</code> es mesura sobre el cos del tram.</td></tr>
+    <tr><td><code>paddingX</code> / <code>paddingY</code></td><td><code>Dimension</code></td><td><code>0.2em</code> amb fons o contorn, i si no <code>0</code> / <code>0.1em</code></td><td>Marges interiors de la caixa; el farciment vertical es pinta fora de la caixa de línia per no alterar l'interlineat.</td></tr>
+    <tr><td><code>otherScripts</code></td><td><code>'text' | 'code'</code></td><td><code>'text'</code></td><td>Família emprada per als caràcters àrabs, hebreus i CJK dins del codi: <code>'text'</code> usa la del text principal (recomanat, ja que poques fonts de codi els cobreixen) i <code>'code'</code> força la font de codi si els inclou.</td></tr>
   </tbody>
 </table>
 
 ### Com es compon un llistat
 
-- **Una línia per cada línia del codi font.** Les línies es construeixen amb els avanços propis de la lletra del codi, no amb el tall de paràgrafs: els espais conserven l'amplada, les sèries d'espais es mantenen i els espais del principi fan de sagnat. Un llistat en un llibre de dreta a esquerra es llegeix d'esquerra a dreta, amb les línies compostes des del costat oposat de la caixa, com una cita d'esquerra a dreta, i els números al marge esquerre. En un llibre vertical, un llistat segueix el flux vertical (amb el text llatí ajagut, com el compon el text vertical) i no porta números de línia.
-- **Divisió.** Un llistat més alt que l'espai que queda es divideix entre línies per diverses columnes i pàgines, cada part dins d'una caixa pròpia, sense deixar mai menys de `splitMinLines` línies a cap costat; la continuació d'una línia partida es queda amb la línia si és possible un altre tall.
-- **Sortides.** El canvas, el visor HTML i el PDF pinten les línies i la caixa tal com s'han compost. El visor HTML conserva els espais (`white-space: pre`), de manera que, en seleccionar-lo, es copia el llistat amb el sagnat i un salt de línia després de cada línia del codi font, sense números ni marques de continuació. Un PDF etiquetat compon cada llistat com un paràgraf que conté un element `Code`, amb glifs d'espai reals, i els números i les marques de continuació com a artefactes. L'EPUB adaptable escriu `<pre><code class="language-…">` amb els colors dels elements i un full d'estil a partir de `codeStyle`; l'EPUB de maquetació fixa és el de la impressió.
-- **Fonts.** El Sandbox i `configFontFamilies` carreguen la lletra del codi quan el text té algun bloc de codi (o la configuració té una secció `codeStyle`), en els pesos normal i negreta, en rodona i en cursiva; el PDF incrusta les fonts que fan servir les línies.
+- **Una línia per cada línia del codi font**. Les línies es mesuren amb els avanços exactes de la font monoespaiada, sense el tall habitual de paràgrafs: els espais mantenen la seva amplada i els espais inicials actuen com a sagnat. En un llibre de dreta a esquerra, el codi continua llegint-se d'esquerra a dreta —alineat des del costat oposat de la caixa, com una cita LTR— amb els números de línia al marge esquerre. En composició vertical, el llistat segueix el flux vertical (amb el text llatí ajagut) i no mostra números de línia.
+- **Divisió entre columnes i pàgines**. Un llistat que supera l'espai disponible es parteix entre línies, dibuixant una caixa pròpia per a cada fragment i respectant sempre el mínim de `splitMinLines` línies a cada banda; sempre que hi hagi alternativa, una línia partida no es trenca entre la primera part i la seva continuació.
+- **Sortides**. El llenç, el visor HTML i el PDF reprodueixen amb fidelitat les línies i la caixa. El visor HTML fa servir `white-space: pre`, així que en copiar el llistat s'obtenen exactament la indentació i els salts de línia originals, sense números ni marques de continuació. En un PDF etiquetat, cada llistat s'estructura com un paràgraf amb un element `Code` i glifs d'espai reals, mentre els números i les marques de continuació es marquen com a artefactes. L'EPUB adaptable emet `<pre><code class="language-…">` amb el full d'estil i els colors de `codeStyle`, mentre que l'EPUB de maquetació fixa reprodueix la pàgina impresa.
+- **Càrrega de fonts**. Tant el Sandbox com `configFontFamilies` carreguen automàticament la font del codi (en normal i negreta, rodona i cursiva) sempre que el document contingui blocs de codi o una secció `codeStyle`; el PDF només incrusta les variants efectivament utilitzades.
 
 ## Parts
 
-La propietat `parts` configura les pàgines separadores de part que un document obre amb un contenidor `:::part{number="…" title="…"}`: la pàgina «Part I — Fonaments» que agrupa una sèrie de capítols. Una part ocupa sempre una pàgina pròpia: el contenidor salta a una pàgina nova amb la paritat configurada, la converteix en una pàgina d'una sola columna amb una àrea de text definida per `parts.margins`, compon el disseny d'obertura sobre tota la pàgina i torna a saltar després de la línia de tancament perquè el capítol següent (amb el seu propi `breakBefore.parity`) comenci en una pàgina neta. Amb els valors per defecte d'H1, això dona la seqüència clàssica: pàgina de part en una pàgina senar, pàgina parella en blanc i capítol a la pàgina senar següent.
+Els llibres extensos solen agrupar els capítols en grans blocs anunciats per una portadella —com «Part I — Fonaments». La propietat `parts` configura aquestes pàgines separadores, que s'introdueixen al Markdown amb el contenidor `:::part{number="…" title="…"}`.
+
+Cada part ocupa una pàgina dedicada: el contenidor salta a una pàgina nova amb la paritat indicada, hi crea una columna única delimitada per `parts.margins`, compon el disseny d'obertura sobre tota la pàgina i torna a saltar després del tancament `:::` perquè el capítol següent arrenqui net segons el seu propi `breakBefore.parity`. Amb la configuració per defecte de l'H1, el resultat és la seqüència editorial clàssica: portadella en pàgina senar, revers parell en blanc i primer capítol a la senar següent.
 
 ```ts
 const config: PostextConfig = {
@@ -1166,89 +1191,91 @@ const config: PostextConfig = {
       <td><code>page</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Si un <code>:::part</code> obre una portadella. Amb <code>false</code>, no s'obre cap pàgina ni es compon el contingut del bloc: el número, el títol i la paleta de la part s'apliquen a partir del contingut següent, sense salt propi. Ús típic: <code>htmlViewer.overrides.parts.page: false</code>, una edició en pantalla sense portadelles.</td>
+      <td>Controla si <code>:::part</code> genera una portadella. Amb <code>false</code>, no s'obre cap pàgina ni es compon el contingut interior del bloc, però el número, el títol i la paleta de la part continuen vigents des del contingut següent sense salt propi. Molt pràctic a <code>htmlViewer.overrides.parts.page: false</code> per a una edició en pantalla sense portadelles.</td>
     </tr>
     <tr>
       <td><code>breakBefore.parity</code></td>
       <td><code>HeadingBreakParity</code></td>
       <td><code>'odd'</code></td>
-      <td>Paritat de la pàgina on s'obre la part. Té els mateixos valors i les mateixes regles sobre a qui pertanyen les pàgines en blanc que el <a href="/ca/docs/configuration-headings#salt-de-pàgina-previ">breakBefore</a> dels encapçalaments: una pàgina en blanc inserida per obtenir la paritat pertany a la part (el seu <code>{'{partTitle}'}</code> ja correspon a la part nova); la pàgina separadora obligatòria de <code>'always-*'</code> pertany al contingut anterior.</td>
+      <td>Paritat de la pàgina on arrenca la part. Segueix exactament els mateixos valors i regles de pertinença de pàgines en blanc que el <a href="/ca/docs/configuration-headings#salt-de-pàgina-previ">breakBefore</a> dels encapçalaments: una pàgina en blanc inserida per paritat pertany a la part nova (el seu <code>{'{partTitle}'}</code> ja reflecteix la nova part), mentre que la separadora obligatòria de <code>'always-*'</code> pertany al contingut anterior.</td>
     </tr>
     <tr>
       <td><code>breakAfter.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Passa a una pàgina nova el contingut que ve després de la línia de tancament. Amb <code>false</code>, continua a la columna única de la pàgina de part.</td>
+      <td>Envia el contingut posterior al tancament <code>:::</code> a una pàgina nova. Amb <code>false</code>, continua directament a la columna única de la pàgina de part.</td>
     </tr>
     <tr>
       <td><code>breakAfter.parity</code></td>
       <td><code>HeadingBreakParity</code></td>
       <td><code>'any'</code></td>
-      <td>Paritat d'aquesta pàgina nova. Deixa-la en <code>'any'</code> perquè el <code>breakBefore.parity</code> del capítol següent decideixi si cal una pàgina parella en blanc. El salt s'aplica en col·locar el bloc següent, així que una part que tanca el document no deixa una pàgina buida al final.</td>
+      <td>Paritat de la pàgina següent. Deixar-ho en <code>'any'</code> permet que sigui el <code>breakBefore.parity</code> del capítol següent qui decideixi si cal un revers en blanc. Com que el salt s'aplica només en col·locar el bloc següent, una part al final del document no deixa mai una pàgina buida sobrant.</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
       <td>marges de pàgina</td>
-      <td>Àrea de text de la pàgina de part: la columna única per on corren els blocs de dins del contenidor. Cada costat que no es defineix hereta el marge de pàgina; <code>mirror</code> intercanvia l'interior i l'exterior a les pàgines parelles exactament com els marges de pàgina.</td>
+      <td>Àrea de text de la pàgina de part: la columna única on flueixen els blocs de dins del contenidor. Els costats sense definir hereten els marges de pàgina, i <code>mirror</code> intercanvia interior i exterior a les pàgines parelles de la mateixa manera.</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>DesignSlot</code></td>
       <td>buit</td>
-      <td>Disseny d'obertura. El seu contenidor és la <strong>caixa de tall</strong> de la pàgina, així que els ancoratges al contenidor i a <code>'page'</code> coincideixen, i <code>'bleed'</code> arriba fins a la sang quan les marques de tall estan activades. És purament decoratiu: no reserva mai espai per al text; augmenta <code>margins.top</code> perquè el text no se superposi al disseny. Si és buit, es genera un text per defecte, <code>{'{number} {titleText}'}</code>, amb la tipografia de l'H1 a la cantonada superior esquerra de l'àrea de text i el <code>numberSeparator</code> de l'H1 entre el número i el títol.</td>
+      <td>Disseny d'obertura de la portadella. El seu contenidor és la <strong>caixa de tall</strong> de la pàgina —de manera que els ancoratges al contenidor i a <code>'page'</code> coincideixen, i <code>'bleed'</code> arriba fins a la sang quan hi ha marques de tall actives. Com que és purament decoratiu i no reserva espai al flux, ajusta <code>margins.top</code> perquè el text del contenidor no s'hi superposi. Si el deixes buit, es dibuixa per defecte <code>{'{number} {titleText}'}</code> amb la tipografia i el <code>numberSeparator</code> de l'H1 a la cantonada superior esquerra de l'àrea de text.</td>
     </tr>
     <tr>
       <td><code>versoDesign</code></td>
       <td><code>DesignSlot</code></td>
       <td>buit</td>
-      <td>Disseny de la pàgina parella en blanc que segueix la pàgina de part (el revers del full separador): el mateix contenidor i els mateixos marcadors que <code>design</code>. Deixa'l buit per a una pàgina parella llisa. Només es pinta quan la pàgina que segueix la de part queda en blanc, cosa que requereix un salt amb paritat: consulta <a href="#el-disseny-del-verso">El disseny del verso</a> més avall.</td>
+      <td>Disseny de la pàgina parella en blanc que segueix la portadella (el revers del full separador), amb el mateix contenidor i marcadors que <code>design</code>. Deixa'l buit si prefereixes un revers llis. Només es pinta quan aquesta pàgina queda efectivament en blanc a causa d'un salt amb paritat (vegeu <a href="#el-disseny-del-verso">El disseny del verso</a>).</td>
     </tr>
     <tr>
       <td><code>bodyStyle.fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>color</code>, <code>textAlign</code></td>
       <td>com a <code>bodyText</code></td>
       <td>hereten de <code>bodyText</code></td>
-      <td>Tipografia dels paràgrafs, les cites i els elements de llista de dins del contenidor. Els gruixos, els colors d'èmfasi i la partició de mots surten del text de cos.</td>
+      <td>Tipografia dels paràgrafs, cites i elements de llista dins del contenidor. Els gruixos, els colors d'èmfasi i la partició de mots s'hereten del text de cos.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.bulletColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>unorderedLists.color</code></td>
-      <td>Color dels pics de les llistes no ordenades de dins de la part.</td>
+      <td>Color dels pics de les llistes no ordenades dins de la part.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.numberColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>orderedLists.color</code></td>
-      <td>Color dels números de les llistes ordenades de dins de la part. Els números van sempre amb el gruix de negreta del text de cos, perquè una llista de capítols es llegeixi com un índex.</td>
+      <td>Color dels números de les llistes ordenades dins de la part. Els números s'imprimeixen sempre amb el gruix de negreta del text de cos perquè un sumari de capítols destaqui com un índex.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.unorderedLists</code></td>
       <td><code>UnorderedListsConfig</code></td>
       <td>—</td>
-      <td>Substitucions parcials que s'apliquen sobre les <code>unorderedLists</code> del document dins de la part, després de <code>bulletColor</code>. Els valors generals passen als nivells que els heretaven; les entrades de <code>levels</code> només s'apliquen al seu nivell.</td>
+      <td>Sobreescriptures parcials sobre les <code>unorderedLists</code> del document dins de la part, aplicades després de <code>bulletColor</code>. Els valors globals s'estenen als nivells que els hereten, mentre que les entrades de <code>levels</code> afecten només el seu nivell.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.orderedLists</code></td>
       <td><code>OrderedListsConfig</code></td>
       <td>—</td>
-      <td>Substitucions parcials que s'apliquen sobre les <code>orderedLists</code> del document dins de la part, després de <code>numberColor</code> i del gruix de negreta: per exemple, un <code>separator</code> <code>'•'</code> amb una <code>separatorFontFamily</code> i un <code>separatorColor</code> propis per a la llista de capítols d'una obertura de part.</td>
+      <td>Sobreescriptures parcials sobre les <code>orderedLists</code> del document dins de la part, aplicades després de <code>numberColor</code> i del gruix de negreta —per exemple, per usar un <code>separator</code> <code>'•'</code> amb <code>separatorFontFamily</code> i <code>separatorColor</code> propis a la llista de capítols.</td>
     </tr>
   </tbody>
 </table>
 
 ### Marcadors del disseny de part
 
-El disseny resol el conjunt de marcadors d'encapçalament amb els valors de la part: `{titleText}` és el `title` de la línia d'obertura; `{number}`, el `number` tal com s'ha escrit; `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}` i `{numberAlphaLower}` el tornen a formatar. El número s'interpreta com a decimal, com a numeral romà o com a numerals xinesos, amb les paraules del voltant o sense (`"IV"`, `"iv"`, `"4"`, `"４"`, `"四"`, `"卷四"` i `"第四卷"` donen `{numberDecimal}` = `4`), i en qualsevol altre cas aquests marcadors es resolen com a `''`. També hi ha disponibles `{partTitle}` / `{partNumber}`, `{chapterTitle}` / `{chapterNumber}` (el capítol anterior a la part), `{pageNumber}`, `{totalPages}`, `{bookTotalPages}` i els marcadors de metadades. `{attr.<key>}` llegeix els atributs de l'H1 del capítol actual.
+El disseny de part resol els mateixos marcadors que els encapçalaments, omplerts amb les dades de la part: `{titleText}` conté el `title` de la línia d'obertura i `{number}` el `number` literal, mentre que `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}` i `{numberAlphaLower}` en canvien el format. El número s'analitza tant en decimal com en xifres romanes o numerals xinesos, amb paraules al voltant o sense (`"IV"`, `"iv"`, `"4"`, `"４"`, `"四"`, `"卷四"` i `"第四卷"` produeixen `{numberDecimal}` = `4`; si no és reconeixible, aquests marcadors queden buits, `''`).
+
+També tens disponibles `{partTitle}` i `{partNumber}`, `{chapterTitle}` i `{chapterNumber}` (corresponents al capítol anterior a la part), `{pageNumber}`, `{totalPages}`, `{bookTotalPages}` i els marcadors de metadades. `{attr.<key>}` llegeix els atributs de l'H1 del capítol actual.
 
 ### El disseny del verso
 
-`versoDesign` decora la pàgina que segueix la de part quan aquesta pàgina no té contingut: el revers del full separador. La part per si sola no deixa mai aquesta pàgina en blanc. `breakAfter.parity` val `'any'` per defecte, així que el contingut de després del bloc comença a la pàgina següent, tret que alguna cosa demani una paritat:
+`versoDesign` decora el revers del full separador —la pàgina que segueix la portadella— sempre que quedi sense contingut. Per si sola, la part no genera mai una pàgina en blanc perquè `breakAfter.parity` val `'any'` per defecte. Cal que alguna regla demani una paritat concreta:
 
-- **El títol del capítol següent.** El `breakBefore` per defecte de l'H1 és `'always-odd'`, i `'odd'` fa el mateix després d'una pàgina de part senar: el capítol passa a la pàgina senar següent i la pàgina parella queda en blanc. El disseny de la pàgina parella es pinta.
-- **`parts.breakAfter: { enabled: true, parity: 'odd' }`.** La part mateixa demana la pàgina senar següent, faci el que faci el títol següent. Fes-lo servir quan els capítols puguin començar en qualsevol cara (`breakBefore.parity: 'any'`, o `breakBefore.enabled: false`).
+- **El títol del capítol següent**. El `breakBefore` per defecte de l'H1 és `'always-odd'` (i `'odd'` produeix el mateix efecte després d'una portadella senar): el capítol salta a la pàgina senar següent, el revers parell queda en blanc i s'hi pinta `versoDesign`.
+- **`parts.breakAfter: { enabled: true, parity: 'odd' }`**. La pròpia part exigeix que el contingut següent comenci en pàgina senar, independentment del títol que vingui després. Fes servir aquesta opció quan els capítols puguin començar a qualsevol cara (`breakBefore.parity: 'any'` o `breakBefore.enabled: false`).
 
-Sense cap dels dos, el capítol comença a la pàgina parella i no es dibuixa el disseny de pàgina parella. Amb `breakAfter.enabled: false`, el contingut continua a la mateixa pàgina de part. La pàgina parella agafa la paleta de la part, així que un `palette="band=#…"` a la línia d'obertura també en canvia els colors.
+Si no es dona cap d'aquests dos casos, el capítol arrenca directament al revers i `versoDesign` no es pinta (i amb `breakAfter.enabled: false`, el text continua a la mateixa portadella). El revers hereta la paleta de la part, de manera que un `palette="band=#…"` a la línia d'obertura també n'actualitza els colors.
 
 ```ts
 parts: {
@@ -1264,25 +1291,34 @@ parts: {
 }
 ```
 
-**Una part que tanca el seu capítol.** En un llibre maquetat capítol a capítol (el Sandbox, `buildBundle`), un bloc `:::part` pot ser un capítol per si sol, o el final d'un capítol. En aquest cas, la pàgina de part és l'última del capítol, i el capítol següent s'encarrega del que la part ha deixat pendent: aplica `breakAfter` abans del primer bloc i pinta `versoDesign` a la primera pàgina, si queda en blanc. Les pàgines surten igual que si tot el llibre fos un sol document. Després de la línia de tancament només hi pot haver directives que no col·loquen res (`:::numbering`, `:::space`); qualsevol altra cosa és contingut del capítol, que llavors fa el salt pel seu compte. Un capítol buit just després de la part és una pàgina pròpia: aquesta pàgina és la pàgina parella. Una aplicació amfitriona que maqueta els capítols pel seu compte obté aquesta informació de `continuationAfter()`, que retorna `afterPartPage: true` per a un capítol que acaba amb una part; passa-la a la `continuation` del capítol següent.
+**Una part que tanca el seu capítol**. En un llibre compost capítol a capítol (al Sandbox o amb `buildBundle`), un bloc `:::part` pot ser l'únic contingut d'un fitxer o situar-se al final d'un capítol. En aquest cas, la portadella tanca el capítol actual i el capítol següent rep el relleu: aplica `breakAfter` abans del seu primer bloc i pinta `versoDesign` a la primera pàgina si queda en blanc, produint exactament la mateixa paginació que en un document únic.
+
+Després de la línia `:::` només hi poden aparèixer directives sense sortida visual (`:::numbering`, `:::space`); qualsevol altre contingut pertany al mateix capítol i dispara el salt immediatament. Si el capítol següent és buit, ocupa una pàgina pròpia que fa de revers. Si la teva aplicació compon cada capítol pel seu compte, `continuationAfter()` retorna `afterPartPage: true` quan un capítol acaba en una part; passa aquest valor a la `continuation` del capítol següent.
 
 ### El contenidor `:::part`
 
-Una línia `:::part{number="…" title="…"}` obre la part, i una línia amb només `:::` la tanca; els dos atributs són opcionals (per defecte, `''`). Els blocs que hi ha entremig (normalment, la llista de capítols) corren per la columna única de la pàgina de part amb `bodyStyle`, a partir de `margins.top`; si el contingut és més llarg que la pàgina, continua en pàgines normals. La pàgina es classifica com a `role: 'part'` (`VDTPage.partInfo` en conté el número i el títol), de manera que els elements de capçalera i de peu de pàgina s'hi poden adreçar o se la poden saltar amb `pages: 'part'` / `pages: 'body'`; el backend PDF afegeix la part a l'esquema, per sobre dels seus capítols. Un contingut buit (`:::part{…}` seguit directament de `:::`) és el cas habitual i també genera la pàgina: dues parts seguides no comparteixen mai pàgina. Un `:::part` niat dins d'una altra part es converteix en una part de primer nivell.
+Una part s'obre amb `:::part{number="…" title="…"}` i es tanca amb `:::` (tots dos atributs són opcionals i per defecte valen `''`). Els blocs interiors —sovint una llista dels capítols de la part— corren per la columna única amb `bodyStyle`, començant a `margins.top`, i si excedeixen una pàgina continuen en pàgines normals. La pàgina rep el rol `role: 'part'` (amb `VDTPage.partInfo` informant-ne del número i del títol), de manera que les capçaleres i els peus s'hi poden adreçar o ometre-la amb `pages: 'part'` i `pages: 'body'`; el PDF afegeix la part a l'esquema de marcadors per sobre dels seus capítols. Un bloc buit (`:::part{…}` seguit de `:::`) és perfectament habitual i també obre pàgina —dues parts consecutives mai no comparteixen full—, i una part niada dins d'una altra es promou automàticament a primer nivell.
 
-Dos atributs més actuen sobre els capítols de la part. `style="<id>"` els compon en un dels estils de capítol del llibre (vegeu *Una part en un estil de capítol*, més avall). `page=false` (també `no`, `0` o `off`) no imprimeix portadella per a aquesta part, com fa `parts.page: false` amb totes: el cos del contenidor no es compon, i el número, el títol, la paleta i l'estil de la part regeixen des del contingut següent, sense salt propi. Serveix per a una part que continua sense portadella, com les pàgines finals d'un llibre les altres parts del qual en tenen. L'atribut només pot treure la pàgina: quan `parts.page` és `false`, cap línia `:::part` no n'obre cap.
+Hi ha dos atributs addicionals que governen els capítols de la part:
 
-Un tercer atribut, `palette="<id>=<hex>[, <id>=<hex>…]"`, dona a la part uns colors propis: a la pàgina de part i a totes les següents, fins a la part següent, cada color de disseny (capçalera, peu de pàgina, banda d'obertura, dissenys de la part i de la pàgina parella) vinculat a un d'aquests ids de paleta agafa el valor de la part en lloc del de la paleta del document. Així, les seccions d'un llibre canvien el color de la pestanya de la cantonada, del punt de la capçalera i de la banda d'obertura de capítol sense necessitat d'un segon disseny: `:::part{number="II" title="…" palette="band=#f6c297"}`. El flux de text també ho segueix: en aquestes mateixes pàgines, qualsevol color del flux igual al valor base d'una entrada de paleta substituïda (títols, colors de negreta, de cursiva i de referències, pics i números de llista, etiquetes i barres dels peus, text, filets i farciments de taules —capçalera, cos, files alternes i farciment propi d'una cel·la—, requadres —fons, vora, franja i títol— i xips —farciment, contorn i text—) agafa el valor de la part, de manera que un `headings.levels[1].color` vinculat a `band` compon els títols de cada secció amb el seu color. Les mostres de color en línia conserven el color que s'hi ha escrit. Els parells se separen amb comes, punts i comes o espais; `=` o `:` uneixen l'id i el color, i la `#` és opcional. Una part continua vigent després de la línia de tancament: `{partTitle}`, `{partNumber}` i la paleta segueixen el flux fins als capítols posteriors i, a través de `continuation.part`, que retorna `continuationAfter()`, fins als capítols compostos per separat, de manera que el segon capítol d'una secció mostra la secció a les capçaleres exactament igual que el primer.
+- `style="<id>"` aplica un dels estils de capítol del llibre a tots els capítols de la part (vegeu *Una part en un estil de capítol*, més avall).
+- `page=false` (també `no`, `0` o `off`) suprimeix la portadella només per a aquesta part, de forma anàloga a `parts.page: false`: no es compon el cos del bloc, però el número, el títol, la paleta i l'estil entren en vigor des del bloc següent sense salt de pàgina. És útil quan la secció final d'un llibre no porta portadella tot i que les altres sí. L'atribut només serveix per desactivar-la: si `parts.page` ja és `false`, cap `:::part` no obre pàgina.
 
-Dues entrades de la paleta poden compartir el valor base i, tot i així, tenir valors diferents en una part, quan la part en substitueix una i l'altra no, o quan els dona colors diferents. El valor per si sol no indica de quina entrada ve un color del flux, així que cada color del flux s'associa amb els paràmetres de què pot venir i agafa el valor al qual remeten aquests paràmetres. Es distingeixen:
+Un tercer atribut, `palette="<id>=<hex>[, <id>=<hex>…]"`, redefineix colors de paleta per a tota la part, des de la portadella fins a la part següent. Tant els elements de disseny (capçaleres, peus, bandes d'obertura, dissenys de part i de verso) com els colors vinculats a aquests identificadors canvien automàticament sense haver de duplicar plantilles: `:::part{number="II" title="…" palette="band=#f6c297"}`.
 
-- els colors del text d'un bloc: el color del text, els de negreta, de cursiva i de referències, el pic o el número de llista i el separador que segueix el número. Amb `bodyText.color` vinculat a `ink` i `bodyText.boldColor` vinculat a `accent`, tots dos `#1a1a1a`, una part amb `palette="accent=#b8413d"` canvia el color de les negretes i deixa igual el text; si el que es vincula a `accent` és `unorderedLists.color`, canvia el color dels pics i deixa igual el text dels elements;
-- cada nivell d'encapçalament, i cada estil d'encapçalament que fixa un color;
-- el text d'una fila de l'índex general, el número de la fila, el número de pàgina i el subtítol;
-- en cada estil de requadre, els farciments (fons, franja, pestanya), la vora, els filets (del marcador i de la pestanya) i el text (títol, icona, glif del marcador, text de la pestanya);
-- cada color de cada estil de taula, de xip i de peu. Un estil de taula amb nom es distingeix de `tableStyle`, i l'estil de peu d'un tipus de recurs, de `captionStyle`. El farciment propi d'una cel·la segueix el seu propi vincle.
+El flux de text també adopta la paleta de la part: en aquestes pàgines, qualsevol color del flux que coincideixi amb el valor base d'una entrada substituïda —encapçalaments, negretes, cursives, referències, pics i números de llista, etiquetes i barres de peus, text, filets i farciments de taula (capçalera, cos, files alternes i fons propis de cel·la), requadres (fons, vora, franja i títol) i xips (farciment, contorn i text)— adopta el nou color. Així, un `headings.levels[1].color` vinculat a `band` adapta automàticament els títols de cada secció. Les mostres de color en línia conserven sempre el color literal escrit al Markdown.
 
-Hi ha un cas que es resol per valor: paràmetres de llocs diferents que fixen el mateix color d'un bloc. Per exemple, `bodyText.color`, `bodyText.blockquote.color`, el `color` d'un estil de paràgraf i el `body.color` d'un estil de requadre fixen tots el color del text d'un bloc. Quan dos d'aquests paràmetres remeten a entrades que comparteixen el valor base i la part les separa, el color agafa la substitució (l'última escrita, si se substitueixen totes dues). Dona a aquestes entrades valors base propis.
+Els parells de `palette` se separen amb comes, punts i comes o espais, l'id i el color s'uneixen amb `=` o `:`, i el caràcter `#` és opcional. L'estat de la part (`{partTitle}`, `{partNumber}` i la paleta) persisteix després del tancament `:::` durant tots els capítols següents i es transmet entre capítols compostos per separat mitjançant `continuation.part` (retornat per `continuationAfter()`), garantint que les capçaleres del segon capítol mostrin exactament la mateixa secció que les del primer.
+
+Pot passar que dues entrades de la paleta comparteixin el mateix color base però es comportin diferent en una part (perquè la part només en substitueix una, o dona colors diferents a cadascuna). Com que el valor hexadecimal per si sol no n'indica l'origen, el motor associa cada color del flux al paràmetre concret d'on prové i distingeix:
+
+- els colors del text d'un bloc: color base, negreta, cursiva, referències, pic o número de llista i el separador posterior. Si `bodyText.color` està vinculat a `ink` i `bodyText.boldColor` a `accent`, tots dos `#1a1a1a`, una part amb `palette="accent=#b8413d"` canvia només les negretes; i si `unorderedLists.color` està vinculat a `accent`, canvia només els pics;
+- cada nivell d'encapçalament i cada estil d'encapçalament que defineixi un color propi;
+- cada element d'una fila de l'índex general: text, número de fila, número de pàgina i subtítol;
+- dins de cada estil de requadre: els farciments (fons, franja, pestanya), la vora, els filets (del marcador i de la pestanya) i el text (títol, icona, glif del marcador i text de la pestanya);
+- cada color de cada estil de taula, de xip i de peu —distingint els estils de taula amb nom de `tableStyle` i l'estil de peu de cada tipus de recurs de `captionStyle`. El farciment individual d'una cel·la segueix el seu propi vincle.
+
+Només queda un supòsit que es resol per valor: quan dos paràmetres d'orígens diferents fixen el mateix paper de color dins d'un bloc (per exemple, `bodyText.color`, `bodyText.blockquote.color`, el `color` d'un estil de paràgraf i el `body.color` d'un requadre). Si dos d'aquests paràmetres apunten a entrades amb el mateix color base i la part les separa, el color adopta la substitució (l'última declarada si se substitueixen totes dues). Per evitar ambigüitats, assigna valors base diferents a aquestes entrades.
 
 ```ts
 const resolved = resolvePartsConfig(config.parts, resolvedPage, resolvedBodyText, resolvedUnorderedLists, resolvedOrderedLists);

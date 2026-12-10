@@ -3,23 +3,27 @@
 export const metadata = {
   title: 'Composed pages',
   sidebarTitle: 'Composed pages',
-  description: 'How to write a composed page in Markdown: the page fence, opened with four colons, that chooses the template; frames and the slot attribute, which share content out among its frames; repeated slots and modules; and warnings for content that does not match the template or covers another frame',
+  description: 'How to author composed pages in Markdown using four-colon page fences, named frame slots, repeating card grids, modules, spreads, and overflow diagnostics.',
   lang: 'en',
   lastUpdated: '2026-10-21',
   readingTime: '41 min',
   order: 39,
-  plainSummary: "Some pages are not one column of running text but a set of boxes, like a page of a school textbook with a title band, a text and three coloured boxes with photos. Postext calls them composed pages. The shape of the page is a template in the configuration, and the Markdown only says which piece of text goes into which box. This page shows how to write that Markdown: the page fence, the frames, the slot names, cards repeated in a grid and blocks stacked as modules. It also lists the warnings Postext gives when the text and the template do not match.",
+  plainSummary: "Not every page is a single column of running text: school textbooks, magazines, and catalogues often arrange a title band, body copy, coloured boxes, and photographs into a structured layout. Postext calls these composed pages. You define the page geometry once as a template in your configuration, and your Markdown simply names which frame each piece of content belongs to. This guide covers the Markdown syntax—page fences, frames, slots, repeating card grids, and stackable modules—along with how pages handle text growth, overflow, and spreads. It also lists every warning Postext raises when your content and template do not match.",
 };
 
 # Composed pages
 
-**The template holds the form of the page; the Markdown holds its content and says which frame each piece goes to.**
+**The template defines the architecture of the page; the Markdown supplies the words and assigns each piece to a frame.**
 
-A composed page is laid out from a template defined in the configuration under `pageTemplates`: named frames (a title band, a text, a box with its photo), groups that move together, and a decoration. In the Markdown, the page is a fenced block that names its template and sends content to frames by name. Positions and sizes are never written in the Markdown, and the text is never written in the configuration, so a translation reuses the template with different words.
+A composed page is built from a template declared under `pageTemplates` in your configuration. That template holds the layout geometry: named frames (such as a title band, a body column, or a callout box paired with a photograph), groups that shift together as content grows, and page-level decoration. In your Markdown, you open a fenced block, name the template, and route each piece of content to a frame by slot name.
 
-This page covers the Markdown and how the page is set from it. The template itself (its frames, sizes, styles and decoration) is described in [Configuration › Composed pages](/en/docs/configuration-composed-pages). A document without composed pages lays out exactly as before.
+Because coordinates and dimensions never appear in the Markdown—and prose never lives in the configuration—a translation or regional edition can reuse the exact same template with different words.
+
+This guide focuses on authoring composed pages in Markdown and on how Postext typesets them. For designing the templates themselves (frames, sizing, styles, and decoration), see [Configuration › Composed pages](/en/docs/configuration-composed-pages). Documents without composed pages lay out exactly as before.
 
 <YouTubeVideo film="composedPages" />
+
+<Illustration name="ComposedPageAnatomy" data='{"title":"How template and Markdown combine into a composed page","desc":"The template defines frames and slots; Markdown supplies content by slot name; Postext composes the final page.","caption":"The template fixes frame geometry; your Markdown simply fills each slot by name.","templateTitle":"1. Template (config)","templateSub":"pageTemplates","markdownTitle":"2. Content (Markdown)","markdownSub":"::::page + :::frame","outputTitle":"3. Composed page","outputSub":"Resolved geometry","slotHeader":"slot: header","slotMain":"flow (main)","slotCard":"slot: box","slotPhoto":"slot: photo","plus":"+","equals":"composes"}' />
 
 ## The page fence
 
@@ -31,7 +35,7 @@ Las personas utilizan :chip[recursos]{style="clave"} que se obtienen de la natur
 ::::
 ```
 
-A composed page is written as a *page fence*: it opens with a line of **four colons** followed by `page` and its attributes, and closes with a bare line of the **same number of colons**. Inside, three-colon containers (`:::frame`, `:::callout`, `:::figure`, `:::columns`, `:::paper`) open and close as they always do, so a bare `:::` closes the innermost of them and never the page. A page opened with five colons (`:::::page`) closes with five; a line of four colons inside it is then ordinary text.
+A composed page is written inside a *page fence*. It opens with **four colons** followed by `page` and its attributes, and closes with a bare line of the **same number of colons**. Using four colons keeps the page cleanly distinct from three-colon containers inside it (`:::frame`, `:::callout`, `:::figure`, `:::columns`, `:::paper`), so a bare `:::` always closes the innermost container and never cuts the page short. If you open a page with five colons (`:::::page`), close it with five; any four-colon line inside becomes ordinary text.
 
 <table>
   <thead>
@@ -41,25 +45,25 @@ A composed page is written as a *page fence*: it opens with a line of **four col
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>template="…"</code></td><td>Required. The id of an entry of <code>pageTemplates</code>.</td></tr>
-    <tr><td><code>spread</code></td><td>The page is a spread of two facing pages (see <a href="#spreads">Spreads</a>). It must agree with the template's <code>spread</code>; otherwise the template wins and <code>spreadMismatch</code> reports it.</td></tr>
-    <tr><td><code>id="…"</code>, <code>#id</code></td><td>An anchor: a <code>:ref</code> to it prints the page number of the composed page.</td></tr>
-    <tr><td><code>palette="…"</code></td><td>Colours of this page's palette entries, as <code>entry=#hex</code> pairs separated by commas: <code>palette="tint=#f6c3d0"</code> for a page whose boxes take the topic's tint. Every palette-linked colour of its frames and decoration takes them, overriding the template's <code>palette</code>. Since postext 1.42.</td></tr>
-    <tr><td>a flag such as <code>frontmatter</code></td><td>An attribute a template element names in <code>when</code> or <code>unless</code>: <code>frontmatter</code> on a title page leaves off the folio and the band the template draws on body pages. Written alone it is set; so it is with any value but <code>false</code>. See <a href="/en/docs/configuration-composed-pages#drawn-when-the-page-says">Drawn when the page says</a>. Since postext 1.50.</td></tr>
-    <tr><td>any other</td><td>A value the template reads as <code>&#123;attr.name&#125;</code>, such as a background picture chosen page by page: <code>fondo="banda-retos"</code> with <code>resourceId: "&#123;attr.fondo&#125;"</code> in the decoration.</td></tr>
+    <tr><td><code>template="…"</code></td><td>Required. The id of an entry in <code>pageTemplates</code>.</td></tr>
+    <tr><td><code>spread</code></td><td>Marks the page as a two-page facing spread (see <a href="#spreads">Spreads</a>). It must agree with the template's <code>spread</code> setting; if they conflict, the template wins and Postext raises <code>spreadMismatch</code>.</td></tr>
+    <tr><td><code>id="…"</code>, <code>#id</code></td><td>Assigns an anchor to the page so a <code>:ref</code> pointing to it prints the composed page's page number.</td></tr>
+    <tr><td><code>palette="…"</code></td><td>Overrides this page's palette entries as comma-separated <code>entry=#hex</code> pairs—for example, <code>palette="tint=#f6c3d0"</code> to give every box on a unit opener its own topic tint. Every palette-linked colour in the page's frames and decoration updates accordingly, overriding the template's <code>palette</code>. Since postext 1.42.</td></tr>
+    <tr><td>a flag such as <code>frontmatter</code></td><td>Toggles template elements controlled by <code>when</code> or <code>unless</code>—for instance, setting <code>frontmatter</code> on a title page suppresses the folio and decorative band drawn on body pages. Writing the flag alone enables it, as does any value except <code>false</code>. See <a href="/en/docs/configuration-composed-pages#drawn-when-the-page-says">Drawn when the page says</a>. Since postext 1.50.</td></tr>
+    <tr><td>any other</td><td>Passes a custom value that the template can read via <code>&#123;attr.name&#125;</code>—such as picking a different background artwork per page with <code>fondo="banda-retos"</code> and <code>resourceId: "&#123;attr.fondo&#125;"</code> in the decoration.</td></tr>
   </tbody>
 </table>
 
-A composed page always starts a new page (or spread), and the text after its closing fence starts on the next one.
+A composed page always begins on a fresh page (or spread), and any text following its closing fence resumes on the page after it.
 
-The three-colon `:::page{split=…}` is a comic page (see [Comics](/en/docs/comics)) and keeps that meaning. A three-colon `:::page` that carries `template=` is still read as a comic page, and the warning `pageFenceLength` says that a composed page needs four colons.
+The three-colon `:::page{split=…}` syntax remains reserved for comic pages (see [Comics](/en/docs/comics)). If you write a three-colon `:::page` with `template=`, Postext still parses it as a comic page and emits a `pageFenceLength` warning reminding you that composed pages require four colons.
 
-When a fence is missing, the parser recovers without losing text:
+If a closing fence is accidentally omitted, the parser recovers gracefully without dropping your text:
 
-- a page left open runs to the end of the chapter and is reported as an unclosed container at its opening line;
-- a `::::page` line met while a page is open closes the open page there first (reported the same way);
-- the closing fence closes any frame or box still open inside the page, reporting each one;
-- a closing line with a different number of colons does not close the page: it stays in the text, where you can see it.
+- An unclosed page runs to the end of the chapter and is flagged as an unclosed container at its opening line.
+- Starting a new `::::page` while another page is still open closes the previous page first and reports the missing fence.
+- Closing a page automatically closes any frame or container still open inside it, reporting each one.
+- A closing line with the wrong number of colons does not close the page; it remains visible in the text so you can spot and fix it.
 
 ## Frames and slots
 
@@ -71,9 +75,9 @@ Hasta hace pocos años, lo más normal era pagar con dinero en **efectivo**…
 :::
 ```
 
-A **slot** names the frame a piece of content goes to: it matches the name of a frame in the template. `:::frame{slot="…"}` sends everything inside it to that frame. Its body is full Markdown: paragraphs, lists, headings, chips, `::resource` embeds, `:ref` references, footnotes, `:::columns` and nested callouts. `label` and `title` set the text of the frame's tab or title, as they do for a `:::callout`; the frame's look comes from the callout style the template gives it, and a piece can name a look of its own (see [Frame looks](#frame-looks)).
+A **slot** routes content to the matching named frame in the page template. Wrapping content in `:::frame{slot="…"}` sends everything inside—paragraphs, lists, headings, chips, `::resource` embeds, `:ref` cross-references, footnotes, `:::columns`, or nested callouts—into that frame. Just as with `:::callout`, `label` and `title` populate the frame's tab or heading. Its visual styling comes from the callout style assigned in the template, though an individual piece can also request its own colour look (see [Frame looks](#frame-looks)).
 
-A single block can name its own slot:
+When a frame only needs a single block, you can attach `slot` directly to that block instead of wrapping it in `:::frame`:
 
 <table>
   <thead>
@@ -84,26 +88,26 @@ A single block can name its own slot:
   </thead>
   <tbody>
     <tr><td>A heading</td><td><code>## Retos &#123;slot="retos-titulo"&#125;</code></td></tr>
-    <tr><td>A resource embed</td><td><code>::resource&#123;id="dinero-pago" slot="dinero-fotos"&#125;</code> (the two attributes, in any order)</td></tr>
+    <tr><td>A resource embed</td><td><code>::resource&#123;id="dinero-pago" slot="dinero-fotos"&#125;</code> (attributes can appear in any order)</td></tr>
     <tr><td>A code listing</td><td><code>&#96;&#96;&#96;js &#123;slot="codigo"&#125;</code></td></tr>
-    <tr><td>A box or any other container</td><td><code>:::callout&#123;type="nota" slot="aside"&#125;</code>: the whole box goes to the slot</td></tr>
+    <tr><td>A box or any other container</td><td><code>:::callout&#123;type="nota" slot="aside"&#125;</code> (the entire box goes into the slot)</td></tr>
     <tr><td>A figure</td><td><code>:::figure&#123;resource="mapa" slot="mapa"&#125;</code> (see below)</td></tr>
   </tbody>
 </table>
 
-How the content is shared out:
+Postext distributes content across a template's frames according to a clear set of rules:
 
-- Several pieces with the same slot are joined in Markdown order, except in a repeating grid, where each piece is a card of its own (see [Repeated slots](#repeated-slots)).
-- Content with no slot goes to the template's **flow frame** (the frame marked `flow`).
-- A heading with no slot goes first to the frame that `takes` its level (`takes: "h1"`), if the template has one, so the title of a textbook topic is just `# Title` at the top of the page.
-- A `:::toc` with no slot goes to the frame that `takes: "toc"`, if the template has one (see *The contents in a frame*, below).
-- Content that names a slot the template does not have goes to the flow frame and is reported (`slotUnknown`).
+- Multiple blocks targeting the same slot are concatenated in Markdown order—except inside a repeating grid, where each piece becomes its own card (see [Repeated slots](#repeated-slots)).
+- Unslotted content flows into the template's **flow frame** (the frame marked `flow`).
+- An unslotted heading goes first to a frame that explicitly `takes` its level (such as `takes: "h1"`), if the template defines one. That lets a textbook topic open with a plain `# Title` right at the top of the page.
+- An unslotted `:::toc` goes to a frame configured with `takes: "toc"`, if present (see *The contents in a frame* below).
+- Content targeting a slot that does not exist in the template falls back to the flow frame and triggers a `slotUnknown` warning.
 
-A `slot` outside a composed page is read but has no effect.
+Outside a composed page, a `slot` attribute is parsed harmlessly and has no effect.
 
 ### Repeated slots
 
-When the template draws a card once and lays it in a grid as many times as the page needs (a group with `repeat`, see [Configuration › Grids that repeat a frame set](/en/docs/configuration-composed-pages#grids-that-repeat-a-frame-set)), each `:::frame` that names the card's main slot is one card, in the order written:
+When a template defines a single card and repeats it across a grid to match however many items a page contains (a group with `repeat`; see [Configuration › Grids that repeat a frame set](/en/docs/configuration-composed-pages#grids-that-repeat-a-frame-set)), each `:::frame` targeting the card's main slot produces one card in Markdown order:
 
 ```md
 ::::page{template="fotos"}
@@ -127,16 +131,16 @@ The otter
 ::::
 ```
 
-- **Members of the card.** Inside the card's piece, a block or a `:::frame` that names another frame of the set (here `pie`, the caption pill) goes to that frame of the same card. Everything else goes to the card's main frame.
-- **One block, one card.** A `::resource{id="…" slot="foto"}` on its own, outside any container, is a card too.
-- **Names.** The cards are numbered from 1: the frames of the second card are `foto[2]` and `pie[2]`, and so they appear in warnings, the reflow log and the Sandbox.
-- **How many.** The page has as many cards as pieces. A Spanish edition with five animals and an English one with four use the same template. A grid with `repeat.max` takes that many; each piece over raises `repeatOverflow` and goes to the flow frame.
+- **Nested card slots.** Inside a card's container, any block or nested `:::frame` that names another slot in the card set (such as `pie`, the caption pill above) fills that slot for the current card. Everything else goes to the card's main frame.
+- **Single-block shorthand.** A standalone `::resource{id="…" slot="foto"}` outside any container also creates a card on its own.
+- **Generated names.** Cards are numbered starting at 1: the second card's frames become `foto[2]` and `pie[2]`, and appear under those names in warnings, the reflow log, and the Sandbox.
+- **Variable card counts.** The grid creates as many cards as your Markdown supplies—so a Spanish edition with five animals and an English edition with four share one template seamlessly. If the template sets `repeat.max`, any extra pieces beyond that cap raise `repeatOverflow` and spill into the flow frame.
 
-A frame of the set is reported as `slotEmpty` only when no card of the page fills it. A repeated frame never takes a heading, and it is never the flow frame.
+A slot in a repeating set only triggers `slotEmpty` when no card on the page fills it. Repeated frames never accept unslotted headings and cannot serve as the flow frame.
 
 ### Frame looks
 
-A piece can wear a named look: a set of colours the configuration defines in `frameLooks` (see [Configuration › Frame looks](/en/docs/configuration-composed-pages#frame-looks)). The Markdown names the look and the configuration says what it is. On a grid this gives each card its own colour, while every card keeps one template and one style:
+Any frame piece can apply a named colour treatment defined under `frameLooks` in your configuration (see [Configuration › Frame looks](/en/docs/configuration-composed-pages#frame-looks)). Your Markdown chooses the look by id, while the configuration controls the actual colours. In a card grid, this lets each card wear a distinct colour while every card shares a single template and base style:
 
 ```md
 ::::page{template="fotos"}
@@ -160,13 +164,13 @@ The otter
 ::::
 ```
 
-- **Where.** `look` goes on the opening line of any `:::frame{slot="…"}` piece. A card's main piece (here the second photo's frame) and a member nested in it (each pill) name their own.
-- **What it changes.** The look is laid over the frame's style and the template's own colours, for that piece only: the other cards keep theirs. Text that goes on in another frame (a chain, a continuation page) keeps the look.
-- **An unknown id.** An id that `frameLooks` does not have raises `lookUnknown` at the attribute, with the nearest id, and the frame keeps its colours.
+- **Where to attach it.** Add `look` to the opening line of any `:::frame{slot="…"}`. Both a card's main frame (the second photo frame above) and nested slots inside it (each caption pill) can set their own looks independently.
+- **Scope.** The look overrides the frame's base style and template colours for that piece alone, leaving neighbouring cards untouched. If the frame's text continues into a chained frame or onto a continuation page, the look travels with it.
+- **Unknown ids.** Naming an id not found in `frameLooks` raises a `lookUnknown` warning on the attribute—suggesting the closest match—and leaves the frame with its default colours.
 
 ### Modules in a page
 
-A page template with a modules group (`modules: true`, see [Configuration › Modules](/en/docs/configuration-composed-pages#modules)) takes its blocks from `:::module` containers, laid one under another in the order written. The module's template draws the block; the container holds its words:
+When a page template includes a modules group (`modules: true`; see [Configuration › Modules](/en/docs/configuration-composed-pages#modules)), you populate it with `:::module` containers. Each module template provides a self-contained visual block, and your Markdown stacks them in whatever order the page calls for:
 
 ```md
 ::::page{template="tema"}
@@ -193,15 +197,15 @@ Life on its banks
 ::::
 ```
 
-- **`template`** names a template with `role: 'module'`. **`name`** is optional: it names the module's instance, so its frames are `ramas.raiz`, `ramas.izq`. Without it the instance is `<template>[n]`, the module's count among the page's modules of that template: `arbol[1].raiz`. A name already taken on the page, or one with a space, `.`, `#`, `[` or `]`, is replaced by that default (`moduleNameRejected`).
-- **Slots** inside a `:::module` are the module's own: `slot="raiz"` reaches the `raiz` frame of this module, and two modules of one template on a page keep their words apart. Content that names no slot goes to the module's flow frame, and a heading to the module frame that `takes` its level; with neither, to the page's flow frame.
-- **Order.** The modules stack in Markdown order, so another page sets the same blocks in another order, or with one more tree, with no new template.
-- **Side by side.** When the modules group is a row or a grid, or holds groups of its own (`within`), the same blocks stand side by side: two `:::module{template="aviso"}` followed by four `:::module{template="tarjeta"}` make a row of two boxes over a 2 × 2 of cards. The Markdown still says only which modules come and in what order (see [Configuration › Modules](/en/docs/configuration-composed-pages#modules)). Since postext 1.51 a group may also lie inside a row, so a box stands beside a column of cards, and the modules of a row share its room by `grow` and `shrink`.
-- A `:::module` outside a page fence is a plain box of its content. A module inside a module is not supported (`moduleNested`).
+- **Naming and templates.** `template` must reference a template configured with `role: 'module'`. The optional `name` attribute gives that instance a readable prefix (`ramas.raiz`, `ramas.izq`). Without `name`, Postext generates `<template>[n]` based on how many times that module template appears on the page (for example, `arbol[1].raiz`). Duplicate names on the same page, or names containing whitespace, `.`, `#`, `[`, or `]`, fall back to the generated default and raise `moduleNameRejected`.
+- **Scoped slots.** Slots inside `:::module` belong strictly to that module instance: `slot="raiz"` targets this module's `raiz` frame, keeping two instances of the same module completely separate. Unslotted content goes to the module's flow frame, and unslotted headings go to a module frame that `takes` their level; if the module has neither, content falls back to the page's flow frame.
+- **Flexible ordering.** Modules appear in Markdown order, so another page can reorder the same blocks—or add an extra diagram—without creating a new page template.
+- **Rows and mixed grids.** When the template configures its modules group as a row, a grid, or nested subgroups (`within`), the exact same Markdown can arrange blocks side by side: two `:::module{template="aviso"}` blocks followed by four `:::module{template="tarjeta"}` blocks can form a two-up banner row above a 2 × 2 card grid, with the Markdown stating only which modules appear and in what order (see [Configuration › Modules](/en/docs/configuration-composed-pages#modules)). Since postext 1.51, a group can also sit inside a row—putting a callout box alongside a column of cards—and modules in a row share horizontal space using `grow` and `shrink`.
+- **Boundaries.** Outside a page fence, `:::module` behaves as a plain container around its content. Nesting a module inside another module is not supported and triggers `moduleNested`.
 
 ## Example
 
-The page of a school textbook, with a title band, a text with its list and three coloured boxes, each with its photo beside it:
+Here is a complete textbook page combining a title band, running body text with a bullet list, and three coloured boxes paired with photographs:
 
 ```md
 ::::page{template="tema-cajas" fondo="banda-retos"}
@@ -235,27 +239,27 @@ Si necesitas o quieres comprar algo muy caro…
 ::::
 ```
 
-The title goes to the frame that takes `h1`; the subheading, the paragraph and the list go to the flow frame; each box and each photo go to the frame of their slot. The Catalan edition is the same lines with other words: the template, the slots and the photos do not change.
+The `#` title flows into the frame configured to take `h1`; the subheading, paragraph, and list go to the flow frame; and each coloured box and photograph lands in its named slot. Translating this page into Catalan means changing only the prose—the template, slot names, and image resources stay identical.
 
 ## How the page is set
 
-A composed page takes a page of its own (role `composed` for the `pages` filter of design elements). The template is chosen for the side the page falls on, so its `variants.recto` or `variants.verso` applies. Then each frame is placed and filled in turn, with the typography of the rest of the book: paragraph and heading styles, lists, chips, footnote markers and the callout style of the frame.
+Each composed page occupies its own sheet (with page role `composed` for the `pages` filter on design elements). Postext first resolves the template for the side the page lands on, applying `variants.recto` or `variants.verso` if defined. It then positions and fills each frame in turn, applying the book's full typography: paragraph and heading styles, lists, chips, footnote markers, and each frame's callout style.
 
 ### Placing the frames
 
-A frame stands in its grid cell, or where its `placement` puts it (an anchor, an edge and an offset, as for a design element), or, with neither, at the top-left corner of the template's area, as wide as the area. A frame anchored to another one (`"to": "#dinero"`) is placed after it and moves with it: `below` hangs it under the other frame, `right-of` beside it, and a corner such as `top-right` pins it to that corner of the other frame's box.
+A frame is positioned either by its grid cell, by its explicit `placement` (an anchor, edge, and offset, just like a design element), or—if neither is specified—at the top-left corner of the template area, spanning its full width. When a frame anchors to another frame (`"to": "#dinero"`), Postext places it afterward so it moves with its anchor: `below` hangs it underneath, `right-of` sets it alongside, and a corner such as `top-right` pins it to that corner of the target box.
 
-Its height is fixed (a length or a percentage), `fill` (down to the edge of the area), or `auto`, the default: the height of the content it receives, between `minHeight` and `maxHeight`, and never past the foot of the area. A frame taller than its content places it as `verticalAlign` says (`top`, `middle`, `bottom`, or `justify` to spread the space between its blocks). The frame's callout style draws its background, border, rounded corners, stripe and icon at the frame's full size; the `label` of the `:::frame` fence prints in the style's tab.
+Frame height can be a fixed measurement (length or percentage), `fill` (stretching down to the foot of the area), or `auto` (the default). An `auto` frame sizes itself to its content, bounded by `minHeight`, `maxHeight`, and the bottom edge of the area. When a frame is taller than its contents, `verticalAlign` positions the blocks inside it (`top`, `middle`, `bottom`, or `justify` to distribute space evenly between blocks). The frame's callout style draws its background, border, rounded corners, accent stripe, and icon at the frame's full dimensions, and the `label` on `:::frame` prints inside the style's tab.
 
 ### The flow frame and headings
 
-Content that names no slot goes to the frame marked `flow`; the first heading of a level goes to the frame that `takes` it. The frames of a page are read in the order their content first appears in the Markdown, each one whole: a screen reader, the tagged PDF and the reflowable outputs read a box after the text that opens the page, not in the middle of it.
+Unslotted content flows into the frame marked `flow`, and the first heading of a given level goes to any frame configured to `takes` it. Across all outputs, frames follow the order in which their content first appears in Markdown, with each frame read completely before moving on. That ensures screen readers, tagged PDFs, and reflowable e-books read a callout box after the opening text rather than splicing it mid-paragraph.
 
-A heading set in a frame keeps the design of its level or heading style (a tab, a band, `{titleText}` set by the design), laid out at the frame's width as in a page column, and the frame makes room for the design; a frame whose text is scaled scales the design with it, a turned frame turns it. See [In boxes and frames](/en/docs/configuration-headings#in-boxes-and-frames). Up to postext 1.36 such a heading was set plain.
+A heading inside a frame preserves the full design of its level or heading style (tabs, bands, and `{titleText}` layouts), sized to the frame's width just as in a normal text column, with the frame expanding to accommodate it. If the frame's text is scaled or rotated, the heading design scales or rotates right along with it (see [In boxes and frames](/en/docs/configuration-headings#in-boxes-and-frames)). Up to postext 1.36, headings inside frames were set plain.
 
 ### The contents in a frame
 
-A frame can set the table of contents (since postext 1.42). Give the template a frame with `takes: "toc"` and write `:::toc` in the page fence, or write it inside the `:::frame` that names the slot:
+Since postext 1.42, any frame can host a table of contents. Configure a template frame with `takes: "toc"` and drop `:::toc` directly inside the page fence—or place `:::toc` inside a `:::frame` targeting that slot:
 
 ```md
 ::::page{template="contents"}
@@ -265,28 +269,32 @@ A frame can set the table of contents (since postext 1.42). Give the template a 
 ::::
 ```
 
-The frame sets the rows by the rules of the contents, as the running text does. A part has its row, drawn from `toc.parts.design`; an entry keeps its number, its leader and its page label, and links to the page it lists; the frame adds no paragraph spacing between entries. `keep` works in the frame: with `overflow.continueIn: "next-page"`, a block of the contents that a whole frame can hold goes whole to the added page, and a block taller than the frame is cut after its head and `toc.groups.minEntriesAfterHead` entries, and the added page opens with the head repeated (`toc.groups.continuation`). The mark at the cut (`overflow.mark`) and the words at the head of the added page (`overflow.fromMark`) work as in any frame.
+Inside the frame, entries follow the same formatting rules as a running-text table of contents. Part rows render with `toc.parts.design`; every entry preserves its numbering, dot leader, page label, and link; and the frame adds no extra paragraph spacing between rows.
 
-The title above the list is an ordinary heading, and the contents list it unless its heading style says `toc: false` or the heading says `{toc="false"}`, as in the running text. The background of the page, a colour or a picture under the whole sheet, is the template's decoration: it paints under the frames and repeats on every page the contents add. A page break between parts (`toc.parts.breakBefore`) works in a frame that can go on (`overflow.continueIn: "next-page"`, or a frame with `next`): the frame is cut before every part but the first, though all of it would fit, and each part opens the added page or the next frame. A frame that cannot go on ignores the break. Since postext 1.43.
+Grouping with `keep` works here as well. When `overflow.continueIn` is set to `"next-page"`, any contents group that fits on a single frame moves intact to the continuation page. A group taller than the frame splits after its header plus `toc.groups.minEntriesAfterHead` entries, and the continuation page repeats the group header using `toc.groups.continuation`. Continuation marks at the bottom (`overflow.mark`) and top (`overflow.fromMark`) behave just like they do in any other frame.
+
+The title above the list is a standard heading, so the contents will include it unless its heading style specifies `toc: false` or the heading carries `{toc="false"}`. Any full-page colour or background artwork belongs to the template's decoration: it paints behind the frames and repeats on every continuation page the contents generate.
+
+Since postext 1.43, forced page breaks before parts (`toc.parts.breakBefore`) also work inside any frame that can continue—either via `overflow.continueIn: "next-page"` or a `next` chain. Postext breaks before every part after the first, even when everything would fit on one page, starting each part on a fresh continuation page or in the next chained frame. Frames that cannot continue ignore the break.
 
 ### Chaining frames
 
-`next` sends what a frame cannot hold to another frame of the same page, and that frame to another, like threaded text frames:
+Setting `next` threads overflow from one frame into another frame on the same page, much like linked text frames in a page-layout app:
 
 ```json
 { "name": "columna-1", "flow": true, "next": "columna-2", "height": { "value": 120, "unit": "mm" } },
 { "name": "columna-2", "placement": { "anchor": { "to": "#columna-1", "edge": "right-of" } } }
 ```
 
-The text is cut between lines and goes on in the next frame, broken again at that frame's width, with nothing lost or repeated. `overflow.continueIn: "#frame"` means the same.
+Text breaks cleanly between lines and resumes in the next frame, re-wrapped to that frame's width with nothing lost or duplicated. Setting `overflow.continueIn: "#frame"` produces the same result.
 
-A frame breaks as the running text does. A heading never ends a piece: it goes on with the lines it introduces. A cut between the items of a list leaves at least two items on each side (one when `bodyText.avoidOrphansInLists` or `bodyText.avoidWidowsInLists` is off), and under `bodyText.shortListSplit: 'avoid'` a list of up to `bodyText.shortListMaxItems` items is not cut between its items. When no cut allows that, the piece ends before the heading or the list, or inside one of the list's items. To go on on a page added after this one, see [When the text continues](#when-the-text-continues).
+Chained frames follow the same break rules as running text. A heading is never stranded at the foot of a frame; it moves along with the opening lines it introduces. Splitting a list leaves at least two items on each side (or one if `bodyText.avoidOrphansInLists` or `bodyText.avoidWidowsInLists` is turned off), and `bodyText.shortListSplit: 'avoid'` keeps lists of up to `bodyText.shortListMaxItems` items intact. When no clean break satisfies those rules, the frame ends before the heading or list, or splits within a single list item. For flowing text onto additional pages, see [When the text continues](#when-the-text-continues).
 
 ### Frames that push text
 
-A frame with `exclude: "push"` keeps the text of the other frames out of its rectangle: a line of a frame that meets it is set short on the side the rectangle covers, as text wraps round a picture in the running text. A photo anchored to the corner of a box and marked `push` makes the box's text run beside it. A box that should keep a fixed column free for its pictures can use `padding` instead.
+Give a frame `exclude: "push"` to repel text in neighbouring frames: any line intersecting its bounding box shortens on the overlapping side, just as body text wraps around an inline image. For example, anchoring a `push` photograph to the corner of a callout box makes the box's prose flow smoothly beside it. If you want a permanently reserved blank column for imagery instead, use `padding` on the box.
 
-With `"wrap": "contour"` as well, the frame pushes with the shape of the pictures it holds rather than its rectangle: the alpha channel of a cut-out illustration, or the polygon in its resource's `contour`. Each line of the other frame is set as short as the shape is wide beside it, so the text of a box follows the outline of a drawing laid over it, with no line breaks or indents written line by line. Captions and other text in the pushing frame keep their boxes, a turned frame pushes with its box, and a picture whose shape is not known pushes with its box too, with a `textWrap` warning (reason `noContour`). See [Document format › Contour wrap](/en/docs/document-format-resources#contour-wrap) for the shape, its threshold and its margin.
+Add `"wrap": "contour"` to wrap around the actual shape of the images inside the frame rather than its outer rectangle—using either the alpha channel of a cut-out illustration or the polygon in the resource's `contour`. Each line of neighbouring prose adjusts to the image's silhouette automatically, without hand-tuned line breaks or indents. Captions and other text inside the pushing frame still push using their own bounding boxes, rotated frames fall back to their bounding box, and images without a known contour also fall back to their bounding box while emitting a `textWrap` warning (reason `noContour`). See [Document format › Contour wrap](/en/docs/document-format-resources#contour-wrap) for contour shapes, thresholds, and margins.
 
 ```json
 { "name": "drawing", "exclude": "push", "wrap": "contour", "layer": 2,
@@ -295,28 +303,30 @@ With `"wrap": "contour"` as well, the frame pushes with the shape of the picture
 
 ### Decoration, running heads and layers
 
-The template's `decoration` (pictures, rules, boxes and short texts) is placed once the frames have their final boxes, so an element can anchor to a frame (`"to": "#gasto"`) and follow it, and a [connector](/en/docs/configuration-composed-pages#connectors) can join two frames with a line that stays on them however their words move them. Its texts read the page's own attributes: `fondo="banda-retos"` on the page fence gives `{attr.fondo}`, for example a background picture chosen page by page with `"resourceId": "{attr.fondo}"`. The running heads read them too. A template's `header` or `footer` replaces the section's, `false` hides it, and with neither the section's running heads print. On a right-to-left or vertical page the frames follow the mirrored or turned flow while the decoration stays on the sheet: an element placed at a start or end edge (`top-start`, see [Element placement](/en/docs/configuration-headers-footers#element-placement)) stands by its frame in every edition.
+Postext lays out the template's `decoration` (images, rules, boxes, and short labels) *after* all frames settle into their final dimensions. That allows decorative elements to anchor directly to a frame (`"to": "#gasto"`) and move with it, and lets [connectors](/en/docs/configuration-composed-pages#connectors) keep lines attached to two frames no matter how text growth shifts them.
 
-Frames paint in the order of their `layer`: the decoration at layer 0, frames at 1 by default, a higher layer over a lower one, a negative layer under the decoration. `rotate` turns a frame and its content together by any angle, about the frame's centre, in the canvas, the PDF, the HTML viewer and the fixed-layout EPUB.
+Decoration and running heads can read custom attributes from the page fence: setting `fondo="banda-retos"` on `::::page` makes `{attr.fondo}` available—ideal for swapping background artwork page by page with `"resourceId": "{attr.fondo}"`. A template's `header` or `footer` overrides the section's running heads, setting either to `false` hides it, and omitting both inherits the section's defaults. On right-to-left or vertical pages, frames follow the mirrored or rotated text flow while decoration stays anchored to the physical sheet; using logical edges like `top-start` (see [Element placement](/en/docs/configuration-headers-footers#element-placement)) keeps elements aligned with their frames across every language edition.
+
+Painting order is governed by `layer`: decoration sits at layer 0, frames default to layer 1, higher layers paint over lower ones, and negative layers tuck frames beneath the decoration. Setting `rotate` turns a frame and its contents together by any angle around the frame's centre across canvas, PDF, the HTML viewer, and fixed-layout EPUB.
 
 ### Content that does not fit
 
-A frame whose content is taller than the frame, with no next frame to go on in and no page to continue on (`overflow.continueIn`), keeps all of it in the document but shows only what fits: the rest is cut at the frame's foot on paged output, and the warning [`frameOverflow`](#frameoverflow) says how much. Content that no frame takes (no flow frame, or a frame missing on this side) is set in the running text on the page after the composed page.
+When a frame's content exceeds its height—and it has neither a `next` frame nor a multi-page continuation rule (`overflow.continueIn`)—the extra text remains in the document model, but paged outputs clip it at the frame's bottom edge and raise a [`frameOverflow`](#frameoverflow) warning reporting the exact shortfall. Any content that no frame claims (for example, when there is no flow frame or a variant omits a frame on one side) spills into running text on the page following the composed page.
 
 ## Outside print: HTML, EPUB and tagged PDF
 
-Every output reads a composed page in the order of its Markdown, not in the order the template lists its frames or paints its layers.
+Every output format reads a composed page in **Markdown order**, regardless of how frames are ordered in the template or stacked across layers.
 
-- **Reflowable EPUB.** The page becomes a section (`<section class="pt-composed pt-composed-tema-cajas">`) that opens with the page's page-break marker. Each frame is one block of it (`<div class="pt-frame pt-frame-dinero">`), placed where its content first appears in the Markdown; a frame and the frames its `next` chain goes on in make one block, and so does a frame whose content continues on added pages: the pieces are joined, a paragraph cut between two pages is one paragraph, and the added page's page-break marker stands inside it, where that page's text starts. A frame drawn in a callout style keeps that style's box: background, border, padding, body text, and its `label` as the box's title. A frame with no style is a plain block. The decoration (background pictures, cards, design text) belongs to the printed page and is left out.
-- **Figure labels.** The HTML viewer and the fixed-layout EPUB write each drawn label as text right after its picture, in the order written (`<div class="pt-figure-label">`, turned by a CSS matrix), so a screen reader reads the picture's alternative text and then its words. The picture an EPUB carries does not show them. The reflowable book draws the plain ones as one SVG laid over the image (`pt-label-layer`, in the picture's own coordinates, so the words scale with it; since postext 1.40): words in bold or italic, the halo and the plate of their style, turned by `rotate`. A vertical label, and one with a formula, a chip or a mark, are left out of the SVG. The labels of a right-to-left book are drawn as they stand on the sheet (since postext 1.42): each word at the x the print measured, and a word of a right-to-left script as its own right-to-left text anchored at its right edge, so the browser joins its letters. All of them are listed after the picture, inside its figure: a list hidden from sight (`pt-figure-labels pt-hidden`) that a screen reader reads once. A label that is not drawn (its anchor is unknown) follows the picture's alternative text instead, `A map of Europe (Madrid)`; Chinese and Japanese labels take `（…、…）`, Arabic ones the Arabic comma.
-- **HTML viewer and fixed-layout EPUB.** Both show the printed page with its template applied: each frame in its box, turned by `rotate`, clipped when its content overflows, painted over the frames of lower layers, the decoration at layer 0. The markup lists the frames in reading order and paints them in layer order with `z-index`, so assistive technology follows the Markdown while the page looks as printed. Decorative pictures are hidden from assistive technology (`alt=""`). The decoration's faces are among those the Sandbox embeds in an EPUB; a fixed-layout EPUB written without one of them reports `missingFont`.
-- **Tagged PDF.** The structure tree reads the frames in the same order. Each frame, or chain of frames, is a `Div` holding its headings, paragraphs and lists, and the pieces of a frame continued on added pages are that same `Div` (a paragraph cut between pages is one `P`, the continuation mark an artifact); each of its pictures is a `Figure`, followed by a `Div` with one `P` per drawn label in the order written. A label's halo and plate are layout artifacts, so its words are read once; the decoration is a layout artifact too.
+- **Reflowable EPUB.** Each composed page becomes a `<section class="pt-composed pt-composed-tema-cajas">` starting with a page-break marker. Every frame renders as a single `<div class="pt-frame pt-frame-dinero">` positioned where its content first appears in Markdown. Chained frames (`next`) and frames that continue across added pages merge seamlessly into one block—a paragraph split across pages becomes a single paragraph with the page-break marker tucked right where the next page begins. Styled frames preserve their callout box (background, border, padding, typography, and `label` title), while unstyled frames render as plain blocks. Print-only decoration (background images, decorative cards, and design text) is omitted.
+- **Figure labels.** The HTML viewer and fixed-layout EPUB output each drawn label as text immediately after its image in source order (`<div class="pt-figure-label">`, rotated via CSS matrix), so screen readers announce the image's alt text followed by its labels; the raw image carried by an EPUB does not bake them in. Since postext 1.40, reflowable EPUB renders plain labels as an SVG overlay (`pt-label-layer`) in the image's own coordinate space so words scale smoothly with the artwork—preserving bold, italic, halos, plates, and `rotate`. Vertical labels and labels containing formulas, chips, or marks are excluded from the SVG overlay. Since postext 1.42, right-to-left book labels are positioned at the exact print-measured x-coordinates, with RTL words anchored on their right edge so browsers join characters properly. All labels are also included after the picture inside a visually hidden list (`pt-figure-labels pt-hidden`) so screen readers announce them once. Any undrawn label (such as one with an unknown anchor) is appended to the image's alt text instead—`A map of Europe (Madrid)` in Latin scripts, `（…、…）` in Chinese and Japanese, and using the Arabic comma in Arabic.
+- **HTML viewer and fixed-layout EPUB.** Both render the exact printed layout: every frame in place, rotated by `rotate`, clipped on overflow, stacked by layer, with decoration at layer 0. The HTML places frames in Markdown reading order and uses `z-index` for visual layering, letting assistive technology read naturally while preserving the visual design. Decorative images carry `alt=""` to stay silent for screen readers. Fonts used in decoration are embedded in EPUB exports by the Sandbox, and fixed-layout EPUBs missing one report `missingFont`.
+- **Tagged PDF.** The PDF structure tree follows the same reading order. Each frame—or chain of frames, including continuations across added pages—maps to one `Div` containing its headings, paragraphs, and lists (a split paragraph stays one `P`, and continuation marks are tagged as artifacts). Each image becomes a `Figure`, followed by a `Div` with one `P` per drawn label in source order. Halos, label plates, and page decoration are marked as layout artifacts so screen readers never read them twice.
 
-From code, a figure's labels are on its block as `resourceBlock.labels`: text, anchor or point, style and source range, plus `layout` (the lines, box, turn and look of a drawn label) and `rect` (where it is painted, which `sourceAt` answers). `composedReadingOrder(composedPaintOrder(page))` lists a page's decoration and frames in reading order.
+Programmatically, figure labels live on `resourceBlock.labels` (text, anchor or point, style, and source range), alongside `layout` (measured lines, box, rotation, and style) and `rect` (painted coordinates returned by `sourceAt`). Calling `composedReadingOrder(composedPaintOrder(page))` returns a page's decoration and frames in reading order.
 
 ## Warnings
 
-The checks read the Markdown and the configuration before any layout, so they show in the Checks panel as you type, in `postext check` and in the document's `contentWarnings`, each with the source range of what it concerns (see [Configuration › Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document)).
+Source checks inspect your Markdown and configuration before layout even runs, surfacing issues immediately in the Checks panel as you type, in `postext check`, and in `contentWarnings`—each linked to the exact source range (see [Configuration › Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document)).
 
 <table>
   <thead>
@@ -329,129 +339,135 @@ The checks read the Markdown and the configuration before any layout, so they sh
   <tbody>
     <tr>
       <td><code>templateUnknown</code></td>
-      <td>The page fence names a template that is not in <code>pageTemplates</code>, or names none. Its slots are not checked.</td>
-      <td>Correct the id, or add the template to the configuration.</td>
+      <td>The page fence omits <code>template</code> or references an id not present in <code>pageTemplates</code>. Slots inside the page are skipped.</td>
+      <td>Fix the template id, or define that template in your configuration.</td>
     </tr>
     <tr>
       <td><code>slotUnknown</code></td>
-      <td>A <code>slot="…"</code> names no frame of the page's template (frames inherited through <code>extends</code> and frames of a <code>variants</code> page count). The content goes to the flow frame, which the warning names (<code>frame</code>).</td>
-      <td>Correct the slot name, or add a frame of that name to the template.</td>
+      <td>A <code>slot="…"</code> does not match any frame on the template (including frames inherited via <code>extends</code> or defined in <code>variants</code>). Content falls back to the flow frame named in <code>frame</code>.</td>
+      <td>Fix the slot name, or add a matching frame to the template.</td>
     </tr>
     <tr>
       <td><code>slotEmpty</code></td>
-      <td>A frame of the template receives nothing on this page: no slot names it, it takes no heading, and, for the flow frame, no content is left without a slot. A frame that only receives what another frame continues into it (<code>next</code>) is not reported. Nor is the frame a story jumps to from an earlier page (<code>overflow.continueIn: 'page:&lt;id&gt;'</code>). <code>postext check</code> lists it as a note.</td>
-      <td>Write content for it with its slot, or mark the frame <code>optional: true</code> in the template.</td>
+      <td>A template frame receives no content on this page: no slot targets it, no heading routes to it, and (for a flow frame) no unslotted content remains. Frames populated solely via a <code>next</code> chain or a cross-page jump (<code>overflow.continueIn: 'page:&lt;id&gt;'</code>) are excluded. Reported as a note in <code>postext check</code>.</td>
+      <td>Supply content for the slot, or mark the frame <code>optional: true</code> in the template.</td>
     </tr>
     <tr>
       <td><code>pageFenceLength</code></td>
-      <td>A three-colon <code>:::page</code> carries <code>template=</code>. It is read as a comic page, as before.</td>
-      <td>Open the page with four colons, <code>::::page&#123;template="…"&#125;</code>, and close it with <code>::::</code>.</td>
+      <td>A three-colon <code>:::page</code> carries <code>template=</code>. Postext still parses it as a comic page.</td>
+      <td>Use four colons to open (<code>::::page&#123;template="…"&#125;</code>) and close (<code>::::</code>) the composed page.</td>
     </tr>
     <tr>
       <td><code>spreadMismatch</code></td>
-      <td>The fence's <code>spread</code> and the template's disagree. The page is laid as the template says (see <a href="#spreadmismatch">spreadMismatch</a>).</td>
-      <td>Write <code>spread</code> on the fence of a spread template, or remove it for a single-page template.</td>
+      <td>The fence's <code>spread</code> flag conflicts with the template's <code>spread</code> setting. The template wins (see <a href="#spreadmismatch">spreadMismatch</a>).</td>
+      <td>Add <code>spread</code> to the fence for spread templates, or remove it for single-page templates.</td>
     </tr>
     <tr>
       <td><code>unclosedContainer</code></td>
-      <td>A composed page, a frame or a figure is never closed (see the recovery rules above). The Checks panel names the composed page <code>::::page</code>.</td>
-      <td>Add the closing fence: as many colons as the page's opening line, or <code>:::</code> for a frame or a figure.</td>
+      <td>A composed page, frame, or figure is missing its closing fence (see the recovery rules above). The Checks panel identifies the page as <code>::::page</code>.</td>
+      <td>Add the matching closing fence: the same number of colons for the page, or <code>:::</code> for a frame or figure.</td>
     </tr>
     <tr>
       <td><code>strayFence</code></td>
-      <td>A <code>:::</code> after a one-line directive (<code>:::toc</code>…) closing nothing: dropped.</td>
-      <td>Delete the <code>:::</code>.</td>
+      <td>A stray <code>:::</code> follows a single-line directive (such as <code>:::toc</code>) and closes nothing; Postext drops it.</td>
+      <td>Remove the stray <code>:::</code>.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>A repeating grid holds <code>repeat.max</code> cards and the page gives it more (see <a href="#repeated-slots">Repeated slots</a>). One per card over, at its <code>slot="…"</code>: the card goes to the flow frame, or after the page.</td>
-      <td>Raise or remove <code>max</code> in the template, or move the extra cards to another page.</td>
+      <td>The page supplies more cards than a repeating grid's <code>repeat.max</code> allows (see <a href="#repeated-slots">Repeated slots</a>). Reported once per extra card at its <code>slot="…"</code>; excess cards fall back to the flow frame or spill after the page.</td>
+      <td>Increase or remove <code>max</code> in the template, or move the extra cards to another page.</td>
     </tr>
     <tr>
       <td><code>lookUnknown</code></td>
-      <td>A <code>:::frame</code> piece writes <code>look="…"</code> with an id that no <code>frameLooks</code> entry has (see <a href="#frame-looks">Frame looks</a>). The frame keeps its style and its template colours. The warning names the nearest id (<code>suggestion</code>).</td>
-      <td>Correct the id, or add the look to <code>frameLooks</code>.</td>
+      <td>A <code>:::frame</code> specifies a <code>look="…"</code> id that is not defined in <code>frameLooks</code> (see <a href="#frame-looks">Frame looks</a>). The frame keeps its base style and template colours; <code>suggestion</code> names the closest match.</td>
+      <td>Fix the look id, or define it in <code>frameLooks</code>.</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>A <code>:::module</code> names no template, a template that is no module, or the page's template has no modules group (<code>reason</code>). Its content goes to the flow frame.</td>
-      <td>Correct the <code>template</code> of the module, or give the page's template a group with <code>modules: true</code>.</td>
+      <td>A <code>:::module</code> omits <code>template</code>, names a template that is not a module, or appears on a page template without a modules group (reported in <code>reason</code>). Content falls back to the flow frame.</td>
+      <td>Fix the module's <code>template</code> id, or add a group with <code>modules: true</code> to the page template.</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>A page fence names a module template. Its content is set in the flow, as for an unknown template.</td>
-      <td>Name a page template on the fence and write the module inside it as a <code>:::module</code>.</td>
+      <td>A page fence references a module template directly. Its content falls back to running flow, as with an unknown template.</td>
+      <td>Use a page template on the fence and place the module inside it with <code>:::module</code>.</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td>A <code>:::module</code> is written inside another module. Its blocks are the outer module's.</td>
+      <td>A <code>:::module</code> is nested inside another module. Its blocks merge into the outer module.</td>
       <td>Close the outer module before opening the next one.</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>A module's <code>name</code> is taken by another module of the page, or holds a space, <code>.</code>, <code>#</code>, <code>[</code> or <code>]</code>. The module takes the name <code>used</code> (<code>arbol[2]</code>).</td>
-      <td>Give each module of the page a name of its own, made of letters, digits and dashes.</td>
+      <td>A module's <code>name</code> duplicates another module on the same page or contains whitespace, <code>.</code>, <code>#</code>, <code>[</code>, or <code>]</code>. Postext falls back to the generated name reported in <code>used</code> (for example, <code>arbol[2]</code>).</td>
+      <td>Give each module on the page a unique name using letters, digits, and hyphens.</td>
     </tr>
   </tbody>
 </table>
 
-The module warnings and `repeatOverflow` are since postext 1.48, `lookUnknown` since postext 1.50; the template side of each is described in [Configuration › Overlap, repeat and module warnings](/en/docs/configuration-composed-pages#overlap-repeat-and-module-warnings).
+Module warnings and `repeatOverflow` were introduced in postext 1.48, and `lookUnknown` in postext 1.50. For the corresponding template-side checks, see [Configuration › Overlap, repeat and module warnings](/en/docs/configuration-composed-pages#overlap-repeat-and-module-warnings).
 
-Once the book is laid out, each of these warnings also carries the page it concerns (`pageIndex`), so the Checks panel and `postext check` give the page number next to the template, the frame or slot, and the source range.
+Once layout completes, Postext enriches every warning above with its resolved `pageIndex`, so both the Checks panel and `postext check` display the exact page number alongside the template, frame or slot, and source range.
 
 ### frameOverflow
 
-This warning comes from the layout, not from the source checks above: it appears once the page has been set, in the Checks panel, `postext check` and the document's `contentWarnings`.
+Unlike the pre-layout checks above, `frameOverflow` is emitted *after* layout whenever content cannot fit—appearing in the Checks panel, `postext check`, and `contentWarnings`.
 
-**Cause.** The content poured into a frame (through its slot, or as the flow frame's content) is taller than the frame, the frame has no `next` frame left to continue in, and none of the steps of the [reflow ladder](#when-it-still-does-not-fit) made it fit. Most often there is more text than the frame holds: a translation that runs longer than the original, or a frame held to a fixed `height` or `maxHeight`. What does not fit is cut at the foot of the frame in paged output; it stays in the document, the source map and the reflowable EPUB. The warning gives the template, the frame, the page, the document's `locale`, the height cut (`overflowMm`), `configPath` (the JSON pointer of the frame in the configuration, `/pageTemplates/0/frames/2`), the steps it tried (`stepsTried`), the scale its text and pictures were left at (`scale`, `imageScale`) and `proposals`, the changes that would make it fit.
+**Cause.** The content routed to a frame exceeds its height, there is no `next` frame to absorb the overflow, and every step on the [reflow ladder](#when-it-still-does-not-fit) still falls short. Common triggers are a translation running longer than the source language, or a frame locked to a tight `height` or `maxHeight`. Paged outputs clip the excess at the frame's bottom edge, while keeping the full text intact in the document model, source map, and reflowable EPUB.
 
-**Fix.** Apply one of the proposals: each comes with its value, worked out on the page (see [The warning and its proposals](#the-warning-and-its-proposals)). Otherwise give the frame more room, chain it to another frame with `next`, shorten the text, or set the page with another template.
+The warning payload includes the template, frame, page, document `locale`, clipped height (`overflowMm`), `configPath` (the frame's JSON pointer, such as `/pageTemplates/0/frames/2`), `stepsTried`, final scales (`scale`, `imageScale`), and actionable `proposals`.
 
-An empty frame is reported too. In a stack whose frames have nothing more to give, a frame cut below its `minHeight` or its fixed height (an answer space, a picture slot) overflows by the height cut, with no content at all. Its proposals lower its own `minHeight`, or the `minHeight` of a frame of its group that holds less content than that; they never take the room of another empty frame.
+**Fix.** Apply one of the computed proposals—each comes pre-calculated against the actual page (see [The warning and its proposals](#the-warning-and-its-proposals)). Alternatively, enlarge the frame, chain it to another frame with `next`, tighten the copy, or switch to a roomier template.
+
+Even an *empty* frame can trigger `frameOverflow`. If a tight stack squeezes an empty frame (such as a student answer box or a reserved photo slot) below its `minHeight` or fixed height, Postext reports the lost millimetres. Its proposals suggest trimming the frame's own `minHeight`—or trimming the `minHeight` of a sibling frame that holds less content than its minimum—without ever stealing space from another empty frame.
 
 ### frameContinuationLimit
 
-**Cause.** A frame whose `overflow.continueIn` is `'next-page'` or `'template:<id>'` sent what it could not hold to an added page, and that page's frame sent the rest on again, page after page, until the composed page had added its maximum of 16 pages (see [When the text continues](#when-the-text-continues)). What is left is cut at the foot of the frame on the last added page; it stays in the document, the source map and the reflowable EPUB. The warning gives the template and frame of that page, the number of pages added (`pages`), the height cut (`overflowMm`), the frame's `configPath` and the page. Most often the frame that takes the content on the added page is far smaller than the text.
+**Cause.** A frame configured with `overflow.continueIn` set to `'next-page'` or `'template:<id>'` continued spilling onto new pages until it hit the safety cap of 16 added pages (see [When the text continues](#when-the-text-continues)). Whatever remains is clipped at the foot of the last added page while staying intact in the document model, source map, and reflowable EPUB. The warning reports the template, frame, number of added pages (`pages`), clipped height (`overflowMm`), `configPath`, and page. Most often, the receiving frame on the continuation template is simply far too small for the copy.
 
-**Fix.** Give that frame more room (its height, or an `overflowTemplate` with a larger frame), or shorten the text. A box that runs over more than a few pages usually belongs in the running text.
+**Fix.** Enlarge the receiving frame (or point `overflowTemplate` to a template with a larger frame), or trim the text. As a rule of thumb, any callout running across more than a handful of pages usually belongs in the main text flow.
 
 ### continueTargetMissing
 
-**Cause.** A frame's `overflow.continueIn` is `'page:<id>'` (see [Jumping to a later page](#jumping-to-a-later-page)), and no page fence `::::page{id="<id>"}` comes after the page the story is on: the id is misspelt, the fence lacks it, the fence attribute the rule reads (`'page:{attr.sigue}'`) is missing, or the fence comes before (`before: true`). The rest continues on a page added right after, as with `'next-page'`. The warning gives the template, the frame, `target` (the id it looked for), the frame's `configPath` and the page. The id may also belong to a page fence of a later chapter of the book; a chapter laid out on its own with `buildDocument` and no `laterPageIds` knows only its own pages.
+**Cause.** A frame specifies `overflow.continueIn: 'page:<id>'` (see [Jumping to a later page](#jumping-to-a-later-page)), but no matching `::::page{id="<id>"}` fence exists *after* the current page. This happens when the id is misspelt, missing from the target fence, missing from the page attribute referenced by `'page:{attr.sigue}'`, or placed on an earlier page (`before: true`). Postext falls back to inserting a continuation page right after the current page, just like `'next-page'`. The warning reports the template, frame, expected `target` id, `configPath`, and page. Target ids can live in a later chapter of the book; note that laying out a single chapter in isolation with `buildDocument` (without passing `laterPageIds`) only sees pages within that chapter.
 
-**Fix.** Give the later page fence that id, or correct the name in `continueIn` or in the fence attribute it reads. A page before the story cannot take it: move that fence after the story, or name a later page.
+**Fix.** Add the matching `id` to a later page fence, or correct the reference in `continueIn` or its page attribute. Because stories can only jump forward, move any earlier target page after the story or point to a later page.
 
 ### frameCovered
 
-**Cause.** Part of a frame lies under another frame painted over it (a higher `layer`, or the same layer later in template order), where that frame is opaque: a caption under a photo, a tab under a cut-out picture, a box's last lines under a band. The check runs once the page is set, on the boxes the content gave the frames, so a page that is clear in Spanish can be covered in a longer edition. A frame covers with its fill (its style's background or `look.background`, its tab, its stripe), its pictures and its text lines; an outline covers nothing, and a frame that pushes text round the shape of its pictures (`wrap: 'contour'`) does not cover lines with their box. What can be covered: the frame's lines, its tab and title, its pictures and tables. Words over a picture are not reported: whether they read is the contrast check's job. A cut thinner than 0.3 mm is a touch, and a pair under 1 mm² is left out.
+**Cause.** Part of a frame is obscured by an opaque region of another frame painted above it (on a higher `layer`, or later in template order on the same layer)—for instance, a caption tucked under a photo, a tab hidden behind a cut-out illustration, or the final lines of a box sliding behind a footer band. Because this check runs after layout on the actual rendered boxes, a spread that sits cleanly in Spanish may flag an overlap in a longer translation.
 
-The warning names the template, the frame, the covering frame (`coveredBy`, `coveredByPath`), the area hidden (`overlapMm2`), the first covered words (`text`) or picture (`picture`), the language and the page, and points at the covered frame's content. One warning per pair.
+A frame counts as opaque across its fill (callout background, `look.background`, tab, or stripe), its images, and its text lines. Outlines never cover anything, and frames wrapping text by silhouette (`wrap: 'contour'`) do not count their bounding box against wrapped lines. Covered targets include text lines, tabs, titles, images, and tables. Text intentionally set over an image is not flagged here—readability belongs to the contrast check. Tiny touches thinner than 0.3 mm or areas smaller than 1 mm² are ignored.
 
-**Fix.** Each proposal is data, as `frameOverflow`'s are:
+Each warning covers one overlapping pair, reporting the template, covered frame, covering frame (`coveredBy`, `coveredByPath`), hidden area (`overlapMm2`), the first obscured words (`text`) or image (`picture`), language, page, and source location of the covered content.
 
-- `layer`: the covering frame's `layer` set under the covered one, proposed only when that does not hide something else instead;
-- `exclude`: `'push'` on the covering frame, so the covered text runs round it (only when body lines are hit);
-- `move`: `frame`, `dxMm`, `dyMm`, the smallest shift of the covering frame that clears the pair, tried on the page: it is offered only when the moved frame, and the frames anchored to it, land clear of every other frame and stay inside what holds them. When no direction lands clear, or the covered frame hangs from the covering one, no move is offered.
+**Fix.** Like `frameOverflow`, `frameCovered` ships with structured proposals:
 
-When the overlap is meant (a drawing that reaches over the text on purpose), set `overlap: 'allow'` on either frame. Since postext 1.48.
+- `layer`: moves the covering frame below the covered one—suggested only if doing so does not hide something else.
+- `exclude`: sets `'push'` on the covering frame so body text wraps around it (offered only when body lines are hit).
+- `move`: returns `frame`, `dxMm`, and `dyMm` for the smallest shift that clears the collision, verified on the page. Offered only when the moved frame (plus anything anchored to it) lands clear of all other frames and stays inside its container; omitted if no direction is clear or if the covered frame is anchored to the covering one.
+
+If the overlap is intentional (such as an illustration overlapping text for effect), set `overlap: 'allow'` on either frame. Since postext 1.48.
 
 ### frameOutsideArea
 
-**Cause.** A frame runs past what holds it: its text past the trim, where it is cut, or its fill and pictures past the bleed (with no bleed, both are the trim); or any part of it past the frame or group it is anchored inside, a note anchored inside a card (`top-left` of `'#card'` with an offset into it) that its text pushes past the card's foot. A frame anchored to an edge outside the other box (`below`, `right-of`) is never inside it. Overruns under 0.3 mm are left out.
+**Cause.** A frame spills outside its boundary: text extending past the trim edge where it would be sliced off, fills or images extending past the bleed edge (or trim edge when there is no bleed), or any part overflowing the parent frame or group it is anchored inside—such as an inset note anchored `top-left` inside `#card` whose copy grows past the card's bottom edge. Frames anchored *outside* another box (`below`, `right-of`) are never treated as contained by it. Overruns under 0.3 mm are ignored.
 
-The warning gives `past` (`'trim'`, `'bleed'`, `'frame'` or `'group'`), `target` (the frame or group's name), `excessMm` (the largest overrun), `sides` (each side's), the language and the page.
+The warning reports `past` (`'trim'`, `'bleed'`, `'frame'`, or `'group'`), `target` (the parent frame or group name), `excessMm` (the largest overrun), `sides` (each affected side), language, and page.
 
-**Fix.** The proposals: `maxHeight`, the room the frame has (not proposed for a frame held by its foot, which a smaller height does not bring in); `continueNextPage` with it, for a frame of text, so what no longer fits goes on; `minHeight` of the frame it is anchored inside, grown by the overrun; `move`, the shift that brings it in when it runs past one side only, offered when it lands clear of the other frames. A badge hung off its card on purpose takes `overlap: 'allow'`. Since postext 1.48.
+**Fix.** Available proposals include: `maxHeight` constrained to the available room (skipped if the frame is pinned by its bottom edge, where shrinking height would not pull it inward); `continueNextPage` paired with `maxHeight` for text frames so trimmed lines flow on; `minHeight` on the parent frame, expanded by the overrun; and `move`, shifting a single-side overrun back inside when the new spot is clear of neighbouring frames. For badges or tabs intentionally overhanging their card, set `overlap: 'allow'`. Since postext 1.48.
 
 ## When the text grows
 
-A composed page rearranges itself inside the limits its template declares. Write a longer text in the first box of a page whose boxes form a stack group, and the box grows to hold it while the boxes below, and the photos and decoration anchored to them, move down; no line of the template changes. A shorter text gives the box back its declared height. A frame or a decoration element marked `pin` stays where the template puts it, for a box that has to sit on the artwork. How stacks and rows share space, and which frame gives way first, is set in the template: see [Configuration › How groups share space](/en/docs/configuration-composed-pages#how-groups-share-space).
+A composed page adapts automatically within the rules its template defines. Add longer copy to the first box in a stack group, and that box expands while the boxes below it—along with any photos or decoration anchored to them—shift down smoothly, without touching a single line of configuration. Shorten the copy, and the box returns to its declared height. Any frame or decorative element marked `pin` stays locked in place—handy when a box must align with fixed background artwork. For details on how stacks and rows negotiate space and choose which frame yields first, see [Configuration › How groups share space](/en/docs/configuration-composed-pages#how-groups-share-space).
 
-When the boxes reach the foot of the area and no frame of the group can give more space, the frame that does not fit climbs the reflow ladder below; groups add no warning of their own.
+<Illustration name="ComposedFrameFlow" data='{"title":"Chained frames, repeated cards, and overflow adjustment","desc":"Three composed-page mechanisms: frames chained with next, repeated slot grids, and an adjustment ladder when text overflows.","caption":"Chained frames, repeated card grids, and an automatic adjustment ladder when text grows.","chainTitle":"Chained frames","chainSub":"next: \"col-2\"","frameA":"col-1","frameB":"col-2","repeatTitle":"Repeated slots","repeatSub":"automatic grid","cardLabel":"Card","ladderTitle":"Adjustment ladder","ladderSub":"If text does not fit","ladderSteps":["Yields space to neighbours","Adjusts frame scale","Raises a review warning"]}' />
+
+Once boxes reach the bottom of their area and no sibling can yield any further space, the overflowing frame begins climbing the reflow ladder below. Groups themselves do not emit separate warnings.
 
 ## When it still does not fit
 
-A frame whose content does not fit tries in turn the ways its template allows to make room, and stops at the first that works. Each step is tried on top of the ones before it, in this order:
+When a frame's content still overflows, Postext steps through the adjustments allowed by the template in a fixed order, stopping at the first step that makes everything fit. Each step builds on the ones before it:
 
 <table>
   <thead>
@@ -463,38 +479,40 @@ A frame whose content does not fit tries in turn the ways its template allows to
   <tbody>
     <tr>
       <td><code>free</code></td>
-      <td>The frame takes free space. A frame whose height follows its content already grows into the room its area and its group leave; a frame with a fixed <code>height</code> grows up to its <code>maxHeight</code> when it has one.</td>
+      <td>Claims any free space available. Auto-height frames already grow into open room within their area or group; fixed-height frames expand up to their <code>maxHeight</code> if set.</td>
     </tr>
     <tr>
       <td><code>push</code></td>
-      <td>Its group moves the frames after it down and the frames with <code>shrink</code> give space back (see <a href="/en/docs/configuration-composed-pages#how-groups-share-space">How groups share space</a>).</td>
+      <td>Pushes subsequent frames in the group downward while frames marked <code>shrink</code> give space back (see <a href="/en/docs/configuration-composed-pages#how-groups-share-space">How groups share space</a>).</td>
     </tr>
     <tr>
       <td><code>scaleImages</code></td>
-      <td>The pictures of the frame and of the other frames of its group are set smaller, in steps of 2.5 %, down to <code>fit.imageMinScale</code> (80 % by default), at the largest scale that makes the content fit. The text after a picture moves up with it.</td>
+      <td>Reduces images inside the frame and its group in 2.5 % increments down to <code>fit.imageMinScale</code> (80 % by default), stopping at the largest scale that fits. Text beneath each image moves up accordingly.</td>
     </tr>
     <tr>
       <td><code>redistribute</code></td>
-      <td>The other frames of its group give space back whether they <code>shrink</code> or not: each goes down to its <code>minHeight</code>, never below what its own content needs. In a row, they give width, each down to the narrowest width its own text still fits in.</td>
+      <td>Reclaims spare space from every other frame in the group—whether marked <code>shrink</code> or not—shrinking each down to its <code>minHeight</code>, never smaller than its own content requires. In a row, sibling frames give up width down to the narrowest measure their own text can hold.</td>
     </tr>
     <tr>
       <td><code>shrinkText</code></td>
-      <td>The frame's text is set smaller, in steps of 2.5 %, down to <code>fit.minScale</code> (90 % by default), at the largest scale that makes it fit. Font size, leading and spacing shrink together, as if the whole frame were set in a smaller size. A frame chained with <code>next</code> shrinks with the frames of its chain. <code>fit.shrinkText: false</code> leaves the text at its size.</td>
+      <td>Reduces the frame's text in 2.5 % increments down to <code>fit.minScale</code> (90 % by default), stopping at the largest scale that fits. Font size, leading, and spacing scale proportionally together, and frames chained with <code>next</code> scale as a single unit. Set <code>fit.shrinkText: false</code> to keep type at full size.</td>
     </tr>
     <tr>
       <td><code>continue</code></td>
-      <td>The frame continues on another page (<code>overflow.continueIn: 'next-page'</code>, <code>'template:&lt;id&gt;'</code> or <code>'page:&lt;id&gt;'</code>): it is cut at its foot with its mark and the rest continues on a page added after this one (see <a href="#when-the-text-continues">When the text continues</a>). Its text and pictures go back to full size, since what does not fit goes on anyway. No warning is raised.</td>
+      <td>Sends overflow to another page via <code>overflow.continueIn</code> (<code>'next-page'</code>, <code>'template:&lt;id&gt;'</code>, or <code>'page:&lt;id&gt;'</code>), placing the continuation mark at the break and flowing the rest onto the continuation page (see <a href="#when-the-text-continues">When the text continues</a>). Text and images reset to 100 % scale because the remainder moves on cleanly. No warning is emitted.</td>
     </tr>
   </tbody>
 </table>
 
-A frame that can continue on another page takes that step earlier: after `redistribute`, before `scaleImages` and `shrinkText`. A story set over several pages keeps one type size, and its last page is not set smaller than the pages before it. Its pictures and text shrink only when it cannot go on: on the last page continuation may add, or when the frame that would take the rest takes none of it. `fit.preferContinue: false` keeps the order of the table, for a box that should lose a few points rather than add a page.
+Frames configured to continue onto another page trigger `continue` earlier—right after `redistribute`, before `scaleImages` and `shrinkText`. That keeps a multi-page story at one consistent type size rather than shrinking its final page below the rest. Images and text only shrink when continuation is impossible—on the final allowed continuation page, or if the target frame cannot fit even a single line. Set `fit.preferContinue: false` to follow the table's order instead, useful for a callout box that should lose a couple of points before adding an extra page.
 
-When no step makes the content fit, the frame is cut at its foot, keeps the scales the ladder reached, and the layout reports `frameOverflow`. A frame on an added page that takes none of the content it receives does not send it on again (it would add pages for ever): it reports `frameOverflow` too, with `continue` among the steps tried. Each step lays the whole page out again, so the result depends only on that page: the same input gives the same page, frames that overflow are taken in template order, and a change on one composed page leaves every other page as it was. The settings are in [Configuration › When content does not fit](/en/docs/configuration-composed-pages#when-content-does-not-fit).
+If every step still falls short, the frame clips at its bottom edge, retains whatever scales the ladder reached, and emits `frameOverflow`. Likewise, if a frame on a continuation page cannot accept any incoming content, Postext stops adding pages (preventing an infinite loop) and emits `frameOverflow` with `continue` recorded among `stepsTried`.
+
+Every step re-lays out the entire composed page from scratch, keeping results deterministic and self-contained: the same input always yields the same page, overflowing frames are resolved in template order, and editing one composed page never disturbs any other page. For configuration options, see [Configuration › When content does not fit](/en/docs/configuration-composed-pages#when-content-does-not-fit).
 
 ### The warning and its proposals
 
-`frameOverflow` names the page, the template, the frame and the document's language, so a page that fits in Spanish and overflows in Catalan says so, and it lists the steps it tried. Each proposal is data, `{ kind, path, value }`: `path` is the JSON pointer of the setting to change and `value` what to set it to, worked out from the shortfall.
+`frameOverflow` identifies the page, template, frame, and document language—making it obvious when a spread fits in Spanish but overflows in Catalan—alongside every ladder step it tried. Each proposal is structured data (`{ kind, path, value }`), pairing the JSON pointer of the setting to change with an exact value calculated against the live page:
 
 <table>
   <thead>
@@ -506,42 +524,42 @@ When no step makes the content fit, the frame is cut at its foot, keeps the scal
   <tbody>
     <tr>
       <td><code>allowShrink</code></td>
-      <td><code>fit.minScale</code> of the frame: the largest text scale, in steps of 2.5 % down to 50 %, at which the content fits, tried on the page. When that scale divides a word wider than the frame, the proposal names the largest smaller scale that fits with every word whole and carries <code>word: 'whole'</code>; when no scale down to 50 % sets it whole, it keeps the largest that fits and carries <code>word: 'divided'</code>. With <code>fit.shrinkText: false</code>, <code>also</code> turns it on.</td>
+      <td>Sets the frame's <code>fit.minScale</code> to the largest text scale—tested in 2.5 % steps down to 50 %—that fits on the page. If that scale would break a word wider than the frame, Postext looks for the largest smaller scale that keeps every word intact and flags <code>word: 'whole'</code>; if none down to 50 % can, it keeps the largest fitting scale and flags <code>word: 'divided'</code>. When <code>fit.shrinkText: false</code>, <code>also</code> enables text shrinking too.</td>
     </tr>
     <tr>
       <td><code>raiseMax</code></td>
-      <td><code>maxHeight</code> of the frame: its height plus the shortfall, in whole millimetres. Proposed only when the page has the room, which is tried on it.</td>
+      <td>Raises the frame's <code>maxHeight</code> to its current height plus the shortfall (rounded to whole millimetres), offered only when tested on the page and confirmed to have room.</td>
     </tr>
     <tr>
       <td><code>lowerMin</code></td>
-      <td><code>minHeight</code> of another frame of its group (<code>frame</code>) that stands at its minimum with less content than that: lowered by the shortfall, never below its content. Tried on the page.</td>
+      <td>Reduces the <code>minHeight</code> of a sibling frame in the same group (<code>frame</code>) that is currently taller than its own content—by the shortfall, never below what its content needs. Verified on the page.</td>
     </tr>
     <tr>
       <td><code>continueNextPage</code></td>
-      <td><code>overflow.continueIn</code> of the frame, set to <code>'next-page'</code>.</td>
+      <td>Sets the frame's <code>overflow.continueIn</code> to <code>'next-page'</code>.</td>
     </tr>
     <tr>
       <td><code>useTemplate</code></td>
-      <td>Another template of the book with a frame of the same name in which the content fits as it is, tried on the page in the order of <code>pageTemplates</code>. The trial sets the page as the build would with that template: the slots it has no frame for go to its flow frame, its own ladder runs, and it is proposed only when no frame overflows and nothing goes on to another page (since postext 1.39). A page added by continuation gets no such proposal. It is a change to the Markdown: <code>sourceStart</code> and <code>sourceEnd</code> give the range of the page fence's <code>template</code> value.</td>
+      <td>Suggests another template in <code>pageTemplates</code> (tested in declaration order) containing a matching frame where the page fits cleanly. The trial runs a full layout with that template—unmatched slots fall back to its flow frame and its own ladder runs—and only proposes it if nothing overflows or spills to another page (since postext 1.39). Continuation pages never receive this proposal. Because this edits Markdown, <code>sourceStart</code> and <code>sourceEnd</code> point to the fence's <code>template</code> value.</td>
     </tr>
     <tr>
       <td><code>shortenText</code></td>
-      <td>About how many characters to cut: the lines that do not fit, at the frame's characters per line. The range is the frame's content.</td>
+      <td>Estimates roughly how many characters to trim, based on the clipped lines and the frame's characters per line, pointing to the frame's Markdown range.</td>
     </tr>
   </tbody>
 </table>
 
-`postext check` prints the warning with its steps and proposals in words, and `--json` carries the same data under the warning's `data`:
+`postext check` formats the warning, steps tried, and proposals into readable text, while `--json` exposes the full structured object under `data`:
 
 ```text
 warning frameOverflow (chapters/03.md:12, page 17): Frame "recuadro" of template "tema" (ca) is 4.2 mm short of its content after free space, text down to 90 % — the rest is cut at the frame's foot; to fit: let its text shrink to 85 % (fit.minScale: 0.85); or raise maxHeight to 68 mm; or continue on the next page (overflow.continueIn: "next-page"); or cut about 180 characters (page 17, offset 412)
 ```
 
-The Checks panel shows the same entry in the language of the interface.
+The Sandbox's Checks panel displays the same information translated into your interface language.
 
 ## When the text continues
 
-A frame can send what it cannot hold to a page added after its composed page, or to a later page of the book. The rule is the frame's `overflow.continueIn`:
+Instead of clipping or shrinking, a frame can flow its overflow onto a freshly inserted page or jump straight to a later page in the book using `overflow.continueIn`:
 
 <table>
   <thead>
@@ -553,19 +571,19 @@ A frame can send what it cannot hold to a page added after its composed page, or
   <tbody>
     <tr>
       <td><code>'#frame'</code></td>
-      <td>Another frame of the same page, as <code>next</code> (see <a href="#chaining-frames">Chaining frames</a>).</td>
+      <td>Another frame on the same page, equivalent to <code>next</code> (see <a href="#chaining-frames">Chaining frames</a>).</td>
     </tr>
     <tr>
       <td><code>'next-page'</code></td>
-      <td>The same frame on a page added after this one, built from the template's <code>overflowTemplate</code>. Without one, the page is the same template laid again with only that frame filled: the other frames take no room (their heights follow their empty content and they leave their groups), so the frame starts near the head of the page, and the decoration and running heads are the template's.</td>
+      <td>The matching frame on a new page inserted immediately after this one, built from the template's <code>overflowTemplate</code>. If no <code>overflowTemplate</code> is defined, Postext reuses the current template with only that frame populated: empty sibling frames collapse out of their groups so the continuation starts near the top, while keeping the template's decoration and running heads.</td>
     </tr>
     <tr>
       <td><code>'template:&lt;id&gt;'</code></td>
-      <td>A page of that template.</td>
+      <td>A newly inserted page built from the named template.</td>
     </tr>
     <tr>
       <td><code>'page:&lt;id&gt;'</code></td>
-      <td>A frame of the later page fence <code>::::page&#123;id="&lt;id&gt;"&#125;</code>, past the pages between (see <a href="#jumping-to-a-later-page">Jumping to a later page</a>).</td>
+      <td>A frame on a later page fence marked <code>::::page&#123;id="&lt;id&gt;"&#125;</code>, jumping cleanly past any intervening pages (see <a href="#jumping-to-a-later-page">Jumping to a later page</a>).</td>
     </tr>
   </tbody>
 </table>
@@ -579,19 +597,19 @@ A frame can send what it cannot hold to a page added after its composed page, or
   "frames": [ { "name": "dinero", "style": "caja-azul" } ] }
 ```
 
-Continuing is a step of the [reflow ladder](#when-it-still-does-not-fit): a frame first grows and makes room in its group, and when that is not enough it is cut at its foot, before its pictures or its text are set smaller (unless its `fit.preferContinue` is `false`). Its text and pictures stay at full size, the piece ends with the continuation mark, and the rest goes on, broken again at the width of the frame that takes it, from the line where it was cut. Nothing is lost or repeated, and no warning is raised.
+Continuation sits directly on the [reflow ladder](#when-it-still-does-not-fit): a frame first grows and reclaims space from its group, and if it still overflows, Postext breaks it cleanly at the foot before shrinking images or text (unless `fit.preferContinue` is `false`). Type and images stay at 100 %, the bottom line displays the continuation mark, and the remaining lines resume on the next page—re-wrapped to the receiving frame's width with nothing lost, nothing repeated, and no warning emitted.
 
-- **Which frame takes it.** On the added page the content goes on in the frame of the same name; when the template has none, in its flow frame; failing that, in its first frame not already taken. A story threaded through frames with `next` goes on where its chain starts: the rest of the third of three chained columns goes on in the first column of the added page (the frame of the chain head's name, else the flow frame), so a body template that continues into itself fills every column of every page. Several frames of a page that continue to the same template share one added page when that template has a frame for each; otherwise the next one gets a page of its own. A frame of the added page that receives nothing is left empty.
-- **Again and again.** A piece that still does not fit goes on again, on the next added page, with the frame's own `overflow.continueIn` when it has one there, or else with the rule that brought it. A composed page adds at most 16 pages one after another; what still does not fit on the last one is cut and reported as [`frameContinuationLimit`](#framecontinuationlimit). A frame of an added page too small to take any of it reports `frameOverflow` instead of adding pages.
-- **Where the piece is cut.** As on the page: a heading stays with its first lines and a list keeps two items on each side (see [Chaining frames](#chaining-frames)). When none of the box fits on the page, the whole box goes on, tab and all: the page is not left with a tab and a mark over an empty piece. It takes no room on the page it leaves, and when the answer space under it would not keep its size there, the box goes on whole with it.
-- **What the pages keep.** The frame that is cut gives up its group's room first, so the frames after it keep their size. When the rest continues on the same template laid again, the empty frames right after it in its stack (an answer space under an activity box: frames that receive no content) go with it. On the page they take no room; on the added page they keep their size under the rest of the box, with the decoration anchored to them. The other frames of that added page take no room and their decoration is not drawn, and a stack keeps the place its first frame has in the template, so the rest of the box starts where the stack starts, clear of the page's kicker and running head.
-- **Ordinary pages.** The added pages are pages of the book: they are numbered, carry the running heads of their template (or the section's), take the `variants` of their side, and the `{attr.x}` of the page fence still reaches their decoration. An overflow template with `spread: true` opens on the next verso, with a parity blank before it when needed, and takes the recto after it; a spread whose `overflowTemplate` is a single page continues on single pages. The text after the page fence starts on the page after the last added page.
-- **Ids.** A frame of the n-th added page is `cp0:<name>~<n>`; the frame that takes the content is named after the frame of the fence's own page that first sent it on (`cp0:dinero~1`, `cp0:dinero~2`), so a selection keeps its element whichever frame takes it. Each frame records the frame it continues from or into (`continuedFrom`, `continuesTo`), the page's `VDTPage.composed.continuationOf` is the index of the fence's own page, and the blocks of the pieces carry the box's id with `-cont-<n>`, as split callouts do.
-- **Relayout.** A composed page whose content continues is laid out afresh, with its added pages, on every build: the page memo keeps only pages whose content stays on them.
+- **Target frame resolution.** On a continuation page, overflow enters the frame with the same name—falling back to the template's flow frame, or else its first unoccupied frame. If a story is threaded through `next` frames, continuation targets the *head* of the chain: overflow from the third column of a three-column layout flows into the first column of the continuation page, allowing a multi-column template that continues into itself to fill every column on every page. When multiple frames continue into the same template, they share one added page if that template has separate slots for each; otherwise, each gets its own page. Unused frames on continuation pages stay empty.
+- **Multi-page chains.** If overflow still exceeds the added page, it continues again using the receiving frame's own `overflow.continueIn` (or repeating the rule that brought it there). A single composed page can generate up to 16 continuation pages; anything left over on the 16th is clipped and reported as [`frameContinuationLimit`](#framecontinuationlimit). If a continuation frame is too small to accept any text at all, Postext stops and emits `frameOverflow`.
+- **Clean break points.** Continuations obey standard typography rules: headings stay attached to their opening lines and lists keep at least two items on each side (see [Chaining frames](#chaining-frames)). If a box cannot fit even its opening content on the original page, the entire box—tab and all—moves intact to the continuation page rather than leaving an orphaned tab over an empty stub. It leaves no gap behind on the original page, and if a reserved answer space beneath it would be squeezed below size, the box and its answer space move together.
+- **Preserving stack geometry.** The breaking frame yields its group's slack first so later frames retain their size. When continuing via the same template reused, any empty frames immediately following the breaking frame in its stack (such as a lined answer space under an activity box) travel with it: they collapse on the original page and appear at full height beneath the continued text on the added page, along with their anchored decoration. Other unused frames on that added page collapse and hide their decoration, while the stack retains its declared top position so continued copy starts cleanly below kickers and running heads.
+- **First-class book pages.** Continuation pages are full pages of the book: they receive page numbers, running heads (from their template or section), recto/verso `variants`, and access to the original page fence's `{attr.x}` attributes. An `overflowTemplate` with `spread: true` opens on the next verso (inserting a parity blank if needed) and spans onto the recto; conversely, a spread whose `overflowTemplate` is a single page continues on single pages. Running text following the page fence always resumes after the final added page.
+- **Stable identifiers.** Frames on the *n*-th continuation page receive ids of the form `cp0:<name>~<n>`, inheriting the name of the original sending frame (`cp0:dinero~1`, `cp0:dinero~2`) so selections stay intact across pages. Each frame links to its neighbours via `continuedFrom` and `continuesTo`, `VDTPage.composed.continuationOf` records the originating page index, and split block ids receive `-cont-<n>`, matching split callouts.
+- **Relayout behaviour.** Because continuation spans multiple pages, any composed page that continues is laid out fresh along with its added pages on every build; the page cache stores only single-page composed layouts.
 
 ### Jumping to a later page
 
-A magazine story that outruns its pages jumps to a page further on, past other stories: «continued on page 47». `overflow.continueIn: 'page:<id>'` sends the rest to the page fence with that `id`, wherever it comes later in the chapter:
+Magazines and journals often jump a long feature past several intervening articles—“Continued on page 47.” Setting `overflow.continueIn: 'page:<id>'` sends overflow straight to the page fence carrying that `id`, wherever it appears later in the book:
 
 ```markdown
 ::::page{template="articulo" sigue="p47"}
@@ -613,16 +631,16 @@ A magazine story that outruns its pages jumps to a page further on, past other s
     "mark": "Continued on page {page}", "fromMark": "Continued from page {page}" } }
 ```
 
-- **Which page.** `<id>` may be `{attr.name}`, read from the page fence the story is on, so one article template serves every article and the Markdown says where each one jumps.
-- **Which frame.** The frame `'page:<id>#<frame>'` names; without one, the frame of the sending chain head's name, else the first frame that page's own content leaves empty. The page keeps its own content in its other frames.
-- **After the jump.** What that frame cannot hold continues on pages added after the jump page, as `'next-page'` does from there; a story that finds no free frame on it goes on there too.
-- **Ids and links.** The frames of the jump page keep their own ids (`cp2:resto`). The sending frame's `continuesTo` and the receiving frame's `continuedFrom` link the pieces, and the sending page's reflow log says «cuerpo continued on page 47». The reflowable EPUB and the tagged PDF read the story in one piece.
-- **A page that does not follow.** An id that no later page fence has raises [`continueTargetMissing`](#continuetargetmissing), and the rest goes on on the next page.
-- **In a later chapter file.** A magazine kept as one chapter file per article jumps the same way: the page with the `id` may be in a later chapter of the book (since postext 1.41). The sending chapter hands the rest over, and the chapter that has the page sets it in the frame the page leaves free, as it sets a jump inside one file. Footnotes, heading numbers, figure numbers and references in the rest keep the numbers their own chapter gave them, and the marks print the page numbers of the book: «Continued on page 47» names the page as the chapter that has it printed it, whatever the chapters between add. A click on the carried words puts the caret in the Markdown of the chapter they were written in. Several stories sent to one page take its free frames in the order of the chapters. Editing the article lays out the chapter with the page again; editing a chapter in between does not. The tagged PDF reads the rest on its page, after what the page holds itself, and the reflowable EPUB in the chapter that has the page. The rest is set in the typography of the book's text, not in that of a styled section of the chapter that has the page, and an index mark, an anchor or a heading written in it is listed (in the index, the contents and the references, and as a destination in the PDF) on the page where the chapter that has the page sets the words, not on the page where the story starts (since postext 1.42). In the Sandbox canvas, the selection and the caret of the sending chapter's editor are painted over the carried words.
+- **Dynamic targets.** `<id>` supports `{attr.name}` placeholders read from the sending page fence, so a single article template can handle every feature while your Markdown decides where each one jumps.
+- **Choosing the receiving frame.** Use `'page:<id>#<frame>'` to target a specific frame. Without `#<frame>`, Postext matches the sending chain head's name or picks the first empty frame on the target page, leaving that page's own content undisturbed in its other frames.
+- **Overflow after the jump.** If the story still exceeds the target frame (or finds no free frame there), the remainder spills onto continuation pages inserted right after the jump page, just like `'next-page'`.
+- **Ids and reading order.** Target-page frames keep their own ids (`cp2:resto`), linked via `continuesTo` and `continuedFrom`, and the sending page's reflow log records “cuerpo continued on page 47”. Both reflowable EPUB and tagged PDF stitch the story back into one continuous flow.
+- **Missing targets.** If no later page fence matches `<id>`, Postext emits [`continueTargetMissing`](#continuetargetmissing) and falls back to continuing on the next page.
+- **Jumping across chapter files.** Since postext 1.41, magazines structured as one chapter file per article can jump across chapters seamlessly: the sending chapter hands off its overflow, and the chapter containing the target `id` places it in the free frame. Footnotes, headings, figures, and cross-references keep the numbering of their home chapter, while continuation marks resolve the true printed book page numbers regardless of what sits in between. Clicking carried text in the Sandbox places the cursor back in the source chapter's Markdown, and the editor's selection and caret paint right over the carried lines on the canvas. Multiple stories jumping to the same page fill its free frames in chapter order. Editing the sending article automatically re-lays out the target chapter without rebuilding unrelated chapters in between. In output formats, tagged PDF reads the continued text on its target page after that page's own content, while reflowable EPUB places it in the receiving chapter. Carried text keeps the book's base body typography rather than adopting a styled section of the target chapter, and since postext 1.42 any index entry, anchor, or heading inside it registers on the page where it actually lands—not where the story began.
 
 ### The continuation mark
 
-`overflow.mark` sets the words at the end of a cut piece:
+`overflow.mark` controls the cue printed at the bottom of a broken frame:
 
 <table>
   <thead>
@@ -634,28 +652,30 @@ A magazine story that outruns its pages jumps to a page further on, past other s
   <tbody>
     <tr>
       <td>unset</td>
-      <td>The continuation words of the frame's style (<code>continuesMarker</code> of its callout style), which follow the document's language: «Continued» in English, «Continúa» in Spanish, «Continua» in Catalan, Italian and Portuguese, «À suivre» in French, «Wird fortgesetzt» in German, «接下页» in Chinese, «次ページへ続く» in Japanese, «يتبع» in Arabic, «Συνεχίζεται» in Greek, «Продолжение на след. стр.» in Russian. Split tables use them.</td>
+      <td>Uses the frame callout style's <code>continuesMarker</code>, automatically localised to the document language: “Continued” in English, “Continúa” in Spanish, “Continua” in Catalan, Italian, and Portuguese, “À suivre” in French, “Wird fortgesetzt” in German, “接下页” in Chinese, “次ページへ続く” in Japanese, “يتبع” in Arabic, “Συνεχίζεται” in Greek, and “Продолжение на след. стр.” in Russian (the same defaults used by split tables).</td>
     </tr>
     <tr>
       <td>a string</td>
-      <td>Those words: <code>"sigue en la página siguiente"</code>. <code>&#123;page&#125;</code> in them is the number of the page where the rest continues, as printed: <code>"Continued on page &#123;page&#125;"</code>.</td>
+      <td>Prints your custom text, such as <code>"sigue en la página siguiente"</code>. Including <code>&#123;page&#125;</code> inserts the printed page number where the story resumes: <code>"Continued on page &#123;page&#125;"</code>.</td>
     </tr>
     <tr>
       <td><code>false</code></td>
-      <td>No mark; the piece holds a line more.</td>
+      <td>Suppresses the mark entirely, freeing up one extra line inside the frame.</td>
     </tr>
   </tbody>
 </table>
 
-A mark may hold `{page}`: the printed number of the page where the rest continues, as a magazine writes it (`mark: "Continued on page {page}"`). It works on an added page (`'next-page'`, `'template:<id>'`) and on a later page fence the story jumps to (`'page:<id>'`). The numbers are filled in once the pages are numbered.
+The `{page}` placeholder works for both inserted continuation pages (`'next-page'`, `'template:<id>'`) and forward page jumps (`'page:<id>'`), resolving automatically once page numbering completes.
 
-The mark is set under the piece's last line, in the box's body face, aligned and slanted as the style's `continuesMarkerAlign` and `continuesMarkerItalic` say (right and italic by default). It is pagination furniture: the reflowable EPUB leaves it out, the tagged PDF marks it as an artifact. A frame chained with `next` on the same page carries no mark.
+Postext sets the mark right beneath the final line in the box's body typeface, styled according to `continuesMarkerAlign` and `continuesMarkerItalic` (right-aligned italic by default). Because it is pagination furniture, reflowable EPUB omits it and tagged PDF marks it as an artifact. Same-page `next` chains never print a continuation mark.
 
-The piece on the other page opens without the frame's tab and title, as the later parts of a split box do. `overflow.fromMark` sets words at its head, `{page}` being the number of the page it comes from: `"Continued from page {page}"`. The receiving frame's own `fromMark` wins over the sending frame's; with neither set, the piece opens with no words. A style with `repeatTitle: true` repeats its title there with its `continuedSuffix` («(cont.)»). Both marks are set in the box's body face, aligned and slanted as the end mark is, and are pagination furniture.
+On the receiving page, the continuation opens without repeating the frame's tab or title—matching split callouts. Set `overflow.fromMark` to add a backward cue at the top (for example, `"Continued from page {page}"`); if both frames define `fromMark`, the receiving frame wins, and leaving both unset prints nothing. If the callout style sets `repeatTitle: true`, the frame repeats its title with `continuedSuffix` (“(cont.)”). Both top and bottom marks share the box's body typeface, alignment, and slant, and both are treated as pagination furniture.
 
 ## Reflow log
 
-Each composed page keeps a log of what the layout changed compared with the template as drawn: which frame grew, gave space back or moved, by how much, and which frame set it off. A page whose text fits its template logs nothing. A frame whose height is `auto` and has no `minHeight` declares no height of its own: it never grows in the log, and the frames anchored to it never move, however long its text runs (a magazine standfirst with the columns hung below it). Give it the height it is drawn at as `minHeight` to have both logged. The Cookbook's stress test (C38) compares such frames with the run on the text as written instead.
+Every composed page records a **reflow log** detailing how its live layout diverged from the static template—which frames grew, shrank, or shifted, by how many millimetres, and which frame triggered the cascade. A page that fits its template cleanly logs nothing.
+
+Note that an `auto`-height frame with no `minHeight` declares no baseline height, so it never records a `grew` event and frames anchored beneath it never record `moved` (handy for a variable-length standfirst above columns). To track growth and movement on such a frame, give it its drawn height as `minHeight`. (The Cookbook's stress test C38 compares such frames against the baseline run on the unexpanded text instead.)
 
 ```text
 dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; ahorro moved down 13.9 mm
@@ -671,56 +691,58 @@ dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; a
   <tbody>
     <tr>
       <td><code>grew</code></td>
-      <td>The frame is taller (or, with <code>axis: 'x'</code>, wider) than declared: <code>fromMm</code> is the declared size, <code>toMm</code> the size it got.</td>
+      <td>The frame expanded taller (or wider when <code>axis: 'x'</code>) than declared: <code>fromMm</code> is its declared size and <code>toMm</code> its final size.</td>
     </tr>
     <tr>
       <td><code>resized</code></td>
-      <td>The frame is smaller than declared: it gave space to <code>cause</code>.</td>
+      <td>The frame shrank below its declared size, yielding room to <code>cause</code>.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>The frame's top edge (with <code>axis: 'x'</code>, its left edge) moved, in mm from the sheet's edge; <code>cause</code> is the frame whose growth moved it.</td>
+      <td>The frame's top edge (or left edge when <code>axis: 'x'</code>) shifted from the sheet edge in millimetres, pushed by <code>cause</code>.</td>
     </tr>
     <tr>
       <td><code>imageScaled</code></td>
-      <td>The reflow ladder set the frame's pictures at <code>scale</code>; <code>cause</code> is the frame of the group that needed the room, when it is another.</td>
+      <td>The reflow ladder reduced this frame's images to <code>scale</code>; <code>cause</code> names the sibling frame that needed room, if different.</td>
     </tr>
     <tr>
       <td><code>textScaled</code></td>
-      <td>The reflow ladder set the frame's text at <code>scale</code>.</td>
+      <td>The reflow ladder reduced this frame's text to <code>scale</code>.</td>
     </tr>
     <tr>
       <td><code>continued</code></td>
-      <td>The frame's content goes on on a page added after this one: <code>toPage</code> is that page's index in the document and <code>toFrame</code> the id of the frame that takes it there (<code>cp0:dinero&#126;1</code>). In words: «dinero continued on page 9», with the page's printed number.</td>
+      <td>Overflow moved onto a continuation page: <code>toPage</code> gives its document page index and <code>toFrame</code> the receiving frame id (<code>cp0:dinero&#126;1</code>). Human-readable summary: “dinero continued on page 9”, using the printed page number.</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
-      <td>Content did not fit: <code>toMm</code> is the height cut, as in <code>frameOverflow</code>.</td>
+      <td>Content still clipped: <code>toMm</code> reports the cut height, matching <code>frameOverflow</code>.</td>
     </tr>
     <tr>
       <td><code>covered</code></td>
-      <td>Part of the frame lies under <code>cause</code>, the frame painted over it: <code>areaMm2</code> is the area hidden, as in <code>frameCovered</code>. In words: «card lies under cutout (25.3 mm²)». Since postext 1.48.</td>
+      <td>Part of the frame sits beneath <code>cause</code>: <code>areaMm2</code> gives the obscured area, matching <code>frameCovered</code>. Summary: “card lies under cutout (25.3 mm²)”. Since postext 1.48.</td>
     </tr>
     <tr>
       <td><code>outside</code></td>
-      <td>The frame runs <code>toMm</code> past <code>past</code>: <code>'trim'</code>, <code>'bleed'</code> or <code>'#name'</code>, the frame or group it is anchored inside, as in <code>frameOutsideArea</code>. In words: «note runs 26 mm past card». Since postext 1.48.</td>
+      <td>The frame extends <code>toMm</code> past <code>past</code> (<code>'trim'</code>, <code>'bleed'</code>, or <code>'#name'</code> for a containing frame or group), matching <code>frameOutsideArea</code>. Summary: “note runs 26 mm past card”. Since postext 1.48.</td>
     </tr>
     <tr>
       <td><code>connectorDropped</code></td>
-      <td>A connector (<code>cause</code>, its id) left out its end on <code>frame</code>, a box the page does not show: collapsed, optional and empty, a card past the page's items, or a picture point its frame cuts off. A note, not a warning. In words: «connector ramas left out izq (not on the page)». Since postext 1.48.</td>
+      <td>A connector (<code>cause</code>, its id) skipped an endpoint on <code>frame</code> because that target was absent from the page (collapsed, optional and empty, past the card count, or clipped off an image). Logged as an informational note, not a warning. Summary: “connector ramas left out izq (not on the page)”. Since postext 1.48.</td>
     </tr>
   </tbody>
 </table>
 
-Changes under half a millimetre are left out, and each change is rounded once to a tenth of a millimetre, so frames that moved together read the same. Decoration that follows a frame is not listed.
+Shifts smaller than 0.5 mm are omitted, and measurements are rounded once to the nearest 0.1 mm so frames moving together report identical offsets. Decoration that rides along with a frame is not listed separately.
 
-`postext check` prints one `reflow` line per composed page that has events, after the warnings; with `--json`, the report holds a `reflow` array with one entry per page: `pageIndex`, `pageLabel`, `template`, `fenceIndex`, `chapter`, `events` and `lines` (the events in words).
+After its warnings, `postext check` prints one `reflow` line per composed page with logged events. With `--json`, the report includes a `reflow` array containing one object per page: `pageIndex`, `pageLabel`, `template`, `fenceIndex`, `chapter`, `events`, and `lines` (the human-readable summaries).
 
-From code, the log is `VDTPage.composed.log`, and each frame keeps the box its template declares in `VDTFrame.declaredRect` when it differs from `rect`. `composedReflowLog(doc)` returns the entries `postext check` prints, and `describeReflowEvent(event)` puts one event in words; `describeFitStep(step)` and `describeFrameOverflowProposal(proposal)` do the same for a step of the ladder and a proposal. A frame whose text the ladder scaled has `VDTFrame.scale` below 1: its blocks are laid out in a box `1 / scale` as large (`frameContentRect(frame)`) and `frameMatrix(frame)` puts them on the sheet; its pictures' scale is `VDTFrame.imageScale`.
+In code, read the log from `VDTPage.composed.log`; whenever a frame moves or resizes, `VDTFrame.declaredRect` preserves its original template box alongside its live `rect`. Helper functions `composedReflowLog(doc)`, `describeReflowEvent(event)`, `describeFitStep(step)`, and `describeFrameOverflowProposal(proposal)` format logs, ladder steps, and proposals into prose. When the ladder scales a frame's text (`VDTFrame.scale` below 1), its blocks lay out in a virtual box `1 / scale` larger (`frameContentRect(frame)`), mapped back onto the sheet via `frameMatrix(frame)`; image scaling is stored in `VDTFrame.imageScale`.
 
 ## Spreads
 
-A template with `spread: true` is one sheet of two facing pages: a band running across the spine, a picture strip from one outer edge to the other, cards on either side. The page fence says so with `spread`:
+A template marked `spread: true` treats two facing pages as one continuous canvas—perfect for a timeline running across the spine, a panoramic photo strip reaching edge to edge, or paired cards on left and right pages. Signal a spread in Markdown by adding `spread` to the page fence:
+
+<Illustration name="ComposedSpread" data='{"title":"Anatomy of a composed spread","desc":"A spread joins left and right pages with a full-bleed band across the spine and distinct inner and outer margins.","caption":"With spread: true, both pages share one canvas and bands cross the spine seamlessly.","verso":"Left page (verso)","recto":"Right page (recto)","spine":"Spine","bleedBand":"Continuous full-bleed band across the spine","innerMargin":"Spine safe zone","outerMargin":"Outer margin"}' />
 
 ```md
 ::::page{template="linea-tiempo" spread}
@@ -736,39 +758,45 @@ With machine clocks
 ::::
 ```
 
-- **Where it opens.** A spread starts on a verso, the left page of a left-to-right book and the right page of a right-to-left one, and takes the recto after it. When the text before it ends on a verso, the page after that is left blank (a parity blank, as before a comic spread), so the two halves face each other. The text after the closing fence starts on the page after the recto.
-- **One sheet.** The frames are placed on a sheet as wide as both pages. The `content` area runs from the outer margin of one page to the outer margin of the other, with both inner margins inside it; `trim` is the two trimmed pages side by side; `bleed` adds the bleed at the head, the foot and both outer edges, never at the spine. A `grid` divides the whole width: six columns put three on each page. In a right-to-left book the sheet is mirrored as its pages are, so the first column stands on the right page.
-- **The gutter.** `gutter` is a band of that width centred on the spine. A frame without `crossGutter: true` is kept off it: a frame reaching across the whole band is cut at the band's edge on the side of its centre, and one whose inner edge falls inside the band moves out of it whole. An `auto` height is measured at the narrower width, and the page's reflow log records the change (`resized` or `moved`, with cause `gutter`). Without a `gutter` the band is the spine itself, so only frames that ask for it cross the fold.
-- **Across the spine.** A frame with `crossGutter: true` may run across. Its text is read once, on the page that holds the frame's centre; the facing page paints its own half of the frame, cut at its sheet, so a band or a picture reads as one piece across the open book. A tagged PDF marks that half as an artifact, the HTML hides it from assistive technology, and selecting or searching the text finds it once.
-- **Decoration** is laid once over the whole sheet and cut at the spine the same way: a ground, a card from one page to the other, a running head on the right page. An element anchored to `#frame` follows that frame onto the page it lands on. A spread takes no `variants`, since it has both sides; `header` and `footer` work on each of its pages as on any page.
+- **Opening side and parity.** A spread always opens on a verso—the left page in a left-to-right book, or the right page in a right-to-left book—and spans onto the facing recto. If preceding content finishes on a verso, Postext inserts a blank parity page (just as before a comic spread) so both halves face each other. Text after the closing fence resumes on the page following the recto.
+- **One shared coordinate sheet.** Frames lay out across the combined width of both pages. The `content` area stretches from outer margin to outer margin (encompassing both inner margins); `trim` equals both trimmed sheets side by side; and `bleed` extends beyond the head, foot, and both outer edges—never across the spine. A `grid` subdivides the full spread width (a six-column grid puts three columns on each page). In right-to-left books, the sheet mirrors automatically so column 1 starts on the right-hand page.
+- **Spine gutter safety.** Setting `gutter` reserves a keep-out band centred on the spine. Unless a frame sets `crossGutter: true`, Postext keeps it clear of the fold: frames spanning across the band are trimmed to the side holding their centre, while frames whose inner edge merely clips the band shift completely clear. Auto-height frames re-measure at the narrowed width, and the reflow log records the adjustment (`resized` or `moved`, with cause `gutter`). Without an explicit `gutter`, the spine line itself acts as the barrier, so only frames opting in cross the fold.
+- **Crossing the spine.** Frames with `crossGutter: true` bridge both pages seamlessly. Text is included once in reading order on the page containing the frame's centre, while the facing page paints its visual half clipped at the spine—making continuous bands and panoramas read as one piece across the open book. Tagged PDF marks the duplicate half as an artifact, HTML hides it from assistive technology, and text selection and search match the prose exactly once.
+- **Decoration and running heads.** Decoration lays out once across the full spread and clips cleanly at the spine—ideal for full-bleed backgrounds, cross-spine cards, or asymmetric accents. Elements anchored to `#frame` follow that frame onto whichever half it lands on. Spreads do not use `variants` (both sides are already present), while `header` and `footer` apply to each half just like normal pages.
 
-On the canvas, in the Sandbox's spread view and in the Folio the two pages stand side by side. The PDF has two pages, each clipped at its bleed. The fixed-layout EPUB gives them `page-spread-left` and `page-spread-right` with `rendition:spread-both`, so a reader shows them together in either orientation. The reflowable EPUB reads the frames as it reads any composed page, in Markdown order.
+On the canvas, in the Sandbox's spread view, and in Folio, both halves appear side by side. Print PDF exports two distinct pages, each clipped at its own bleed. Fixed-layout EPUB assigns `page-spread-left` and `page-spread-right` alongside `rendition:spread-both` so e-readers pair them in any orientation. Reflowable EPUB reads the frames linearly in Markdown order, like any other composed page.
 
 ### spreadMismatch
 
-**Cause.** The page fence and its template disagree: the fence has `spread` and the template is a single page, or the template is a spread (by its own `spread: true` or through `extends`) and the fence lacks the flag. The template decides: a spread template is laid over two facing pages, any other on one page. The warning gives the template, the fence's flag (`fence`) and the template's (`templateSpread`), and points at the `spread` attribute, or at the template's name when the fence has none.
+**Cause.** The page fence and its template disagree on whether the page is a spread—either the fence includes `spread` for a single-page template, or it omits `spread` for a spread template (whether declared directly or inherited via `extends`). The template always wins: spread templates render across two facing pages, and single-page templates render on one. The warning reports the template, the fence flag (`fence`), and the template setting (`templateSpread`), pointing at the `spread` attribute (or at the template name if `spread` is missing).
 
-**Fix.** Make the fence say what the template is: write `spread` on the fence of a spread template, remove it from the fence of a single-page one, or choose another template.
+**Fix.** Align the fence with the template: add `spread` when using a spread template, remove it for a single-page template, or pick the template you intended.
 
 ## Migrating a book with text in its styles
 
-A book made before composed pages may hold the text of its pages in heading styles: a hidden heading on each page whose running head places every text where the printed page had it. The *Text held in the configuration* check lists it. In the Sandbox, **Move the text to the Markdown** in the Checks panel turns each page design into a page template whose frames stand where the texts stood, and each page into a page fence with its text in `:::frame` slots; it shows every page before and after, and can be undone. See [Moving the text to the Markdown](/en/docs/sandbox-composed-pages#moving-the-text-to-the-markdown). From code, `moveTextToMarkdown({ config, chapters, metadata }, options)` does the same and returns the new configuration, the chapters and a report.
+Older Postext books created before composed pages sometimes stored page copy inside heading styles—using a hidden heading per page whose running-head design positioned every block of text manually. The *Text held in the configuration* check flags these pages automatically.
 
-With `labelsOnPictures: true` (since postext 1.38), the words a design placed on a picture become the picture's labels instead of frames: a text of one line and at most four words, no larger than three quarters of the body text (`labelsOnPictures: { maxFontSize }` sets another limit), whose box lies inside a picture of the same design. The picture moves from the decoration into a frame at the box where it was drawn, holding a `:::figure` with one `::label` line per text, and each text becomes an anchor of the picture's resource at the point where the design set it (its first baseline, the side its alignment names, its box's width), with a label style for its look. Pass the book's `resources` in the input: the result returns them with the anchors (`result.resources`), and a bitmap smaller than the box the design stretched it over gets the `resolution` that sets it at that width. A picture shown on several pages shares its anchors. The report's `labels` counts the pictures, labels, anchors and label styles. The Sandbox's dialog offers it as an option, off by default, when the book has words to turn into labels. When the design painted decoration over the picture (a tag across the map) and none under it, the picture's frame goes on layer `-1`, below the decoration, so the tag stays over the map (since postext 1.40). With decoration under the picture as well, or over one of its labels, a single slot cannot hold both orders: the frame stays on layer 0, and the page is reported as one that may look different (`overPicture`).
+In the Sandbox, click **Move the text to the Markdown** in the Checks panel to convert each page design into a proper page template (with frames matching the original text positions) and rewrite each page as a `::::page` fence with `:::frame` slots. The dialog previews every page before and after and supports full undo (see [Moving the text to the Markdown](/en/docs/sandbox-composed-pages#moving-the-text-to-the-markdown)). Programmatically, `moveTextToMarkdown({ config, chapters, metadata }, options)` performs the exact same migration and returns the updated configuration, chapters, and a detailed report.
+
+Pass `labelsOnPictures: true` (since postext 1.38) to convert short text callouts positioned over artwork into native figure labels rather than standalone frames. This applies to single-line texts of at most four words, no larger than three-quarters of the body size (override with `labelsOnPictures: { maxFontSize }`), whose box falls inside an image from the same design. Postext moves the image out of decoration into a frame holding a `:::figure` with one `::label` line per text, converts each text into a resource anchor at its original coordinates (first baseline, alignment edge, and box width), and creates a matching label style.
+
+Include the book's `resources` in the input so `result.resources` returns the newly anchored assets; bitmaps smaller than the box the design stretched them across also receive a matching `resolution` so they print at that exact width, and images reused across pages share their anchors. The report's `labels` object tallies converted pictures, labels, anchors, and label styles. In the Sandbox dialog, this option appears unchecked by default whenever convertible callouts are detected.
+
+Since postext 1.40, if the original design painted decoration *over* the image (such as a badge crossing a map) and nothing beneath it, Postext places the image frame on layer `-1` so the decoration stays on top. When decoration sits both beneath and above the image—or overlaps one of its labels—a single slot cannot represent both stacking orders; Postext leaves the frame on layer 0 and flags the page under `overPicture` so you can review it visually.
 
 ## From code
 
-`composedPages(blocks)` reads the parsed blocks of a chapter (`parseMarkdownWithIssues(markdown).blocks`) and returns one node per page fence, in order: its `template`, `spread`, `attrs` with the source range of each value (`attrSources`), its `fenceIndex` (the ordinal of the fence in the chapter, the same in every language), `slots` (the indices of the blocks of each slot, in Markdown order), `unassigned` (the blocks with no slot) and the source range of the whole page. A block carries the slot it names in `ContentBlock.slot`, with the source range of the value; a figure is a `resourceBlock` whose `figure` holds its attributes and labels, each label with its text, its inline spans and a source map back to the Markdown. `checkComposedSlots(pages, config)` returns the three slot warnings for those pages.
+Calling `composedPages(blocks)` on a chapter's parsed blocks (`parseMarkdownWithIssues(markdown).blocks`) returns one descriptor per page fence in document order. Each entry provides its `template`, `spread` flag, `attrs` with per-value source ranges (`attrSources`), `fenceIndex` (the fence's ordinal in the chapter, identical across translations), `slots` (block indices grouped by slot name in Markdown order), `unassigned` (unslotted block indices), and the overall page source range. Individual blocks store their slot name and source range on `ContentBlock.slot`; figures appear as `resourceBlock` nodes whose `figure` property exposes attributes and labels (each with text, inline spans, and a Markdown source map). Pass those pages and your config to `checkComposedSlots(pages, config)` to run the pre-layout slot checks directly.
 
-After layout, a composed page's `VDTPage.composed` records its template, the variant applied, the page fence's attributes and, for each frame, its id (`cp0:dinero`: the page fence's ordinal and the frame's name, the same in every language), its box, layer, turn, the height of content that did not fit (`overflowPx`), the frame it continues from or into, its config path (`/pageTemplates/0/frames/2`) and the ids of its blocks. Those blocks are ordinary callout blocks in `page.floats` and `doc.blocks`, with their source ranges, so a click in an upright frame of the Sandbox preview lands on its Markdown. `composedPaintOrder(page)` gives the order a renderer paints the frames and the decoration in, and `frameMatrix(frame)` the turn of a frame.
+After layout, `VDTPage.composed` records the resolved template, active variant, fence attributes, and every frame's metadata: stable `id` (`cp0:dinero`, combining fence ordinal and frame name across all languages), bounding box, layer, rotation, clipped height (`overflowPx`), continuation links, config pointer (`/pageTemplates/0/frames/2`), and block ids. Frame blocks are standard callout blocks in `page.floats` and `doc.blocks` with full source ranges, so clicking an upright frame in the Sandbox preview jumps straight to its Markdown. Use `composedPaintOrder(page)` for rendering order and `frameMatrix(frame)` for a frame's rotation transform.
 
 ## Source map
 
-Everything a composed page paints knows where it was written, so an editor can go from a point of the page to the Markdown or the configuration, and from a range of the Markdown to what it became on the page.
+Every visual mark on a composed page traces back to where it was authored, letting editors jump from any pixel on the page straight to its Markdown or JSON config—and highlight what any Markdown range became on the rendered sheet.
 
-`sourceAt(doc, pageIndex, x, y)` takes a point of a laid-out page, in page pixels from the sheet's top-left corner, and returns what is there, innermost first, each element followed by the ones that hold it. A glyph of a box comes with its line, its paragraph, its frame, the frame's groups and the template; a word of the decoration comes with its design element, the decoration and the template. Each element has a `level`, a stable `id`, a `source`, and, for most, its `rect` on the page (upright, before a turned frame's `rotate`).
+`sourceAt(doc, pageIndex, x, y)` accepts a point in page pixels measured from the sheet's top-left corner and returns the hit chain from innermost element outward: clicking a character inside a box returns the glyph, its line, paragraph, frame, enclosing groups, and template; clicking decorative text returns the design element, decoration slot, and template. Every item carries a `level`, stable `id`, `source`, and (for most levels) its upright `rect` before any frame `rotate` transform.
 
-On a right-to-left or vertical page the frames are laid in the page's flow frame, mirrored or turned a quarter on the sheet, while the decoration and the running heads stay on the sheet. `sourceAt` still takes sheet points and maps them for the frames. An element whose `rect` is in the flow frame comes with `flow: true`, in `sourceAt`, `elementsForSource` and `findElement` alike; `flowRectToPage(page, rect)` gives its box on the sheet, and `flowToPage(page, x, y)` a point of it. Up to postext 1.38 a sheet point on a frame of such a page found only the template.
+On right-to-left or vertical pages, frames live in the page's flow coordinate space (mirrored or rotated 90 degrees relative to the sheet) while decoration and running heads stay in sheet coordinates. `sourceAt` still accepts physical sheet coordinates and maps them into frame space automatically. Any element whose `rect` is expressed in flow coordinates carries `flow: true` across `sourceAt`, `elementsForSource`, and `findElement`; convert back to physical sheet coordinates with `flowRectToPage(page, rect)` or `flowToPage(page, x, y)`. Up to postext 1.38, hit-testing a frame on an RTL or vertical page returned only the template.
 
 <table>
   <thead>
@@ -781,28 +809,28 @@ On a right-to-left or vertical page the frames are laid in the page's flow frame
   <tbody>
     <tr>
       <td><code>markdown</code></td>
-      <td><code>start</code>, <code>end</code> (offsets in the chapter file, front matter counted), <code>file</code></td>
-      <td>a glyph (one character; a whole chip, reference or formula when the glyph is one), a line, a paragraph or list item, a box round it</td>
+      <td><code>start</code>, <code>end</code> (chapter file offsets including front matter), <code>file</code></td>
+      <td>a glyph (one character, or an entire chip, reference, or formula), a line, a paragraph or list item, and any enclosing box</td>
     </tr>
     <tr>
       <td><code>config</code></td>
-      <td><code>path</code>, a JSON pointer</td>
-      <td>a frame (<code>/pageTemplates/0/frames/2</code>), a group, the template, a design element of the decoration or the running heads (<code>/footer/elements/0</code>) and its slot</td>
+      <td><code>path</code> (a JSON pointer)</td>
+      <td>a frame (<code>/pageTemplates/0/frames/2</code>), a group, the template, or a design element inside decoration or running heads (<code>/footer/elements/0</code>) and its slot</td>
     </tr>
     <tr>
       <td><code>attr</code></td>
       <td><code>name</code>, <code>start</code>, <code>end</code>, <code>file</code></td>
-      <td>text an element shows through <code>&#123;attr.x&#125;</code> (the value in the page fence), a frame's tab and title (the <code>label</code> and <code>title</code> of its <code>:::frame</code> fence), a picture chosen by <code>&#123;attr.x&#125;</code></td>
+      <td>text interpolated via <code>&#123;attr.x&#125;</code> (pointing to the page fence value), a frame's tab or title (from <code>label</code> and <code>title</code> on <code>:::frame</code>), or an image selected via <code>&#123;attr.x&#125;</code></td>
     </tr>
     <tr>
       <td><code>resource</code></td>
       <td><code>resourceId</code>, <code>anchor</code></td>
-      <td>a picture in a frame or in the decoration; a label carries its anchor as <code>resourceId#anchorId</code></td>
+      <td>an image inside a frame or decoration; a figure label identifies its anchor as <code>resourceId#anchorId</code></td>
     </tr>
   </tbody>
 </table>
 
-The levels, innermost first: `text`, `attr`, `label`, `resource`, `line`, `block`, `box`, `frame`, `group`, `design`, `slot`, `template`. A frame and the template also carry `content`, the range of the Markdown they hold: the frame's slot content, the whole page fence. `file` is the name the host passes in the options (`{ file: 'tema-1.md' }`, or a function of the page index for a document stitched from several chapters).
+Hit-chain levels run innermost to outermost: `text`, `attr`, `label`, `resource`, `line`, `block`, `box`, `frame`, `group`, `design`, `slot`, `template`. Frames and templates also include `content`—the Markdown range covering the frame's slot content or the entire page fence. `file` reflects whatever filename option the host supplies (`{ file: 'tema-1.md' }`, or a callback keyed by page index for multi-chapter builds).
 
 ```ts
 import { buildDocument, sourceAt, elementsForSource, findElement } from 'postext';
@@ -814,19 +842,19 @@ const chain = sourceAt(doc, 0, 640, 1180, { file: 'tema-1.md' });
 //   { level: 'frame', id: 'cp0:dinero', source: { kind: 'config', path: '/pageTemplates/0/frames/2' }, content: { start: 665, end: 942 } },
 //   { level: 'template', id: 'cp0', source: { kind: 'config', path: '/pageTemplates/0' } } ]
 
-elementsForSource(doc, 677, 690); // lines, blocks, frames, pages and design text the range touches
-findElement(doc, 'cp0:dinero');   // the same frame after a relayout, with its rect
+elementsForSource(doc, 677, 690); // lines, blocks, frames, pages, and design text touched by this range
+findElement(doc, 'cp0:dinero');   // resolves the same frame after relayout, complete with its live rect
 ```
 
-`elementsForSource(doc, start, end)` goes the other way and returns `{ pageIndex, element }` for every line, block, frame, composed page and design text the range touches. A line set past its frame's foot comes with `clipped: true`: it is cut on the page and kept in the source map. On a spread, the half of a frame that crosses the spine and is read on the facing page answers with the ids of the blocks it shows and `facing: true`, in `sourceAt` and in `elementsForSource`. There `elementsForSource` gives each page the frame with the part of its box that page paints as its `rect`, so a band that starts near the spine has a point to click on both pages. A figure label answers at level `label`, with its id and its anchor, wherever it is drawn on the picture.
+`elementsForSource(doc, start, end)` works in reverse, returning `{ pageIndex, element }` for every line, block, frame, composed page, and decorative text intersecting that Markdown range. Clipped lines beyond a frame's bottom edge remain in the source map tagged with `clipped: true`. On a spread, the facing half of a cross-spine frame responds in both `sourceAt` and `elementsForSource` with its visible block ids and `facing: true`; `elementsForSource` gives each half the `rect` painted on that page so cross-spine bands stay clickable on both sides. Figure labels resolve at level `label` with their id and anchor wherever they sit on the artwork.
 
-**Stable ids.** A composed page is `cp<n>`, `n` the ordinal of its page fence in the chapter; a frame is `cp<n>:<frame>` (with `~<k>` for the k-th piece of its content that continues on a later page), its blocks `cp<n>:<frame>-c0`, `-c1`…, a group `cp<n>:group:<name>`, an element of the decoration or the running heads `cp<n>:decoration:<id>`, `cp<n>:header:<id>`, `cp<n>:footer:<id>`, and a label of a figure `cp<n>:<slot>:label:<anchor>`. None of them depends on positions or on the words, so an id is the same after any relayout and in every language of the chapter: a selection survives an edit, and the same frame can be found in the translation. `findElement(doc, id)` finds the element again.
+**Stable ids.** Every composed element uses a deterministic id independent of coordinates or prose: composed pages use `cp<n>` (`n` being the fence's chapter ordinal); frames use `cp<n>:<frame>` (plus `~<k>` on the *k*-th continuation page); frame blocks use `cp<n>:<frame>-c0`, `-c1`, …; groups use `cp<n>:group:<name>`; decoration and running-head elements use `cp<n>:decoration:<id>`, `cp<n>:header:<id>`, and `cp<n>:footer:<id>`; and figure labels use `cp<n>:<slot>:label:<anchor>`. Because these ids stay identical across relayouts and translations, UI selections survive edits and tooling can locate the matching frame in any language edition via `findElement(doc, id)`.
 
-**Contents entries.** A row of `:::toc` carries in `tocEntry.headingSource` the offset of the heading it lists in its chapter's Markdown body (front matter not counted, as outlines count); `sourceAt` gives it as `heading` on the row's block.
+**Contents entries.** Each `:::toc` entry stores the Markdown offset of its target heading in `tocEntry.headingSource` (measured within the chapter body excluding front matter, matching document outlines), and `sourceAt` exposes it as `heading` on the entry's block.
 
-**Relayout of one page.** The layout of each composed page is kept by what it reads: the template, the Markdown of the page, the styles and fonts, the language, the side of the sheet and its geometry. A later build that meets the same page (the next pass of the layout, an edit elsewhere in the chapter, the chapter paginated again in the same worker) takes it as it was. An edit inside a page, or a change of an attribute of its fence, sets that page alone; a change of the template sets every page that uses it. A page holding footnotes, references, citations or a contents listing is set afresh every time, since what it prints depends on the rest of the book. A spread is laid out afresh every time too: its two pages are one sheet. `VDTComposedPage.layoutKey` is the key of a page's frames; `composedPagePaintKey(page)` adds what is laid round them (running heads, decoration, page number), so a host can keep the pixels it painted while the key stays the same. The Sandbox canvas does: an edit on one page repaints that page.
+**Single-page relayout caching.** Postext caches each composed page's layout keyed by every input it depends on: template definition, page Markdown, styles, fonts, language, page side, and sheet geometry. On subsequent passes—or when you edit a different chapter or re-paginate inside the same worker—unchanged composed pages reuse their cached layout immediately. Editing inside a page or changing its fence attributes rebuilds only that page; editing the template rebuilds every page using it. Pages containing footnotes, cross-references, citations, or a table of contents always rebuild fresh because their output depends on the rest of the book, and spreads always rebuild fresh because both halves form one sheet. `VDTComposedPage.layoutKey` fingerprints the frames alone, while `composedPagePaintKey(page)` adds surrounding chrome (running heads, decoration, and page number)—allowing hosts like the Sandbox canvas to keep painted pixels cached and repaint only the single page you edited.
 
 ## Comic pages
 
-A comic page (`:::page{split}`) is a composed page whose frames its split generates: one per panel, with stable ids `cm<n>:<name>`, a polygon for a slanted cell, a callout style through `box`, and Markdown poured into a text panel. See [Comics › Comic pages and composed pages](/en/docs/comics#comic-pages-and-composed-pages).
+Under the hood, a comic page (`:::page{split}`) is simply a composed page whose frames are generated from its panel split: one frame per panel with stable ids `cm<n>:<name>`, polygon clipping for slanted panels, callout styling via `box`, and full Markdown support inside text panels. See [Comics › Comic pages and composed pages](/en/docs/comics#comic-pages-and-composed-pages).
 

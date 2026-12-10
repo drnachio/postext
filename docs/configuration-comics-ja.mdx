@@ -3,13 +3,13 @@
 export const metadata = {
   title: '設定：漫画',
   sidebarTitle: '漫画の設定',
-  description: 'comicsの設定：漫画のページの枠と間白、コマのスタイル、写植、吹き出しのスタイル、登場人物',
+  description: '漫画ページや帯漫画、見開きの設定：コマの版面枠と間白、コマのスタイル、写植ルール、吹き出し、登場人物',
   lang: 'ja',
   lastUpdated: '2026-10-19',
   readingTime: '8分',
   order: 18,
   parent: 'configuration',
-  plainSummary: "このページでは、漫画のページの設定を説明します。ページの枠と、コマとコマのあいだの空きを決めます。セリフの文字のフォントと大きさを選びます。吹き出し、ナレーション、描き文字の描き方を決めます。登場人物を並べておくと、人物ごとに決まったスタイルで話させることもできます。ページそのものの書き方は、漫画のガイドで説明しています。",
+  plainSummary: "このページでは、漫画ページや帯漫画、見開きを組むためのcomics設定をまとめて解説します。コマを割り出すための余白と間白（ガター）の幅や、枠線・背景といったコマの見た目を指定できます。セリフ全体の書体や文字サイズなどの写植ルールに加え、吹き出し・ナレーション・描き文字ごとのスタイルもきめ細かく整えられます。さらに登場人物を登録しておけば、キャラクターごとに専用の吹き出しスタイルや文字色、書体を自動で割り当てられます。台本やページそのものの書き方については、漫画ガイドをご覧ください。",
 };
 
 # 設定：漫画
@@ -17,7 +17,9 @@ export const metadata = {
 
 ## 漫画
 
-`comics`プロパティは、漫画のページ（`:::page`）、帯漫画（`:::strip`）、見開きを設定します。コマを割り出す枠と間白、コマのスタイル、写植、吹き出しのスタイル、登場人物です。この設定が使われるのは漫画を含む文書だけです。漫画のない文書はこれまでとまったく同じに組まれ、漫画があって`comics`の節がない文書は、その言語の既定値を使います。マークアップとページの写植のしかたは[漫画](/ja/docs/comics)で説明しています。
+`comics`オブジェクトは、漫画ページ（`:::page`）、帯漫画（`:::strip`）、見開きに固有の要素をまとめて制御します。コマを割り出す版面の枠と間白（ガター）、コマの枠線や塗り、書籍全体の写植ルール、吹き出しスタイル、そして登場人物の定義までをここで設定します。
+
+このセクションが読み込まれるのは、実際に漫画ブロックを含む文書だけです。通常の文章だけの書籍では完全に無視され、逆に漫画を含む文書で`comics`設定を省略した場合は、その文書の言語に応じた標準値が自動的に適用されます。ページやコマ、セリフのマークアップ方法については、[漫画](/ja/docs/comics)ガイドをご参照ください。
 
 ```ts
 const config: PostextConfig = {
@@ -47,86 +49,86 @@ const config: PostextConfig = {
       <td><code>readingDirection</code></td>
       <td><code>'auto' | 'ltr' | 'rtl'</code></td>
       <td><code>'auto'</code></td>
-      <td>段の中のコマの順序です。<code>'auto'</code>は、右から左に書く文書、縦組みの文書、日本語と繁体字中国語の文書では右から左へ、それ以外では（簡体字中国語と韓国語を含め）<code>artDirection</code>の方向へ読みます。ページの<code>direction</code>属性が優先されます。<code>page.binding: 'auto'</code>のとき、漫画を右から左に読む本は右綴じになります。</td>
+      <td>段の中でコマを読み進める順序です。<code>'auto'</code>の場合、右横書き（RTL）の文書、縦組みの文書、日本語・繁体字中国語の文書では右から左へ進み、それ以外の言語（簡体字中国語や韓国語を含む）では<code>artDirection</code>の向きに従います。各ページの<code>direction</code>属性を指定すると、そちらが優先されます。なお<code>page.binding: 'auto'</code>のとき、右から左に読む漫画の書籍は自動的に右綴じになります。</td>
     </tr>
     <tr>
       <td><code>artDirection</code></td>
       <td><code>'ltr' | 'rtl'</code></td>
       <td><code>'ltr'</code></td>
-      <td>絵が前提とする読む方向です。日本の漫画なら<code>'rtl'</code>です。</td>
+      <td>原画が本来想定している読む向きです。日本の漫画であれば<code>'rtl'</code>を指定します。</td>
     </tr>
     <tr>
       <td><code>mirrorArt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td><code>artDirection</code>と逆の方向に読むページの絵を左右反転します。<code>mirror=false</code>を付けたコマは、絵を描いたままにします。</td>
+      <td><code>artDirection</code>とは逆の向きで読むページにおいて、コマ内の原画を左右反転させます。個別のコマに<code>mirror=false</code>を付けると、そのコマだけ元の向きのまま保てます。</td>
     </tr>
     <tr>
       <td><code>frame.margins</code></td>
       <td><code>PageMargins</code></td>
       <td>ページの余白</td>
-      <td>漫画のページ独自の余白です（<code>top</code>、<code>bottom</code>、<code>left</code>、<code>right</code>、<code>mirror</code>）。コマは、この余白の内側に残る矩形から割り出します。未設定なら、ページの版面から割り出します。</td>
+      <td>漫画ページ専用の余白です（<code>top</code>、<code>bottom</code>、<code>left</code>、<code>right</code>、<code>mirror</code>）。コマはこの余白の内側にできる枠から割り出されます。省略すると、ページ通常の版面が使われます。</td>
     </tr>
     <tr>
       <td><code>gutter.horizontal</code></td>
       <td><code>Dimension</code></td>
       <td><code>4mm</code></td>
-      <td>段と段の間隔です。ページの<code>gutter</code>属性が優先されます。</td>
+      <td>上下に並ぶ段と段の間の間白です。各ページの<code>gutter</code>属性を指定すると、そちらが優先されます。</td>
     </tr>
     <tr>
       <td><code>gutter.vertical</code></td>
       <td><code>Dimension</code></td>
       <td><code>2mm</code></td>
-      <td>段の中で横に並ぶコマの間隔です。</td>
+      <td>同じ段の中で左右に並ぶコマ同士の間白です。</td>
     </tr>
     <tr>
       <td><code>panel</code></td>
       <td><code>PanelStyleConfig</code></td>
       <td>後述</td>
-      <td>既定のコマのスタイルです。</td>
+      <td>すべてのコマに適用される基本スタイルです。</td>
     </tr>
     <tr>
       <td><code>panelStyles</code></td>
       <td><code>NamedPanelStyleConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>名前付きのコマのスタイルで、<code>:::page&#123;style=…&#125;</code>か<code>::panel&#123;style=…&#125;</code>で選びます。各項目には<code>id</code>、任意の<code>name</code>（エディターの画面でだけ使います）、コマのスタイルの項目があり、設定していない項目は<code>panel</code>に従います。</td>
+      <td><code>:::page&#123;style=…&#125;</code>や<code>::panel&#123;style=…&#125;</code>から呼び出せる名前付きのコマスタイルです。各項目には必須の<code>id</code>と任意のエディター表示用<code>name</code>、および各種コマスタイル項目を指定でき、未指定の項目は<code>panel</code>の値を引き継ぎます。</td>
     </tr>
     <tr>
       <td><code>lettering</code></td>
       <td><code>LetteringConfig</code></td>
       <td>後述</td>
-      <td>本のすべての吹き出しの書体、サイズ、表記の決まりです。</td>
+      <td>書籍全体で共有される、吹き出しの基本書体・文字サイズ・組版ルールです。</td>
     </tr>
     <tr>
       <td><code>balloonStyles</code></td>
       <td><code>BalloonStyleConfig[]</code></td>
-      <td>組み込みの9つのスタイル</td>
-      <td>種類ごとの吹き出しのスタイルです。組み込みのスタイルは常にあります。同じIDの項目はそのスタイルを変更し、新しいIDの項目は<code>speech</code>に重ねた新しいスタイルを加えます。</td>
+      <td>組み込みの9スタイル</td>
+      <td>ID別の吹き出しスタイル定義です。組み込みの9スタイルは常に利用でき、既存の<code>id</code>を指定するとそのスタイルを上書き調整し、新しい<code>id</code>を指定すると<code>speech</code>を継承した独自スタイルを追加できます。</td>
     </tr>
     <tr>
       <td><code>cast</code></td>
       <td><code>ComicCastMember[]</code></td>
       <td><code>[]</code></td>
-      <td>登場人物です（<a href="#登場人物">登場人物</a>を参照）。</td>
+      <td>書籍に登場するキャラクターの一覧です（<a href="#登場人物">登場人物</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>runningHeads</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>漫画のページに柱とノンブルを入れます。オフのとき、漫画のページはコマだけになり、ページ番号は数えられます。</td>
+      <td>漫画ページに柱とノンブルを出力するかどうかです。<code>false</code>のとき、漫画ページにはコマだけを描画し、ページ番号のカウント自体は裏で進みます。</td>
     </tr>
     <tr>
       <td><code>viewerLeaf</code></td>
       <td><code>ComicViewerLeafConfig</code></td>
       <td>未設定</td>
-      <td>ページが紙面の形をしていないホストのためのものです。漫画のページを印刷用の紙面（<code>width</code>、<code>height</code>、<code>margins</code>）に組み、それを<code>fitWidth</code> pxの幅（高さは最大<code>fitHeight</code> px）に縮小してページの上端に置きます。SandboxのHTMLビューアーが設定し、文書とともに保存されることはありません。</td>
+      <td>印刷用の紙面サイズを持たないホスト環境向けのオプションです。漫画ページを仮想の印刷紙面（<code>width</code>、<code>height</code>、<code>margins</code>）上に組んだうえで、幅<code>fitWidth</code> px（高さは最大<code>fitHeight</code> px）に縮小してページ上端に配置します。SandboxのHTMLビューアーが自動で設定する値であり、文書ファイルに保存されることはありません。</td>
     </tr>
   </tbody>
 </table>
 
 ### コマのスタイル
 
-`comics.panel`と、`comics.panelStyles`の各項目には、次の項目があります。
+`comics.panel`では書籍全体のコマの基本デザインを決め、`comics.panelStyles`には回想シーンや夜の場面、枠線なしの裁ち落としといった用途向けの再利用可能なバリエーションを登録します。バリエーション側で省略した項目は、基本の`comics.panel`から引き継がれます。
 
 <table>
   <thead>
@@ -142,50 +144,50 @@ const config: PostextConfig = {
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>1pt</code></td>
-      <td>枠線の太さです。<code>0</code>で枠線を描きません。枠線はコマの輪郭の上に描きます。</td>
+      <td>コマの輪郭線の太さです。<code>0</code>を指定すると枠線を描きません。</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>黒</td>
-      <td>枠線の色です（パレットにリンクできます）。</td>
+      <td>枠線の色です（カラーパレットの項目とも連動できます）。</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>長方形のコマの角の半径で、短い辺の半分までに抑えます。斜めの線で切ったコマの角はとがったままです。</td>
+      <td>長方形のコマの角丸の半径です。短い辺の半分を上限として自動的に抑えられます。斜めの間白で切り出したコマの角は、常に鋭角のままになります。</td>
     </tr>
     <tr>
       <td><code>borderStyle</code></td>
       <td><code>'solid' | 'rough' | 'none'</code></td>
       <td><code>'solid'</code></td>
-      <td>きれいな線、少し揺れる手描きの線（揺れはコマから決まる値をシードにするので、何度組んでも同じ線になります）、または枠線なし。</td>
+      <td>整った直線（<code>'solid'</code>）、ペン入れのようなわずかな揺らぎのある手描き線（<code>'rough'</code>：コマごとにシード値を固定しているためビルドごとに揺れ方が変わりません）、または枠線なし（<code>'none'</code>）を選びます。</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>白</td>
-      <td>絵の下の塗りです。空のコマの色と、全体表示した絵の周りに残る帯の色になります。</td>
+      <td>原画の背面に敷く塗り色です。空白のコマの背景や、<code>contain</code>指定で全体表示した画像の周囲にできる余白帯の色として使われます。</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'cover' | 'contain'</code></td>
       <td><code>'cover'</code></td>
-      <td><code>cover</code>はコマを埋めるように絵をトリミングしますが、セーフエリアには食い込みません。<code>contain</code>は絵全体を表示します。</td>
+      <td><code>cover</code>はコマいっぱいに画像を拡大・トリミングします（設定されたセーフエリアは切り落としません）。<code>contain</code>は画像全体をトリミングせずに収めます。</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>このスタイルのコマを裁ち落としにします。枠に接するすべての辺で、コマを枠の外へ、仕上がり線を越えて塗り足しまで伸ばします。</td>
+      <td>このスタイルのコマを裁ち落としにします。版面の枠に接しているすべての辺で、仕上がり線を越えて塗り足し領域の端までコマを広げます。</td>
     </tr>
   </tbody>
 </table>
 
 ### 写植
 
-`comics.lettering`は、本のすべての吹き出しを決めます。サイズは1つだけです。吹き出しのスタイルはそれを倍率で変えられますが（`fontScale`）、吹き出しに収めるために文字を縮めることはありません。
+漫画の読みやすさを支えるのは、ページをまたいでもぶれない文字の大きさの統一感です。`comics.lettering`は書籍全体におけるセリフの基本サイズと組版ルールを1つだけ定めます。吹き出しスタイル側の`fontScale`で倍率を変えることはできますが、狭い吹き出しに無理やり押し込むために自動で文字を縮小することは行いません。
 
 <table>
   <thead>
@@ -201,92 +203,92 @@ const config: PostextConfig = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>言語による</td>
-      <td>写植の書体です。未設定のときは<code>Comic Neue</code>、日本語では<code>Zen Antique</code>、簡体字中国語では<code>Noto Sans SC</code>、繁体字中国語では<code>LXGW WenKai TC</code>、アラビア語、ペルシア語、ウルドゥー語では<code>Playpen Sans Arabic</code>、ギリシャ語とキリル文字では<code>Comic Relief</code>です（<code>defaultComicFont(locale)</code>）。</td>
+      <td>写植の基本書体です。未設定の場合は<code>defaultComicFont(locale)</code>により、言語に合わせた書体が自動で選ばれます。ラテン文字は<code>Comic Neue</code>、日本語は<code>Zen Antique</code>、簡体字中国語は<code>Noto Sans SC</code>、繁体字中国語は<code>LXGW WenKai TC</code>、アラビア語・ペルシア語・ウルドゥー語は<code>Playpen Sans Arabic</code>、ギリシャ文字・キリル文字は<code>Comic Relief</code>です。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>7.5pt</code></td>
-      <td>吹き出しの文字のサイズです。印刷されたページでは、漫画の写植は7〜9 ptにするのが普通です。</td>
+      <td>吹き出しの文字サイズです。印刷書籍の漫画では7〜9 pt程度が標準的です。</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number</code></td>
       <td><code>1.15</code></td>
-      <td>行と行の間隔で、サイズの倍数です。既定のままにすると、縦組みの吹き出しと中国語・日本語の吹き出しは1.5、アラビア語の吹き出しは1.45になります。</td>
+      <td>文字サイズに対する倍数で指定する行送りです。既定値のままの場合、縦組みの吹き出しおよび中国語・日本語の吹き出しでは1.5、アラビア語の吹き出しでは1.45に自動で広がります。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>黒</td>
-      <td>文字の色です。</td>
+      <td>すべての吹き出しにおける既定の文字色です。</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>すべての写植を太字かイタリックにします。中国語、日本語、アラビア語の写植はイタリックにしません。</td>
+      <td>写植全体を太字またはイタリック体にします。中国語・日本語・アラビア語の文字にはイタリック（斜体）はかかりません。</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>文字と文字の間に加える間隔です。<code>em</code>は文字サイズに対する値です。アラビア語には適用しません。グリフは変わらず、合字は保たれます。</td>
+      <td>字間（トラッキング）に加える空き量です。<code>em</code>単位は吹き出しの文字サイズ基準になります。アラビア語には適用されず、グリフの変形や合字も壊しません。</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'auto' | 'horizontal' | 'vertical'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code>は、日本語と繁体字中国語、そして縦組みの文書では縦組みで写植し、それ以外では横組みで写植します。台本の行に<code>vertical</code>か<code>horizontal</code>を付けると、その行だけ組み方向を変えられます（<a href="/ja/docs/comics#写植">漫画 › 写植</a>を参照）。</td>
+      <td><code>'auto'</code>の場合、日本語・繁体字中国語・縦組み文書では縦書きで写植し、それ以外では横書きで写植します。台本の各行に<code>vertical</code>または<code>horizontal</code>を付ければ、その行だけ組み方向を切り替えられます（<a href="/ja/docs/comics#写植">漫画 › 写植</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>すべて大文字にします。アメリカやヨーロッパの写植の伝統的な見た目です。大文字と小文字の区別のない文字体系はそのままです。</td>
+      <td>欧文のセリフをすべて大文字にします。アメリカやヨーロッパのコミックに定番の体裁です。大文字・小文字の区別がない文字体系には影響しません。</td>
     </tr>
     <tr>
       <td><code>dropFinalStop</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>吹き出しの最後の句点を省きます（日本の漫画の<code>。</code>）。<code>'auto'</code>：日本語と中国語でだけ省きます。</td>
+      <td>吹き出し末尾の句点（日本の漫画における<code>。</code>など）を省きます。<code>'auto'</code>では日本語と中国語にのみ有効になります。</td>
     </tr>
     <tr>
       <td><code>doubleDash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>全角ダッシュを<code>--</code>で写植します。アメリカの写植の習慣です。</td>
+      <td>全角ダッシュを<code>--</code>として写植します。アメリカンコミックの写植慣習に沿った設定です。</td>
     </tr>
     <tr>
       <td><code>inset</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5mm</code></td>
-      <td>吹き出しとコマの枠線の間に空ける間隔です。枠線に付けたナレーションには適用しません。</td>
+      <td>吹き出しとコマの枠線との間に確保する安全マージンです。枠線にぴったり寄せて置くナレーション（<code>butt: true</code>）には適用されません。</td>
     </tr>
     <tr>
       <td><code>joinSameSpeaker</code></td>
       <td><code>'butt' | 'connector' | 'none'</code></td>
       <td><code>'butt'</code></td>
-      <td>同じ話者の吹き出しが2つ続くとき、本体を1つの輪郭にまとめるか、細い首でつなぐか、離しておくかです。台本の行ごとに<code>join</code>か<code>join=false</code>で指定することもできます。</td>
+      <td>同じ話者の吹き出しが連続したときのつなぎ方です。輪郭を1つに融合させる（<code>'butt'</code>）、細い首で橋渡しする（<code>'connector'</code>）、分離したままにする（<code>'none'</code>）から選べます。台本の行ごとに<code>join</code>または<code>join=false</code>で上書きすることも可能です。</td>
     </tr>
     <tr>
       <td><code>maxColumnChars</code></td>
       <td><code>number</code></td>
       <td><code>8</code></td>
-      <td>縦組みの写植で、吹き出しの1行に入れる最大の字数です。描き文字は5字で改行します。</td>
+      <td>縦組みの写植で、吹き出しの1行（1列）あたりに収める最大文字数です。描き文字（SFX）は5文字で折り返します。</td>
     </tr>
     <tr>
       <td><code>strictPlacement</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>コマに収めるために吹き出しの形を変えても、そのために中国語の単語を分けることはありません。本来の形では切れていない単語を新しい行分けが1つ切るたびに、読む順序が乱れた吹き出しよりも高いコストがかかります。そのため配置の処理は、まず吹き出しを動かすか、順序を変えます。文節で改行する日本語の写植には影響しません。<code>false</code>にするとpostext 1.27と同じ写植になります。1.28より前に保存された、漫画を含む文書は<code>false</code>で読み込まれます。</td>
+      <td>コマに収めるために吹き出しの形を変える際、中国語の単語を途中で分断してまで押し込まないようにします。理想の吹き出し形状では切れない単語を分断する行分けには、読む順序の乱れよりも高いペナルティが課されるため、エンジンはまず吹き出しを移動したり配置候補を並べ替えたりします。文節単位で改行する日本語の写植には影響しません。<code>false</code>にするとpostext 1.27以前と同じ挙動になります。1.28より前に保存された漫画付き文書は<code>false</code>として読み込まれます。</td>
     </tr>
   </tbody>
 </table>
 
 ### 吹き出しのスタイル
 
-`comics.balloonStyles`の各項目は、同じIDの組み込みのスタイル（`speech`、`thought`、`whisper`、`shout`、`radio`、`caption`、`inner`、`note`、`sfx`）に、新しいIDなら`speech`に重ねられます。下の既定値は`speech`のものです。組み込みの各スタイルが変える点は[漫画 › 吹き出しのスタイル](/ja/docs/comics#吹き出しのスタイル)に挙げています。`em`で表す長さは、吹き出しの文字サイズに対する値です。
+`comics.balloonStyles`の各項目は、既存のID（`speech`、`thought`、`whisper`、`shout`、`radio`、`caption`、`inner`、`note`、`sfx`）を指定すればその組み込みスタイルを上書きし、新しいIDを指定すれば`speech`をベースに拡張します。下の表の既定値は`speech`のものです。各組み込みスタイルがどこを変えているかは、[漫画 › 吹き出しのスタイル](/ja/docs/comics#吹き出しのスタイル)をご覧ください。単位に`em`を使う場合は、その吹き出し自身の文字サイズが基準になります。
 
 <table>
   <thead>
@@ -302,194 +304,194 @@ const config: PostextConfig = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>必須</td>
-      <td>台本の行がスタイルを指定するときの語です。<code>ben&#123;whisper&#125;: …</code>または<code>style=whisper</code>。</td>
+      <td>台本の行からスタイルを指定するための識別子です（例：<code>ben&#123;whisper&#125;: …</code>や<code>style=whisper</code>）。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>人が読むための名前で、エディターの画面でだけ使います。</td>
+      <td>エディターのUI上にだけ表示される、人間向けの名称です。</td>
     </tr>
     <tr>
       <td><code>shape</code></td>
       <td><code>'oval' | 'rounded' | 'rectangle' | 'cloud' | 'burst' | 'wavy' | 'electric' | 'none'</code></td>
       <td><code>'oval'</code></td>
-      <td>文字の周りの輪郭です。<code>'none'</code>は文字を絵の上に直接置きます。</td>
+      <td>テキストを囲む輪郭の形です。<code>'none'</code>を選ぶと枠なしで原画の上に直接文字を置きます。</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>白</td>
-      <td>吹き出しの塗りです。</td>
+      <td>吹き出し内側の塗り色です。</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
       <td><code>ColorValue</code></td>
       <td>黒</td>
-      <td>輪郭の色です。</td>
+      <td>吹き出しの輪郭線の色です。</td>
     </tr>
     <tr>
       <td><code>strokeWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.6pt</code></td>
-      <td>輪郭の太さです。</td>
+      <td>輪郭線の太さです。</td>
     </tr>
     <tr>
       <td><code>dash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>破線の輪郭です（ささやき）。</td>
+      <td>輪郭を破線にします（ささやき声などで使われます）。</td>
     </tr>
     <tr>
       <td><code>double</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>二重線の輪郭です。</td>
+      <td>輪郭を二重線にします。</td>
     </tr>
     <tr>
       <td><code>wobble</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>輪郭の手描きの揺れで、0〜1です。吹き出しから決まる値をシードにするので、ビルドごとに変わることはありません。</td>
+      <td>輪郭に加える手描き風の揺らぎで、0〜1の範囲で指定します。吹き出しごとにシード値が決まるため、組み直すたびに線が変わることはありません。</td>
     </tr>
     <tr>
       <td><code>roundness</code></td>
       <td><code>number</code></td>
       <td><code>2.2</code></td>
-      <td>楕円形の吹き出しに使う超楕円の指数です。2で楕円になり、値を大きくするほど四角に近づきます。</td>
+      <td>楕円型吹き出しに用いる超楕円の指数です。2で純粋な楕円になり、値を大きくするほど角に丸みを残した四角形に近づきます。</td>
     </tr>
     <tr>
       <td><code>burstPoints</code></td>
       <td><code>number</code></td>
       <td><code>14</code></td>
-      <td>ギザギザのとげの数です。<code>0</code>なら周の長さから数を決めます。</td>
+      <td>叫び吹き出し（<code>burst</code>）のとげの数です。<code>0</code>にすると周囲の長さから自動的に数を割り出します。</td>
     </tr>
     <tr>
       <td><code>burstDepth</code></td>
       <td><code>number</code></td>
       <td><code>0.22</code></td>
-      <td>ギザギザのとげの深さで、本体の半径に対する割合です。</td>
+      <td>とげの深さを、吹き出し本体の半径に対する割合で指定します。</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.55em</code></td>
-      <td>文字と輪郭の間の余白です。</td>
+      <td>文字のまとまりと吹き出しの輪郭との間に取る余白です。</td>
     </tr>
     <tr>
       <td><code>aspect</code></td>
       <td><code>number</code></td>
       <td><code>1.6</code></td>
-      <td>改行の位置を決めるときに、文字のまとまりが目指す幅と高さの比です（横組みの写植）。</td>
+      <td>横組み写植で行分割を行う際に目標とする、文字ブロックの幅と高さの比率です。</td>
     </tr>
     <tr>
       <td><code>tail</code></td>
       <td><code>'curved' | 'wedge' | 'bubbles' | 'zigzag' | 'none'</code></td>
       <td><code>'curved'</code></td>
-      <td>しっぽです。</td>
+      <td>吹き出しから話者へ向かって伸びる「しっぽ」の形状です。</td>
     </tr>
     <tr>
       <td><code>tailWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>輪郭から出るところのしっぽの幅です。</td>
+      <td>吹き出しの輪郭から生える根元部分のしっぽの幅です。</td>
     </tr>
     <tr>
       <td><code>tailReach</code></td>
       <td><code>number</code></td>
       <td><code>0.55</code></td>
-      <td>しっぽが話者に向かってどこまで伸びるかで、輪郭から口までの隔たりに対する割合です。</td>
+      <td>しっぽが話者に向かってどれだけ伸びるかを、輪郭から対象アンカーまでの距離に対する割合で指定します。</td>
     </tr>
     <tr>
       <td><code>target</code></td>
       <td><code>'mouth' | 'head'</code></td>
       <td><code>'mouth'</code></td>
-      <td>しっぽが指すもので、アンカーの口か頭（思考の吹き出し）です。</td>
+      <td>しっぽの先端が狙う話者のアンカーです。通常の発話は<code>'mouth'</code>（口）、心の声は<code>'head'</code>（頭）を指します。</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'auto' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'top' | 'bottom'</code></td>
       <td><code>'auto'</code></td>
-      <td>行が位置を固定していないときの吹き出しの位置です。写植が配置するか、コマの角か辺に置きます。</td>
+      <td>台本の行で座標を固定していない場合の配置ルールです。写植エンジンに自動配置させるか、コマの四隅・上下の辺に寄せます。</td>
     </tr>
     <tr>
       <td><code>butt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>角や辺に置いた吹き出しを、コマの枠線にぴったり付けます（ナレーション）。</td>
+      <td>隅や辺に置いた吹き出しをコマの枠線にぴったり密着させます（ナレーション枠の定番です）。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>写植の書体</td>
-      <td>このスタイルの書体です。<code>sfx</code>の既定値は言語に合った描き文字の書体で、<code>Bangers</code>、日本語、ギリシャ語、キリル文字では<code>Dela Gothic One</code>、簡体字中国語では<code>ZCOOL KuaiLe</code>、繁体字中国語では<code>LXGW WenKai TC</code>、アラビア語では<code>Lalezar</code>です（<code>defaultComicSfxFont(locale)</code>）。</td>
+      <td>このスタイル専用の書体です。組み込みの<code>sfx</code>スタイルでは<code>defaultComicSfxFont(locale)</code>により描き文字向けの書体が選ばれます。ラテン文字は<code>Bangers</code>、日本語・ギリシャ文字・キリル文字は<code>Dela Gothic One</code>、簡体字中国語は<code>ZCOOL KuaiLe</code>、繁体字中国語は<code>LXGW WenKai TC</code>、アラビア語は<code>Lalezar</code>です。</td>
     </tr>
     <tr>
       <td><code>fontScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>文字のサイズで、写植のサイズの倍数です。</td>
+      <td><code>comics.lettering.fontSize</code>に対する文字サイズの倍率です。</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td>写植の値</td>
-      <td>太字またはイタリックの文字です。</td>
+      <td>この吹き出しスタイルにおける太字・イタリック指定を上書きします。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>写植の値</td>
-      <td>文字の色です。</td>
+      <td>このスタイルにおける文字色です。</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td>写植の値</td>
-      <td>このスタイルをすべて大文字にします。</td>
+      <td>このスタイルでの大文字変換の指定です。</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>写植の値</td>
-      <td>文字と文字の間に加える間隔です。</td>
+      <td>このスタイルにおける字間の追加量です。</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'center' | 'start'</code></td>
       <td><code>'center'</code></td>
-      <td>吹き出しの中の行のそろえ方です。</td>
+      <td>吹き出し内部での行のそろえ方です。</td>
     </tr>
     <tr>
       <td><code>halo</code></td>
       <td><code>Dimension</code></td>
       <td>なし</td>
-      <td>文字の周りに描く縁取り（袋文字）の太さで、絵の上でも文字が読めるようにします（描き文字）。</td>
+      <td>描き文字や枠なしテキストが細かい背景の絵に埋もれないよう、文字の背後に描く白い縁取り（袋文字）の太さです。</td>
     </tr>
     <tr>
       <td><code>haloColor</code></td>
       <td><code>ColorValue</code></td>
       <td>白</td>
-      <td>縁取りの色です。</td>
+      <td>文字の縁取りの色です。</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>時計回りの回転角（度）です。行の<code>rotate</code>属性が優先されます。</td>
+      <td>時計回りの回転角度（度）です。台本の行に指定した<code>rotate</code>属性が優先されます。</td>
     </tr>
     <tr>
       <td><code>skew</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>文字の傾き（度）で、<code>rotate</code>より先にかかります。正の値はイタリックのように前へ、負の値は後ろへ傾けます。遠近のついた物（看板、本の表紙）に書かれた文字は、<code>rotate</code>でその上辺に、<code>skew</code>で左右の辺に沿わせます。行の<code>skew</code>属性が優先されます。</td>
+      <td><code>rotate</code>より先に適用される文字の傾き（度）です。正の値でイタリックのように前へ、負の値で後ろへ傾きます。パースのついた看板や本の表紙に文字をなじませたいときは、<code>rotate</code>で上辺の傾きに、<code>skew</code>で左右の辺の傾きに合わせます。台本の行の<code>skew</code>属性が優先されます。</td>
     </tr>
   </tbody>
 </table>
 
 ### 登場人物
 
-`comics.cast`の各項目は、1人の登場人物を表します。
+`comics.cast`に登場人物を登録しておくと、台本で使った話者キーと表示名（HTML出力やリフロー型EPUB、エディター画面で使われます）が結び付くだけでなく、キャラクターごとに専用の吹き出しスタイルや文字色・背景色・書体を持たせることができます。
 
 <table>
   <thead>
@@ -505,50 +507,50 @@ const config: PostextConfig = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>必須</td>
-      <td>台本と絵のアンカーで話者を表すキーです。</td>
+      <td>台本と原画のアンカー定義で話者を識別するキーです。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>HTMLの出力とリフロー型のEPUBが人物のセリフの前に印字し、エディターが表示する名前です。</td>
+      <td>HTML出力やリフロー型EPUBでセリフの前に表示され、エディターの画面上でも使われる表示名です。</td>
     </tr>
     <tr>
       <td><code>balloonStyle</code></td>
       <td><code>string</code></td>
       <td><code>speech</code></td>
-      <td>スタイルを指定していない、その人物の行のスタイルです。</td>
+      <td>台本の行でスタイルを明示しなかったときに適用される、そのキャラクターの標準吹き出しスタイルです。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>スタイルの値</td>
-      <td>その人物の吹き出しの文字の色です。</td>
+      <td>そのキャラクターの吹き出しで使われる既定の文字色です。</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>スタイルの値</td>
-      <td>その人物の吹き出しの塗りです。</td>
+      <td>そのキャラクターの吹き出しで使われる既定の背景塗り色です。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>スタイルの値</td>
-      <td>その人物の吹き出しの書体です。</td>
+      <td>そのキャラクターの吹き出しで使われる既定の書体です。</td>
     </tr>
   </tbody>
 </table>
 
-行自身の`color`と`font`は登場人物の設定に優先し、登場人物の設定は吹き出しのスタイルに優先します。漫画の色はどれもパレットの項目にでき、ほかのリンクした色と同じくパレットに従います。
+スタイルの優先順位は、より具体的な指定が勝つ仕組みです。台本の行に直接書いた`color`と`font`が`cast`の設定に優先し、`cast`の設定が`balloonStyles`に優先します。漫画で使う色はすべてカラーパレットの項目とリンクでき、ほかの色と同じようにパレットの変更へ自動で追従します。
 
 ```ts
 const resolved = resolveComicsConfig(config.comics, 'ja');
-// => すべての項目が埋まり、書体はZen AntiqueとDela Gothic One
+// => 全フィールドが補完され、書体にZen AntiqueとDela Gothic Oneが選ばれる
 
 const minimal = stripComicsDefaults(config.comics, 'ja');
-// => すべてが既定値ならundefined
+// => すべてがロケール既定値と同じならundefinedを返す
 
-const shout = pickBalloonStyle(resolved, 'shout'); // 本の変更を加えた組み込みのshout
-const night = pickPanelStyle(resolved, 'night');   // 名前付きのコマのスタイル、なければ既定のコマ
+const shout = pickBalloonStyle(resolved, 'shout'); // 書籍の上書きを反映した組み込みのshout
+const night = pickPanelStyle(resolved, 'night');   // 名前付きコマスタイル（未定義なら既定のpanel）
 ```

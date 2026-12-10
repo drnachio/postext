@@ -3,44 +3,51 @@
 export const metadata = {
   title: 'Levar um livro para páginas compostas',
   sidebarTitle: 'Levar para páginas compostas',
-  description: 'Como passar para modelos de página e Markdown um livro que guarda o texto das páginas em estilos de título, com o assistente Levar o texto para o Markdown do Sandbox ou à mão, o que conferir depois, e como trocar as linhas pintadas numa imagem por conectores e os blocos avulsos por grades e módulos',
+  description: 'Como migrar um livro que guarda o texto das páginas em estilos de título para modelos de página e Markdown — usando o assistente do Sandbox ou passo a passo —, revisar o resultado e substituir linhas desenhadas em imagens por conectores, grades e módulos',
   lang: 'pt',
   lastUpdated: '2026-10-20',
   readingTime: '13 min',
   order: 51,
-  plainSummary: "Alguns livros feitos com o Postext antes das páginas compostas guardam as palavras de cada página dentro das configurações de design, e não no texto. Isso os torna difíceis de editar e impossíveis de traduzir. Esta página mostra como levar essas palavras para o Markdown, onde cada página vira um trecho com modelo próprio. O Sandbox faz a maior parte do trabalho com um botão, e você confere o resultado página por página. A página explica também como fazer o mesmo à mão para uma única página. A última parte troca as linhas pintadas numa imagem por linhas que a diagramação desenha, e os blocos desenhados um a um por uma grade ou um módulo.",
+  plainSummary: "Alguns livros criados no Postext antes das páginas compostas armazenam os textos de cada página dentro da configuração visual, em vez de deixá-los no fluxo do texto. Isso dificulta revisões simples e impede a tradução direta do conteúdo. Este guia mostra como transferir essas palavras para o Markdown, transformando cada página em um bloco estruturado com modelo próprio. Você pode usar o assistente do Sandbox para automatizar a conversão e conferir o antes e depois lado a lado, ou fazer o ajuste manualmente página por página. Por fim, aprenda a trocar linhas fixas em imagens por conectores dinâmicos e a reorganizar cartões repetidos em grades e módulos reutilizáveis.",
 };
 
 # Levar um livro para páginas compostas
 
-**Quando um livro guarda o texto das páginas nos estilos, esse texto pode ser levado para o Markdown, onde é possível editá-lo e traduzi-lo.**
+**Quando um livro guarda o texto das páginas nos estilos de design, você pode migrar esse conteúdo para o Markdown — tornando cada frase fácil de editar, revisar e traduzir.**
 
-Antes das páginas compostas, um livro didático levado para o Postext costumava ter cada página como um título oculto: o cabeço desse título colocava o texto, as caixas e as imagens da página nos mesmos lugares da página impressa. As páginas tinham a aparência certa, mas as palavras ficavam na configuração: corrigir um erro de digitação exigia abrir um estilo, e traduzir exigia copiá-lo. Uma página composta faz o mesmo, mas guarda a forma num **modelo de página** e as palavras no Markdown, como mostra [Livros de páginas compostas](/pt/docs/composed-page-books). Esta página explica como passar um livro antigo para essa forma.
+Antes da chegada das páginas compostas, livros didáticos importados para o Postext costumavam representar cada página como um título oculto: o cabeço desse título posicionava textos, caixas e imagens exatamente nos mesmos pontos da edição impressa. O visual ficava fiel ao original, mas as palavras ficavam presas à configuração. Corrigir um erro de digitação exigia abrir um estilo, e traduzir o livro obrigava a duplicar toda a configuração visual.
 
-Você reconhece um livro na forma antiga quando o painel **Verificações** lista *Texto guardado na configuração* (`contentInConfig`), uma entrada para cada estilo de título que guarda frases, e oferece **Levar o texto para o Markdown** no topo da lista.
+As páginas compostas resolvem esse problema separando forma e conteúdo: a estrutura fica em um **modelo de página** e as palavras vivem no Markdown, como explicamos em [Livros de páginas compostas](/pt/docs/composed-page-books). A seguir, você vê como converter um livro antigo para esse formato moderno.
+
+Você reconhece facilmente quando um projeto usa a estrutura antiga pelo painel **Verificações**: ele lista o aviso *Texto guardado na configuração* (`contentInConfig`) para cada estilo de título que contém frases e exibe o botão **Levar o texto para o Markdown** logo no topo.
 
 ## O livro a acompanhar
 
-Os passos abaixo usam um livro pequeno feito para esta página, *Our World, before composed pages*: três páginas de um livro didático do 3º ano. Cada página é um estilo de título cujo cabeço coloca uma imagem, um cartão, um título e três trechos de texto, e uma das palavras tem uma faixa amarela embaixo. As palavras e as imagens são inventadas. [Baixe o livro](/docs-examples/our-world-before.postext) e, no Sandbox, abra **Livros**, clique em **Novo** e escolha **Abrir um arquivo .postext…**.
+Nos exemplos desta página, vamos usar um pequeno projeto preparado especialmente para o passo a passo: *Our World, before composed pages*, com três páginas de um livro didático do 3º ano. Nele, cada página é um estilo de título cujo cabeço posiciona uma imagem, um cartão, um título e três blocos de texto, além de uma palavra destacada por uma faixa amarela. Os textos e as ilustrações são fictícios.
+
+Para acompanhar na prática, [baixe o livro](/docs-examples/our-world-before.postext). No Sandbox, abra **Livros**, clique em **Novo** e escolha **Abrir um arquivo .postext…**.
 
 ## Com o assistente
 
-Ao importar um livro com texto nos estilos, a janela **Levar o texto para o Markdown** se abre sozinha. Se você a fechou, ou se o livro já estava na sua lista, abra **Verificações** e clique no botão no topo da lista. Nada muda até você clicar em **Levar o texto**.
+Sempre que você importa um livro com textos presos nos estilos, a janela **Levar o texto para o Markdown** abre automaticamente. Se você a fechou — ou se o livro já estava na sua estante —, basta abrir **Verificações** e clicar no botão no topo da lista. Fique tranquilo: nenhuma alteração é gravada até você clicar em **Levar o texto**.
 
-1. Leia **O que muda**. No livro de exemplo, essa seção informa que 16 textos (567 letras) serão levados, que 3 páginas compostas serão escritas, que os 3 estilos de título viram 1, que 3 caixas de destaque viram chips e que os avisos *Texto guardado na configuração* passam de 3 para 0.
-2. Veja as opções. **Páginas com blocos nos mesmos lugares compartilham um modelo** dá um único modelo-base às páginas diagramadas do mesmo jeito, e as outras o estendem. **Uma caixa de destaque sob palavras em negrito vira um chip** transforma uma caixa colorida desenhada sob palavras em negrito num chip do estilo de chip do livro. **As palavras sobre as imagens viram os rótulos delas** aparece quando o design antigo punha palavras curtas sobre uma imagem, como os nomes de um mapa: elas viram linhas `::label` em âncoras da imagem. A opção fica desligada até você ligá-la, porque essas páginas são as que mais mudam.
-3. Em **Antes e depois**, o Sandbox diagrama cada capítulo duas vezes e desenha cada página que muda, a antiga ao lado da nova. A lista indica quais páginas parecem diferentes e, quando sabe, por quê. **Marcar em vermelho o que muda** pinta os pixels que diferem. No livro de exemplo, as três páginas aparecem marcadas como *Parece igual*.
-4. Clique em **Levar o texto**.
+1. **Leia a seção *O que muda*.** No livro de exemplo, o resumo antecipa que 16 textos (567 caracteres) serão migrados, que 3 páginas compostas serão geradas, que os 3 estilos de título se consolidam em 1, que 3 caixas de destaque viram chips e que os avisos *Texto guardado na configuração* caem de 3 para 0.
+2. **Revise as opções disponíveis:**
+   - **Páginas com blocos nos mesmos lugares compartilham um modelo** cria um modelo-base único para páginas com a mesma diagramação e faz as demais o estenderem.
+   - **Uma caixa de destaque sob palavras em negrito vira um chip** converte faixas coloridas sob trechos em negrito em chips usando o estilo de chip do livro.
+   - **As palavras sobre as imagens viram os rótulos delas** aparece quando o design antigo posiciona textos curtos sobre uma ilustração, como nomes em um mapa; eles são convertidos em linhas `::label` presas a âncoras da imagem. Essa opção vem desmarcada por padrão, pois essas páginas são as que mais mudam na conversão.
+3. **Compare o resultado em *Antes e depois*.** O Sandbox diagrama cada capítulo duas vezes e coloca a página antiga lado a lado com a nova. A lista aponta quais páginas apresentam diferenças visuais e, sempre que possível, explica o motivo. Se quiser uma inspeção minuciosa, ative **Marcar em vermelho o que muda** para realçar os pixels divergentes. No livro de exemplo, todas as três páginas aparecem como *Parece igual*.
+4. Clique em **Levar o texto** para concluir a conversão.
 
 <Screenshot src="/docs-shots/pt/move.webp" alt="A janela Levar o texto para o Markdown com a lista do que muda e as três opções." caption="A janela lista o que vai fazer antes de fazer qualquer coisa." />
 
 <Screenshot src="/docs-shots/pt/move-before-after.webp" alt="O fim da janela: a lista de páginas marcadas como Parece igual e, lado a lado, uma página antes e depois da mudança." caption="Cada página é diagramada com o design antigo e com o novo, lado a lado." />
 
-A mudança fica registrada no histórico do livro: um passo para cada capítulo reescrito e um para o design. **Desfazer**, na janela, desfaz tudo enquanto nada mais tiver mudado, e **Cmd/Ctrl+Z** desfaz um passo de cada vez. O livro como era também fica guardado até você clicar em **Manter a mudança** no painel Verificações; até lá, **Deixar o livro como estava** grava de novo o design e o texto antigos.
+Toda a operação fica registrada no histórico do livro: um passo para cada capítulo reescrito e outro para o design. Se quiser voltar atrás imediatamente, o botão **Desfazer** na própria janela reverte tudo de uma vez (enquanto nenhuma outra edição for feita), e **Cmd/Ctrl+Z** desfaz passo a passo. Além disso, o livro original permanece salvo como cópia de segurança até você confirmar clicando em **Manter a mudança** no painel Verificações; até lá, **Deixar o livro como estava** restaura integralmente o design e o texto anteriores.
 
 ## O que conferir depois
 
-Abra o painel **Texto**. O capítulo agora tem um trecho para cada página:
+Abra o painel **Texto** para ver o resultado no Markdown. Cada página do capítulo agora corresponde a um contêiner próprio:
 
 ```md
 ::::page{template="page-base" background="art-p1"}
@@ -55,52 +62,56 @@ Rivers and seas
 ::::
 ```
 
-Percorra o resultado nesta ordem.
+Vale revisar o livro migrado seguindo esta ordem:
 
-- **As páginas que parecem diferentes.** A lista da janela deu as razões que conhecia: a caixa, o contorno ou a capitular próprios de um texto, uma página cujo lado não era conhecido, texto corrido que agora fica no bloco de fluxo do modelo. Compare essas páginas no canvas.
-- **Os modelos.** **Design › Página e colunas › Modelos de página** lista um modelo para cada desenho de página e o `page-base` para os blocos que as páginas compartilham. Uma página que não acrescenta nada usa o modelo-base como ele é; as outras o estendem. Os nomes vêm dos antigos: dê a cada modelo um nome que você reconheça (todas as páginas que o usam passam a citar o nome novo).
-- **Os estilos de parágrafo.** A fonte, o corpo, o peso, a cor, o alinhamento e a entrelinha de cada texto viraram um estilo de parágrafo: um dos que o livro já tinha, quando algum coincidia por completo, ou um novo, com o nome da fonte e do corpo (`nunito-11`). Veja **Design › Tipografia › Estilos de parágrafo** e renomeie ou funda os novos.
-- **Os títulos.** Os estilos de título que saíram iguais foram fundidos e os títulos foram renomeados; os títulos ocultos que só trocavam o cabeçalho sumiram. Confira o sumário, se o livro tiver um.
-- **O que fica na configuração.** A lista *Fica na configuração* da janela mostra os textos que continuam lá: um texto que mistura palavras com marcadores (`Page {pageNumber}`), um texto preso a outro elemento e o texto do design de um título. Eles não são conteúdo de uma página, e os avisos *Texto guardado na configuração* que restam se referem a eles.
-- **Os rótulos.** Se você ligou *As palavras sobre as imagens viram os rótulos delas*, olhe cada mapa ou diagrama: os rótulos são compostos de novo com as fontes do livro, por isso o tamanho e a posição podem ser diferentes dos das páginas antigas.
-- **O painel Verificações.** Os blocos cujo texto já não cabe aparecem como *O texto não cabe no bloco*, com as correções descritas em [Livros de páginas compostas](/pt/docs/composed-page-books#6-revisar-o-que-não-cabe). Um livro copiado de páginas impressas fica muito justo: o primeiro texto que ficar um pouco mais longo vai precisar de uma correção.
+- **Páginas que parecem diferentes.** A lista do assistente já antecipa os motivos conhecidos: uma caixa, um contorno ou uma capitular específica de um trecho, uma página sem lado definido ou texto corrido que passou a ocupar o bloco de fluxo do modelo. Confira essas páginas diretamente no canvas.
+- **Modelos de página.** Em **Design › Página e colunas › Modelos de página**, você encontra um modelo para cada desenho de página e o `page-base` reunindo os blocos compartilhados. Páginas sem acréscimos usam o modelo-base diretamente; as demais o estendem. Como os nomes iniciais vêm da configuração antiga, vale renomeá-los para algo descritivo — todas as páginas associadas passam a usar o novo nome automaticamente.
+- **Estilos de parágrafo.** A família tipográfica, o corpo, o peso, a cor, o alinhamento e a entrelinha de cada bloco deram origem a um estilo de parágrafo: quando havia correspondência exata, o assistente reaproveitou um estilo existente; nos demais casos, criou um novo a partir da fonte e do corpo (como `nunito-11`). Passe por **Design › Tipografia › Estilos de parágrafo** para renomear ou consolidar os estilos recém-criados.
+- **Títulos e sumário.** Estilos de título idênticos foram unificados e os cabeçalhos receberam nomes limpos, enquanto títulos ocultos que serviam apenas para trocar o cabeço foram removidos. Se o livro tiver sumário, confira se todas as entradas continuam corretas.
+- **O que permanece na configuração.** A lista *Fica na configuração* mostra textos que não pertencem ao conteúdo editorial — como expressões que combinam texto e marcadores (`Page {pageNumber}`), textos vinculados a outros elementos ou elementos fixos do design de um título. Os avisos *Texto guardado na configuração* restantes apontam justamente para eles.
+- **Rótulos sobre imagens.** Se você ativou *As palavras sobre as imagens viram os rótulos delas*, examine cada mapa ou diagrama com atenção. Como os rótulos passam a ser compostos com as fontes do livro, o tamanho e a posição final podem diferir ligeiramente da página antiga.
+- **Painel Verificações.** Blocos onde o texto deixou de caber aparecem com o aviso *O texto não cabe no bloco*, acompanhado das correções descritas em [Livros de páginas compostas](/pt/docs/composed-page-books#6-revisar-o-que-não-cabe). Projetos convertidos de edições impressas costumam ter folgas muito justas; qualquer frase ligeiramente mais longa na revisão ou tradução pedirá um pequeno ajuste.
 
-Quando estiver satisfeito, clique em **Manter a mudança**. O livro agora pode ser traduzido como qualquer livro de páginas compostas.
+Quando tudo estiver em ordem, clique em **Manter a mudança**. A partir desse ponto, o livro pode ser editado e traduzido exatamente como qualquer outro projeto de páginas compostas.
 
 ## À mão
 
-Um livro de poucas páginas pode ser levado sem o assistente, uma página de cada vez.
+Se o livro tiver poucas páginas, você pode fazer a conversão manualmente, página por página, sem recorrer ao assistente:
 
-1. No modo **Design**, faça o modelo de página. Desenhe um bloco para cada texto numa página composta do livro, ou siga os passos de [Livros de páginas compostas](/pt/docs/composed-page-books#2-fazer-um-modelo-de-página). Dê a cada bloco o estilo de boxe que desenha a aparência dele e, como **Altura mínima**, a altura que o texto antigo tinha.
-2. No modo **Conteúdo**, escreva a página como um contêiner `::::page{template="…"}` e leve cada texto do cabeço antigo para um `:::frame{slot="…"}` do contêiner novo. Mantenha negrito e itálico, e mantenha as quebras de linha do texto antigo com uma barra invertida no fim da linha.
-3. Apague os elementos de texto do estilo de título, ou o próprio estilo de título quando nada mais precisar dele. O aviso *Texto guardado na configuração* desse estilo desaparece.
-4. Compare a página com a antiga e abra **Verificações**.
+1. No modo **Design**, crie o modelo de página. Adicione um bloco para cada trecho de texto em uma página composta do livro, ou siga o passo a passo de [Livros de páginas compostas](/pt/docs/composed-page-books#2-fazer-um-modelo-de-página). Aplique a cada bloco o estilo de boxe correspondente e defina como **Altura mínima** a altura que o texto ocupava no design original.
+2. No modo **Conteúdo**, estruture a página com um contêiner `::::page{template="…"}` e transfira cada texto do antigo cabeço para o respectivo `:::frame{slot="…"}`. Preserve negritos, itálicos e as quebras de linha originais (usando uma barra invertida no fim da linha quando necessário).
+3. Remova os elementos de texto do estilo de título — ou exclua o próprio estilo de título caso nada mais dependa dele. O aviso *Texto guardado na configuração* desaparecerá em seguida.
+4. Compare a página nova com a original e confira o painel **Verificações**.
 
-A mesma migração pode ser feita por código com `moveTextToMarkdown`, que devolve a configuração nova, os capítulos e o relatório que a janela mostra; veja [Páginas compostas › Migrar um livro com o texto nos estilos](/pt/docs/composed-pages#migrar-um-livro-com-o-texto-nos-estilos). Tudo o que a janela faz está descrito em [Sandbox: as páginas compostas › Levar o texto para o Markdown](/pt/docs/sandbox-composed-pages#levar-o-texto-para-o-markdown).
+Se preferir automatizar essa migração via código, use `moveTextToMarkdown`, que devolve a nova configuração, os capítulos reescritos e o mesmo relatório exibido pelo assistente; veja os detalhes em [Páginas compostas › Migrar um livro com o texto nos estilos](/pt/docs/composed-pages#migrar-um-livro-com-o-texto-nos-estilos). Todo o comportamento da janela também está documentado em [Sandbox: as páginas compostas › Levar o texto para o Markdown](/pt/docs/sandbox-composed-pages#levar-o-texto-para-o-markdown).
 
 ## Das linhas numa imagem aos conectores
 
-Um livro levado antigamente para o Postext costuma guardar as linhas dos diagramas numa imagem: os ramos de uma árvore, as caixas de um organograma, as linhas de chamada de uma nota até um mapa, pintados num fundo sobre o qual as caixas ficam. As palavras só se ajustam às linhas no idioma e no tamanho para os quais a imagem foi desenhada: uma palavra mais longa numa tradução passa por cima de uma linha, e uma caixa que cresce deixa a linha para trás. Os conectores desenham as mesmas linhas a partir das caixas dos blocos depois que a página é diagramada; por isso, acompanham o texto.
+Livros diagramados antes das páginas compostas frequentemente trazem as linhas de diagramas desenhadas diretamente dentro de uma imagem de fundo — ramos de árvores, ligações de organogramas ou linhas de chamada entre notas e mapas — sobre a qual os blocos de texto são posicionados. O problema é que essa solução só funciona para o idioma e a extensão exata de texto previstos originalmente: em uma tradução mais longa, a palavra invade o traço ou a caixa cresce e deixa a linha para trás.
 
-1. **Desenhe as caixas como blocos.** Cada caixa do diagrama vira um bloco do modelo, com o estilo de boxe da caixa antiga. Um conjunto de caixas iguais fica melhor como uma grade que repete um bloco (próxima seção).
-2. **Tire as linhas da imagem.** Use a imagem sem as linhas, ou descarte-a quando ela não tinha mais nada; um fundo que fica (papel, um campo de cor) vira uma caixa da decoração ou o atributo `background` da página.
-3. **Acrescente um conector** para cada conjunto de linhas na decoração do modelo (**Decoração › Adicionar conector**). **Começa em** é a caixa-mãe; em **Vai para**, pressione cada filha, ou *Cada …* para todos os cartões de uma grade. Uma árvore de ramos usa **Traçado** *Árvore*; uma linha entre duas caixas, *Cotovelo* ou *Reta*; as setas e os pontos são a **Marca final**. Os passos estão em [Livros de páginas compostas › Desenhar uma árvore com conectores](/pt/docs/composed-page-books#8-desenhar-uma-árvore-com-conectores).
-4. **Faça as notas apontarem para a imagem.** Uma linha de uma nota até um lugar de um mapa vira um indicador: ponha uma âncora na imagem, nesse lugar (a janela Âncoras), escolha a nota no modo Design e arraste a alça redonda dela até a âncora. A linha termina nesse ponto da imagem, sejam quais forem o corte e a escala; veja [Livros de páginas compostas › Notas num mapa, com indicadores e legenda](/pt/docs/composed-page-books#9-notas-num-mapa-com-indicadores-e-legenda).
-5. **Compare a página** com a antiga, em cada idioma, e abra **Verificações**: um conector com uma ponta num bloco que a página não mostra fica de fora dessa página, e o registro de reajustes diz isso.
+Os **conectores** resolvem isso desenhando as linhas dinamicamente a partir das caixas dos blocos após a diagramação da página, garantindo que os traços acompanhem o texto em qualquer idioma:
+
+1. **Transforme as caixas em blocos.** Cada caixa do diagrama passa a ser um bloco do modelo, mantendo o estilo de boxe da caixa original. Para conjuntos de caixas idênticas, vale usar uma grade que repete o mesmo cartão (veja a próxima seção).
+2. **Remova as linhas da imagem.** Exporte a imagem limpa, sem os traços, ou descarte-a se ela não contiver outro conteúdo visual. Fundos simples, como textura de papel ou chapado de cor, podem virar uma caixa decorativa ou o atributo `background` da página.
+3. **Adicione um conector** para cada grupo de ligações na decoração do modelo (**Decoração › Adicionar conector**). Defina a caixa de origem em **Começa em** e selecione cada destino em **Vai para** (ou escolha *Cada …* para ligar todos os cartões de uma grade). Diagramas ramificados usam **Traçado** *Árvore*; ligações diretas entre duas caixas usam *Cotovelo* ou *Reta*; pontas de seta e pontos são configurados em **Marca final**. Confira o passo a passo completo em [Livros de páginas compostas › Desenhar uma árvore com conectores](/pt/docs/composed-page-books#8-desenhar-uma-árvore-com-conectores).
+4. **Ligue notas a pontos da imagem.** Uma linha de chamada que parte de uma nota até um ponto específico de um mapa vira um indicador: posicione uma âncora na imagem usando a janela Âncoras, selecione a nota no modo Design e arraste sua alça circular até a âncora. O traço passará a apontar para aquele ponto exato da imagem, independentemente de corte ou escala; veja [Livros de páginas compostas › Notas num mapa, com indicadores e legenda](/pt/docs/composed-page-books#9-notas-num-mapa-com-indicadores-e-legenda).
+5. **Revise a página** em todos os idiomas e verifique o painel **Verificações**: se uma das pontas de um conector apontar para um bloco ausente na página, a ligação é omitida e registrada no relatório de ajustes.
 
 ## De um modelo por página a grades e módulos
 
-Um livro levado bloco a bloco tem um modelo para cada desenho de página, e o mesmo cartão ou a mesma caixa desenhados de novo em cada um: seis blocos de foto com seis blocos de legenda, uma caixa com a sua imagem copiada em três modelos. **Reorganizar blocos**, no editor de modelos, transforma esses blocos numa grade que repete um cartão e num módulo que qualquer página pode conter, e reescreve cada página diagramada com o modelo para que ela fique como estava.
+Quando um livro é montado bloco a bloco, acaba acumulando um modelo exclusivo para cada desenho de página e repetindo manualmente os mesmos elementos: seis blocos de foto pareados com seis blocos de legenda, ou a mesma caixa informativa com imagem copiada em três modelos diferentes.
 
-O livro para estes passos é *Places of the river, before grids*: uma página cujo modelo desenha seis cartões de foto, um bloco de cada vez (`photo1` a `photo6`, cada um com uma pílula de legenda, `caption1` a `caption6`), e uma caixa `fact` com uma imagem `fact-picture` ao lado do texto. As palavras são inventadas. [Baixe o livro](/docs-examples/river-places-before.postext) e, no Sandbox, abra **Livros**, clique em **Novo** e escolha **Abrir um arquivo .postext…**.
+O recurso **Reorganizar blocos**, no editor de modelos, resolve essa repetição convertendo esses conjuntos soltos em uma **grade** (que repete um mesmo cartão) ou em um **módulo** reutilizável entre páginas. Ao mesmo tempo, ele reescreve automaticamente o Markdown de todas as páginas que usam aquele modelo para manter a diagramação visual idêntica.
 
-1. Passe para **Design** e abra **Design › Página e colunas › Modelos de página**. O modelo *Places of the river* fica aberto.
-2. Em **Reorganizar blocos**, marque `photo1` a `photo6` e `caption1` a `caption6` e clique em **Transformar em grade**. O Sandbox lê os cartões na página: três colunas a 8 mm uma da outra, duas linhas. Ele escreve um grupo `grid` que repete `photo` e `caption`, e informa *Grade grid criada: 3 colunas, 6 cartões. Páginas reescritas: 1.* A página continua igual.
-3. Marque `fact` e `fact-picture`, digite `fact` em **Nome do módulo** e clique em **Extrair um módulo**. A caixa e a imagem dela passam para um módulo `fact`; o modelo ganha, no lugar onde elas estavam, um grupo que recebe módulos.
+Para testar esse fluxo, use o livro de exemplo *Places of the river, before grids*: uma página com seis cartões de foto declarados individualmente (`photo1` a `photo6`, cada um com sua pílula de legenda `caption1` a `caption6`) e uma caixa `fact` acompanhada da imagem `fact-picture`. Os textos são fictícios. [Baixe o livro](/docs-examples/river-places-before.postext) e, no Sandbox, acesse **Livros › Novo › Abrir um arquivo .postext…**.
+
+1. Alterne para o modo **Design** e abra **Design › Página e colunas › Modelos de página** (o modelo *Places of the river* já estará selecionado).
+2. Em **Reorganizar blocos**, marque `photo1` a `photo6` e `caption1` a `caption6` e clique em **Transformar em grade**. O Sandbox lê a geometria existente na página — três colunas separadas por 8 mm em duas linhas —, cria um grupo `grid` que repete `photo` e `caption` e exibe a confirmação *Grade grid criada: 3 colunas, 6 cartões. Páginas reescritas: 1.* O visual da página permanece exatamente igual.
+3. Em seguida, marque `fact` e `fact-picture`, digite `fact` em **Nome do módulo** e clique em **Extrair um módulo**. A caixa e sua imagem passam a viver no módulo `fact`, enquanto o modelo recebe um grupo preparado para receber módulos naquele espaço.
 
 <Screenshot src="/docs-shots/pt/reshape.webp" alt="O editor de modelos em Reorganizar blocos, com os doze blocos de foto e de legenda marcados, e a página de seis cartões de foto e uma caixa desenhados com contornos tracejados." caption="Os blocos escolhidos para a grade: seis cartões, cada um uma foto com a sua legenda." />
 
-O Markdown muda junto com o modelo. Antes, cada trecho indicava o próprio bloco:
+O Markdown acompanha a nova estrutura automaticamente. Antes da reorganização, cada item precisava apontar para o seu bloco numerado:
 
 ```md
 :::frame{slot="photo1"}
@@ -112,7 +123,7 @@ The spring
 :::
 ```
 
-Depois, cada cartão é um trecho `photo` com a legenda dentro, e a caixa é um módulo:
+Depois, cada cartão vira simplesmente um bloco `photo` com sua legenda aninhada, e a caixa informativa passa a ser chamada como módulo:
 
 ```md
 :::frame{slot="photo"}
@@ -134,4 +145,6 @@ Volunteers clean the banks of the river every spring.
 :::
 ```
 
-Um sétimo cartão passa a ser só mais um trecho `photo` no Markdown, e outra página pode conter a caixa `fact` sem blocos próprios: insira-a a partir de **Design › Página e colunas › Módulos**. As duas reorganizações são passos do histórico (um por capítulo reescrito e um para o design), e **Desfazer**, em **Reorganizar blocos**, as desfaz enquanto forem as últimas. Quando uma reorganização não pode ser feita, ela diz por quê: cartões de larguras diferentes, cartões que não ficam numa mesma grade, blocos herdados de outro modelo, um modelo que já tem um grupo de módulos. Cada campo que a reorganização escreve está descrito em [Sandbox: as páginas compostas › Grades e módulos](/pt/docs/sandbox-composed-pages#grades-e-módulos).
+Com a estrutura limpa, adicionar um sétimo cartão exige apenas acrescentar mais um bloco `photo` no Markdown, e qualquer outra página pode reutilizar a caixa `fact` sem duplicar blocos — basta inseri-la via **Design › Página e colunas › Módulos**. As duas operações ficam registradas no histórico (um passo por capítulo alterado e um para o design), podendo ser revertidas pelo botão **Desfazer** em **Reorganizar blocos** enquanto forem as ações mais recentes.
+
+Caso a conversão não seja possível, o Sandbox explica exatamente o motivo — por exemplo, cartões com larguras diferentes, elementos fora de um alinhamento em grade, blocos herdados de outro modelo ou um modelo que já possui um grupo de módulos. Todos os campos gerados estão detalhados em [Sandbox: as páginas compostas › Grades e módulos](/pt/docs/sandbox-composed-pages#grades-e-módulos).

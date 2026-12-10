@@ -3,58 +3,60 @@
 export const metadata = {
   title: '命令行：在终端、脚本或智能体中使用postext',
   sidebarTitle: '命令行',
-  description: '适用于macOS、Linux和Windows的单个独立可执行文件。它能把.postext图书、图书文件夹或零散的Markdown文件转成PDF、HTML、EPUB、页面图像和Word文档，还能打包文件包、检查图书，并为脚本和智能体输出JSON，还可通过Python和Rust包在代码中使用',
+  description: '适用于 macOS、Linux 与 Windows 的单文件独立可执行程序：无需额外依赖，即可将 .postext 图书包、项目文件夹或零散 Markdown 编译为 PDF、HTML、EPUB、页面图像、Word 与 InDesign 文档，并支持印前检查、JSON 自动化输出以及 Python 和 Rust 官方调用包',
   lang: 'zh',
   lastUpdated: '2026-11-27',
   readingTime: '10分钟',
   order: 54,
-  plainSummary: "本页写给想在终端里而不是在网站上用Postext做书的人。你下载一个适合自己电脑的文件，直接运行，不用另装任何东西。你把书或者几个文本文件交给它，它就能做出PDF、网页、电子书、页面图片或Word文档。它还能检查书里的问题，并把书的所有文件打包成一个文件。其他程序和AI助手也能使用它，因为它可以用这些程序容易读懂的格式回答。",
+  plainSummary: "本页适合希望在终端、自动化流水线或 AI 智能体中运行 Postext 的用户。只需下载一个对应操作系统的独立可执行文件，无需安装额外运行环境或依赖库即可直接运行。你可以传入图书包、项目文件夹或零散的 Markdown 文件，直接生成印刷级 PDF、HTML 网页、EPUB 电子书、单页图像、Word 文档或 InDesign 排版包。它还支持版面与印前检查、章节合并、项目打包解包，并通过结构化 JSON 与 Python、Rust 生态无缝衔接。",
 };
 
 # 命令行
 
-**`postext`在终端、脚本或智能体中排版你的书。**
+**在终端、CI 脚本或 AI 智能体中直接完成整书排版与构建**。
 
-在[沙盒](/zh/sandbox)里，你一边看一边写书、设计书。命令行拿同一本书，不用浏览器就能生成它的各种文件：可直接付印的PDF、HTML页面、EPUB、某一页或每一页的图像、Word文档。它还能打包和解包`.postext`文件包、导入Word文档、列出一本书的概况，并检查书中的问题。
+在[沙盒](/zh/sandbox)中，你可以一边编辑一边实时预览图书版式；而 `postext` 命令行工具则把同一份工程搬进了终端与自动化流水线。无需启动浏览器，它就能直接输出印刷级 PDF、HTML 网页、EPUB 3 电子书、单页或整书页面图像、Word 文档以及 InDesign 排版包，同时还能打包解包 `.postext` 文件包、导入 Word 与 IDML 文稿、查看全书概览并执行自动版面与印前检查。
 
-每个系统对应<strong>一个独立的可执行文件</strong>。postext引擎、PDF、EPUB、HTML和Word写入器、页面绘制器（Skia）、用于阿拉伯文和其他复杂文字的HarfBuzz、ICC印刷特性文件以及默认字体（EB Garamond和Open Sans）全都在里面。不需要安装任何运行时、包或库，版面与沙盒完全相同：同一本书会在同样的地方分页。
+每个平台都只需<strong>一个完全独立的可执行文件</strong>。Postext 排版引擎、PDF/EPUB/HTML/Word/IDML 写入器、页面渲染器（Skia）、用于阿拉伯文等复杂文字塑形的 HarfBuzz、ICC 印刷色彩配置文件以及默认字体（EB Garamond 与 Open Sans）已全部内置其中。你无需安装任何运行时、依赖库或字体包，就能得到与沙盒分毫不差的排版结果——同一本书会在完全相同的位置断行与分页。
+
+<Illustration name="CliPipeline" data='{"title":"Postext命令行工作流","desc":"从一个项目文件夹出发，命令行工具可生成各种输出、运行自动检查，并在CI中审计版面指标。","caption":"将排版生成与质量检查融入终端或CI/CD流水线。","inputTitle":"你的项目","inputSub":"文件夹或 .postext","commands":[{"cmd":"postext build","role":"生成 PDF、HTML、EPUB 或文件包"},{"cmd":"postext check","role":"检查溢出、孤行与版面警告"},{"cmd":"postext inspect","role":"查看页面、字体与版面指标"}],"outputsTitle":"已验证输出","outputsSub":"可直接发布"}' />
 
 ## 获取
 
-在macOS或Linux上用[Homebrew](https://brew.sh)：
+在 macOS 或 Linux 上通过 [Homebrew](https://brew.sh) 安装：
 
 ```bash
 brew install drnachio/postext/postext
 ```
 
-在Windows上用[Scoop](https://scoop.sh)：
+在 Windows 上通过 [Scoop](https://scoop.sh) 安装：
 
 ```powershell
 scoop bucket add postext https://github.com/drnachio/scoop-postext
 scoop install postext
 ```
 
-两者都会把最新版本的可执行文件安装为`postext`命令，并用它的校验和核对；`brew upgrade postext`或`scoop update postext`会换成下一个版本。不用包管理器时，自己下载文件。
+这两种包管理器都会自动核验校验和并将 `postext` 注册到系统路径；日后发布新版时，运行 `brew upgrade postext` 或 `scoop update postext` 即可平滑升级。如果不想使用包管理器，也可以直接手动下载。
 
-Postext的每个版本都会在其[GitHub Release](https://github.com/drnachio/postext/releases/latest)上发布这些可执行文件，连同它们的校验和（`SHA256SUMS`）和一份`readme.txt`：
+Postext 的每个版本都会在 [GitHub Release](https://github.com/drnachio/postext/releases/latest) 发布各平台可执行文件，并附带校验文件（`SHA256SUMS`）与说明文档（`readme.txt`）：
 
 <table>
   <thead>
     <tr><th>文件</th><th>系统</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>postext-macos-arm64</code></td><td>Apple芯片的macOS（M1及更新）</td></tr>
-    <tr><td><code>postext-macos-x64</code></td><td>Intel处理器的macOS</td></tr>
-    <tr><td><code>postext-linux-x64</code></td><td>使用glibc的Linux x86-64（Debian、Ubuntu、Fedora…）</td></tr>
-    <tr><td><code>postext-linux-arm64</code></td><td>使用glibc的Linux ARM64（64位Raspberry Pi OS、云端ARM服务器）</td></tr>
-    <tr><td><code>postext-linux-x64-musl</code></td><td>使用musl的Linux x86-64（Alpine；请先运行<code>apk add libstdc++ libgcc</code>）</td></tr>
+    <tr><td><code>postext-macos-arm64</code></td><td>Apple 芯片的 macOS（M1 及更新机型）</td></tr>
+    <tr><td><code>postext-macos-x64</code></td><td>Intel 处理器的 macOS</td></tr>
+    <tr><td><code>postext-linux-x64</code></td><td>使用 glibc 的 Linux x86-64（Debian、Ubuntu、Fedora 等）</td></tr>
+    <tr><td><code>postext-linux-arm64</code></td><td>使用 glibc 的 Linux ARM64（64 位 Raspberry Pi OS、云端 ARM 服务器）</td></tr>
+    <tr><td><code>postext-linux-x64-musl</code></td><td>使用 musl 的 Linux x86-64（Alpine；请先运行 <code>apk add libstdc++ libgcc</code>）</td></tr>
     <tr><td><code>postext-windows-x64.exe</code></td><td>Windows x64</td></tr>
   </tbody>
 </table>
 
-每个文件的大小在115到140 MB之间。链接`https://github.com/drnachio/postext/releases/latest/download/<file>`总是指向最新的版本。
+每个文件体积在 115 到 140 MB 之间。固定地址 `https://github.com/drnachio/postext/releases/latest/download/<file>` 始终指向最新版本。
 
-在Linux或macOS上：
+在 Linux 或 macOS 终端中下载并运行：
 
 ```bash
 curl -fL -o postext https://github.com/drnachio/postext/releases/latest/download/postext-linux-x64
@@ -62,40 +64,40 @@ chmod +x postext
 ./postext
 ```
 
-把它移到`PATH`中的某个文件夹（`/usr/local/bin`、`~/.local/bin`），就能在任何地方以`postext`运行。macOS会隔离用浏览器下载的文件；清除一次这个标记即可：
+将它移入 `PATH` 中的目录（例如 `/usr/local/bin` 或 `~/.local/bin`），即可在任意目录直接调用 `postext`。对于通过浏览器下载的文件，macOS 会默认加上隔离标记，执行一次以下命令解除即可：
 
 ```bash
 xattr -d com.apple.quarantine postext-macos-arm64
 ```
 
-在Windows上，用PowerShell：
+在 Windows 中，使用 PowerShell 下载并运行：
 
 ```powershell
 Invoke-WebRequest https://github.com/drnachio/postext/releases/latest/download/postext-windows-x64.exe -OutFile postext.exe
 .\postext.exe
 ```
 
-装有Node.js时，`npx postext-cli`会从npm下载适合你系统的可执行文件并运行它，`npm install -g postext-cli`则把它安装为`postext`命令。
+如果你的环境已安装 Node.js，也可以用 `npx postext-cli` 按需拉取并运行对应系统的二进制文件，或者用 `npm install -g postext-cli` 将 `postext` 安装为全局命令。
 
-不带参数运行时，`postext`打印帮助；`postext help <command>`列出某个命令的选项。
+不带参数直接运行 `postext` 会列出所有子命令，运行 `postext help <command>` 可查看具体命令的选项说明。
 
-要在程序中调用它，可以用`pip install postext`（Python）和`cargo add postext`（Rust）：两者都封装同一个可执行文件，并在首次使用时下载它。见下文的[Python](#python)和[Rust](#rust)。
+需要在代码中集成？Python（`pip install postext`）和 Rust（`cargo add postext`）官方包封装了同一个可执行文件，并会在首次调用时自动下载。详见下文的 [Python](#python) 与 [Rust](#rust) 章节。
 
 ## 第一本书
 
-一个文件夹里的三个Markdown文件就是一本书，每个文件一章，按文件名排序：
+一个装有若干 Markdown 文件的文件夹，本身就已经是一本书——每个文件对应一章，按文件名顺序自动排列：
 
 ```bash
 postext pdf chapters/ --name "Field notes" -o field-notes.pdf
 ```
 
-第一章的前置元数据给出书名和作者，其余的交给引擎的默认设置：双栏、基线网格、两端对齐并断词的正文、书眉。需要时再加上配置和图片：
+第一章的前置元数据提供书名与作者信息，其余排版细节交给引擎默认设置即可：双栏版心、基线网格对齐、两端对齐并自动断词的正文，以及书眉。准备好定制版式与配图时，只需再传入配置文件与资源目录：
 
 ```bash
 postext pdf chapters/ --config design.json --resources pictures/ -o field-notes.pdf
 ```
 
-在沙盒中做好的书（在**书库**面板中导出为`.postext`文件）可以直接使用：
+在沙盒中做好的书（在**书库**面板中导出为 `.postext` 文件）更是开箱即用，无需额外参数：
 
 ```bash
 postext pdf my-book.postext -o my-book.pdf
@@ -104,17 +106,17 @@ postext image my-book.postext --page 1 -o cover.png
 
 ## 书可以是什么
 
-每个读取图书的命令都接受以下任意一种：
+所有读取图书的命令都兼容以下三种输入形态：
 
-- **`.postext`文件**：沙盒导出和打开的文件包（见[文件包](/zh/docs/configuration-bundles#文件包postext文件)）。
-- **图书文件夹**：解包后的文件包，含有它的`preset.json`、各章、资源和字体。智能体技能交付的就是这种文件夹，`postext unpack`也会写出一个。
-- **零散的Markdown**：一个或多个`.md`文件，按给出的顺序每个文件一章；或者一个文件夹，其中的`.md`文件按文件名排序（`01-intro.md`、`02-method.md`…）。与它们一起使用：
-  - `--config design.json`：配置，可以是单纯的配置对象，也可以是完整的`preset.json`；
-  - `--resources pictures/`：图片，每张作为一个图，id取去掉扩展名的文件名（`map.png`就是`::resource{id="map"}`）；文件夹中如有`resources.json`，则改由它描述这些图片（id、类型、题注、替代文字），格式与`preset.json`中的`resources`相同；
-  - `--fonts fonts/`：书自带的字体文件（TTF、OTF、WOFF2），按字体文件内部记录的字体族名识别；
-  - `--name "Title"`：书名。
+- **`.postext` 文件**：沙盒导入与导出的自包含图书包（见[文件包](/zh/docs/configuration-bundles#文件包postext文件)）。
+- **图书文件夹**：解包后的工程目录，内含 `preset.json`、各章文稿、资源与字体。智能体技能交付的正是这种结构，执行 `postext unpack` 也会生成这种文件夹。
+- **零散的 Markdown**：按传入顺序排列的一个或多个 `.md` 文件，或一个按文件名排序的 `.md` 文件夹（如 `01-intro.md`、`02-method.md`…）。配合以下选项即可成书：
+  - `--config design.json`：传入配置对象，或完整的 `preset.json`；
+  - `--resources pictures/`：传入图片文件夹，每张图自动注册为插图，id 取去掉扩展名的文件名（例如 `map.png` 对应 `::resource{id="map"}`）；若目录下存在 `resources.json`，则改由该清单描述每项资源（id、类型、题注、替代文字），格式与 `preset.json` 中的 `resources` 一致；
+  - `--fonts fonts/`：书中随附的字体文件（TTF、OTF、WOFF2），按字体文件内部声明的字体族名称识别；
+  - `--name "Title"`：指定书名。
 
-`--config`也可用于文件包或文件夹：它会合并到书本身的配置之上。多语言文件包按它本身的语言读取，除非`--locale`要求另一种语言（`--locale en`）。
+传入 `--config` 同样适用于 `.postext` 文件包或图书文件夹，此时它会叠加合并到书籍原有配置之上。对于多语言文件包，命令默认读取其主语言版本，传入 `--locale`（如 `--locale en`）则可切换到指定语言版本。
 
 ## 命令
 
@@ -123,27 +125,27 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><th>命令</th><th>作用</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>pdf</code></td><td>生成PDF，带书签、链接和嵌入的字体，默认带有无障碍标签（PDF/UA）；印刷时可用PDF/X和CMYK。</td></tr>
-    <tr><td><code>html</code></td><td>把页面生成为带真实文字的HTML：一个独立文件，或一个含有<code>index.html</code>和<code>assets/</code>的文件夹。</td></tr>
-    <tr><td><code>epub</code></td><td>生成EPUB 3电子书，可以是与印刷版相同的固定页面，也可以是流式版式的文字。</td></tr>
-    <tr><td><code>cover</code></td><td>生成书的某个版本的印刷封面：整张版面为PDF，或其中一个区域为图片。</td></tr>
-    <tr><td><code>image</code></td><td>把一页生成为PNG、JPEG或WebP图片。</td></tr>
-    <tr><td><code>images</code></td><td>把每一页或某个范围的页面生成为图片，放进一个文件夹。</td></tr>
-    <tr><td><code>docx</code></td><td>把各章生成为Word文档：语义（只有内容，用朴素的Word样式）、版式（同样可编辑的文字，套用书的设计）或页面摹本（每一行放在固定的文本框中）。</td></tr>
-    <tr><td><code>idml</code></td><td>把页面生成为InDesign包（IDML），供在InDesign中完成后续制作。</td></tr>
-    <tr><td><code>import-docx</code></td><td>把在导出的Word文件中做的校改带回书中；其他Word文档则转成新书（文件夹或<code>.postext</code>文件）。</td></tr>
-    <tr><td><code>import-idml</code></td><td>把存为IDML的InDesign文档或压缩成zip的InDesign打包文件转成新书（文件夹或<code>.postext</code>文件）。</td></tr>
-    <tr><td><code>design</code></td><td>把一本书的设计（部分或全部）写成设计文件，即没有章节的<code>.postext</code>。</td></tr>
-    <tr><td><code>join</code></td><td>把另一个<code>.postext</code>（单独制作的书的一部分）的章节并入本书，每章放在自己的编号处。</td></tr>
-    <tr><td><code>pack</code></td><td>把图书文件夹或零散的Markdown打包成一个<code>.postext</code>文件。</td></tr>
-    <tr><td><code>unpack</code></td><td>把<code>.postext</code>文件解包成文件夹。</td></tr>
-    <tr><td><code>info</code></td><td>列出书的各章、语言、资源和字体，加上<code>--pages</code>时还给出页数。</td></tr>
-    <tr><td><code>check</code></td><td>排版整本书并报告每个问题；用于印刷的书还会做印前检查。</td></tr>
-    <tr><td><code>build</code></td><td>把书排版一次，写出上面的多种输出；<code>--watch</code>持续运行，每次保存都重新生成。</td></tr>
+    <tr><td><code>pdf</code></td><td>生成包含书签、超链接与嵌入字体的 PDF，默认带有无障碍标签（PDF/UA）；商业印刷时可开启 PDF/X 与 CMYK。</td></tr>
+    <tr><td><code>html</code></td><td>导出保留真实可选文本的 HTML 页面：既可生成单个自包含文件，也可生成带 <code>index.html</code> 与 <code>assets/</code> 的文件夹。</td></tr>
+    <tr><td><code>epub</code></td><td>生成 EPUB 3 电子书，支持与纸书版面一致的固定版式或适应屏幕重排的流式版式。</td></tr>
+    <tr><td><code>cover</code></td><td>为图书的指定印刷版本生成封面印前文件：整张展开面输出为 PDF，或将单个区域输出为图片。</td></tr>
+    <tr><td><code>image</code></td><td>将指定单页渲染为 PNG、JPEG 或 WebP 图像。</td></tr>
+    <tr><td><code>images</code></td><td>将全书或指定页码范围渲染为图像并输出到文件夹。</td></tr>
+    <tr><td><code>docx</code></td><td>将各章导出为 Word 文档，支持纯内容语义样式（<code>semantic</code>）、带设计样式的可编辑文稿（<code>formatted</code>）以及固定文本框页面摹本（<code>facsimile</code>）。</td></tr>
+    <tr><td><code>idml</code></td><td>将排版后的页面导出为 InDesign Markup（IDML）包，便于在 Adobe InDesign 中完成后续印前精修。</td></tr>
+    <tr><td><code>import-docx</code></td><td>将导出的 Word 文档中的编辑校改合并回原书；若未指定原书，则将任意 Word 文稿转换为一本新书（文件夹或 <code>.postext</code> 文件）。</td></tr>
+    <tr><td><code>import-idml</code></td><td>将 InDesign IDML 文档或压缩为 zip 的 InDesign 打包文件转换为一本新书（文件夹或 <code>.postext</code> 文件）。</td></tr>
+    <tr><td><code>design</code></td><td>提取一本书的完整或部分版面设计，保存为不含正文内容的独立设计 <code>.postext</code> 文件。</td></tr>
+    <tr><td><code>join</code></td><td>将另一份 <code>.postext</code> 中的章节按章号合并到当前图书中。</td></tr>
+    <tr><td><code>pack</code></td><td>将图书文件夹或零散 Markdown 打包为单个 <code>.postext</code> 文件。</td></tr>
+    <tr><td><code>unpack</code></td><td>将 <code>.postext</code> 文件包解包为可编辑的项目文件夹。</td></tr>
+    <tr><td><code>info</code></td><td>查看图书的章节列表、语言版本、资源与字体来源，配合 <code>--pages</code> 可统计页数。</td></tr>
+    <tr><td><code>check</code></td><td>排版整本书并报告所有标记、版面、对比度警告；针对印刷配置的图书还会执行印前检查。</td></tr>
+    <tr><td><code>build</code></td><td>一次排版并同时生成多种目标格式；加上 <code>--watch</code> 可在保存修改后自动重新构建。</td></tr>
   </tbody>
 </table>
 
-每个命令都把文件写到你运行命令的位置，按输入的名称命名；`-o`可以另给路径（`images`写入`pages/`）。`-o -`把单个输出写到标准输出。
+所有命令默认将产物输出到当前工作目录，并以输入名称命名（`images` 默认写入 `pages/`）。使用 `-o` 可自定义输出路径，传入 `-o -` 则把单个输出直接写入标准输出流（stdout），方便管道处理。
 
 ### pdf
 
@@ -153,15 +155,15 @@ postext pdf book/ --pdfx x4 --profile fogra51 -o book-print.pdf
 postext pdf book/ --color-space grayscale --no-outlines
 ```
 
-PDF遵循书本身的设置（见[PDF生成](/zh/docs/configuration-fonts-colors-viewers#pdf生成配置)和[印刷输出](/zh/docs/configuration-fonts-colors-viewers#印刷输出配置)）；以下选项只在本次运行中改变它们：
+`pdf` 默认遵循图书自身配置的 PDF 与印刷参数（见[PDF生成](/zh/docs/configuration-fonts-colors-viewers#pdf生成配置)和[印刷输出](/zh/docs/configuration-fonts-colors-viewers#印刷输出配置)），你也可以通过下列选项在单次运行时临时覆盖它们：
 
-- `--pdfx none|x1a|x4`：交给印厂的PDF/X标准。
-- `--profile NAME|FILE`：输出ICC特性文件，可以按名称指定（`fogra39`、`fogra51`、`fogra52`、`swop5`、`gracol2006`、`snap2007`、`ifra26`以及印刷设置中的其他特性文件），也可以给出一个`.icc`文件。
-- `--color-space rgb|cmyk|grayscale`。
-- `--accessible` / `--no-accessible`：供屏幕阅读器使用的标签结构。
-- `--no-outlines`：不写入书签。
-- `--page-negative`：负片页面，用于某些印刷流程。
-- `--die-line page|none`：有模切的书的模切线，印在单独的印版上（`page`，默认），或者略去（`none`）；见[PDF中的模切线](/zh/docs/special-inks-die-cuts#pdf中的模切线)。
+- `--pdfx none|x1a|x4`：指定交付印厂的 PDF/X 规范标准。
+- `--profile NAME|FILE`：指定输出 ICC 色彩特性文件，既可用内置名称（如 `fogra39`、`fogra51`、`fogra52`、`swop5`、`gracol2006`、`snap2007`、`ifra26` 等），也可传入本地 `.icc` 文件路径。
+- `--color-space rgb|cmyk|grayscale`：指定输出色彩空间。
+- `--accessible` / `--no-accessible`：开启或关闭供屏幕阅读器使用的 PDF/UA 标签结构。
+- `--no-outlines`：不写入 PDF 目录书签。
+- `--page-negative`：输出负片页面，用于特定印刷制版流程。
+- `--die-line page|none`：控制带模切设定的图书是否将模切线输出在独立专色印版上（`page`，默认）或予以略去（`none`）；详见[PDF中的模切线](/zh/docs/special-inks-die-cuts#pdf中的模切线)。
 
 ### html
 
@@ -170,7 +172,9 @@ postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
 ```
 
-路径以`.html`结尾时，得到的是一个文件，图片和字体都在里面，便于发送。其他路径都是文件夹：`index.html`旁边有`assets/`，存放图片、字体和自托管的视频。`--assets embed|folder`可以对任何路径选择其中一种方式。页面就是印刷版面，按屏幕尺寸显示：并排显示（`--mode multi`，默认），或上下排列（`--mode single`）。标记为`redistributable: false`的字体只写出名称，不复制文件。如果字体族指定了`fallback`，就改为写出这个开放字体族的字面，名称沿用原字体族（自postext 1.43起）。
+当 `-o` 路径以 `.html` 结尾时，命令行会生成**单个自包含 HTML 文件**，图片与字体全部内嵌其中，发给审阅者即可直接打开；其他路径则会生成目录，在 `index.html` 同级创建 `assets/` 文件夹存放图片、字体与自托管视频。你也可以通过 `--assets embed|folder` 手动指定资源打包方式。
+
+导出的 HTML 保留完整印刷版面并按屏幕尺寸自适应缩放，默认以对开双页并排显示（`--mode multi`），也可切换为单页纵向滚动（`--mode single`）。标记为 `redistributable: false` 的受限字体仅写出字体名称而不复制字体文件；若该字体族声明了 `fallback`，自 postext 1.43 起，系统会改写那个开放替代字体族的字面文件，同时保留原字体族名称。
 
 ### epub
 
@@ -180,9 +184,9 @@ postext epub book.postext --layout reflowable --cover cover.jpg
 postext epub book.postext --layout reflowable --optimize-images --marketplace co.uk
 ```
 
-`--layout fixed`（默认）让每一页保持印刷时的样子，文字可以选取；`--layout reflowable`让阅读系统按自己的屏幕重排文字（见[EPUB电子书](/zh/docs/configuration-html-folio-epub#epub电子书postext-epub)）。封面是`--cover`给出的图片；没有给出时，书有印刷版本就用印刷封面的封面部分，否则用书的缩略图。EPUB包的元数据（书名、作者、语言、标识符）来自第一章的前置元数据，与沙盒中相同。标记为`redistributable: false`的字体不会复制进去；指定了`fallback`的字体族，以自己的名称嵌入那个开放字体族的字面（自postext 1.43起）。
+`--layout fixed`（默认）忠实还原纸书每页版式，同时保留文字可选性；`--layout reflowable` 则生成流式电子书，由阅读器根据屏幕大小自由重排文字（见[EPUB电子书](/zh/docs/configuration-html-folio-epub#epub电子书postext-epub)）。封面优先取 `--cover` 指定的图片；若未指定，当图书配有关联印刷版本时采用其印刷封面的封面区域，否则回退为图书缩略图。EPUB 包的元数据（书名、作者、语言、标识符）与沙盒一致，均读取自第一章的前置元数据。同样地，标记为 `redistributable: false` 的字体不会被打包进电子书；若设置了 `fallback`，则以原字体族名称嵌入该开放字体族的字面（自 postext 1.43 起）。
 
-`--optimize-images`、`--max-image-side`、`--image-quality` 和 `--convert-webp` 在单次运行中取代书的 `epubGeneration.images`，`--marketplace` 取代其商店（postext 1.115 起）。写成后，命令会显示文件体积、最大的文件，以及 KDP 传输费和每个定价留下的版税（见[减轻图片与传输费](/zh/docs/configuration-html-folio-epub#减轻图片与传输费)）；使用 `--json` 时，同样的报告位于输出的 `report` 中。
+自 postext 1.115 起，可使用 `--optimize-images`、`--max-image-side`、`--image-quality` 与 `--convert-webp` 在单次导出中临时覆盖 `epubGeneration.images` 设置，并通过 `--marketplace` 覆盖目标商店。生成完毕后，命令行会打印总文件体积、体积最大的资源文件、预估 KDP 传输费以及不同定价下的净版税（见[减轻图片与传输费](/zh/docs/configuration-html-folio-epub#减轻图片与传输费)）；配合 `--json` 时，这份报告会完整出现在输出的 `report` 字段中。
 
 ### cover
 
@@ -192,16 +196,16 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-书的某个印刷版本（它的`production`设置）的封面版面：封底、书脊和封面，以及勒口，尺寸由装订和书页决定，带出血和折线标记，按书的封面设计和封面Markdown排出。封面Markdown没有写的书名、作者和书脊文字取自书的元数据。见[印刷封面](/zh/docs/print-covers)。
+为图书的某个印刷版本（即 `production` 配置）生成可直接交付印厂的整张封面展开版面：封底、书脊、封面及勒口。各区域尺寸依据装订方式与全书页数自动算得，自带出血位与折线标记，并套用封面设计与封面 Markdown 进行排版。封面 Markdown 中未填写的书名、作者或书脊文字，会自动从全书元数据补齐。详见[印刷封面](/zh/docs/print-covers)。
 
-- `--print-version ID`：版本（`production.versions[].id`；默认第一个）。它不是`--version`，后者打印程序的版本。
-- `--sheet cover|jacket|endpaper-front|endpaper-back`：版面（默认`cover`）。
-- 路径以`.png`、`.jpg`或`.webp`结尾，或给出`--format`时，画出一个区域而不是写PDF：默认是封面，除非`--zone`指定`back`、`spine`、`flapFront`、`flapBack`，或表示整张版面的`sheet`。`--dpi`和`--quality`的用法与`image`相同。
-- `--guides`（与图片路径一起用）：按`--dpi`写出整张版面作为校样，上面画出裁切线、折线、安全区和条码框。
-- `--bleed-guide`（与图片路径一起用）：同样的校样，另外画出出血边缘，即版面的外边缘。只用`--guides`时不画它。
-- `pdf`的选项（`--pdfx`、`--profile`、`--color-space`等）适用于PDF。
+- `--print-version ID`：指定生成的版本（对应 `production.versions[].id`，默认取第一个）。注意不要与查看 CLI 程序版本号的 `--version` 混淆。
+- `--sheet cover|jacket|endpaper-front|endpaper-back`：选择印张类型（默认为 `cover`）。
+- 当输出路径以 `.png`、`.jpg`、`.webp` 结尾或指定了 `--format` 时，渲染图像而非 PDF：默认只绘制封面区域，也可通过 `--zone` 指定 `back`、`spine`、`flapFront`、`flapBack` 或整张展开面 `sheet`。`--dpi` 与 `--quality` 用法与 `image` 一致。
+- `--guides`（搭配图像输出）：按 `--dpi` 渲染整张展开面的校样图，叠加显示裁切线、折线、安全区与条码框。
+- `--bleed-guide`（搭配图像输出）：在 `--guides` 基础上额外画出外侧出血边界线（仅使用 `--guides` 时不绘制出血线）。
+- 输出封面 PDF 时，`pdf` 命令的所有标志（`--pdfx`、`--profile`、`--color-space` 等）同样适用。
 
-封面的检查（书脊太窄不能印字、印张补足增加的空白页、无效的ISBN、超出按需印刷平台范围的页数、销售页面的关键词和简介）作为警告打印出来。
+封面的印前检查项目——例如书脊过窄无法印字、印张凑整产生的空白页、无效 ISBN、页数超出按需印刷平台限制，或销售页面的关键词与简介问题——会自动以警告形式输出。
 
 ### image和images
 
@@ -212,13 +216,13 @@ postext images book.postext -o pages/ --dpi 100
 postext images book.postext --pages 1-10,iv -f webp --pattern "{chapter}-{label}"
 ```
 
-页面可以**按印出的页码**指定（`12`、`iv`、范围`7-9`），也可以用`#`**按在书中的位置**指定（`#1`是第一页，不管它印的是什么页码；`#10-#20`；`#30-`表示直到末页）。`--pages`接受以逗号分隔的列表。绘制器就是沙盒的Canvas视图，所以图像显示的页面与排版结果完全一致，不必经过PDF。
+既可以**按印出的页码标签**指定页面（如 `12`、`iv` 或范围 `7-9`），也可以用 `#` **按物理页序**指定（`#1` 永远指全书第一页，无论它印出什么页码；`#10-#20`；`#30-` 表示从第 30 页直至末页）。`--pages` 支持以逗号分隔的列表。图像直接由与沙盒完全相同的 Canvas 渲染器绘制，无需经由 PDF 中转，所见即最终排版结果。
 
-- `--format png|jpeg|webp`（或由`-o`的扩展名决定），`--quality 1-100`用于JPEG和WebP。
-- `--dpi`：分辨率，默认150；阅读页面用72–100就够了，印刷用300。
-- `--pattern`：`images`的文件名，由`{n}`（位置，`{n:03}`补足到三位数）、`{label}`（印出的页码）和`{chapter}`组成；默认为`page-{n:03}`。
-- `--print-preview`：按印厂印出来的样子显示页面（经过输出特性文件转换），并画出裁切线和出血。
-- `--jobs N`：同时编码多少张图片（默认与计算机的处理器数量相同）。
+- `--format png|jpeg|webp`（未指定时从 `-o` 扩展名推断），以及针对 JPEG 和 WebP 的压缩质量 `--quality 1-100`。
+- `--dpi`：输出分辨率，默认 `150`；屏幕审阅用 72–100 即可，印刷打样建议使用 `300`。
+- `--pattern`：`images` 命令的文件名模板，支持 `{n}`（物理页序，如 `{n:03}` 补零至三位）、`{label}`（印出的页码）与 `{chapter}`，默认为 `page-{n:03}`。
+- `--print-preview`：按印刷效果软打样——套用输出色彩特性文件进行颜色转换，并绘制裁切线与出血区。
+- `--jobs N`：并行编码的图片数量（默认等于本机 CPU 核心数）。
 
 ### docx和import-docx
 
@@ -231,23 +235,29 @@ postext import-docx book.docx book/
 postext import-docx manuscript.docx -o manuscript/ --locale es --report
 ```
 
-`docx`写出沙盒导出的Word文档（见[沙盒 › Word文档](/zh/docs/sandbox-books-saving#word文档)），另外还有第三种。默认的`--variant formatted`由Markdown生成可编辑的文档，使用Word自身的标题、列表、脚注、表格、公式和节，在Word允许的范围内套用书的设计，并嵌入书中的字体（`--no-embed-fonts`只写字体名）；Word中没有对应结构的内容，以源码形式放在*Postext Source*内容控件中。`--variant semantic`把同样的文字写成只有内容的文档：一份朴素的文档（A4、单栏、Arial），用说明各部分身份的Word样式，不带页面设计，也不嵌入字体。两者都不需要排版，都能在Word和Google文档中打开，也都能通过`import-docx`带回。`--variant facsimile`像`pdf`一样给书排版，把每一页写成一个Word节，每一行放在固定的文本框中，并嵌入字体：这个文件用来在桌面版Word中查看排版，不用于编辑，也不适合Google文档。书不能转授的字体族（`customFonts`中的`redistributable: false`）不嵌入，改为嵌入它的开放替代字体，与EPUB相同；许可禁止嵌入的字体、使用PostScript轮廓的字体和可变字体会给出提示，只写字体名。在`build`中，`--docx FILE`写出同样的文件，可配合`--docx-variant`和`--no-docx-fonts`。postext 1.68起；`--template`不再用于`docx`和`build`。
+`docx` 命令提供沙盒中的所有 Word 导出格式（见[沙盒 › Word文档](/zh/docs/sandbox-books-saving#word文档)），外加一种面向桌面审校的视觉摹本模式（自 postext 1.68 起；`--template` 不再用于 `docx` 和 `build`）：
 
-在文件后面指定一本书时，`import-docx`把在由`docx`从该书导出的文档中所做的校改带回来。它读取文件所带的对照表，把文字与导出时所存的各章副本比较，再把每一处校改合并到书的当前版本中：文件夹、`.postext`或零散Markdown中的章文件，以及`preset.json`中资源的文字（题注、说明、替代文字、表格单元格）；零散Markdown则写入`--resources DIR`的`resources.json`。对于有多种语言的书，`--locale`指明文件是从哪个版本导出的，对资源文字的校改写入该版本的`localized`块。每一处校改各占一行报告：
+- **`--variant formatted`**（默认）：直接从 Markdown 生成可编辑的 `.docx`，映射为 Word 原生标题、列表、脚注、表格、公式与分节，并在 Word 能力范围内套用书籍版面设计，同时嵌入书内字体（加上 `--no-embed-fonts` 则只写字体名）。Word 没有对应结构的 Postext 语法会保留在 *Postext Source* 内容控件中。
+- **`--variant semantic`**：导出纯粹的内容文稿（A4 单栏 Arial），使用语义化的 Word 样式标明各部分身份，不带版面设计也不嵌入字体。`formatted` 与 `semantic` 均无需执行整书排版，都能直接在 Word 和 Google 文档中流畅打开，并能通过 `import-docx` 无损回流。
+- **`--variant facsimile`**：像 `pdf` 一样执行完整排版，将每一页写成一个 Word 分节、每一行放入精确定位的文本框并嵌入字体——专供在桌面版 Word 中审阅真实版式，不用于文本编辑，也不适合在 Google 文档中打开。
 
-- `applied`：附上它写入的文件和行；
-- `conflict`：导出后书中的这段文字也改过，章或资源已不存在，或者两处校改重叠；
-- `rejected`：书自己生成的文字（编号、题注标签、引用样式根据参考文献写出的文字），或跨越Postext标记的格式。
+与 EPUB 导出一样，标记为不可再分发的字体族（`customFonts` 中的 `redistributable: false`）不会嵌入，而是改嵌其开放替代字体；许可禁止嵌入的字体、PostScript 轮廓字体与可变字体会发出提示并仅写入字体名。在 `build` 命令中可通过 `--docx FILE` 搭配 `--docx-variant` 和 `--no-docx-fonts` 一并生成。
 
-引用中的校改落在作者写的部分，即位置或文献前后的文字时，会回到这条引用中。在`[另见 @simmons1991, 346–47]`中，在Word里把页码范围改成`346–48`，引用就成为`[另见 @simmons1991, 346–48]`。报告的这一行指明是哪条引用（`citation simmons1991: locator "7" → "8"`）。对著者姓名、题名或*Ibid.*的修改不予采用；印出的样子与写法不同的部分（`346--47`印作`346–47`）也不予采用，并给出它在书中的位置，要在那里修改。
+**将 Word 校改合并回原书**。在 `.docx` 路径之后传入原书路径，即可把在导出 Word 文件中所做的修订带回源文件。`import-docx` 会读取内嵌的源码对照表，将修订后的文字与导出时的各章快照比对，再把每一处有效修改合并回原书（支持图书文件夹、`.postext` 或零散 Markdown 的章节文件，以及 `preset.json` 中资源的题注、注释、替代文字与表格单元格；零散 Markdown 则写回 `--resources DIR` 下的 `resources.json`）。对于多语言书籍，传入 `--locale` 指定导出的语言版本，资源文字校改会写入该语言的 `localized` 区块。每处校改在报告中各占一行：
 
-修订按已接受处理，批注列出作者和位置，但不写入。有校改未能应用时，退出码为3。`--dry-run`（`-n`）输出报告，以及每个将要改动的文件的统一格式diff，不写入任何内容。每个文件先写在目标旁边，再改名覆盖目标，所以中途被打断也不会留下半个章；导入过程中发生变化的章文件保持原样，并给出`docx.fileChanged`警告。指定书时不能用`-o`。加上`--json`时，回答包含`variant`（文件属于哪种导出：`formatted`、`semantic`或`facsimile`）、`writer`（文件属性中写明的写入器）、`exportId`、`edits`（每项带`status`、`reason`、`kind`、`before`、`after`和`at`，在引用中还带`citation`和`citationPart`）、`comments`、`files`，试运行时还有`diff`。
+- `applied`：已应用，附带写入的文件与行号；
+- `conflict`：导出后原书同一位置也发生了改动、目标章或资源已删除，或两处校改相互重叠；
+- `rejected`：修改触及了自动生成的内容（编号、题注标签、由引用样式生成的参考文献文本）或跨越了 Postext 行内标记边界。
 
-在Google文档中编辑并下载为`.docx`的文件也能回来。Google文档不保留对照表和各章副本；导入时会根据书重新写出对照表，并在报告中说明。这个文件不带导出文字的副本，所以与书的当前版本比较。如果导出后书改过，报告会给出警告，这期间在书中所做的改动可能显示为一处把它改回去的修改。Google文档的文件要导入它导出时的那本书，并且在改动这本书之前导入；Word保存的文件保留对照表，能与书后来的改动合并。整段替换的文字（标题、表格单元格、题注、框的标题、脚注），Google文档还会删掉它的隐藏书签。导入时按这段文字在前后文字之间的位置找到它，所以标题仍是标题，题注回到它的资源。无法判断时（比如旁边还输入了一个段落，两者无从区分），报告中显示的是一处删除和一处新增。同一个文件再导入一次，不会带来任何修改。
+发生在引用作者手写部分（即位置页码或前后缀文字）的修改可以准确回流：例如在 Word 中将 `[另见 @simmons1991, 346–47]` 的页码范围改为 `346–48`，原书 Markdown 会更新为 `[另见 @simmons1991, 346–48]`，报告记录为 `citation simmons1991: locator "7" → "8"`。但对著者姓名、文献标题或 *Ibid.* 等由样式生成的文本，以及呈现形态与源码写法不同的内容（如 `346--47` 印作 `346–47`），系统会拒绝写入并给出源码位置提示，由你手动调整。
 
-不指定书时，`import-docx`把任意Word文档转成一本新书：每个一级标题开始一章（`--no-split`保留为一章），图片和表格成为资源，`--report`输出沙盒显示的质量报告（使用的样式、直接格式、手打的编号……）。`--template`接受一个导入模板（从沙盒保存的`.json`，或带有模板的`.docx`）。
+修订记录按已接受处理，批注会列出作者与所在位置但不写入源码。只要有任何校改未能成功应用，退出码即为 `3`。加上 `--dry-run`（`-n`）可先预览报告与每个待改文件的统一格式 diff 而不写入磁盘。写入时采用临时文件原子重命名策略，避免中途中断写坏章节；若导入期间磁盘上的章节被外部修改，该文件将保持原样并报出 `docx.fileChanged` 警告（指定原书时不能同时使用 `-o`）。配合 `--json` 时，输出包含 `variant`（`formatted`、`semantic` 或 `facsimile`）、`writer`、`exportId`、`edits`（含 `status`、`reason`、`kind`、`before`、`after`、`at`，引用修改还含 `citation` 与 `citationPart`）、`comments`、`files`，试运行时另附 `diff`。
 
-字符间距属于样式，不属于文字，所以不在Markdown里。`docx`把段落样式、标题样式和各级标题的`letterSpacing`写成Word样式的字符间距，`import-docx`再以样式字号的em为单位把它读回来：书中没有设`letterSpacing`的样式（`--config`文件里与Word样式对应的段落样式和标题样式，以及各级标题）会设上这个值，书中已经设了的字距保持不变。加上`--json`时，`styleTracking`列出已设置的（`applied`）和跳过的（`skipped`）。自postext 1.39起。
+**通过 Google 文档协同校对**。在 Google 文档中编辑后下载为 `.docx` 的文件同样可以回流。由于 Google 文档会抹掉内嵌对照表与章节快照，导入时引擎会根据当前图书重建对照表（并在报告中注明），直接与当前版本比对。因此，Google 文档导回前请确保原书尚未另做修改，否则导出后书中的新改动可能会被误判为需要改回旧版。对于 Google 文档剥除隐藏书签的整段替换内容（标题、表格单元格、题注、框标题、脚注），引擎会依据上下文定位将其还原为原本的结构元素；只有在相邻位置同时增删导致无法对齐时，才会退而报告一删一增。同一份文件重复导入不会产生多余修改。
+
+**转换全新的 Word 文稿**。省略目标图书参数时，`import-docx` 会把任意 Word 文档转换为一本全新的 Postext 图书：默认按一级标题拆分为章（`--no-split` 保持单章），图片与表格转为资源，加上 `--report` 可输出与沙盒一致的文稿质量诊断报告（已用样式、直接格式、手打编号等），`--template` 则可指定从沙盒保存的 `.json` 导入模板或带有模板的 `.docx`。
+
+**字符间距同步**（`letterSpacing`）。自 postext 1.39 起，`docx` 会将段落样式、标题样式及各级标题的 `letterSpacing` 写入 Word 样式的字符间距，`import-docx` 再以样式字号的 `em` 为单位读回：凡是书中未设置 `letterSpacing` 的对应样式都会补上该值，书中已明确设置的值则保持不动。加上 `--json` 时，`styleTracking` 字段会列出 `applied` 与 `skipped` 的样式。
 
 ### idml
 
@@ -257,7 +267,16 @@ postext idml book.postext -o book.idml --images link
 postext idml book/ -o out/book.idml --lines reflow --fonts
 ```
 
-`idml`像`pdf`一样给书排版，把页面写成InDesign Markup包，供在InDesign中完成后续制作：设了对称页边距的书，页面按对页排在书脊两侧的跨页中（其他的书每个跨页放一页），线条、方框、路径和图片成为页面项目，表格成为InDesign表格，模板页每个框的文字成为一个带有独立文章的文本框（用`next`串接的框共用一篇文章），标注框样式成为段落样式，作者定义的CMYK颜色成为色板。带表单域的行内标签成为InDesign表单域。`--lines keep`（默认）让每一行都在Postext断行的位置结束，因此InDesign显示的行与PDF相同；`--lines reflow`把段落交给InDesign的排版器，换行位置可能不同。分栏排版页面的正文是一篇文章，串接在每栏一个的框中，导入器把它读回连续版式的书；`--text frames`则为每个块写一个框和一篇文章（自postext 1.85.0起）。`--spreads facing`或`--spreads single`不管页边距怎样设，都决定页面是否成对排成跨页。`--images link`把图片放在文件旁边的`Links/`中，而不放进文件。`--fonts`把用到的字形的字体文件写到包旁边的`Document fonts/`中，InDesign会在那里为这个文档找到它们；它要求`-o`指定一个文件，书无权再分发的字体家族不写出，并给出警告。包无法照原样携带的内容（竖排文字里的着重号、表格的圆角外框）以`idml.*`警告报告。写出这个包的是`postext-idml`包，见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)。在`build`中，`--idml FILE`写出同一个包，配合`--idml-images`、`--idml-lines`、`--idml-spreads`, `--idml-text`和`--idml-fonts`。自postext 1.71起；`--lines`和`--fonts`自1.76起，`--spreads`自1.78起。
+`idml` 执行完整排版后，将页面导出为可在 Adobe InDesign 中继续精修的 InDesign Markup（IDML）包（自 postext 1.71 起支持；`--lines` 与 `--fonts` 自 1.76 起，`--spreads` 自 1.78 起）。
+
+- **原生页面对象映射**：设了对称页边距的书籍自动导出为跨页对页（其余为单页跨页）；线条、方框、路径与图片映射为原生页面项目；表格映射为 InDesign 表格；模板页文本框映射为独立文章的文本框（由 `next` 串接的框共享同一篇文章）；标注框样式成为段落样式；作者定义的 CMYK 颜色成为色板；带表单域的行内标签映射为 InDesign 表单域。
+- `--lines keep`（默认）严格保留 Postext 的每一处断行，使 InDesign 中的行尾与 PDF 完全一致；`--lines reflow` 则将段落交由 InDesign 排字引擎重新断行。
+- 分栏正文默认作为单篇文章串接于各栏文本框之间，重新导入时仍可恢复为连续排文；传入 `--text frames` 则改为每个文本块单独生成文本框与文章（自 postext 1.85.0 起）。
+- `--spreads facing` 或 `--spreads single` 可无视页边距设置，强制指定是否按对开跨页导出。
+- `--images link` 将图片放到 `.idml` 同级的 `Links/` 文件夹中作为外部链接，而非嵌入文件内部。
+- `--fonts` 将实际用到的字体文件复制到输出文件旁的 `Document fonts/` 文件夹中供 InDesign 自动加载（需配合 `-o` 指定输出文件路径；不可再分发的字体族会被跳过并给出警告）。
+
+IDML 规范无法原样承载的特性（如竖排着重号、表格圆角边框）会通过 `idml.*` 警告列出。该功能由 `postext-idml` 包驱动，见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)。在 `build` 中可通过 `--idml FILE` 配合 `--idml-images`、`--idml-lines`、`--idml-spreads`、`--idml-text` 与 `--idml-fonts` 使用。
 
 ### import-idml
 
@@ -269,9 +288,13 @@ postext import-idml package.zip -o book.postext
 postext import-idml package.zip --document Book/Book.idml -o book/
 ```
 
-`import-idml`读入一个InDesign Markup包，写出一本新书（文件夹或`.postext`文件）：各章为Markdown，配置取自文档的样式和页面，图片和表格成为资源。`.indd`文件不能读入，请先在InDesign中把它存为InDesign Markup。`--layout pages`用模板页逐页照文档排，每个框都在原来的位置；`--layout flow`写出一本连续排文的书，文字按阅读顺序排列并沿用文档的样式，交给Postext重新排版；`auto`（默认）在两者中选一个，并说明理由。文件也可以是压缩成zip的InDesign打包文件，即勾选<strong>包括 IDML</strong>后由<strong>文件 › 打包</strong>生成的文件夹，压成一个`.zip`：命令读入其中的IDML，连同其`Links/`文件夹中的图片，并把其`Document fonts/`文件夹中的字体文件放入书中。zip里有多个IDML文档时，用`--document`按zip内的路径指定要导入的那个（`--document Book/Book.idml`）；不指定时，命令会把它们列出来。只有`.indd`的打包文件会被拒绝，并说明如何得到IDML。链接的图片先从`--links`读取，再从打包文件读取，最后从文件所在的文件夹及其`Links/`读取，找不到的会列出来。文档用到的字体也会列出来：单独的`.idml`里没有字体文件，生成这本书时要用`--font-dir`提供。对于打包文件，`--font-dir`中找到的字体会代替打包文件中的那个放入书中。字体集（`.ttc`、`.otc`）无论在打包文件中还是在`--font-dir`中，都会拆成单个样式，只有书用到的样式才放入（自postext 1.83起）。
+`import-idml` 将 InDesign Markup（`.idml`）文件——或通过 InDesign **文件 › 打包**（需勾选<strong>包括 IDML</strong>）生成的 `.zip` 打包文件——转换为一本新的 Postext 图书文件夹或 `.postext` 包，自动提取 Markdown 章节、页面与样式配置以及图片和表格资源。二进制 `.indd` 文件无法直接读取，请先在 InDesign 中另存或打包导出 IDML。
 
-从Postext导出的书读回来时行不变。在InDesign中制作的文档读入时有损失：命令会打印结论（`faithful`、`approximate`或`lossy`）、各项计数，以及丢失和近似处理的内容；`--report`再加上各条说明和每种段落样式的读法，`--json`把这些都作为数据输出。`--hidden`、`--pasteboard`和`--non-printing`分别把隐藏的图层和对象、粘贴板上的内容、非打印对象也读进来；`--conditions all`读入全部条件文本，`--changes reject`按拒绝修订来读，`--no-masters`不读主页上的项目。`--name`和`--locale`指定书名和语言。导入器是`postext-idml`包的`idmlToPostext`，见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)。导入是照原样复制文档；要移植一本你会长期保留的书，并推断出它的版式规则，请改用智能体技能（见[InDesign：导入、导出与移植](/zh/docs/indesign)）。
+- **版式模式**：`--layout pages` 用模板页逐页复刻原文档，每个文本框精确停留在原坐标；`--layout flow` 按阅读顺序抽取连续排文与原文档样式，交由 Postext 重新排版；`auto`（默认）会自动择优选取并说明判断依据。
+- **Zip 打包文件与资源**：导入 `.zip` 包时，命令会一并读入其中的 IDML、`Links/` 中的链接图片以及 `Document fonts/` 中的字体。如果压缩包内含多个 IDML 文档，请用 `--document` 指定包内路径（如 `--document Book/Book.idml`）；未指定时会列出所有可选文档。仅包含 `.indd` 的打包文件会被拒绝并提示如何导出 IDML。
+- **链接与字体查找**：链接图片依次从 `--links`、打包文件以及 `.idml` 所在目录和 `Links/` 中查找，找不到的文件会完整列出。命令同时列出文档用到的全部字体：单独 `.idml` 不含字体文件，编译时需通过 `--font-dir` 提供；对于打包文件，`--font-dir` 中找到的字体优先于打包自带字体。自 postext 1.83 起，无论在打包文件还是 `--font-dir` 中发现字体集（`.ttc`、`.otc`），都会自动拆分并仅打包书中实际用到的字面。
+
+从 Postext 导出的书重新导入时断行完全不变；原生 InDesign 文档则尽可能高保真迁移，命令会给出还原度结论（`faithful`、`approximate` 或 `lossy`）、各类对象计数以及丢失或近似处理的细节。加上 `--report` 可查看每条说明与段落样式映射详情，加上 `--json` 则输出结构化数据。常用辅助选项还包括：`--hidden`、`--pasteboard` 与 `--non-printing`（分别读入隐藏图层、粘贴板对象与非打印对象）、`--conditions all`（读入全部条件文本）、`--changes reject`（按拒绝修订读取）、`--no-masters`（跳过主页对象），以及 `--name` 与 `--locale`。底层由 `postext-idml` 的 `idmlToPostext` 驱动（见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)）。需要注意，`import-idml` 侧重于按原貌机械转换；如果要长期维护并系统重建一本书的排版规则，建议改用智能体技能（见[InDesign：导入、导出与移植](/zh/docs/indesign)）。
 
 ### design
 
@@ -281,11 +304,11 @@ postext design book/ --parts page,text,headings -o type.postext
 postext pdf other/ --design novel.postext -o other.pdf
 ```
 
-设计文件只保存一本书的设计，不含正文：所选部分（版面设计面板的分组，见[设计文件](/zh/docs/configuration-bundles#设计文件)）的设置，以及它们引用的字体文件和颜色配置文件。标记为不可再分发的字体不包含在内。`--parts`只取逗号分隔的部分分组；`--design-name`、`--id`和`--description`为设计命名。同一本书总是得到相同的字节。
+`design` 从一本书中抽取出纯版面设计（不含任何正文章节），保存为可复用的设计 `.postext` 文件，内含所选版面设计面板分组（见[设计文件](/zh/docs/configuration-bundles#设计文件)）的配置、关联字体文件（不含不可再分发字体）以及色彩配置文件。用逗号分隔的 `--parts` 筛选分组，用 `--design-name`、`--id` 和 `--description` 为设计文件命名；对于同一输入，产出总是逐字节一致。
 
-`--design FILE`是所有读取书的命令都有的选项，在`--config`和`--set`之前，把书设为某个设计文件或另一本书的设计：其各部分的设置替换书中的设置，命名样式按id合并，设计的字体加入书的字体。`--design-parts`只取其中部分。沙盒的版面设计面板也导入和导出同样的文件。
+所有读取图书的命令都支持 `--design FILE`，在 `--config` 与 `--set` 生效之前将指定设计文件或另一本书的设计套用到当前图书：所选分组的配置直接替换原书配置，命名样式按 id 合并，设计的字体并入书的字体库（可用 `--design-parts` 指定只套用部分分组）。沙盒的版面设计面板导入导出的正是同一种文件。
 
-`--composition TAG`同样是所有读取书的命令都有的选项，在`--design`之后设置某种语言的排版传统规则（自postext 1.80起）：`es`、`en-US`（或`en`）、`en-GB`、`fr`或`de`，或用`auto`取书的语言。惯例的规则替换书中的规则，其他规则回到默认值；字体排印保持不变。见[排版惯例](/zh/docs/configuration-text#排版惯例)。
+所有读取图书的命令也同样支持 `--composition TAG`（自 postext 1.80 起），在 `--design` 之后套用特定语言的排版惯例规则：`es`、`en-US`（或 `en`）、`en-GB`、`fr`、`de`，或传入 `auto` 自动匹配图书语言。该惯例规则会替换书中的排版规则并将未指明项重置为默认值，同时保持字体设置不动（见[排版惯例](/zh/docs/configuration-text#排版惯例)）。
 
 ```bash
 postext pdf book/ --composition auto -o book.pdf
@@ -300,7 +323,7 @@ postext pack 01.md 02.md --name "Notes" --config design.json --resources img/ -o
 postext unpack my-book.postext -o my-book/
 ```
 
-`pack`把图书文件夹原样压缩，或者用零散的Markdown构建一个文件包。同样的输入总是生成逐字节相同的文件，所以可以比较文件包，或计算它的哈希。对于零散的Markdown，`--id`、`--description`和`--thumbnail FILE`（一张封面图片）设置文件包的id、描述和缩略图；id默认由名称生成slug。文件夹保留它的`preset.json`所写的内容。没有指定封面的图书会以第一页作为封面（`thumbnail.jpg`，长边1024 px），文件管理器可以把它显示为文件的图标；`--no-auto-thumbnail`不生成它。`unpack`拒绝写入非空的文件夹，除非给出`--force`。
+`pack` 将图书文件夹原样打包，或把零散的 Markdown 与资源组装为一个 `.postext` 文件包。打包过程完全确定——相同输入永远得到逐字节一致的文件，便于做版本比对或哈希校验。输入零散 Markdown 时，可用 `--id`（默认根据 `--name` 生成 slug）、`--description` 与 `--thumbnail FILE`（指定封面图）设置文件包元数据；输入文件夹时则保留其 `preset.json` 全部信息。若未指定封面图，命令会自动将第一页渲染为 `thumbnail.jpg`（长边 1024 px）供文件管理器预览，传入 `--no-auto-thumbnail` 可跳过此步。`unpack` 将文件包解包到目录，为防误覆盖，默认拒绝写入非空目录，除非显式加上 `--force`。
 
 ### join
 
@@ -311,11 +334,11 @@ postext join book.postext part.postext --chapters "replace,add:5,skip" --rename 
 postext join book/ part.postext -o joined.postext --json
 ```
 
-`join`把另一个`.postext`的章节并入一本书（自postext 1.99起）：在另一台电脑上转换的模块、单独排版的几章、校对后重新导出的一章。并入部分的每一章保留排版给它的编号：有一级标题的`{startAt=N}`时取该值，否则为前一个编号章节加一（`numbered: false`的标题样式不计数）。默认情况下，一章会在原文件中替换书中编号相同的章节；没有这样的章节时，就加在相应位置，文件按编号命名（`chapters/05-wrist-and-hand.md`）。没有编号标题的章节不并入。
+自 postext 1.99 起，`join` 可将另一份 `.postext` 文件中的章节按章号合并进现有图书——非常适合整合异地排版模块、合入校对后的新版单章，或拼装多人合著书稿。并入的每一章都沿用其排版章号（一级标题带有 `{startAt=N}` 时取 `N`，否则在前一编号章基础上加一；`numbered: false` 的标题样式不参与计数）。默认情况下，若目标书中已存在相同编号的章，则直接替换原文件；否则按编号顺序插入对应位置（例如 `chapters/05-wrist-and-hand.md`）。没有编号标题的章节将被略过。
 
-`--chapters`按顺序指定并入部分每一章的处理方式：`add`、`add:N`、`replace`、`replace:N`或`skip`。`--dry-run`列出书中的章节及其编号、并入部分每一章会怎样处理、哪些资源会改名，但不写入任何内容；加上`--json`则以数据形式给出同样的内容。选择行不通时（书中已有的编号、要替换的编号没有对应章节），命令报错停止，不写入任何内容。
+通过 `--chapters` 可按顺序精确指定每章的操作：`add`、`add:N`、`replace`、`replace:N` 或 `skip`。建议先运行 `--dry-run` 预演现有章号、拟执行操作与资源重命名计划而不写入磁盘（配合 `--json` 可输出结构化数据）。如果指令存在冲突（如新增已占用的章号，或替换不存在的章），命令会安全报错退出，不修改任何文件。
 
-章节用到的资源连同文件一起并入。如果某个资源与书中仍在使用的资源同名（用在其他章节、书的设计或其他资源中），它会改名，默认改为`fig-1-1-2`，或改为`--rename OLD=NEW`给出的id；随之并入的章节和资源中对它的每处引用也一并改名。并入部分中会落在书中另一个文件上的文件，在旁边另取一个空闲的名称。设计仍是本书的：只添加本书缺少的字体族及其文件。书在原处修改：文件夹只收到合并写出的文件；`.postext`会重新写出，其他内容（其他版本、封面和存储的分页）保持原样。`-o`把结果写到别处，可以是`.postext`或文件夹。`--locale`选择多语言图书中章节并入的版本。沙盒在正文面板中做同样的事（见[从另一本书添加章节](/zh/docs/sandbox-books-saving#从另一本书添加章节)）。
+章节引用的资源文件会随之一并合入。若与宿主书中仍在使用的资源重名（被其他章节、设计或资源引用），系统会自动重命名（默认加后缀如 `fig-1-1-2`，或用 `--rename OLD=NEW` 自定义），并同步更新并入章节及资源中的所有引用；同路径下的文件名冲突也会自动另取空闲文件名。合并后仍沿用宿主图书的设计，仅补充宿主缺失的字体族及字体文件。默认在原地修改（文件夹仅写入受影响的文件；`.postext` 则在保留其他语言版本、封面与分页缓存的同时重新写出），传入 `-o` 可输出到新路径（`.postext` 或文件夹），传入 `--locale` 可指定合入多语言图书的哪个版本。沙盒正文面板也提供相同的操作入口（见[从另一本书添加章节](/zh/docs/sandbox-books-saving#从另一本书添加章节)）。
 
 ### info和check
 
@@ -325,13 +348,13 @@ postext check book.postext
 postext check chapters/ --strict --json
 ```
 
-`info`列出各章（标题、字数、文件，加上`--pages`时还有页数）、资源，以及每个字体族及其来源（书本身、某个文件夹、可执行文件、下载缓存或后备字体）。如果书指明了从哪里开始（`preset.json`里的`start`：从第58页、第4章开始的节选），`info`也会显示出来，所有命令都从那里开始排版。
+`info` 列出整本书的章节清单（标题、字数、文件路径，加上 `--pages` 时附带页码范围）、资源列表以及每个字体族及其解析来源（图书自带、指定文件夹、内置可执行文件、下载缓存或后备字体）。如果 `preset.json` 中配置了 `start` 起始偏移（例如从第 58 页、第 4 章开始的节选本），`info` 会一并标出，且所有命令都会自动从该处起排。
 
-`check`排版整本书，并报告沙盒检查面板列出的内容：没有闭合的Markdown，未知的资源、指令和样式，排版时不得不强制处理的框，缺失的字体，引擎不得不替换的设置；对于为印刷设置的书（或加上`--preflight`时），还有印前检查：低分辨率图片、过细的线条、用多种油墨印的小字、超出上限的墨量、靠近裁切线的文字。它还列出在底色上看不清的文字（`contrast`），每对颜色列一次，给出屏幕上的对比度；针对印刷时，还给出在输出特性文件所对应纸张上的对比度。每个问题都指明所在的章文件、行和页。发现错误时退出码为3，加上`--strict`时有任何警告也是3。
+`check` 排版全书并运行与沙盒“检查”面板一致的完整诊断：未闭合的 Markdown、未知的资源/指令/样式、被迫强制处理的布局框、缺失字体、被截断或回退的配置；针对印刷配置图书（或加上 `--preflight`），还会执行印前检查（低分辨率图片、过细发丝线、多色叠印小字、超限总墨量、过于靠近裁切线的文字）。此外，它还会以 `contrast` 列出前景文字在底色上对比度不足的问题（每组颜色报告一次，同时给出屏幕对比度与印刷特性文件纸张上的对比度）。每条问题都会精确定位到章节文件、行号与页码。发现错误时退出码为 `3`，开启 `--strict` 时只要存在任何警告也返回 `3`。
 
-它还会报告配置的设计中直接写着书中文字、而没有用占位符的地方（`contentInConfig`），每个标题样式、书眉或篇名页设计报告一次，并附上每段文字的路径：把这些文字移到Markdown中，或者把书名、出版社名这类文字列入`checks.contentInConfig.allow`。
+`check` 还会排查设计配置中直接写死而未使用占位符的书内文字（`contentInConfig`），逐一报告涉及的标题样式、书眉或篇名页设计路径，提示你将其迁回 Markdown，或将书名、出版社名等固有字样加入 `checks.contentInConfig.allow` 白名单。
 
-对有页面模板的书，`check`还会报告放不进框的文字（`frameOverflow`，附重排阶梯试过的步骤和能让它放下的改动）、接续的文字超出了框最多能追加的页数（`frameContinuationLimit`）、跳转的目标页不在后面（`continueTargetMissing`）、画不出或相互碰撞的插图标注（`labelAnchorUnknown`、`anchorUnlabelled`、`labelOverflow`、`labelOverlap`）、被别的框遮住或超出边界的框（`frameCovered`、`frameOutsideArea`）、超过网格容量的卡片（`repeatOverflow`），以及页面排不了的模块（`moduleUnknown`、`moduleAsPage`、`moduleNested`、`moduleNameRejected`）。警告之后，每个有重排事件的模板页打印一行`reflow`；加上`--json`时，步骤、建议和重排记录都作为数据输出。见[模板页 › 警告](/zh/docs/composed-pages#警告)和[重排记录](/zh/docs/composed-pages#重排记录)。
+针对模板页图书，`check` 还会检测框内文字溢出（`frameOverflow`，附带重排阶梯尝试过的步骤与可行修改建议）、接续文本超出最大续页限制（`frameContinuationLimit`）、跳转目标页未在后续出现（`continueTargetMissing`）、无法绘制或互相碰撞的插图标注（`labelAnchorUnknown`、`anchorUnlabelled`、`labelOverflow`、`labelOverlap`）、被遮挡或越界的框（`frameCovered`、`frameOutsideArea`）、超出网格容量的卡片（`repeatOverflow`）以及模块调用异常（`moduleUnknown`、`moduleAsPage`、`moduleNested`、`moduleNameRejected`）。所有警告之后，每个发生重排事件的模板页还会打印一行 `reflow` 摘要；配合 `--json` 时，上述所有步骤、建议与重排日志均作为结构化数据输出。见[模板页 › 警告](/zh/docs/composed-pages#警告)和[重排记录](/zh/docs/composed-pages#重排记录)。
 
 ### build和--watch
 
@@ -340,7 +363,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build`把书排版一次，写出你指定的每种输出（`--pdf`、`--html`、`--epub`、`--images`、`--docx`、`--idml`），各自使用对应命令的选项。`--watch`保持运行，字体和引擎一直加载着：某一章、配置或某张图片一改，它就重新排版（一章通常不到一秒），然后重写各个输出。如果某次保存让书出了错，它会打印错误，并保留上一次正确的文件。
+`build` 只排版一次全书，便同步输出你指定的多种格式（`--pdf`、`--html`、`--epub`、`--images`、`--docx`、`--idml`），各格式均可搭配对应子命令的选项。加上 `--watch` 后，进程会常驻内存并保持字体与引擎预热：每当章节、配置文件或图片保存变动，它便立即重排（单章通常不到一秒）并刷新全部输出；若某次保存引发错误，命令行会打印报错详情，同时完好保留上一次成功生成的文件。
 
 ## 适用于所有图书的选项
 
@@ -349,47 +372,47 @@ postext build chapters/ --pdf book.pdf --watch
     <tr><th>选项</th><th>作用</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>--locale TAG</code></td><td>读取多语言图书时使用的语言（<code>es</code>、<code>en</code>、<code>pt-BR</code>…）。</td></tr>
-    <tr><td><code>--chapters LIST</code></td><td>只排版部分章节：<code>2</code>、<code>1,3-5</code>、<code>4-</code>。长书这样更快；这些章的页码从它们自己的第一页开始。</td></tr>
-    <tr><td><code>--set PATH=VALUE</code></td><td>在本次运行中改变一项设置，用点号分隔的路径表示：<code>--set page.dpi=150</code>、<code>--set bodyText.fontFamily=Lora</code>、<code>--set headings.levels.0.italic=true</code>。能按JSON读取的值就按JSON读取（数字、true和false、对象），否则当作文本。可以重复使用。</td></tr>
-    <tr><td><code>--config FILE</code></td><td>用于零散Markdown的配置（或<code>preset.json</code>），或合并到书本身配置之上的配置。</td></tr>
-    <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>在<code>--config</code>和<code>--set</code>之前，把书设为某个设计文件（来自<code>postext design</code>或沙盒）或另一本书的<code>.postext</code>的设计。<code>--design-parts LIST</code>只取其中部分。</td></tr>
-    <tr><td><code>--composition TAG</code></td><td>在<code>--design</code>之后设置某种语言的排版传统规则（<code>es</code>、<code>en-US</code>、<code>en-GB</code>、<code>fr</code>、<code>de</code>；<code>auto</code>：书的语言）。自postext 1.80起。</td></tr>
-    <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>仅在本次运行中把不拆分词的文件合并到书的列表里，在<code>--config</code>之后、<code>--set</code>之前生效。读取的文件与沙盒的导入相同（<a href="/zh/docs/configuration-language#不拆分的词">不拆分的词</a>）：普通列表、TeX文件中的<code>{'\\hyphenation{…}'}</code>块，或JSON。普通列表进入<code>LANG</code>的列表，未指定语言时进入所有语言的列表；JSON对象按语言各填一个列表，其中键<code>"*"</code>是所有语言的列表。可重复使用。自postext 1.81起。</td></tr>
-    <tr><td><code>--resources DIR</code>、<code>--fonts DIR</code>、<code>--name TEXT</code></td><td>零散Markdown的图片、字体和书名。</td></tr>
-    <tr><td><code>--font-dir DIR</code></td><td>到这个文件夹里查找书中没有自带的字体。可以重复使用。</td></tr>
-    <tr><td><code>--offline</code></td><td>从不下载字体。</td></tr>
-    <tr><td><code>--cache-dir DIR</code></td><td>存放下载字体的位置。</td></tr>
-    <tr><td><code>--threads N|auto</code></td><td>用<code>N</code>个线程排各章（<code>auto</code>：按书的篇幅和机器的核心数决定）。页面与默认的单线程排版相同。自postext 1.89起。</td></tr>
+    <tr><td><code>--locale TAG</code></td><td>读取多语言图书时指定目标语言版本（<code>es</code>、<code>en</code>、<code>pt-BR</code>…）。</td></tr>
+    <tr><td><code>--chapters LIST</code></td><td>仅排版选定章节（<code>2</code>、<code>1,3-5</code>、<code>4-</code>），大幅加速长书调试；所选章节的页码从其首页重新算起。</td></tr>
+    <tr><td><code>--set PATH=VALUE</code></td><td>通过点号路径在本次运行中临时覆盖单项设置（如 <code>--set page.dpi=150</code>、<code>--set bodyText.fontFamily=Lora</code>、<code>--set headings.levels.0.italic=true</code>）。能解析为 JSON 的值（数字、布尔值、对象）按 JSON 解析，其余作字符串处理。可重复使用。</td></tr>
+    <tr><td><code>--config FILE</code></td><td>为零散 Markdown 提供配置（或 <code>preset.json</code>），或在已有图书配置之上合并覆盖。</td></tr>
+    <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>在 <code>--config</code> 与 <code>--set</code> 生效前，将设计文件（来自 <code>postext design</code> 或沙盒）或另一本书的 <code>.postext</code> 设计套用到当前书上。<code>--design-parts LIST</code> 可筛选仅套用指定分组。</td></tr>
+    <tr><td><code>--composition TAG</code></td><td>在 <code>--design</code> 之后套用指定语言的排版惯例规则（<code>es</code>、<code>en-US</code>、<code>en-GB</code>、<code>fr</code>、<code>de</code>，或 <code>auto</code> 取书的语言）。自 postext 1.80 起。</td></tr>
+    <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>仅在本次运行中将不拆分词表合并进图书词库，生效顺序位于 <code>--config</code> 之后、<code>--set</code> 之前。格式兼容沙盒导入（<a href="/zh/docs/configuration-language#不拆分的词">不拆分的词</a>）：纯文本词表、TeX 文件中的 <code>{'\\hyphenation{…}'}</code> 块或 JSON。纯文本词表归入 <code>LANG</code>（未指定语言时归入全局）；JSON 对象按语言键名映射词表，键 <code>"*"</code> 作用于所有语言。可重复使用。自 postext 1.81 起。</td></tr>
+    <tr><td><code>--resources DIR</code>、<code>--fonts DIR</code>、<code>--name TEXT</code></td><td>为零散 Markdown 指定图片目录、本地字体目录与书名。</td></tr>
+    <tr><td><code>--font-dir DIR</code></td><td>补充搜索书内未自带字体的本地目录。可重复使用。</td></tr>
+    <tr><td><code>--offline</code></td><td>禁用一切在线字体下载。</td></tr>
+    <tr><td><code>--cache-dir DIR</code></td><td>自定义下载字体的本地缓存目录。</td></tr>
+    <tr><td><code>--threads N|auto</code></td><td>使用 <code>N</code> 个工作线程并行排版各章（<code>auto</code> 依据书籍篇幅与核心数自动调配），产出页面与单线程完全一致。自 postext 1.89 起。</td></tr>
   </tbody>
 </table>
 
-此外，所有命令都有：`--json`、`--quiet`（`-q`，只显示错误）、`--verbose`（进度和每条警告）、`--no-color`、`--help`（`-h`）、`--version`（`-v`）。
+此外，所有命令均支持通用全局选项：`--json`、`--quiet`（`-q`，仅输出错误）、`--verbose`（输出详细进度与全部警告）、`--no-color`、`--help`（`-h`）以及 `--version`（`-v`）。
 
 ## 字体
 
-自带字体的书（文件包，或零散Markdown加上`--fonts`）只用这些字体排版。对于配置中指定而书中未自带的每个字体族，`postext`依次查找：
+如果图书自带了字体（`.postext` 文件包内含或零散 Markdown 配合 `--fonts`），`postext` 将严格只使用这些自带字体。对于配置中指定而图书未携带的字体族，`postext` 按以下优先级依次查找：
 
-1. 用`--font-dir`给出的文件夹；
-2. 编译进可执行文件的字体：EB Garamond和Open Sans，即引擎的默认字体；
-3. 下载缓存；
-4. [Google Fonts](https://fonts.google.com)，它提供完整的静态TrueType文件；Google Fonts没有的字体族（Commit Mono、FiraGO）则从[Fontsource](https://fontsource.org)获取。下载的文件保存在缓存中，所以每个字体族只下载一次。
+1. `--font-dir` 指定的本地目录；
+2. 嵌入可执行文件中的内置字体（引擎默认的 EB Garamond 与 Open Sans）；
+3. 本地下载缓存；
+4. [Google Fonts](https://fonts.google.com)（获取完整的静态 TrueType 文件），若 Google Fonts 未收录（如 Commit Mono、FiraGO）则从 [Fontsource](https://fontsource.org) 获取，并写入本地缓存，同一字体族只需下载一次。
 
-字体族没有的字重，用浏览器会选的那个字体排出（即CSS的字体匹配规则：500以上先取更重的，400以下先取更轻的，所以只有400和700的字体族，600用它的700，550也是）；字体族没有的倾斜用它的正体。两种情况都直接用现有的字体排，页面图像和PDF都一样：只有一个字重的标题字体，粗体仍用它自己的字形；没有斜体的字体族，斜体也用正体。
+缺失的字重按标准的 CSS 字体匹配规则解析（500 以上优先匹配更重字重，400 以下优先匹配更轻字重——因此仅有 400 和 700 的字体族在请求 600 或 550 时会选用 700），缺失的斜体回退为正体。页面图像与 PDF 均直接以实有字面渲染，绝不合成伪粗体或伪斜体。
 
-下载的是配置里写到的字重：每个字体族的常规体、粗体和它们的斜体，以及各项设置给出的其他字重，粗体的字重也在内（`bodyText.boldFontWeight: 600`会请求600字重的字体）。字体族本来带有某个字重，却没能载入时（离线而缓存里没有文件、下载失败、字体文件夹里缺这个文件），文字改用该字体族中按同一规则选出的替代字体排，`postext check`会把它列为一条`fontFallback`警告：这些行的断行可能与沙盒里不同。
+命令会自动拉取配置中用到的字重：每个字体族的常规体、粗体、斜体、粗斜体，以及配置明确指定的额外字重（例如 `bodyText.boldFontWeight: 600` 会请求 600 字重）。若某个本应存在的字重未能加载（例如离线且无缓存、网络失败或字体目录缺文件），引擎按相同规则选用替代字重并在 `postext check` 中报出 `fontFallback` 警告——此时行尾断行可能与沙盒存在细微差异。
 
-某个字体没有字形的字符，会改用另一个字体绘制。`postext check`读取它加载的每个字体的`cmap`表，把这类字符按字体汇总，全书每个字体报告一次`glyphFallback`警告；使用`--json`时，警告的`data`含有这些字符及其数量。
+如果某段文本包含当前字体缺少的字符，系统会回退到其他字体绘制该字符。`postext check` 会扫描每个已加载字体的 `cmap` 表，按字体在全书范围内汇总报告一次 `glyphFallback` 警告；使用 `--json` 时，警告的 `data` 字段会列出缺失字符及其出现次数。
 
-缓存位于`~/.cache/postext`（Windows上为`%LOCALAPPDATA%\postext\cache`）；`POSTEXT_CACHE_DIR`或`--cache-dir`可以改变它的位置。`--offline`跳过下载。在哪里都找不到的字体族以它自己的名称用EB Garamond排版，这样版面和PDF仍然一致，同时一条`missingFont`警告会指出它。`postext info`显示每个字体族的来源。
+下载缓存默认位于 `~/.cache/postext`（Windows 上为 `%LOCALAPPDATA%\postext\cache`），可通过环境变量 `POSTEXT_CACHE_DIR` 或 `--cache-dir` 更改；`--offline` 会禁止一切网络请求。若某个字体族在所有位置都找不到，`postext` 会以其原名借用 EB Garamond 进行排版（保持图像与 PDF 版面一致）并报出 `missingFont` 警告。随时运行 `postext info` 即可核实每个字体族的实际来源。
 
-文件包如果没有带上某个授权字体族的文件，可以为它指定一个宽度相近的开放字体族（清单`fonts`里的`fallback`，自postext 1.42起）。`postext`按上面的步骤查找这个字体族；书中没有自带的字面，就用它同字重、同倾斜的字面来排，名称仍用授权字体族的名称。这样版面与有文件时接近，`postext check`也不会为该字体族报`missingFont`。书中只带了部分字面的字体族，只有自己完全缺少的那种倾斜才从`fallback`中取。PDF嵌入的是开放字体。
+若文件包未附带某款商业授权字体，可以在清单 `fonts` 项中为其指定一个度量相近的开放字体族作为 `fallback`（自 postext 1.42 起）。`postext` 按上述顺序查找该替代字体族，并将对应的字重与倾斜字面以原授权字体族名称嵌入排版与 PDF——不仅版面高度接近原设计，也不会触发 `missingFont` 警告。若文件包中只自带了部分字面（例如仅有正体），则仅缺失的倾斜字面从 `fallback` 中补齐。
 
 ## 用于脚本和智能体
 
-命令行就是为了让其他程序驱动而设计的，包括编程智能体。
+从退出码到输出格式，命令行专为自动化脚本、CI/CD 流水线以及 AI 编程智能体而打磨：
 
-- <strong>`--json`</strong>在命令结束时向标准输出打印一个JSON对象；所有消息都写到标准错误。报告列出写出了什么、页数、每条警告及其来源，以及每一步用了多长时间（以毫秒计）：
+- **`--json` 结构化输出**：运行结束时向标准输出打印一个完整 JSON 对象，所有人类可读日志均走标准错误（stderr）。报告涵盖输出文件清单、总页数、带源码定位的警告列表以及各阶段耗时（毫秒）：
 
 ```json
 {
@@ -412,16 +435,16 @@ postext build chapters/ --pdf book.pdf --watch
 }
 ```
 
-- **退出码**：`0`完成，`1`失败，`2`用法错误（未知选项、缺少输入），`3`表示`check`发现了错误（加上`--strict`时为警告），或者`import-docx`有Word校改未能导入。
-- **不提问**。它从不等待输入；非空的文件夹直接拒绝，而不是询问。
-- **标准输出**：`-o -`把PDF、图像或文件包写到那里，以便通过管道交给下一个程序。
-- **速度**。可执行文件启动只需几百分之一秒。短书变成PDF或页面图像远不到一秒；长书所需的时间取决于它的排版（一本140页的插图小说，约十秒）。要查看长书中的几页，把`--chapters`与`image`或`images --pages`结合使用。要反复修改一本书时，让`postext build --watch`一直运行，读取它的输出即可。
+- **可预期的退出码**：`0` 表示成功，`1` 表示执行失败，`2` 表示命令行参数错误（未知选项或缺少输入），`3` 表示 `check` 发现错误（开启 `--strict` 时含警告）或 `import-docx` 有校改未能应用。
+- **完全非交互式**：绝不向标准输入等待确认；例如遇到非空输出目录会直接报错退出，而不是停下来询问是否覆盖。
+- **支持标准输出管道**：指定 `-o -` 可将生成的 PDF、图像或 `.postext` 文件包直接流式输出到 stdout，方便通过管道传给下游工具。
+- **毫秒级启动与高频迭代**：可执行文件启动只需几十毫秒，短书导出 PDF 或图像远不到一秒，长书耗时基本仅取决于排版计算（一本 140 页的图文书约十秒）。若只需快速核对长书的局部页面，可将 `--chapters` 与 `image` 或 `images --pages` 搭配使用；在频繁改稿循环中，让 `postext build --watch` 常驻后台并直接读取其产物即可。
 
-[智能体技能](/zh/docs/skill)用命令行渲染它正在处理的页面，并检查移植结果。
+[智能体技能](/zh/docs/skill)正是通过命令行来渲染当前处理的页面校样，并自动验证移植版式的还原质量。
 
 ## Python
 
-`pip install postext`把命令行变成一个Python库。这个包是纯Python的，没有任何依赖，版本号与postext相同。第一次执行命令时，它从该版本的GitHub Release下载适合你系统的可执行文件，用`SHA256SUMS`校验后存入上文所说的缓存目录，位于`bin/<版本>/`下。如果`POSTEXT_BIN`指向你已有的可执行文件（来自Homebrew、Scoop或你自己的构建），就不会下载任何东西。
+`pip install postext` 将命令行封装为一个零依赖的纯 Python 库，版本号与 postext 同步发布。首次调用函数时，它会自动从对应版本的 GitHub Release 下载匹配当前系统的可执行文件，核验 `SHA256SUMS` 校验和后存入前文所述的缓存目录（`bin/<版本>/` 下）。如果环境变量 `POSTEXT_BIN` 已指向本地可执行文件（如 Homebrew、Scoop 安装或源码编译产物），则会直接复用而跳过下载。
 
 ```python
 import postext
@@ -434,17 +457,17 @@ for warning in report.warnings:
 pdf = postext.pdf_bytes(open("book.postext", "rb").read())
 ```
 
-- **每个命令一个函数**：`pdf`、`html`、`epub`、`image`、`images`、`docx`、`idml`、`import_docx`、`import_idml`、`design`、`pack`、`unpack`、`info`、`check`和`build`。选项沿用原名，改用下划线（`color_space`、`font_dirs`、`dry_run`）。`set`接受字典，`config`接受文件或字典，`chapters`接受数字、列表、`range`或`"1,3-5"`。凡是读取书的函数都接受`design=`（设计文件，路径或字节均可）、`design_parts=`（列表或`"page,text"`）和`composition=`（语言标签或`"auto"`）。
-- **报告即对象**。每个函数都用`--json`执行对应命令并返回报告：`outputs`、`pages`、`timings`和`warnings`，每条警告是一个`Diagnostic`，含`kind`、`severity`、`message`、`at`和`page`。`info`另有`chapters`、`resources`和`fonts`；`check`另有`passed`、`error_count`和`warning_count`；`design`另有`name`和`parts`；`import_idml`另有`layout`、`reason`、`chapters`、`quality`、`fonts`、`missing_links`和`package`。
-- **错误即异常**。执行失败抛出`PostextError`，选项有误抛出`UsageError`。`check`发现错误时抛出`ProblemsFound`，其`report`列出这些错误；传入`raise_on_problems=False`则改为返回报告。
-- **字节**。书可以直接以`.postext`包的字节给出。使用`out="-"`时，文件放在`report.content`中返回；`pdf_bytes`、`html_bytes`、`epub_bytes`、`image_bytes`、`docx_bytes`、`idml_bytes`、`pack_bytes`和`design_bytes`直接返回这些字节。
-- `postext.Postext(binary, cwd=…, timeout=…)`使用指定的可执行文件，`python -m postext …`就是命令行本身。
+- **每个命令对应一个函数**：`pdf`、`html`、`epub`、`image`、`images`、`docx`、`idml`、`import_docx`、`import_idml`、`design`、`pack`、`unpack`、`info`、`check` 和 `build`。命令行选项直接映射为蛇形命名参数（如 `color_space`、`font_dirs`、`dry_run`）。其中 `set` 接收字典，`config` 接收文件路径或字典，`chapters` 接收整数、列表、`range` 或 `"1,3-5"`。所有读取图书的函数均支持 `design=`（路径或字节）、`design_parts=`（列表或 `"page,text"`）与 `composition=`（语言标签或 `"auto"`）。
+- **报告即对象**：每次调用均在底层启用 `--json` 并返回结构化报告对象，包含 `outputs`、`pages`、`timings` 与 `warnings`（每条警告为 `Diagnostic` 对象，含 `kind`、`severity`、`message`、`at` 和 `page`）。特定命令附带专属字段：`info` 含 `chapters`、`resources` 与 `fonts`；`check` 含 `passed`、`error_count` 与 `warning_count`；`design` 含 `name` 与 `parts`；`import_idml` 含 `layout`、`reason`、`chapters`、`quality`、`fonts`、`missing_links` 与 `package`。
+- **错误即异常**：执行失败抛出 `PostextError`，参数错误抛出 `UsageError`；`check` 发现问题时抛出带 `.report` 属性的 `ProblemsFound`（传入 `raise_on_problems=False` 则改为直接返回报告）。
+- **内存字节流**：支持直接传入 `.postext` 文件包的字节数据作为输入；设 `out="-"` 可从 `report.content` 读取产物字节，也可直接调用 `pdf_bytes`、`html_bytes`、`epub_bytes`、`image_bytes`、`docx_bytes`、`idml_bytes`、`pack_bytes` 和 `design_bytes` 便捷函数获取字节。
+- **自定义实例**：使用 `postext.Postext(binary, cwd=…, timeout=…)` 可绑定指定二进制路径与运行环境；执行 `python -m postext …` 亦可直接作为 CLI 入口运行。
 
-每次调用都会重新启动可执行文件。包的[README](https://github.com/drnachio/postext/tree/main/packages/postext-python)列出了全部选项。
+每次函数调用都会启动一次独立的可执行文件进程。完整参数请参阅包的 [README](https://github.com/drnachio/postext/tree/main/packages/postext-python)。
 
 ## Rust
 
-`cargo add postext`让Rust也能做到同样的事。crate的版本与postext相同，首次使用时把同一个可执行文件下载到同一个缓存文件夹（从不在编译时下载，所以离线也能编译），也会读取`POSTEXT_BIN`。因此同一台电脑上的Python包和Rust crate共用一次下载。
+`cargo add postext` 为 Rust 带来了同样顺手的集成体验。该 crate 与 postext 保持同版本号，在首次运行时按需下载同一份可执行文件至共享缓存（编译期绝不联网，确保离线构建顺利通过），同时尊重 `POSTEXT_BIN`——因此同一台机器上的 Python 与 Rust 项目只需共享一次下载。
 
 ```rust
 let report = postext::pdf("book.postext").out("book.pdf").set("page.dpi", 300).locale("es").run()?;
@@ -456,18 +479,18 @@ for warning in &report.warnings {
 let pdf = postext::pdf(std::fs::read("book.postext")?).bytes()?;
 ```
 
-- **每个命令一个构建器**：`pdf`、`html`、`epub`、`image`、`images`、`docx`、`idml`、`import_docx`、`import_idml`、`design`、`pack`、`unpack`、`info`、`check`和`build`。选项是同名的方法，用下划线书写（`color_space`、`font_dir`、`dry_run`）。`set`接受任意JSON值，`config_json`接受`serde_json::Value`，`chapters`接受数字、范围、列表或`"1,3-5"`。`run()`返回报告，`bytes()`返回文件。
-- **带类型的报告**：`Report`含`outputs`、`pages`、`timings`和`warnings`，`InfoReport`、`CheckReport`、`DesignReport`和`ImportIdmlReport`另有各自命令的字段；`raw`保留完整的JSON。
-- **只有一个错误类型**：`postext::Error`为`Failed`、`Usage`、`ProblemsFound`（附带报告；用`allow_problems()`则改为返回报告）、`BinaryNotFound`、`InvalidArgument`、`Timeout`或`Io`。
-- `postext::Postext::with_binary(path)`运行指定的可执行文件，并使用自己的文件夹、环境变量和超时。去掉默认开启的`download`功能后，crate从不下载任何东西。
+- **流式构建器 API**：覆盖 `pdf`、`html`、`epub`、`image`、`images`、`docx`、`idml`、`import_docx`、`import_idml`、`design`、`pack`、`unpack`、`info`、`check` 和 `build`，方法名采用对应选项的蛇形命名（`color_space`、`font_dir`、`dry_run`）。`set` 接受任意 JSON 值，`config_json` 接受 `serde_json::Value`，`chapters` 接受数字、范围、切片/列表或 `"1,3-5"`。调用 `.run()` 返回强类型报告，调用 `.bytes()` 直接取回输出字节。
+- **强类型报告**：`Report` 包含 `outputs`、`pages`、`timings` 与 `warnings`，而 `InfoReport`、`CheckReport`、`DesignReport` 和 `ImportIdmlReport` 提供各命令专属字段；`raw` 保留原始完整 JSON。
+- **统一错误枚举**：`postext::Error` 涵盖 `Failed`、`Usage`、`ProblemsFound`（内含报告；调用 `.allow_problems()` 可改作正常返回）、`BinaryNotFound`、`InvalidArgument`、`Timeout` 与 `Io`。
+- **自定义配置与离线模式**：通过 `postext::Postext::with_binary(path)` 可指定可执行文件、工作目录、环境变量与超时时间；关闭默认开启的 `download` feature 即可保证 crate 绝不发起任何网络请求。
 
-所有选项见crate的[README](https://github.com/drnachio/postext/tree/main/packages/postext-rust)和[API文档](https://docs.rs/postext)。
+完整构建器方法请参阅 crate 的 [README](https://github.com/drnachio/postext/tree/main/packages/postext-rust) 与 [API 文档](https://docs.rs/postext)。
 
 ## 构建方式
 
-命令行是[仓库](https://github.com/drnachio/postext/tree/main/packages/postext-cli)中的`postext-cli`包。[Bun](https://bun.sh)把它连同引擎及其写入器，为每个系统编译成一个可执行文件；[Skia](https://skia.org)（通过`@napi-rs/canvas`）测量并绘制文字，就像沙盒中浏览器的canvas那样。包含位图的SVG图片（以data URI嵌入的PNG或JPEG，`pdftocairo -svg`从PDF裁出的图稿就是这样写的）则由[resvg](https://github.com/linebender/resvg)绘制，因为Skia的SVG渲染器会漏掉这类图像。每次发布时，都会构建这些可执行文件，在Linux、Alpine、macOS和Windows上试运行，再附到GitHub Release上；npm上会发布`postext-cli`，以及每个可执行文件对应的一个`postext-cli-<system>`包。
+命令行工具位于[项目仓库](https://github.com/drnachio/postext/tree/main/packages/postext-cli)的 `postext-cli` 包中。它使用 [Bun](https://bun.sh) 将排版引擎与全部导出器一同打包编译为各平台单文件原生可执行程序，并借助 [Skia](https://skia.org)（通过 `@napi-rs/canvas`）完成文字测量与页面绘制——与沙盒中浏览器 Canvas 机制同源。当 SVG 中嵌入了位图（如 `pdftocairo -svg` 从 PDF 截取的图形中包含的 PNG 或 JPEG data URI）时，由于 Skia 的 SVG 渲染器会漏掉这类图像，系统会自动交由 [resvg](https://github.com/linebender/resvg) 渲染。每次发版时，CI 会在 Linux、Alpine、macOS 与 Windows 上完整构建并实测所有二进制包，随附至 GitHub Release，同时向 npm 发布 `postext-cli` 主包及各平台子包 `postext-cli-<system>`。
 
-在仓库的副本中运行它：
+在本地仓库副本中源码运行或打包：
 
 ```bash
 pnpm install
@@ -475,11 +498,13 @@ pnpm --filter postext-cli start pdf book.postext
 pnpm --filter postext-cli build:bin --current
 ```
 
-第一条从源码运行它；第二条把这台电脑的可执行文件写到`packages/postext-cli/bin/`。
+第一条命令直接从源码运行 CLI，第二条命令为当前机器编译独立可执行文件并输出到 `packages/postext-cli/bin/`。
 
 ## 与沙盒的区别
 
-- **HTML**是按屏幕尺寸显示的印刷版面。沙盒的HTML标签页会按窗口重新排列文字。
-- <strong>`--chapters`</strong>单独排版这些章：它们的页码重新开始，而沙盒会延续整本书的页码。
-- **字体**来自书本身、你的文件夹、可执行文件、Google Fonts或Fontsource（用于Google Fonts没有的字体族），从不来自电脑上安装的字体，所以一本书在每台机器上排出来都一样。
-- **文字的语言**在浏览器里是文档自己的语言（`bodyText.shapingLanguage: 'document'`，postext 1.30起的默认值）。Skia的canvas接受语言设置，成形时却不用它，所以命令行按每个字体默认语言的字形测量，并且不论配置怎么写，始终用`shapingLanguage: 'host'`排版；它的PDF和页面图像绘制的也是这些字形。字体为某种语言备有专门字形的书（加泰罗尼亚语的`l·l`、土耳其语的`fi`、英文书里中文字体的数字），在这里按默认字形排。`'document'`另有测法的地方（在行末断开的词的两部分、从右到左的词、设计文本），这里按`'host'`的测法测量，所以某一行断开的位置可能与沙盒里不同。
+在浏览器沙盒与命令行工具之间切换时，有几处设计上的差异值得留意：
+
+- **HTML 布局模式**：`postext html` 导出的是按屏幕尺寸等比缩放的固定印刷版面；而沙盒的 HTML 预览标签页会根据浏览器窗口宽度动态重排正文。
+- **按章局部排版**（`--chapters`）：命令行仅渲染部分章节时，页码会从所选章节的第一页重新开始计算；沙盒则始终保持整本书的连续页码。
+- **字体来源完全隔离**：命令行只读取图书自带字体、`--font-dir` 目录、内置字体、Google Fonts 与 Fontsource，绝不读取操作系统本机安装的字体，以此确保同一本书在任何机器上排版结果完全一致。
+- **成形语言差异**（`shapingLanguage`）：在浏览器中，Postext 默认按文档自身语言进行 OpenType 字体塑形（`bodyText.shapingLanguage: 'document'`，自 postext 1.30 起为默认值）。由于 Skia 的画布目前会忽略塑形语言参数，仅按字体默认语言塑形，因此命令行无论配置如何，实际上均等效于 `shapingLanguage: 'host'`，其生成的 PDF 与图像也严格与该测量结果一致。若字体针对特定语言备有专属替代字形（例如加泰罗尼亚语的 `l·l`、土耳其语的 `fi`，或英文书中混排中文字体的特定区域数字），在命令行中会以字体默认字形渲染；在少数 `'document'` 测宽不同的语境下（如行末断词片段、从右向左单词或设计槽位文本），断行位置也可能与沙盒略有出入。

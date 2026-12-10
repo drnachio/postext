@@ -3,21 +3,22 @@
 export const metadata = {
   title: 'Formato del documento: note e riferimenti',
   sidebarTitle: 'Note e riferimenti',
-  description: 'Come si scrivono note a piè di pagina, rimandi e ancore, citazioni e bibliografia, e come si segnano i termini dell’indice analitico',
+  description: 'Come scrivere note a piè di pagina, rimandi incrociati, ancore, citazioni bibliografiche, link stampabili e voci dell’indice analitico in Postext',
   lang: 'it',
   lastUpdated: '2026-10-31',
   readingTime: '15 min',
   order: 29,
   parent: 'document-format',
-  plainSummary: "Questa pagina spiega i segni che rimandano a un altro punto del libro, o a qualcosa che sta fuori dal libro. Il piccolo numero di una nota manda chi legge al testo della nota, in fondo alla pagina. Un rimando indica una figura, una sezione o una pagina citandone il numero. Una citazione rimanda al libro o all’articolo da cui riprendi le parole, e la bibliografia raccoglie tutte queste opere. Con i segni dell’indice scegli le parole che l’indice in fondo al libro elenca insieme alle pagine in cui compaiono.",
+  plainSummary: "Questa pagina raccoglie tutti gli strumenti con cui colleghi il testo a un altro punto del libro o a una fonte esterna. Con le note a piè di pagina aggiungi commenti e precisazioni al piede della colonna o alla fine del capitolo. I rimandi incrociati tengono aggiornati in automatico i riferimenti a sezioni, figure, formule e numeri di pagina mentre il libro cambia. Trovi inoltre come inserire citazioni bibliografiche nello stile editoriale che preferisci, rendere cliccabili o stampabili gli indirizzi web e contrassegnare le voci dell’indice analitico finale.",
 };
 
 # Formato del documento: note e riferimenti
 
+<Illustration name="NotesReferencesMap" data='{"title":"Note, rimandi incrociati e indici dal Markdown","desc":"Da brevi marcatori nel testo, Postext colloca ogni nota al suo posto e mantiene sincronizzati tutti i numeri di pagina.","caption":"Scrivi il rimando in Markdown e Postext risolve la numerazione in tutto il libro.","pageLabel":"Pagina del capitolo","bodyText":"Paragrafo con link semantici","refCall":":ref{id=\"cap-2\"}","footnoteCall":"Richiamo [^nota]","marginNote":"Glossa laterale","footnoteBox":"1. Nota a piè di pagina sulla stessa pagina","tocIndex":":::toc / :::index"}' />
 
 ## Note a piè di pagina
 
-Una nota a piè di pagina ha due parti: il richiamo `[^id]`, nel punto del testo a cui la nota si riferisce, e la definizione, un paragrafo a sé che inizia con `[^id]:` e può stare in qualsiasi punto del capitolo.
+Una nota ben impaginata non costringe mai chi legge a cercare su un’altra pagina il commento richiamato nel testo. In Postext ogni nota si compone di due elementi: il richiamo `[^id]`, inserito esattamente dove serve nel discorso, e la definizione, un paragrafo a sé aperto da `[^id]:` che puoi scrivere subito sotto oppure raccogliere in fondo al capitolo.
 
 <YouTubeVideo film="footnotes" />
 
@@ -28,30 +29,30 @@ so he learned to count the steps in the dark.
 [^steps]: The cast-iron staircase has 112 steps; the tower was built in 1861.
 ```
 
-- **Richiamo.** `[^id]` stampa il numero della nota in apice, attaccato alla parola che lo precede (scrivilo dopo la punteggiatura, come sopra). L’id accetta lettere, cifre, `-`, `_`, `.` e `:`. Il richiamo funziona in paragrafi, voci di elenco, citazioni e riquadri; in titoli, didascalie e celle di tabella si stampa così com’è scritto.
-- **Definizione.** Un paragrafo che inizia con `[^id]:`; il testo prosegue fino alla riga vuota successiva e accetta la consueta formattazione in linea (grassetto, corsivo, link, `:ref`, formule, chip). Ovunque siano scritte, le definizioni escono dal flusso del testo, quindi possono stare sotto il paragrafo che le richiama o tutte insieme alla fine del capitolo. Se un id ha più definizioni, vale la prima.
-- **Numeri.** Le note si numerano nell’ordine in cui vengono richiamate la prima volta, ricominciando da 1 a ogni capitolo (cioè a ogni titolo di livello 1 e a ogni documento di un libro); una nota richiamata due volte mantiene il primo numero e si compone una volta sola. `footnotes.numbering: 'document'` prosegue la numerazione per tutto il libro, e `'page'` la fa ripartire a ogni pagina, come nei libri cinesi, `'column'` a ogni colonna e `'spread'` a ogni doppia pagina (le note laterali di un libro giapponese); `footnotes.numberFormat: 'circled-decimal'` scrive ① ② ③ sulla linea di base. `footnotes.numberFormat: 'symbols'` le contrassegna con `*`, `†`, `‡`, `§`, `‖`, `¶`, poi con gli stessi segni raddoppiati, ricominciando a ogni pagina, come si usa nelle riviste.
-- **Testo giapponese.** Scrivi il richiamo prima di un 。 finale di frase (`先生[^1]。`): resta con il carattere che lo precede, e 。 non apre mai una riga. In un libro giapponese a scrittura verticale, per impostazione predefinita i richiami （1） vanno a destra della riga e le note dopo il capitolo; `footnotes.markerPosition: 'side'` compone un piccolo richiamo accanto alla parola, senza occupare spazio nella riga, e `footnotes.placement: 'spread'` compone le note accanto al testo di ogni doppia pagina (vedi [Configurazione › Note a piè di pagina](/it/docs/configuration-notes-references#note-a-piè-di-pagina)).
-- **Dove va la nota.** Per impostazione predefinita, in fondo alla colonna in cui si trova la riga che la richiama, sotto un breve filetto: la riga e la sua nota stanno sempre nella stessa colonna, e se la nota non entra, la riga va avanti insieme a lei. In un’impaginazione a una colonna, è il piede della pagina. `footnotes.placement: 'chapterEnd'` raccoglie invece tutte le note di un capitolo dopo l’ultimo blocco, per impostazione predefinita in fondo alla colonna che chiudono. Vedi [Note a piè di pagina](/it/docs/configuration-notes-references#note-a-piè-di-pagina) nel riferimento della configurazione per i corpi, il filetto e la spaziatura.
-- **Controlli.** Un richiamo senza definizione (`undefinedFootnote`) stampa il suo numero sopra una nota vuota; una definizione che nessun richiamo usa (`unusedFootnote`) non si compone. La Sandbox segnala entrambi i casi nel pannello **Verifiche**.
+- **Richiamo.** `[^id]` stampa il numero della nota in apice subito dopo la parola o il segno di punteggiatura che lo precede, come nell’esempio sopra. L’identificativo accetta lettere, cifre, `-`, `_`, `.` e `:`. Puoi inserire richiami nei paragrafi, negli elenchi, nelle citazioni e nei riquadri; dentro titoli, didascalie e celle di tabella vengono invece stampati alla lettera.
+- **Definizione.** È un normale paragrafo che inizia con `[^id]:` e prosegue fino alla riga vuota successiva. All’interno puoi usare la consueta formattazione in linea (grassetto, corsivo, link, `:ref`, formule e chip). Poiché il parser estrae le definizioni dal flusso principale, puoi lasciarle vicino al paragrafo che le richiama oppure raggrupparle alla fine del capitolo senza alterare la lettura. Se lo stesso `id` viene definito più volte, prevale la prima occorrenza.
+- **Numerazione.** Le note vengono numerate in base all’ordine di primo richiamo e ripartono da 1 a ogni capitolo (ossia a ogni titolo di livello 1 o a ogni file di un libro multi-capitolo); se richiami due volte la stessa nota, conserva il primo numero e appare una sola volta. Con `footnotes.numbering` puoi cambiare criterio: `'document'` mantiene una sequenza unica per l’intero volume, `'page'` riparte a ogni pagina (come nella tradizione cinese), `'column'` a ogni colonna e `'spread'` a ogni doppia pagina (tipico delle note laterali giapponesi). Per lo stile del segno, `footnotes.numberFormat: 'circled-decimal'` usa i numeri cerchiati ① ② ③ sulla linea di base, mentre `'symbols'` adotta la sequenza `*`, `†`, `‡`, `§`, `‖`, `¶` (poi raddoppiata) ripartendo da capo a ogni pagina, come nelle riviste.
+- **Testo giapponese.** Posiziona sempre il richiamo prima del punto fermo ideografico (`先生[^1]。`): il motore lo tiene legato al carattere precedente e impedisce a 。 di aprire una nuova riga. Nei libri giapponesi in verticale, per impostazione predefinita i richiami （1） stanno sul lato destro della colonna e le note vengono raccolte a fine capitolo; `footnotes.markerPosition: 'side'` compone un piccolo richiamo laterale che non occupa spazio in riga, mentre `footnotes.placement: 'spread'` impagina le note accanto al testo su ciascuna doppia pagina (vedi [Configurazione › Note a piè di pagina](/it/docs/configuration-notes-references#note-a-piè-di-pagina)).
+- **Collocazione.** Per impostazione predefinita la nota compare al piede della colonna che contiene il richiamo, separata dal testo tramite un breve filetto: riga e nota restano sempre nella stessa colonna e, se lo spazio non basta, la riga slitta insieme alla nota. Su una gabbia a colonna singola coincide ovviamente con il piede della pagina. Impostando `footnotes.placement: 'chapterEnd'` raccogli invece tutte le note del capitolo dopo l’ultimo blocco di testo (al piede della colonna conclusiva). Per corpi, filetti e spaziature consulta [Note a piè di pagina](/it/docs/configuration-notes-references#note-a-piè-di-pagina).
+- **Verifiche automatiche.** Un richiamo privo di definizione (`undefinedFootnote`) stampa il proprio numero sopra una nota vuota, mentre una definizione mai richiamata (`unusedFootnote`) non viene composta. La Sandbox segnala entrambe le sviste nel pannello **Verifiche**.
 
 
 ## Rimandi e ancore
 
-Un rimando indica un punto del libro e ne stampa il numero, il titolo o la pagina: *vedi la sezione 3.2*, *come spiega il capitolo 4*, *a p. 112*. Parole e numeri seguono il testo: se sposti una sezione, rinumeri i capitoli o reimpagini il libro, ogni rimando si aggiorna. Nel PDF, nell’HTML e nelle anteprime della Sandbox ogni rimando è un link: con un clic chi legge raggiunge la destinazione, anche se si trova in un altro capitolo.
+I rimandi incrociati ti liberano dal controllo manuale di numeri di pagina e sezioni: scrivi un riferimento semantico e Postext stampa l’etichetta giusta — *vedi la sezione 3.2*, *come spiega il capitolo 4*, *a p. 112* — aggiornandola ogni volta che sposti un capitolo, aggiungi un’immagine o cambi formato pagina. Nel PDF, nell’HTML e nell’anteprima della Sandbox ogni rimando diventa anche un collegamento interattivo che porta chi legge esattamente a destinazione, persino tra capitoli diversi.
 
 <YouTubeVideo film="crossReferences" />
 
-**Ancore.** Un rimando ha bisogno di qualcosa a cui puntare:
+**Ancore.** Ogni rimando ha bisogno di un bersaglio univoco a cui puntare:
 
-- **Un titolo** con un identificatore: `## Method {#sec-method}` (la forma di Pandoc; funziona anche `id="sec-method"`).
-- **Un riquadro o un altro contenitore** aperto con un identificatore: `:::callout{#box-safety title="Safety"}`. A un riquadro con uno stile numerato (un teorema, per esempio) si rimanda con l’etichetta e il numero: *Teorema 2*.
-- **Una formula in display** con un `\label{eq:x}` (vedi [Formule matematiche](/it/docs/document-format-inline#formule-matematiche)): il rimando ne riporta il numero così come appare accanto alla formula, *(3)*.
-- **Un punto nel testo**: `:anchor{#key-idea}` colloca un’ancora invisibile; `[the key idea]{#key-idea}` lascia le parole nel testo e dà loro un nome.
+- **Titoli**: aggiungi un identificatore al titolo con `## Method {#sec-method}` (sintassi Pandoc; funziona anche `id="sec-method"`).
+- **Riquadri e contenitori**: apri il blocco con un identificatore, ad esempio `:::callout{#box-safety title="Safety"}`. Se il riquadro usa uno stile numerato (come un teorema), il rimando stampa etichetta e numero (*Teorema 2*).
+- **Formule in evidenza**: inserisci `\label{eq:x}` all’interno della formula (vedi [Formule matematiche](/it/docs/document-format-inline#formule-matematiche)); il rimando ne riprende esattamente la numerazione, come *(3)*.
+- **Punti arbitrari del testo**: usa `:anchor{#key-idea}` per piazzare un’ancora invisibile, oppure `[the key idea]{#key-idea}` per dare un identificatore a una frase visibile.
 
-Un identificatore accetta lettere, cifre, `-`, `_`, `.` e `:`. Deve essere unico nel libro: se un identificatore compare due volte, il pannello **Verifiche** lo segnala (`duplicateAnchor`) e i rimandi portano alla prima occorrenza.
+Gli identificatori accettano lettere, cifre, `-`, `_`, `.` e `:`, e devono essere unici nell’intero libro: in caso di duplicati, il pannello **Verifiche** segnala `duplicateAnchor` e i rimandi puntano alla prima occorrenza.
 
-**Rimandi.** `:ref{id="…"}` rimanda a un’ancora come rimanda a una figura o a una tabella:
+**Rimandi.** La sintassi `:ref{id="…"}` funziona allo stesso modo per ancore, figure e tabelle:
 
 ```md
 ## Method {#sec-method}
@@ -60,32 +61,34 @@ The results of :ref{id="sec-method"} hold on :ref{id="sec-method" style=page}.
 ```
 
 <table>
-<thead><tr><th><code>style</code></th><th>stampa</th></tr></thead>
+<thead><tr><th><code>style</code></th><th>Risultato stampato</th></tr></thead>
 <tbody>
-<tr><td><em>(nessuno)</em></td><td>per un titolo numerato, la parola e il numero (<em>sezione 3.2</em>, <em>capitolo 4</em>); per un titolo non numerato, il testo del titolo; per un’ancora, il suo testo; per un’equazione, il numero così come è stampato (<em>(3)</em>); per un riquadro numerato, l’etichetta e il numero (<em>Teorema 2</em>)</td></tr>
+<tr><td><em>(nessuno)</em></td><td>per un titolo numerato, etichetta e numero (<em>sezione 3.2</em>, <em>capitolo 4</em>); per un titolo non numerato, il testo del titolo; per un’ancora testuale, le parole dell’ancora; per una formula, il numero nel suo formato (<em>(3)</em>); per un riquadro numerato, etichetta e numero (<em>Teorema 2</em>)</td></tr>
 <tr><td><code>number</code></td><td>solo il numero (<em>3.2</em>, <em>3</em>, <em>2</em>)</td></tr>
-<tr><td><code>title</code></td><td>il testo del titolo, il testo dell’ancora o il <code>title</code> del riquadro</td></tr>
-<tr><td><code>page</code></td><td>la pagina in cui si trova la destinazione (<em>p. 112</em>)</td></tr>
+<tr><td><code>title</code></td><td>il testo del titolo, dell’ancora o il <code>title</code> del riquadro</td></tr>
+<tr><td><code>page</code></td><td>la pagina di destinazione preceduta dall’abbreviazione (<em>p. 112</em>)</td></tr>
 <tr><td><code>pageNumber</code></td><td>solo il numero di pagina (<em>112</em>)</td></tr>
 </tbody>
 </table>
 
-Anche `\eqref{x}` e `\ref{x}` di LaTeX funzionano nel testo: `\eqref` come un rimando senza stile, `\ref` come `style=number`, quindi `\ref{thm:main}` stampa *2* e `\ref{fig:map}` il numero di una figura. Un `~` subito prima è uno spazio non separabile (`Theorem~\ref{thm:main}`). All’interno di `$…$`, invece, fanno parte della formula.
+Nel testo corrente puoi usare anche `\eqref{x}` e `\ref{x}` in stile LaTeX: `\eqref` equivale a un `:ref` senza stile, mentre `\ref` corrisponde a `style=number` (così `\ref{thm:main}` stampa *2* e `\ref{fig:map}` il numero della figura). Una tilde `~` subito prima inserisce uno spazio non separabile (`Theorem~\ref{thm:main}`). Dentro `$…$`, invece, questi comandi restano parte della formula matematica.
 
-`text="…"` stampa le parole che scegli tu, senza perdere il link; `case=capitalize` fa iniziare l’etichetta con una maiuscola (*Sezione 3.2* all’inizio di una frase). Le parole seguono la lingua del documento (*sección 3.2*, *第3.2节*, *S. 112*) e si possono cambiare in [Rimandi](/it/docs/configuration-notes-references#rimandi) nella configurazione; se il modello di numerazione del titolo contiene già la parola (*Capitolo 4*, *第四章*), il numero si stampa così com’è.
+Vuoi personalizzare il testo del collegamento? Specifica `text="…"` per stampare parole tue mantenendo vivo il link, oppure aggiungi `case=capitalize` per avere l’iniziale maiuscola a inizio frase (*Sezione 3.2*). Le parole predefinite si adattano alla lingua del documento (*sección 3.2*, *第3.2节*, *S. 112*) e si possono personalizzare in [Rimandi](/it/docs/configuration-notes-references#rimandi); se il modello di numerazione del titolo include già l’etichetta (*Capitolo 4*, *第四章*), viene stampato senza duplicarla.
 
-**A capo.** Un rimando che stampa parole (il testo di un’ancora come `[close the lever so that it points backwards]{#step}`, un titolo, il tuo `text="…"`) va a capo negli spazi, come il testo che lo circonda. Quegli spazi appartengono alla riga: in una riga giustificata si allargano insieme agli altri, e il rimando resta un unico link, diviso in due pezzi quando occupa due righe. Le sue parole non si sillabano mai. In un’etichetta di questo tipo un numero, un numero romano o una lettera isolata resta unito alla parola che lo precede, quindi `text="Fig. 1a"` o `text="plate IV"` non si divide mai. Un’etichetta che contiene un numero o una pagina (*sezione 3.2*, *p. 112*, *Fig. 1.7*, *Teorema 2*) non va mai a capo, qualunque spazio contenga il suo modello; e, come ovunque, uno spazio non separabile dentro un’etichetta tiene unite le parole. `crossRefs.breakLabels: false` mantiene intera ogni etichetta, come faceva postext fino alla versione 1.27, quando ogni etichetta era un’unica parola che non poteva risalire alla riga precedente; vedi [Rimandi](/it/docs/configuration-notes-references#rimandi).
+**A capo nei rimandi.** Quando un rimando produce più parole (il testo di un’ancora come `[close the lever so that it points backwards]{#step}`, un titolo o il tuo `text="…"`), può andare a capo sugli spazi esattamente come il testo circostante. Quegli spazi partecipano alla giustificazione della riga e il collegamento resta unico, diviso visivamente su due righe, senza mai sillabare le parole al suo interno. I numeri, i numeri romani e le lettere isolate restano però legati alla parola precedente, così `text="Fig. 1a"` o `text="plate IV"` non si spezzano mai.
 
-**I rimandi alle pagine** si conoscono solo a impaginazione finita. Il motore reimpagina il documento con le pagine trovate nella passata precedente, finché non smettono di cambiare, come fa per l’indice; fino ad allora, al posto della pagina si stampa *?*.
+Un’etichetta che abbina parola e numero o pagina (*sezione 3.2*, *p. 112*, *Fig. 1.7*, *Teorema 2*) non va invece mai a capo, indipendentemente dagli spazi presenti nel modello; come nel resto del testo, uno spazio non separabile tiene sempre unite le parole. Se vuoi tornare al comportamento di postext fino alla versione 1.27 — in cui ogni etichetta era un blocco indivisibile — imposta `crossRefs.breakLabels: false` (vedi [Rimandi](/it/docs/configuration-notes-references#rimandi)).
 
-**pandoc-crossref.** Il testo scritto per pandoc-crossref funziona allo stesso modo: `@sec:method`, `[@fig:map]`, e `[-@tbl:data]` per il solo numero. Un prefisso con l’iniziale maiuscola (`@Sec:method`) fa iniziare l’etichetta con la maiuscola, come `case=capitalize`. Il prefisso (`sec`, `fig`, `tbl`, `eq`, `lst`) può far parte dell’identificatore (`{#sec:method}`) o esserne omesso (`{#method}`). Una `@` attaccata a una parola, come in un indirizzo e-mail, resta testo.
+**Rimandi alle pagine.** Poiché i numeri di pagina dipendono dall’impaginazione finale, il motore compila il documento più volte usando i numeri trovati al passaggio precedente finché tutto non si stabilizza, proprio come fa per il sommario; prima che il valore converga, appare un segnaposto *?*.
 
-Un rimando a un id che non è definito da nessuna parte stampa *?*, e il pannello **Verifiche** lo segnala (`unknownResourceId`). Nell’editor della Sandbox, `@` propone le figure, le tabelle, i titoli con un id e le ancore del libro.
+**Compatibilità con pandoc-crossref.** Se scrivi già per pandoc-crossref, la sua sintassi funziona direttamente: `@sec:method`, `[@fig:map]` e `[-@tbl:data]` per il solo numero. L’iniziale maiuscola sul prefisso (`@Sec:method`) equivale a `case=capitalize`. I prefissi `sec`, `fig`, `tbl`, `eq` e `lst` possono far parte dell’identificatore (`{#sec:method}`) oppure mancare (`{#method}`). Una `@` attaccata a una parola, come in un indirizzo e-mail, rimane testo normale.
+
+Se punti a un identificatore inesistente, la pagina stampa *?* e il pannello **Verifiche** segnala `unknownResourceId`. Nell’editor della Sandbox, digitando `@` si apre il suggerimento rapido con tutte le figure, le tabelle, i titoli dotati di id e le ancore del libro.
 
 
 ## Citazioni e bibliografia
 
-Scrivi le citazioni come le legge Pandoc, tieni i riferimenti nel documento e scegli lo stile di citazione nelle impostazioni: per passare da APA a IEEE, o alle note Chicago, cambi l’impostazione dello stile, non il testo. Ogni citazione è un link alla sua voce nella bibliografia.
+Con Postext scrivi le citazioni una sola volta secondo la sintassi di Pandoc e affidi alla configurazione la resa tipografica: passare dallo stile APA a IEEE o alle note Chicago richiede una sola riga nelle impostazioni, senza toccare una parola del manoscritto. Ogni citazione genera inoltre un collegamento diretto alla voce corrispondente in bibliografia.
 
 <YouTubeVideo film="citations" />
 
@@ -96,18 +99,18 @@ As [@garcia2020, p. 33] shows, reading on paper is faster [see @lopez2019, chap.
 @garcia2020 [p. 4] says it plainly; the 2020 study [-@garcia2020] agrees.
 ```
 
-- **`[@key]`** cita tra parentesi; più opere vanno in una sola coppia di parentesi quadre, separate da `;`.
-- **Localizzatore:** dopo una virgola, `p. 33`, `pp. 4–6`, `chap. 2`, `sec. IV`, `fig. 3`, `vol. 2`, `n. 12`, `l. 4`, `§ 4.2`; un numero da solo indica una pagina. Funzionano anche le parole spagnole (`pág.`, `cap.`) e cinesi (`页`, `章`). Un intervallo si scrive con un trattino medio o con i due trattini di TeX: `pp. 4--6` stampa *4–6*.
-- **Prefisso e suffisso:** testo prima della `@` (`see`) e dopo la chiave o il localizzatore (`, emphasis added`). Il suffisso conserva la virgola scritta prima, con o senza localizzatore: `[@brown2020, inter alia]` stampa *(Brown et al., 2020, inter alia)*, come fa Pandoc; scritto senza virgola (`[@brown2020 inter alia]`) non ne ha. In un prefisso o in un suffisso l’enfasi resta enfasi in tutti gli stili: `[*e.g.*, @brown2020, *inter alia*]`.
-- **`[-@key]`** omette l’autore, quando la frase lo nomina già.
-- **`@key`** cita nella frase (*García (2020)*); `@key [p. 4]` aggiunge un localizzatore.
-- **Nelle didascalie:** nella didascalia di una figura o di una tabella, e nella sua nota, si cita come nel testo (`Prior best from [@cobbe2021].`). Le opere citate lì entrano nella bibliografia senza bisogno di `nocite`, e uno stile numerato assegna loro il numero nel punto in cui si colloca la risorsa: dopo le citazioni del paragrafo che la richiama per primo (con il blocco `::resource` o con il primo `:ref`). Una citazione in una cella di tabella resta testo.
-- Una `@` attaccata a una lettera o a una cifra (un indirizzo e-mail), una `@` nel codice in linea e `\@` sono testo. Una citazione per cui il libro non ha un riferimento si stampa così com’è scritta, quindi un documento senza riferimenti resta come prima. In una citazione di più opere, una chiave che nessun riferimento definisce si stampa in grassetto dopo le altre (`(Glen, 1955) **@nye1953**`), così l’opera mancante si vede sulla pagina oltre che tra gli avvisi. I due punti dopo una citazione sono testo: `[@french2018]: the land…`.
-- Nel testo cinese, giapponese e coreano una citazione segue l’ultimo carattere senza spazio (`周明远@zhou2019认为`), e una citazione autore-data usa la punteggiatura a larghezza piena del testo circostante: `（施雅风等，1988；刘时银等，2015）`.
+- **`[@key]`**: citazione tra parentesi; per citare più opere insieme, separale con `;` dentro le stesse parentesi quadre.
+- **Localizzatore**: dopo una virgola puoi indicare `p. 33`, `pp. 4–6`, `chap. 2`, `sec. IV`, `fig. 3`, `vol. 2`, `n. 12`, `l. 4`, `§ 4.2` (un numero isolato viene letto come pagina; sono riconosciuti anche termini spagnoli come `pág.`, `cap.` e cinesi come `页`, `章`). Gli intervalli accettano il trattino medio o il doppio trattino TeX: `pp. 4--6` stampa *4–6*.
+- **Prefisso e suffisso**: puoi aggiungere testo prima della `@` (`see`) e dopo la chiave o il localizzatore (`, emphasis added`). Il suffisso mantiene la virgola iniziale quando la scrivi, sia con localizzatore sia senza: `[@brown2020, inter alia]` stampa *(Brown et al., 2020, inter alia)* come in Pandoc, mentre `[@brown2020 inter alia]` la omette. L’eventuale corsivo in prefissi e suffissi viene conservato in ogni stile (`[*e.g.*, @brown2020, *inter alia*]`).
+- **`[-@key]`**: omette il nome dell’autore quando lo hai già nominato nella frase.
+- **`@key`**: citazione narrativa integrata nel periodo (*García (2020)*), eventualmente seguita dal localizzatore tra quadre (`@key [p. 4]`).
+- **Nelle didascalie**: nelle didascalie e nelle note di figure e tabelle puoi citare esattamente come nel corpo del testo (`Prior best from [@cobbe2021].`). Le opere citate entrano automaticamente in bibliografia senza bisogno di `nocite`, e negli stili numerati ricevono il numero d’ordine corrispondente al punto in cui appare la risorsa (dopo le citazioni del paragrafo che la richiama per primo tramite `::resource` o il primo `:ref`). Nelle celle di tabella le citazioni restano invece testo semplice.
+- **Caratteri `@` e chiavi mancanti**: una `@` preceduta da lettera o cifra (come in un indirizzo e-mail), una `@` nel codice in linea e `\@` vengono stampate come testo. Se il documento non definisce alcun riferimento per una chiave, la citazione resta letterale; dentro un gruppo di più citazioni, una chiave non definita viene evidenziata in grassetto dopo le altre (`(Glen, 1955) **@nye1953**`) per saltare subito all’occhio in bozza oltre che negli avvisi. I due punti subito dopo una citazione restano testo normale (`[@french2018]: the land…`).
+- **Testo CJK**: in cinese, giapponese e coreano la citazione si accosta direttamente all’ultimo carattere senza inserire spazi (`周明远@zhou2019认为`), e le citazioni autore-data adottano la punteggiatura a larghezza piena coerente con il contesto (`（施雅风等，1988；刘时银等，2015）`).
 
 ### Riferimenti
 
-I riferimenti si scrivono nel documento, in forma CSL (il modello di dati di Zotero e Pandoc):
+I dati bibliografici si dichiarano direttamente nel documento in formato CSL (lo standard di Zotero e Pandoc):
 
 ```md
 ---
@@ -122,7 +125,7 @@ nocite: "@lopez2019"
 ---
 ```
 
-oppure in un blocco `:::references`, in BibTeX (un’esportazione di Zotero, JabRef o Google Scholar), CSL-JSON o CSL-YAML:
+In alternativa puoi usare un blocco `:::references` in formato BibTeX (esportato da Zotero, JabRef o Google Scholar), CSL-JSON o CSL-YAML:
 
 ```md
 :::references{format=bibtex}
@@ -131,19 +134,19 @@ oppure in un blocco `:::references`, in BibTeX (un’esportazione di Zotero, Jab
 :::
 ```
 
-Il blocco non stampa nulla. `nocite` elenca opere senza citarle (`@*`: tutte). In un libro, i riferimenti scritti in qualsiasi capitolo valgono per tutto il libro.
+Questo blocco non produce testo visibile sulla pagina. Con `nocite` includi in bibliografia anche opere non citate nel testo (`@*` le include tutte). Nei libri composti da più file, i riferimenti dichiarati in un capitolo sono condivisi con l’intero volume.
 
-In un elenco di nomi BibTeX, `and others` sta per i nomi omessi (`author = {Tan, Wei and others}`): ogni stile stampa al suo posto *et al.* In YAML, scrivi `others` come ultimo nome dell’elenco.
+Negli elenchi di autori in BibTeX, `and others` rappresenta eventuali autori omessi (`author = {Tan, Wei and others}`), che ogni stile formatta come *et al.* In YAML scrivi semplicemente `others` come ultima voce dell’elenco.
 
 ### La bibliografia
 
-`:::bibliography` compone l’elenco delle opere citate nel punto in cui compare; se manca, l’elenco segue l’ultimo capitolo, con un titolo nella lingua del documento (*References*, *Referencias*, *参考文献*). `:::bibliography{title="Works cited"}` cambia il titolo e `title=""` lo omette; `scope=chapter` elenca solo le opere citate nel capitolo (utile per un volume collettaneo). Ogni voce è un’ancora (`ref-<key>`), quindi un link Markdown a `#ref-garcia2020` la raggiunge, e il PDF la marca con il tag `BibEntry`.
+La direttiva `:::bibliography` stampa l’elenco delle opere citate nel punto esatto in cui la inserisci; se la ometti, Postext la aggiunge automaticamente dopo l’ultimo capitolo con un titolo nella lingua del documento (*References*, *Referencias*, *参考文献*). Puoi cambiare intestazione con `:::bibliography{title="Works cited"}` (o nasconderla con `title=""`) e limitare l’elenco alle opere citate nel singolo capitolo con `scope=chapter`, ideale per volumi collettanei o atti di convegno. Ogni voce riceve un’ancora `ref-<key>`, raggiungibile via link Markdown `#ref-garcia2020`, e viene contrassegnata dal tag `BibEntry` nel PDF.
 
-`scope=new` elenca le opere citate fin lì nel documento e non ancora stampate in un elenco precedente, nell’ordine dello stile e con i suoi numeri: un `:::bibliography{scope=new}` dopo il testo principale e un altro dopo i Metodi producono i due elenchi di un articolo di Nature, il secondo numerato di seguito al primo. Uno stile numerato numera le citazioni di seguito per tutto il libro; con `citations.numbering: 'chapter'` ogni capitolo (ogni documento, e ogni titolo di livello 1 dopo una citazione) ricomincia da 1, e l’elenco del capitolo usa quei numeri, come nei rapporti di un bollettino o negli articoli di un volume di atti.
+Usando `scope=new`, l’elenco raccoglie soltanto le opere citate fino a quel punto che non sono ancora apparse in una bibliografia precedente, mantenendo l’ordine e la numerazione progressiva dello stile: mettendo un `:::bibliography{scope=new}` dopo il testo principale e un altro dopo i Metodi ottieni esattamente la doppia bibliografia continua tipica degli articoli di *Nature*. Di norma gli stili numerati proseguono la numerazione per tutto il volume; impostando `citations.numbering: 'chapter'`, ogni capitolo (cioè ogni file o ogni titolo di livello 1 successivo a una citazione) riparte invece da 1 con un elenco autonomo.
 
 ### Stili
 
-Lo stile stabilisce che cosa riportano la citazione nel testo e la voce della bibliografia. Gli stili inclusi sono elencati qui sotto; qualsiasi altro stile CSL (nel repository di stili di Zotero ce ne sono più di diecimila) si può caricare dal suo file `.csl` in **Impostazioni → Citazioni**.
+Lo stile determina sia l’aspetto della citazione nel corpo del testo sia la struttura di ogni voce bibliografica. La tabella seguente elenca gli stili già inclusi; puoi comunque caricare qualsiasi altro file `.csl` (tra le oltre diecimila varianti del repository Zotero) da **Impostazioni → Citazioni**.
 
 <table>
   <thead>

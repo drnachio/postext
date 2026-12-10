@@ -28,7 +28,7 @@ export function ChapterOpener({
       <div className="relative mx-auto max-w-6xl px-6 pt-12 pb-10 md:pt-16 md:pb-12 2xl:max-w-7xl 2xl:px-8 4xl:max-w-[96rem] 4xl:px-12">
         <span
           aria-hidden="true"
-          className="chapter-numeral display pointer-events-none absolute -top-2 end-4 select-none text-[6rem] leading-[0.8] sm:text-[8rem] md:end-8 md:text-[12rem] 2xl:text-[13rem]"
+          className="chapter-numeral display pointer-events-none absolute -top-2 end-4 select-none text-[6rem] leading-[0.8] opacity-90 sm:text-[8rem] md:end-8 md:text-[12rem] 2xl:text-[13rem]"
         >
           {number}
         </span>

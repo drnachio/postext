@@ -3,19 +3,19 @@
 export const metadata = {
   title: 'Postextの設定',
   sidebarTitle: '設定',
-  description: 'Postextの設定のしくみと、20ページに分かれたリファレンスのどこで各設定を説明しているかの案内',
+  description: '一つの設定オブジェクトで組版全体を制御するPostextConfigのしくみと、全20ページにおよぶ設定リファレンスへの案内',
   lang: 'ja',
   lastUpdated: '2026-11-10',
   readingTime: '5分',
   order: 4,
-  plainSummary: "このページは、ページの見た目を決めるすべての設定を載せたリファレンスの入口です。ページの大きさ、段の数、フォント、文字の大きさ、見出し、囲み、色など、すべての選択は1つの設定のまとまりに入っています。どの設定にも最初から無理のない値が入っているので、書くのは変えたいものだけです。リファレンスは20のページに分かれています。このページの一覧にはすべての節へのリンクがあるので、必要なところへ直接移動してください。",
+  plainSummary: "このページは、書籍の見た目やふるまいを決める設定リファレンスの入口です。判型や段組み、書体、見出し、囲み、配色、出力形式まで、すべての設定が一つのオブジェクトにまとまっています。どの項目にも伝統的な書籍組版にもとづく既定値が用意されているため、変更したい部分だけを記述すればかまいません。全20ページの目次から、目的の項目へ直接お進みください。",
 };
 
 # 設定
 
-**Postextのレイアウトに関する判断は、すべて1つの設定オブジェクトで決まります。**
+**Postextにおける組版とレイアウトの判断は、すべて一つの設定オブジェクトに集約されています**。
 
-`PostextConfig`は、ページの寸法、段組み、本文の文字組み、見出しのスタイル、文書の言語（`locale`）などを制御します。プロパティはすべて省略できます。Postextには伝統的な書籍組版にならった無理のない既定値が用意されているので、指定するのは変えたい項目だけで済みます。
+`PostextConfig`は、判型・段組み・本文の文字組み・見出しの階層・文書の言語（`locale`）・カラーパレット・各種出力設定までを一つの宣言的な構造にまとめた設定オブジェクトです。プロパティはすべて省略可能で、伝統的な書籍組版にならったバランスのよい既定値があらかじめ備わっています。そのため、制作する書籍で調整したい箇所だけを指定すれば、すぐに美しい組版を始められます。
 
 ```ts
 import { buildDocument } from 'postext';
@@ -28,128 +28,130 @@ const document = buildDocument(content, {
 });
 ```
 
-エンジンがこの設定をどう処理するかの概要は、[アーキテクチャー](/ja/docs/architecture)のページを参照してください。
+この設定をもとにエンジンがページを組み上げる流れについては、[アーキテクチャー](/ja/docs/architecture)をご覧ください。
+
+<Illustration name="OutputTargetsMatrix" data='{"title":"1つの設定からPostextの5つの出力を生成","desc":"1つのPostextConfigから文書のレイアウト（VDT）を計算し、Canvas、HTML、印刷用PDF、EPUB 3、Folio 3Dへ同じ結果を描画します。","caption":"設定は一度だけ。画面でも紙でも、同じ組版結果が出力されます。","vdtTitle":"本のVDT","vdtSub":"単一のレイアウト","targets":[{"name":"Canvas","sub":"ブラウザー上のピクセル正確なプレビュー","tag":"ライブ"},{"name":"HTML","sub":"選択可能でアクセシブルなWeb出力","tag":"DOM"},{"name":"印刷用PDF","sub":"CMYK、裁ち落とし、トンボ、タグ付きPDF/UA","tag":"印刷"},{"name":"EPUB 3","sub":"固定レイアウト・リフロー型の電子書籍","tag":"eBook"},{"name":"Folio 3D","sub":"ページをめくって読める3Dビューアー","tag":"WebGL"}]}' />
 
 
 ## 内容一覧
 
-このリファレンスは20のページに分かれています。以下の各グループが1つのページで、その下にそのページの節を挙げます。
+設定リファレンスはテーマ別の20ページで構成されています。以下の各見出しが一つのリファレンスページに対応し、その中に含まれる主な項目をまとめています。
 
 **[ページとレイアウト](/ja/docs/configuration-page-layout)**
 
-- [ページ](/ja/docs/configuration-page-layout#ページ)：サイズ、余白、ベースライングリッド、トンボ、[ノンブル](/ja/docs/configuration-page-layout#ノンブル)、[綴じ](/ja/docs/configuration-page-layout#綴じ)。
-- [レイアウト](/ja/docs/configuration-page-layout#レイアウト)：段数、段間、段間罫、[縦組み](/ja/docs/configuration-page-layout#縦組み)。
-- [抜き加工](/ja/docs/special-inks-die-cuts#抜き加工)：`dieCuts`。1丁または複数の丁を貫く穴、角丸、型抜きの本で、文字は各穴を避けて組まれます。ガイドは[特殊インキと抜き加工](/ja/docs/special-inks-die-cuts)で、特色インキの加工（`finish`）と抜き型の線（`print.dieLine`）も扱います。
-- [印刷用の表紙](/ja/docs/print-covers)：`production`は本を刷る版で、版ごとに製本、ISBN、背があります。印刷所の製本プロファイルと用紙プロファイルもここに書きます。`cover`は表紙の用紙のデザイン、テキスト枠、加工です。
+- [ページ](/ja/docs/configuration-page-layout#ページ)：判型（仕上がりサイズ）、余白、ベースライングリッド、トンボと断裁線、[ノンブル](/ja/docs/configuration-page-layout#ノンブル)、[綴じ](/ja/docs/configuration-page-layout#綴じ)の設定。
+- [レイアウト](/ja/docs/configuration-page-layout#レイアウト)：段数、段間、段間罫、および[縦組み](/ja/docs/configuration-page-layout#縦組み)のレイアウト。
+- [抜き加工](/ja/docs/special-inks-die-cuts#抜き加工)：`dieCuts`。1丁または複数丁を貫く穴抜き、角丸、型抜き絵本などの仕様で、本文は抜きの輪郭を避けて組まれます。特色インキの表面加工（`finish`）や抜き型の罫線（`print.dieLine`）を含めた詳細は[特殊インキと抜き加工](/ja/docs/special-inks-die-cuts)をご覧ください。
+- [印刷用の表紙](/ja/docs/print-covers)：印刷版の仕様（製本方式、ISBN、背幅、印刷所の製本・用紙プロファイル）を定める`production`と、くるみ表紙の版面設計・テキスト枠・表面加工を定める`cover`。
 
 **[柱とノンブル](/ja/docs/configuration-headers-footers)**
 
-- [柱とノンブル](/ja/docs/configuration-headers-footers#柱とノンブル)：ページごとに置くテキスト、罫線、ボックス、画像の要素。プレースホルダー、奇偶、ページの役割、配置を指定できます。
+- [柱とノンブル](/ja/docs/configuration-headers-footers#柱とノンブル)：各ページに配置するテキスト、罫線、ボックス、画像などの要素。プレースホルダー、奇偶ページ、ページの役割、配置位置を細かく指定できます。
 
 **[本文](/ja/docs/configuration-text)**
 
-- [本文](/ja/docs/configuration-text#本文)：文字組み、行そろえと改行、[引用ブロック](/ja/docs/configuration-text#引用ブロック)、[詩](/ja/docs/configuration-text#詩)、[タブ位置](/ja/docs/configuration-text#タブ位置)、[ドロップキャップ](/ja/docs/configuration-text#ドロップキャップ)。
+- [本文](/ja/docs/configuration-text#本文)：本文の文字組み、行そろえと改行規則、[引用ブロック](/ja/docs/configuration-text#引用ブロック)、[詩](/ja/docs/configuration-text#詩)、[タブ位置](/ja/docs/configuration-text#タブ位置)、[ドロップキャップ](/ja/docs/configuration-text#ドロップキャップ)。
 
 **[ハイフネーションと言語](/ja/docs/configuration-language)**
 
-- [ハイフネーション](/ja/docs/configuration-language#ハイフネーション)：ハイフネーションのパターン、分割しない語、行末不ぞろいのテキスト。
-- [文書の言語](/ja/docs/configuration-language#文書の言語)：最上位の`locale`。ハイフネーションのフォールバック、組み込みのリソースタイプ、表と分割された囲みの続きを示す文字列、アクセシブルなPDFにタグ付けされる言語を決めます。そこから導かれる[数字](/ja/docs/configuration-language#文書の数字)（`numerals`）と[テキストの方向](/ja/docs/configuration-language#テキストの方向)（`direction`）、Postextが組める[言語と文字体系](/ja/docs/configuration-language#言語と文字体系)もここで説明します。右から左に組む本のガイドは[アラビア語の組版](/ja/docs/arabic-layout)、ロシア語をはじめとするキリル文字の言語のガイドは[キリル文字の組版](/ja/docs/cyrillic-layout)です。
-- [言語と文字体系](/ja/docs/configuration-language#言語と文字体系)：Postextが組める文字体系と、それぞれを説明するページ。
-- [アラビア文字のテキスト](/ja/docs/configuration-language#アラビア文字のテキスト)：アラビア文字の字形、カシーダ、母音記号、数字。
+- [ハイフネーション](/ja/docs/configuration-language#ハイフネーション)：ハイフネーション辞書、分割を禁止する語、ラグ組（行末不ぞろい）の設定。
+- [文書の言語](/ja/docs/configuration-language#文書の言語)：最上位の`locale`設定。ハイフネーションのフォールバック、組み込みのリソースラベル、分割された表や囲みの続きを示す文言、アクセシブルなPDFの言語タグに加え、そこから導かれる[数字](/ja/docs/configuration-language#文書の数字)（`numerals`）と[テキストの方向](/ja/docs/configuration-language#テキストの方向)（`direction`）、そしてPostextが対応する[言語と文字体系](/ja/docs/configuration-language#言語と文字体系)を解説します。右横書きの書籍には[アラビア語の組版](/ja/docs/arabic-layout)、ロシア語などのキリル文字には[キリル文字の組版](/ja/docs/cyrillic-layout)の各ガイドも用意しています。
+- [言語と文字体系](/ja/docs/configuration-language#言語と文字体系)：Postextが組版できるすべての文字体系と、各言語専用の組版ガイドへのリンク。
+- [アラビア文字のテキスト](/ja/docs/configuration-language#アラビア文字のテキスト)：アラビア文字の文脈に応じた字形選択、カシーダによる両端そろえ、母音記号、数字の扱い。
 
 **[見出し](/ja/docs/configuration-headings)**
 
-- [見出し](/ja/docs/configuration-headings#見出し)：共通の既定値と、H1〜H6ごとの上書き。
+- [見出し](/ja/docs/configuration-headings#見出し)：見出し全体に共通する既定値と、H1〜H6のレベルごとの個別指定。
 
 **[オーファン、ウィドウ、段末そろえ](/ja/docs/configuration-page-flow)**
 
-- [オーファン、ウィドウ、ラント、分割禁止の規則](/ja/docs/configuration-page-flow#オーファンウィドウラント分割禁止の規則)：改段をまたいでも行やブロックを離さないための`bodyText`のキー。
-- [段末そろえ](/ja/docs/configuration-page-flow#段末そろえ)：すべての段の終わりをそろえる調整手段。編集上の優先順に並べています。
+- [オーファン、ウィドウ、ラント、分割禁止の規則](/ja/docs/configuration-page-flow#オーファンウィドウラント分割禁止の規則)：改段や改ページをまたいでも行や関連ブロックが離ればなれにならないようにする`bodyText`の制御キー。
+- [段末そろえ](/ja/docs/configuration-page-flow#段末そろえ)：すべての段の底辺を美しくそろえるための調整機能（組版上の優先順に沿って適用されます）。
 
 **[リストと数式](/ja/docs/configuration-lists-math)**
 
-- [箇条書きリスト](/ja/docs/configuration-lists-math#箇条書きリスト)と[番号付きリスト](/ja/docs/configuration-lists-math#番号付きリスト)：行頭記号、番号付け、入れ子。
-- [数式](/ja/docs/configuration-lists-math#数式)：LaTeXの描画、倍率、色、余白。
+- [箇条書きリスト](/ja/docs/configuration-lists-math#箇条書きリスト)と[番号付きリスト](/ja/docs/configuration-lists-math#番号付きリスト)：行頭記号、番号付けの書式、入れ子構造のスタイル。
+- [数式](/ja/docs/configuration-lists-math#数式)：LaTeX数式の描画、倍率、色、上下のアキ。
 
 **[注と参照](/ja/docs/configuration-notes-references)**
 
-- [脚注](/ja/docs/configuration-notes-references#脚注)：`footnotes`。`[^id]`で引いた注を置く場所、番号の付け方、見た目。
-- [行番号](/ja/docs/configuration-notes-references#行番号)：`lineNumbers`。詩の行や本文の5行ごとの番号を余白に印字します。数える行、数え直す位置、番号を置く側。
-- [相互参照](/ja/docs/configuration-notes-references#相互参照)：`crossRefs`。`:ref`の番号やページの前後に印字する語と、その既定のスタイル。
-- [引用](/ja/docs/configuration-notes-references#引用)：`citations`。引用スタイルと、引用および参考文献の見た目。
-- [印刷物でのリンク](/ja/docs/configuration-notes-references#印刷物でのリンク)：`links`。印刷したページでリンクのアドレスをどう示すか。何もしない、括弧でアドレスを示す、アドレスとQRコードの注を付ける。
-- [目次](/ja/docs/configuration-notes-references#目次)：`:::toc`が出力する内容。項目の文字組み、リーダー、ページ番号、著者の行、部の行。
-- [索引](/ja/docs/configuration-notes-references#索引)：`:::index`が出力する内容。項目の文字組み、字下げ、ページ番号の区切りと範囲、頭文字ごとのグループ、並べ替えの言語。
+- [脚注](/ja/docs/configuration-notes-references#脚注)：`footnotes`。`[^id]`で参照した注の配置場所、合印と番号の書式、体裁。
+- [行番号](/ja/docs/configuration-notes-references#行番号)：`lineNumbers`。詩や本文の一定間隔（5行ごとなど）で余白に印字する行番号。カウントの対象範囲、リセット条件、左右の配置側。
+- [相互参照](/ja/docs/configuration-notes-references#相互参照)：`crossRefs`。`:ref`で出力する番号や参照ページの前後に添える語句と、その既定スタイル。
+- [引用](/ja/docs/configuration-notes-references#引用)：`citations`。引用フォーマットと、本文中の引用および参考文献一覧の組版スタイル。
+- [印刷物でのリンク](/ja/docs/configuration-notes-references#印刷物でのリンク)：`links`。印刷紙面におけるURLの見せ方（非表示、括弧書きの併記、URLとQRコード付きの注記）と、出力先ごとのリンク色や下線。
+- [目次](/ja/docs/configuration-notes-references#目次)：`:::toc`が生成する目次の文字組み、リーダー、ノンブル、著者行、部見出し行の体裁。
+- [索引](/ja/docs/configuration-notes-references#索引)：`:::index`が生成する巻末索引の文字組み、字下げ、ページ番号の区切りと範囲表記、頭文字グループ、並べ替えに使うロケール。
 
 **[東アジアの組版](/ja/docs/configuration-east-asian)**
 
-- [東アジアの組版](/ja/docs/configuration-east-asian#東アジアの組版)：`cjk`。中国語・日本語・韓国語のテキストの地域ごとの慣習と行分割、両端そろえの行の伸ばし方、約物の幅とぶら下げ、漢字とラテン文字の間のスペース、文字グリッド、縦組みでの数字の正立、そして圏点、ルビ、割注、漢文の訓点。全体のガイドは[中国語の組版](/ja/docs/chinese-layout)と[日本語の組版](/ja/docs/japanese-layout)です。
+- [東アジアの組版](/ja/docs/configuration-east-asian#東アジアの組版)：`cjk`。日本語・中国語・韓国語における地域ごとの慣習と禁則処理、両端そろえ時の字間調整、約物の幅とぶら下げ組、和欧文間のアキ、文字グリッド、縦組みでの縦中横（正立数字）、圏点、ルビ、割注、漢文の訓点。総合ガイドは[中国語の組版](/ja/docs/chinese-layout)と[日本語の組版](/ja/docs/japanese-layout)をご覧ください。
 
 **[リソースと表](/ja/docs/configuration-resources)**
 
-- [リソースの種類](/ja/docs/configuration-resources#リソースの種類)：図、表、独自の種類に付ける種類別の番号。
-- [表スタイル](/ja/docs/configuration-resources#表スタイル)（[名前付きの表スタイル](/ja/docs/configuration-resources#名前付きの表スタイル)を含む）と[キャプションスタイル](/ja/docs/configuration-resources#キャプションスタイル)：表リソースとそのキャプションの文字組みと装飾。
-- [ダイアグラムスタイル](/ja/docs/configuration-resources#ダイアグラムスタイル)：特色印刷のために、埋め込んだSVGのダイアグラムを単色に塗り替えます。
-- [楽譜スタイル](/ja/docs/configuration-resources#楽譜スタイル)：`scoreStyle` と `scoreStyles`。すべての楽譜の五線の大きさ、音楽フォント、間隔、小節番号。
-- [動画スタイル](/ja/docs/configuration-resources#動画スタイル)：`videoStyle`。動画のポスターに重ねる再生マークとQRコード、HTMLビューアーとEPUBでプレーヤーが備える機能。
+- [リソースの種類](/ja/docs/configuration-resources#リソースの種類)：図、表、および独自のリソース種別ごとに独立して管理する通し番号。
+- [表スタイル](/ja/docs/configuration-resources#表スタイル)（[名前付きの表スタイル](/ja/docs/configuration-resources#名前付きの表スタイル)を含む）と[キャプションスタイル](/ja/docs/configuration-resources#キャプションスタイル)：表リソースおよびキャプションの文字組みと罫線・背景の装飾。
+- [ダイアグラムスタイル](/ja/docs/configuration-resources#ダイアグラムスタイル)：特色印刷に向けて、埋め込みSVGダイアグラムを単一インキへ色変換する設定。
+- [楽譜スタイル](/ja/docs/configuration-resources#楽譜スタイル)：`scoreStyle`と`scoreStyles`。すべての楽譜に共通する五線のサイズ、音楽フォント、間隔、小節番号の設定。
+- [動画スタイル](/ja/docs/configuration-resources#動画スタイル)：`videoStyle`。動画のポスター画像に重ねる再生バッジやQRコードの印刷体裁、HTMLビューアーとEPUBにおけるプレーヤー機能。
 
 **[スタイルと部](/ja/docs/configuration-styles)**
 
-- [段落スタイル](/ja/docs/configuration-styles#段落スタイル)：`:::paragraphs`コンテナー用の名前付きスタイル。参考文献、用語集、注記などに使います。
-- [チップスタイル](/ja/docs/configuration-styles#チップスタイル)：`chipStyles`。行内の`:chip[…]`用の名前付きスタイル。語群の枠、キーボードのキー、タグなどに使います。
-- [文字スタイル](/ja/docs/configuration-styles#文字スタイル)：`characterStyles`。`:span[…]{style="id"}`と書いた語句用の名前付きスタイル。書体、サイズ、色、字間、大文字と、それに添えるハイライトのスタイルを決めます。
-- [ハイライトのスタイル](/ja/docs/configuration-styles#ハイライトのスタイル)：`markStyles`。行内の`:mark[…]`用の名前付きスタイル。行をまたぐハイライトの語句の後ろに敷く帯と、語句の下や語句を貫く線です。
-- [コードリスト](/ja/docs/configuration-styles#コードリスト)：`codeStyle`。```` ``` ````のコードリストの書体、枠、タブ幅、長い行、行番号、字句の色、構文の色分けとそのハイライターのフック、そしてコードの書体で組むインラインコード。
-- [部](/ja/docs/configuration-styles#部)：`:::part`コンテナー用の部扉ページ。奇偶、版面、扉のデザイン、本文の文字組み。
-- [見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)：`{style="…"}`を付けた見出し用の名前付きスタイル。番号のない章、独自の柱を立てる前付け、ジオメトリーとパレット。
-- [章スタイル](/ja/docs/configuration-styles#章スタイル)：`chapterStyles`。章がフロントマター（`chapterStyle:`）で名前を指定して適用するデザイン一式（ページ、組版、色、柱）。部の`:::part{style="…"}`で、その部のすべての章に適用することもできます。
+- [段落スタイル](/ja/docs/configuration-styles#段落スタイル)：参考文献、用語集、注記などで使う`:::paragraphs`コンテナー用の名前付きスタイル。
+- [チップスタイル](/ja/docs/configuration-styles#チップスタイル)：`chipStyles`。語群チップ、キートップ、タグなどの行内要素`:chip[…]`に適用する名前付きスタイル。
+- [文字スタイル](/ja/docs/configuration-styles#文字スタイル)：`characterStyles`。`:span[…]{style="id"}`で囲んだ語句に再利用できる行内書式。書体、サイズ、色、字間、大文字変換、組み合わせるハイライトスタイルを定義します。
+- [ハイライトのスタイル](/ja/docs/configuration-styles#ハイライトのスタイル)：`markStyles`。行をまたいで自然に分割される行内ハイライト`:mark[…]`用の名前付きスタイル。下線や打ち消し線の指定も含みます。
+- [コードリスト](/ja/docs/configuration-styles#コードリスト)：`codeStyle`。```` ``` ````コードブロックの等幅フォント、枠デザイン、タブ幅、長い行の折り返し、行番号、トークン配色、シンタックスハイライトのフック、およびインラインコードの書式。
+- [部](/ja/docs/configuration-styles#部)：`:::part`コンテナーで区切る部扉ページ。開始の奇偶ページ、版面、扉のレイアウト、部内の文字組み。
+- [見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)：`{style="…"}`を付けた見出し用の名前付きスタイル。無番号の章や、独自の柱・版面・カラーパレットを持たせる前付けなどに使います。
+- [章スタイル](/ja/docs/configuration-styles#章スタイル)：`chapterStyles`。フロントマター（`chapterStyle:`）から章単位で、あるいは`:::part{style="…"}`で部全体にまとめて適用できるデザイン一式（版面、組版、色、柱）。
 
 **[囲み](/ja/docs/configuration-callouts)**
 
-- [囲みスタイル](/ja/docs/configuration-callouts#囲みスタイル)：`:::callout`コンテナー用の、枠で囲んだ注記、ヒント、学習目標。
+- [囲みスタイル](/ja/docs/configuration-callouts#囲みスタイル)：`:::callout`コンテナーで組む注記・ヒント・学習目標などの囲み枠デザイン。
 
 **[練習問題の設定](/ja/docs/configuration-exercises)**
 
-- [練習問題スタイル](/ja/docs/configuration-exercises#練習問題スタイル)：`exerciseStyles`。`:::exercise`ブロックの番号のバッジ、指示文の書式、選択肢の記号、空欄、書き込み欄、マス目、わり算の筆算、答えの色。[本全体の設定](/ja/docs/configuration-exercises#本全体の設定)：`exercises`。教師用の版、解答を印刷する場所、並べ替えの乱数の種、画面の版。ガイドは[練習問題](/ja/docs/exercises)です。
+- [練習問題スタイル](/ja/docs/configuration-exercises#練習問題スタイル)：`exerciseStyles`。`:::exercise`ブロックで使う番号バッジ、問題文の体裁、選択肢ラベル、空欄、解答欄、方眼マス、筆算の割り算、解答表示色の設定。[本全体の設定](/ja/docs/configuration-exercises#本全体の設定)：`exercises`。教師用指導書モード、解答の掲載位置、並べ替え用の乱数シード、画面表示版の設定。解説は[練習問題](/ja/docs/exercises)ガイドをご覧ください。
 
 **[漫画の設定](/ja/docs/configuration-comics)**
 
-- [漫画](/ja/docs/configuration-comics#漫画)：`comics`。漫画のページの枠と間白、コマのスタイル、写植、吹き出しのスタイル、登場人物。ガイドは[漫画](/ja/docs/comics)です。
+- [漫画](/ja/docs/configuration-comics#漫画)：`comics`。漫画ページの枠と間白（ガター）、コマのスタイル、写植、吹き出しスタイル、登場人物の定義。解説は[漫画](/ja/docs/comics)ガイドをご覧ください。
 
 **[テンプレートページの設定](/ja/docs/configuration-composed-pages)**
 
-- [ページテンプレート](/ja/docs/configuration-composed-pages#ページテンプレート)：`pageTemplates`。テンプレートページの枠、グループ、装飾、テンプレート間の継承、奇数ページと偶数ページのバリアント。[ラベルスタイル](/ja/docs/configuration-composed-pages#ラベルスタイル)：`labelStyles`。画像のアンカーに置くラベルの見た目。[枠の見た目](/ja/docs/configuration-composed-pages#枠の見た目)：`frameLooks`。テンプレートページの内容が`look="…"`で使う、名前の付いた色の組み合わせ。テンプレートで起こりうる問題はすべて[ページテンプレートの警告](/ja/docs/configuration-composed-pages#ページテンプレートの警告)にあります。
+- [ページテンプレート](/ja/docs/configuration-composed-pages#ページテンプレート)：`pageTemplates`。テンプレートページの枠、グループ、ページ装飾、テンプレート継承、奇数・偶数ページのバリアント。[ラベルスタイル](/ja/docs/configuration-composed-pages#ラベルスタイル)：`labelStyles`。図版上のアンカーに添えるラベルの体裁。[枠の見た目](/ja/docs/configuration-composed-pages#枠の見た目)：`frameLooks`。テンプレートページの内容に`look="…"`で適用できる再利用可能な配色セット。テンプレートの警告一覧は[ページテンプレートの警告](/ja/docs/configuration-composed-pages#ページテンプレートの警告)にまとめています。
 
 **[フォント、色、出力](/ja/docs/configuration-fonts-colors-viewers)**
 
-- [単位と色](/ja/docs/configuration-fonts-colors-viewers#単位と色)、[カラーパレット](/ja/docs/configuration-fonts-colors-viewers#カラーパレット)：`Dimension`、`ColorValue`、名前付きの色。
-- [カスタムフォント](/ja/docs/configuration-fonts-colors-viewers#カスタムフォント)：ユーザーがアップロードしたフォントファミリーを、Google Fontsと並べて宣言します。
-- [数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)：`figureStyle`で、テキストスタイルごとにオールドスタイル数字、ライニング数字、等幅数字、プロポーショナル数字をフォントのOpenType機能から選びます。
-- [HTMLビューアー](/ja/docs/configuration-fonts-colors-viewers#htmlビューアー)：HTMLバックエンドの目標段幅と行分割。
-- [Canvasビューアー](/ja/docs/configuration-fonts-colors-viewers#canvasビューアー)：`canvasViewer`。SandboxのCanvasで、見開きの左右のページの間隔と、ページの行と次の行の間隔。
-- [PDF生成（設定）](/ja/docs/configuration-fonts-colors-viewers#pdf生成設定)：PDFバックエンドのしおり、アクセシブルな（タグ付きの）出力、色空間の強制。
-- [印刷出力（設定）](/ja/docs/configuration-fonts-colors-viewers#印刷出力設定)：`print`の設定。PDF/X-1aとPDF/X-4、ICC出力プロファイル、黒の扱い（K版のみのグレー、オーバープリント、リッチブラック）、CMYKで指定した色、プリフライト、印刷プレビュー。
-- [コントラストの検査（設定）](/ja/docs/configuration-fonts-colors-viewers#コントラストの検査設定)：`contrast`の設定。地の色に対する文字色をWCAGのAAまたはAAAで、画面と出力プロファイルの用紙について検査し、印刷には細すぎる白抜き文字も報告します。
-- [本文の検査（設定）](/ja/docs/configuration-fonts-colors-viewers#本文の検査設定)：`checks.contentInConfig`。プレースホルダーの代わりに本の本文そのものが入ったデザイン内のテキストを報告します。書名と出版社名は許可リストで除外できます。
-- [Folioビューアー（設定）](/ja/docs/configuration-fonts-colors-viewers#folioビューアー設定)：3Dの本のビューアーの用紙、綴じ、表面、光。
-- [デバッグ](/ja/docs/configuration-fonts-colors-viewers#デバッグ)：エディター用の視覚的なオーバーレイと、執筆中の警告。
+- [単位と色](/ja/docs/configuration-fonts-colors-viewers#単位と色)、[カラーパレット](/ja/docs/configuration-fonts-colors-viewers#カラーパレット)：`Dimension`、`ColorValue`、および再利用できる名前付きの色定義。
+- [カスタムフォント](/ja/docs/configuration-fonts-colors-viewers#カスタムフォント)：アップロードした独自フォントファミリーを、Google Fontsと並べて登録する方法。
+- [数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)：`figureStyle`。OpenType機能を使い、テキストスタイルごとにオールドスタイル数字・ライニング数字・等幅数字・プロポーショナル数字を切り替えます。
+- [HTMLビューアー](/ja/docs/configuration-fonts-colors-viewers#htmlビューアー)：HTML出力における目標段幅と改行のふるまい。
+- [Canvasビューアー](/ja/docs/configuration-fonts-colors-viewers#canvasビューアー)：`canvasViewer`。SandboxのCanvas表示における見開き左右のページ間隔と、段（行）どうしの間隔。
+- [PDF生成（設定）](/ja/docs/configuration-fonts-colors-viewers#pdf生成設定)：PDF出力におけるしおり（アウトライン）、アクセシブルなタグ付きPDF、色空間の変換設定。
+- [印刷出力（設定）](/ja/docs/configuration-fonts-colors-viewers#印刷出力設定)：`print`。PDF/X-1aおよびPDF/X-4規格、ICC出力プロファイル、黒の扱い（K100グレー、オーバープリント、リッチブラック）、CMYK指定の色、プリフライト検査、印刷プレビュー。
+- [コントラストの検査（設定）](/ja/docs/configuration-fonts-colors-viewers#コントラストの検査設定)：`contrast`。画面表示および出力プロファイルの用紙色に対する文字色のWCAG AA/AAAコントラスト検査と、印刷には細すぎる白抜き文字の検出。
+- [本文の検査（設定）](/ja/docs/configuration-fonts-colors-viewers#本文の検査設定)：`checks.contentInConfig`。プレースホルダーではなく書籍の本文そのものがデザイン設定内に書かれている箇所を検出します（書名と出版社名は許可リストで除外可能）。
+- [Folioビューアー（設定）](/ja/docs/configuration-fonts-colors-viewers#folioビューアー設定)：3Dブックビューアーの用紙の質感、綴じ、机面、ライティング設定。
+- [デバッグ](/ja/docs/configuration-fonts-colors-viewers#デバッグ)：編集者・制作者向けの視覚的レイアウトオーバーレイと執筆時チェック。
 
 **[プログラムからの利用](/ja/docs/configuration-programmatic-usage)**
 
-- [プログラムからの利用](/ja/docs/configuration-programmatic-usage#プログラムからの利用)：`buildDocument`とそれが報告する警告、リゾルバー、キャッシュ。
-- [Web Workerでレイアウトを実行する](/ja/docs/configuration-programmatic-usage#web-workerでレイアウトを実行する)：キャンセルできる、メインスレッド外でのビルド。
+- [プログラムからの利用](/ja/docs/configuration-programmatic-usage#プログラムからの利用)：`buildDocument`関数、出力される診断メッセージ、リソースリゾルバー、キャッシュ機構。
+- [Web Workerでレイアウトを実行する](/ja/docs/configuration-programmatic-usage#web-workerでレイアウトを実行する)：メインスレッドをブロックせずに、途中キャンセルも可能なバックグラウンド組版。
 
 **[PDFファイル](/ja/docs/configuration-pdf-output)**
 
-- [PDFの生成](/ja/docs/configuration-pdf-output#pdfの生成)：`postext-pdf`。フォントプロバイダー、CJKフォント、ワーカー、印刷入稿用のファイル。
+- [PDFの生成](/ja/docs/configuration-pdf-output#pdfの生成)：`postext-pdf`。フォントプロバイダー、CJKフォントの扱い、ワーカー、印刷入稿用PDFの生成。
 
 **[HTML、Folio、EPUB、SCORM](/ja/docs/configuration-html-folio-epub)**
 
-- [HTMLビューアーの統合](/ja/docs/configuration-html-folio-epub#htmlビューアーの統合)と[PDFの生成](/ja/docs/configuration-pdf-output#pdfの生成)：最初から最後まで通した実例。
-- [3Dの本（`postext-folio`）](/ja/docs/configuration-html-folio-epub#3dの本postext-folio)：組み上がった文書を、机の上に開いて置いた印刷本として表示します。読者はページをめくれます。
-- [EPUBの本](/ja/docs/configuration-html-folio-epub#epubの本postext-epub)：同じレイアウトから作る固定レイアウトとリフロー型のEPUB 3ファイルと、EPUBCheckによる検査。
-- [SCORMパッケージ](/ja/docs/configuration-html-folio-epub#scormパッケージpostext-scorm)：章と節を学習管理システム向けのSCOにまとめ、練習問題が得点を報告します。
+- [HTMLビューアーの統合](/ja/docs/configuration-html-folio-epub#htmlビューアーの統合)と[PDFの生成](/ja/docs/configuration-pdf-output#pdfの生成)：導入から出力までを一貫して追える実装レシピ。
+- [3Dの本（`postext-folio`）](/ja/docs/configuration-html-folio-epub#3dの本postext-folio)：組版済みの文書を、机の上に開かれた印刷本として表示し、ページめくりを楽しめる3Dビューアー。
+- [EPUBの本](/ja/docs/configuration-html-folio-epub#epubの本postext-epub)：単一のレイアウトから固定レイアウト版とリフロー版の両方のEPUB 3を生成し、EPUBCheckで検証する手順。
+- [SCORMパッケージ](/ja/docs/configuration-html-folio-epub#scormパッケージpostext-scorm)：章や節をLMS（学習管理システム）向けのSCOとしてパッケージ化し、練習問題の採点結果を連携する設定。
 
 **[.postextバンドル](/ja/docs/configuration-bundles)**
 
-- [バンドル（`.postext`ファイル）](/ja/docs/configuration-bundles#バンドルpostextファイル)：本をまるごと1つのファイルに収めます。コードから`.postext`アーカイブを作成し、開き、ビルドします。
+- [バンドル（`.postext`ファイル）](/ja/docs/configuration-bundles#バンドルpostextファイル)：書籍一冊分の素材を単一ファイルにまとめる`.postext`アーカイブを、コードから作成・展開・ビルドする方法。

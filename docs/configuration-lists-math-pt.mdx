@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuração: listas e matemática',
   sidebarTitle: 'Listas e matemática',
-  description: 'Listas com marcadores e listas numeradas (marcadores, recuos e aninhamento), listas de tarefas, e o tamanho, a cor e o espaçamento das fórmulas matemáticas',
+  description: 'Como configurar listas com marcadores, listas numeradas e listas de tarefas (símbolos, recuos, alinhamento e aninhamento), além do tamanho, cor, numeração e espaçamento das fórmulas matemáticas',
   lang: 'pt',
   lastUpdated: '2026-11-10',
   readingTime: '19 min',
   order: 11,
   parent: 'configuration',
-  plainSummary: "Esta página trata das listas e das fórmulas. Uma lista com marcadores indica cada item com um símbolo, e uma lista numerada conta os itens com números ou letras. Você define o marcador, o recuo e o espaço de cada lista, e muda esses valores para listas dentro de listas. As listas de tarefas desenham uma caixinha que pode ser marcada. A última seção define o tamanho, a cor e o espaço em volta das fórmulas matemáticas.",
+  plainSummary: "Esta página mostra como personalizar listas e fórmulas matemáticas no seu projeto. Em listas com marcadores ou numeradas, você define símbolos, formatos de numeração, recuos em cascata e espaçamentos em até cinco níveis de aninhamento. Para listas de tarefas, o Postext desenha caixas de seleção vetoriais que saem idênticas no papel e na tela. Já na seção de matemática, você ajusta a escala, a cor, as margens e a numeração automática das equações, além de inicializar o motor de fórmulas no código.",
 };
 
 # Configuração: listas e matemática
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Listas com marcadores
 
-A propriedade `unorderedLists` controla como são renderizadas as listas com marcadores (`-`, `*`, `+`) e as listas de tarefas do GFM (`- [ ]`, `- [x]`). São aceitos até cinco níveis de aninhamento.
+Listas são essenciais para organizar passos, inventários e enumerações sem sobrecarregar a mancha gráfica. A propriedade `unorderedLists` controla a tipografia, o alinhamento e o espaçamento das listas com marcadores (`-`, `*`, `+`) e das listas de tarefas do GFM (`- [ ]`, `- [x]`), com suporte a até cinco níveis de aninhamento.
 
 ### Padrões das listas com marcadores
 
@@ -35,7 +35,7 @@ A propriedade `unorderedLists` controla como são renderizadas as listas com mar
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>herda <code>bodyText.fontFamily</code></td>
-      <td>Fonte usada no texto dos itens.</td>
+      <td>Família tipográfica usada no texto dos itens.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -53,7 +53,7 @@ A propriedade `unorderedLists` controla como são renderizadas as listas com mar
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Renderiza o texto dos itens em itálico.</td>
+      <td>Compõe o texto dos itens em itálico.</td>
     </tr>
     <tr>
       <td><code>bulletChar</code></td>
@@ -65,62 +65,64 @@ A propriedade `unorderedLists` controla como são renderizadas as listas com mar
       <td><code>bulletFontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>1 em</code></td>
-      <td>Tamanho do glifo do marcador. As unidades relativas acompanham o tamanho da fonte do corpo.</td>
+      <td>Tamanho do marcador. Unidades relativas acompanham o corpo do texto principal.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>Espaço horizontal entre o marcador e o texto do item.</td>
+      <td>Espaço horizontal entre o marcador e o início do texto.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Recuo base do nível 1. Os níveis mais profundos partem do início do texto do nível pai, a menos que tenham um valor próprio (veja abaixo).</td>
+      <td>Recuo base do nível 1. Os níveis seguintes partem do alinhamento do texto do nível pai, salvo se você definir um recuo próprio (veja abaixo).</td>
     </tr>
     <tr>
       <td><code>bulletVerticalOffset</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Ajuste fino da posição vertical do marcador. Valores negativos sobem o marcador; valores positivos o descem.</td>
+      <td>Ajuste fino da posição vertical do marcador. Valores negativos sobem o glifo; positivos, o descem.</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Espaço antes e depois da lista como um todo.</td>
+      <td>Espaço vertical antes e depois da lista inteira.</td>
     </tr>
     <tr>
       <td><code>itemSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Espaço vertical extra inserido entre os itens, além da entrelinha. Em volta de uma lista aninhada num item de outra, vale o espaçamento da lista externa dos dois lados, antes do primeiro item da lista aninhada e depois do último (até o postext 1.4 o item depois de uma lista aninhada recebia o espaçamento da lista aninhada).</td>
+      <td>Espaço vertical extra entre um item e o seguinte, somado à entrelinha. Quando há uma lista aninhada dentro de um item, o espaçamento da lista externa vale dos dois lados — antes do primeiro item interno e depois do último (até o postext 1.4, o item seguinte recebia o espaçamento da lista interna).</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Arredonda para cima o espaço acima da lista para que o primeiro marcador fique na grade de linhas de base, como o texto sob um título; <code>marginTop</code> passa então a ser um mínimo. O fim de uma lista devolve o fluxo à grade de qualquer forma; por isso, com <code>itemSpacing</code> em 0, todos os itens se alinham com o texto da coluna ao lado. Desligado por padrão, como até o postext 1.4: uma <code>marginTop</code> que não é um número inteiro de linhas deixa os itens fora da grade até a lista terminar. As listas dentro de boxes, cujo interior fica fora da grade, não são afetadas.</td>
+      <td>Arredonda para cima o espaço acima da lista para assentar o primeiro marcador na grade de linhas de base, como acontece após um título; <code>marginTop</code> passa a atuar como mínimo. Ao final da lista, o fluxo sempre retorna à grade — portanto, com <code>itemSpacing</code> em <code>0</code>, todos os itens se alinham às linhas da coluna vizinha. Fica desligado por padrão (como até o postext 1.4): uma <code>marginTop</code> que não seja múltipla da entrelinha desloca os itens da grade até a lista encerrar. Listas dentro de boxes, cujo interior não segue a grade, não são afetadas.</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quando ativado, as linhas quebradas se alinham com o primeiro caractere do texto, e não sob o marcador.</td>
+      <td>Quando ativado, cria recuo deslocado: as linhas seguintes de um item alinham-se ao primeiro caractere do texto, e não sob o marcador.</td>
     </tr>
     <tr>
       <td><code>levels</code></td>
       <td><code>UnorderedListLevelConfig[]</code></td>
       <td>—</td>
-      <td>Valores próprios de cada profundidade, para os níveis 1–5. Veja abaixo.</td>
+      <td>Sobrescritas específicas para cada profundidade, nos níveis 1 a 5. Veja abaixo.</td>
     </tr>
   </tbody>
 </table>
 
 ### Extensões para listas de tarefas
 
-Os itens de tarefa do GFM (`- [ ] …`, `- [x] …`) são renderizados como itens com marcador, com uma caixa de seleção no lugar do marcador. O próprio motor desenha a caixa, um quadrado em contorno com uma marca quando a tarefa está concluída: nenhuma fonte é usada para ela, de modo que é igual em todas as máquinas, no canvas, no PDF, no HTML e no EPUB, e as tecnologias assistivas leem `☐` ou `☑`. O lado mede 0,6 em no tamanho do marcador (`bulletFontSize`, ou o `fontSize` do nível), e esse é o espaço que ela ocupa antes do `gap`; no tamanho do texto, ela se apoia na linha de base da primeira linha do item. O traço segue o `fontWeight` do marcador, e a cor, o `color` do marcador. Os campos a seguir se aplicam só aos itens de tarefa:
+Os itens de tarefa do GFM (`- [ ] …`, `- [x] …`) funcionam como itens com marcador, substituindo o símbolo tradicional por uma caixa de seleção. Em vez de depender de glifos de fonte que variam de um sistema para outro, o próprio motor desenha um quadrado em contorno — com marca de seleção quando concluído — garantindo resultado idêntico no canvas, no PDF, no HTML e no EPUB, enquanto tecnologias assistivas continuam lendo `☐` ou `☑`.
+
+A caixa mede `0,6 em` em relação ao tamanho do marcador (`bulletFontSize`, ou o `fontSize` do nível) — que é também o espaço reservado antes do `gap` — e apoia-se na linha de base da primeira linha no tamanho do texto. O traço acompanha o `fontWeight` e o `color` do marcador. Os campos abaixo valem apenas para itens de tarefa:
 
 <table>
   <thead>
@@ -136,38 +138,38 @@ Os itens de tarefa do GFM (`- [ ] …`, `- [x] …`) são renderizados como iten
       <td><code>taskCheckboxChar</code></td>
       <td><code>string</code></td>
       <td><code>'☐'</code></td>
-      <td>Caractere de uma tarefa não marcada. O padrão não é composto como texto: o motor desenha a caixa. Qualquer outro caractere é composto como texto na fonte da lista, que então precisa contê-lo.</td>
+      <td>Caractere de tarefa pendente. Com o valor padrão, o motor desenha o quadrado vetorialmente; qualquer outro caractere é composto como texto na fonte da lista, que precisa conter o glifo.</td>
     </tr>
     <tr>
       <td><code>taskCheckedChar</code></td>
       <td><code>string</code></td>
       <td><code>'☑'</code></td>
-      <td>Caractere de uma tarefa concluída. O padrão também é desenhado, como uma caixa com marca; qualquer outro caractere é composto como texto na fonte da lista.</td>
+      <td>Caractere de tarefa concluída. O padrão também é desenhado como caixa marcada; qualquer outro valor é composto como texto na fonte da lista.</td>
     </tr>
     <tr>
       <td><code>taskBox</code></td>
       <td><code>'drawn' | 'character'</code></td>
       <td><code>'drawn'</code></td>
-      <td>Como os dois caracteres padrão são compostos. <code>'drawn'</code>: o motor desenha a caixa. <code>'character'</code>: <code>☐</code> e <code>☑</code> são texto na fonte da lista, como até o postext 1.28; numa fonte que não os tem, o navegador escolhe uma fonte do sistema, e o texto do item começa depois da largura que essa fonte dá. Uma configuração gravada antes de <code>configVersion</code> 13 é lida com <code>'character'</code> (<code>pinLegacyTaskBox</code>), de modo que as linhas dela ficam onde estavam.</td>
+      <td>Define como os dois caracteres padrão são tratados. Em <code>'drawn'</code>, o motor desenha a caixa. Em <code>'character'</code>, <code>☐</code> e <code>☑</code> são compostos como texto na fonte da lista (comportamento até o postext 1.28); se a fonte não tiver esses glifos, o navegador recorre a uma fonte do sistema e o texto começa após a largura dela. Configurações gravadas antes de <code>configVersion</code> 13 são lidas com <code>'character'</code> (<code>pinLegacyTaskBox</code>) para preservar as quebras originais.</td>
     </tr>
     <tr>
       <td><code>taskCompletedStrikethrough</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Desenha um risco sobre o texto das tarefas concluídas.</td>
+      <td>Aplica um traço riscado sobre o texto das tarefas concluídas.</td>
     </tr>
     <tr>
       <td><code>taskCompletedColor</code></td>
       <td><code>ColorValue</code></td>
       <td>herda a cor do item</td>
-      <td>Cor opcional aplicada ao texto das tarefas concluídas. Quando omitida, usa-se a cor normal do item.</td>
+      <td>Cor opcional para o texto das tarefas concluídas. Quando omitida, mantém a cor normal do item.</td>
     </tr>
   </tbody>
 </table>
 
 ### Substituições por nível (listas com marcadores)
 
-Cada entrada de `levels` se refere a uma profundidade (1–5) e pode definir um valor próprio para qualquer um destes campos:
+Cada entrada em `levels` corresponde a uma profundidade (1 a 5) e permite redefinir qualquer uma destas propriedades:
 
 <table>
   <thead>
@@ -179,17 +181,17 @@ Cada entrada de `levels` se refere a uma profundidade (1–5) e pode definir um 
   </thead>
   <tbody>
     <tr><td><code>bulletChar</code></td><td><code>string</code></td><td>Glifo do marcador nesta profundidade.</td></tr>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>Família tipográfica dos itens nesta profundidade.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>Tamanho do glifo do marcador nesta profundidade.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>Cor do item.</td></tr>
-    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>Peso do item.</td></tr>
-    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>Liga ou desliga o itálico.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>Família tipográfica dos itens neste nível.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>Tamanho do glifo do marcador neste nível.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>Cor do item e do marcador.</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>Peso tipográfico do item.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>Ativa ou desativa o itálico.</td></tr>
     <tr><td><code>indent</code></td><td><code>Dimension</code></td><td>Recuo explícito do marcador nesta profundidade. Veja a regra de cascata abaixo.</td></tr>
-    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>Ajuste fino vertical do marcador nesta profundidade.</td></tr>
+    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>Ajuste fino vertical do marcador neste nível.</td></tr>
   </tbody>
 </table>
 
-**Cascata de recuos.** O nível 1 sempre começa no valor geral de `indent` (por padrão `0 em`: os marcadores ficam presos à borda da coluna). Nos níveis 2–5, se você deixar `indent` indefinido, o motor põe o marcador no início do texto do nível *anterior* (recuo do pai + largura do marcador + `gap`). Defina um `indent` explícito num nível para interromper a cascata e fixar essa profundidade onde quiser.
+**Cascata de recuos.** O nível 1 sempre parte do valor geral de `indent` (por padrão `0 em`, com os marcadores rentes à borda da coluna). Nos níveis 2 a 5, se você deixar `indent` indefinido, o motor alinha automaticamente o marcador ao início do texto do nível *anterior* (recuo do pai + largura do marcador + `gap`). Sempre que quiser quebrar essa cascata e posicionar um nível num ponto exato, basta informar um `indent` explícito nele.
 
 ```ts
 unorderedLists: {
@@ -206,7 +208,7 @@ unorderedLists: {
 
 ## Listas numeradas
 
-A propriedade `orderedLists` controla as listas numeradas (`1.`, `2)` etc.). São aceitos até cinco níveis de aninhamento, e cada profundidade pode usar um formato de número diferente.
+A propriedade `orderedLists` controla as listas numeradas (`1.`, `2)` etc.). Assim como nas listas com marcadores, você conta com até cinco níveis de aninhamento e pode atribuir um sistema de numeração diferente para cada profundidade.
 
 ### Padrões das listas numeradas
 
@@ -224,7 +226,7 @@ A propriedade `orderedLists` controla as listas numeradas (`1.`, `2)` etc.). Sã
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>herda <code>bodyText.fontFamily</code></td>
-      <td>Fonte usada no texto dos itens e no número.</td>
+      <td>Família tipográfica do texto dos itens e dos números.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -242,55 +244,55 @@ A propriedade `orderedLists` controla as listas numeradas (`1.`, `2)` etc.). Sã
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Renderiza o texto dos itens em itálico.</td>
+      <td>Compõe o texto dos itens em itálico.</td>
     </tr>
     <tr>
       <td><code>numberFormat</code></td>
       <td><code>OrderedListNumberFormat</code></td>
       <td><code>'arabic'</code></td>
-      <td>Estilo do número: <code>'arabic'</code>, <code>'lower-alpha'</code>, <code>'upper-alpha'</code>, <code>'lower-roman'</code>, <code>'upper-roman'</code>, e os estilos do Leste Asiático e da escrita árabe (<code>'simp-chinese-informal'</code>, <code>'circled-decimal'</code>, <code>'arabic-indic'</code>, <code>'abjad'</code>…) e as letras cirílicas (<code>'lower-russian'</code>, <code>'upper-ukrainian'</code>…). As grafias das outras configurações também funcionam (<code>'decimal'</code>, <code>'roman-lower'</code>, <code>'i'</code>…; veja <a href="/pt/docs/configuration-page-layout#grafias-dos-formatos-de-numeração">Grafias dos formatos de numeração</a>); um valor desconhecido numera em algarismos arábicos e gera um aviso.</td>
+      <td>Estilo do número: <code>'arabic'</code>, <code>'lower-alpha'</code>, <code>'upper-alpha'</code>, <code>'lower-roman'</code>, <code>'upper-roman'</code>, além de estilos do Leste Asiático e da escrita árabe (<code>'simp-chinese-informal'</code>, <code>'circled-decimal'</code>, <code>'arabic-indic'</code>, <code>'abjad'</code>…) e letras cirílicas (<code>'lower-russian'</code>, <code>'upper-ukrainian'</code>…). Também aceita as grafias usadas em outras seções (<code>'decimal'</code>, <code>'roman-lower'</code>, <code>'i'</code>…; veja <a href="/pt/docs/configuration-page-layout#grafias-dos-formatos-de-numeração">Grafias dos formatos de numeração</a>). Um valor desconhecido recai em algarismos arábicos e gera um aviso.</td>
     </tr>
     <tr>
       <td><code>prefix</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Texto composto antes do número, no estilo do separador: com <code>'（'</code> aqui e <code>'）'</code> como separador, uma lista chinesa fica （一）, （二）. Quando o separador é desenhado como um trecho à parte, o prefixo também é, logo antes do número.</td>
+      <td>Texto inserido antes do número, composto com o mesmo estilo do separador. Por exemplo, com <code>'（'</code> aqui e <code>'）'</code> no separador, uma lista em chinês fica （一）, （二）. Quando o separador é desenhado como um trecho à parte, o prefixo acompanha esse tratamento logo antes do número.</td>
     </tr>
     <tr>
       <td><code>separator</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>Caractere colocado entre o número e o texto, normalmente <code>'.'</code> ou <code>')'</code>.</td>
+      <td>Caractere colocado entre o número e o texto — em geral <code>'.'</code> ou <code>')'</code>.</td>
     </tr>
     <tr>
       <td><code>separatorFontFamily</code></td>
       <td><code>string</code></td>
       <td>herda <code>fontFamily</code></td>
-      <td>Fonte do separador. Quando algum estilo do separador difere do estilo do número, o separador é desenhado como um trecho à parte depois do número (alinhado à direita); por exemplo, <code>1</code> em Optima Bold preto seguido de <code>•</code> em DIN Pro Bold azul.</td>
+      <td>Família tipográfica do separador. Sempre que algum atributo visual do separador difere do número, ele é desenhado como trecho independente após o número (alinhado à direita) — por exemplo, <code>1</code> em Optima Bold preto seguido de <code>•</code> em DIN Pro Bold azul.</td>
     </tr>
     <tr>
       <td><code>separatorFontWeight</code></td>
       <td><code>number</code></td>
       <td>herda <code>fontWeight</code></td>
-      <td>Peso do separador (100–900).</td>
+      <td>Peso tipográfico do separador (100–900).</td>
     </tr>
     <tr>
       <td><code>separatorItalic</code></td>
       <td><code>boolean</code></td>
       <td>herda <code>italic</code></td>
-      <td>Renderiza o separador em itálico.</td>
+      <td>Compõe o separador em itálico.</td>
     </tr>
     <tr>
       <td><code>separatorColor</code></td>
       <td><code>ColorValue</code></td>
       <td>herda <code>color</code></td>
-      <td>Cor do separador. As referências à paleta são respeitadas.</td>
+      <td>Cor do separador. Referências à paleta são respeitadas.</td>
     </tr>
     <tr>
       <td><code>separatorGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Espaço entre o número e o separador. O texto do item continua começando a <code>gap</code> do separador.</td>
+      <td>Espaço entre o número e o separador. O texto do item continua começando a uma distância <code>gap</code> após o separador.</td>
     </tr>
     <tr>
       <td><code>numberFontSize</code></td>
@@ -302,13 +304,13 @@ A propriedade `orderedLists` controla as listas numeradas (`1.`, `2)` etc.). Sã
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>Espaço horizontal entre o número e o texto do item.</td>
+      <td>Espaço horizontal entre o rótulo numérico e o texto do item.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Recuo base do nível 1; os níveis mais profundos partem do início do texto do nível pai, a menos que tenham um valor próprio.</td>
+      <td>Recuo base do nível 1; os níveis internos partem do início do texto do nível pai, a menos que tenham valor próprio.</td>
     </tr>
     <tr>
       <td><code>numberVerticalOffset</code></td>
@@ -320,52 +322,52 @@ A propriedade `orderedLists` controla as listas numeradas (`1.`, `2)` etc.). Sã
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Espaço antes e depois da lista como um todo.</td>
+      <td>Espaço antes e depois da lista inteira.</td>
     </tr>
     <tr>
       <td><code>itemSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 em</code></td>
-      <td>Espaço vertical extra entre os itens. Em volta de uma lista aninhada num item de outra, vale o espaçamento da lista externa dos dois lados, antes do primeiro item da lista aninhada e depois do último (até o postext 1.4 o item depois de uma lista aninhada recebia o espaçamento da lista aninhada).</td>
+      <td>Espaço vertical extra entre os itens. Em torno de uma lista aninhada dentro de outra, vale o espaçamento da lista externa antes do primeiro item interno e depois do último (até o postext 1.4, o item posterior herdava o espaçamento da lista interna).</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Arredonda para cima o espaço acima da lista para que o primeiro número fique na grade de linhas de base, como o texto sob um título; <code>marginTop</code> passa então a ser um mínimo. O fim de uma lista devolve o fluxo à grade de qualquer forma; por isso, com <code>itemSpacing</code> em 0, todos os itens se alinham com o texto da coluna ao lado. Desligado por padrão, como até o postext 1.4: uma <code>marginTop</code> que não é um número inteiro de linhas deixa os itens fora da grade até a lista terminar. As listas dentro de boxes, cujo interior fica fora da grade, não são afetadas.</td>
+      <td>Arredonda para cima o espaço acima da lista para assentar o primeiro número na grade de linhas de base, como ocorre após um título; <code>marginTop</code> funciona então como mínimo. Ao terminar a lista, o fluxo retorna à grade de qualquer forma — logo, com <code>itemSpacing</code> em <code>0</code>, os itens alinham-se à coluna vizinha. Desligado por padrão (como até o postext 1.4): uma <code>marginTop</code> que não seja múltipla da entrelinha tira os itens da grade até a lista acabar. Listas dentro de boxes não são afetadas.</td>
     </tr>
     <tr>
       <td><code>numberWidth</code></td>
       <td><code>'run' | 'level' | 'item'</code></td>
       <td><code>'run'</code></td>
-      <td>A largura da coluna de números de um item, que define onde o texto dele começa; os números ficam alinhados à direita nela. <code>'run'</code>: o número mais largo da própria sequência do item, isto é, os itens de uma mesma profundidade sem nada além de itens mais profundos entre eles. Uma figura, um parágrafo ou um boxe entre dois itens inicia uma nova sequência; por isso, <code>ii)</code> depois de uma tabela pode começar o texto um pouco mais à direita que <code>i)</code> antes dela, e uma lista de nove itens compõe o texto mais à esquerda que uma lista de doze. <code>'level'</code>: o número mais largo na profundidade do item em todo o documento (o capítulo, num livro), de modo que todas as listas, e todas as partes de uma lista interrompida, começam o texto no mesmo lugar, como já fazem os recuos dos níveis mais profundos. <code>'item'</code>: o número do próprio item, de modo que o texto de cada item começa um <code>gap</code> depois do próprio rótulo: <span lang="ja" className="font-body">第九條</span> e <span lang="ja" className="font-body">第十一條</span> são seguidos pelo mesmo espaço, e os textos deles começam em lugares diferentes, como o Diário Oficial japonês imprime os artigos de uma lei. As linhas seguintes obedecem a <code>hangingIndent</code>: com <code>false</code> voltam ao recuo da lista, com <code>true</code> ficam alinhadas sob o texto do próprio item. O recuo de um nível mais profundo continua sendo um só valor por nível. Desde o postext 1.28.</td>
+      <td>Define a largura da coluna reservada aos números (que determina onde o texto começa). Em <code>'run'</code>, usa o número mais largo daquela sequência contínua — isto é, itens da mesma profundidade sem parágrafos, figuras ou boxes no meio. Por isso, um trecho <code>ii)</code> após uma tabela pode deslocar o texto ligeiramente mais à direita que <code>i)</code> antes dela, e uma lista de doze itens recua mais o texto do que uma de nove. Em <code>'level'</code>, usa o número mais largo dessa profundidade em todo o documento (o capítulo, num livro), alinhando todas as listas e retomadas no mesmo eixo, como já fazem os recuos de níveis internos. Em <code>'item'</code>, a largura acompanha o próprio rótulo do item, de modo que o texto começa sempre a exatos <code>gap</code> dele: <span lang="ja" className="font-body">第九條</span> e <span lang="ja" className="font-body">第十一條</span> recebem o mesmo espaçamento e iniciam o texto em pontos distintos, no estilo do Diário Oficial japonês ao compor artigos de lei. As linhas dobradas seguem <code>hangingIndent</code> (<code>false</code> volta ao recuo da lista; <code>true</code> alinha sob o texto daquele item). O recuo de um nível mais profundo continua único por nível. Disponível desde o postext 1.28.</td>
     </tr>
     <tr>
       <td><code>numberAlign</code></td>
       <td><code>'end' | 'start'</code></td>
       <td><code>'end'</code></td>
-      <td>Como um número fica na coluna. <code>'end'</code>: junto ao texto, de modo que os números de uma sequência terminam na mesma posição e <code>9.</code> e <code>10.</code> ficam alinhados pelo ponto. <code>'start'</code>: no início da coluna (a esquerda numa página da esquerda para a direita, a direita numa da direita para a esquerda, o alto da linha em texto vertical), de modo que rótulos de comprimentos diferentes começam na mesma posição, como os artigos de uma lei (<span lang="ja" className="font-body">第九條</span>, <span lang="ja" className="font-body">第十一條</span>). A coluna mantém a largura que <code>numberWidth</code> lhe dá; por isso, o texto dos itens começa no mesmo lugar nos dois casos. Com um separador de estilo próprio, o separador segue o número. Desde o postext 1.26. Com <code>numberWidth: 'item'</code>, a coluna é o próprio número, e os dois valores compõem a mesma lista.</td>
+      <td>Controla o alinhamento do número dentro da coluna definida por <code>numberWidth</code>. Em <code>'end'</code>, encosta no texto para que os rótulos terminem juntos — alinhando <code>9.</code> e <code>10.</code> pelo ponto. Em <code>'start'</code>, alinha ao início da coluna (à esquerda em escrita da esquerda para a direita, à direita em RTL, no alto da linha em texto vertical), fazendo rótulos de tamanhos distintos começarem na mesma posição, como artigos legais (<span lang="ja" className="font-body">第九條</span>, <span lang="ja" className="font-body">第十一條</span>). Como a coluna mantém a largura dada por <code>numberWidth</code>, o texto começa no mesmo ponto nos dois modos; se houver um separador com estilo próprio, ele acompanha o número. Com <code>numberWidth: 'item'</code>, ambos produzem o mesmo resultado. Disponível desde o postext 1.26.</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>As linhas quebradas se alinham com o primeiro caractere do texto, e não sob o número.</td>
+      <td>Alinha as linhas seguintes do item ao primeiro caractere do texto, e não sob o número.</td>
     </tr>
     <tr>
       <td><code>levels</code></td>
       <td><code>OrderedListLevelConfig[]</code></td>
       <td>—</td>
-      <td>Valores próprios de cada profundidade, para os níveis 1–5.</td>
+      <td>Sobrescritas por profundidade para os níveis 1 a 5.</td>
     </tr>
   </tbody>
 </table>
 
 ### Substituições por nível (listas numeradas)
 
-Cada entrada de `levels` pode substituir `numberFormat`, `prefix`, `separator`, `fontFamily`, `fontSize`, `color`, `fontWeight`, `italic`, `indent`, `verticalOffset` e o estilo do separador (`separatorFontFamily`, `separatorFontWeight`, `separatorItalic`, `separatorColor`, `separatorGap`); vale a mesma cascata de recuos das listas com marcadores. O estilo do separador de um nível herda o estilo do número desse mesmo nível, a menos que o ajuste do separador para a lista inteira esteja definido.
+Cada entrada de `levels` pode substituir `numberFormat`, `prefix`, `separator`, `fontFamily`, `fontSize`, `color`, `fontWeight`, `italic`, `indent`, `verticalOffset` e os ajustes do separador (`separatorFontFamily`, `separatorFontWeight`, `separatorItalic`, `separatorColor`, `separatorGap`), obedecendo à mesma cascata de recuos das listas com marcadores. O separador de um nível herda o estilo do número desse próprio nível, salvo se houver uma configuração global de separador para a lista.
 
-**Alinhamento à direita.** O pipeline mede o número formatado mais largo de uma sequência e recua todos os itens dessa sequência para que os números se alinhem pela borda direita. Numa lista de dez itens renderizada como `1.` – `10.`, os números de um dígito recebem preenchimento à esquerda para que o separador fique na mesma coluna.
+**Alinhamento à direita.** O motor mede o rótulo formatado mais largo da sequência e reserva espaço à esquerda para que os separadores coincidam na mesma coluna. Numa lista de `1.` a `10.`, os algarismos simples recebem esse respiro à esquerda para manter o alinhamento impecável pelos pontos.
 
 ```ts
 orderedLists: {
@@ -378,7 +380,7 @@ orderedLists: {
 }
 ```
 
-Isso produz a mistura aninhada clássica:
+Esse ajuste gera a hierarquia aninhada clássica:
 
 ```
 1. First item
@@ -388,7 +390,7 @@ Isso produz a mistura aninhada clássica:
 2. Second item
 ```
 
-A hierarquia dos documentos chineses (GB/T 15834—2011, Anexo B.3) tem cinco níveis: 一、, depois （一）, depois 1., depois （1） e depois ①:
+Já a hierarquia tradicional de documentos chineses (GB/T 15834—2011, Anexo B.3) emprega cinco níveis distintos — 一、, depois （一）, 1., （1） e ①:
 
 ```ts
 orderedLists: {
@@ -405,23 +407,23 @@ orderedLists: {
 
 ## Matemática
 
-A propriedade `math` controla como são analisadas e renderizadas as fórmulas LaTeX entre os delimitadores `$...$` (em linha) e `$$...$$` (em destaque). O motor por trás é o MathJax (o pacote `mathjax-full`) no modo de saída SVG, rasterizado no canvas e incorporado como glifos escaláveis no PDF.
+Publicações científicas, apostilas e textos técnicos exigem equações com o mesmo rigor tipográfico do texto corrido. A propriedade `math` controla como são analisadas e compostas as fórmulas LaTeX escritas entre `$...$` (em linha) e `$$...$$` (em destaque). O motor por trás é o MathJax (`mathjax-full`) em modo SVG, que é rasterizado no canvas e incorporado como glifos vetoriais escaláveis no PDF.
 
 ```ts
 interface MathConfig {
-  enabled?: boolean;        // Renderiza o LaTeX. Com false, os trechos passam como TeX literal.
-  fontSizeScale?: number;   // × o tamanho do texto ao redor (o tamanho do corpo nas fórmulas em destaque).
+  enabled?: boolean;        // Renderiza o LaTeX. Com false, os trechos aparecem como TeX literal.
+  fontSizeScale?: number;   // Multiplicador sobre o tamanho do texto ao redor (ou do corpo nas fórmulas em destaque).
   color?: ColorValue;       // Cor das fórmulas; herda a cor do corpo se omitida.
   marginTop?: Dimension;    // Espaço acima dos blocos de fórmula em destaque.
   marginBottom?: Dimension; // Espaço mínimo abaixo; o ajuste à grade de linhas de base pode aumentá-lo.
-  indentAfterDisplay?: boolean; // Recua um parágrafo que vem depois de uma fórmula em destaque.
-  keepWithLeadIn?: boolean; // Mantém uma fórmula em destaque com a linha que a introduz.
-  equationNumbering?: {      // Numera as fórmulas em destaque que levam um \label.
+  indentAfterDisplay?: boolean; // Recua o parágrafo que vem logo após uma fórmula em destaque.
+  keepWithLeadIn?: boolean; // Mantém a fórmula em destaque na mesma coluna da linha que a introduz.
+  equationNumbering?: {      // Numera as fórmulas em destaque que trazem um \label.
     enabled?: boolean;           // padrão true
     numberingTemplate?: string;  // '{n}'; '{h1}.{n}' numera por capítulo
     resetOn?: ResourceCounterReset; // 'never' | 'h1' … 'h6'
     counterFormat?: ResourceCounterFormat; // 'decimal'
-    format?: string;             // '({n})': o que a fórmula e \eqref imprimem
+    format?: string;             // '({n})': formato impresso na equação e em \eqref
   };
 }
 ```
@@ -440,61 +442,61 @@ interface MathConfig {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Com false, os trechos `$...$` e `$$...$$` continuam sendo analisados (por isso os avisos de delimitador não fechado continuam aparecendo), mas são renderizados como o código TeX literal. Útil quando o conteúdo contém cifrões de propósito ou quando você quer desativar por completo a renderização de fórmulas.</td>
+      <td>Com <code>false</code>, os trechos <code>$...$</code> e <code>$$...$$</code> continuam sendo analisados (mantendo os avisos de delimitadores não fechados), mas aparecem como código TeX literal. Útil quando o texto usa cifrões de forma literal ou quando você quer desativar a composição matemática por completo.</td>
     </tr>
     <tr>
       <td><code>fontSizeScale</code></td>
       <td><code>number</code></td>
       <td><code>1.0</code></td>
-      <td>Multiplicador aplicado ao tamanho do texto ao redor antes da renderização: um em da fonte TeX da fórmula é esse tamanho × `fontSizeScale`, ou seja, `bodyText.fontSize` numa fórmula em destaque e nas fórmulas em linha do texto do corpo, e o tamanho do bloco que as contém nas fórmulas em linha de um título, de um estilo de parágrafo, de uma legenda ou do corpo de um boxe. 1,0 iguala o texto ao redor; valores entre 0,9 e 1,1 são comuns quando a fonte matemática parece um pouco maior ou menor que a fonte do texto. **Mudou no postext 1.5:** até a 1.4 as fórmulas saíam cerca de 13% maiores que isso (veja abaixo).</td>
+      <td>Multiplicador aplicado ao tamanho do texto ao redor antes da composição: um <code>em</code> da fonte TeX da fórmula equivale a esse tamanho × <code>fontSizeScale</code> — ou seja, toma <code>bodyText.fontSize</code> nas fórmulas em destaque e em linha no texto corrido, e o tamanho do respectivo bloco quando inserida em um título, estilo de parágrafo, legenda ou boxe. O valor <code>1.0</code> iguala o corpo ao redor; ajustes entre <code>0.9</code> e <code>1.1</code> são comuns para equilibrar opticamente a fonte matemática com a fonte do texto. <strong>Mudou no postext 1.5:</strong> até a 1.4, as fórmulas saíam cerca de 13% maiores que isso (veja abaixo).</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>herda a cor do corpo</td>
-      <td>Cor da fórmula renderizada. Omita para herdar `bodyText.color`. Defina explicitamente quando quiser as fórmulas numa cor diferente da do texto, por exemplo igual ao destaque de um título.</td>
+      <td>Cor das fórmulas renderizadas. Omita para herdar <code>bodyText.color</code>, ou defina uma cor própria caso queira destacar equações com a cor dos títulos, por exemplo.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Espaço acima de um bloco de fórmula em destaque. Ignorado nas fórmulas em linha.</td>
+      <td>Espaço acima de um bloco de fórmula em destaque. Ignorado em fórmulas em linha.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.8em</code></td>
-      <td>Espaço abaixo de um bloco de fórmula em destaque. É um **mínimo**: o ajuste à grade pode aumentá-lo para que a próxima linha de base caia numa linha da grade (quer <code>page.baselineGrid</code> desenhe a grade, quer não).</td>
+      <td>Espaço abaixo de um bloco de fórmula em destaque. Funciona como <strong>mínimo</strong>: o ajuste à grade de linhas de base pode ampliá-lo para que a linha seguinte caia na grade (esteja <code>page.baselineGrid</code> visível ou não).</td>
     </tr>
     <tr>
       <td><code>indentAfterDisplay</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Recua a primeira linha de um parágrafo que vem depois de uma fórmula em destaque, como em qualquer outro parágrafo. <code>false</code> compõe sem recuo todo parágrafo logo depois de uma fórmula em destaque, como continuação da frase que a fórmula interrompeu (“onde <em>L</em> é…”). Uma fórmula escrita dentro de um parágrafo (sem linha em branco acima nem abaixo dela) é sempre seguida sem recuo: o texto abaixo do seu <code>$$</code> de fechamento continua esse parágrafo e nunca recebe recuo (veja <a href="/pt/docs/document-format-inline#fórmulas-matemáticas">Fórmulas matemáticas</a>).</td>
+      <td>Recua a primeira linha de um parágrafo que vem após uma fórmula em destaque, seguindo a regra dos demais parágrafos. Com <code>false</code>, esse parágrafo começa sem recuo, ideal para continuações naturais de frase (“onde <em>L</em> representa…”). Fórmulas escritas dentro de um mesmo parágrafo (sem linha em branco acima ou abaixo) nunca recebem recuo após o <code>$$</code> de fechamento, pois o texto seguinte continua o mesmo parágrafo (veja <a href="/pt/docs/document-format-inline#fórmulas-matemáticas">Fórmulas matemáticas</a>).</td>
     </tr>
     <tr>
       <td><code>keepWithLeadIn</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Mantém uma fórmula em destaque na coluna da linha que a introduz: a penalidade predisplay do TeX. Quando a fórmula não cabe abaixo da última linha do parágrafo anterior, essa linha vai para a coluna ou página seguinte junto com a fórmula; quando as linhas deixadas para trás seriam menos que <code>bodyText.widowMinLines</code> (menos que uma quando <code>bodyText.avoidWidows</code> está desligado), um parágrafo que começa nessa coluna passa inteiro adiante (com os títulos que fecham a coluna acima dele, conforme <code>headings.keepWithNext</code>). A linha levada fica sozinha no alto da coluna seguinte, independentemente do que a regra de órfãs peça. Com <code>false</code> só a fórmula passa adiante, e a linha que a introduz pode fechar a coluna acima ou ficar sobre uma figura que encabeça a seguinte.</td>
+      <td>Mantém a fórmula em destaque na mesma coluna da linha que a introduz (equivalente à penalidade <em>predisplay</em> do TeX). Se a equação não couber sob a última linha do parágrafo anterior, essa linha passa junto com ela para a coluna ou página seguinte; se sobrarem menos linhas do que <code>bodyText.widowMinLines</code> (ou menos de uma quando <code>bodyText.avoidWidows</code> está desligado), um parágrafo iniciado naquela coluna passa inteiro adiante — levando consigo títulos protegidos por <code>headings.keepWithNext</code>. A linha deslocada pode ficar sozinha no alto da nova coluna, independentemente da regra de órfãs. Com <code>false</code>, apenas a fórmula avança, deixando a linha introdutória no pé da coluna ou sobre uma figura no topo da próxima.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se uma fórmula destacada assenta na grade de base: o fluxo volta a ela sob a fórmula. <code>false</code> mantém as margens exatas. No Sandbox: <strong>Voltar à grade após as fórmulas</strong>.</td>
+      <td>Define se o fluxo retorna à grade de linhas de base logo abaixo da fórmula em destaque. Com <code>false</code>, preserva exatamente as margens configuradas. No Sandbox: <strong>Voltar à grade após as fórmulas</strong>.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Começa uma fórmula destacada numa linha da grade: o espaço acima é arredondado até a próxima, seja qual for o fim do bloco anterior. Desligado por padrão. No Sandbox: <strong>Começar as fórmulas numa linha da grade</strong>.</td>
+      <td>Inicia toda fórmula em destaque diretamente sobre uma linha da grade, arredondando para cima o espaço anterior independentemente de onde o bloco prévio terminou. Desligado por padrão. No Sandbox: <strong>Começar as fórmulas numa linha da grade</strong>.</td>
     </tr>
     <tr>
       <td><code>equationNumbering</code></td>
       <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
       <td><code>true</code>, <code>'&#123;n&#125;'</code>, <code>'never'</code>, <code>'decimal'</code>, <code>'(&#123;n&#125;)'</code></td>
-      <td>Como são numeradas as fórmulas em destaque que levam um <code>\label</code> (veja <em>Equações numeradas</em> abaixo). <code>numberingTemplate</code>, <code>resetOn</code> e <code>counterFormat</code> funcionam como os de um tipo de recurso: <code>'&#123;h1&#125;.&#123;n&#125;'</code> com <code>resetOn: 'h1'</code> numera (2.1), (2.2)… por capítulo, e <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> com <code>'h2'</code>, por seção. <code>format</code> é o número tal como a fórmula e <code>\eqref</code> o imprimem, com <code>&#123;n&#125;</code> no lugar do número: <code>'[&#123;n&#125;]'</code> compõe [3]. <code>enabled: false</code> não numera nada: um <code>\label</code> é descartado, e uma referência a ele imprime a página. Um token também aceita um estilo depois de dois-pontos (<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>: (A.1) num apêndice com letra).</td>
+      <td>Controla a numeração das fórmulas em destaque que contêm um <code>\label</code> (veja <em>Equações numeradas</em> abaixo). <code>numberingTemplate</code>, <code>resetOn</code> e <code>counterFormat</code> seguem o mesmo padrão de um tipo de recurso: <code>'&#123;h1&#125;.&#123;n&#125;'</code> com <code>resetOn: 'h1'</code> numera (2.1), (2.2)… por capítulo, enquanto <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> com <code>'h2'</code> numera por seção. <code>format</code> define o rótulo impresso junto à equação e em <code>\eqref</code>, substituindo <code>&#123;n&#125;</code>: <code>'[&#123;n&#125;]'</code> produz [3]. Com <code>enabled: false</code>, nenhum número é gerado (um <code>\label</code> é descartado e referências a ele imprimem apenas a página). Um token também aceita estilo após dois-pontos (<code>'&#123;h1:A&#125;.&#123;n&#125;'</code> gera (A.1) num apêndice com letras).</td>
     </tr>
   </tbody>
 </table>
@@ -509,43 +511,57 @@ math: {
 }
 ```
 
-**Tamanho das fórmulas, alterado no postext 1.5.** O MathJax dá a caixa de uma fórmula em `ex`, e um `ex` da fonte TeX dele equivale a 0,442 em. Até o postext 1.4 o motor o tomava como meio em, de modo que toda fórmula era composta cerca de 13% maior que `bodyText.fontSize × fontSizeScale`. Agora as fórmulas saem no tamanho documentado, e as linhas e páginas com fórmulas são diagramadas de novo. Uma configuração escrita em código para a 1.4 mantém o tamanho de fórmula da 1.4 se passar por `pinLegacyMathSize`, de `postext/bundle`, uma única vez, tal como foi escrita:
+**Tamanho das fórmulas, alterado no postext 1.5.** O MathJax entrega a caixa de cada fórmula em `ex`, e um `ex` na fonte TeX equivale a `0,442 em`. Até o postext 1.4, o motor considerava `1 ex` igual a meio `em`, fazendo toda expressão sair cerca de 13% maior do que `bodyText.fontSize × fontSizeScale`. A partir da 1.5, as fórmulas respeitam o tamanho documentado, o que pode alterar quebras de linha e paginação em obras antigas. Se você tem uma configuração escrita para a 1.4 e quer manter exatamente o tamanho original das fórmulas, passe-a uma única vez por `pinLegacyMathSize` (de `postext/bundle`):
 
 ```ts
 import { pinLegacyMathSize } from 'postext/bundle';
 
-config = pinLegacyMathSize(config); // as fórmulas, e o espaço em volta das fórmulas em destaque, como a 1.4 as compunha
+config = pinLegacyMathSize(config); // preserva o tamanho e as margens das fórmulas como na 1.4
 ```
 
-Outras mudanças de regras na 1.5 também podem mexer nas páginas dela: as quebras dos títulos, o espaço em volta de uma figura em linha (no texto corrido e nos boxes), as marcas em linha dos títulos, o tamanho das capitulares, o espaço reservado sob uma linha terminada em dois-pontos para a lista que ela introduz, as linhas que o corte de um boxe deixa de um parágrafo ou de um item de lista, as quebras de linha depois de um travessão, a quebra do texto em bandeira, a divisão de um parágrafo sob um título, as quebras de linha depois do hífen de uma palavra composta e o espaço sob um contêiner `:::paragraphs`. `migrateConfig`, executado uma vez com o markdown que a configuração diagrama, fixa as que esse texto precisa, o tamanho das fórmulas incluído (veja [Pacotes escritos pelo postext 1.4 ou anterior](/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior)):
+Outras mudanças de regras introduzidas na 1.5 também podem influenciar a paginação: quebras de títulos, espaçamento ao redor de figuras em linha (no texto corrido e em boxes), marcações em linha nos títulos, tamanho das capitulares, espaço reservado sob linhas terminadas em dois-pontos para a lista seguinte, linhas deixadas por cortes de boxes em parágrafos ou listas, quebras após travessões, composição de texto em bandeira, divisão de parágrafos sob títulos, quebras após hifens em palavras compostas e espaçamento sob contêineres `:::paragraphs`. Executar `migrateConfig` uma única vez junto com o Markdown do livro fixa automaticamente todas as regras que aquele conteúdo utiliza — inclusive o tamanho das fórmulas (veja [Pacotes escritos pelo postext 1.4 ou anterior](/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior)):
 
 ```ts
 import { migrateConfig } from 'postext/bundle';
 
-config = migrateConfig(config, undefined, { content: markdown }); // quebras de títulos, fórmulas, espaços em linha, marcas de títulos, capitulares, linhas com dois-pontos, cortes de boxes, quebras após travessão, quebras de compostos, texto em bandeira, divisões sob um título e espaço dos contêineres como a 1.4 os compunha
+config = migrateConfig(config, undefined, { content: markdown }); // preserva as regras de diagramação da 1.4 usadas pelo texto
 ```
 
-Isso evita o que essas mudanças de regras moveriam, mas não preserva todas as páginas da 1.4. A versão 1.5 também corrige bugs de diagramação, e não há como fixar uma correção: uma configuração antiga a recebe como uma nova, e por isso uma página afetada por ela ainda pode mudar. Entre elas: um título na largura da página sem design próprio é medido na largura da página e composto na entrelinha do nível dele; nada é reservado sob a linha de base de uma capitular num design de título; uma capitular toma a cor de paleta da seção e é composta mesmo num texto de design cujo `overflow` não é `'wrap'`, que então quebra linhas; um parágrafo num boxe pinta o tracking com que foi medido; um boxe dividido mantém a coluna do ícone em todos os fragmentos; uma linha de boxe que esticaria os espaços além de 3× é composta em bandeira, como no texto corrido; o mecanismo de parágrafo frouxo nunca compõe uma linha justificada mais larga do que `maxWordSpacing` permite; um boxe flutuante mantém uma `marginBottom` (numa faixa superior) ou uma `marginTop` (numa faixa inferior) maior que o espaço entre flutuantes; um texto de design centralizado ou alinhado à direita com tracking (um cabeço, o título de uma abertura) é posicionado pelas letras, sem o tracking depois da última; sob uma abertura na largura da página, o texto que abre a segunda coluna começa onde começaria o texto logo abaixo da abertura, também quando um título segue a abertura; os pontos do sumário param antes do número de página numa fonte cujo kerning afasta uma sequência de pontos; um cabeço lê um título tal como foi escrito, sem espaço onde uma das linhas dele termina depois de um hífen ou de um travessão ou dentro de uma palavra cortada por largura (`MEDIOAMBIENTALES`, não `MEDIOAMBIENTALE S`), e o `{titleText}` de um design de título o lê do mesmo jeito (`thousand-colour`, não `thousand- colour`); um texto ancorado no pé ou no meio da faixa de um design de título mantém a faixa alta o bastante para contê-lo, de modo que ele não sobe mais sobre o texto acima do título; uma palavra mais larga que a própria linha, cortada junto a um hífen que ela mesma tem, é cortada depois desse hífen e não recebe um segundo; o item depois de uma lista aninhada noutra recebe o `itemSpacing` da própria lista, não o da lista aninhada; e o resto de uma palavra cortada por ser mais larga que a própria linha mantém os próprios pontos de quebra, de modo que um endereço web continua quebrando nas junções, e uma palavra composta, nos hifens, em vez de nas sílabas do dicionário.
+Isso impede deslocamentos causados por mudanças de regras, embora não congele páginas afetadas por correções de bugs da versão 1.5 — pois correções se aplicam igualmente a configurações antigas e novas. Entre as correções da 1.5 estão:
 
-`pinLegacyMathSize` multiplica a escala por 1,1312 (0,5 ÷ 0,442) e divide pelo mesmo fator as margens das fórmulas em destaque em `em`. Só a escala não basta para um livro com fórmulas em destaque: as margens delas são medidas relativas ao tamanho da própria fórmula; por isso, cresceriam os mesmos 13% e empurrariam para baixo o texto abaixo delas. Escritos por extenso para as margens padrão, os três valores são:
+- Um título em largura de página sem design próprio agora é medido na largura da página e composto na entrelinha do seu nível.
+- Nada é reservado sob a linha de base de uma capitular em um design de título; além disso, a capitular herda a cor de paleta da seção e é composta mesmo em textos de design cujo `overflow` não é `'wrap'`, que então passam a quebrar linhas.
+- Parágrafos dentro de boxes passam a pintar com o mesmo *tracking* usado na medição; boxes divididos mantêm a coluna de ícone em todos os fragmentos; e linhas de boxe que esticariam os espaços além de 3× passam a ser compostas em bandeira, como no texto corrido.
+- O mecanismo de parágrafo frouxo nunca compõe uma linha justificada mais larga que `maxWordSpacing`.
+- Um boxe flutuante preserva `marginBottom` (em faixa superior) ou `marginTop` (em faixa inferior) quando maior que o espaçamento entre flutuantes.
+- Um texto de design centralizado ou alinhado à direita com *tracking* (como cabeços ou títulos de abertura) é posicionado pelas letras reais, sem somar o *tracking* após o último caractere.
+- Sob uma abertura em largura de página, a segunda coluna começa na mesma altura do texto logo abaixo da abertura, mesmo quando um título vem logo em seguida.
+- Os pontos condutores do sumário param antes do número de página mesmo em fontes cujo *kerning* afasta sequências de pontos.
+- Um cabeço lê o título tal como foi escrito, sem inserir espaço quando uma linha termina em hífen, travessão ou palavra partida por largura (`MEDIOAMBIENTALES`, não `MEDIOAMBIENTALE S`); o `{titleText}` de um design de título segue a mesma regra (`thousand-colour`, não `thousand- colour`).
+- Textos ancorados no pé ou no centro da faixa de um design de título mantêm a faixa com altura suficiente para contê-los, evitando invasão sobre o texto anterior.
+- Uma palavra mais larga que a coluna, ao ser partida junto a um hífen próprio, quebra depois desse hífen sem acrescentar um segundo.
+- O item que sucede uma lista aninhada recebe o `itemSpacing` da lista principal, e não o da lista interna.
+- O restante de uma palavra partida por largura preserva seus pontos naturais de quebra: endereços web continuam quebrando nas junções e palavras compostas nos hifens, em vez das sílabas do dicionário.
+
+Na prática, `pinLegacyMathSize` multiplica a escala por `1,1312` (`0,5 ÷ 0,442`) e divide pelo mesmo fator as margens em `em` das fórmulas em destaque. Ajustar só a escala não bastaria, pois margens relativas em `em` acompanhariam o aumento de 13% e empurrariam o texto abaixo. Para as margens padrão, os valores equivalentes por extenso ficam assim:
 
 ```ts
 math: {
   fontSizeScale: 1.131,
   marginTop: { value: 0.7072, unit: 'em' },
   marginBottom: { value: 0.7072, unit: 'em' },
-} // fórmulas do tamanho que a 1.4 compunha, com o espaço que a 1.4 deixava em volta
+} // tamanho e margens equivalentes à composição da 1.4
 ```
 
-Quando a configuração vem de um armazenamento, o motor reconhece que ela é antiga e faz isso por você: `openBundle` / `readBundle` num pacote `.postext` escrito antes da 1.5 (veja [Pacotes escritos pelo postext 1.4 ou anterior](/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior)), e o Sandbox nos livros, na cópia de trabalho e nos arquivos `postext-config.json` salvos naquela época (veja **Sandbox → Persistência**). Eles são lidos por meio de `migrateConfig`, que fixa o tamanho (`pinLegacyMathSize`): `fontSizeScale` passa a ser a escala guardada (1 quando não definida) × 1,1312, e uma margem de fórmula em destaque em `em` ou `rem` (uma medida do tamanho da própria fórmula) é dividida pelo mesmo fator, de modo que o espaço em volta de uma fórmula em destaque fica como a 1.4 o deixava (os 0,8 em padrão passam a 0,7072 em). Uma margem numa unidade de página (`pt`, `mm`…) fica como está, assim como uma configuração com `enabled: false` ou uma cujo livro não tem nenhum `$`. O livro antigo é então diagramado como a 1.4 o diagramava, e a seção `math` dele mostra o tamanho em que ele é composto. Para compor esse livro no tamanho atual, redefina esses valores: **Fórmulas → Escala de tamanho**, *Margem acima (destaque)* e *Margem abaixo (destaque)* no Sandbox, ou em código:
+Ao carregar arquivos antigos salvos em disco, o Postext detecta automaticamente a versão e faz essa conversão para você: tanto `openBundle` / `readBundle` em pacotes `.postext` anteriores à 1.5 (veja [Pacotes escritos pelo postext 1.4 ou anterior](/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior)) quanto o Sandbox ao abrir livros, cópias de trabalho e arquivos `postext-config.json` daquela época (veja **Sandbox → Persistência**). Eles passam por `migrateConfig`, que ajusta `fontSizeScale` (multiplicando o valor salvo — ou `1`, se omitido — por `1,1312`) e divide por esse fator qualquer margem de destaque em `em` ou `rem` (`0,8 em` vira `0,7072 em`). Margens em unidades absolutas (`pt`, `mm`…), configurações com `enabled: false` ou livros sem nenhum `$` permanecem intactos. Assim o livro antigo preserva exatamente a mancha gráfica da 1.4, exibindo na seção `math` o tamanho real em uso. Para atualizá-lo ao padrão atual, basta redefinir **Fórmulas → Escala de tamanho**, *Margem acima (destaque)* e *Margem abaixo (destaque)* no Sandbox, ou via código:
 
 ```ts
 math: { ...config.math, fontSizeScale: 1, marginTop: undefined, marginBottom: undefined } // tamanho e margens atuais
 ```
 
-**Equações numeradas.** Uma fórmula em destaque com número ocupa toda a medida (a coluna, ou a largura interna do boxe em que está): a equação fica centralizada e o número, alinhado à direita na linha da equação, em cada linha numerada de um `align`. O número vem de um `\label{eq:x}` (desde o postext 1.19): as fórmulas rotuladas, e as linhas rotuladas de um `align`, `gather`, `alignat`, `flalign` ou `eqnarray`, são numeradas em ordem de leitura com `equationNumbering`, a menos que uma linha diga `\nonumber` ou `\notag`. Ambientes como `equation` não são numerados por si sós: uma fórmula sem rótulo não tem número. `\tag{…}` imprime o rótulo que você der, entre parênteses, e `\tag*{…}`, tal como foi escrito; nenhum dos dois é contado, e um `\label` ao lado de um deles lhe dá um nome que as referências podem usar. Uma equação numerada mais larga que a medida transborda para a direita, como qualquer fórmula em destaque. (Até o postext 1.4 uma fórmula com `\tag` não era desenhada; até a 1.18 só `\tag` numerava uma fórmula.)
+**Equações numeradas.** Uma fórmula em destaque numerada ocupa toda a medida disponível (a largura da coluna ou do boxe que a contém): a equação fica centralizada e o número aparece alinhado à direita na mesma linha — e em cada linha numerada dentro de um bloco `align`. A numeração nasce de `\label{eq:x}` (desde o postext 1.19): toda fórmula rotulada — bem como linhas rotuladas de `align`, `gather`, `alignat`, `flalign` ou `eqnarray` — recebe um número em ordem de leitura segundo `equationNumbering`, exceto linhas com `\nonumber` ou `\notag`. Ambientes como `equation` não geram número sozinhos se não houver um rótulo. Já `\tag{…}` imprime exatamente o texto que você passar entre parênteses, e `\tag*{…}` o imprime sem parênteses; nenhum dos dois incrementa o contador, mas você pode combiná-los com `\label` para criar referências cruzadas. Se uma equação numerada ultrapassar a largura da medida, ela transborda para a direita como qualquer fórmula em destaque. (Até o postext 1.4, fórmulas com `\tag` não eram desenhadas; até a 1.18, apenas `\tag` numerava equações.)
 
-`\eqref{eq:x}` no texto imprime o número no `format` definido, (3), e `\ref{eq:x}`, o número sozinho; o mesmo fazem `:ref{id="eq:x"}` e `@eq:x` (veja [Referências cruzadas](/pt/docs/document-format-notes-references#referências-cruzadas-e-âncoras)), e dentro de uma fórmula `\eqref` o imprime como texto. Num livro diagramado capítulo por capítulo, o contador continua a partir do capítulo anterior: `continuationAfter` o leva em `LayoutContinuation.statementCounters` (`equation`), e o esboço do livro dá a cada rótulo o número dele (`OutlineEntry.numberLabel`), de modo que uma referência a uma equação de outro capítulo a imprime.
+No texto, `\eqref{eq:x}` imprime o número já dentro de `format`, como `(3)`, enquanto `\ref{eq:x}`, `:ref{id="eq:x"}` e `@eq:x` imprimem apenas o número (veja [Referências cruzadas](/pt/docs/document-format-notes-references#referências-cruzadas-e-âncoras)); dentro de outra fórmula, `\eqref` compõe a referência como texto. Em livros compilados capítulo a capítulo, o contador segue continuamente do capítulo anterior: `continuationAfter` o transporta em `LayoutContinuation.statementCounters` (`equation`), e o esboço da obra fornece cada número em `OutlineEntry.numberLabel`, permitindo referenciar equações de qualquer outro capítulo.
 
 ```ts
 math: {
@@ -553,7 +569,7 @@ math: {
 }
 ```
 
-O resolvedor e o redutor seguem o padrão das outras seções:
+O resolvedor e o redutor seguem o mesmo padrão das demais seções da configuração:
 
 ```ts
 import {
@@ -568,21 +584,21 @@ const minimal  = stripMathDefaults(config.math);
 
 ### Inicializar o motor de fórmulas
 
-O MathJax é carregado sob demanda, não junto com o resto do motor. Quando você diagrama na thread principal, inicialize-o antes de construir um documento que tenha fórmulas:
+Para manter o pacote principal enxuto, o MathJax é carregado sob demanda. Sempre que for diagramar na thread principal um documento que contenha fórmulas, inicialize o motor primeiro:
 
 ```ts
 import { buildDocument, initMathEngine, renderPage } from 'postext';
 
-await initMathEngine(); // carrega o MathJax uma vez; as chamadas seguintes resolvem na hora
+await initMathEngine(); // carrega o MathJax uma única vez; chamadas seguintes resolvem imediatamente
 const doc = buildDocument({ markdown: 'Euler: $e^{i\\pi}+1=0$.' }, config);
 document.body.append(renderPage(doc.pages[0], doc));
 ```
 
-- **Até o motor rodar, as fórmulas são marcadores de posição.** Cada uma é diagramada como uma caixa cinza de tamanho estimado. Se um documento com fórmulas for diagramado sem que `initMathEngine()` tenha sido chamado alguma vez, o console mostra um aviso dizendo isso.
-- **O worker de layout o inicializa por você.** Uma construção em `postext/worker` chama `initMathEngine()` por conta própria quando o markdown contém um `$`.
-- **Diagramar agora e de novo quando estiver pronto.** `isMathReady()` diz se o motor está rodando. `onMathReady(fn)` chama `fn` assim que ele estiver (na hora, se já estiver) e devolve uma função que cancela a chamada. Um editor pode mostrar os marcadores de posição de imediato e diagramar de novo quando o MathJax chegar; nenhum aviso é impresso enquanto `initMathEngine()` está em andamento.
-- **Falha.** `initMathEngine()` rejeita quando o MathJax não pode ser carregado, e uma chamada posterior tenta de novo.
-- **Qualquer bundler, Node ou uma CDN.** O MathJax vem dentro do pacote como um único módulo pré-empacotado (cerca de 1,8 MB antes da compressão, baixado só por `initMathEngine`). O simples `import { initMathEngine } from 'https://esm.sh/postext'` funciona; não é preciso `?bundle`. O pacote `mathjax-full` só é necessário para compilar o postext; por isso, instalar o postext não o instala. O MathJax e o analisador mhchem que ele inclui têm licença Apache-2.0: os avisos deles e o texto da licença acompanham o módulo, em `dist/math/THIRD_PARTY_LICENSES.txt`.
-- **Um motor por página.** O motor e o cache de fórmulas renderizadas são compartilhados por tudo o que importa `postext` no mesmo realm JavaScript (veja [Estado global compartilhado numa página](/pt/docs/configuration-programmatic-usage#estado-global-compartilhado-em-uma-página)).
+- **Antes da inicialização, as fórmulas aparecem como marcadores provisórios.** Cada expressão ocupa uma caixa cinza com dimensões estimadas. Se um documento com fórmulas for diagramado sem que `initMathEngine()` tenha sido chamado, o console exibe um aviso orientando a fazê-lo.
+- **O worker de layout cuida disso automaticamente.** Ao usar `postext/worker`, o próprio worker chama `initMathEngine()` sempre que detecta um `$` no Markdown.
+- **Diagrame já e atualize quando estiver pronto.** `isMathReady()` informa se o motor já está ativo, enquanto `onMathReady(fn)` agenda um callback para o momento em que ele carregar (ou o executa na hora, se já estiver pronto), devolvendo uma função de cancelamento. Assim, um editor pode exibir o rascunho imediato e recompor assim que o MathJax chegar — sem emitir avisos enquanto `initMathEngine()` estiver em curso.
+- **Tratamento de falhas.** Se o carregamento do MathJax falhar, `initMathEngine()` rejeita a promise, e chamadas posteriores tentam novamente.
+- **Compatível com qualquer bundler, Node ou CDN.** O MathJax é distribuído como um único módulo pré-empacotado dentro do pacote (cerca de 1,8 MB antes da compressão, baixado somente quando `initMathEngine` é chamado). Um simples `import { initMathEngine } from 'https://esm.sh/postext'` já funciona sem precisar de `?bundle`. O pacote `mathjax-full` é usado apenas para compilar o Postext — instalá-lo não instala `mathjax-full`. O MathJax e o analisador `mhchem` embutido seguem a licença Apache-2.0, cujos avisos acompanham a distribuição em `dist/math/THIRD_PARTY_LICENSES.txt`.
+- **Uma instância compartilhada por página.** O motor e o cache de fórmulas renderizadas são compartilhados entre todos os módulos que importam `postext` no mesmo realm JavaScript (veja [Estado global compartilhado numa página](/pt/docs/configuration-programmatic-usage#estado-global-compartilhado-em-uma-página)).
 
-Para a gramática do lado do documento (`$...$`, `$$...$$`, como escapar um cifrão literal), veja [Formato do documento](/pt/docs/document-format-inline#fórmulas-matemáticas).
+Para a sintaxe das fórmulas no Markdown (`$...$`, `$$...$$`, escape de cifrões literais), consulte [Formato do documento](/pt/docs/document-format-inline#fórmulas-matemáticas).

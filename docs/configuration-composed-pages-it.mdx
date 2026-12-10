@@ -3,21 +3,24 @@
 export const metadata = {
   title: 'Configurazione: pagine composte',
   sidebarTitle: 'Impostazioni delle pagine composte',
-  description: 'I modelli delle pagine composte: cornici, gruppi, griglie che ripetono un insieme di cornici, moduli, decorazione e connettori, ereditarietà e varianti per pagina dispari e pari (recto/verso); gli stili delle etichette poste sulle ancore delle immagini, e gli avvisi che un modello può dare',
+  description: 'Progetta i modelli per le pagine composte: cornici, gruppi, griglie ripetute, moduli, decorazione, connettori, ereditarietà e varianti recto/verso, stili delle etichette e avvisi di verifica.',
   lang: 'it',
   lastUpdated: '2026-10-21',
   readingTime: '10 min',
   order: 19,
   parent: 'configuration',
-  plainSummary: "Questa pagina presenta i modelli di pagina. Un modello è una pagina disegnata nelle impostazioni: riquadri con un nome, chiamati cornici, dove sta ciascuno, quanto può crescere e che aspetto ha. Il Markdown di una pagina composta riempie poi le cornici per nome, così il testo non contiene mai posizioni e le impostazioni non contengono mai testo. Un modello può partire da un altro e cambiare solo alcune cornici, e può essere diverso sulle pagine di sinistra e di destra. La pagina elenca anche gli stili delle etichette per le parole messe sulle immagini, e ogni avviso che un modello può dare insieme al modo di correggerlo.",
+  plainSummary: "I modelli di pagina ti permettono di disegnare impaginati complessi una volta sola nella configurazione e riutilizzarli su qualsiasi numero di pagine o lingue. Ogni modello definisce riquadri con un nome chiamati cornici, stabilisce come si dividono lo spazio e ne fissa l’aspetto grafico. Nel Markdown ti basta assegnare ogni parte del testo alla sua cornice per nome, tenendo la geometria fuori dal testo e i contenuti fuori dalla configurazione. I modelli possono ereditare l’uno dall’altro, adattarsi a pagine di sinistra e destra e includere griglie ripetute, moduli riutilizzabili e connettori vettoriali. Questa guida raccoglie tutte le opzioni dei modelli, gli stili delle etichette sulle immagini e gli avvisi di controllo che puoi incontrare.",
 };
 
 # Configurazione: pagine composte
 
+<Illustration name="ComposedPageAnatomy" data='{"title":"Separazione tra modello di configurazione e contenuto in Markdown","desc":"pageTemplates descrive cornici e stili; il Markdown indica soltanto quale testo va in ogni slot.","caption":"Progetta il modello una volta sola in pageTemplates e riusalo in tutti i capitoli o le lingue che vuoi.","templateTitle":"Modello in JSON","templateSub":"pageTemplates","markdownTitle":"Capitolo in Markdown","markdownSub":"::::page{template}","outputTitle":"Pagina pronta","outputSub":"Canvas, HTML e PDF","slotHeader":"testata","slotMain":"cornice flow","slotCard":"riquadro","slotPhoto":"risorsa","plus":"+","equals":"genera"}' />
 
 ## Modelli di pagina
 
-Una pagina composta è una pagina la cui forma viene da un **modello** della configurazione e il cui contenuto viene dal Markdown di un blocco di pagina, il blocco `::::page{template="…"}` che si apre con quattro segni di due punti. Il modello dà un nome a dei rettangoli, chiamati **cornici**; il Markdown manda ogni parte del contenuto a una cornice per nome (il suo slot). La geometria non compare mai nel Markdown, e il testo del contenuto non compare mai nel modello. La proprietà `pageTemplates` contiene i modelli del libro:
+Una pagina composta separa nettamente la struttura grafica dal testo. La sua gabbia nasce da un **modello** definito nella configurazione, mentre il contenuto arriva da un blocco Markdown delimitato da quattro segni di due punti (`::::page{template="…"}`).
+
+Ogni modello definisce una serie di riquadri con un nome, chiamati **cornici**, e nel Markdown indirizzi ogni blocco di contenuto nella cornice desiderata usando il nome dello slot. Poiché nessuna coordinata entra nel Markdown e nessun testo entra nella configurazione, puoi ridisegnare l’impaginazione di un manuale o tradurlo in dieci lingue senza mai toccare l’altro lato. I modelli del libro si dichiarano sotto `pageTemplates`:
 
 ```ts
 const config: PostextConfig = {
@@ -46,7 +49,7 @@ const config: PostextConfig = {
 };
 ```
 
-Un modello che imposta solo il suo `id` e una cornice è una pagina intera in cui quella cornice riempie l’area del contenuto. Tutti gli altri campi sono facoltativi:
+Nella sua forma più essenziale, un modello richiede soltanto un `id` e una cornice, che occuperà l’intera area del contenuto. Tutte le altre proprietà sono facoltative:
 
 <table>
   <thead>
@@ -62,124 +65,124 @@ Un modello che imposta solo il suo `id` e una cornice è una pagina intera in cu
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obbligatorio</td>
-      <td>Il nome con cui un blocco di pagina richiama il modello (<code>template="tema-cajas"</code>). Unico tra i modelli: un secondo modello con lo stesso id viene ignorato.</td>
+      <td>Identificativo richiamato dal blocco di pagina (<code>template="tema-cajas"</code>). Deve essere unico tra tutti i modelli: un secondo modello con lo stesso <code>id</code> viene ignorato.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>l’id</td>
-      <td>Il nome mostrato nella Sandbox. L’impaginazione non lo legge mai.</td>
+      <td>Nome leggibile mostrato nella Sandbox. Il motore di impaginazione non lo legge mai.</td>
     </tr>
     <tr>
       <td><code>extends</code></td>
       <td><code>string</code></td>
       <td>nessuno</td>
-      <td>L’id del modello da cui parte questo. Vedi <a href="#ereditarietà-e-varianti">Ereditarietà e varianti</a>.</td>
+      <td>L’<code>id</code> di un modello genitore da cui ereditare. Vedi <a href="#ereditarietà-e-varianti">Ereditarietà e varianti</a>.</td>
     </tr>
     <tr>
       <td><code>area</code></td>
       <td><code>'content' | 'trim' | 'bleed'</code></td>
       <td><code>'content'</code></td>
-      <td>Il rettangolo a cui si riferiscono le posizioni delle cornici. <code>'content'</code> è l’area del contenuto della pagina, speculare sulle pagine di sinistra e di destra come il testo corrente; <code>'trim'</code> è la pagina rifilata; <code>'bleed'</code> la pagina con la sua abbondanza.</td>
+      <td>Rettangolo di riferimento per il posizionamento delle cornici. <code>'content'</code> usa la gabbia del contenuto (speculare su pagine di sinistra e di destra come il testo corrente); <code>'trim'</code> usa la pagina rifilata; <code>'bleed'</code> include l’abbondanza.</td>
     </tr>
     <tr>
       <td><code>grid</code></td>
       <td><code>&#123; columns, rows, columnGap?, rowGap? &#125;</code></td>
       <td>nessuna</td>
-      <td>Divide l’area in celle, così una cornice o un gruppo si può collocare per cella (<code>grid: &#123; col: 2, row: 1, cols: 2 &#125;</code>, contando da 1) invece che con <code>placement</code>. Gli spazi valgono <code>0</code> per impostazione predefinita.</td>
+      <td>Suddivide l’area in una griglia di celle, così puoi collocare cornici e gruppi per coordinate di cella (<code>grid: &#123; col: 2, row: 1, cols: 2 &#125;</code>, numerate da 1) anziché con <code>placement</code>. Le intercolonne e interrighe valgono <code>0</code> per impostazione predefinita.</td>
     </tr>
     <tr>
       <td><code>frames</code></td>
       <td><code>FrameConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Le cornici, nell’ordine del modello: è l’ordine in cui vengono misurate e quello che decide in caso di parità. Vedi <a href="#cornici">Cornici</a>.</td>
+      <td>Le cornici del modello, in ordine di dichiarazione: stabilisce sia l’ordine di misurazione sia la priorità in caso di parità. Vedi <a href="#cornici">Cornici</a>.</td>
     </tr>
     <tr>
       <td><code>groups</code></td>
       <td><code>FrameGroupConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Pile e file di cornici che si dividono lo spazio. Vedi <a href="#gruppi">Gruppi</a>.</td>
+      <td>Pile, file e griglie di cornici che si dividono e negoziano lo spazio insieme. Vedi <a href="#gruppi">Gruppi</a>.</td>
     </tr>
     <tr>
       <td><code>decoration</code></td>
       <td><code>DesignSlot</code></td>
       <td>nessuna</td>
-      <td>Immagini, filetti e riquadri disegnati con la pagina, nel linguaggio di elementi di <a href="/it/docs/configuration-headers-footers#intestazioni-e-piè-di-pagina">intestazioni e piè di pagina</a>. Gli elementi di testo contengono solo segnaposto (<code>&#123;pageNumber&#125;</code>, <code>&#123;chapterTitle&#125;</code>, <code>&#123;attr.x&#125;</code> per un attributo del blocco di pagina). Un elemento si può ancorare a una cornice o a un gruppo (<code>'#dinero'</code>) e allora si sposta con esso. La decorazione si colloca dopo le cornici e non spinge mai il testo. Da postext 1.42, <code>&#123;headingNumber&#125;</code> scrive il contatore del primo titolo numerato contenuto nelle cornici della pagina (una cornice con <code>takes</code>) e <code>&#123;headingNumber.titulo&#125;</code> quello della cornice <code>titulo</code>, con le cifre del documento: così un bollino con il numero di un tema lo prende dal titolo, e il blocco di pagina non deve ripeterlo. La decorazione è disegnata sotto le cornici; un clic su un elemento di testo che sta sopra una cornice, in un punto in cui la cornice non ha testo proprio, raggiunge l’elemento e non la cornice. Una cornice con <code>layer</code> negativo è disegnata sotto la decorazione. Da postext 1.48 la decorazione accetta anche gli <a href="/it/docs/configuration-headers-footers#elementi-tracciato">elementi tracciato</a> (barre, nastri, frecce a chevron), i <a href="#connettori">connettori</a>, le linee che uniscono le cornici, e gli <a href="/it/docs/special-inks-die-cuts#elementi-di-fustella-in-un-modello-di-pagina">elementi di fustella</a>, i fori della fustella.</td>
+      <td>Immagini di sfondo, filetti e riquadri disegnati insieme alla pagina, con la stessa sintassi di <a href="/it/docs/configuration-headers-footers#intestazioni-e-piè-di-pagina">intestazioni e piè di pagina</a>. Gli elementi di testo accettano solo segnaposto (<code>&#123;pageNumber&#125;</code>, <code>&#123;chapterTitle&#125;</code> e <code>&#123;attr.x&#125;</code> per gli attributi del blocco di pagina). Gli elementi ancorati a una cornice o a un gruppo (<code>'#dinero'</code>) ne seguono automaticamente gli spostamenti. La decorazione viene posizionata dopo le cornici e non spinge mai il testo. Da postext 1.42, <code>&#123;headingNumber&#125;</code> stampa il contatore del primo titolo numerato inserito in una cornice con <code>takes</code>, mentre <code>&#123;headingNumber.titulo&#125;</code> legge quello della cornice <code>titulo</code> nel sistema numerico del documento: così un bollino numerato ricava il numero direttamente dal titolo senza ripeterlo nel blocco di pagina. La decorazione si disegna sotto le cornici (solo una cornice con <code>layer</code> negativo finisce sotto di essa); cliccando su un testo decorativo che cade su uno spazio vuoto di una cornice si seleziona l’elemento e non la cornice. Da postext 1.48 la decorazione supporta anche gli <a href="/it/docs/configuration-headers-footers#elementi-tracciato">elementi tracciato</a> (barre, nastri, frecce a chevron), i <a href="#connettori">connettori</a> tra cornici e gli <a href="/it/docs/special-inks-die-cuts#elementi-di-fustella-in-un-modello-di-pagina">elementi di fustella</a> per i tracciati di taglio.</td>
     </tr>
     <tr>
       <td><code>header</code>, <code>footer</code></td>
       <td><code>DesignSlot | false</code></td>
       <td>ereditati</td>
-      <td>La testatina e il numero di pagina. Se non sono impostati, la pagina tiene quelli del suo capitolo; <code>false</code> li nasconde.</td>
+      <td>Testatina e piede (numero di pagina) della pagina. Se omessi, la pagina eredita quelli del capitolo; imposta <code>false</code> per nasconderli.</td>
     </tr>
     <tr>
       <td><code>spread</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Il modello descrive due pagine affiancate composte come un solo foglio (vedi <a href="/it/docs/composed-pages#doppie-pagine">Pagine composte › Doppie pagine</a>). Una doppia pagina comincia su una pagina pari, la sinistra in un libro che si legge da sinistra a destra e la destra in uno che si legge da destra a sinistra, con una pagina bianca prima se serve. Anche il suo blocco di pagina riporta l’indicatore <code>spread</code>; se non concordano, decide il modello (<code>spreadMismatch</code>).</td>
+      <td>Tratta il modello come una doppia pagina affiancata composta su un unico foglio continuo (vedi <a href="/it/docs/composed-pages#doppie-pagine">Pagine composte › Doppie pagine</a>). Una doppia pagina comincia sempre su pagina pari (sinistra nei libri da sinistra a destra, destra in quelli da destra a sinistra), inserendo prima una pagina bianca se occorre. Anche il blocco di pagina dovrebbe riportare l’attributo <code>spread</code>; se i due non concordano, prevale il modello e viene segnalato <code>spreadMismatch</code>.</td>
     </tr>
     <tr>
       <td><code>gutter</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Su una doppia pagina, una fascia di questa larghezza centrata sul dorso da cui le cornici stanno lontane, a meno che non abbiano <code>crossGutter: true</code>: una cornice che la attraversa viene tagliata al suo bordo, dalla parte del suo centro, e una che comincia dentro ne esce. Con <code>0</code> la fascia è il dorso stesso.</td>
+      <td>In una doppia pagina, la larghezza della fascia centrata sul dorso da cui le cornici restano lontane, a meno che non impostino <code>crossGutter: true</code>. Una cornice che attraversa la fascia viene tagliata sul lato che contiene il suo centro, mentre una che inizia al suo interno viene spostata fuori. Con <code>0</code> la fascia coincide con la linea del dorso.</td>
     </tr>
     <tr>
       <td><code>variants</code></td>
       <td><code>&#123; recto?, verso? &#125;</code></td>
       <td>nessuna</td>
-      <td>Modifiche per una pagina di destra (<code>recto</code>) o di sinistra (<code>verso</code>), scritte come il modello stesso. Il lato è quello fisico, quindi funzionano sia i libri da sinistra a destra sia quelli da destra a sinistra.</td>
+      <td>Varianti per pagine di destra (<code>recto</code>) o di sinistra (<code>verso</code>), scritte con la stessa struttura di un modello parziale. Poiché indicano i lati fisici, funzionano in modo coerente sia nei libri da sinistra a destra sia in quelli da destra a sinistra.</td>
     </tr>
     <tr>
       <td><code>overflowTemplate</code></td>
       <td><code>string</code></td>
       <td>questo modello</td>
-      <td>Il modello delle pagine aggiunte quando una cornice continua nella pagina successiva (<code>overflow.continueIn: 'next-page'</code>). Se non è impostato, la pagina aggiunta è questo stesso modello, impaginato di nuovo riempiendo solo le cornici che proseguono; le altre non occupano spazio. Se qui c’è una doppia pagina, anche il proseguimento è una doppia pagina. Vedi <a href="/it/docs/composed-pages#quando-il-testo-prosegue">Pagine composte › Quando il testo prosegue</a>.</td>
+      <td>Modello usato per le pagine di prosecuzione generate quando una cornice trabocca con <code>overflow.continueIn: 'next-page'</code>. Se omesso, Postext riutilizza il modello corrente popolando soltanto le cornici che proseguono (le altre non occupano spazio). Indicando un modello a doppia pagina, anche la prosecuzione diventa una doppia pagina. Vedi <a href="/it/docs/composed-pages#quando-il-testo-prosegue">Pagine composte › Quando il testo prosegue</a>.</td>
     </tr>
     <tr>
       <td><code>bodyStyle</code></td>
       <td><code>string</code></td>
       <td>nessuno</td>
-      <td>Uno stile di paragrafo per il testo della pagina, come quello degli stili dei titoli. L’impaginazione non lo applica ancora.</td>
+      <td>Stile di paragrafo per il testo della pagina, analogo a quello degli stili dei titoli. Attualmente letto e verificato, ma non ancora applicato in fase di impaginazione.</td>
     </tr>
     <tr>
       <td><code>palette</code></td>
       <td><code>string</code></td>
       <td>nessuna</td>
-      <td>Una tavolozza sostitutiva per la pagina, come quella degli stili dei titoli e delle parti: coppie <code>voce=#hex</code> separate da virgole (<code>tinta=#f6c3d0</code>). Il valore si applica a tutti i colori delle cornici e della decorazione della pagina legati a quella voce della tavolozza (o uguali al suo valore), e l’attributo <code>palette</code> del blocco di pagina ha la precedenza. Da postext 1.42 il valore viene applicato; prima era letto e ignorato.</td>
+      <td>Tavolozza sostitutiva a livello di pagina, come negli stili dei titoli e delle parti: coppie <code>voce=#hex</code> separate da virgole (per esempio <code>tinta=#f6c3d0</code>). Tutti i colori di cornici e decorazione legati a quella voce della tavolozza (o uguali al suo valore) adottano la sostituzione, mentre l’attributo <code>palette</code> del blocco di pagina ha comunque la precedenza. Applicata da postext 1.42 (nelle versioni precedenti veniva letta e ignorata).</td>
     </tr>
     <tr>
       <td><code>role</code></td>
       <td><code>string</code></td>
       <td><code>'composed'</code></td>
-      <td>Il ruolo di pagina che vedono gli elementi grafici con un filtro <code>pages</code>. <code>'module'</code> fa del modello un modulo: un blocco di cornici che le pagine impilano in un gruppo invece di una pagina a sé (vedi <a href="#moduli">Moduli</a>). Da postext 1.48.</td>
+      <td>Ruolo di pagina esposto agli elementi grafici con filtro <code>pages</code>. Impostando <code>'module'</code> il modello diventa un modulo riutilizzabile — un blocco di cornici impilato dentro un gruppo di moduli anziché una pagina autonoma (vedi <a href="#moduli">Moduli</a>). Da postext 1.48.</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension | &#123; percent &#125; | 'fill'</code></td>
       <td><code>'fill'</code></td>
-      <td>Un modulo: la sua larghezza in una fila o in una pila di moduli, come lunghezza, come percentuale della larghezza del gruppo o come <code>'fill'</code>, una parte uguale di ciò che lasciano gli altri moduli della fila. In una griglia il modulo prende la sua colonna. Da postext 1.50.</td>
+      <td>Solo per i moduli: imposta la larghezza del modulo in una fila o pila di moduli come misura fissa, percentuale della larghezza del gruppo oppure <code>'fill'</code> (una quota uguale dello spazio lasciato dagli altri moduli della fila). In una griglia il modulo occupa automaticamente la sua colonna. Da postext 1.50.</td>
     </tr>
     <tr>
       <td><code>grow</code></td>
       <td><code>number</code></td>
       <td><code>0</code> · <code>'fill'</code>: <code>1</code></td>
-      <td>Un modulo: la sua quota dello spazio che una riga di moduli lascia oltre le larghezze dei suoi moduli; un modulo <code>'fill'</code> ne prende almeno 1. Da postext 1.51.</td>
+      <td>Solo per i moduli: quota proporzionale dello spazio orizzontale residuo in una fila di moduli. Un modulo <code>'fill'</code> ha per impostazione predefinita almeno <code>1</code>. Da postext 1.51.</td>
     </tr>
     <tr>
       <td><code>shrink</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Un modulo con <code>width</code>: quanta larghezza cede, secondo la sua larghezza, quando una riga di moduli supera la fine del gruppo. Da postext 1.51.</td>
+      <td>Solo per i moduli con <code>width</code> esplicito: quota di larghezza che il modulo cede in proporzione quando una fila supera la larghezza del gruppo. Da postext 1.51.</td>
     </tr>
   </tbody>
 </table>
 
 ### Cornici
 
-Una cornice è un rettangolo con un nome che riceve contenuto composto. Il suo `name` è lo slot che il Markdown indica, ed è unico nel suo modello (nemmeno un gruppo può prendere il nome di una cornice, perché gli ancoraggi indicano entrambi allo stesso modo).
+Una cornice è un rettangolo con un nome destinato a ospitare contenuto impaginato. Il suo `name` corrisponde allo slot richiamato nel Markdown e deve essere unico all’interno del modello (nemmeno un gruppo può usare lo stesso nome di una cornice, perché gli ancoraggi li identificano nello stesso modo).
 
-Una cornice si colloca nella cella indicata da `grid`, se il modello ha una griglia, altrimenti secondo `placement`, che funziona come quello di un elemento grafico: un ancoraggio (`'container'` è l’area, `'page'`, `'bleed'`, o `'#name'` per un’altra cornice o un altro gruppo), un bordo, uno scostamento e una dimensione. Una cornice ancorata a un’altra si sposta con essa. Senza né l’una né l’altro, la cornice parte dall’angolo in alto a sinistra dell’area, larga quanto l’area e alta quanto dice la sua regola di altezza. Come il contenuto viene distribuito tra le cornici, concatenato e tagliato è descritto in [Pagine composte › Come si compone la pagina](/it/docs/composed-pages#come-si-compone-la-pagina).
+Se il modello definisce una `grid`, la cornice si posiziona nella cella indicata da `grid`; in caso contrario usa `placement`, seguendo le stesse regole degli elementi grafici: un ancoraggio (`'container'` per l’area del modello, `'page'`, `'bleed'` oppure `'#name'` per un’altra cornice o un gruppo), un bordo, uno scostamento e una dimensione. Ancorare una cornice a un’altra le mantiene legate: quando il bersaglio si sposta o cresce, la cornice ancorata lo segue. Senza `grid` né `placement`, la cornice parte dall’angolo superiore sinistro dell’area, ne copre l’intera larghezza e si adatta in altezza al proprio contenuto. Per vedere come il contenuto scorre, si concatena e si taglia tra le cornici, consulta [Pagine composte › Come si compone la pagina](/it/docs/composed-pages#come-si-compone-la-pagina).
 
 <table>
   <thead>
@@ -195,204 +198,204 @@ Una cornice si colloca nella cella indicata da `grid`, se il modello ha una grig
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>obbligatorio</td>
-      <td>Il nome dello slot.</td>
+      <td>Identificativo dello slot richiamato dal Markdown.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>tutta l’area</td>
-      <td>Ancoraggio, bordo, scostamento e dimensione, come nella <a href="/it/docs/configuration-headers-footers#collocazione-degli-elementi">collocazione degli elementi</a>. Ignorato quando una cella della griglia colloca la cornice.</td>
+      <td>Ancoraggio, bordo, scostamento e dimensione, secondo le regole di <a href="/it/docs/configuration-headers-footers#collocazione-degli-elementi">collocazione degli elementi</a>. Viene ignorato quando la cornice è collocata tramite <code>grid</code>.</td>
     </tr>
     <tr>
       <td><code>grid</code></td>
       <td><code>&#123; col, row, cols?, rows? &#125;</code></td>
       <td>nessuna</td>
-      <td>Una cella della griglia del modello, contando da 1, estesa su <code>cols</code> × <code>rows</code> celle (1 per impostazione predefinita). Una cella oltre la griglia viene riportata al suo interno. Ignorato quando il modello non ha una griglia.</td>
+      <td>Coordinate di cella (numerate da 1) nella griglia del modello, estese su <code>cols</code> × <code>rows</code> celle (ciascuna vale 1 per impostazione predefinita). Le celle oltre i bordi della griglia vengono riportate all’interno. Ignorato se il modello non ha una griglia.</td>
     </tr>
     <tr>
       <td><code>width</code>, <code>height</code></td>
       <td><code>Dimension | &#123; percent &#125; | 'auto' | 'fill'</code></td>
       <td><code>'fill'</code>, <code>'auto'</code></td>
-      <td>Una lunghezza fissa, una percentuale dell’area (da 0 a 100), <code>'auto'</code> (la dimensione propria del contenuto) o <code>'fill'</code> (quanto resta fino al bordo a cui la cornice è ancorata). Se non è impostata, la cornice legge <code>placement.size</code> e poi il valore predefinito: tutta la larghezza, alta quanto il suo contenuto. Da postext 1.42, una larghezza <code>'auto'</code> rende la cornice larga quanto la sua riga più lunga più il margine interno, non oltre lo spazio che lascia l’ancoraggio né oltre <code>maxWidth</code> (il testo che non ci sta va a capo lì) e non meno di <code>minWidth</code>. Il testo è misurato composto a sinistra, quindi un titolo centrato occupa quanto le sue parole. La cornice parte dal bordo indicato dal suo ancoraggio, e le cornici ancorate a essa la seguono. Serve per una linguetta o un riquadro che deve adattarsi al titolo in ogni lingua. Un valore che il motore non può usare (una lunghezza negativa, un’unità sconosciuta) vale come il predefinito.</td>
+      <td>Una lunghezza fissa, una percentuale dell’area (da 0 a 100), <code>'auto'</code> (adattata al contenuto) oppure <code>'fill'</code> (estesa fino al bordo opposto rispetto all’ancoraggio). Se omesso, il motore legge <code>placement.size</code> e poi applica i predefiniti: larghezza piena e altezza del contenuto. Da postext 1.42, <code>width: 'auto'</code> dimensiona la cornice sulla riga più lunga più la spaziatura interna, entro il limite dello spazio lasciato dall’ancoraggio o di <code>maxWidth</code> (andando a capo oltre quella misura) e mai sotto <code>minWidth</code>. Il testo viene misurato a bandiera sinistra, così un titolo centrato abbraccia esattamente le sue parole. La cornice parte dal bordo indicato dall’ancoraggio e trascina con sé eventuali cornici ancorate: l’ideale per linguette o testate di riquadro che devono adattarsi al titolo in qualsiasi lingua. Valori non validi (lunghezze negative o unità sconosciute) ricadono sul valore predefinito.</td>
     </tr>
     <tr>
       <td><code>minWidth</code>, <code>maxWidth</code>, <code>minHeight</code>, <code>maxHeight</code></td>
       <td><code>Dimension</code></td>
       <td>nessuno</td>
-      <td>Limiti per una dimensione <code>'auto'</code> o <code>'fill'</code> e per lo spazio che un gruppo cede o prende. Il minimo prevale sul massimo, e una dimensione fissa fuori dai limiti viene riportata tra di essi (<code>frameMinMax</code> avvisa di entrambi i casi).</td>
+      <td>Limiti per le dimensioni <code>'auto'</code> o <code>'fill'</code> e per la ripartizione dello spazio dentro un gruppo. Se il minimo supera il massimo, prevale il minimo; una dimensione fissa fuori dai limiti viene riportata all’interno dell’intervallo (in entrambi i casi viene emesso <code>frameMinMax</code>).</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td>senza riquadro</td>
-      <td>L’id di uno <a href="/it/docs/configuration-callouts#stili-dei-riquadri">stile dei riquadri</a>: le cornici si disegnano con gli stili dei riquadri (sfondo, bordo, spaziatura interna, banda, icona, linguetta, titolo). Le parole di una linguetta vengono dal Markdown (<code>:::frame&#123;slot="dinero" label="El dinero"&#125;</code>). Le impostazioni dei riquadri che decidono dove va un riquadro nel testo corrente (<code>placement</code>, <code>span</code>, <code>columns</code>, <code>width</code>, <code>fixed</code>…) non valgono per una cornice.</td>
+      <td>Identificativo di uno <a href="/it/docs/configuration-callouts#stili-dei-riquadri">stile dei riquadri</a>. Le cornici ereditano dagli stili dei riquadri l’aspetto visivo: sfondo, bordo, spaziatura interna, banda laterale, icona, linguetta e titolo. Il testo della linguetta arriva dal Markdown (<code>:::frame&#123;slot="dinero" label="El dinero"&#125;</code>). Le proprietà che regolano la posizione di un riquadro nel testo corrente (<code>placement</code>, <code>span</code>, <code>columns</code>, <code>width</code>, <code>fixed</code>…) non si applicano alle cornici.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top?, right?, bottom?, left? &#125;</code></td>
       <td>quella dello stile</td>
-      <td>Sostituisce la spaziatura interna dello stile lato per lato: lo spazio per le foto che stanno sopra un riquadro, per esempio.</td>
+      <td>Sostituisce lato per lato la spaziatura interna dello stile: utile, ad esempio, per lasciare spazio libero alle fotografie sovrapposte a un riquadro.</td>
     </tr>
     <tr>
       <td><code>layer</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>L’ordine di disegno. La decorazione è il livello 0; un livello negativo si disegna sotto di essa.</td>
+      <td>Ordine di sovrapposizione nel disegno. La decorazione di pagina sta al livello <code>0</code>; i livelli negativi vengono disegnati sotto di essa.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Gradi, in senso orario. Il riquadro e il suo contenuto ruotano insieme.</td>
+      <td>Rotazione in gradi in senso orario. Il riquadro e il suo contenuto ruotano insieme.</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom' | 'justify'</code></td>
       <td><code>'top'</code></td>
-      <td>Dove sta il contenuto in una cornice più alta del contenuto stesso.</td>
+      <td>Allineamento verticale del contenuto quando la cornice è più alta del contenuto stesso.</td>
     </tr>
     <tr>
       <td><code>columns</code>, <code>columnGap</code></td>
       <td><code>number</code>, <code>Dimension</code></td>
       <td><code>1</code>, quello dello stile</td>
-      <td>Colonne dentro la cornice. Un titolo non ne chiude mai una: passa alla colonna successiva con il testo che introduce (con <code>headings.keepWithNext</code>, da postext 1.46).</td>
+      <td>Impaginazione multicolonna all’interno della cornice. Un titolo non resta mai isolato al piede di una colonna: con <code>headings.keepWithNext</code> passa alla colonna successiva insieme al testo che introduce (da postext 1.46).</td>
     </tr>
     <tr>
       <td><code>exclude</code></td>
       <td><code>'none' | 'push'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'push'</code>: il testo delle altre cornici scorre attorno al rettangolo di questa.</td>
+      <td>Imposta <code>'push'</code> per far scontornare il testo delle altre cornici attorno al rettangolo di questa.</td>
     </tr>
     <tr>
       <td><code>wrap</code></td>
       <td><code>'box' | 'contour'</code></td>
       <td><code>'box'</code></td>
-      <td>Con <code>exclude: 'push'</code>: attorno a che cosa scorre il testo delle altre cornici. <code>'contour'</code> è la forma delle immagini che la cornice contiene (il loro poligono o canale alfa, vedi <a href="/it/docs/document-format-resources#testo-lungo-il-contorno">Testo lungo il contorno</a>); una cornice ruotata, o una le cui immagini non hanno una forma nota, sposta il testo con il suo rettangolo.</td>
+      <td>Con <code>exclude: 'push'</code> attivo, determina il profilo attorno a cui scorre il testo delle altre cornici. <code>'contour'</code> segue la sagoma delle immagini interne (usando il poligono o il canale alfa; vedi <a href="/it/docs/document-format-resources#testo-lungo-il-contorno">Testo lungo il contorno</a>); le cornici ruotate o le immagini prive di contorno noto tornano al riquadro rettangolare.</td>
     </tr>
     <tr>
       <td><code>flow</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>La cornice riceve il contenuto che non indica nessuno slot.</td>
+      <td>Designa la cornice come destinazione predefinita per tutto il contenuto della pagina privo di uno slot esplicito.</td>
     </tr>
     <tr>
       <td><code>takes</code></td>
       <td><code>'h1'</code> … <code>'h6'</code>, <code>'toc'</code></td>
       <td>nessuno</td>
-      <td>La cornice riceve il primo titolo di quel livello che non indica nessuno slot, quindi il titolo di una pagina è solo <code># Title</code> in cima al blocco. Con <code>'toc'</code> riceve il <code>:::toc</code> della pagina che non indica nessuno slot e lo compone con le regole dell’indice (da postext 1.42; vedi <a href="/it/docs/composed-pages">Pagine composte</a>).</td>
+      <td>Cattura il primo titolo di quel livello privo di slot, così il titolo della pagina si scrive semplicemente come <code># Title</code> in cima al blocco. Con <code>'toc'</code> cattura l’eventuale <code>:::toc</code> privo di slot e lo impagina secondo le regole dell’indice (da postext 1.42; vedi <a href="/it/docs/composed-pages">Pagine composte</a>).</td>
     </tr>
     <tr>
       <td><code>next</code></td>
       <td><code>string</code></td>
       <td>nessuno</td>
-      <td>Una catena: il contenuto che non entra continua nella cornice con quel nome, nella stessa pagina.</td>
+      <td>Concatena il contenuto che trabocca verso un’altra cornice della stessa pagina, indicata per nome.</td>
     </tr>
     <tr>
       <td><code>overflow.continueIn</code></td>
       <td><code>string</code></td>
       <td>nessuno</td>
-      <td>Dove prosegue il contenuto che non entra: <code>'#frame'</code> (un’altra cornice della pagina, come <code>next</code>), <code>'next-page'</code> (la stessa cornice in una pagina aggiunta dopo questa, con <code>overflowTemplate</code>), <code>'template:&lt;id&gt;'</code> (una pagina di quel modello: la sua cornice con lo stesso nome, altrimenti la sua cornice di flusso) o <code>'page:&lt;id&gt;'</code> (una cornice del blocco di pagina <code>::::page&#123;id=…&#125;</code> che viene più avanti: quella indicata da <code>'page:&lt;id&gt;#&lt;frame&gt;'</code>, altrimenti una che il suo contenuto lascia vuota; <code>&lt;id&gt;</code> può essere <code>&#123;attr.name&#125;</code>, letto dal blocco della pagina; vedi <a href="/it/docs/composed-pages#saltare-a-una-pagina-più-avanti">Pagine composte › Saltare a una pagina più avanti</a>). Una cornice di una pagina aggiunta senza una regola propria prosegue con la regola che vi ha mandato il contenuto (dopo un salto, <code>'next-page'</code>), fino a 16 pagine aggiunte. La pagina può trovarsi in un file di capitolo successivo del libro (da postext 1.41).</td>
+      <td>Destinazione del contenuto che non entra: <code>'#frame'</code> (un’altra cornice della stessa pagina, come <code>next</code>), <code>'next-page'</code> (la stessa cornice su una pagina aggiunta usando <code>overflowTemplate</code>), <code>'template:&lt;id&gt;'</code> (una nuova pagina di quel modello, nella cornice omonima oppure nella cornice di flusso), oppure <code>'page:&lt;id&gt;'</code> (una cornice di un blocco <code>::::page&#123;id=…&#125;</code> successivo: quella indicata con <code>'page:&lt;id&gt;#&lt;frame&gt;'</code> oppure una lasciata vuota dal contenuto di quella pagina; <code>&lt;id&gt;</code> può usare <code>&#123;attr.name&#125;</code> letto dal blocco di pagina; vedi <a href="/it/docs/composed-pages#saltare-a-una-pagina-più-avanti">Pagine composte › Saltare a una pagina più avanti</a>). Su una pagina di prosecuzione, una cornice senza regola propria eredita la regola che vi ha inviato il testo (o <code>'next-page'</code> dopo un salto), fino a 16 pagine aggiunte. La pagina di destinazione può trovarsi anche in un file di capitolo successivo del libro (da postext 1.41).</td>
     </tr>
     <tr>
       <td><code>overflow.mark</code></td>
       <td><code>string | false</code></td>
       <td>quello della lingua</td>
-      <td>Il segno alla fine di un pezzo che prosegue in un’altra pagina. Se non è impostato, il <code>continuesMarker</code> dello stile della cornice, che segue la lingua del documento («Continued», «Continúa», «À suivre»…, le parole delle tabelle divise); una stringa imposta quelle parole, dove <code>&#123;page&#125;</code> è il numero della pagina in cui prosegue il resto; <code>false</code> non ne mette nessuno. Una cornice concatenata con <code>next</code> nella stessa pagina non porta segno.</td>
+      <td>Segnalazione posta alla fine di un frammento che prosegue in un’altra pagina. Se omesso, usa il <code>continuesMarker</code> dello stile della cornice nella lingua del documento («Continued», «Continúa», «À suivre»…, come nelle tabelle divise). Puoi passare una stringa personalizzata (dove <code>&#123;page&#125;</code> inserisce il numero della pagina di arrivo), oppure <code>false</code> per non stampare nulla. Le catene sulla stessa pagina tramite <code>next</code> non mostrano mai alcun segno.</td>
     </tr>
     <tr>
       <td><code>overflow.fromMark</code></td>
       <td><code>string</code></td>
       <td>nessuno</td>
-      <td>Parole in testa al pezzo nella pagina in cui prosegue il contenuto, dove <code>&#123;page&#125;</code> è il numero della pagina da cui viene (<code>"Segue da pagina &#123;page&#125;"</code>). Quello della cornice che riceve prevale su quello della cornice che invia.</td>
+      <td>Rimando in testa al frammento sulla pagina di prosecuzione, dove <code>&#123;page&#125;</code> riporta il numero della pagina di provenienza (per esempio <code>"Segue da pagina &#123;page&#125;"</code>). Se entrambe le cornici lo definiscono, prevale quello della cornice che riceve.</td>
     </tr>
     <tr>
       <td><code>fit.shrinkText</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quando nient’altro fa entrare il contenuto, il suo testo si può comporre più piccolo, a passi del 2,5 % (vedi <a href="#quando-il-contenuto-non-entra">Quando il contenuto non entra</a>).</td>
+      <td>Consente di ridurre gradualmente il testo della cornice a passi del 2,5 % quando i passaggi precedenti non bastano a farlo entrare (vedi <a href="#quando-il-contenuto-non-entra">Quando il contenuto non entra</a>).</td>
     </tr>
     <tr>
       <td><code>fit.minScale</code></td>
       <td><code>number</code></td>
       <td><code>0.9</code></td>
-      <td>La scala minima del testo, sopra 0 e al massimo 1 (un valore maggiore vale 1). Corpo, interlinea e spaziature seguono la stessa scala.</td>
+      <td>Scala minima consentita per il testo, maggiore di <code>0</code> e al massimo pari a <code>1</code> (valori superiori a 1 vengono riportati a 1). Corpo, interlinea e spaziature verticali si riducono nella stessa proporzione.</td>
     </tr>
     <tr>
       <td><code>fit.scaleImages</code>, <code>fit.imageMinScale</code></td>
       <td><code>boolean</code>, <code>number</code></td>
       <td><code>true</code>, <code>0.8</code></td>
-      <td>Se le immagini della cornice e quelle delle altre cornici del suo gruppo si possono rimpicciolire quando il contenuto di questa cornice non entra, e fino a quale scala.</td>
+      <td>Stabilisce se le immagini della cornice e delle altre cornici del suo gruppo possono ridursi per risolvere un traboccamento, e fino a quale scala minima.</td>
     </tr>
     <tr>
       <td><code>fit.preferContinue</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Una cornice il cui <code>overflow.continueIn</code> manda il contenuto in un’altra pagina prosegue lì prima che le sue immagini e il suo testo si riducano, così un articolo mantiene la stessa dimensione da una pagina all’altra. <code>false</code>: si riducono prima, e la cornice prosegue solo quando questo non basta.</td>
+      <td>Quando <code>overflow.continueIn</code> punta a un’altra pagina, prosegue lì <em>prima</em> di ridurre immagini o testo, mantenendo costante il corpo tipografico tra una pagina e l’altra. Imposta <code>false</code> per comprimere prima il contenuto e passare a un’altra pagina solo se non basta.</td>
     </tr>
     <tr>
       <td><code>pin</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>La cornice non si sposta né cambia dimensione, per un riquadro che deve restare allineato con l’illustrazione. Un gruppo si dispone attorno a essa.</td>
+      <td>Blocca la cornice alle coordinate e dimensioni dichiarate nel modello, impedendole di spostarsi o ridimensionarsi: ideale per riquadri che devono restare allineati a un’illustrazione di sfondo. Le altre cornici del gruppo scorrono attorno a essa.</td>
     </tr>
     <tr>
       <td><code>grow</code>, <code>shrink</code>, <code>priority</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Come la cornice divide lo spazio del suo gruppo: <code>grow</code> prende una parte dello spazio libero, <code>shrink</code> permette alla cornice di cedere spazio, e le cornici con <code>priority</code> più bassa lo cedono per prime.</td>
+      <td>Regola come la cornice negozia lo spazio dentro un gruppo: <code>grow</code> assorbe lo spazio libero, <code>shrink</code> cede spazio in caso di carenza e le cornici con <code>priority</code> più bassa cedono per prime.</td>
     </tr>
     <tr>
       <td><code>growWith</code></td>
       <td><code>'children' | string[]</code></td>
       <td>—</td>
-      <td>Cresce con le cornici interne (vedi <a href="/it/docs/composed-page-books">Libri di pagine composte</a>, passo 6).</td>
+      <td>Espande automaticamente la cornice per racchiudere le cornici interne annidate (vedi <a href="/it/docs/composed-page-books">Libri di pagine composte</a>, passo 6).</td>
     </tr>
     <tr>
       <td><code>optional</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Nessun avviso quando il Markdown non manda nulla alla cornice.</td>
+      <td>Sopprime l’avviso quando il Markdown della pagina non fornisce alcun contenuto per questa cornice.</td>
     </tr>
     <tr>
       <td><code>crossGutter</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Su una doppia pagina, la cornice può attraversare la fascia del dorso. Il suo testo si legge sulla pagina che ne contiene il centro; la pagina di fronte ne disegna la metà.</td>
+      <td>In una doppia pagina, permette alla cornice di attraversare la fascia del dorso. Il testo appartiene alla pagina che contiene il centro della cornice, mentre la pagina a fronte disegna la sua metà sporgente.</td>
     </tr>
     <tr>
       <td><code>rules</code></td>
       <td><code>&#123; every?, color?, width?, inset? &#125;</code></td>
       <td>—</td>
-      <td>Righe tracciate nell’area del contenuto della cornice: una al piede di ogni riga di testo, quante ne entrano nella sua altezza. <code>every</code> è il passo, <code>'line'</code> (predefinito: l’interlinea del testo della cornice) o una lunghezza; <code>color</code> è un grigio medio per impostazione predefinita, <code>width</code> lo spessore (0,5 pt), <code>inset</code> lo spazio lasciato a ciascuna estremità di ogni riga tracciata, oppure <code>&#123; left, right &#125;</code>. Vedi Cornici rigate, più sotto. Da postext 1.38.</td>
+      <td>Traccia righe orizzontali nell’area di contenuto della cornice, una alla base di ogni riga che entra nella sua altezza. <code>every</code> regola il passo (<code>'line'</code> per impostazione predefinita, pari all’interlinea del testo della cornice, oppure una misura esplicita); <code>color</code> usa un grigio medio predefinito; <code>width</code> imposta lo spessore (0,5 pt); <code>inset</code> lascia margine alle estremità di ogni riga (oppure per lato con <code>&#123; left, right &#125;</code>). Vedi Cornici rigate più sotto. Da postext 1.38.</td>
     </tr>
     <tr>
       <td><code>look</code></td>
       <td><code>&#123; background?, border?, stripe?, icon?, marker?, titleStyle?, body?, label? &#125;</code></td>
       <td>—</td>
-      <td>Ciò che questa cornice cambia dell’aspetto del suo stile di riquadro, con i nomi e l’annidamento dello stile stesso: colori (<code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code> e <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>label.color</code>, <code>label.background</code>, <code>label.rule.color</code>) e spaziatura tra le lettere del testo (<code>body.letterSpacing</code>). Un <code>background</code> attiva anche il riempimento dello stile; il colore di una linguetta conta solo se lo stile ha una linguetta. In un modello figlio si fonde chiave per chiave con la cornice che sostituisce. Un libro che usa la stessa forma di riquadro in più tinte mantiene un solo stile e indica qui la tinta, oppure lascia che <code>palette</code> ricolori un riempimento legato alla tavolozza. Un pezzo della pagina può posarci sopra un aspetto con nome (vedi <a href="#aspetti-delle-cornici">Aspetti delle cornici</a>). Da postext 1.42.</td>
+      <td>Personalizza l’aspetto visivo dello stile di riquadro usando le stesse chiavi e lo stesso annidamento: colori (<code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code>, <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>label.color</code>, <code>label.background</code>, <code>label.rule.color</code>) e spaziatura tra le lettere (<code>body.letterSpacing</code>). Impostare <code>background</code> attiva anche il riempimento dello stile; i colori della linguetta contano solo se lo stile prevede una linguetta. Nei modelli figli, <code>look</code> si fonde chiave per chiave sulla cornice genitore. Un libro può così riusare una sola geometria di riquadro in molte tinte — direttamente qui oppure tramite una <code>palette</code> — e i singoli blocchi Markdown possono sovrapporre un aspetto con nome (vedi <a href="#aspetti-delle-cornici">Aspetti delle cornici</a>). Da postext 1.42.</td>
     </tr>
     <tr>
       <td><code>writingMode</code>, <code>direction</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code>, <code>'ltr' | 'rtl'</code></td>
       <td>quelli della pagina</td>
-      <td>Una cornice composta nel proprio modo di scrittura o nella propria direzione: un riquadro verticale su una pagina orizzontale, una scheda orizzontale su una pagina verticale, una citazione da destra a sinistra in un libro da sinistra a destra. Una cornice dell’altro modo di scrittura viene composta nel suo riquadro ruotato di un quarto di giro: le righe ne percorrono l’altezza e si susseguono nella larghezza, e un’altezza <code>'auto'</code> è la minima che le contiene in quella larghezza. Il testo viene disegnato come lo disegna una pagina con quel modo di scrittura. <code>direction</code> compone il testo della cornice in quella direzione, come un riquadro con <code>&#123;dir=…&#125;</code>; un blocco o un riquadro che scrive il proprio <code>dir</code> lo mantiene. Da postext 1.39. Da postext 1.40 una cornice verticale funziona anche su una pagina da destra a sinistra: è composta come su una pagina da sinistra a destra e collocata dove la mette il flusso specchiato, con il testo disegnato senza specchiatura; un’immagine in una cornice verticale di una pagina orizzontale sta dritta, con la sua didascalia, e occupa lo spazio che il riquadro le lascia nel senso della larghezza della pagina; l’EPUB a layout fluido scrive una cornice di un altro modo di scrittura come un riquadro con quel modo e la lunghezza lungo cui corrono le sue righe (in em del testo base). Da postext 1.42 anche un’immagine in una cornice di una pagina verticale che segue il modo della pagina sta dritta, con la sua didascalia.</td>
+      <td>Imposta modo di scrittura o direzione del testo propri per una singola cornice: ad esempio un riquadro verticale su una pagina orizzontale, una scheda orizzontale su una pagina verticale o una citazione da destra a sinistra in un libro da sinistra a destra. Una cornice con modo di scrittura diverso da quello della pagina viene composta ruotata di un quarto di giro: le righe scorrono lungo l’altezza e si succedono nella larghezza, e <code>height: 'auto'</code> calcola l’altezza minima necessaria a contenerle. Il testo viene reso esattamente come su una pagina nativa di quel modo. <code>direction</code> imposta la direzione della storia come un blocco <code>&#123;dir=…&#125;</code> (eventuali blocchi interni con un proprio <code>dir</code> lo mantengono). Da postext 1.39. Da postext 1.40 le cornici verticali funzionano anche su pagine da destra a sinistra (composte come su pagine LTR, collocate nel flusso specchiato e disegnate senza specchiatura); le immagini in una cornice verticale su pagina orizzontale restano dritte con la loro didascalia nella larghezza residua; l’EPUB a layout fluido esporta queste cornici con il relativo modo di scrittura e giustezza in em del testo base. Da postext 1.42 anche le immagini dentro una cornice verticale su pagina verticale restano dritte con la propria didascalia.</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code> esclude la cornice dai controlli di sovrapposizione: <code>frameCovered</code> non viene segnalato per una coppia di cui fa parte, che sia disegnata sopra l’altra cornice o sotto, e <code>frameOutsideArea</code> non viene segnalato per lei. Per un disegno che deve stare sopra il testo, o un bollino appeso di proposito per metà fuori dalla sua scheda. Vedi <a href="#avvisi-di-sovrapposizione-ripetizione-e-moduli">Avvisi di sovrapposizione, ripetizione e moduli</a>. Da postext 1.48.</td>
+      <td>Imposta <code>'allow'</code> per escludere la cornice dai controlli di sovrapposizione: né <code>frameCovered</code> (che la cornice stia sopra o sotto l’altra) né <code>frameOutsideArea</code> vengono segnalati per essa. Ideale per illustrazioni sovrapposte al testo o bollini sporgenti a metà fuori dalla scheda. Vedi <a href="#avvisi-di-sovrapposizione-ripetizione-e-moduli">Avvisi di sovrapposizione, ripetizione e moduli</a>. Da postext 1.48.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>In un modello che ne estende un altro, o in una variante: elimina la cornice ereditata con quel nome.</td>
+      <td>In un modello figlio (<code>extends</code>) o in una variante <code>recto</code>/<code>verso</code>, rimuove per nome la cornice ereditata.</td>
     </tr>
   </tbody>
 </table>
 
-**Cornici rigate.** Uno spazio per la risposta in un quaderno di attività è una cornice con `rules`: le sue righe seguono la sua altezza, quindi è il Markdown a decidere quante sono. Una cornice vuota di altezza fissa riceve le righe che vi entrano; una cornice `'auto'` che riceve `:::space{lines=4}` ne riceve quattro, e una cornice che cresce con il suo testo ne riceve di più. Le righe si disegnano sopra lo sfondo della cornice e sotto il suo testo, nel canvas, nell’HTML, nel PDF e nell’EPUB a layout fisso; l’ispettore delle cornici della Sandbox le attiva in Aspetto.
+**Cornici rigate.** I quaderni operativi e i libri di esercizi richiedono spesso spazi rigati per le risposte. Aggiungendo `rules` a una cornice, le righe orizzontali seguono automaticamente l’altezza della cornice, lasciando al Markdown il compito di decidere quante ne servono: una cornice vuota ad altezza fissa traccia tutte le righe che vi entrano; una cornice `'auto'` con `:::space{lines=4}` ne disegna esattamente quattro; una cornice che si espande col testo ne aggiunge di pari passo. Le righe si disegnano sopra lo sfondo della cornice e sotto il testo nel canvas, in HTML, in PDF e in EPUB a layout fisso; nell’ispettore delle cornici della Sandbox puoi attivarle sotto **Aspetto**.
 
 ```ts
 frames: [
@@ -412,7 +415,7 @@ groups: [{ name: 'actividad', kind: 'stack', gap: { value: 3, unit: 'mm' }, fram
 
 ### Gruppi
 
-Un gruppo è una pila (dall’alto in basso) o una fila (dall’inizio alla fine) di cornici che si dividono lo spazio e si spostano insieme. Dentro un gruppo, la posizione propria delle cornici lungo la direzione del gruppo viene ignorata: il gruppo le dispone in ordine, con `gap` tra l’una e l’altra. Quando il testo di una cornice cresce, le cornici che la seguono si spostano. Un gruppo è un riquadro a cui si possono ancorare cornici e decorazione (`'#pagina'`).
+Un gruppo coordina un insieme di cornici — impilandole in verticale (`'stack'`), affiancandole in fila (`'row'`) o disponendole in celle (`'grid'`) — affinché si dividano lo spazio e si spostino insieme. Dentro un gruppo, la posizione individuale di ogni cornice lungo l’asse principale viene ignorata: è il gruppo a disporle in sequenza separandole con `gap`. Quando una cornice si allunga, quelle che la seguono scorrono di conseguenza. Altre cornici ed elementi della decorazione possono anche ancorarsi direttamente al riquadro del gruppo (`'#pagina'`).
 
 <table>
   <thead>
@@ -428,111 +431,113 @@ Un gruppo è una pila (dall’alto in basso) o una fila (dall’inizio alla fine
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>obbligatorio</td>
-      <td>Unico tra le cornici e i gruppi del modello.</td>
+      <td>Identificativo unico tra tutte le cornici e tutti i gruppi del modello.</td>
     </tr>
     <tr>
       <td><code>kind</code></td>
       <td><code>'stack' | 'row' | 'grid'</code></td>
       <td><code>'stack'</code></td>
-      <td>Dall’alto in basso, dall’inizio alla fine, o celle disposte in righe (<code>'grid'</code>, da postext 1.48; vedi <a href="#griglie-che-ripetono-un-insieme-di-cornici">Griglie che ripetono un insieme di cornici</a>).</td>
+      <td>Direzione di impaginazione: pila verticale, fila dall’inizio alla fine oppure griglia multicolonna (<code>'grid'</code> da postext 1.48; vedi <a href="#griglie-che-ripetono-un-insieme-di-cornici">Griglie che ripetono un insieme di cornici</a>).</td>
     </tr>
     <tr>
       <td><code>frames</code></td>
       <td><code>string[]</code></td>
       <td><code>[]</code></td>
-      <td>Le cornici del gruppo, nel loro ordine sulla pagina. Una cornice appartiene al massimo a un gruppo; un nome che non è una cornice del modello, o una cornice già elencata, viene saltato. Una griglia che si ripete prende invece le cornici di <code>repeat.frames</code>.</td>
+      <td>Elenco ordinato delle cornici del gruppo. Ogni cornice può appartenere al massimo a un gruppo; nomi sconosciuti o già assegnati vengono saltati. Le griglie ripetute usano invece <code>repeat.frames</code>.</td>
     </tr>
     <tr>
       <td><code>columns</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Una griglia: il numero di colonne, tutte della stessa larghezza.</td>
+      <td>Per le griglie: numero di colonne di uguale larghezza.</td>
     </tr>
     <tr>
       <td><code>columnGap</code>, <code>rowGap</code></td>
       <td><code>Dimension</code></td>
       <td>il <code>gap</code> del gruppo</td>
-      <td>Una griglia: lo spazio fra due colonne, e fra due righe.</td>
+      <td>Per le griglie: spazio orizzontale fra le colonne e verticale fra le righe.</td>
     </tr>
     <tr>
       <td><code>rowAlign</code></td>
       <td><code>'start' | 'center' | 'end' | 'stretch'</code></td>
       <td><code>'stretch'</code></td>
-      <td>Una griglia: dove sta una cella più bassa della sua riga. <code>'stretch'</code> rende la sua cornice principale alta quanto la riga (fino al suo <code>maxHeight</code>), quando l’altezza di quella cornice è <code>'auto'</code> o <code>'fill'</code>. Una fila o una griglia di moduli: dove sta un modulo più basso della sua fila; <code>'stretch'</code> lo mette in un riquadro alto quanto la fila, così il suo fondo e le sue cornici <code>'fill'</code> arrivano al piede della fila. Da postext 1.51 anche le sue cornici <code>'auto'</code> che finiscono al suo piede arrivano al piede della riga, ma non una larga quanto il suo contenuto.</td>
+      <td>Allinea le celle (in una griglia) o i moduli (in una fila o griglia di moduli) più bassi della propria riga. Con <code>'stretch'</code>, la cornice principale di una cella si estende fino all’altezza della riga (entro <code>maxHeight</code>) quando la sua altezza è <code>'auto'</code> o <code>'fill'</code>. In una fila o griglia di moduli, <code>'stretch'</code> inserisce il modulo più basso in un contenitore alto quanto l’intera riga, così sfondo e cornici <code>'fill'</code> arrivano fino al piede — e da postext 1.51 si estendono anche le cornici <code>'auto'</code> ancorate al piede (escluse quelle con <code>width: 'auto'</code>).</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>&#123; frames, max? &#125;</code></td>
       <td>nessuno</td>
-      <td>Una griglia: l’insieme di cornici disposto una volta per ogni elemento del contenuto della pagina. La prima cornice di <code>frames</code> è la cornice principale della cella; <code>max</code> limita il numero di elementi, e il resto va alla cornice di flusso (<code>repeatOverflow</code>).</td>
+      <td>Per le griglie: definisce un insieme di cornici che si ripete una volta per ogni elemento presente nel Markdown della pagina. La prima cornice di <code>frames</code> funge da cornice principale della cella; <code>max</code> limita il numero di schede, inviando le eccedenze alla cornice di flusso (<code>repeatOverflow</code>).</td>
     </tr>
     <tr>
       <td><code>modules</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Il gruppo prende i blocchi <code>:::module</code> della pagina nell’ordine del Markdown, con <code>gap</code> tra loro: uno sotto l’altro (<code>'stack'</code>), uno accanto all’altro (<code>'row'</code>) o in <code>columns</code> (<code>'grid'</code>, da postext 1.50). I suoi <code>frames</code> non vengono letti. Vedi <a href="#moduli">Moduli</a>. Da postext 1.48.</td>
+      <td>Accoglie i blocchi <code>:::module</code> della pagina nell’ordine del Markdown, separati da <code>gap</code>: in pila verticale (<code>'stack'</code>), affiancati (<code>'row'</code>) oppure su <code>columns</code> colonne (<code>'grid'</code>, da postext 1.50). Ignora <code>frames</code>. Vedi <a href="#moduli">Moduli</a>. Da postext 1.48.</td>
     </tr>
     <tr>
       <td><code>overflow.continueIn</code></td>
       <td><code>'next-page' | 'template:&lt;id&gt;'</code></td>
       <td>nessuno</td>
-      <td>Un gruppo di moduli: dove prosegue, intero, un modulo che non entra. Se non è impostato, il modulo viene tagliato al piede del gruppo e le sue cornici percorrono la scala di reimpaginazione.</td>
+      <td>Per i gruppi di moduli: invia qualsiasi modulo che non entra a una pagina di prosecuzione come blocco integro. Se omesso, il modulo traboccante viene tagliato al piede del gruppo e le sue cornici percorrono la sequenza di reimpaginazione.</td>
     </tr>
     <tr>
       <td><code>within</code></td>
       <td><code>string</code></td>
       <td>nessuno</td>
-      <td>Un gruppo di moduli dentro il gruppo di moduli con questo nome: ogni serie consecutiva dei moduli della pagina che riceve viene messa dove viene il suo primo modulo, come righe di una pila o come una cella di una riga o di una griglia. Da postext 1.50; qualsiasi gruppo di moduli, a qualsiasi profondità, da postext 1.51.</td>
+      <td>Annida questo gruppo di moduli dentro un altro gruppo di moduli indicato per nome (a qualsiasi profondità da postext 1.51). Ogni sequenza contigua di moduli corrispondenti appare esattamente nel punto del suo primo modulo, come righe di una pila oppure come una cella di una fila o griglia. Da postext 1.50.</td>
     </tr>
     <tr>
       <td><code>templates</code></td>
       <td><code>string[]</code></td>
       <td>nessuno</td>
-      <td>Un gruppo di moduli <code>within</code> un altro: i modelli di modulo che riceve. Se non indicato, tutti i moduli, o solo quelli dei suoi gruppi interni se ne ha. Un modulo va al primo gruppo che lo riceve, altrimenti al gruppo di moduli della pagina.</td>
+      <td>Per un gruppo di moduli annidato (<code>within</code>): elenca gli id dei modelli di modulo che accoglie. Se omesso, accoglie tutti i moduli (oppure solo quelli richiamati dai suoi sottogruppi interni, se presenti). Ogni modulo va al primo gruppo corrispondente, o altrimenti al gruppo di moduli principale della pagina.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Lo spazio tra due cornici del gruppo.</td>
+      <td>Spazio fra cornici o moduli adiacenti nel gruppo.</td>
     </tr>
     <tr>
       <td><code>placement</code>, <code>grid</code></td>
       <td>come le cornici</td>
       <td>il riquadro delle sue cornici</td>
-      <td>Il riquadro proprio del gruppo. Se non è impostato, il gruppo comincia dove è collocata la sua prima cornice e arriva fin dove servono le sue cornici.</td>
+      <td>Riquadro esplicito del gruppo. Se omesso, il gruppo inizia dove si trova la sua prima cornice e si estende fin dove richiedono i suoi membri.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'center' | 'end' | 'space-between'</code></td>
       <td><code>'start'</code></td>
-      <td>Dove va lo spazio libero quando nessuna cornice del gruppo cresce.</td>
+      <td>Distribuisce lo spazio libero all’interno del gruppo quando nessun membro dichiara <code>grow</code>.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>In un modello che ne estende un altro, o in una variante: elimina il gruppo ereditato.</td>
+      <td>In un modello figlio (<code>extends</code>) o in una variante, rimuove per nome il gruppo ereditato.</td>
     </tr>
   </tbody>
 </table>
 
 ### Come i gruppi si dividono lo spazio
 
-Una cornice dichiara la sua dimensione: un `height` fisso, oppure `'auto'`, cioè l’altezza di ciò che contiene, tenuta fra `minHeight` e `maxHeight`. In un modello ricalcato su una pagina stampata, dai a ogni riquadro come `minHeight` l’altezza che ha su quella pagina: con un testo breve il riquadro resta come è disegnato, con uno più lungo diventa più alto. Nella stessa passata la pagina viene disposta due volte, una come la dichiara il modello e una come la richiede il contenuto, e le differenze fra le due finiscono nel [registro di reimpaginazione](/it/docs/composed-pages#registro-di-reimpaginazione).
+Ogni cornice dichiara un’altezza di partenza: una `height` fissa oppure `'auto'`, cioè l’altezza del proprio contenuto compresa tra `minHeight` e `maxHeight`. Se stai trasponendo un impaginato già stampato, imposta come `minHeight` l’altezza originale di ciascun riquadro: un testo breve conserverà le proporzioni del modello, mentre una traduzione più estesa si allungherà senza strappi verso il basso. In ogni passata Postext valuta il modello due volte — prima come dichiarato, poi adattato al contenuto effettivo — annotando ogni scostamento nel [registro di reimpaginazione](/it/docs/composed-pages#registro-di-reimpaginazione).
 
-**Pila.** Le cornici di una pila si dispongono l’una sotto l’altra, ciascuna alla sua altezza, con `gap` fra l’una e l’altra. Ognuna mantiene la propria posizione orizzontale e la propria larghezza; la sua posizione verticale viene ignorata.
+**Pila.** Le cornici si dispongono una sotto l’altra alle rispettive altezze, separate da `gap`. Ciascuna conserva la propria posizione orizzontale e la propria larghezza, mentre la pila ne governa la posizione verticale.
 
-- Un gruppo senza `placement` né `grid` propri comincia dove è collocata la sua prima cornice (il suo `placement`, o la sua cella `grid` in un modello con griglia) e scende quanto serve alle sue cornici, fino al piede dell’area del modello. Quando una cornice cresce, quelle che la seguono scendono della stessa misura.
-- Un gruppo con un riquadro proprio dispone le sue cornici dentro quel riquadro. Se le cornici richiedono più spazio di quanto il riquadro ne offra, cedono spazio quelle con `shrink` maggiore di 0, a cominciare da quelle con la `priority` più bassa; le cornici con la stessa priorità cedono in proporzione al loro `shrink`, e nessuna scende sotto il suo `minHeight`. Lo spazio libero va alle cornici con `grow` maggiore di 0, in proporzione a quel valore e fino al loro `maxHeight`; se nessuna ha `grow`, le cornici vengono collocate secondo `align` (`'end'` al piede, `'center'`, `'space-between'`). Una cornice del gruppo senza una collocazione propria prende come area il riquadro del gruppo.
-- Quando più niente può cedere, cedono per prime le cornici più vicine al piede del gruppo, ciascuna fino al suo `minHeight`; una cornice con altezza fissa la tiene, così uno spazio di risposta vuoto o il posto di un’immagine sotto un riquadro che cresce resta sulla pagina, ed è il testo del riquadro a cedere. Nessuna cornice oltrepassa il piede del gruppo: la cornice il cui contenuto non entra percorre la sequenza di reimpaginazione (vedi [Quando il contenuto non entra](#quando-il-contenuto-non-entra)), e quello che ancora non entra viene tagliato lì e segnalato come `frameOverflow`. Anche una cornice ridotta sotto il suo `minHeight` o la sua altezza fissa viene segnalata, che abbia contenuto o no.
-- Una cornice con `height: 'fill'` chiede il suo `minHeight` e prende lo spazio libero come se avesse `grow: 1`.
+- **Pile libere.** Senza un `placement` o una `grid` sul gruppo, la pila parte dalla posizione della sua prima cornice (che provenga da `placement` o da una cella `grid`) e scende finché serve, entro il piede dell’area del modello. Quando una cornice si espande, tutte quelle sottostanti scendono della stessa misura.
+- **Pile vincolate.** Con un riquadro esplicito sul gruppo, le cornici si dividono lo spazio disponibile dentro quel rettangolo. Se eccedono il riquadro, cedono spazio quelle con `shrink > 0`, partendo dalla `priority` più bassa (e ripartendo in proporzione a `shrink` a parità di priorità), senza mai scendere sotto `minHeight`. Lo spazio residuo va alle cornici con `grow > 0` (in proporzione, fino a `maxHeight`); se nessuna cresce, `align` colloca la pila (`'end'` al piede, `'center'` o `'space-between'`). I membri privi di un proprio `placement` usano il riquadro del gruppo come area di riferimento.
+- **Riduzione di ultima istanza.** Se la pila trabocca ancora dopo aver esaurito i margini di `shrink`, cedono per prime le cornici più vicine al piede del gruppo fino al rispettivo `minHeight`. Le cornici con altezza fissa la mantengono intatta: in questo modo uno spazio di risposta vuoto o un vano immagine sotto un riquadro che cresce resta al suo posto, mentre a cedere è il testo del riquadro. Nessuna cornice supera il piede del gruppo: quella che trabocca percorre la sequenza di reimpaginazione (vedi [Quando il contenuto non entra](#quando-il-contenuto-non-entra)), e ciò che ancora non entra viene tagliato al margine segnalando `frameOverflow`. Viene segnalata anche qualsiasi cornice compressa sotto il proprio `minHeight` o sotto la propria altezza fissa, anche se vuota.
+- Una cornice con `height: 'fill'` chiede il proprio `minHeight` e reclama lo spazio libero come se avesse `grow: 1`.
 
-**Fila.** Le cornici di una fila si affiancano alle larghezze dichiarate e sono tutte alte quanto la fila, cioè quanto il riquadro del gruppo o, se il gruppo non ne ha uno proprio, quanto la maggiore fra le altezze che scrivono le sue cornici: una `height` fissa, altrimenti un `minHeight` (una cornice `'auto'` non dichiara altro), oppure, se non ne scrivono nessuna, quanto il contenuto più alto (una cornice con altezza fissa tiene la sua). Quando il testo di una cornice supera l’altezza della fila, la cornice si allarga: prima prende la larghezza libera della fila, poi quella delle cornici vicine con `shrink` maggiore di 0, a cominciare da quelle con la `priority` più bassa, e nessuna di queste diventa più stretta della larghezza in cui il suo testo entra ancora. La cornice prende il minor numero di millimetri interi che basta a far entrare il testo; se non basterebbe nemmeno tutto lo spazio disponibile, non prende nulla, e una fila senza riquadro proprio diventa invece più alta. Così delle schede con `height: 'auto'` e un `minHeight` si dividono la larghezza a quell’altezza, e la fila cresce solo quando nessuna ha larghezza da cedere. La larghezza libera va alle cornici con `grow` maggiore di 0, e quella che resta si distribuisce secondo `align`. Le file vanno da sinistra a destra.
+**Fila.** Le cornici si affiancano da sinistra a destra alle larghezze dichiarate, condividendo un’altezza comune di riga. In una fila vincolata, l’altezza è quella del riquadro del gruppo; in una fila libera, corrisponde alla maggiore fra le `height` fisse o i `minHeight` dichiarati dai membri (ignorando le cornici soltanto `'auto'`), oppure all’altezza del contenuto più alto se nessuno fissa un’altezza (le cornici ad altezza fissa conservano comunque la propria).
 
-**Cornici fissate.** Una cornice con `pin: true` mantiene il riquadro che il modello le dichiara anche quando la cornice a cui è ancorata cresce o si sposta: un riquadro disegnato su misura dell’illustrazione le resta sopra. In un gruppo, una cornice fissata tiene il suo posto e le altre cornici la scavalcano, con `gap` su entrambi i lati. Una cornice fissata fuori dal gruppo fa lo stesso con le cornici del gruppo che altrimenti la coprirebbero.
+Se il testo di una cornice supera l’altezza della fila, la cornice negozia automaticamente più larghezza: prende dapprima eventuale spazio orizzontale libero nella fila e poi chiede larghezza alle cornici vicine con `shrink > 0` (a partire dalla `priority` più bassa, senza mai stringere una vicina oltre la larghezza minima necessaria al suo testo). La cornice chiede il minor numero intero di millimetri che basta a contenere il testo; se neppure tutto lo spazio disponibile bastasse, non prende nulla e una fila libera aumenta invece in altezza. Così delle schede con `height: 'auto'` e un `minHeight` riequilibrano le proprie larghezze all’altezza voluta, crescendo in verticale solo quando nessuna scheda ha larghezza da cedere. La larghezza residua va alle cornici con `grow > 0`, e il resto segue `align`.
 
-**Decorazione.** Un elemento della decorazione ancorato a una cornice (`anchor: { to: '#dinero' }`) la segue quando la cornice cresce o si sposta. Un elemento con `pin: true` resta dove il modello disegna quella cornice.
+**Cornici fissate.** Impostare `pin: true` blocca una cornice alle coordinate e dimensioni del modello anche quando l’elemento a cui è ancorata cresce o si sposta: indispensabile per riquadri che devono combaciare con un’illustrazione di sfondo. Dentro un gruppo, le altre cornici scavalcano la cornice fissata rispettando `gap` su entrambi i lati; una cornice fissata esterna che interseca il percorso del gruppo si comporta nello stesso modo.
+
+**Decorazione.** Gli elementi decorativi ancorati a una cornice (`anchor: { to: '#dinero' }`) la seguono quando cresce o si sposta. Imposta `pin: true` su un elemento della decorazione per lasciarlo invece ancorato alla posizione originaria dichiarata dal modello.
 
 <table>
   <thead>
@@ -548,12 +553,12 @@ Una cornice dichiara la sua dimensione: un `height` fisso, oppure `'auto'`, cio�
       <td><code>pin</code> (elemento della decorazione)</td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Nella decorazione di una pagina composta: un elemento ancorato a una cornice resta dove il modello colloca quella cornice, qualunque cosa facciano il contenuto della cornice o il suo gruppo. Ignorato nelle intestazioni, nei piè di pagina e nella grafica dei titoli.</td>
+      <td>Nella decorazione di una pagina composta: mantiene un elemento ancorato a una cornice nella posizione originaria definita dal modello, ignorando crescita del contenuto o spostamenti del gruppo. Ignorato in testatine, piè di pagina e grafica dei titoli.</td>
     </tr>
   </tbody>
 </table>
 
-I tre riquadri della pagina di un libro di scuola, ciascuno all’altezza con cui è disegnato e pronto a crescere con il suo testo:
+Ecco tre riquadri impilati in un manuale scolastico, ciascuno dotato dell’altezza minima disegnata nel modello e pronto ad allungarsi insieme al testo:
 
 ```ts
 frames: [
@@ -567,9 +572,14 @@ frames: [
 groups: [{ name: 'cajas', kind: 'stack', frames: ['dinero', 'gasto', 'ahorro'], gap: { value: 12, unit: 'mm' } }],
 ```
 
-Il risultato dipende solo dal contenuto della pagina, dal modello e dalla tipografia: a parità di dati si ottiene la stessa pagina, misurata nello stesso ordine e con gli stessi passi. Mentre divide lo spazio, l’impaginazione non legge mai un’altra pagina, quindi una modifica su una pagina composta lascia invariate tutte le altre, purché il contenuto resti sulla sua pagina.
+La negoziazione dello spazio è del tutto deterministica e circoscritta alla singola pagina: a parità di contenuto, modello e tipografia, Postext misura sempre nello stesso ordine e produce la stessa identica pagina. Modificare una pagina composta non altera mai le altre, purché il suo contenuto resti all’interno della pagina.
 
-**Tenere le cornici al piede di una scheda (da postext 1.42).** Una cornice ancorata sotto il testo che ha sopra segue quel testo: in un’edizione in cui il testo è una riga più corto o più lungo, le cornici sotto salgono o scendono, mentre ciò che il modello disegna (una scheda, una fascia, il piede) resta dov’è. Per tenere le cornici al piede di una scheda, dove il modello le mette, riunisci le cornici della scheda in una pila con un riquadro proprio alto quanto la scheda. Le cornici sopra quelle trattenute prendono lo spazio che avanza (`grow: 1`) e lo restituiscono (`shrink: 1`); quelle trattenute scrivono un `minHeight`. Un testo più corto lascia le cornici trattenute dove erano. Uno più lungo viene stretto sopra di esse: mantengono il loro `minHeight`, il testo sopra si riduce e, se ancora non entra, l’impaginazione segnala `frameOverflow` e il registro di reimpaginazione annota `textScaled` e `overflow` per la cornice sopra. Anche una cornice ancorata al piede del contenitore (`bottom-left`) mantiene il suo posto, ma nulla la lega alle cornici sopra: un testo più lungo la ricopre, nulla viene stretto per lei e la sovrapposizione non viene segnalata.
+**Tenere le cornici al piede di una scheda (da postext 1.42).** Se una cornice inferiore è semplicemente ancorata sotto il testo sovrastante, una traduzione più corta o più lunga la fa salire o scendere, mentre lo sfondo della scheda resta fermo dov’è. Per ancorare stabilmente gli elementi inferiori — ad esempio una cartina o uno schema — al piede di una scheda, riunisci le cornici della scheda in una pila vincolata alta quanto la scheda:
+
+- assegna `grow: 1` e `shrink: 1` alla cornice superiore di testo, così assorbe lo spazio libero e cede quando serve;
+- imposta un `minHeight` sulla cornice trattenuta al piede.
+
+Con un testo breve la cornice superiore si espande e quella al piede resta al suo posto. Con un testo lungo la cornice al piede conserva il suo `minHeight` mentre il testo sopra si ridimensiona; se ancora non entra, l’impaginazione segnala `frameOverflow` e annota `textScaled` e `overflow` nel registro di reimpaginazione per la cornice superiore. (Al contrario, ancorare una cornice al piede del contenitore con `bottom-left` la tiene ferma, ma senza legarla alle cornici superiori: un testo lungo ci finisce sopra senza comprimersi e senza segnalare sovrapposizioni.)
 
 ```json
 {
@@ -587,11 +597,11 @@ Il risultato dipende solo dal contenuto della pagina, dal modello e dalla tipogr
 }
 ```
 
-La cornice che cresce è alta quanto lo spazio libero, qualunque cosa contenga, quindi uno stile con sfondo visibile la colorerebbe tutta: disegna la scheda nella decorazione del modello e lascia la cornice di testo senza stile.
+Poiché una cornice che cresce occupa tutto lo spazio verticale disponibile indipendentemente da quanto testo contiene, darle uno sfondo visibile colorerebbe l’intera altezza libera. Disegna quindi lo sfondo della scheda nella `decoration` del modello e lascia la cornice di testo priva di stile.
 
 ### Griglie che ripetono un insieme di cornici
 
-Una pagina di schede con foto, una pagina di schede di attività o una pagina di ritratti con un nome sotto ciascuno sono la stessa scheda disegnata molte volte. Un gruppo a griglia con `repeat` la disegna una sola volta nel modello: le cornici di una scheda, dette insieme di cornici, che la griglia dispone una volta per ogni elemento che il Markdown della pagina le dà. Quante schede ha una pagina lo decide allora il Markdown, e una traduzione che aggiunge una scheda non ha bisogno di un nuovo modello. Da postext 1.48.
+Una galleria di schede fotografiche, una pagina di esercizi o una rassegna di ritratti con didascalia ripetono sempre lo stesso schema di scheda. Un gruppo a griglia con `repeat` ti permette di disegnare quel gruppo di cornici — chiamato insieme di cornici — una sola volta nel modello: la griglia lo replica automaticamente per ogni elemento presente nel Markdown della pagina. In questo modo è il Markdown a stabilire quante schede compaiono in pagina, e una traduzione che aggiunge una scheda non richiede alcun nuovo modello. Da postext 1.48.
 
 ```ts
 frames: [
@@ -607,18 +617,18 @@ groups: [{
 }],
 ```
 
-- **L’insieme.** La prima cornice di `repeat.frames` è la cornice **principale** della cella: prende la larghezza della cella e mantiene la propria regola di altezza (`'auto'` è l’altezza del suo contenuto, fra `minHeight` e `maxHeight`). Le altre cornici dell’insieme si dispongono come le disegna il modello, ancorate alla cornice principale o l’una all’altra: qui la pastiglia della didascalia pende dal piede della foto. Una cornice dell’insieme ancorata a una cornice esterna resta dove la mette quell’ancoraggio.
-- **Elementi.** Ogni pezzo `:::frame{slot="foto"}` della pagina è un elemento: i pezzi di uno slot ripetuto non vengono uniti. Dentro il pezzo, un blocco che indica un membro dell’insieme (`:::frame{slot="pie"}`, `::resource{… slot="pie"}`) va a quel membro della stessa scheda; il resto va alla cornice principale. Vedi [Pagine composte › Slot ripetuti](/it/docs/composed-pages#slot-ripetuti).
-- **Istanze.** Le cornici di ogni scheda si chiamano `<frame>[n]`, contando da 1: `foto[2]` e `pie[2]` sono la seconda scheda. Gli avvisi, il registro di reimpaginazione, la mappa delle origini e la Sandbox usano questi nomi, gli id delle cornici sono `cp<n>:foto[2]`, e un elemento della decorazione o un connettore può ancorarsi a `'#foto[2]'`. Il `to: '#foto[*]'` di un connettore raggiunge tutte le schede della pagina. Un elemento ancorato a `'#foto'` legge il riquadro della griglia.
-- **Celle.** Le celle riempiono le righe dal lato d’inizio, quindi in una pagina da destra a sinistra la prima scheda sta a destra. Una riga è alta quanto la sua cella più alta, contando ciò che pende sopra la cornice principale (una linguetta) e sotto (una pastiglia); `rowAlign` colloca quelle più basse. Il riquadro della griglia è il suo `placement` o la sua cella `grid`; se non ne ha, comincia dove il modello disegna la cornice principale e arriva al bordo destro e al piede dell’area.
-- **Quando le schede non entrano.** Una riga che supera il piede della griglia viene tagliata lì, ogni scheda percorre da sola la scala di reimpaginazione, e l’ultima scheda tagliata segnala `frameOverflow`. Con `overflow.continueIn` sulla cornice principale (`'next-page'`, `'template:<id>'`), la griglia prosegue **per righe intere**: la prima riga che non entra, e tutte quelle che la seguono, si dispongono nella pagina aggiunta, nella griglia di un modello che ripete lo stesso insieme di cornici. Una cella più alta dell’intera griglia dà un avviso invece di proseguire all’infinito.
-- **`max`.** Gli elementi oltre `repeat.max` vanno alla cornice di flusso, o dopo la pagina quando il modello non ne ha una, e ciascuno produce `repeatOverflow`.
+- **L’insieme.** La prima cornice di `repeat.frames` è la cornice **principale** della cella: assume la larghezza della cella e mantiene la propria regola di altezza (`'auto'` segue il contenuto, entro `minHeight` e `maxHeight`). Le altre cornici dell’insieme si posizionano come le disegna il modello, ancorate alla cornice principale o tra loro: nell’esempio, la pastiglia della didascalia pende dal piede della foto. Se una cornice dell’insieme è ancorata a una cornice esterna, resta dov’è fissata da quell’ancoraggio.
+- **Elementi.** Ogni blocco `:::frame{slot="foto"}` nella pagina genera un elemento: i blocchi di uno slot ripetuto non vengono fusi in uno solo. Al suo interno, qualsiasi blocco che indica un altro membro dell’insieme (`:::frame{slot="pie"}`, `::resource{… slot="pie"}`) finisce in quel membro della stessa scheda; il resto va alla cornice principale. Vedi [Pagine composte › Slot ripetuti](/it/docs/composed-pages#slot-ripetuti).
+- **Istanze.** Le cornici di ciascuna scheda prendono il nome `<frame>[n]`, contando da 1: `foto[2]` e `pie[2]` indicano la seconda scheda. Avvisi, registro di reimpaginazione, mappa delle origini e Sandbox usano questi nomi; gli id delle cornici sono `cp<n>:foto[2]` e gli elementi della decorazione o i connettori possono ancorarsi a `'#foto[2]'`. Con `to: '#foto[*]'` un connettore raggiunge tutte le schede della pagina, mentre un elemento ancorato a `'#foto'` legge il riquadro dell’intera griglia.
+- **Celle.** Le celle riempiono le righe a partire dal lato d’inizio: in una pagina da destra a sinistra la prima scheda sta quindi a destra. Ogni riga è alta quanto la sua cella più alta, includendo ciò che sporge sopra la cornice principale (ad esempio una linguetta) o sotto (una pastiglia); `rowAlign` allinea le celle più basse. Il riquadro della griglia è definito dal suo `placement` o dalla sua cella `grid`; se omesso, inizia dove il modello disegna la cornice principale e si estende fino al bordo destro e al piede dell’area.
+- **Quando le schede non entrano.** Se una riga supera il piede della griglia viene tagliata lì, ogni scheda percorre da sola la sequenza di reimpaginazione e l’ultima scheda tagliata segnala `frameOverflow`. Impostando `overflow.continueIn` sulla cornice principale (`'next-page'`, `'template:<id>'`), la griglia prosegue **per righe intere**: la prima riga che non entra e tutte le successive si dispongono nella pagina di prosecuzione, dentro la griglia di un modello che ripete lo stesso insieme di cornici. Una cella più alta dell’intera griglia emette un avviso invece di generare pagine all’infinito.
+- **`max`.** Gli elementi oltre `repeat.max` confluiscono nella cornice di flusso, oppure dopo la pagina se il modello non ne ha una, segnalando ciascuno `repeatOverflow`.
 
-Una griglia senza `repeat` dispone le cornici che elenca, una per cella, nell’ordine in cui sono scritte. Una cornice di un insieme ripetuto elencata in un altro gruppo viene saltata lì (`groupFrameTwice`), e un nome che il modello non ha è `groupFrameUnknown`. `grow` e `shrink` non si applicano alle righe di una griglia, né `redistribute` alle sue schede.
+Una griglia senza `repeat` dispone le cornici elencate in `frames`, una per cella, nell’ordine di dichiarazione. Una cornice di un insieme ripetuto elencata in un altro gruppo viene saltata (`groupFrameTwice`), mentre un nome assente dal modello genera `groupFrameUnknown`. `grow` e `shrink` non si applicano alle righe di una griglia, né `redistribute` alle sue schede.
 
 ### Moduli
 
-Una pagina di libro di scuola impila spesso blocchi che tornano lungo il libro in un altro ordine: un riquadro con una foto accanto, un albero di tre idee, una griglia di quattro foto sotto un titolo. Disegnare un modello per ogni ordine moltiplica i modelli. Un **modulo** è uno di questi blocchi disegnato una volta sola: un modello con `role: 'module'`, che contiene cornici, gruppi e decorazione (connettori compresi), e nessuna pagina propria. Un modello di pagina prende i moduli in un gruppo con `modules: true`; il Markdown della pagina dice quali moduli contiene e in che ordine (vedi [Pagine composte › Moduli in una pagina](/it/docs/composed-pages#moduli-in-una-pagina)). Da postext 1.48.
+Nei manuali scolastici o nei cataloghi capita spesso di riutilizzare gli stessi blocchi componibili in ordini diversi da una pagina all’altra: un riquadro affiancato a una foto, uno schema ad albero a tre nodi, una griglia di quattro immagini sotto un titolo. Creare un modello di pagina distinto per ogni combinazione moltiplicherebbe i modelli. Un **modulo** consente di disegnare ciascun blocco una sola volta: è un modello con `role: 'module'` che contiene cornici, gruppi e decorazione (connettori inclusi), senza generare una pagina propria. Il modello di pagina ospite accoglie i moduli dentro un gruppo con `modules: true`, e il Markdown della pagina sceglie quali inserire e in quale ordine (vedi [Pagine composte › Moduli in una pagina](/it/docs/composed-pages#moduli-in-una-pagina)). Da postext 1.48.
 
 ```ts
 pageTemplates: [
@@ -640,15 +650,15 @@ pageTemplates: [
 ],
 ```
 
-- **Che cosa ha un modulo.** Cornici, gruppi (compresa una griglia che si ripete), decorazione e connettori. Non ha `area`, `header`, `footer`, `variants`, `spread`, `gutter` né `overflowTemplate`: ciascuno di questi viene segnalato come `unknownConfigValue` e ignorato. `extends` funziona fra moduli (un modello che estende un modulo è un modulo).
-- **Il suo riquadro.** Un modulo è largo quanto il suo gruppo e alto fin dove arrivano le sue cornici; il gruppo impila i moduli dalla sua cima, con `gap` fra l’uno e l’altro. Dentro un modulo, `'container'` è il riquadro del modulo, per le sue cornici (anche `'fill'` e le percentuali) e per la sua decorazione: un fondo dimensionato a `{ to: 'container', edge: 'bottom' }` copre il modulo qualunque altezza gli diano le sue parole.
-- **Nomi.** Le cornici, i gruppi e gli elementi di un modulo prendono come prefisso il nome dell’istanza del modulo: `<name>.<frame>`, con il nome che dà il Markdown (`name="ramas"`) oppure `<template>[n]`, il numero d’ordine del modulo tra i moduli della pagina con quel modello (`arbol[2].raiz`). Gli ancoraggi, `next`, `continueIn: '#x'` e i connettori dentro un modulo vengono riscritti verso le sue cornici, così due alberi sulla stessa pagina non si uniscono mai fra loro. L’id di una cornice è `cp0:arbol[2].raiz`.
-- **Quando i moduli non entrano.** Un modulo che supera il piede del gruppo viene tagliato lì e le sue cornici percorrono la scala di reimpaginazione; `frameOverflow` viene segnalato una volta per il gruppo. Con `overflow.continueIn` sul gruppo di moduli (`'next-page'` o `'template:<id>'`), il primo modulo che non entra e tutti quelli che lo seguono proseguono **interi** nella pagina aggiunta, con gli stessi nomi, in cima al gruppo di moduli di quella pagina. In una fila o in una griglia di moduli una fila prosegue intera: i suoi moduli non vengono mai divisi tra due pagine.
-- **Affiancati.** Un gruppo di moduli con `kind: 'row'` mette i suoi moduli dall’inizio alla fine, ciascuno largo quanto la `width` del suo modello (una lunghezza, `{ percent: 48 }` o `'fill'`, una parte uguale di ciò che resta), con la fila alta quanto il suo modulo più alto; `kind: 'grid'` li mette in `columns` colonne uguali, fila dopo fila. `rowAlign` colloca un modulo più basso della sua fila. Le file partono dal lato in cui inizia la riga, quindi una pagina da destra a sinistra mette il primo modulo a destra. Da postext 1.50.
-- **Gruppi dentro la pila.** Un gruppo di moduli con `within: '<pila>'` sta dentro la pila di moduli della pagina, e `templates` dice quali moduli riceve: ogni serie consecutiva di questi nel Markdown forma una fila o una griglia della pila, dove viene il suo primo modulo. Con i gruppi qui sotto, due blocchi `aviso` seguiti da quattro blocchi `tarjeta` danno una fila di due riquadri sopra una griglia di 2 × 2 schede, e il Markdown contiene solo blocchi `:::module`.
-- **Gruppi dentro gruppi.** Da postext 1.51 `within` può nominare qualsiasi gruppo di moduli, anche una riga o una griglia, a qualsiasi profondità. Con `banda` una riga dentro `cuerpo` e `columna` una pila dentro `banda`, un riquadro seguito da due schede sta accanto a una colonna con le due schede. Una cornice della pagina ancorata a `#banda` viene messa dopo i moduli.
-- **Dividere una riga.** Da postext 1.51 lo spazio che una riga di moduli lascia va secondo il `grow` di ogni modulo, e una riga più larga del suo gruppo cede larghezza secondo `shrink`.
-- **Non ancora.** Un modulo dentro un modulo (`moduleNested`) e celle `grid` del modello dentro un modulo.
+- **Proprietà ammesse.** Un modulo può contenere `frames`, `groups` (comprese le griglie ripetute), `decoration` e connettori. Non accetta invece proprietà di pagina (`area`, `header`, `footer`, `variants`, `spread`, `gutter` né `overflowTemplate`): se presenti, vengono segnalate con `unknownConfigValue` e ignorate. `extends` funziona anche fra moduli: estendendo un modulo si ottiene automaticamente un modulo.
+- **Il riquadro del modulo.** Un modulo si estende per l’intera larghezza del suo gruppo e cresce fino a coprire l’altezza delle sue cornici; un gruppo a pila dispone i moduli dall’alto verso il basso separandoli con `gap`. Dentro un modulo, `'container'` indica il riquadro del modulo stesso sia per le cornici (`'fill'` e percentuali) sia per la decorazione: così uno sfondo dimensionato a `{ to: 'container', edge: 'bottom' }` avvolge l’intero modulo, qualunque altezza assuma con il testo.
+- **Nomi con ambito.** Cornici, gruppi ed elementi della decorazione di un modulo prendono come prefisso il nome dell’istanza: `<name>.<frame>`, usando il nome indicato nel Markdown (`name="ramas"`) oppure `<template>[n]`, contato per modello nella pagina (`arbol[2].raiz`). Ancoraggi interni, `next`, `continueIn: '#x'` e connettori vengono riscritti automaticamente verso le cornici dell’istanza, così due alberi sulla stessa pagina non si collegano mai fra loro. L’id completo della cornice è `cp0:arbol[2].raiz`.
+- **Quando i moduli non entrano.** Un modulo che supera il piede del gruppo viene tagliato al bordo e le sue cornici percorrono la sequenza di reimpaginazione, segnalando `frameOverflow` una volta per il gruppo. Impostando `overflow.continueIn` sul gruppo di moduli (`'next-page'` o `'template:<id>'`), il primo modulo che non entra e tutti i successivi proseguono **integri** nella pagina aggiunta, conservando gli stessi nomi, a partire dalla cima del gruppo di moduli di quella pagina. In una fila o griglia di moduli, l’intera riga passa insieme alla pagina successiva senza mai spezzarsi.
+- **Disposizione affiancata.** Impostando `kind: 'row'` su un gruppo di moduli, i moduli si dispongono dall’inizio alla fine della riga — ciascuno largo secondo la `width` del proprio modello (lunghezza fissa, `{ percent: 48 }` oppure `'fill'` per dividere equamente lo spazio residuo) — e la fila assume l’altezza del modulo più alto. Con `kind: 'grid'` i moduli si dispongono riga dopo riga su `columns` colonne uguali. `rowAlign` allinea i moduli più bassi della riga. Le file seguono la direzione di lettura della pagina: su una pagina da destra a sinistra il primo modulo sta quindi a destra. Da postext 1.50.
+- **Sottogruppi dentro una pila.** Un gruppo di moduli con `within: '<pila>'` risiede dentro la pila di moduli della pagina e usa `templates` per indicare quali moduli accoglie: ogni sequenza contigua di questi blocchi nel Markdown forma automaticamente una fila o una griglia della pila, esattamente nel punto del primo modulo della serie. Nell’esempio sotto, due blocchi `aviso` seguiti da quattro blocchi `tarjeta` producono una fila di due riquadri sopra una griglia 2 × 2 di schede, mentre il Markdown rimane un semplice elenco piatto di blocchi `:::module`.
+- **Annidamento a qualsiasi profondità.** Da postext 1.51 `within` può indicare qualsiasi gruppo di moduli, incluse file e griglie, a qualsiasi profondità. Ad esempio, inserendo una fila `banda` dentro `cuerpo` e una pila `columna` dentro `banda`, un riquadro può affiancarsi a una colonna di due schede. Ogni cornice di pagina ancorata a `#banda` viene collocata dopo la composizione dei moduli.
+- **Ripartizione flessibile in una fila.** Da postext 1.51 lo spazio orizzontale residuo di una fila di moduli si ripartisce secondo il `grow` di ciascun modulo, e una fila più larga del proprio gruppo cede larghezza secondo `shrink`.
+- **Limitazioni attuali.** Non sono ancora supportati i moduli annidati dentro un altro modulo (`moduleNested`) né le celle `grid` del modello all’interno di un modulo.
 
 ```ts
 groups: [
@@ -660,34 +670,41 @@ groups: [
 
 ### Quando il contenuto non entra
 
-Quando il contenuto di una cornice è più alto dello spazio che le dà il suo gruppo, l’impaginazione prova in ordine i passi della [sequenza di reimpaginazione](/it/docs/composed-pages#quando-il-contenuto-ancora-non-entra) e si ferma al primo che lo fa entrare: lo spazio libero fino a `maxHeight`, il gruppo che spinge e cede, immagini più piccole, le altre cornici del gruppo portate al loro minimo, testo più piccolo, la prosecuzione in un’altra pagina. Queste impostazioni della cornice stabiliscono fin dove può spingersi ciascun passo:
+Quando il contenuto di una cornice supera lo spazio assegnato dal suo gruppo, Postext percorre in ordine i passaggi della [sequenza di reimpaginazione](/it/docs/composed-pages#quando-il-contenuto-ancora-non-entra) e si ferma al primo che risolve il traboccamento:
 
-- `maxHeight` su una cornice con `height` fisso: la cornice può crescere fin lì prima di qualsiasi riduzione.
-- `minHeight` sulle altre cornici del gruppo: fin dove restituiscono spazio; una cornice non scende mai sotto quanto richiede il suo contenuto.
-- `fit.scaleImages` e `fit.imageMinScale`: se le immagini della cornice e del suo gruppo si possono rimpicciolire, e fino a quale scala (80 % per impostazione predefinita).
-- `fit.shrinkText` e `fit.minScale`: se il testo della cornice si può rimpicciolire, e fino a quale scala (90 % per impostazione predefinita). La scala è la stessa per il corpo, l’interlinea e le spaziature; la cornice mantiene la sua dimensione.
-- `overflow.continueIn`: dove prosegue il contenuto quando tutto questo non basta, in un’altra cornice o in un’altra pagina (`'next-page'`, `'template:<id>'`, `'page:<id>'`), dove il testo riprende a dimensione piena dopo l’`overflow.mark` del pezzo. Una cornice che può proseguire in un’altra pagina lo fa prima che le sue immagini e il suo testo si riducano, a meno che il suo `fit.preferContinue` sia `false`.
+1. recuperare spazio libero fino a `maxHeight`;
+2. spingere le cornici vicine o chiedere loro di cedere spazio;
+3. ridurre le immagini dentro la cornice e nel suo gruppo;
+4. comprimere le altre cornici del gruppo fino al loro `minHeight`;
+5. ridurre il corpo del testo della cornice;
+6. proseguire in un’altra cornice o in un’altra pagina.
 
-Le scale vanno a passi del 2,5 % e l’impaginazione sceglie la più grande che funziona, così un testo che eccede di una riga viene composto al 97,5 %, non al minimo. Un riquadro che deve mantenere il suo corpo imposta `fit: { shrinkText: false }`; una pagina le cui immagini devono mantenere la loro dimensione imposta `fit: { scaleImages: false }` sulle cornici del suo gruppo:
+Queste proprietà della cornice regolano fin dove può spingersi ciascun passaggio:
+
+- `maxHeight` su una cornice con `height` fisso: consente alla cornice di espandersi fino a quel tetto prima di applicare riduzioni.
+- `minHeight` sulle altre cornici del gruppo: stabilisce quanta altezza possono cedere (nessuna cornice scende comunque sotto quanto richiede il proprio contenuto).
+- `fit.scaleImages` e `fit.imageMinScale`: determinano se le immagini nella cornice e nel suo gruppo possano ridursi, e fino a quale scala minima (80 % per impostazione predefinita).
+- `fit.shrinkText` e `fit.minScale`: stabiliscono se il testo della cornice possa ridursi, e fino a quale scala minima (90 % per impostazione predefinita). Corpo, interlinea e spaziature scalano insieme mentre la cornice mantiene inalterate le proprie dimensioni.
+- `overflow.continueIn`: indica dove far proseguire l’eventuale eccedenza — verso un’altra cornice o un’altra pagina (`'next-page'`, `'template:<id>'`, `'page:<id>'`), riprendendo a corpo pieno dopo `overflow.mark`. Per impostazione predefinita (`fit.preferContinue: true`), una cornice configurata per continuare su un’altra pagina vi prosegue *prima* di ridurre immagini o testo, così da preservare la coerenza tipografica tra le pagine; imposta `fit.preferContinue: false` per comprimere prima il contenuto e proseguire altrove solo se necessario.
+
+La riduzione procede a passi del 2,5 % e sceglie la scala più alta che riesce a far entrare il contenuto: un testo che sborda di una sola riga viene così composto al 97,5 %, senza saltare subito al minimo. Per bloccare il corpo tipografico di un riquadro imposta `fit: { shrinkText: false }`; per impedire la riduzione delle immagini in un gruppo imposta `fit: { scaleImages: false }` sulle sue cornici:
 
 ```ts
 { name: 'recuadro', style: 'recuadro', height: { value: 63, unit: 'mm' }, maxHeight: { value: 75, unit: 'mm' },
   fit: { minScale: 0.85, imageMinScale: 0.9 } }
 ```
 
-Quello che ancora non entra viene segnalato come `frameOverflow`, con i passi tentati e proposte che portano i loro valori: vedi [L’avviso e le sue proposte](/it/docs/composed-pages#lavviso-e-le-sue-proposte).
+Tutto ciò che continua a non entrare viene segnalato con `frameOverflow`, completo dei passaggi tentati e di proposte correttive con i relativi valori: vedi [L’avviso e le sue proposte](/it/docs/composed-pages#lavviso-e-le-sue-proposte).
 
 ### Ereditarietà e varianti
 
-Un modello con `extends` parte dal modello che indica (che a sua volta può estenderne un altro) e cambia solo ciò che scrive:
+Gran parte dei libri condivide poche gabbie di base con piccole variazioni tra una sezione e l’altra. Con `extends`, un modello parte da un modello genitore (che a sua volta può estenderne un altro) e sovrascrive soltanto ciò che cambia:
 
-- Un campo come `area`, `header` o `overflowTemplate` sostituisce quello del genitore. `grid` si unisce chiave per chiave. Anche `spread`, `gutter` e `role` si ereditano; `id`, `name` ed `extends` sono propri del modello.
-- `frames` e `groups` si uniscono **per nome**: una voce con il nome di una ereditata cambia i campi che scrive e tiene gli altri (`fit`, `overflow` e `padding` si uniscono chiave per chiave; `placement` si sostituisce per intero); `remove: true` la elimina; un nome nuovo si aggiunge dopo quelli ereditati.
-- Gli elementi della decorazione si uniscono per `id` allo stesso modo; un elemento con un id nuovo, o senza id, si aggiunge. Da postext 1.42, `{ id: 'testata-pari', remove: true }` in `decoration.elements` di un modello figlio o di una variante toglie l’elemento ereditato con quell’`id`, come `remove: true` fa per una cornice; un `id` che il modello non eredita non cambia nulla. Un nuovo elemento con lo stesso `id` può seguire la rimozione nella stessa lista.
+- I campi scalari e di primo livello come `area`, `header` o `overflowTemplate` sostituiscono quelli del genitore. `grid` si fonde chiave per chiave. Anche `spread`, `gutter` e `role` vengono ereditati, mentre `id`, `name` ed `extends` appartengono solo al modello corrente.
+- `frames` e `groups` si fondono **per nome**: una voce con lo stesso nome di una ereditata aggiorna soltanto i campi dichiarati conservando gli altri (`fit`, `overflow` e `padding` si fondono chiave per chiave; `placement` sostituisce l’intero blocco); con `remove: true` elimini la cornice o il gruppo ereditato, mentre un nome nuovo viene accodato dopo quelli ereditati.
+- Gli elementi di `decoration.elements` si fondono per `id` allo stesso modo; un elemento con un `id` nuovo (o privo di `id`) viene aggiunto in coda. Da postext 1.42, `{ id: 'testata-pari', remove: true }` nella `decoration.elements` di un modello figlio o di una variante rimuove l’elemento ereditato con quell’`id` (gli `id` assenti non hanno effetto, e un nuovo elemento sostitutivo con lo stesso `id` può seguire nella stessa lista).
 
-`variants.recto` e `variants.verso` si scrivono come un modello e si uniscono allo stesso modo, su una pagina di destra o di sinistra. Si applicano dopo tutta la catena di `extends`, prima la variante della radice. Una doppia pagina ha entrambi i lati, quindi nessuna variante vale per essa.
-
-Un elemento di `variants.recto` con `parity: 'even'`, o di `variants.verso` con `'odd'`, non viene mai disegnato: `unknownConfigValue`.
+`variants.recto` e `variants.verso` seguono esattamente le stesse regole di fusione per le pagine di destra e di sinistra. Si applicano dopo l’intera catena di `extends`, partendo dalla variante del modello radice fino al figlio. Poiché una doppia pagina copre entrambi i lati insieme, le varianti non si applicano alle doppie pagine. Un elemento di `variants.recto` con `parity: 'even'`, o di `variants.verso` con `'odd'`, non viene mai disegnato e genera `unknownConfigValue`.
 
 ```ts
 pageTemplates: [
@@ -698,13 +715,13 @@ pageTemplates: [
 ]
 ```
 
-Un valore uguale a un predefinito non viene mai scartato quando la Sandbox salva un modello: in un modello che ne estende un altro, o in una variante, sostituisce il valore del genitore.
+Quando la Sandbox salva un modello, i valori espliciti uguali ai predefiniti vengono comunque conservati: in questo modo un modello figlio o una variante può riportare in modo affidabile una proprietà ereditata al suo valore predefinito.
 
-Dal codice, `resolvePageTemplate(config, id, { parity })` restituisce un modello con la catena unita, la variante del lato applicata, ogni valore predefinito compilato e ogni riferimento risolto come descrivono gli avvisi più sotto; `validatePageTemplates(config)` restituisce gli avvisi.
+Via codice, `resolvePageTemplate(config, id, { parity })` restituisce il modello risultante con la catena di `extends` risolta, la variante del lato applicata, i predefiniti compilati e ogni riferimento risolto; `validatePageTemplates(config)` restituisce invece l’elenco degli avvisi di configurazione.
 
 ### Disegnato quando la pagina lo dice
 
-Un elemento della decorazione, e uno dell’`header` o del `footer` del modello, può avere `when` o `unless`, ciascuno con il nome di un attributo del blocco della pagina. `when: 'folio'` disegna l’elemento solo nelle pagine il cui blocco imposta `folio`; `unless: 'frontmatter'` lo toglie dalle pagine il cui blocco imposta `frontmatter`. Un blocco imposta un attributo quando lo scrive da solo (`::::page{template="pagina" frontmatter}`) o con un valore diverso da `false`. Così un solo modello serve alle pagine preliminari, senza folio né banda, e alle pagine del testo, che hanno entrambi: il Markdown dice che cosa è la pagina e il modello tiene il disegno. Da postext 1.50.
+Gli elementi della decorazione — insieme a quelli di `header` e `footer` del modello — possono attivarsi o nascondersi pagina per pagina tramite `when` o `unless`, indicando il nome di un attributo del blocco di pagina. Impostando `when: 'folio'`, l’elemento viene disegnato soltanto sulle pagine il cui blocco dichiara `folio`; impostando `unless: 'frontmatter'`, viene escluso dove il blocco dichiara `frontmatter`. Un attributo risulta attivo sia quando è scritto come semplice flag (`::::page{template="pagina" frontmatter}`) sia quando ha un valore diverso da `false`. Così un unico modello può gestire sia le pagine preliminari (prive di folio e banda colorata) sia le pagine di testo corrente, guidato interamente dal Markdown. Da postext 1.50.
 
 ```ts
 decoration: { elements: [
@@ -716,20 +733,28 @@ decoration: { elements: [
 ] }
 ```
 
-- Un elemento ancorato a un elemento tolto, o con la misura che arriva fino a esso, viene tolto anche lui.
-- Con entrambe le chiavi, l’elemento si disegna dove il blocco imposta l’attributo di `when` e non quello di `unless`.
-- Le testatine del documento e quelle di una sezione le leggono anch’esse. Una pagina che non è composta non ha blocco e non imposta nulla. I disegni di titolo, di parte e di riquadro le ignorano.
-- Un valore che non è un testo non vuoto, o uno scritto in un disegno di titolo, di parte o di riquadro, viene segnalato come `unknownConfigValue`, e l’elemento si disegna come se non lo avesse. `postext check` aggiunge una nota, `conditionNeverMet`, per un `when` o un `unless` su un attributo che nessuna pagina del libro imposta: quell’elemento non si disegna mai, oppure sempre. Lo stesso per un `{attr.x}` che nulla imposta: resta vuoto.
-- A libro impaginato, una pagina che non disegna nulla di un folio o di una testatina (un testo di `header` o `footer`, un testo della decorazione che legge `{pageNumber}`, un nome corrente o `{attr.x}`) che la maggior parte delle pagine del suo modello e del suo lato disegna viene segnalata come `folioMissing`, con la pagina, il modello e l’elemento. Non conta una pagina il cui blocco spegne l’elemento, né una il cui modello non ha quell’elemento. Da postext 1.53.
-- Nel Sandbox, ogni scheda di elemento di una testatina e della decorazione di un modello ha i campi **Disegnato quando la pagina lo dice** e **Non disegnato quando la pagina lo dice**, che offrono gli attributi usati dai blocchi di pagina del libro.
+- Qualsiasi elemento ancorato o dimensionato rispetto a un elemento escluso viene escluso automaticamente a sua volta.
+- Se compaiono sia `when` sia `unless`, l’elemento viene disegnato solo dove l’attributo di `when` è impostato e quello di `unless` non lo è.
+- Anche le testatine del documento e di sezione supportano `when` e `unless`. Le pagine a flusso ordinario non hanno blocco di pagina e non attivano alcun attributo. I disegni di titolo, parte e riquadro ignorano queste chiavi.
+- Un valore che non sia una stringa non vuota, oppure l’uso di `when`/`unless` nei disegni di titolo, parte o riquadro, segnala `unknownConfigValue` e viene ignorato. `postext check` aggiunge anche una nota `conditionNeverMet` quando un `when`, un `unless` o un segnaposto `{attr.x}` fa riferimento a un attributo che nessun blocco di pagina del libro imposta mai.
+- A impaginazione completata, `folioMissing` segnala una pagina priva di un folio o di una testatina (un testo di `header`/`footer` o della decorazione con `{pageNumber}`, nome corrente o `{attr.x}`) presente invece nella maggior parte delle pagine dello stesso modello e lato — escludendo le pagine che lo disattivano esplicitamente dal blocco. Da postext 1.53.
+- Nella Sandbox, ogni scheda di elemento di testatina o decorazione espone i campi **Disegnato quando la pagina lo dice** e **Non disegnato quando la pagina lo dice**, precompilati con gli attributi utilizzati nei blocchi di pagina del libro.
 
 ### Che cosa applica l’impaginazione
 
-L’impaginazione applica la collocazione e le dimensioni di ogni cornice (griglia, ancoraggi, `min`/`max`, `verticalAlign`), il suo stile e il suo `padding`, `columns`, `rules`, `layer`, `rotate`, `exclude` (e il suo `wrap`), `flow`, `takes`, `next`, `overflow.continueIn` (`"#frame"`, `"next-page"`, `"template:<id>"`, `"page:<id>"`) con `overflow.mark` e `overflow.fromMark`, e il suo `fit` (la riduzione del testo e delle immagini nella scala di riadattamento, vedi [Quando il contenuto non entra](#quando-il-contenuto-non-entra)); la ripartizione dello spazio in un gruppo (`grow`, `shrink`, `priority`, `pin`, e il `gap` e l’`align` del gruppo, vedi [Come i gruppi si dividono lo spazio](#come-i-gruppi-si-dividono-lo-spazio)); e `area`, `grid`, `decoration`, `header`, `footer`, `variants`, `spread` e `overflowTemplate` del modello. Da postext 1.42 applica anche la `palette` del modello, il `look` di una cornice e la larghezza `'auto'` (quella della riga più lunga della cornice). Il `writingMode` e la `direction` di una cornice sono applicati da postext 1.39. Da postext 1.48 applica i gruppi a griglia e il loro `repeat`, i gruppi di moduli e i modelli di modulo, i connettori e gli elementi tracciato nella decorazione, e l’`overlap` di una cornice. Viene letto e controllato, ma non ancora applicato: il `bodyStyle` del modello.
+Il motore di impaginazione applica posizionamento e dimensioni di ogni cornice (griglia, ancoraggi, limiti `min`/`max`, `verticalAlign`), stile e `padding`, `columns`, `rules`, `layer`, `rotate`, `exclude` (con `wrap`), `flow`, `takes`, `next`, `overflow.continueIn` (`"#frame"`, `"next-page"`, `"template:<id>"`, `"page:<id>"`) con `overflow.mark` e `overflow.fromMark`, e le riduzioni `fit` (vedi [Quando il contenuto non entra](#quando-il-contenuto-non-entra)). Applica inoltre la ripartizione dello spazio nei gruppi (`grow`, `shrink`, `priority`, `pin`, `gap`, `align`; vedi [Come i gruppi si dividono lo spazio](#come-i-gruppi-si-dividono-lo-spazio)) e le proprietà di modello `area`, `grid`, `decoration`, `header`, `footer`, `variants`, `spread` e `overflowTemplate`.
+
+Tappe di introduzione delle funzionalità successive:
+
+- **Da postext 1.39**: `writingMode` e `direction` a livello di cornice.
+- **Da postext 1.42**: `palette` del modello, `look` della cornice e larghezza `'auto'` adattata alla riga più lunga.
+- **Da postext 1.48**: gruppi `'grid'` e `repeat`, gruppi e modelli di modulo, connettori ed elementi tracciato nella decorazione, e `overlap` sulle cornici.
+
+Viene letto e verificato, ma non ancora applicato in fase di impaginazione: il campo `bodyStyle` del modello.
 
 ### Doppie pagine
 
-In un modello a doppia pagina tutte le coordinate valgono sul foglio delle sue due pagine, con il dorso al centro: `area`, `grid`, gli ancoraggi a `container`, `page` e `bleed` e le misure `fill` leggono la larghezza doppia. `bleed` arriva alla testa, al piede e ai due bordi esterni, mai al dorso. La linea del tempo a doppia pagina di un libro di testo è un solo modello:
+In un modello a doppia pagina (`spread: true`) tutte le coordinate si riferiscono al foglio doppio delle due pagine affiancate, con il dorso al centro: `area`, `grid`, ancoraggi a `container`, `page` e `bleed` e misure `fill` leggono l’intera larghezza doppia. `bleed` sporge in testa, al piede e ai due margini esterni, mai sul dorso. Ecco come descrivere la linea del tempo a doppia pagina di un manuale con un solo modello:
 
 ```ts
 pageTemplates: [{
@@ -752,13 +777,13 @@ pageTemplates: [{
 }]
 ```
 
-Un’intercolonna più larga del `gutter` tiene le schede di una griglia simmetrica lontane dal dorso, quindi nessuna si sposta. La seconda fascia e la striscia di immagini hanno `crossGutter` per attraversarlo: ciascuna si legge sulla pagina che ne contiene il centro e si disegna su entrambe. Tutte le parole della pagina, anche i nomi delle epoche sulle linguette, restano nel Markdown.
+Un’intercolonna più ampia di `gutter` mantiene tutte le colonne di una griglia simmetrica naturalmente lontane dal dorso, evitando spostamenti indesiderati. La seconda fascia e la striscia di immagini attivano `crossGutter` per attraversare la piega senza interruzioni: ciascuna appartiene alla pagina che ne contiene il centro e viene disegnata su entrambe. Tutti i testi, compresi i nomi delle epoche sulle linguette, restano nel Markdown.
 
-In un libro verticale (`vertical-rl`) la doppia pagina si compone nel sistema di riferimento del flusso delle pagine, come le sue pagine composte singole: l’alto della pagina è il bordo destro del foglio e le righe scendono, quindi la `x` del modello scende lungo il foglio e la sua `y` va dal bordo destro del foglio a quello sinistro. Il foglio è la pagina destra seguita dalla sinistra lungo `y`, il dorso è una linea che attraversa il modello, e `gutter`, `crossGutter` e il taglio fra le pagine leggono quell’asse; la decorazione si compone sempre sul foglio fisico e si taglia al dorso. Una linea del tempo orizzontale disegnata per un libro orizzontale esce ruotata in uno verticale: scrivi il modello di un libro verticale nel sistema di riferimento del suo flusso. Da postext 1.38. Una scheda da leggere in orizzontale sul foglio prende `writingMode: 'horizontal-tb'`: viene composta in orizzontale e sta dritta sulla pagina verticale (da postext 1.39).
+In un libro verticale (`vertical-rl`), la doppia pagina opera nel sistema di coordinate del flusso verticale, esattamente come le pagine composte singole: la testa della pagina sta sul bordo destro del foglio e le righe scendono, quindi la `x` del modello scende lungo il foglio mentre `y` avanza dal bordo destro verso quello sinistro. Il foglio allinea lungo `y` prima la pagina destra e poi la sinistra, con il dorso che attraversa il modello; `gutter`, `crossGutter` e la divisione fra le pagine seguono quell’asse, mentre la decorazione si stende sul foglio fisico e si taglia al dorso. Poiché una linea del tempo orizzontale risulterebbe ruotata in un libro verticale, imposta i modelli verticali nel sistema di riferimento del flusso verticale (da postext 1.38). Una scheda da leggere in orizzontale può impostare `writingMode: 'horizontal-tb'` per restare dritta sulla pagina verticale (da postext 1.39).
 
 ### Connettori
 
-Un connettore è una linea della decorazione che unisce delle cornici: i rami di uno schema ad albero, un organigramma, le stanghette di una linea del tempo, le frecce di un diagramma di flusso, il puntatore di una nota verso un luogo di una carta. Si colloca quando le cornici hanno già il loro riquadro definitivo, quindi segue un testo che cresce, un’edizione con parole più lunghe o un gruppo che sposta le sue cornici, e si disegna come linea vettoriale in ogni uscita, così il modello non ha bisogno di un’immagine delle linee. I connettori sono elementi della `decoration` di un modello di pagina o di un modulo; le testatine e la grafica dei titoli non hanno cornici da unire, e un connettore lì viene segnalato (`unknownConfigValue`) e non disegnato. Da postext 1.48.
+Un connettore è una linea vettoriale decorativa che collega tra loro le cornici: perfetta per rami di uno schema ad albero, organigrammi, tacche di una linea del tempo, frecce di un diagramma di flusso o puntatori verso un punto preciso di una cartina. Poiché i connettori vengono risolti *dopo* che le cornici hanno assunto la loro posizione definitiva, le linee restano agganciate anche quando il testo si allunga, una traduzione occupa più righe o un gruppo sposta i suoi riquadri. Ogni formato di uscita li disegna come vettori nitidi, senza bisogno di preparare immagini a parte. I connettori si inseriscono nella `decoration` di un modello di pagina o di un modulo; in una testatina o nella grafica di un titolo (dove non esistono cornici da collegare) generano `unknownConfigValue` e non vengono disegnati. Da postext 1.48.
 
 ```ts
 decoration: {
@@ -783,90 +808,90 @@ decoration: {
       <td><code>kind</code>, <code>id</code></td>
       <td><code>'connector'</code>, <code>string</code></td>
       <td>obbligatorio</td>
-      <td>L’elemento e il suo id, come per gli altri elementi della decorazione.</td>
+      <td>Tipo di elemento (<code>'connector'</code>) e identificativo univoco, come per gli altri elementi della decorazione.</td>
     </tr>
     <tr>
       <td><code>from</code></td>
       <td><code>ConnectorEnd</code></td>
       <td>obbligatorio</td>
-      <td>Un’estremità della linea; il genitore di un albero.</td>
+      <td>Estremità di partenza della linea (o il nodo genitore in un albero).</td>
     </tr>
     <tr>
       <td><code>to</code></td>
       <td><code>ConnectorEnd | ConnectorEnd[]</code></td>
       <td>obbligatorio</td>
-      <td>L’altra estremità, o più d’una: una linea verso ciascuna, o i figli di un albero. <code>'#card[*]'</code> vale per tutte le schede di una <a href="#griglie-che-ripetono-un-insieme-di-cornici">griglia che si ripete</a> presenti nella pagina.</td>
+      <td>Estremità di arrivo, oppure un elenco di destinazioni (una linea verso ciascuna, oppure i figli di un albero). Usa <code>'#card[*]'</code> per collegarti a tutte le schede di una <a href="#griglie-che-ripetono-un-insieme-di-cornici">griglia che si ripete</a> sulla pagina.</td>
     </tr>
     <tr>
       <td><code>routing</code></td>
       <td><code>'straight' | 'elbow' | 'tree'</code></td>
       <td><code>'elbow'</code></td>
-      <td><code>'straight'</code>: un segmento. <code>'elbow'</code>: di traverso, lungo e di nuovo di traverso fra lati affrontati, una L fra lati ad angolo retto. <code>'tree'</code>: un tronco da <code>from</code> fino a una barra, la barra attraverso i punti dei figli, una stanghetta verso ciascun figlio.</td>
+      <td>Geometria del tracciato: <code>'straight'</code> traccia un segmento diretto; <code>'elbow'</code> disegna tratti ortogonali (a Z tra lati affacciati, a L tra lati ad angolo retto); <code>'tree'</code> traccia un tronco da <code>from</code> fino a una barra comune, con diramazioni verso ciascun figlio.</td>
     </tr>
     <tr>
       <td><code>trunk</code></td>
       <td><code>number</code></td>
       <td><code>0.5</code></td>
-      <td>Dove sta, fra le estremità, il tratto centrale di un gomito o la barra di un albero: <code>0</code> su <code>from</code>, <code>1</code> sul <code>to</code> più vicino. Un albero con <code>trunk: 0</code> non disegna la barra: una stanghetta dal bordo del genitore verso ciascun figlio, come le tacche di una linea del tempo.</td>
+      <td>Posizione del tratto centrale di un gomito o della barra di un albero tra le estremità: <code>0</code> coincide con <code>from</code>, <code>1</code> con il <code>to</code> più vicino. Con <code>trunk: 0</code> su un albero non viene tracciata alcuna barra e le stanghette scendono direttamente dal bordo del genitore verso ciascun figlio, come le tacche di una linea del tempo.</td>
     </tr>
     <tr>
       <td><code>radius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Arrotonda le curve di un gomito o di un albero.</td>
+      <td>Raggio di arrotondamento per le svolte dei connettori <code>'elbow'</code> e <code>'tree'</code>.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>il colore principale</td>
-      <td>Un colore legato alla tavolozza segue la <code>palette</code> del modello, quella del blocco di pagina e quella di una parte, come i filetti. Un colore con canale alfa (<code>#rrggbbaa</code>) dipinge la linea e i suoi segni in trasparenza e lascia vedere l’immagine che sta sotto (da postext 1.49).</td>
+      <td>Colore del tratto. I colori legati alla tavolozza seguono la <code>palette</code> del modello, del blocco di pagina e della parte, come i filetti. Un colore con canale alfa (<code>#rrggbbaa</code>) rende traslucidi la linea e i suoi terminali, lasciando intravedere l’immagine sottostante (da postext 1.49).</td>
     </tr>
     <tr>
       <td><code>opacity</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Quanto sono opachi la linea e i suoi segni, da <code>0</code> a <code>1</code>, moltiplicato per l’alfa del colore stesso. Resta separata dal colore, così un colore legato alla tavolozza resta legato. Una linea bordata sono due connettori: uno largo e chiaro con <code>opacity: 0.6</code> sotto uno tratteggiato. Da postext 1.49.</td>
+      <td>Opacità della linea e dei suoi segni terminali, da <code>0</code> a <code>1</code>, moltiplicata per l’eventuale alfa del colore. Restando separata da <code>color</code>, mantiene intatto il legame con la tavolozza. Per ottenere una linea bordata sovrapponi due connettori: uno più largo e chiaro con <code>opacity: 0.6</code> sotto uno tratteggiato. Da postext 1.49.</td>
     </tr>
     <tr>
       <td><code>width</code>, <code>dash</code></td>
       <td><code>Dimension</code>, <code>Dimension[]</code></td>
       <td><code>0.75pt</code>, continua</td>
-      <td>Lo spessore della linea, e uno schema di tratteggio (pieno, vuoto, …).</td>
+      <td>Spessore della linea e schema di tratteggio opzionale (tratti pieni e vuoti alternati).</td>
     </tr>
     <tr>
       <td><code>startCap</code>, <code>endCap</code></td>
       <td><code>'none' | 'dot' | 'arrow' | 'ring' | 'bar'</code></td>
       <td><code>'none'</code></td>
-      <td>Un segno su <code>from</code> e su ogni <code>to</code>: un punto pieno centrato sull’estremità, o una punta di freccia il cui vertice è l’estremità. <code>'ring'</code>: un punto vuoto centrato sull’estremità, tracciato nello spessore della linea, che arriva fino al suo bordo; <code>'bar'</code>: un tratto di traverso all’estremità, dello spessore della linea (entrambi da postext 1.49).</td>
+      <td>Terminali su <code>from</code> e su ogni <code>to</code>: un punto pieno (<code>'dot'</code>) centrato sull’estremità, una punta di freccia (<code>'arrow'</code>) con vertice sull’estremità, un anello vuoto (<code>'ring'</code>) centrato sull’estremità (la linea si arresta al suo bordo) o una barra trasversale (<code>'bar'</code>) spessa quanto la linea (<code>'ring'</code> e <code>'bar'</code> da postext 1.49).</td>
     </tr>
     <tr>
       <td><code>capSize</code></td>
       <td><code>Dimension</code></td>
       <td>3 × <code>width</code></td>
-      <td>La larghezza di un punto o di un anello, la lunghezza di una punta di freccia o di una barra.</td>
+      <td>Diametro di punti e anelli, oppure lunghezza di frecce e barre.</td>
     </tr>
     <tr>
       <td><code>over</code></td>
       <td><code>boolean</code></td>
-      <td>un connettore con un’estremità <code>anchor</code> si disegna sopra le cornici, gli altri sotto</td>
-      <td>Disegna la linea dopo tutte le cornici della pagina (<code>true</code>) o con la decorazione, sotto le cornici (<code>false</code>). Senza valore, un connettore con un’estremità <code>anchor</code> si disegna sopra, così una linea che punta dentro un’immagine si vede sopra la cornice dell’immagine; una linea fra cornici resta sotto.</td>
+      <td><code>true</code> con estremità <code>anchor</code>, altrimenti <code>false</code></td>
+      <td>Stabilisce se la linea si disegna sopra tutte le cornici (<code>true</code>) oppure insieme alla decorazione, sotto di esse (<code>false</code>). Se omesso, i connettori puntati a un’<code>anchor</code> di immagine passano sopra le cornici per restare visibili sull’illustrazione, mentre quelli fra cornici restano sotto.</td>
     </tr>
     <tr>
       <td><code>pin</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Unisce i riquadri che dichiara il modello, non quelli che il contenuto ha dato alle cornici.</td>
+      <td>Collega i riquadri originali dichiarati dal modello anziché le posizioni finali dopo l’adattamento del testo.</td>
     </tr>
     <tr>
       <td><code>parity</code>, <code>pages</code>, <code>when</code>, <code>unless</code></td>
       <td>come gli altri elementi</td>
       <td><code>'all'</code></td>
-      <td>Quali pagine lo disegnano.</td>
+      <td>Filtri condizionali che stabiliscono su quali pagine viene disegnato il connettore.</td>
     </tr>
   </tbody>
 </table>
 
-Ogni estremità (`ConnectorEnd`) indica un riquadro e un punto su uno dei suoi lati:
+Ogni estremità (`ConnectorEnd`) identifica un riquadro di destinazione e il punto preciso di aggancio:
 
 <table>
   <thead>
@@ -882,38 +907,38 @@ Ogni estremità (`ConnectorEnd`) indica un riquadro e un punto su uno dei suoi l
       <td><code>to</code></td>
       <td><code>'#name'</code></td>
       <td>obbligatorio</td>
-      <td>Una cornice, un gruppo, una scheda di una griglia che si ripete (<code>'#foto[2]'</code>) o un altro elemento della decorazione.</td>
+      <td>Una cornice, un gruppo, un’istanza di griglia ripetuta (<code>'#foto[2]'</code>) oppure un altro elemento della decorazione.</td>
     </tr>
     <tr>
       <td><code>side</code></td>
       <td><code>'top' | 'bottom' | 'left' | 'right' | 'start' | 'end'</code></td>
       <td>il lato rivolto verso l’altra estremità</td>
-      <td>Il lato da cui la linea lascia il riquadro o lo raggiunge. <code>start</code> ed <code>end</code> seguono la direzione delle righe della pagina. Se non è impostato, è il lato rivolto verso l’altro riquadro lungo lo spazio più ampio fra i due; i figli di un albero sono rivolti verso il genitore.</td>
+      <td>Lato del riquadro da cui la linea parte o arriva. <code>start</code> ed <code>end</code> seguono la direzione di lettura della pagina. Se omesso, Postext sceglie il lato rivolto verso il riquadro opposto lungo la distanza maggiore; i figli di un albero guardano automaticamente verso il genitore.</td>
     </tr>
     <tr>
       <td><code>at</code></td>
       <td><code>'start' | 'center' | 'end' | number</code></td>
       <td><code>'center'</code></td>
-      <td>Il punto lungo quel lato, o una frazione del lato a partire dal suo inizio (da 0 a 1). Un lato orizzontale comincia dove cominciano le righe della pagina, uno verticale in alto.</td>
+      <td>Punto lungo quel lato — espresso per nome o come frazione da <code>0</code> a <code>1</code>. I lati orizzontali partono dal lato d’inizio delle righe; quelli verticali partono dall’alto.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Lo spazio fra il bordo del riquadro (o il punto dell’ancora) e la fine della linea.</td>
+      <td>Distanza lasciata fra il bordo del riquadro (o il punto dell’ancora) e l’estremità della linea.</td>
     </tr>
     <tr>
       <td><code>anchor</code></td>
       <td><code>string</code></td>
       <td>nessuna</td>
-      <td>Un’ancora dell’immagine contenuta nella cornice: l’estremità è quel punto dell’immagine, attraverso il suo ritaglio, la sua zona sicura e la sua scala, come per un’etichetta, invece di un punto del lato della cornice. <code>at</code> non viene letto; <code>side</code> dice da che parte arriva la linea (per impostazione predefinita, dall’altra estremità).</td>
+      <td>Punta a un’ancora con nome dell’immagine contenuta nella cornice anziché al bordo della cornice, seguendone automaticamente ritaglio, zona sicura e scala come per le etichette. Quando impostato, <code>at</code> viene ignorato e <code>side</code> indica la direzione di arrivo (per impostazione predefinita, dal verso dell’altra estremità).</td>
     </tr>
   </tbody>
 </table>
 
-**Estremità che non ci sono.** Un’estremità su una cornice che la pagina non mostra (ridotta a zero, facoltativa e vuota, una scheda oltre gli elementi della pagina, un punto dell’immagine che la sua cornice taglia fuori) viene tralasciata: un albero tiene gli altri figli, e il registro di reimpaginazione della pagina lo annota (`connectorDropped`). Se non resta un `from` o un `to`, non si disegna nulla.
+**Estremità assenti.** Se un’estremità punta a una cornice non presente sulla pagina (azzerata, facoltativa e vuota, oltre il numero di schede disponibili o su un’ancora tagliata fuori dal ritaglio), Postext la omette silenziosamente: un albero conserva comunque gli altri rami e annota `connectorDropped` nel registro di reimpaginazione. Se non resta né `from` né alcun `to`, non viene disegnato nulla.
 
-**Disegno.** I connettori si disegnano come tracciati vettoriali: nel canvas, nel PDF, nel visualizzatore HTML e nell’EPUB a layout fisso, e come artefatto di impaginazione in un PDF taggato; l’EPUB a layout fluido li lascia fuori insieme al resto della decorazione. Un connettore con un’estremità `anchor` si disegna sopra tutte le cornici della pagina, così una linea che punta dentro un’immagine si vede sopra la cornice dell’immagine senza un `layer`; gli altri connettori restano con la decorazione, sotto le cornici. `over: true` porta sopra una linea fra cornici, `over: false` tiene sotto una linea che punta. In una doppia pagina un connettore fra cornici delle due pagine attraversa il dorso e viene tagliato lì come il resto della decorazione; in una pagina da destra a sinistra `start` ed `end` seguono il flusso specchiato.
+**Resa e formati di uscita.** I connettori vengono tracciati come vettori nitidi nel canvas, nel PDF (contrassegnati come artefatti di impaginazione nei PDF taggati), nel visualizzatore HTML e nell’EPUB a layout fisso; l’EPUB a layout fluido li omette insieme al resto della decorazione. Per impostazione predefinita, i connettori con un’estremità `anchor` si disegnano sopra tutte le cornici così da non sparire dietro alle immagini, mentre quelli fra cornici restano sotto; puoi invertire questo comportamento con `over: true` o `over: false`. Su una doppia pagina, un connettore che unisce cornici di pagine opposte attraversa il dorso e viene diviso esattamente lungo la piega come la restante decorazione; sulle pagine da destra a sinistra `start` ed `end` si specchiano seguendo il flusso del testo.
 
 ```ts
 frames: [
@@ -926,11 +951,11 @@ decoration: { elements: [
 ] },
 ```
 
-**Controlli.** Un’estremità il cui `to` non indica nulla è `frameAnchorUnknown` (in `…/from/to` o `…/to/<k>/to`) e viene tralasciata; `[*]` vale solo in `to` e su una cornice ripetuta. Un’`anchor` che nessuna immagine della cornice ha è `labelAnchorUnknown`, con l’id del connettore. Una parola fuori dalle scelte di `routing`, `startCap`, `endCap` o `side`, e un `at` fuori dall’intervallo da 0 a 1, sono `unknownConfigValue`. Un’`opacity` che non è un numero da 0 a 1 è anch’essa `unknownConfigValue` (un numero fuori dall’intervallo viene riportato al suo interno).
+**Controlli.** Un’estremità il cui `to` punta a un bersaglio inesistente segnala `frameAnchorUnknown` (in `…/from/to` o `…/to/<k>/to`) e viene omessa; il carattere jolly `[*]` è ammesso solo in `to` su una cornice ripetuta. Un’`anchor` inesistente sull’immagine segnala `labelAnchorUnknown` con l’id del connettore. Valori fuori dall’insieme ammesso per `routing`, `startCap`, `endCap` o `side`, un `at` fuori dall’intervallo `0–1` oppure un’`opacity` fuori da `0–1` (riportata nell’intervallo a runtime) segnalano tutti `unknownConfigValue`.
 
 ## Aspetti delle cornici
 
-Una griglia di schede con foto le cui pastiglie differiscono solo per il colore, o una pagina di riquadri in una dozzina di tinte, tiene un solo stile di riquadro e un solo modello: i colori vanno in `frameLooks`, un elenco di aspetti con nome, e il Markdown ne indica uno su ogni pezzo che lo porta. Da postext 1.50.
+Quando una griglia di schede fotografiche usa pastiglie di colori diversi o un libro ripropone lo stesso riquadro in una decina di tinte, non occorre duplicare stili di riquadro o modelli di pagina. Puoi raccogliere le varianti di colore e spaziatura in `frameLooks` e richiamarle per id direttamente nel Markdown. Da postext 1.50.
 
 ```ts
 frameLooks: [
@@ -950,29 +975,29 @@ frameLooks: [
   <tbody>
     <tr>
       <td><code>id</code></td>
-      <td>Obbligatorio. La parola che un pezzo scrive in <code>look="…"</code>. Quando due aspetti hanno lo stesso id, si usa il primo.</td>
+      <td>Obbligatorio. Identificativo passato nell’attributo <code>look="…"</code> dal Markdown. In caso di id duplicati prevale il primo.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
-      <td>Mostrato solo nella Sandbox.</td>
+      <td>Nome visualizzato soltanto nell’interfaccia della Sandbox.</td>
     </tr>
     <tr>
-      <td>I campi del <code>look</code> di una cornice</td>
-      <td><code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code>, <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>body.letterSpacing</code>, <code>label.color</code>, <code>label.background</code>, <code>label.rule.color</code>, con i nomi e l’annidamento del <code>look</code> della cornice (vedi <a href="#cornici">Cornici</a>). Un <code>background</code> attiva anche il riempimento dello stile; il colore di una linguetta vale solo per uno stile che ha una linguetta.</td>
+      <td>Campi del <code>look</code> di una cornice</td>
+      <td>Accetta le stesse chiavi e lo stesso annidamento del <code>look</code> diretto di una cornice: <code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code>, <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>body.letterSpacing</code>, <code>label.color</code>, <code>label.background</code> e <code>label.rule.color</code> (vedi <a href="#cornici">Cornici</a>). Impostare <code>background</code> attiva anche il riempimento dello stile; i colori della linguetta hanno effetto solo se lo stile definisce una linguetta.</td>
     </tr>
   </tbody>
 </table>
 
-- **Dove si applica.** Un pezzo `:::frame{slot="…" look="<id>"}` porta l’aspetto. In una griglia, il pezzo principale dell’elemento e il `:::frame` annidato di un membro indicano ciascuno il proprio (vedi [Pagine composte › Aspetti delle cornici](/it/docs/composed-pages#aspetti-delle-cornici)).
-- **Ordine.** L’aspetto si posa sullo stile di riquadro della cornice e sul `look` proprio della cornice del modello, chiave per chiave: un aspetto che imposta solo il riempimento tiene il colore del testo del modello. Vale solo per quel pezzo. Lo portano anche le cornici in cui prosegue il suo testo (una catena, una pagina aggiunta per continuazione).
-- **Tavolozze.** Un colore legato a una voce della tavolozza segue la tavolozza come ogni colore della configurazione, quindi una tavolozza di parte o la `palette` di una pagina lo ricolora.
-- **Verifiche.** Una voce senza `id` viene ignorata (`unknownConfigValue`), e una chiave che un aspetto non ha è un `unknownConfigKey` a qualsiasi profondità, con il nome più vicino. Un pezzo che indica un id che nessuna voce ha tiene i colori della sua cornice e produce `lookUnknown`.
+- **Dove si applica.** Applica un aspetto nel Markdown con `:::frame{slot="…" look="<id>"}`. In una griglia ripetuta, sia il blocco principale dell’elemento sia gli eventuali `:::frame` annidati dei membri possono indicare il proprio aspetto (vedi [Pagine composte › Aspetti delle cornici](/it/docs/composed-pages#aspetti-delle-cornici)).
+- **Ordine di cascata.** L’aspetto nominato si sovrappone chiave per chiave allo stile di riquadro della cornice e al `look` proprio dichiarato nel modello: un aspetto che definisce solo `background` conserva quindi il colore del testo del modello. Vale unicamente per quel blocco, oltre alle eventuali cornici in cui prosegue per concatenazione o cambio pagina.
+- **Tavolozze.** I colori collegati a una voce di tavolozza seguono le sostituzioni della `palette` di parte e di pagina come qualsiasi altro colore della configurazione.
+- **Verifiche.** Le voci prive di `id` vengono ignorate con `unknownConfigValue`, mentre qualsiasi chiave sconosciuta a qualunque profondità segnala `unknownConfigKey` con il suggerimento più vicino. Se il Markdown richiama un id inesistente, la cornice mantiene i colori del modello e segnala `lookUnknown`.
 
-Nella Sandbox gli aspetti si modificano in **Grafica › Riquadri › Aspetti delle cornici**, che conta anche i pezzi che indicano ciascuno di essi, e il pulsante **Aspetto della cornice** dell’editor scrive `look="…"` sul pezzo in cui si trova il cursore.
+Nella Sandbox puoi gestire gli aspetti in **Grafica › Riquadri › Aspetti delle cornici** (che mostra anche quanti blocchi usano ciascun aspetto) oppure inserire `look="…"` sul blocco attivo tramite il pulsante **Aspetto della cornice** nell’editor.
 
 ## Stili delle etichette
 
-La proprietà `labelStyles` dà un nome agli aspetti delle etichette messe su un’immagine: i mari e le città di una carta, le parti di uno schema. Un’etichetta sta su un’ancora dell’immagine (un punto salvato con la risorsa, come i personaggi dei fumetti) e prende lo stile indicato dall’ancora o dall’etichetta. Nella Sandbox si modificano in **Grafica › Figure e tabelle › Stili di etichetta** (da postext 1.42). Rinominare lì uno stile riscrive le ancore e le righe `::label` che lo nominano (da postext 1.43).
+La proprietà `labelStyles` definisce gli stili tipografici e grafici delle etichette apposte direttamente sulle immagini: mari e città su una carta geografica, oppure didascalie e richiami su uno schema anatomico. Ogni etichetta si posa su un’ancora dell’immagine (un punto salvato nella risorsa, lo stesso meccanismo usato per i personaggi nei fumetti) e adotta lo stile indicato dall’ancora o dalla riga dell’etichetta. Nella Sandbox puoi gestirli in **Grafica › Figure e tabelle › Stili di etichetta** (da postext 1.42); rinominando lì uno stile si aggiornano automaticamente tutte le ancore e le righe `::label` che lo richiamano (da postext 1.43).
 
 ```ts
 labelStyles: [
@@ -996,112 +1021,112 @@ labelStyles: [
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obbligatorio</td>
-      <td>Il nome che usano ancore ed etichette.</td>
+      <td>Identificativo richiamato dalle ancore delle immagini e dalle righe <code>::label</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>l’id</td>
-      <td>Il nome mostrato nella Sandbox.</td>
+      <td>Nome visualizzato nella Sandbox.</td>
     </tr>
     <tr>
       <td><code>paragraphStyle</code></td>
       <td><code>string</code></td>
       <td>nessuno</td>
-      <td>Uno stile di paragrafo da cui l’etichetta prende il carattere; i campi qui sotto lo sostituiscono.</td>
+      <td>Stile di paragrafo di base da cui l’etichetta eredita il carattere; i campi espliciti elencati sotto lo sovrascrivono.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
       <td><code>string</code>, <code>Dimension</code>, <code>number</code></td>
       <td>quelli del testo corrente</td>
-      <td>Il carattere dell’etichetta.</td>
+      <td>Famiglia, corpo e peso del carattere per l’etichetta.</td>
     </tr>
     <tr>
       <td><code>fontStyle</code></td>
       <td><code>'normal' | 'italic'</code></td>
       <td><code>'normal'</code></td>
-      <td>Tondo o corsivo.</td>
+      <td>Stile tondo o corsivo.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>colore del testo corrente</td>
-      <td>Il colore delle lettere.</td>
+      <td>Colore del testo.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Maiuscole, come le carte scrivono mari e paesi.</td>
+      <td>Trasformazione in tutto maiuscolo, tipica sulle carte per i nomi di mari e stati.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Spazio in più tra le lettere, in em.</td>
+      <td>Spaziatura aggiuntiva tra le lettere (tracking), espressa in em.</td>
     </tr>
     <tr>
       <td><code>halo</code></td>
       <td><code>&#123; color, width &#125;</code></td>
       <td>nessuno</td>
-      <td>Un contorno dietro le lettere, perché si leggano su un’immagine carica di dettagli.</td>
+      <td>Contorno protettivo tracciato dietro i glifi per garantire la leggibilità sopra immagini ricche di dettagli.</td>
     </tr>
     <tr>
       <td><code>background</code>, <code>padding</code></td>
       <td><code>ColorValue</code>, <code>Dimension</code></td>
       <td>nessuno</td>
-      <td>Una campitura dietro l’etichetta, e lo spazio attorno al suo testo.</td>
+      <td>Campitura di sfondo dietro l’etichetta e margine interno attorno al testo.</td>
     </tr>
     <tr>
       <td><code>minScale</code></td>
       <td><code>number</code></td>
       <td><code>0.85</code></td>
-      <td>Quanto si può rimpicciolire un’etichetta che non entra nella sua larghezza.</td>
+      <td>Scala minima consentita quando un’etichetta deve ridursi per rientrare nella propria giustezza.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td>Scrittura verticale per le etichette di questo stile: caratteri dritti in celle una sotto l’altra, colonne da destra a sinistra, come si scrive una mappa cinese o giapponese. Il <code>writingMode</code> proprio di un’ancora prevale.</td>
+      <td>Compone in verticale le etichette di questo stile: glifi dritti incolonnati dall’alto in basso e colonne da destra a sinistra, come sulle carte cinesi o giapponesi. Il <code>writingMode</code> proprio di un’ancora prevale.</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code> esclude le etichette di questo stile dal controllo <code>labelOverlap</code>, per una carta i cui nomi si toccano nell’originale. L’<code>overlap</code> proprio di un’ancora ha la precedenza. Da postext 1.42.</td>
+      <td>Imposta <code>'allow'</code> per escludere le etichette di questo stile dal controllo <code>labelOverlap</code>, utile sulle carte fitte in cui i toponimi si sfiorano già nell’originale. L’<code>overlap</code> proprio dell’ancora ha la precedenza. Da postext 1.42.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'center' | 'end'</code></td>
       <td>come l’ancora colloca il riquadro</td>
-      <td>Come si allineano dentro il loro riquadro le righe di un’etichetta su più righe, <code>start</code> ed <code>end</code> nella direzione dell’etichetta. Se non è impostato, seguono l’<code>align</code> dell’ancora (centrate per impostazione predefinita); in una legenda, <code>start</code>. Da postext 1.48.</td>
+      <td>Allineamento orizzontale delle righe in un’etichetta su più righe, dove <code>start</code> ed <code>end</code> seguono la direzione dell’etichetta. Se omesso, segue l’<code>align</code> dell’ancora (centrato per impostazione predefinita), oppure <code>start</code> nelle legende. Da postext 1.48.</td>
     </tr>
     <tr>
       <td><code>border</code>, <code>radius</code></td>
       <td><code>&#123; color, width &#125;</code>, <code>Dimension</code></td>
       <td>nessuno</td>
-      <td>Una linea attorno alla piastra dell’etichetta (il suo riquadro allargato da <code>padding</code>), con o senza <code>background</code>, e gli angoli arrotondati della piastra: la legenda incorniciata di una carta. Da postext 1.48.</td>
+      <td>Bordo e angoli arrotondati attorno alla piastra dell’etichetta (il riquadro del testo esteso da <code>padding</code>), con o senza <code>background</code>: l’ideale per una legenda incorniciata su una carta. Da postext 1.48.</td>
     </tr>
     <tr>
       <td><code>kind</code></td>
       <td><code>'legend'</code></td>
       <td>nessuno</td>
-      <td>La legenda di una carta: ogni riga dell’etichetta è una voce, e il simbolo (<code>:icon</code>) che apre una voce sta in una colonna larga quanto il più largo di essi, così le parole di tutte le voci partono dallo stesso bordo. Una voce senza simbolo resta com’è. Non nelle etichette verticali. Da postext 1.48.</td>
+      <td>Formatta l’etichetta come legenda cartografica: ogni riga diventa una voce e l’eventuale simbolo iniziale (<code>:icon</code>) occupa una colonna larga quanto il simbolo più ampio, così tutti i testi si allineano sullo stesso margine verticale. Le righe prive di simbolo restano al margine. Non supportato nelle etichette verticali. Da postext 1.48.</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>&#123; color?, opacity?, width?, dash?, startCap?, endCap?, capSize?, routing? &#125;</code></td>
       <td>nessuno</td>
-      <td>L’aspetto delle linee di richiamo delle etichette di questo stile: la linea dal riquadro di un’etichetta al punto della sua ancora. Per impostazione predefinita il colore è quello dell’etichetta, lo spessore <code>0.75pt</code>, <code>endCap: 'dot'</code> sul punto, nessun <code>startCap</code>, <code>capSize</code> tre volte lo spessore, <code>routing</code> <code>'straight'</code> (oppure <code>'elbow'</code>: esce dal riquadro ad angolo retto, poi una sola svolta verso il punto). Un’etichetta lontana dal suo punto (<code>labelAt</code>) in uno stile con <code>leader</code> ne riceve una. Da postext 1.48. <code>startCap</code> ed <code>endCap</code> accettano i segni del connettore, <code>'ring'</code> e <code>'bar'</code> compresi, e <code>opacity</code> (da 0 a 1) o un colore con canale alfa rendono la linea trasparente (da postext 1.49).</td>
+      <td>Aspetto delle linee di richiamo che collegano un’etichetta spostata (<code>labelAt</code>) al punto della sua ancora. I predefiniti usano il colore dell’etichetta, spessore <code>0.75pt</code>, <code>endCap: 'dot'</code> sul punto, nessun <code>startCap</code>, <code>capSize</code> pari a 3× lo spessore e <code>routing: 'straight'</code> (oppure <code>'elbow'</code>, che esce dal riquadro ad angolo retto prima di piegare verso il punto). Ogni etichetta con <code>labelAt</code> il cui stile definisce <code>leader</code> traccia automaticamente la linea. Da postext 1.48. Da postext 1.49, <code>startCap</code> ed <code>endCap</code> accettano tutti i terminali dei connettori (inclusi <code>'ring'</code> e <code>'bar'</code>), mentre <code>opacity</code> (da 0 a 1) o un colore con canale alfa rendono la linea traslucida.</td>
     </tr>
   </tbody>
 </table>
 
-Un’etichetta senza stile, o con uno stile che non fissa il carattere, prende famiglia, corpo, peso e colore del testo corrente. Le righe di un’etichetta su più righe distano 1,15 volte il suo corpo, o l’interlinea dello stile di paragrafo preso in prestito. Con `paragraphStyle` l’etichetta prende anche il corsivo e il maiuscolo di quello stile; `fontStyle: 'italic'` e `textTransform: 'uppercase'` li aggiungono a uno stile che non ne prende in prestito nessuno. Uno stile di etichetta che scrive `fontStyle: 'normal'` o `textTransform: 'none'` spegne il corsivo o il maiuscolo dello stile di paragrafo preso in prestito (da postext 1.40); se non lo scrive, valgono quelli dello stile di paragrafo. Un’etichetta ridotta per entrare mantiene l’alone in proporzione.
+Un’etichetta priva di stile — o il cui stile non specifica i campi tipografici — riprende famiglia, corpo, peso e colore dal testo corrente. Le righe di un’etichetta multiriga usano un’interlinea pari a 1,15 volte il corpo, oppure l’interlinea dello stile di paragrafo ereditato con `paragraphStyle`. Ereditare un `paragraphStyle` porta con sé anche l’eventuale corsivo o maiuscolo; `fontStyle: 'normal'` o `textTransform: 'none'` disattivano esplicitamente le impostazioni ereditate (da postext 1.40), mentre ometterli le lascia passare. Quando un’etichetta viene ridimensionata per rientrare nella giustezza, anche il suo alone scala in proporzione.
 
 ### Campi di etichetta di un’ancora
 
-Le ancore di un’immagine (`Resource.anchors`, i punti che i fumetti usano per i personaggi) accettano alcuni campi facoltativi per le etichette. I valori sono frazioni dell’immagine, quindi valgono in ogni lingua e con qualunque ritaglio dell’immagine. I fumetti li ignorano.
+Ogni ancora su un’immagine (`Resource.anchors`, condivisa con i punti dei personaggi nei fumetti) accetta alcuni campi facoltativi per posizionare le etichette. Poiché tutte le coordinate e le giustezze sono salvate come frazioni dell’immagine intera, le etichette restano al posto giusto in ogni traduzione e con qualsiasi ritaglio. I fumetti ignorano questi campi.
 
 <table>
   <thead>
@@ -1117,68 +1142,68 @@ Le ancore di un’immagine (`Resource.anchors`, i punti che i fumetti usano per 
       <td><code>width</code></td>
       <td><code>number</code></td>
       <td>quella dell’etichetta</td>
-      <td>La giustezza dell’etichetta, come frazione della larghezza dell’immagine: un nome lungo va a capo su due righe al suo interno.</td>
+      <td>Giustezza massima dell’etichetta come frazione della larghezza dell’immagine: i nomi più lunghi vanno a capo su più righe entro questa misura.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'center' | 'end'</code></td>
       <td><code>'center'</code></td>
-      <td>Quale lato dell’etichetta sta sul punto dell’ancora.</td>
+      <td>Lato orizzontale del riquadro dell’etichetta agganciato al punto dell’ancora.</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom'</code></td>
       <td><code>'middle'</code></td>
-      <td>Quale bordo dell’etichetta sta all’altezza dell’ancora.</td>
+      <td>Bordo verticale del riquadro dell’etichetta agganciato al punto dell’ancora.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Gradi, in senso orario, attorno al punto dell’ancora: il nome di un fiume lungo il suo corso.</td>
+      <td>Rotazione in gradi in senso orario attorno al punto dell’ancora: utile per far seguire a un toponimo il corso di un fiume.</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td>nessuno</td>
-      <td>Un id di <code>labelStyles</code>. Un’etichetta che indica il proprio stile lo sostituisce.</td>
+      <td>Identificativo predefinito di <code>labelStyles</code> per questa ancora. Una <code>::label</code> che specifica il proprio stile lo sostituisce.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td><code>'vertical-rl'</code> compone l’etichetta in verticale, come si scrive una mappa cinese o giapponese o un dorso. La sua <code>width</code> è allora una frazione dell’altezza dell’immagine, <code>align</code> corre lungo la colonna (<code>start</code> è l’alto) e <code>verticalAlign</code> attraverso le colonne (<code>top</code> è la prima, quella di destra).</td>
+      <td>Imposta <code>'vertical-rl'</code> per comporre in verticale mappe cinesi o giapponesi oppure scritte sul dorso. In questo modo <code>width</code> misura una frazione dell’altezza dell’immagine, <code>align</code> scorre lungo la colonna (<code>start</code> in alto) e <code>verticalAlign</code> tra le colonne (<code>top</code> sulla prima colonna a destra).</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code> dice che l’etichetta posta su questa ancora può toccare le vicine, come la stampa l’originale: <code>labelOverlap</code> non viene segnalato per una coppia di cui fa parte. Ha la precedenza sull’<code>overlap</code> dello stile. Da postext 1.42.</td>
+      <td>Imposta <code>'allow'</code> quando l’etichetta su questa ancora tocca intenzionalmente quelle vicine, sopprimendo <code>labelOverlap</code> per qualsiasi coppia che la includa. Prevale sull’<code>overlap</code> dello stile. Da postext 1.42.</td>
     </tr>
     <tr>
       <td><code>gutter</code></td>
       <td><code>'keep' | 'cross'</code></td>
       <td><code>'keep'</code></td>
-      <td>Su una figura che attraversa il dorso di una doppia pagina, <code>'keep'</code> sposta l’etichetta fuori dalla fascia del margine del dorso, dalla parte in cui cade il suo punto; <code>'cross'</code> la lascia dove la mette il punto, come richiede un titolo disteso sulle due pagine. Da postext 1.43.</td>
+      <td>Su una figura che attraversa il dorso di una doppia pagina, <code>'keep'</code> sposta l’etichetta fuori dalla fascia del dorso verso il lato in cui cade il suo punto; <code>'cross'</code> la lascia dove si trova, come richiesto da un titolo disteso su entrambe le pagine. Da postext 1.43.</td>
     </tr>
     <tr>
       <td><code>labelAt</code></td>
       <td><code>&#123; x: number; y: number &#125;</code></td>
       <td>sul punto</td>
-      <td>Dove sta l’etichetta posta su questa ancora, lontano dal suo punto, in frazioni dell’immagine intera: un nome in mezzo al mare con una linea verso l’isola che nomina. <code>align</code>, <code>verticalAlign</code> e <code>rotate</code> collocano l’etichetta rispetto a questo punto; il punto proprio dell’ancora resta quello in cui finiscono le linee di richiamo e i connettori. Da postext 1.48.</td>
+      <td>Sposta l’etichetta lontano dal suo punto di ancoraggio, in coordinate normalizzate dell’immagine: ad esempio un toponimo in mezzo al mare collegato con una linea all’isola che indica. <code>align</code>, <code>verticalAlign</code> e <code>rotate</code> posizionano l’etichetta attorno a <code>labelAt</code>, mentre linee di richiamo e connettori terminano sul punto originario dell’ancora. Da postext 1.48.</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>boolean | LeaderStyle</code></td>
       <td>vedi sotto</td>
-      <td>Una linea dal riquadro dell’etichetta al punto dell’ancora. <code>true</code> la disegna con l’aspetto <code>leader</code> dello stile di etichetta, un oggetto cambia quell’aspetto campo per campo, <code>false</code> non ne disegna nessuna. Se non è impostato, un’etichetta lontana dal suo punto ne riceve una quando il suo stile ha un <code>leader</code>. L’attributo <code>leader</code> di una <code>::label</code> prevale. Da postext 1.48.</td>
+      <td>Regola la linea di richiamo dal riquadro dell’etichetta al punto dell’ancora: <code>true</code> usa l’aspetto <code>leader</code> dello stile di etichetta, un oggetto ne sovrascrive singoli campi, <code>false</code> disattiva la linea. Se omesso, un’etichetta spostata disegna automaticamente la linea quando il suo stile definisce <code>leader</code>. L’attributo <code>leader</code> di <code>::label</code> ha comunque la precedenza. Da postext 1.48.</td>
     </tr>
   </tbody>
 </table>
 
-`start` ed `end` seguono la direzione dell’etichetta: in un’etichetta araba `start` è il suo bordo destro. Un’ancora condivisa dalle edizioni da sinistra a destra e da destra a sinistra della stessa mappa si legge meglio con l’etichetta centrata sopra o sotto il punto. Un’etichetta con `width` va a capo tra le parole; una parola più larga della giustezza riduce tutta l’etichetta, fino al `minScale` del suo stile. Come vengono disegnate le etichette è spiegato in [Pagine composte](/it/docs/composed-pages).
+`start` ed `end` seguono la direzione di scrittura dell’etichetta: in un’etichetta araba `start` corrisponde al bordo destro. Quando la stessa carta serve sia a edizioni da sinistra a destra sia da destra a sinistra, centrare le etichette sopra o sotto il punto offre la resa più equilibrata in ogni lingua. Un’etichetta dotata di `width` va a capo negli spazi tra le parole; se una singola parola supera la giustezza, l’intera etichetta si riduce fino al `minScale` del proprio stile. Per i dettagli sul rendering delle etichette, vedi [Pagine composte](/it/docs/composed-pages).
 
-Una linea di richiamo lascia l’etichetta dal lato del suo riquadro (la piastra, altrimenti le righe) rivolto verso il punto lungo lo spazio più ampio, dal centro di quel lato, così la linea non attraversa mai le parole dell’etichetta, anche quando è ruotata. Un punto che cade sotto il riquadro dell’etichetta, o una linea più corta del suo segno finale, non disegna nulla. Le linee di richiamo si disegnano sotto le etichette, con l’immagine, in ogni uscita che disegna le etichette, e seguono l’immagine quando viene ritagliata, ridotta, specchiata o distesa su una doppia pagina.
+Le linee di richiamo escono dal punto medio del lato del riquadro dell’etichetta (usando la piastra, se presente, altrimenti il riquadro del testo) rivolto verso il punto lungo la distanza maggiore: così la linea non taglia mai le parole dell’etichetta, nemmeno se ruotata. Se il punto cade dentro il riquadro dell’etichetta, oppure se la linea sarebbe più corta del suo terminale, non viene tracciato nulla. Le linee di richiamo si disegnano sotto le etichette insieme alla figura in ogni formato che le supporta, seguendo automaticamente ritaglio, scala, specchiatura e doppie pagine.
 
 ```ts
 anchors: [
@@ -1189,9 +1214,9 @@ anchors: [
 
 ## Avvisi dei modelli di pagina
 
-Altrove il motore ignora una chiave che non conosce. I modelli di pagina e gli stili delle etichette invece vengono verificati, e ogni problema diventa un avviso di configurazione in `postext check` e nel pannello Verifiche della Sandbox. Il `path` di questi avvisi è un puntatore JSON al campo in errore: `/pageTemplates/3/frames/2/style`, `/pageTemplates/0/variants/recto/frames/1/next`, `/resources/4/anchors/0/style`. Quando il campo è stato ereditato, il puntatore indica il modello che l’ha scritto. Un avviso che cita un id o un nome inesistente suggerisce anche quello esistente più vicino.
+Mentre nella maggior parte della configurazione Postext ignora le chiavi sconosciute, i modelli di pagina e gli stili delle etichette vengono verificati rigorosamente per far emergere subito eventuali errori di impaginazione. Ogni problema genera un avviso di configurazione in `postext check` e nel pannello **Verifiche** della Sandbox, accompagnato da un JSON Pointer `path` fino al campo esatto: ad esempio `/pageTemplates/3/frames/2/style`, `/pageTemplates/0/variants/recto/frames/1/next` o `/resources/4/anchors/0/style`. Per le proprietà ereditate, il puntatore indica il modello genitore che le ha definite; quando manca un id o un nome, l’avviso suggerisce la corrispondenza esistente più vicina.
 
-Una chiave scritta male di un modello, di una cornice, di un gruppo, di una griglia, di `fit`, di `overflow`, di una variante o di uno stile di etichetta è un `unknownConfigKey`; una parola fuori dalle scelte di un’impostazione (`area`, `verticalAlign`, `exclude`, `wrap`, `takes`, `kind`, `align`, `writingMode`, `direction`, `fontStyle`, `textTransform`, `overlap`, `rowAlign`, il `routing`, le estremità e il `side` di un connettore, le estremità e il `routing` di una linea di richiamo) è un `unknownConfigValue`, e l’impostazione tiene il suo valore predefinito. Un modello senza `id`, o una cornice o un gruppo senza `name`, viene ignorato con un `unknownConfigValue` su quel campo. Gli aspetti delle cornici (`frameLooks`) si verificano allo stesso modo: un aspetto senza `id` viene ignorato, e una chiave che il `look` di una cornice non ha è un `unknownConfigKey`.
+Chiavi scritte male su modelli, cornici, gruppi, griglie, `fit`, `overflow`, varianti o stili di etichetta generano `unknownConfigKey`. Valori non ammessi per le opzioni predefinite (`area`, `verticalAlign`, `exclude`, `wrap`, `takes`, `kind`, `align`, `writingMode`, `direction`, `fontStyle`, `textTransform`, `overlap`, `rowAlign`, `routing`/terminali/`side` dei connettori, terminali/`routing` delle linee di richiamo) generano `unknownConfigValue` e ricadono sul predefinito. Un modello senza `id`, o una cornice o un gruppo senza `name`, viene ignorato con `unknownConfigValue`. Anche `frameLooks` segue le stesse regole: le voci senza `id` vengono ignorate e le chiavi sconosciute generano `unknownConfigKey`.
 
 <table>
   <thead>
@@ -1204,72 +1229,72 @@ Una chiave scritta male di un modello, di una cornice, di un gruppo, di una grig
   <tbody>
     <tr>
       <td><code>templateDuplicate</code></td>
-      <td>Due modelli hanno lo stesso <code>id</code>. Si usa il primo e quello successivo viene ignorato.</td>
-      <td>Rinomina uno dei due, o elimina la copia.</td>
+      <td>Due modelli condividono lo stesso <code>id</code>. Viene mantenuta la prima definizione e il duplicato viene ignorato.</td>
+      <td>Rinomina uno dei due modelli o elimina la copia superflua.</td>
     </tr>
     <tr>
       <td><code>templateExtendsCycle</code></td>
-      <td>Seguendo <code>extends</code> si torna allo stesso modello (<code>a → b → a</code>). Tutti i modelli del ciclo, e tutti quelli che ne estendono uno, vengono scartati: nessuna pagina li può usare.</td>
-      <td>Togli l’<code>extends</code> di un modello del ciclo.</td>
+      <td>Una catena di <code>extends</code> si richiude su se stessa (<code>a → b → a</code>). Tutti i modelli del ciclo — e quelli che li estendono — vengono scartati e non sono utilizzabili dalle pagine.</td>
+      <td>Rimuovi <code>extends</code> da uno dei modelli per spezzare il ciclo.</td>
     </tr>
     <tr>
       <td><code>templateExtendsUnknown</code></td>
-      <td><code>extends</code> indica un id che nessun modello ha. Il modello si usa da solo, senza ereditare nulla.</td>
-      <td>Correggi l’id (l’avviso suggerisce quello più vicino), o aggiungi il modello genitore.</td>
+      <td><code>extends</code> punta a un id inesistente. Il modello viene caricato da solo senza ereditare nulla.</td>
+      <td>Correggi l’id del genitore (controllando il suggerimento dell’avviso) o definisci il modello mancante.</td>
     </tr>
     <tr>
       <td><code>frameDuplicate</code></td>
-      <td>Due cornici, o due gruppi, di uno stesso elenco hanno lo stesso <code>name</code>, oppure un gruppo ha il nome di una cornice. La voce successiva viene ignorata; un ancoraggio a quel nome legge la cornice.</td>
-      <td>Dai a ogni cornice e a ogni gruppo un nome proprio. Per cambiare una cornice ereditata, scrivi una sola voce con il suo nome.</td>
+      <td>Due cornici o due gruppi dello stesso elenco hanno lo stesso <code>name</code>, oppure un gruppo usa il nome di una cornice. La voce successiva viene ignorata e gli ancoraggi puntano alla cornice.</td>
+      <td>Assegna a ogni cornice e a ogni gruppo un nome univoco. Per modificare una cornice ereditata, scrivi una sola voce con il suo nome.</td>
     </tr>
     <tr>
       <td><code>frameStyleUnknown</code></td>
-      <td>Lo <code>style</code> di una cornice non indica nessuno stile dei riquadri. La cornice si disegna senza riquadro.</td>
-      <td>Correggi l’id, o aggiungi lo stile a <code>calloutStyles</code>.</td>
+      <td>Lo <code>style</code> di una cornice non corrisponde ad alcuno stile dei riquadri. La cornice viene disegnata priva di riquadro.</td>
+      <td>Correggi l’id oppure aggiungi lo stile in <code>calloutStyles</code>.</td>
     </tr>
     <tr>
       <td><code>frameAnchorUnknown</code></td>
-      <td>Una cornice, un gruppo o un elemento della decorazione è ancorato a <code>'#name'</code> e il modello non ha cornici, gruppi o elementi con quel nome; oppure cornici e gruppi sono ancorati l’uno all’altro in un ciclo (anche attraverso un gruppo senza un proprio ancoraggio, il cui riquadro è quello delle sue cornici). L’ancoraggio vale come <code>'container'</code>, l’area. Un’estremità di un connettore che non indica nulla viene segnalata allo stesso modo, e quell’estremità viene tralasciata.</td>
-      <td>Ancora a una cornice o a un gruppo che esiste, o rompi il ciclo ancorandone uno all’area.</td>
+      <td>Una cornice, un gruppo o un elemento della decorazione si ancora a <code>'#name'</code> ma il modello non possiede cornici, gruppi o elementi con quel nome; oppure cornici e gruppi formano un ciclo di ancoraggi (anche tramite un gruppo senza ancoraggio proprio, il cui riquadro deriva dalle sue cornici). L’ancoraggio ricade su <code>'container'</code> (l’area). Anche un’estremità di connettore che punta a un bersaglio inesistente produce questo avviso e viene omessa.</td>
+      <td>Ancora a una cornice o a un gruppo esistente, oppure spezza il ciclo ancorandone uno all’area del modello.</td>
     </tr>
     <tr>
       <td><code>frameMinMax</code></td>
-      <td>Un minimo è maggiore del suo massimo (<code>minHeight 40mm &gt; maxHeight 30mm</code>), oppure una <code>width</code> o una <code>height</code> fissa sta fuori dai limiti. Il minimo prevale, una dimensione fissa viene riportata tra i limiti, e <code>used</code> dice cosa prende la cornice. Le lunghezze in unità diverse si confrontano alla risoluzione della pagina, gli em al corpo del testo corrente.</td>
-      <td>Rendi il minimo non maggiore del massimo, o togli il limite che la dimensione fissa contraddice.</td>
+      <td>Un minimo supera il rispettivo massimo (<code>minHeight 40mm &gt; maxHeight 30mm</code>), oppure una <code>width</code> o <code>height</code> fissa cade fuori dai limiti. Prevale il minimo, le misure fisse vengono riportate entro i limiti e <code>used</code> mostra il valore effettivo. Misure in unità diverse sono confrontate alla risoluzione della pagina; gli em sul corpo del testo corrente.</td>
+      <td>Assicurati che il minimo non superi il massimo, oppure rimuovi il limite in conflitto con la misura fissa.</td>
     </tr>
     <tr>
       <td><code>groupFrameUnknown</code></td>
-      <td>Le <code>frames</code> di un gruppo elencano un nome che non è una cornice del modello (forse eliminata da un modello figlio o da una variante). Il gruppo lo salta.</td>
-      <td>Correggi il nome, o toglilo dall’elenco.</td>
+      <td>L’elenco <code>frames</code> di un gruppo cita un nome assente dal modello (magari rimosso da un modello figlio o da una variante). Il gruppo salta quella voce.</td>
+      <td>Correggi il nome o eliminalo dall’elenco.</td>
     </tr>
     <tr>
       <td><code>groupFrameTwice</code></td>
-      <td>Una cornice è elencata in due gruppi, o due volte nello stesso. Una cornice appartiene a un solo gruppo: la voce successiva viene saltata.</td>
-      <td>Tieni la cornice nell’unico gruppo con cui si sposta.</td>
+      <td>Una cornice compare in due gruppi diversi o due volte nello stesso gruppo. Ogni cornice appartiene a un solo gruppo: la ricorrenza successiva viene saltata.</td>
+      <td>Lascia la cornice nell’unico gruppo con cui deve muoversi.</td>
     </tr>
     <tr>
       <td><code>frameChainLoop</code></td>
-      <td>Le cornici continuano l’una nell’altra in un ciclo tramite <code>next</code> o <code>overflow.continueIn: '#frame'</code> (<code>a → b → a</code>). Il collegamento che chiude il ciclo viene scartato, quindi la catena finisce nella cornice che lo precede.</td>
-      <td>Chiudi la catena nella sua ultima cornice: togli il suo <code>next</code>, o falla continuare nella pagina successiva.</td>
+      <td>Una sequenza di cornici collegate tramite <code>next</code> o <code>overflow.continueIn: '#frame'</code> forma un ciclo (<code>a → b → a</code>). Il collegamento che chiude il ciclo viene ignorato e la catena termina nella cornice precedente.</td>
+      <td>Termina la catena sull’ultima cornice togliendo <code>next</code> oppure facendola proseguire alla pagina successiva.</td>
     </tr>
     <tr>
       <td><code>overflowTargetUnknown</code></td>
-      <td>Un <code>next</code> non indica nessuna cornice del modello; un <code>overflow.continueIn</code> non indica nessuna cornice (<code>'#x'</code>) o nessun modello (<code>'template:x'</code>), oppure non ha nessuna delle forme <code>'#frame'</code>, <code>'next-page'</code>, <code>'template:&lt;id&gt;'</code> e <code>'page:&lt;id&gt;'</code>; oppure <code>overflowTemplate</code> non indica nessun modello. Il contenuto che non entra non prosegue lì.</td>
-      <td>Correggi il nome o l’id, o scrivi una delle quattro forme.</td>
+      <td>Un <code>next</code> non indica alcuna cornice del modello; un <code>overflow.continueIn</code> non punta ad alcuna cornice (<code>'#x'</code>) o modello (<code>'template:x'</code>), oppure non rispetta nessuna delle quattro forme <code>'#frame'</code>, <code>'next-page'</code>, <code>'template:&lt;id&gt;'</code> e <code>'page:&lt;id&gt;'</code>; oppure <code>overflowTemplate</code> indica un modello inesistente. Il contenuto eccedente non prosegue lì.</td>
+      <td>Correggi il nome o l’id, oppure utilizza una delle quattro sintassi ammesse.</td>
     </tr>
     <tr>
       <td><code>labelStyleUnknown</code></td>
-      <td>Un’ancora di un’immagine indica uno <code>style</code> che <code>labelStyles</code> non ha. L’avviso cita la risorsa. Le etichette su quell’ancora prendono l’aspetto predefinito.</td>
-      <td>Correggi l’id dello stile nell’ancora, o aggiungi lo stile a <code>labelStyles</code>.</td>
+      <td>Un’ancora d’immagine richiama uno <code>style</code> assente da <code>labelStyles</code>. L’avviso segnala la risorsa interessata e le etichette su quell’ancora usano l’aspetto predefinito.</td>
+      <td>Correggi l’id dello stile sull’ancora o aggiungi lo stile in <code>labelStyles</code>.</td>
     </tr>
   </tbody>
 </table>
 
-Dai connettori in poi (postext 1.48) la versione della configurazione è la 16; i modelli di pagina l’avevano portata alla 15. I pacchetti scritti prima continuano a caricarsi senza modifiche: niente di ciò che dice una configurazione più vecchia cambia significato, e un lettore precedente ai connettori lascia fuori gli elementi della decorazione che non conosce, con un `unknownConfigValue`.
+Con l’introduzione dei connettori (postext 1.48) la versione della configurazione è passata alla 16, dopo che i modelli di pagina l’avevano portata alla 15. I pacchetti scritti in precedenza continuano a caricarsi senza modifiche: nulla cambia di significato e un lettore precedente ai connettori ignora gli elementi decorativi sconosciuti segnalando `unknownConfigValue`.
 
 ### Avvisi di sovrapposizione, ripetizione e moduli
 
-Questi avvisi vengono dall’impaginazione o dal Markdown della pagina, non dal solo modello, quindi indicano una pagina. Li elencano `postext check` (`--json` ne riporta i campi come `data`), il pannello Verifiche della Sandbox e i `contentWarnings` del documento. Da postext 1.48, `lookUnknown` da postext 1.50.
+Questi avvisi nascono dall’impaginazione effettiva o dal Markdown della pagina anziché dal solo modello, quindi indicano sempre la pagina coinvolta. Compaiono in `postext check` (`--json` ne espone i campi in `data`), nel pannello **Verifiche** della Sandbox e nei `contentWarnings` del documento. Disponibili da postext 1.48 (`lookUnknown` da postext 1.50).
 
 <table>
   <thead>
@@ -1282,45 +1307,45 @@ Questi avvisi vengono dall’impaginazione o dal Markdown della pagina, non dal 
   <tbody>
     <tr>
       <td><code>frameCovered</code></td>
-      <td>L’inchiostro di una cornice (le sue righe, la sua linguetta o il suo titolo, le sue immagini) sta sotto un’altra cornice disegnata sopra di essa: un <code>layer</code> più alto, o lo stesso livello ma più avanti nell’ordine del modello. Una cornice copre dove è opaca: il suo riempimento, la sua linguetta, le sue immagini, le sue righe; un contorno da solo non copre nulla, e le parole sopra un’immagine non vengono segnalate. Un avviso per coppia, con la cornice che copre (<code>coveredBy</code>), l’area nascosta (<code>overlapMm2</code>) e le prime parole o l’immagine coperte. Vedi <a href="/it/docs/composed-pages#framecovered">Pagine composte › frameCovered</a>.</td>
-      <td>Applica una proposta: il <code>layer</code> della cornice che copre sotto quello della cornice coperta, <code>exclude: 'push'</code> su di essa perché il testo le scorra attorno, o un <code>move</code> calcolato sulla pagina. Quando la sovrapposizione è voluta (un disegno sopra il testo), imposta <code>overlap: 'allow'</code> su una delle due cornici.</td>
+      <td>L’inchiostro di una cornice (righe di testo, linguetta o titolo, immagini) finisce sotto un’altra cornice disegnata sopra di essa — per via di un <code>layer</code> più alto oppure dello stesso livello ma dichiarata dopo nel modello. Una cornice copre solo dove è opaca (riempimento, linguetta, immagini, righe): un semplice bordo non copre nulla e il testo sopra un’immagine non viene segnalato. Viene emesso un avviso per coppia, indicando la cornice coprente (<code>coveredBy</code>), l’area nascosta (<code>overlapMm2</code>) e le prime parole o l’immagine coperte. Vedi <a href="/it/docs/composed-pages#framecovered">Pagine composte › frameCovered</a>.</td>
+      <td>Applica una delle proposte: porta il <code>layer</code> della cornice coprente sotto l’altra, imposta <code>exclude: 'push'</code> perché il testo vi scorra attorno, oppure applica uno spostamento <code>move</code> calcolato sulla pagina. Se la sovrapposizione è intenzionale (un’illustrazione sopra il testo), imposta <code>overlap: 'allow'</code> su una delle due cornici.</td>
     </tr>
     <tr>
       <td><code>frameOutsideArea</code></td>
-      <td>Una cornice esce da ciò che la contiene: il suo testo oltre il rifilo, il suo riempimento o le sue immagini oltre l’abbondanza, o una sua parte qualsiasi oltre la cornice o il gruppo dentro cui è ancorata (un ancoraggio a nove punti su <code>'#name'</code> il cui punto cade dentro quel riquadro). <code>past</code> dice quale, <code>excessMm</code> di quanto. Vedi <a href="/it/docs/composed-pages#frameoutsidearea">Pagine composte › frameOutsideArea</a>.</td>
-      <td>Applica una proposta: un <code>maxHeight</code> per la cornice, un <code>minHeight</code> per la cornice dentro cui è ancorata, <code>overflow.continueIn: 'next-page'</code> con un’altezza minore, o un <code>move</code>. Un bollino appeso di proposito fuori dalla sua scheda prende <code>overlap: 'allow'</code>.</td>
+      <td>Una cornice fuoriesce dal proprio contenitore: il testo supera il rifilo, il riempimento o le immagini superano l’abbondanza, oppure una sua parte deborda dalla cornice o dal gruppo in cui è ancorata (un ancoraggio a nove punti su <code>'#name'</code> il cui punto cade dentro quel riquadro). <code>past</code> indica il limite superato e <code>excessMm</code> di quanto. Vedi <a href="/it/docs/composed-pages#frameoutsidearea">Pagine composte › frameOutsideArea</a>.</td>
+      <td>Applica una delle proposte: imposta un <code>maxHeight</code> sulla cornice, un <code>minHeight</code> sulla cornice contenitore, usa <code>overflow.continueIn: 'next-page'</code> con un’altezza inferiore, oppure applica un <code>move</code>. Per un bollino sporgente di proposito dalla scheda imposta <code>overlap: 'allow'</code>.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>Una griglia che ripete un insieme di cornici contiene <code>repeat.max</code> elementi e la pagina gliene dà di più. Uno per ogni elemento in più, sul suo <code>slot="…"</code>: l’elemento va alla cornice di flusso (<code>flowFrame</code>), o dopo la pagina.</td>
-      <td>Alza <code>max</code>, toglilo, o sposta gli elementi in più su un’altra pagina.</td>
+      <td>Una griglia ripetuta impone un tetto di <code>repeat.max</code> elementi ma la pagina ne fornisce di più. Segnala ogni elemento eccedente sul rispettivo <code>slot="…"</code>: l’elemento viene indirizzato alla cornice di flusso (<code>flowFrame</code>) oppure dopo la pagina.</td>
+      <td>Aumenta <code>max</code>, rimuovilo oppure sposta gli elementi in eccesso su un’altra pagina.</td>
     </tr>
     <tr>
       <td><code>lookUnknown</code></td>
-      <td>Un pezzo <code>:::frame</code> scrive <code>look="…"</code> con un id che nessuna voce di <code>frameLooks</code> ha (vedi <a href="#aspetti-delle-cornici">Aspetti delle cornici</a>). La cornice tiene il suo stile e i colori del modello. Punta al valore dell’attributo e indica l’id più vicino (<code>suggestion</code>).</td>
-      <td>Correggi l’id sul pezzo, oppure aggiungi a <code>frameLooks</code> un aspetto con quell’id.</td>
+      <td>Un blocco <code>:::frame</code> usa <code>look="…"</code> con un id assente da <code>frameLooks</code> (vedi <a href="#aspetti-delle-cornici">Aspetti delle cornici</a>). La cornice conserva lo stile e i colori del modello. L’avviso punta al valore dell’attributo e suggerisce l’id più vicino (<code>suggestion</code>).</td>
+      <td>Correggi l’id sul blocco oppure aggiungi in <code>frameLooks</code> un aspetto con quell’id.</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>Un <code>:::module&#123;template="…"&#125;</code> che la pagina non dispone: l’id non indica alcun modello (<code>reason: 'unknown'</code>), indica un modello che non è un modulo (<code>'notModule'</code>), oppure il modello della pagina non ha un gruppo di moduli (<code>'noGroup'</code>). Il suo contenuto va alla cornice di flusso.</td>
-      <td>Correggi l’id, dai al modello <code>role: 'module'</code>, o aggiungi al modello della pagina un gruppo con <code>modules: true</code>.</td>
+      <td>Un blocco <code>:::module&#123;template="…"&#125;</code> che la pagina non riesce a collocare: l’id non corrisponde ad alcun modello (<code>reason: 'unknown'</code>), indica un modello che non è un modulo (<code>'notModule'</code>), oppure il modello della pagina non possiede alcun gruppo di moduli (<code>'noGroup'</code>). Il contenuto confluisce nella cornice di flusso.</td>
+      <td>Correggi l’id, imposta <code>role: 'module'</code> sul modello oppure aggiungi al modello della pagina un gruppo con <code>modules: true</code>.</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>Un blocco di pagina indica un modello di modulo. Un modulo si dispone nel gruppo di moduli di una pagina, mai come pagina: il contenuto del blocco viene composto nel flusso, come per un modello sconosciuto.</td>
-      <td>Indica nel blocco un modello di pagina, e metti il modulo al suo interno come <code>:::module</code>.</td>
+      <td>Un blocco di pagina richiama un modello di modulo. I moduli si collocano dentro il gruppo di moduli di una pagina, mai come pagine autonome: il contenuto viene composto nel flusso corrente, come per un modello sconosciuto.</td>
+      <td>Indica un modello di pagina sul blocco <code>::::page</code> e inserisci il modulo al suo interno con <code>:::module</code>.</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td>Un <code>:::module</code> dentro un altro modulo. Non è supportato: i suoi blocchi appartengono al modulo esterno.</td>
-      <td>Chiudi prima il modulo esterno, o disegna il blocco interno come cornici del modulo esterno.</td>
+      <td>Un <code>:::module</code> annidato dentro un altro modulo. Non è supportato: i blocchi interni vengono attribuiti al modulo esterno.</td>
+      <td>Chiudi prima il modulo esterno, oppure progetta la sottosezione direttamente come cornici del modulo esterno.</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>Il <code>name="…"</code> di un modulo è già usato da un altro modulo della pagina (<code>reason: 'taken'</code>) o contiene uno spazio, <code>.</code>, <code>#</code>, <code>[</code> o <code>]</code> (<code>'invalid'</code>). Il modulo prende invece il nome <code>used</code> (<code>&lt;template&gt;[n]</code>), e le sue cornici si indicano con quel nome.</td>
-      <td>Dai a ogni modulo della pagina un nome suo, fatto di lettere, cifre e trattini.</td>
+      <td>L’attributo <code>name="…"</code> di un modulo è già usato da un altro modulo sulla pagina (<code>reason: 'taken'</code>) oppure contiene uno spazio, <code>.</code>, <code>#</code>, <code>[</code> o <code>]</code> (<code>'invalid'</code>). Il modulo assume invece il nome riportato in <code>used</code> (<code>&lt;template&gt;[n]</code>), con cui vanno indirizzate le sue cornici.</td>
+      <td>Assegna a ogni modulo della pagina un nome univoco formato soltanto da lettere, cifre e trattini.</td>
     </tr>
   </tbody>
 </table>
 
-**`connectorDropped` (registro di reimpaginazione).** Un connettore la cui estremità sta su una cornice che la pagina non mostra (ridotta a zero, facoltativa e vuota, una scheda oltre gli elementi della pagina, un punto dell’immagine che la sua cornice taglia fuori) tralascia quell’estremità. Non è un avviso: lo annota il [registro di reimpaginazione](/it/docs/composed-pages#registro-di-reimpaginazione) della pagina, «connector ramas left out izq (not on the page)», così una pagina in cui è sparito un ramo si distingue da una disegnata come previsto. Per tenere l’estremità, dai un contenuto a quella cornice, oppure fai andare il connettore verso le cornici che la pagina ha.
+**`connectorDropped` (registro di reimpaginazione).** Un connettore la cui estremità punta a una cornice non visibile sulla pagina (azzerata, facoltativa e vuota, oltre il numero di schede o su un’ancora tagliata fuori dall’immagine) tralascia quell’estremità. Non si tratta di un avviso: viene annotato nel [registro di reimpaginazione](/it/docs/composed-pages#registro-di-reimpaginazione) della pagina (ad esempio «connector ramas left out izq (not on the page)»), così puoi distinguere una pagina in cui è caduto un ramo da una impaginata secondo il progetto. Per mantenere l’estremità, assegna contenuto a quella cornice oppure collega il connettore a cornici presenti sulla pagina.

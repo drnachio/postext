@@ -3,55 +3,59 @@
 export const metadata = {
   title: 'Libri di pagine composte',
   sidebarTitle: 'Libri di pagine composte',
-  description: 'Un percorso guidato nella Sandbox, su un libro di testo scolastico fatto di pagine composte: crei un modello di pagina e lo riempi dal Markdown, metti i nomi su una mappa, traduci la pagina, sistemi il testo che non entra, impari a selezionare sia sulla pagina sia nel testo, poi disegni un albero con i connettori, delle note su una mappa con richiami e legenda, una griglia di schede con foto e una raccolta di moduli per una collana',
+  description: 'Percorso guidato nella Sandbox su un libro di testo fatto di pagine composte: disegni un modello e lo riempi dal Markdown, etichetti una mappa, traduci la pagina, risolvi i testi che non entrano, selezioni tra pagina e sorgente, poi realizzi un albero con connettori, note con richiami e legenda, una griglia di schede fotografiche e una libreria di moduli per una collana.',
   lang: 'it',
   lastUpdated: '2026-10-20',
   readingTime: '22 min',
   order: 50,
-  plainSummary: "Questa pagina insegna, passo dopo passo, a fare nella Sandbox una pagina di un libro di testo scolastico, con una fascia per il titolo, un testo e dei riquadri colorati. Si parte da un libro d’esempio già finito e gli si aggiunge una pagina. Prima si disegna la pagina come modello, poi la si riempie con il testo scritto in Markdown; quindi si scrivono i nomi dei luoghi su una mappa e si traduce la pagina in un’altra lingua. Poi si vede che cosa fare quando un testo è troppo lungo per il suo riquadro e come passare dalla pagina al testo e viceversa. Gli ultimi passi disegnano un albero di riquadri uniti da linee, delle note che indicano dei luoghi su una mappa, una pagina di schede con foto e un insieme di blocchi che i libri di una collana possono condividere.",
+  plainSummary: "Questa guida ti accompagna passo dopo passo nella creazione di una pagina di testo scolastico nella Sandbox, completa di fascia per il titolo, corpo del testo e riquadri colorati. Partirai da un libro già pronto e aggiungerai una nuova pagina, progettandone prima il modello grafico e popolandolo poi dal Markdown. Imparerai anche a posizionare etichette su una mappa, a gestire un’edizione tradotta e a risolvere i testi che strabordano dalla cornice, muovendoti con agilità tra l’anteprima e il sorgente. Negli ultimi passaggi costruirai un albero collegato da connettori, note con linee di richiamo e legenda su una mappa e una griglia di schede fotografiche. Vedrai infine come raccogliere i moduli riutilizzabili per condividerli tra tutti i volumi di una collana.",
 };
 
 # Libri di pagine composte
 
-**Costruisci una pagina di un libro di testo a partire da un modello, la riempi con il testo del Markdown, etichetti una mappa, traduci la pagina e sistemi ciò che non entra; poi aggiungi un albero, delle note su una mappa, una pagina di schede con foto e una raccolta di moduli.**
+**Progetta una pagina di manuale scolastico a partire da un modello, popolala dal Markdown, aggiungi etichette su una mappa, traducila e adatta i testi troppo lunghi; poi costruisci un albero, note con richiami su mappa, una griglia di schede fotografiche e una libreria di moduli.**
 
-La pagina di un libro di testo scolastico è un insieme di riquadri: una fascia per il titolo, un testo, un riquadro per una definizione, uno per un’attività, una mappa. Postext la impagina a partire da un **modello di pagina** che contiene i riquadri (le cornici del modello), e il Markdown indica soltanto quali parole vanno in quale cornice. Questa pagina ti guida in tutto il lavoro nella Sandbox, su un libro che esiste già, a cui aggiungerai una pagina. Le pagine di riferimento spiegano a che cosa serve ogni campo e ogni riga di Markdown; qui fai ogni cosa una volta, in ordine, e vedi che effetto ha: [Pagine composte](/it/docs/composed-pages) per il Markdown, [Configurazione › Pagine composte](/it/docs/configuration-composed-pages) per il modello, [Sandbox: le pagine composte](/it/docs/sandbox-composed-pages) per le schermate.
+Una pagina di testo scolastico vive di elementi distinti che dialogano nella gabbia: una fascia per il titolo, il testo corrente, un riquadro per le definizioni, uno per le attività, una mappa illustrata. Postext costruisce questo insieme a partire da un **modello di pagina** che ne definisce le cornici, mentre il Markdown si limita a smistare le parole nello slot giusto.
 
-Ti servono un browser e nient’altro. Ogni passo si fa nella Sandbox, e ciò che modifichi resta nel tuo browser.
+Questo percorso ti guida lungo l’intero flusso di lavoro nella Sandbox, partendo da un libro già completo a cui aggiungerai una nuova pagina. Mentre i manuali di riferimento spiegano ogni singolo campo e attributo, qui provi ogni funzione sul campo, un passo alla volta, per vederne subito il risultato: per approfondire in seguito, tieni a portata [Pagine composte](/it/docs/composed-pages) per il Markdown, [Configurazione › Pagine composte](/it/docs/configuration-composed-pages) per i modelli e [Sandbox: le pagine composte](/it/docs/sandbox-composed-pages) per l’interfaccia.
+
+Ti basta un browser. Ogni modifica avviene direttamente nella Sandbox e resta salvata in locale nel tuo browser.
 
 ## 1. Aprire il libro
 
-Il libro è *Our river*, un’unità di un libro di testo per la terza elementare che il [Ricettario](/it/cookbook/children-textbook-pages) pubblica come ricetta Nº 156. Il fiume, i paesi e le immagini sono inventati per l’occasione. Ha nove pagine, con una mappa dipinta che si stende su due pagine affiancate, ed esiste in spagnolo, catalano e inglese.
+Lavoreremo su *Our river*, un’unità di un manuale scolastico per la terza elementare pubblicata nel [Ricettario](/it/cookbook/children-textbook-pages) come ricetta n. 156. Il fiume, i borghi e le illustrazioni sono stati creati apposta per questo esempio. Il fascicolo conta nove pagine, include una mappa dipinta su doppia pagina ed è disponibile in inglese, spagnolo e catalano.
 
-[Aprilo nella Sandbox](/it/sandbox#recipe=children-textbook-pages&lang=en). Alla prima visita il libro viene aggiunto a **Libri** tra i tuoi, quindi puoi modificarlo liberamente; con `lang=es` o `lang=ca` nel link ottieni le altre edizioni. Se torni più tardi allo stesso link, la Sandbox ti chiede se aprire la tua copia o sostituirla con quella pubblicata.
+[Aprilo nella Sandbox](/it/sandbox#recipe=children-textbook-pages&lang=en). Alla prima visita il volume si aggiunge alla tua raccolta in **Libri**, così puoi modificarlo senza limiti; sostituendo `lang=es` o `lang=ca` nel link apri le altre edizioni. Se torni in seguito sullo stesso indirizzo, la Sandbox ti chiederà se riaprire la tua copia di lavoro o ripartire dalla versione pubblicata.
 
-Due cose da sapere prima di toccare qualcosa:
+<Illustration name="ComposedSpread" data='{"title":"Struttura di una doppia pagina in un libro di pagine composte","desc":"Pagina sinistra e destra con abbondanza esterna, fascia continua sul dorso e colonne allineate.","caption":"Così si organizza una doppia pagina in un libro composto: la grafica respira da un bordo all’altro.","verso":"Pagina pari","recto":"Pagina dispari","spine":"Dorso","bleedBand":"Intestazione continua su doppia pagina","innerMargin":"Margine interno","outerMargin":"Margine esterno"}' />
 
-- La barra sopra l’anteprima ha un selettore con **Contenuto** e **Grafica**. In modalità Contenuto modifichi le parole, nel pannello **Testo** o sulla pagina. In modalità Grafica modifichi i modelli di pagina e gli stili, e il testo è in sola lettura. Con **Alt+Maiusc+M** (**⌥⇧M** su un Mac) passi dall’una all’altra.
-- Il pannello **Testo** mostra un capitolo di Markdown. Ogni pagina composta è un blocco che comincia con `::::page{template="…"}` e finisce con quattro segni di due punti (`::::`). Se fai clic su alcune parole di una pagina nell’anteprima, il cursore si sposta su quelle parole nel Markdown.
+Prima di iniziare, tieni presenti due punti dell’interfaccia:
+
+- Sopra l’anteprima trovi il selettore tra **Contenuto** e **Grafica**. In modalità Contenuto intervieni sui testi, sia dal pannello **Testo** sia cliccando sulla pagina; in modalità Grafica progetti i modelli di pagina e gli stili, mentre il testo resta in sola lettura. Puoi passare dall’una all’altra al volo con **Alt+Maiusc+M** (**⌥⇧M** su Mac).
+- Il pannello **Testo** mostra il capitolo in Markdown. Ogni pagina composta è racchiusa in un blocco che si apre con `::::page{template="…"}` e si chiude con quattro segni di due punti (`::::`). Facendo clic su qualsiasi parola nell’anteprima, il cursore salta esattamente a quel punto del sorgente Markdown.
 
 ## 2. Fare un modello di pagina
 
-La pagina nuova sarà una pagina di ripasso: una fascia per il titolo, un testo breve sotto e due riquadri, uno per ricordare ciò che si è imparato e uno per provare. Serve un modello con quattro cornici.
+Vogliamo aggiungere in fondo al fascicolo una pagina di ripasso: una fascia per il titolo, una breve introduzione e due riquadri — uno per fissare i concetti appresi e uno per mettersi alla prova. Ci serve quindi un modello con quattro cornici.
 
-1. Passa a **Grafica** e apri il pannello **Grafica** a sinistra. Scegli **Pagina e colonne**, poi **Modelli di pagina**. L’elenco mostra ogni modello del libro con un disegno delle sue cornici.
-2. Premi **Nuovo**. Si apre un modello chiamato *Nuovo modello*. Dagli l’**ID** `review` (il nome che userà il Markdown) e il **Nome** `Review page` (quello che compare in questo pannello). L’ID accetta lettere minuscole, cifre e trattini.
-3. Il modello comincia con una cornice, `text`, che **Riceve il testo libero della pagina**. Trasformala nella fascia del titolo: **Nome (slot)**: `title` (lo slot è il nome della cornice a cui va il contenuto); **Stile del riquadro**: `portada`, la fascia blu che il libro usa già per i titoli; disattiva **Riceve il testo libero della pagina**; **Riceve il primo titolo**: *Livello 1*, così questa cornice riceve il primo titolo `#` della pagina.
-4. Premi **Aggiungi cornice**. La cornice nuova si apre sotto l’elenco delle cornici. **Nome (slot)**: `text`, e attiva **Riceve il testo libero della pagina**: tutto ciò che la pagina contiene fuori da una cornice finisce qui.
-5. Aggiungi una cornice. **Nome (slot)**: `remember`. **Stile del riquadro**: `dato`, un riquadro colorato con una linguetta. **Altezza minima**: 30 mm, perché il riquadro mantenga una buona misura anche quando il testo è breve.
-6. Aggiungi un’ultima cornice. **Nome (slot)**: `try`. **Stile del riquadro**: `actividad`, un riquadro con una striscia lungo un lato. **Altezza minima**: 30 mm.
-7. In `text`, `remember` e `try` imposta **Larghezza** su *Fino al bordo* e **Altezza** su *Il suo contenuto*: così occupano tutta la larghezza della pagina e sono alte quanto il loro testo.
-8. Sotto **Gruppi** premi **Aggiungi gruppo**. Chiamalo `column`, lascialo *Impilate* e imposta **Spazio tra le cornici** su 6 mm. Sotto **Cornici del gruppo, nell’ordine della pagina** seleziona le quattro cornici. Selezionale nell’ordine in cui vanno, il titolo per primo: l’elenco numera i membri e le frecce ne spostano uno in alto o in basso. Un gruppo dispone le cornici una sotto l’altra e, quando una cornice cresce, sposta in basso quelle che seguono: un testo più lungo nel primo riquadro spinge giù il secondo invece di finirgli sopra.
+1. Passa alla modalità **Grafica** e apri il pannello **Grafica** a sinistra. Entra in **Pagina e colonne**, poi in **Modelli di pagina**: vedrai l’anteprima schematica di tutti i modelli già presenti nel libro.
+2. Premi **Nuovo** per aprire un modello chiamato *Nuovo modello*. Imposta l’**ID** su `review` (è l’identificativo che richiamerai dal Markdown) e il **Nome** su `Review page` (l’etichetta visibile nell’interfaccia). L’ID accetta lettere minuscole, cifre e trattini.
+3. Ogni nuovo modello nasce con una cornice predefinita, `text`, con l’opzione **Riceve il testo libero della pagina** attiva. Trasformiamola nella fascia del titolo: cambia **Nome (slot)** in `title` (lo slot identifica la cornice di destinazione), scegli `portada` come **Stile del riquadro** (la fascia blu usata nel resto del libro), disattiva **Riceve il testo libero della pagina** e imposta **Riceve il primo titolo** su *Livello 1*, così intercetterà automaticamente il primo `#` della pagina.
+4. Premi **Aggiungi cornice**: sotto l’elenco comparirà la seconda cornice. Imposta **Nome (slot)** su `text` e attiva **Riceve il testo libero della pagina**; qui confluirà tutto ciò che scrivi fuori dai riquadri espliciti.
+5. Aggiungi una terza cornice per il primo box: **Nome (slot)** `remember`, **Stile del riquadro** `dato` (un riquadro colorato con linguetta) e **Altezza minima** `30 mm`, così conserverà un buon respiro grafico anche con poche righe di testo.
+6. Aggiungi la quarta cornice: **Nome (slot)** `try`, **Stile del riquadro** `actividad` (un riquadro con banda laterale) e **Altezza minima** `30 mm`.
+7. Su `text`, `remember` e `try` imposta la **Larghezza** su *Fino al bordo* e l’**Altezza** su *Il suo contenuto*: in questo modo si estenderanno lungo l’intera giustezza della gabbia adattandosi in altezza al testo inserito.
+8. Nella sezione **Gruppi**, premi **Aggiungi gruppo**. Chiamalo `column`, lascia il tipo su *Impilate* e imposta **Spazio tra le cornici** a `6 mm`. Sotto **Cornici del gruppo, nell’ordine della pagina**, seleziona le quattro cornici nell’ordine esatto di lettura, partendo dal titolo (i numeri mostrano la sequenza e le frecce ti permettono di riordinarle). Un gruppo impilato fa scorrere le cornici una sotto l’altra: se il primo riquadro si allunga, spinge verso il basso quelli successivi senza mai sovrapporsi.
 
 <Screenshot src="/docs-shots/it/template.webp" alt="Il pannello Grafica aperto sulla sezione Modelli di pagina, con il modello «Review page»: le quattro cornici, e le stesse cornici disegnate sulla pagina con un contorno tratteggiato." caption="Il modello: quattro cornici e un gruppo. Sulla pagina, i riquadri tratteggiati sono le cornici e le scritte verdi indicano come è dimensionata ciascuna." />
 
-Il modello non contiene parole. Nulla di ciò che hai impostato stabilisce qual è il titolo o che cosa contengono i riquadri: lo stile del riquadro dà l’aspetto alla cornice, il gruppo mette in ordine le cornici. Allo stesso modello si arriva anche in altri modi. In modalità Grafica puoi disegnare con il mouse una cornice in un punto vuoto di una pagina composta e spostare o ridimensionare quelle che ci sono già (vedi [Sandbox: le pagine composte](/it/docs/sandbox-composed-pages#modelli-di-pagina)); **Duplica** copia un modello per modificarlo; **Salva l’impaginazione come modello** trasforma in un modello nuovo una pagina composta che ti piace.
+Osserva un aspetto fondamentale: nel modello non c’è traccia di testo. Nessuna impostazione decide quale sarà il titolo o cosa verrà scritto nei box: lo stile definisce la veste grafica delle cornici e il gruppo ne governa la disposizione verticale. In modalità Grafica puoi raggiungere lo stesso risultato anche in modo visivo, tracciando nuove cornici col mouse negli spazi vuoti o spostando e ridimensionando quelle esistenti (vedi [Sandbox: le pagine composte](/it/docs/sandbox-composed-pages#modelli-di-pagina)); inoltre **Duplica** clona un modello pronto per essere adattato, mentre **Salva l’impaginazione come modello** trasforma una pagina composta esistente in un modello riutilizzabile.
 
 ## 3. Riempire la pagina dal Markdown
 
-1. Passa a **Contenuto**, apri il pannello **Testo** e premi **Ctrl+Fine** (**Cmd+↓** su un Mac) per andare in fondo al capitolo.
-2. Premi **Pagina composta** nella barra degli strumenti del pannello Testo. Un selettore elenca i modelli di pagina del libro, ciascuno disegnato con le sue cornici vuote. Scegli *Review page*.
-3. La Sandbox scrive la pagina per te, con una cornice vuota per ogni slot, e seleziona la parola `title` del titolo. Scrivi sopra il tuo titolo.
+1. Torna in modalità **Contenuto**, apri il pannello **Testo** e premi **Ctrl+Fine** (**Cmd+↓** su Mac) per raggiungere la fine del capitolo.
+2. Fai clic su **Pagina composta** nella barra degli strumenti del pannello Testo: si aprirà una finestra con l’elenco visivo dei modelli del libro e le relative cornici vuote. Scegli *Review page*.
+3. La Sandbox inserisce lo scheletro del blocco già predisposto per ogni slot e seleziona il segnaposto `title` pronto per essere sostituito. Inserisci il testo seguente:
 
 ```md
 ::::page{template="review"}
@@ -69,15 +73,15 @@ Draw a river from its spring to the sea. Write the names of the three courses on
 ::::
 ```
 
-Il titolo va alla cornice che riceve il livello 1, il paragrafo che lo segue alla cornice che riceve il testo libero, e ogni `:::frame` alla cornice del suo `slot`. Il `label` è il testo sulla linguetta di un riquadro. Sul canvas la pagina è la numero 10, dopo le nove dell’unità: una pagina composta comincia sempre una pagina nuova.
+Il titolo `#` confluisce nella cornice configurata per il livello 1, il paragrafo introduttivo in quella per il testo libero e ogni blocco `:::frame` nella cornice corrispondente al proprio `slot` (mentre `label` popola l’etichetta sulla linguetta del riquadro). Nell’anteprima vedrai apparire la pagina 10, subito dopo le nove già presenti: ogni pagina composta inaugura sempre una nuova pagina.
 
 <Screenshot src="/docs-shots/it/fill.webp" alt="Il pannello Testo con il Markdown della pagina nuova e, accanto, la pagina finita con un titolo blu, un paragrafo e due riquadri con linguette." caption="La pagina nel Markdown e sul canvas." />
 
-Nota ciò che il Markdown non indica: nessuna posizione, nessuna misura, nessun colore. Sono cose che spettano al modello, e lo stesso Markdown impaginato con un altro modello avrebbe un altro aspetto.
+Nota ciò che manca del tutto dal Markdown: nessuna coordinata, nessuna misura, nessun codice colore. Tutta l’impaginazione resta affidata al modello, così cambiando modello allo stesso identico Markdown otterresti subito una veste editoriale diversa.
 
 ## 4. Etichettare la mappa
 
-Le pagine 6 e 7 contengono una mappa dipinta che si stende su tutta la doppia pagina. Le parole della mappa non fanno parte dell’immagine: ogni nome è una riga del Markdown, nel `:::figure` della mappa:
+Alle pagine 6 e 7 campeggia una mappa dipinta che abbraccia l’intera doppia pagina. I toponimi stampati sopra non sono fusi nell’immagine: ogni dicitura è una semplice riga di Markdown all’interno del blocco `:::figure` della mappa:
 
 ```md
 :::figure{resource="mapa" slot="mapa"}
@@ -87,25 +91,25 @@ Le pagine 6 e 7 contengono una mappa dipinta che si stende su tutta la doppia pa
 :::
 ```
 
-`at` indica un’**ancora**, cioè un punto dell’immagine fissato una volta per tutte nella risorsa dell’immagine e condiviso da tutte le lingue. Per aggiungere il ponte di pietra di Molinar:
+L’attributo `at` punta a un’**ancora**, cioè a una coppia di coordinate registrata una volta per tutte sulla risorsa grafica e condivisa tra tutte le edizioni linguistiche. Proviamo ad aggiungere il ponte di pietra di Molinar:
 
-1. Nel pannello Testo vai alla figura della mappa (cerca `at="bajo"`) e aggiungi una riga sotto l’ultima etichetta: `::label[Stone bridge]{at="bridge"}`.
-2. Apri **Verifiche**. Nell’elenco c’è una voce *Etichetta su un’ancora inesistente* per la pagina 6: l’immagine non ha nessuna ancora chiamata `bridge`. Premi il pulsante con la puntina sulla voce, *Colloca l’ancora bridge sull’immagine*.
-3. Una finestra mostra la mappa con le ancore già definite. Il nome `bridge` è già selezionato sotto *Etichette senza ancora (1)*. Fai clic sull’immagine nel punto in cui si trova il ponte.
-4. Imposta lo **Stile dell’etichetta** della nuova ancora su `pueblo`, lo stile dei paesi, e premi **Salva**.
+1. Nel pannello Testo raggiungi la figura della mappa (puoi cercare `at="bajo"`) e inserisci una nuova riga sotto l’ultima etichetta: `::label[Stone bridge]{at="bridge"}`.
+2. Apri il pannello **Verifiche**. Tra le segnalazioni per la pagina 6 comparirà l’avviso *Etichetta su un’ancora inesistente*: l’immagine non conosce ancora alcun punto chiamato `bridge`. Premi il pulsante con la puntina sulla segnalazione, *Colloca l’ancora bridge sull’immagine*.
+3. Si aprirà la finestra con la mappa e le ancore esistenti; il nome `bridge` è già evidenziato sotto *Etichette senza ancora (1)*. Fai clic direttamente sul ponte disegnato nell’illustrazione.
+4. Scegli `pueblo` come **Stile dell’etichetta** per uniformarti al lettering dei paesi e premi **Salva**.
 
 <Screenshot src="/docs-shots/it/anchor.webp" alt="La finestra Ancore: la mappa con i suoi punti, la nuova ancora bridge selezionata e il campo per lo stile dell’etichetta." caption="Per creare la nuova ancora basta un clic sull’immagine; con il suo stile di etichetta, il nome appare come quelli dei paesi." />
 
 <Screenshot src="/docs-shots/it/map.webp" alt="La mappa sulle pagine 6 e 7 con la nuova etichetta Stone bridge sul ponte, accanto alle etichette dei paesi." caption="L’etichetta compare nel punto in cui hai fatto clic, composta con i font del libro." />
 
-La parola *Stone bridge* è Markdown; il punto fa parte dell’immagine. Quando traduci la pagina, alla stessa ancora corrisponde un’altra parola.
+Il testo *Stone bridge* vive nel Markdown, mentre il punto geografico appartiene all’immagine: quando tradurrai il manuale, ogni lingua aggancerà la propria parola alla stessa ancora senza spostarla di un millimetro.
 
 ## 5. Tradurre la pagina
 
-Una traduzione è lo stesso modello con altre parole. La Sandbox la conserva come un’altra edizione dello stesso libro: con la barra degli strumenti sul bordo sinistro del canvas passi da un’edizione all’altra, e il pannello **Verifiche** le controlla tutte (vedi [Edizioni di un libro](/it/docs/sandbox-previews#edizioni-di-un-libro)). La barra compare quando il puntatore raggiunge quel bordo, e il pulsante per fissarla la tiene aperta. Per crearne una:
+Dal punto di vista tipografico, una traduzione applica lo stesso modello a parole diverse. La Sandbox gestisce le traduzioni come edizioni parallele dello stesso libro: tramite la barra sul bordo sinistro del canvas puoi passare da una lingua all’altra, mentre **Verifiche** le controlla tutte insieme (vedi [Edizioni di un libro](/it/docs/sandbox-previews#edizioni-di-un-libro)). La barra appare avvicinando il puntatore al bordo sinistro e può essere fissata con l’apposito pulsante. Per creare una nuova edizione:
 
-1. Apri **Libri**, premi **⋯** sul tuo libro e scegli **Aggiungi una lingua…**. Scegli la lingua e premi **Aggiungi e apri**. La Sandbox copia l’edizione aperta in una nuova, ne imposta la **Lingua del documento** sulla lingua scelta e la apre. La sillabazione, le virgolette e le parole che il motore scrive da sé (come *Continued* al taglio di un riquadro) seguono quella lingua. Il testo, però, è ancora quello dell’originale.
-2. Nel pannello **Testo** traduci le parole e lascia il resto.
+1. Apri **Libri**, fai clic su **⋯** accanto al tuo volume e seleziona **Aggiungi una lingua…**. Indica la lingua desiderata e premi **Aggiungi e apri**. La Sandbox duplica l’edizione corrente, aggiorna la **Lingua del documento** e apre la copia: sillabazione, virgolette e diciture automatiche del motore (come *Continued* quando un riquadro prosegue) si adeguano subito alla nuova lingua, mentre i testi di partenza restano pronti per essere tradotti.
+2. Nel pannello **Testo**, traduci soltanto le parti editoriali lasciando intatta la struttura:
 
 <table>
   <thead>
@@ -117,20 +121,20 @@ Una traduzione è lo stesso modello con altre parole. La Sandbox la conserva com
   <tbody>
     <tr>
       <td>Il testo di titoli, paragrafi ed elenchi</td>
-      <td>I quattro segni di due punti, la parola <code>page</code> e il <code>template="…"</code> della riga di apertura</td>
+      <td>I quattro due punti, la parola <code>page</code> e il <code>template="…"</code> della riga di apertura</td>
     </tr>
     <tr>
-      <td>Il <code>label="…"</code> di una cornice</td>
-      <td>Lo <code>slot="…"</code> di una cornice</td>
+      <td>L’attributo <code>label="…"</code> di una cornice</td>
+      <td>L’attributo <code>slot="…"</code> di una cornice</td>
     </tr>
     <tr>
-      <td>Il testo tra parentesi quadre di <code>::label[…]</code>, <code>::alt[…]</code> e <code>::caption[…]</code></td>
-      <td>L’<code>at="…"</code> di un’etichetta e il <code>resource="…"</code> di una figura</td>
+      <td>Il testo tra parentesi quadre in <code>::label[…]</code>, <code>::alt[…]</code> e <code>::caption[…]</code></td>
+      <td>L’ancora <code>at="…"</code> di un’etichetta e il <code>resource="…"</code> di una figura</td>
     </tr>
   </tbody>
 </table>
 
-Le immagini, le ancore, i riquadri e i loro colori arrivano con la copia e non richiedono alcun lavoro. Una copia della pagina di ripasso in spagnolo si presenta così:
+Immagini, ancore, stili dei riquadri e colori arrivano già pronti con la copia. Ecco come si presenta, per esempio, la nostra pagina di ripasso tradotta in spagnolo:
 
 ```md
 ::::page{template="review"}
@@ -152,19 +156,19 @@ Dibuja un río desde su manantial hasta el mar. Escribe en tu dibujo el nombre d
 
 ## 6. Sistemare ciò che non entra
 
-La lunghezza delle parole cambia da una lingua all’altra, e un riquadro in cui stava il testo inglese può non bastare per quello spagnolo. Il pannello **Verifiche** individua queste cornici. Per vederne una, incolla tre o quattro paragrafi in più di un testo qualsiasi nella cornice `remember` della pagina tradotta, in modo che contenga più testo di quanto la pagina possa ospitare.
+Le lingue non hanno mai la stessa lunghezza: un testo che in inglese respira comodamente in un riquadro può facilmente strabordare in italiano o in spagnolo. Il pannello **Verifiche** sorveglia proprio queste eccedenze. Per vederlo all’opera, incolla tre o quattro paragrafi in più nella cornice `remember` dell’edizione tradotta finché il contenuto supera la capienza della pagina.
 
-Ora la pagina mostra la cornice contornata di rosso, con una fascia sotto il bordo inferiore che indica quanto spazio manca (*mancano 26 mm*). In **Verifiche**, sotto *Pagine composte*, la voce *Il testo non entra nella cornice* spiega che cosa ha tentato l’impaginazione prima di arrendersi (prendere spazio dalle cornici vicine, poi rimpicciolire il testo) e propone le soluzioni sotto forma di pulsanti:
+Sull’anteprima la cornice si accenderà di rosso, accompagnata sotto il bordo inferiore dall’indicazione esatta dello spazio mancante (*mancano 26 mm*). Nel pannello **Verifiche**, sotto *Pagine composte*, la voce *Il testo non entra nella cornice* riassume i tentativi già compiuti dal motore (recuperare margine dalle cornici adiacenti, poi scalare leggermente il corpo) e ti offre tre possibili rimedi con un clic:
 
-- *lascia scendere il testo al 82,5 % (fit.minScale)* permette al testo di questa cornice di rimpicciolirsi fino a quella misura. Va bene quando le righe di troppo sono poche.
-- *fallo proseguire nella pagina seguente (overflow.continueIn)* manda ciò che non entra in una pagina aggiunta dopo questa. Va bene per un testo più lungo.
-- *taglia circa 495 caratteri* non cambia nulla. Seleziona il testo della cornice e ti dice quanto devi tagliare.
+- *lascia scendere il testo al 82,5 % (fit.minScale)* autorizza il motore a ridurre il corpo del carattere fino a quella soglia: è l’ideale quando ballano solo poche righe;
+- *fallo proseguire nella pagina seguente (overflow.continueIn)* crea una pagina di prosecuzione subito dopo questa per accogliere il testo eccedente: è la scelta naturale per blocchi lunghi;
+- *taglia circa 495 caratteri* non modifica il modello, ma seleziona direttamente il testo della cornice indicandoti quanto accorciare.
 
-Un pulsante che modifica il modello (e quindi ogni pagina impaginata con esso) chiede prima conferma e indica quale impostazione cambia. Premi **Cambia**. La pagina viene impaginata di nuovo: il riquadro termina con la parola che segnala il taglio (*Continúa*) e il resto prosegue in cima a una pagina aggiunta. **Cmd/Ctrl+Z** annulla la modifica. **Spostamenti**, nella stessa barra sul bordo del canvas, apre *Che cosa si è spostato e perché*: le cornici a cui l’impaginazione ha cambiato misura o posizione per far entrare il contenuto, ciascuna con il motivo spiegato a parole.
+Quando un pulsante comporta una modifica al modello — e quindi a tutte le pagine che lo usano — la Sandbox chiede conferma mostrando il parametro interessato. Premi **Cambia**: la pagina si ricompone all’istante, il primo riquadro chiude con la dicitura di rinvio (*Continúa*) e il seguito riprende in testa alla pagina aggiunta (con **Cmd/Ctrl+Z** puoi sempre annullare). Nella stessa barra laterale del canvas, **Spostamenti** apre il riepilogo *Che cosa si è spostato e perché*, elencando ogni cornice ridimensionata o spostata dall’impaginatore e la relativa ragione.
 
 <Screenshot src="/docs-shots/it/checks.webp" alt="Il pannello Verifiche con la voce «Il testo non entra nella cornice» e tre pulsanti con le possibili soluzioni, e la pagina con il primo riquadro contornato di rosso e una fascia con la scritta «mancano 26 mm»." caption="Una cornice in cui il testo non entra, e le correzioni che l’impaginazione ha calcolato." />
 
-Non tutti i segni del canvas sono errori. Una cornice di cui l’impaginazione ha ridotto il testo o le immagini, entro quanto consente il suo modello, ha un contorno ambra tratteggiato e un’etichetta come *testo ridotto a 90 %*: è un’informazione. I problemi sono in rosso (una cornice in cui il contenuto non entra) e in viola (un aspetto che il progetto grafico non ha). **Segni di adattamento**, nella stessa barra di **Spostamenti**, passa per tre impostazioni:
+Non tutte le segnalazioni sul canvas indicano un errore. Una cornice in cui testo o immagini sono stati ridotti entro i limiti consentiti dal modello mostra un tratteggio ambra con un’etichetta informativa come *testo ridotto a 90 %*. I problemi veri usano invece il rosso (contenuto in eccedenza) e il viola (riferimenti a stili inesistenti). Il selettore **Segni di adattamento**, accanto a **Spostamenti**, permette di filtrare cosa mostrare:
 
 <table>
   <thead>
@@ -176,11 +180,11 @@ Non tutti i segni del canvas sono errori. Una cornice di cui l’impaginazione h
   <tbody>
     <tr>
       <td>Tutti</td>
-      <td>Tutti i segni: cornici in cui il contenuto non entra, aspetti sconosciuti, testo e immagini ridotti</td>
+      <td>Tutti i segni: cornici con testo in eccedenza, stili sconosciuti, testi e immagini ridimensionati</td>
     </tr>
     <tr>
       <td>Solo problemi</td>
-      <td>Le cornici in cui il contenuto non entra e gli aspetti sconosciuti</td>
+      <td>Soltanto le cornici con contenuto in eccedenza e gli stili sconosciuti</td>
     </tr>
     <tr>
       <td>Nessuno</td>
@@ -189,31 +193,31 @@ Non tutti i segni del canvas sono errori. Una cornice di cui l’impaginazione h
   </tbody>
 </table>
 
-Un libro che non fissa nulla parte da **Solo problemi**: le etichette di scala compaiono quando scegli **Tutti**. Il Sandbox ricorda la tua scelta in questo browser. Il libro può fissarla per chi non ha scelto: `debug.fitMarks` (`"all"`, `"problems"` o `"none"`) e `debug.fitMarksMinScale`, che toglie l’etichetta a una cornice composta a quella scala o più grande (con `0.95` si segna solo ciò che sta sotto il 95 %). Questi segni sono del canvas: il PDF, il visualizzatore HTML, l’EPUB e il Folio non li disegnano mai. Da postext 1.52.
+Di base un libro parte su **Solo problemi**; per vedere le etichette di riduzione basta scegliere **Tutti** (la Sandbox memorizza la preferenza nel browser). Il libro può anche suggerire un’impostazione predefinita tramite `debug.fitMarks` (`"all"`, `"problems"` o `"none"`) e `debug.fitMarksMinScale`, che nasconde gli avvisi sopra una data percentuale (con `0.95` segnali solo le riduzioni sotto il 95 %). Questi indicatori appartengono esclusivamente all’ambiente di lavoro: non compaiono mai in PDF, HTML, EPUB o Folio. Funzionalità introdotta in Postext 1.52.
 
-Un riquadro con foto e didascalie (cornici ancorate al suo interno, una didascalia `below` ogni foto) non cresce da solo quando una traduzione allunga le didascalie: escono dal riquadro e finiscono su ciò che sta sotto. Apri la cornice del riquadro nell’editor dei modelli e imposta **Cresce con le cornici interne** su *Le cornici ancorate all’interno* (`growWith: "children"` nel modello). Il riquadro arriva allora al piede della didascalia più bassa più il suo margine interno inferiore, sfondo, bordo e linguetta seguono, e le cornici sotto scendono. *Le cornici scelte* prende invece un elenco di nomi. Contano le cornici ancorate a un punto del lato superiore del riquadro e quelle ancorate a esse; una cornice ancorata al piede o al centro del riquadro no, e un riquadro ruotato non cresce. Da postext 1.52.
+Un caso particolare riguarda i contenitori di foto con didascalie (cornici ancorate internamente, ciascuna con una didascalia `below` sotto la foto): quando una traduzione allunga le didascalie, il riquadro padre non si espande da solo e i testi finiscono per invadere gli elementi sottostanti. Per evitarlo, apri il riquadro nell’editor dei modelli e imposta **Cresce con le cornici interne** su *Le cornici ancorate all’interno* (`growWith: "children"` nel JSON). Il contenitore si allungherà fino al piede della didascalia più bassa (più il relativo margine interno inferiore), trascinando con sé sfondo, bordo e linguetta e spingendo giù le cornici che seguono. Con *Le cornici scelte* puoi invece indicare solo specifici nomi di cornice. Il calcolo considera le cornici ancorate a un punto sul lato superiore del riquadro e le loro discendenti; non si applica alle cornici ancorate in basso o al centro, né ai riquadri ruotati. Funzionalità introdotta in Postext 1.52.
 
 ## 7. Selezionare sulla pagina e nel testo
 
-La pagina e il suo Markdown restano collegati: quello che selezioni nell’una si ritrova nell’altro.
+Anteprima e sorgente Markdown lavorano sempre in sincronia bidirezionale, così puoi saltare dall’uno all’altra senza perdere il filo:
 
-- **Dalla pagina al testo.** Fai clic sulle parole di una cornice: il cursore va a quel paragrafo nel pannello Testo, e un percorso sotto l’anteprima indica dove ti trovi (*Pagina 10 › column › try › paragrafo 1*). In modalità Grafica, invece, lo stesso clic seleziona la cornice nell’editor dei modelli.
-- **Dal testo alla pagina.** Metti il cursore in un paragrafo: sulla pagina si contornano il paragrafo e la cornice che lo contiene, e lo stesso percorso indica dove si trovano.
-- **Da una verifica.** Fai clic su una voce del pannello Verifiche e la Sandbox ti porta alla pagina, seleziona la cornice e mette il cursore nel suo testo. In un libro con più edizioni passa all’edizione che ha il problema.
+- **Dalla pagina al testo.** Fai clic su qualsiasi parola in un riquadro: il cursore si posiziona subito sul paragrafo corrispondente nel pannello Testo, mentre le briciole di pane sotto l’anteprima mostrano il percorso esatto (*Pagina 10 › column › try › paragrafo 1*). Se sei in modalità Grafica, lo stesso clic seleziona invece la cornice nell’editor dei modelli.
+- **Dal testo alla pagina.** Sposta il cursore dentro un paragrafo del pannello Testo: l’anteprima evidenzia sia il paragrafo sia la cornice che lo ospita, aggiornando il percorso in basso.
+- **Da una verifica.** Fai clic su una segnalazione nel pannello Verifiche: la Sandbox apre la pagina interessata, seleziona la cornice e porta il cursore nel punto esatto del testo, passando automaticamente all’edizione linguistica corretta se il libro ne ha più d’una.
 
 <Screenshot src="/docs-shots/it/select.webp" alt="La pagina con il secondo riquadro contornato di arancione e il pannello Testo che mostra la cornice selezionata nel suo Markdown." caption="Un clic sulla pagina porta il cursore nel suo Markdown, e il percorso sotto l’anteprima indica di quale cornice si tratta." />
 
 ## 8. Disegnare un albero con i connettori
 
-Una mappa concettuale, un organigramma e una linea del tempo sono riquadri uniti da linee. In Postext i riquadri sono cornici e le linee sono **connettori**: linee della decorazione del modello che uniscono delle cornici. Un connettore si disegna quando le cornici hanno già il loro riquadro definitivo, quindi segue un riquadro che cresce con un testo più lungo o con le parole di un’altra lingua, e il modello non ha bisogno di un’immagine delle linee. L’albero si disegna una volta sola, come **modulo** (un blocco di cornici che qualsiasi pagina composta può contenere), e il Markdown dice quanti rami ha.
+Mappe concettuali, organigrammi e linee del tempo nascono dall’unione di riquadri e linee di collegamento. In Postext i riquadri sono cornici e le linee sono **connettori**: elementi decorativi del modello che collegano dinamicamente una cornice all’altra. Poiché il tracciato dei connettori viene calcolato solo dopo che tutte le cornici hanno assunto la loro dimensione finale, le linee si adattano da sole quando un testo si allunga o cambia lingua, senza dover ricorrere a grafiche statiche. Progettando l’albero come **modulo** — un blocco riutilizzabile inseribile in qualsiasi pagina composta — sarà poi il Markdown a decidere quanti rami mostrare.
 
-1. In **Grafica** apri **Pagina e colonne › Moduli** e premi **Nuovo modulo**. Nell’elenco compare un modulo chiamato *Modulo* con una cornice, `text`. Premi la sua matita (*Modifica il modulo Modulo*): l’editor dei modelli si apre sul posto, con l’interruttore **Modulo** attivo.
-2. Dagli l’**ID** `tree` e il **Nome** `Tree of ideas`. Scegli la cornice `text` e falla diventare la cima dell’albero: **Nome (slot)** `root`, **Stile del riquadro** `dato`, **Larghezza** *Fino al bordo*, **Altezza** *Il suo contenuto*, e disattiva **Riceve il testo libero della pagina**.
-3. Premi **Aggiungi cornice**. **Nome (slot)**: `branch`; **Stile del riquadro**: `dato`; **Altezza minima**: 20 mm.
-4. Sotto **Gruppi** premi **Aggiungi gruppo**. Chiamalo `branches` e scegli **Griglia**: **Colonne** 3, **Spazio tra le colonne** e **Spazio tra le righe** 6 mm. Sotto **Ripeti un insieme di cornici** scegli `branch` come **Cornice principale**: la griglia dispone un `branch` per ogni elemento che le dà la pagina. Imposta **Riquadro proprio** su *Cornice root*, **Posizione relativa** su *Sotto* e **Scostamento Y** su 12 mm, così la griglia comincia sotto la radice, qualunque sia la sua altezza.
-5. Sotto **Decorazione** premi **Aggiungi connettore**. Nella scheda del connettore imposta **Parte da** su *Cornice root* e, sotto **Va a**, premi *Ogni branch* (le estremità della linea sono i pulsanti premuti). Imposta **Percorso** su *Albero*, **Raggio delle curve** su 2 mm, **Spessore della linea** su 1,5 pt e **Segno finale** su *Freccia*. **Scegli sulla pagina** fa lo stesso con il mouse, in modalità Grafica: fai clic sulla cornice da cui parte la linea, poi su ogni cornice a cui arriva; un secondo clic toglie un’estremità, ed Esc termina la scelta.
+1. In modalità **Grafica**, apri **Pagina e colonne › Moduli** e premi **Nuovo modulo**. Vedrai apparire un nuovo elemento chiamato *Modulo* con una cornice `text`. Premi l’icona della matita (*Modifica il modulo Modulo*) per aprire l’editor dei modelli con l’interruttore **Modulo** attivo.
+2. Assegna l’**ID** `tree` e il **Nome** `Tree of ideas`. Seleziona `text` per trasformarla nella radice in cima all’albero: cambia **Nome (slot)** in `root`, **Stile del riquadro** in `dato`, **Larghezza** in *Fino al bordo*, **Altezza** in *Il suo contenuto* e disattiva **Riceve il testo libero della pagina**.
+3. Premi **Aggiungi cornice** per creare il nodo figlio: **Nome (slot)** `branch`, **Stile del riquadro** `dato`, **Altezza minima** `20 mm`.
+4. Sotto **Gruppi**, premi **Aggiungi gruppo**. Chiamalo `branches` e imposta il tipo su **Griglia**, con **Colonne** `3` e **Spazio tra le colonne** e **Spazio tra le righe** a `6 mm`. Sotto **Ripeti un insieme di cornici**, scegli `branch` come **Cornice principale**: la griglia genererà automaticamente una cella `branch` per ogni blocco fornito dal Markdown. Sotto posizionamento imposta **Riquadro proprio** su *Cornice root*, **Posizione relativa** su *Sotto* e **Scostamento Y** su `12 mm`, così i rami partiranno sempre sotto la radice qualunque sia l’altezza del testo superiore.
+5. Sotto **Decorazione**, premi **Aggiungi connettore**. Imposta **Parte da** su *Cornice root* e attiva *Ogni branch* sotto **Va a** (i pulsanti premuti indicano le estremità della linea). Imposta **Percorso** su *Albero*, **Raggio delle curve** a `2 mm`, **Spessore della linea** a `1,5 pt` e **Segno finale** su *Freccia*. In alternativa, in modalità Grafica puoi usare **Scegli sulla pagina** per selezionare origine e destinazioni direttamente col mouse (un secondo clic rimuove un nodo, `Esc` conclude la selezione).
 
-Ora le parole. Passa a **Contenuto** e, nel pannello **Testo**, metti il cursore sulla pagina di ripasso della sezione 3. Torna in **Moduli**: l’elenco **Pagina in cui inserirlo** indica quella pagina; premi il pulsante di inserimento di *Tree of ideas*. La Sandbox scrive un blocco `:::module{template="tree"}` prima della riga che chiude la pagina, con una cornice vuota per ogni slot, e aggiunge al modello `review`, sotto la sua ultima cornice, un gruppo che riceve i moduli, perché non ne aveva. Scrivi le parole nelle cornici vuote:
+Passiamo al contenuto. Torna in modalità **Contenuto**, posiziona il cursore sulla pagina di ripasso creata nella sezione 3 nel pannello **Testo**, poi riapri **Moduli**: nel menu **Pagina in cui inserirlo** comparirà proprio quella pagina. Premi il pulsante di inserimento accanto a *Tree of ideas*. La Sandbox aggiungerà un blocco `:::module{template="tree"}` prima della chiusura della pagina (con gli slot pronti da compilare) e aggiornerà automaticamente il modello `review` aggiungendo in fondo un gruppo dedicato ai moduli, visto che non ne aveva ancora uno. Compila ora gli slot:
 
 ```md
 :::module{template="tree"}
@@ -232,20 +236,20 @@ A place to play and to paddle
 :::
 ```
 
-Ogni `:::frame{slot="branch"}` è un ramo. Se ne copi uno, la pagina ha quattro riquadri e quattro linee; se ne togli uno, ne ha due. Il connettore indica `branch[*]`, tutti i rami che la pagina ha, quindi le linee seguono il Markdown senza che il modulo cambi.
+Ogni `:::frame{slot="branch"}` genera un ramo. Se aggiungi un quarto blocco, la pagina disegnerà quattro riquadri e quattro frecce; se ne togli uno, ne resteranno due. Poiché il connettore punta a `branch[*]`, abbraccia dinamicamente tutti i rami presenti nel Markdown senza dover mai ritoccare il modulo.
 
 <Screenshot src="/docs-shots/it/tree.webp" alt="Il pannello Grafica con il modulo Tree of ideas aperto sulla scheda del connettore, e la pagina di ripasso con un riquadro in alto unito da linee con frecce a tre riquadri più in basso." caption="L’albero: una radice, una griglia che ripete il ramo e un connettore verso ogni ramo." />
 
-Un organigramma è lo stesso modulo con altre cornici: una scheda per chi guida il gruppo, una griglia che ripete una foto e un nome, e un connettore ad albero verso ogni scheda. Una linea del tempo imposta **Posizione della barra** su 0: nessuna barra, solo una linea che scende dalla fascia delle date a ogni scheda.
+Con lo stesso schema puoi costruire un organigramma (una scheda superiore per la direzione, una griglia ripetuta con foto e nome e connettori ad albero) oppure una linea del tempo, azzerando **Posizione della barra** (`0`) in modo da eliminare la dorsale orizzontale e tracciare linee dirette dalla fascia delle date a ciascuna scheda.
 
 ## 9. Note su una mappa, con richiami e legenda
 
-Una pagina di note attorno a una mappa: ogni nota ha una linea verso il luogo di cui parla, la mappa ha una legenda dei suoi segni, e un nome sta lontano dal suo punto, con una linea che ci torna. Nessuna di queste linee fa parte del dipinto.
+Immaginiamo ora una pagina di approfondimento intorno a una mappa: tre note descrittive collegate ciascuna a un luogo geografico tramite un filetto di richiamo, una legenda dei simboli e un toponimo spostato nel cielo con la propria linea di puntamento. Nessuna di queste linee deve essere disegnata dentro l’illustrazione originale.
 
-Il libro ha il dipinto due volte: `mapa`, con i nomi delle pagine 6 e 7, e `rio`, la stessa immagine senza ancore, messa in piccolo nella pagina dell’indice. Questa pagina usa `rio`, così i punti che aggiungi non spostano nessun nome della doppia pagina.
+Il libro include l’illustrazione in due versioni: `mapa`, che ospita già le etichette delle pagine 6 e 7, e `rio`, una copia priva di ancore usata in piccolo nell’indice. Lavoreremo su `rio` per non interferire con i toponimi della doppia pagina.
 
-1. Crea un modello di pagina come nella sezione 2. **ID** `map-notes`, **Nome** `Map with notes`. Le sue cornici: `title` (**Stile del riquadro** `portada`, **Riceve** *Livello 1*), `text` (**Riceve il testo libero della pagina**), `map` (**Larghezza** *Fino al bordo*), e `note-1`, `note-2` e `note-3` (**Stile del riquadro** `dato`, **Larghezza** 56 mm, **Altezza minima** 26 mm). Impila `title`, `text` e `map` in un gruppo `column` con 6 mm tra le cornici, e disponi le note in un gruppo `notes` *In fila*, a 8 mm l’una dall’altra. Ancora `note-1` a *Cornice map*, *Sotto*, 14 mm più in basso.
-2. Scrivi la pagina in fondo al capitolo:
+1. Crea un nuovo modello come nella sezione 2: **ID** `map-notes`, **Nome** `Map with notes`. Aggiungi le cornici: `title` (**Stile del riquadro** `portada`, **Riceve** *Livello 1*), `text` (**Riceve il testo libero della pagina**), `map` (**Larghezza** *Fino al bordo*) e tre riquadri `note-1`, `note-2`, `note-3` (**Stile del riquadro** `dato`, **Larghezza** `56 mm`, **Altezza minima** `26 mm`). Impila `title`, `text` e `map` in un gruppo `column` con spazio `6 mm`, e disponi le tre note in un gruppo `notes` *In fila* con distanza `8 mm`. Ancora infine `note-1` sotto *Cornice map*, *Sotto*, con scostamento di `14 mm`.
+2. Aggiungi la pagina in fondo al capitolo:
 
 ```md
 ::::page{template="map-notes"}
@@ -276,24 +280,24 @@ At Aldamar the river meets the sea. Fishing boats leave the harbour every mornin
 ::::
 ```
 
-`:::label{at="key" style="key"}` è un’etichetta su più righe: ogni riga è una voce della legenda. `:icon[…]{…}` è un simbolo nella riga: un glifo, un campione di linea o un’immagine del libro. Il pulsante **Simbolo per un’etichetta** della barra degli strumenti del pannello Testo ne scrive uno nel punto del cursore, con il suo colore e la sua misura; tra le parentesi quadre va ciò che ne legge un lettore di schermo, e le parentesi vuote vogliono dire che le parole accanto bastano.
-3. Dai un aspetto alla legenda. In **Grafica › Figure e tabelle › Stili di etichetta** premi **Aggiungi stile di etichetta**, imposta l’id su `key`, il carattere su Fredoka a 10,5 pt, un **Fondo** bianco con una **Spaziatura interna del fondo** di 2,5 mm, un **Contorno** e un **Raggio degli angoli** di 1,5 mm, e sotto **Righe e legenda** attiva **Legenda**. I simboli stanno allora in una colonna propria e le parole di tutte le voci partono dallo stesso bordo.
-4. Colloca i punti. **Verifiche** elenca *Etichetta su un’ancora inesistente* per `spring` e per `key`. Premi il pulsante con la puntina di una delle due voci: si apre la finestra Ancore di `rio`, con entrambi i nomi sotto *Etichette senza ancora*. Fai clic sulla cascata in alto a sinistra del dipinto per `spring`, e sull’angolo in basso a sinistra per `key`; imposta l’**Allineamento** della legenda su *Inizio* e l’**Allineamento verticale** su *In basso*, così cresce verso l’alto e verso destra a partire dal suo punto. Poi fai clic sulla diga, sul mulino e sul porto, e chiama le tre nuove ancore `dam`, `mill` e `harbour` nelle loro righe.
-5. Allontana dal suo punto il nome della sorgente. Scegli `spring` e, sotto **Etichetta e linea di richiamo**, attiva **Lontano dal suo punto**. Trascina la maniglia dell’etichetta in alto, nel cielo, e imposta **Linea di richiamo** su *Sì*: la linea dall’etichetta alla cascata si disegna mentre trascini. Premi **Salva**.
-6. Disegna i richiami. In modalità **Grafica**, scegli `note-1` sulla pagina: accanto al centro del suo lato destro compare una maniglia rotonda. Trascinala sulla diga; mentre trascini compaiono le ancore della mappa, e al rilascio si scrive un connettore dalla nota all’ancora `dam`, con un punto all’estremità. Fai lo stesso da `note-2` a `mill` e da `note-3` a `harbour`. Il gruppo **Richiami** della cornice li elenca, ed è il modo per aggiungerne o modificarne uno da tastiera.
+`:::label{at="key" style="key"}` definisce un’etichetta su più righe per la legenda, dove ogni riga corrisponde a una voce. `:icon[…]{…}` inserisce un simbolo in linea — un glifo tipografico, un tratto di linea o una piccola immagine del libro — che puoi generare facilmente al cursore col pulsante **Simbolo per un’etichetta** nella barra del pannello Testo; le parentesi quadre ospitano la descrizione per gli screen reader e si lasciano vuote quando il testo accanto basta già a spiegare il simbolo.
+3. Definiamo lo stile grafico della legenda. In **Grafica › Figure e tabelle › Stili di etichetta** premi **Aggiungi stile di etichetta**, imposta l’ID su `key`, carattere Fredoka a `10,5 pt`, **Fondo** bianco con **Spaziatura interna del fondo** `2,5 mm`, **Contorno** e **Raggio degli angoli** `1,5 mm`; infine, sotto **Righe e legenda**, attiva **Legenda** affinché i simboli si incolonnino in modo ordinato prima delle diciture.
+4. Posizioniamo le ancore sulla mappa. In **Verifiche** troverai due avvisi *Etichetta su un’ancora inesistente* per `spring` e `key`. Fai clic sulla puntina per aprire la finestra Ancore di `rio`, dove entrambi i nomi attendono sotto *Etichette senza ancora*. Posiziona `spring` sulla cascata in alto a sinistra e `key` nell’angolo inferiore sinistro; per la legenda imposta **Allineamento** su *Inizio* e **Allineamento verticale** su *In basso*, così il riquadro crescerà verso l’alto e verso destra a partire dall’angolo. Fai poi clic sulla diga, sul mulino e sul porto creando altre tre ancore chiamate `dam`, `mill` e `harbour`.
+5. Spostiamo il nome della sorgente lontano dall’acqua. Seleziona `spring` e, sotto **Etichetta e linea di richiamo**, attiva **Lontano dal suo punto**. Trascina la maniglia del testo in alto nel cielo e attiva **Linea di richiamo** su *Sì* per collegarla alla cascata in tempo reale, poi premi **Salva**.
+6. Colleghiamo infine le tre note ai luoghi della mappa. In modalità **Grafica**, seleziona `note-1` sulla pagina: al centro del bordo superiore comparirà una maniglia rotonda (accanto al lato destro nella vista del connettore). Trascinala sopra la diga: vedrai illuminarsi le ancore della mappa e, rilasciando il mouse, verrà creato un connettore fino all’ancora `dam` terminato da un pallino. Ripeti l’operazione da `note-2` a `mill` e da `note-3` a `harbour`. Tutte le connessioni restano comunque accessibili e modificabili da tastiera nella sezione **Richiami** della cornice.
 
 <Screenshot src="/docs-shots/it/map-notes.webp" alt="La pagina Along the river in modalità Grafica: la mappa con una legenda nell’angolo in basso a sinistra, tre note sotto, ciascuna con una linea verso un luogo della mappa, e il gruppo Richiami della seconda nota nel pannello Grafica." caption="Ogni nota richiama un’ancora dell’immagine; la legenda e i nomi sono righe del Markdown." />
 
-Un richiamo termina sul punto dell’ancora nell’immagine, tenendo conto del ritaglio e della scala, quindi trova ancora il mulino quando la mappa è composta più piccola o tagliata alla sua zona sicura. Si dipinge sopra le cornici, e perciò si vede sopra l’immagine. Una nota messa invece sopra la mappa, senza uno spazio proprio, compare in Verifiche come *Cornice coperta da un’altra cornice*, con le correzioni (vedi [Sandbox: le pagine composte](/it/docs/sandbox-composed-pages#sovrapposizioni-e-glifi-sulla-linguetta)).
+Poiché ogni richiamo aggancia le coordinate dell’ancora nell’immagine tenendo conto di eventuali ritagli e ridimensionamenti, continuerà a centrare il mulino anche se la mappa cambia scala o formato. I richiami si disegnano sopra le cornici per restare sempre visibili sopra la tavola; al contrario, se sovrapponi una nota direttamente sulla mappa senza riservarle spazio, **Verifiche** la segnalerà come *Cornice coperta da un’altra cornice* proponendo le correzioni adatte (vedi [Sandbox: le pagine composte](/it/docs/sandbox-composed-pages#sovrapposizioni-e-glifi-sulla-linguetta)).
 
 ## 10. Una pagina di schede con foto
 
-Una pagina di schede (foto con una didascalia sotto ciascuna, ritratti con un nome) è una sola scheda disegnata molte volte. Una **griglia che ripete un insieme di cornici** disegna la scheda una volta, e la pagina ha tante schede quante ne scrive il suo Markdown.
+Una galleria di fotografie con didascalie, o una pagina di ritratti biografici, non è altro che la stessa scheda ripetuta più volte. Usando una **griglia che ripete un insieme di cornici**, ti basta disegnare lo schema di una sola scheda nel modello: il motore genererà automaticamente tante celle quanti sono gli elementi scritti nel Markdown.
 
-1. Crea un modello `photos` (**Nome** `Photo cards`) con `title` (`portada`, *Livello 1*) e `text` (il testo libero) impilate in un gruppo `column`, a 6 mm l’una dall’altra.
-2. Aggiungi una cornice `photo`: **Stile del riquadro** `foto`, ancorata a *Cornice text*, *Sotto*, 6 mm più in basso. Aggiungi una cornice `caption`: **Stile del riquadro** `dato`, **Larghezza** *Il suo contenuto*, ancorata a *Cornice photo*, *Sotto*, 2 mm più in basso.
-3. Aggiungi un gruppo `cards`: **Griglia**, **Colonne** 3, **Spazio tra le colonne** 6 mm, **Spazio tra le righe** 12 mm. Sotto **Ripeti un insieme di cornici**, **Cornice principale** `photo`, e seleziona `caption` sotto **Cornici che la accompagnano**. La cornice principale prende la larghezza di una cella; la didascalia resta ancorata a lei come la disegna il modello.
-4. Scrivi la pagina:
+1. Crea il modello `photos` (**Nome** `Photo cards`) con le cornici `title` (`portada`, *Livello 1*) e `text` (testo libero), impilate nel gruppo `column` a `6 mm` di distanza.
+2. Aggiungi una cornice `photo` (**Stile del riquadro** `foto`), ancorata *Sotto* a *Cornice text* con `6 mm` di distanza, e subito dopo una cornice `caption` (**Stile del riquadro** `dato`, **Larghezza** *Il suo contenuto*), ancorata *Sotto* a *Cornice photo* a `2 mm` di distanza.
+3. Crea un gruppo `cards` di tipo **Griglia** con **Colonne** `3`, **Spazio tra le colonne** `6 mm` e **Spazio tra le righe** `12 mm`. Sotto **Ripeti un insieme di cornici**, imposta `photo` come **Cornice principale** e seleziona `caption` sotto **Cornici che la accompagnano**. In questo modo ogni foto si adatterà alla larghezza della cella di griglia trascinando con sé la propria didascalia.
+4. Scrivi la pagina in Markdown:
 
 ```md
 ::::page{template="photos"}
@@ -335,26 +339,26 @@ Cleaning the banks
 ::::
 ```
 
-Ogni `:::frame{slot="photo"}` è una scheda, e il `:::frame{slot="caption"}` che contiene va alla didascalia di quella scheda. Le schede riempiono le righe dal lato in cui comincia una riga di testo, quindi la quarta apre una seconda riga. In modalità Grafica le cornici prendono il nome dalla loro scheda: `photo[2]` e `caption[2]` sono la seconda scheda.
+Ogni blocco `:::frame{slot="photo"}` corrisponde a una scheda completa e il `:::frame{slot="caption"}` annidato al suo interno ne popola la didascalia. Le schede riempiono le righe secondo la direzione di scrittura del documento, aprendo una seconda riga a partire dal quarto elemento. Nell’editor in modalità Grafica puoi ispezionare o ritoccare ogni istanza con il suo indice: `photo[2]` e `caption[2]` identificano la seconda scheda.
 
 <Screenshot src="/docs-shots/it/grid.webp" alt="La pagina People and the river con quattro foto in una griglia di tre colonne e una didascalia sotto ciascuna, e il pannello Grafica con il gruppo cards impostato su Griglia, tre colonne e Ripeti un insieme di cornici." caption="La scheda si disegna una volta; il Markdown ne scrive quattro, e la griglia ne dispone quattro." />
 
-Una quinta foto prende la cella successiva; una settima comincia una terza riga. Un’edizione in un’altra lingua può avere più schede o meno con lo stesso modello. **Numero massimo di elementi** pone un limite alla griglia (ciò che va oltre passa al testo libero, e Verifiche elenca *Più elementi di quanti ne contenga la griglia*), e **Il contenuto che non ci sta va in** *Una pagina aggiunta dopo questa*, sulla cornice principale, porta su una pagina aggiunta, intere, le righe che non entrano.
+Con cinque foto la griglia occupa la quinta cella; con sette apre una terza riga; un’edizione tradotta può persino avere un numero di schede diverso senza cambiare il modello. Se desideri fissare un tetto massimo, **Numero massimo di elementi** limita le celle della griglia (le eccedenze confluiscono nel testo libero e **Verifiche** segnala *Più elementi di quanti ne contenga la griglia*), mentre impostando **Il contenuto che non ci sta va in** su *Una pagina aggiunta dopo questa* nella cornice principale sposterai le righe eccedenti per intero su una nuova pagina di seguito.
 
 ## 11. Una raccolta di moduli per una collana
 
-**Pagina e colonne › Moduli** è la raccolta dei moduli del libro. Ogni modulo è disegnato con le sue cornici e indicato con il suo id, insieme a quanti blocchi del Markdown lo usano e in quante pagine (*1 blocco in 1 pagina* per l’albero), una matita che lo apre nell’editor dei modelli e il pulsante che lo inserisce nella pagina scelta in **Pagina in cui inserirlo**. **Nuovo modulo** ne crea un altro. Se rinomini un modulo, ogni blocco `:::module` che lo indica viene riscritto.
+La sezione **Pagina e colonne › Moduli** funge da libreria condivisa per tutto il libro. Per ogni modulo vedi l’anteprima delle cornici, l’ID, il conteggio d’uso nei capitoli (*1 blocco in 1 pagina* per il nostro albero), la matita per modificarne la struttura e il pulsante per inserirlo direttamente nella pagina scelta in **Pagina in cui inserirlo**. Con **Nuovo modulo** ne crei di nuovi, e rinominando un modulo esistente la Sandbox aggiorna in automatico tutti i `:::module` che lo richiamano nel Markdown.
 
 <Screenshot src="/docs-shots/it/modules.webp" alt="La sezione Moduli del pannello Grafica: l’elenco Pagina in cui inserirlo, il modulo Tree of ideas con la scritta 1 blocco in 1 pagina e il pulsante Nuovo modulo." caption="La raccolta: ogni modulo, dove lo usa il libro e il modo di inserirlo in una pagina." />
 
-Una pagina riceve i moduli in un gruppo con **Riceve i moduli della pagina** attivo, uno sotto l’altro, nell’ordine del Markdown. Così la pagina successiva può contenere un albero sotto un riquadro, o due alberi, senza un modello nuovo: il Markdown dice quali blocchi e in che ordine, i moduli li disegnano.
+Ogni pagina dotata di un gruppo con **Riceve i moduli della pagina** attivo accoglie i moduli impilati uno sotto l’altro nell’ordine in cui compaiono nel Markdown. In questo modo la pagina successiva può combinare liberamente un albero sotto un riquadro, o due alberi in sequenza, senza dover progettare un nuovo modello di pagina.
 
-I moduli possono anche stare uno accanto all’altro. Imposta **Cornici** del gruppo di moduli su **In fila** o **Griglia**, oppure aggiungi un secondo gruppo con **Riceve i moduli della pagina** attivo, scegli il primo in **Dentro il gruppo** e spunta i suoi **Moduli che riceve**: ogni serie consecutiva di quei moduli nel Markdown forma una fila della pila. La **Larghezza nel suo gruppo** di un modulo, impostata nel suo editor, compare sotto il suo nome nella libreria.
+Volendo, i moduli possono anche affiancarsi orizzontalmente: imposta **Cornici** del gruppo su **In fila** o **Griglia**, oppure aggiungi un secondo gruppo con **Riceve i moduli della pagina** attivo, seleziona il primo in **Dentro il gruppo** e spunta i **Moduli che riceve**, in modo che una sequenza consecutiva di quei moduli nel Markdown si disponga su un’unica riga. La proprietà **Larghezza nel suo gruppo**, configurabile nell’editor del modulo, viene mostrata sotto il nome nella libreria.
 
-I libri di una collana (*Our river* per la terza elementare, *Our coast* per la quarta) condividono i moduli condividendo la grafica:
+Quando lavori a una collana editoriale — ad esempio *Our river* per la terza elementare e *Our coast* per la quarta — puoi condividere gli stessi moduli tra tutti i volumi condividendone l’impostazione grafica:
 
-- **Nella Sandbox.** Comincia il libro successivo come copia di questo (**Libri**, **⋯** sul libro, **Duplica**) e scrivine i capitoli; i modelli, i moduli e gli stili arrivano con la copia. Per un libro che esiste già, **Esporta** nell’intestazione del pannello Grafica salva la grafica, e **Importa** nell’altro libro la mette al posto della grafica che quel libro aveva.
-- **Dal codice.** Tieni i modelli dei moduli in un file e aggiungili ai `pageTemplates` di ogni libro della collana:
+- **Nella Sandbox.** Avvia il nuovo volume duplicando il precedente (**Libri**, **⋯** sul libro, **Duplica**) e sostituisci soltanto i capitoli: modelli, moduli e stili saranno già pronti. Se il secondo libro esiste già, usa **Esporta** nell’intestazione del pannello Grafica del primo volume e **Importa** nel secondo per trasferire in blocco l’intero apparato grafico.
+- **Dal codice.** Estrai i modelli dei moduli in un file condiviso e includili nell’array `pageTemplates` di ogni libro della collana:
 
 ```ts
 // series/modules.js: the tree and the other modules of the series
@@ -368,15 +372,15 @@ import { seriesModules } from '../series/modules.js';
 export const config = { /* … */ pageTemplates: [...seriesModules, ...pagesOfThisBook] };
 ```
 
-Una modifica a un modulo (una linea più spessa, un altro stile di riquadro) raggiunge allora ogni pagina di ogni libro che lo usa, la volta successiva in cui il libro viene impaginato, e le parole restano nel Markdown di ciascun libro.
+Da quel momento, qualsiasi ritocco a un modulo — uno spessore di filetto, un nuovo stile di riquadro — si propaga automaticamente a ogni pagina di ogni libro della collana alla successiva impaginazione, senza mai toccare i testi Markdown dei singoli volumi.
 
 ## Che cosa dice il Markdown e che cosa disegna la grafica
 
-Le pagine delle sezioni dalla 8 alla 11 seguono una sola regola. Il Markdown dice **che cosa** va nella pagina e **in che numero**: le parole di ogni riquadro, quanti rami, note, schede e voci della legenda, quale modulo viene per primo. La grafica disegna ogni cosa **una volta**: i riquadri, la loro posizione, le linee tra l’uno e l’altro, l’aspetto della legenda, la misura di una cella. Per questo una traduzione non ha bisogno di un modello suo, una pagina con cinque foto usa il modello di una pagina con quattro e una collana può condividere i suoi moduli. Un modello non contiene mai le parole di una pagina, e il Markdown non contiene mai una posizione o un colore.
+Tutte le tecniche viste dalle sezioni 8 alla 11 obbediscono a un principio semplice e netto. Il Markdown stabilisce **che cosa** entra in pagina e **quanti** elementi ci sono: i testi di ciascun riquadro, il numero di rami, note, schede o voci in legenda e l’ordine dei moduli. La grafica disegna la struttura **una volta sola**: la gabbia, le proporzioni delle cornici, i connettori dinamici, lo stile della legenda e la griglia delle celle. Ecco perché una traduzione riutilizza lo stesso modello senza sforzo, una griglia da quattro schede ne gestisce cinque al volo e un’intera collana condivide la stessa libreria di moduli: il modello non ospita mai contenuti editoriali, e il Markdown non sporca mai le mani con coordinate o colori.
 
 ## Dove andare dopo
 
-- [Spostare un libro nelle pagine composte](/it/docs/migrating-to-composed-pages): se un libro tiene il testo delle pagine negli stili, puoi spostarlo nel Markdown.
-- [Pagine composte](/it/docs/composed-pages): tutti gli attributi del blocco di pagina (il blocco aperto da `::::`), della figura e delle righe di etichetta; come si compone una pagina; ogni avviso con la relativa correzione.
-- [Configurazione › Pagine composte](/it/docs/configuration-composed-pages): ogni campo di un modello, di una cornice e di un gruppo, l’ereditarietà e le doppie pagine.
-- [Sandbox: le pagine composte](/it/docs/sandbox-composed-pages): le schermate per i modelli, gli stili delle cornici, le verifiche in ogni edizione e le correzioni.
+- [Spostare un libro nelle pagine composte](/it/docs/migrating-to-composed-pages): come migrare nel Markdown i contenuti di un vecchio libro che teneva i testi dentro gli stili.
+- [Pagine composte](/it/docs/composed-pages): riferimento completo della sintassi (`::::page`, figure, etichette), delle regole di composizione e di tutti gli avvisi di controllo.
+- [Configurazione › Pagine composte](/it/docs/configuration-composed-pages): guida dettagliata a ogni campo di modelli, cornici e gruppi, all’ereditarietà e alle doppie pagine.
+- [Sandbox: le pagine composte](/it/docs/sandbox-composed-pages): panoramica delle schermate per progettare modelli, gestire stili di cornice, controllare le edizioni linguistiche e applicare le correzioni.

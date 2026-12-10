@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Sandbox: agents, embedding and presets',
   sidebarTitle: 'Agents, embedding and presets',
-  description: 'WebMCP tools for AI agents, the PostextSandbox component in your own app with its props and CSS, and the preset bundle format',
+  description: 'WebMCP tools for browser AI agents, embedding PostextSandbox in a React app with its props and CSS tokens, and the preset bundle format',
   lang: 'en',
   lastUpdated: '2026-11-12',
   readingTime: '12 min',
   order: 49,
   parent: 'sandbox',
-  plainSummary: "This page is for people who build websites or use AI assistants. An assistant that runs in the browser can read and change the book in the Sandbox through a set of tools. You can put the Sandbox inside your own website as one component, and this page lists its options and the styles it needs. The last section describes the files of a sample book, which the Sandbox can open.",
+  plainSummary: "This page is for developers embedding the Sandbox and teams connecting AI assistants to it. Browser-based assistants can inspect pages and edit your book directly through built-in WebMCP tools. You can drop the Sandbox into your own React app as a single component, styled with a small set of CSS variables. The appendix documents the folder and manifest structure used by sample books and exported bundles.",
 };
 
 # Sandbox: agents, embedding and presets
@@ -17,26 +17,26 @@ export const metadata = {
 
 ## Agents: WebMCP
 
-The Sandbox hands an agent in the browser its own tools through [WebMCP](https://webmachinelearning.github.io/webmcp/) (`document.modelContext`), so an assistant works on the book itself instead of clicking through the interface. There is nothing to set up: the tools are registered while the Sandbox is on screen, and the rest of this site registers a few of its own on every page (search the docs and the Cookbook, read a page as Markdown, open a recipe in the Sandbox, switch language and theme).
+Instead of clicking through panels or scraping the DOM, an AI assistant running in the browser can work directly on your book through [WebMCP](https://webmachinelearning.github.io/webmcp/) (`document.modelContext`). No setup is required: the Sandbox registers its tools automatically while it is on screen, and the rest of this site exposes its own site-wide tools on every page (searching the docs and the Cookbook, reading any page as Markdown, opening a recipe in the Sandbox, and switching language or theme).
 
-They are built for the loop a designer runs by eye — change something, look at the page, change again:
+The toolset mirrors the iterative loop a typographer works through by eye — make an adjustment, inspect the typeset page, and refine:
 
-- **See** — `sandbox_get_state`, `sandbox_render_page`, `sandbox_inspect_pages`, `sandbox_inspect_point`, `sandbox_inspect_comic`, `sandbox_get_warnings`: the book with its chapters and page ranges, and what is going on in the interface (the selection, a notice, a question waiting for an answer); any page as a JPEG, PNG or WebP at the width asked for, or a crop of it for a close look, with the print preview on request; the same page as data (its blocks and lines, how full each column is, which lines are loose or end in a broken word); what lies at a point of a page (the line of the source, a link and where it leads, a cell of a table); the panels and balloons of a comic page; and what the checks find in any chapter or in the whole book, whatever chapter and viewer are on screen.
-- **Change** — `sandbox_set_config`, `sandbox_get_config`, `sandbox_find_setting`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template`, `sandbox_edit_text`, `sandbox_write_text`, `sandbox_read_text`, `sandbox_search_text`, `sandbox_replace_text`, `sandbox_select_text`, `sandbox_undo_text`, `sandbox_manage_chapters`, `sandbox_save_resource`, `sandbox_save_font`, `sandbox_edit_comic`, `sandbox_import_word`, `sandbox_apply_word_edits`: any setting by its path (`bodyText.fontSize`, `page.margins.top`, `headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic`), the text by exact find-and-replace, with an undo, chapters, pictures, SVG drawings, videos, tables with their formatting, fonts, the panels and balloons of a comic, and a Word document imported with its styles mapped. A change replies with each value before and after, and with the page count of every chapter; a setting also says what the engine resolved it to and which other settings followed it, and a value the engine cannot resolve is refused with nothing changed. In a book in several languages, `scope` says whether a setting is read or written in the general settings of every language or in the edition on screen alone.
-- **Show** — `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`: the viewer tab, the side panel, chapter or whole book, zoom, fit and facing pages, the reader's type size, the print preview, the guides drawn on the pages, the Folio's magnifying glass, and the page on screen (by its number, by a passage, by an anchor or by an entry of an EPUB's contents); writing the PDF or the EPUB again, printing, and playing a video on a page.
-- **Keep** — `sandbox_list_books`, `sandbox_open_book`, `sandbox_save_book`, `sandbox_import_book`, `sandbox_import_chapters`, `sandbox_import_idml`, `sandbox_export`, `sandbox_word_templates`, `sandbox_answer`: the samples and your projects with their covers, a `.postext` file imported, an InDesign document (IDML) read into a new book, the book — or one that is not open — written to PDF, EPUB, HTML, `.postext`, Word, IDML, Markdown or its settings as JSON, the templates of the Word import, and the answer to a question the Sandbox asks.
-- **Designs** — `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`: the gallery of the Design panel, a design saved, tried and kept or discarded, applied at once or as a chapter style, and design files read and written.
+- **See** — `sandbox_get_state`, `sandbox_render_page`, `sandbox_inspect_pages`, `sandbox_inspect_point`, `sandbox_inspect_comic`, `sandbox_get_warnings`. Inspect the book's chapters, page ranges, and live UI state (current selection, notices, or pending prompts). Render any page — or a close-up crop of it — as JPEG, PNG, or WebP at a chosen width, optionally with print preview enabled. Read structured page geometry (blocks, lines, column fullness, loose lines, hyphenated line endings), query whatever sits at a given coordinate (source line, link destination, or table cell), inspect comic panels and balloons, and retrieve Checks warnings for any chapter or the whole book regardless of which chapter or viewer is currently active.
+- **Change** — `sandbox_set_config`, `sandbox_get_config`, `sandbox_find_setting`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template`, `sandbox_edit_text`, `sandbox_write_text`, `sandbox_read_text`, `sandbox_search_text`, `sandbox_replace_text`, `sandbox_select_text`, `sandbox_undo_text`, `sandbox_manage_chapters`, `sandbox_save_resource`, `sandbox_save_font`, `sandbox_edit_comic`, `sandbox_import_word`, `sandbox_apply_word_edits`. Read or update any setting by path (`bodyText.fontSize`, `page.margins.top`, `headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic`), edit Markdown with exact find-and-replace and undo, manage chapters, save images, SVGs, videos, formatted tables, and fonts, adjust comic panels and balloons, or import a Word file with mapped styles. Every mutating call returns the before and after values alongside updated page counts for every chapter; configuration changes also report the engine's resolved value and any cascading changes, and reject invalid values without altering the book. In a multilingual book, `scope` selects whether a setting applies to the shared configuration across all languages or only to the active edition.
+- **Show** — `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`. Switch the viewer tab, side panel, chapter-vs-book scope, zoom, fit mode, facing-page view, reader type scale, print preview, on-page guides, or the Folio magnifying glass. Navigate directly by page number, text passage, anchor, or EPUB table-of-contents entry; rebuild the PDF or EPUB, trigger printing, or play an embedded video.
+- **Keep** — `sandbox_list_books`, `sandbox_open_book`, `sandbox_save_book`, `sandbox_import_book`, `sandbox_import_chapters`, `sandbox_import_idml`, `sandbox_export`, `sandbox_word_templates`, `sandbox_answer`. Browse sample books and local projects with their covers; import `.postext` archives or InDesign IDML documents; export the active book — or any saved book in the background — to PDF, EPUB, HTML, `.postext`, Word, IDML, Markdown, or JSON configuration; manage Word import templates; and reply to open Sandbox confirmation prompts.
+- **Designs** — `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`. Browse the Design panel gallery, save designs, preview them temporarily before keeping or discarding them, apply them immediately or as a chapter style, and import or export design bundles.
 
-A tool that changes the book waits for the layout, so the next picture is always of the new pages; a page is laid out and painted for the tool whatever tab is on screen. What cannot be taken back — deleting a chapter, a resource or a project, putting the original back, importing a Word document over the text, replacing your copy of a book — is marked as consequential, so the browser can ask you first. As with the interface, everything stays in your browser: the tools reach nothing the Sandbox itself does not.
+Any tool that modifies the book waits for layout to settle before returning, so the next rendered page always reflects the edit — even if a different viewer tab is currently visible. Destructive or irreversible actions (deleting a chapter, resource, or project; restoring the original preset; importing a Word document over existing text; or replacing your saved copy of a book) are marked as consequential so the browser can ask for your confirmation first. Everything runs locally in your browser: agents have no access beyond what the Sandbox itself can reach.
 
-WebMCP is a draft: Chrome offers it as an origin trial, and behind `chrome://flags/#enable-webmcp-testing`. In a browser without it the same tools are on `window.postextWebMcp` (`listTools()`, `executeTool(name, args)`), for an agent that can run script in the page. When you embed the Sandbox, `webmcp={false}` leaves the tools out (see [Props](#props)).
+Because WebMCP is still a draft specification, Chrome exposes it as an origin trial and behind `chrome://flags/#enable-webmcp-testing`. In browsers without native WebMCP support, the exact same tools are exposed on `window.postextWebMcp` (`listTools()`, `executeTool(name, args)`) for agents that can execute scripts in the page. When embedding the Sandbox in your own app, pass `webmcp={false}` to disable tool registration (see [Props](#props)).
 
-The [WebMCP](/en/docs/webmcp) page shows what an agent can be asked to do and how each tool is called, with examples.
+For task examples and full call signatures, see [WebMCP](/en/docs/webmcp).
 
 
 ## Standalone usage
 
-The Sandbox is a React package, `postext-sandbox`, that lives in the postext repository and is not published to npm. A React application in the same pnpm workspace depends on it the way the website (`apps/web`) does, with `"postext-sandbox": "workspace:*"`; its peer dependencies are React and React DOM (18 or later) and `postext`:
+The Sandbox is shipped as a workspace React package, `postext-sandbox`, inside the Postext repository rather than on npm. A React app in the same pnpm workspace can depend on it just as the website (`apps/web`) does via `"postext-sandbox": "workspace:*"`. Its peer dependencies are React 18+, React DOM 18+, and `postext`:
 
 ```bash
 pnpm add postext-sandbox@workspace:* postext@workspace:*
@@ -71,117 +71,117 @@ function App() {
     <tr>
       <td><code>initialMarkdown</code></td>
       <td><code>string</code></td>
-      <td>Starting markdown content</td>
+      <td>Initial Markdown content for a fresh session.</td>
     </tr>
     <tr>
       <td><code>initialConfig</code></td>
       <td><code>PostextConfig</code></td>
-      <td>Starting layout configuration</td>
+      <td>Initial layout configuration.</td>
     </tr>
     <tr>
       <td><code>className</code></td>
       <td><code>string</code></td>
-      <td>CSS class for the root container</td>
+      <td>CSS class applied to the root container.</td>
     </tr>
     <tr>
       <td><code>labels</code></td>
       <td><code>Partial&lt;SandboxLabels&gt;</code></td>
-      <td>UI label replacements, merged over the built-in English defaults — pass translated labels together with <code>locale</code> when embedding in another language</td>
+      <td>UI label overrides, merged over the built-in English defaults. Pass translated labels alongside <code>locale</code> when embedding in another language.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
-      <td>UI locale (defaults to <code>'en'</code>). Selects the localized default resource types and example resources (a preset or file in one language gets the resource types of its own language), and provides the hyphenation locale the previews use when none is configured</td>
+      <td>UI locale (defaults to <code>'en'</code>). Selects localized default resource types and example resources (a preset or file in a specific language keeps its own language's resource types), and supplies the fallback hyphenation locale for previews when the configuration does not specify one.</td>
     </tr>
     <tr>
       <td><code>presetSources</code></td>
       <td><code>&#123; url: string; private?: boolean &#125;[]</code></td>
-      <td>Remote preset sources, tried in order after the built-in preset. Each <code>url</code> is a base URL serving an <code>index.json</code> (see <a href="#preset-bundle-format">Preset bundle format</a>); <code>private: true</code> tags the source's presets as private and makes their <code>default</code> flag eligible for auto-loading. Sources that fail to respond simply contribute nothing</td>
+      <td>Remote preset libraries, queried in order after the built-in preset. Each <code>url</code> is a base URL serving an <code>index.json</code> (see <a href="#preset-bundle-format">Preset bundle format</a>). Setting <code>private: true</code> marks presets from that source as private and allows their <code>default</code> flag to auto-load on first visit. Unreachable sources fail quietly and contribute nothing.</td>
     </tr>
     <tr>
       <td><code>hashBundles</code></td>
       <td><code>Record&lt;string, (id: string, lang: string | null) =&gt; string | string[] | null&gt;</code></td>
-      <td>Books linked by a fragment key of the host's own: <code>&#123; recipe: (slug, lang) =&gt; `/cookbook/$&#123;slug&#125;/$&#123;lang&#125;/$&#123;slug&#125;.postext` &#125;</code> makes <code>#recipe=&lt;slug&gt;&amp;lang=es</code> open that bundle. Return the URL of a <code>.postext</code> file on the page's own origin, several to try in order (the first that answers wins), or <code>null</code> for an id the host does not serve. The first visit imports the file as a project recorded with the link (<code>recipe:&lt;slug&gt;:&lt;lang&gt;</code>); a later visit asks whether to open that project, edits included, or replace it with the file as served now. The fragment is then rewritten to <code>#project=&lt;id&gt;</code></td>
+      <td>Maps host-defined URL fragment keys to downloadable books: for example, <code>&#123; recipe: (slug, lang) =&gt; `/cookbook/$&#123;slug&#125;/$&#123;lang&#125;/$&#123;slug&#125;.postext` &#125;</code> opens that bundle for <code>#recipe=&lt;slug&gt;&amp;lang=es</code>. Return a same-origin URL to a <code>.postext</code> file, an array of fallback URLs tried in order (first response wins), or <code>null</code> for an unknown id. The first visit imports the file as a local project linked to that key (<code>recipe:&lt;slug&gt;:&lt;lang&gt;</code>); subsequent visits ask whether to open your saved copy or replace it with the freshly published file, then rewrite the fragment to <code>#project=&lt;id&gt;</code>.</td>
     </tr>
     <tr>
       <td><code>hashBundleEditions</code></td>
       <td><code>Record&lt;string, (id: string) =&gt; string[] | null | Promise&lt;string[] | null&gt;&gt;</code></td>
-      <td>The languages each kind of linked book is published in, by the same keys as <code>hashBundles</code>, each one a bundle that the same link opens with <code>lang=</code>. A book opened by such a link lists them in the editions rail of the Canvas and in <strong>Side by side</strong>; switching opens the link in that language. The website returns the languages a Cookbook recipe was captured in. <code>null</code> when they are not known (since postext 1.44)</td>
+      <td>Lists the published languages for each <code>hashBundles</code> key, where each language corresponds to the same link with <code>lang=</code>. Books opened through that link display those editions in the Canvas editions rail and in <strong>Side by side</strong>; picking one navigates to that language's link. The website uses this to list the languages a Cookbook recipe is available in. Return <code>null</code> when the editions are unknown (since postext 1.44).</td>
     </tr>
     <tr>
       <td><code>outputProfileBaseUrl</code></td>
       <td><code>string</code></td>
-      <td>Where the print output profiles are fetched from, as <code>&lt;base&gt;/&lt;id&gt;.icc</code> (the files of the <code>icc/</code> folder of the <code>postext</code> package). Defaults to the copy on the npm CDN, <code>https://cdn.jsdelivr.net/npm/postext/icc/</code>; the website serves its own from <code>/icc/</code></td>
+      <td>Base URL for fetching print ICC output profiles at <code>&lt;base&gt;/&lt;id&gt;.icc</code> (matching the <code>icc/</code> directory of the <code>postext</code> package). Defaults to the npm CDN copy at <code>https://cdn.jsdelivr.net/npm/postext/icc/</code>; the website serves them locally from <code>/icc/</code>.</td>
     </tr>
     <tr>
       <td><code>designUrls</code></td>
       <td><code>readonly string[]</code></td>
-      <td>The design files the <strong>Designs</strong> gallery of the Design panel ships with: same-origin URLs of <code>.postext</code> design files, read like a design the reader imports. The website passes the four it writes into <code>public/designs/</code>. Left out: the gallery shows the saved designs and the sample books' designs only</td>
+      <td>Same-origin URLs of <code>.postext</code> design files shipped in the Design panel's <strong>Designs</strong> gallery, loaded the same way as a user-imported design. The website passes the four bundles published under <code>public/designs/</code>. When omitted, the gallery lists only your saved designs and sample-book designs.</td>
     </tr>
     <tr>
       <td><code>onConfigChange</code></td>
       <td><code>(config) =&gt; void</code></td>
-      <td>Callback when config changes</td>
+      <td>Called whenever the layout configuration changes.</td>
     </tr>
     <tr>
       <td><code>onMarkdownChange</code></td>
       <td><code>(markdown) =&gt; void</code></td>
-      <td>Callback when markdown changes</td>
+      <td>Called whenever the Markdown content changes.</td>
     </tr>
     <tr>
       <td><code>webmcp</code></td>
       <td><code>boolean</code></td>
-      <td>Registers the Sandbox's <a href="#agents-webmcp">WebMCP tools</a> for agents in the browser while it is mounted. Default <code>true</code></td>
+      <td>Registers the Sandbox's <a href="#agents-webmcp">WebMCP tools</a> for browser agents while mounted. Defaults to <code>true</code>.</td>
     </tr>
     <tr>
       <td><code>themeToggle</code></td>
       <td><code>ReactNode</code></td>
-      <td>Custom theme toggle component, slotted at the bottom of the activity bar</td>
+      <td>Custom theme-toggle control rendered at the bottom of the activity bar.</td>
     </tr>
     <tr>
       <td><code>languageSwitcher</code></td>
       <td><code>ReactNode</code></td>
-      <td>Custom language switcher component, slotted at the bottom of the activity bar</td>
+      <td>Custom language-switcher control rendered at the bottom of the activity bar.</td>
     </tr>
     <tr>
       <td><code>homeUrl</code></td>
       <td><code>string</code></td>
-      <td>When set, renders a home logo link at the top of the activity bar pointing to this URL</td>
+      <td>When provided, renders the default home logo link at the top of the activity bar pointing to this URL.</td>
     </tr>
     <tr>
       <td><code>homeLink</code></td>
       <td><code>ReactNode</code></td>
-      <td>Custom node for the home slot, replacing the default logo link (takes precedence over <code>homeUrl</code>)</td>
+      <td>Custom element for the home slot, replacing the default logo link (takes precedence over <code>homeUrl</code>).</td>
     </tr>
   </tbody>
 </table>
 
 ### CSS requirements
 
-The package uses Tailwind CSS utility classes that reference CSS custom properties. Your host application must provide these variables:
+The Sandbox uses Tailwind CSS utility classes backed by semantic CSS custom properties so it blends cleanly into your host theme. Define the following tokens in your application:
 
-- `--background`, `--foreground` — Base colors
-- `--surface` — Elevated surface color; `--surface-2` — Hovered rows and highlighted options (falls back to `--background`)
-- `--slate` — Muted text color
-- `--rule` — Border/divider color; `--rule-strong` — Stronger rule for hovered controls (falls back to `--slate`)
-- `--brand` — Accent color: the active panel marker, focus rings, switches and selected choices
-- `--brand-hover` — Accent color on hover
-- `--brand-soft` — Translucent accent fill behind selected choices (falls back to `--surface`)
-- `--brand-contrast` — Knob of a checked switch (falls back to `--background`)
-- `--destructive` — Color of destructive actions and errors
-- `--accent-blue` — Link/accent color
-- `--font-sans` — UI font family
-- `--font-mono` — Monospace font family (for the code editor)
-- `--font-display`, `--brand-blue`, `--brand-gilt` — Optional face and colours of the default logo mark in the activity bar (fall back to Georgia, `#2b4acb` and `#d8a21a`)
+- `--background`, `--foreground` — Base page background and primary text colors.
+- `--surface` — Elevated panel surface; `--surface-2` — Hovered rows and highlighted options (falls back to `--background`).
+- `--slate` — Secondary and muted text color.
+- `--rule` — Hairline borders and dividers; `--rule-strong` — Stronger dividers for hovered controls (falls back to `--slate`).
+- `--brand` — Primary accent for active panel markers, focus rings, toggles, and selected options.
+- `--brand-hover` — Accent color on hover.
+- `--brand-soft` — Translucent accent fill behind selected options (falls back to `--surface`).
+- `--brand-contrast` — Knob color on an active switch (falls back to `--background`).
+- `--destructive` — Destructive actions and error states.
+- `--accent-blue` — Links and secondary accents.
+- `--font-sans` — Interface font stack.
+- `--font-mono` — Monospace font stack for the Markdown editor.
+- `--font-display`, `--brand-blue`, `--brand-gilt` — Optional display typeface and colors for the default logo mark in the activity bar (fall back to Georgia, `#2b4acb`, and `#d8a21a`).
 
-The website sets `--brand` to gilt in the dark theme and blue in the light one. Earlier versions read `--gilt` and `--gilt-hover`; the sandbox no longer uses them.
+On the Postext website, `--brand` resolves to gilt in dark mode and blue in light mode. Earlier versions read `--gilt` and `--gilt-hover`; those tokens are no longer used.
 
-Popovers, menus and tooltips render in a portal on `document.body`, so define the variables on `:root` (or `body`), not only on the element that wraps the sandbox. The host's Tailwind build must scan the package's sources (`@source "…/postext-sandbox/src/**/*.tsx"` in Tailwind 4) so the utility classes it uses are generated.
+Because popovers, menus, and tooltips mount inside a portal on `document.body`, define these custom properties on `:root` (or `body`) rather than only on a wrapper around the Sandbox. Your Tailwind build must also scan the package sources — for example, `@source "…/postext-sandbox/src/**/*.tsx"` in Tailwind 4 — so every utility class the Sandbox references is emitted.
 
 
 ## Preset bundle format
 
-Appendix. A preset source is a directory (served over HTTP) whose root holds an `index.json` listing preset directories; each directory holds a `preset.json` manifest plus the markdown, resource and font files it refers to. The `scripts/presets/` tooling in the repository scaffolds bundles in exactly this shape, and a `.postext` file exported from the sandbox is one such directory in a zip archive (without the `index.json`).
+A preset source is a static directory served over HTTP whose root contains an `index.json` catalogue pointing to individual preset folders. Each folder holds a `preset.json` manifest alongside the Markdown chapters, resources, and font files it references. The `scripts/presets/` tooling in the repository scaffolds bundles in this exact structure, and a `.postext` file exported from the Sandbox is simply one such preset directory packed into a zip archive (minus `index.json`).
 
 ```
 <presets-root>/
@@ -279,19 +279,18 @@ Appendix. A preset source is a directory (served over HTTP) whose root holds an 
 }
 ```
 
-Notes:
+Key manifest details and loading behavior:
 
-- `id` in `preset.json` must match the `index.json` entry; `description`, `locale` and `default` in the manifest override the index values once the preset is loaded, as do the showcase fields `locales`, `openLocale`, `license`, `credits` and `tags`. `openLocale`, one of `locales`, is the language the book opens in when a link or a click asks for none (the home page's shelf links to it too): set it when the original is not in the reader's language, as the 紅樓夢 showcase does with `zh-Hant`, so that its English translation does not open for every English-speaking reader. Without it the interface language picks. The picker shows every locale in `locales` (or `locale`) and the licence as tags, the credits under the description, and `thumbnail` — a small page image relative to the preset directory — in place of the row's check-mark column; a book copied from the preset (**Make my own copy**) keeps it as its cover. The public showcase presets under `apps/web/public/presets/` use every field and carry a `CREDITS.md` with the licence and source of each text and image.
-- `configVersion` (optional) names the configuration rules `config` and the `localized` configurations are written for. Every writer sets it to the engine's `CONFIG_VERSION`, 21 in this version. A manifest without it was written by postext 1.4 or earlier, and its heading breaks, maths size, space around inline figures (in the text and in boxes), heading marks, drop caps, room under a colon line, box cuts, breaks at dashes and at compounds' hyphens, ragged text, splits under a heading and space under paragraph containers are read as 1.4 laid them out (see *Heading breaks saved by postext 1.4 or earlier*, *Maths size saved before postext 1.5*, *Inline figures saved before postext 1.5*, *Inline figures in boxes saved before postext 1.5*, *Heading marks and drop caps saved before postext 1.5*, *Lists after a colon saved before postext 1.5*, *Box cuts saved before postext 1.5*, *Dashes and ragged text saved before postext 1.5*, *Compounds saved before postext 1.5*, *Splits under a heading saved before postext 1.5* and *Paragraph containers saved before postext 1.5* under [Persistence](/en/docs/sandbox-books-saving#persistence)); one stamped 3 to 7 (a 1.5 prerelease) gets the pins of the later rules only. With 3 that is the maths size, the inline gap, the five pins of rules 6, the two of rules 7 and the three of rules 8; with 4, the inline gap and the pins of rules 6, 7 and 8; with 5, the pins of rules 6, 7 and 8; with 6, the pins of rules 7 and 8; with 7, the pins of rules 8 alone. One stamped 8 to 20, written by postext 1.5 to 1.57, gets the pins of the rules after its stamp, listed under [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier), and one stamped 20 or less reads each `localized` configuration key by key, its top-level keys replacing the shared ones whole. Set it to 21 when you write a manifest by hand for today's rules.
-- `view` (optional) says how the sandbox opens the bundle: `{ "canvasScope": "book" }` lays the whole book out on the canvas (see [Books and chapters](/en/docs/sandbox-books-saving#books-and-chapters)); absent, the canvas shows one chapter at a time. Exported books carry it when it is set. A book of more than 200 chapters opens a chapter at a time whatever it asks.
-- `start` (optional) says where the book starts when the bundle holds part of a longer one: `{ "pageIndexOffset": 57, "pageNumbering": { "startAt": 58 }, "headings": { "h1": 3 } }` opens it on page 58, an even page, in chapter 4. It is the `continuation` of the first chapter (`buildDocument`); the sandbox lays the book out from there, keeps it with the book when it is saved as a project and writes it back on export. No panel edits it. A `localized` entry may carry a `start` of its own for its edition.
-- `localized` (optional) holds per-locale overrides for a bilingual bundle: `{ "es": { "config": { … }, "resources": [ { "id": "fig-1", "caption": "…", "note": "…", "altText": "…" } ] } }`. The overrides of the locale the chapters were picked from apply on top of the shared `config` (the fields the language sets differently, merged field by field under `configVersion` 21: see [General settings and per-language overrides](/en/docs/configuration-bundles#general-settings-and-per-language-overrides)) and `resources` (caption, note, alt text and table cells merged by id); a locale without an entry keeps the shared wording. An entry may also carry a `view` of its own, which applies over the shared one to that edition: 紅樓夢 opens its Chinese editions on the whole book and Joly's English, much slower to paint whole, a chapter at a time (`"en": { "view": { "canvasScope": "chapter" } }`).
-- `chapters` (version 2) is a list of `{ title, file }` in book order, or a locale → list map; `markdown` (version 1) is a file name or a locale → file map. In both cases the sandbox picks the entry matching the locale asked for (exact tag, case aside; then the same language and script, so `zh-TW` reads `zh-Hant` before `zh-Hans`; then the same language in the other script, so a `zh-TW` reader of a bundle keyed by bare `zh` gets the Chinese; then the preset's own `locale`, then the first entry), and only that locale's chapter files are read. An empty chapter `title` is derived from the file's first level-1 heading. The sandbox always writes version 2.
-- `width` / `height` are optional for `svg` and `bitmap` resources — when missing they are read from the file at load time. A bitmap may also carry `resolution` (its ppi at its natural print size) and `fileResolution` (the one its file states, read at load time when the configuration sets `layout.bitmapResolution: 'file'`).
-- `pdfFile` (svg resources only) points to a single-page PDF holding the same figure as vectors — typically the original Illustrator or PDF export the SVG was derived from. The PDF export embeds that page verbatim (fonts, gradients and colour spaces intact) instead of the SVG; the canvas and HTML previews keep using the SVG. It is ignored in single-ink mode, whose recolouring pass only operates on SVG markup, and a missing file only drops the master, never the figure. Editing the SVG source in the resource detail detaches the master (it was made for the source as it was), so the PDF export follows the edited SVG from then on; restore the original (**Restore the original…** in the Books panel) to get it back. SVGs without a master are emitted as vector paths when they stay within the PDF backend's subset (basic shapes, paths, groups, `use`, clip paths, solid fills and strokes, opacity, and `text` / `tspan` runs set in the fonts the document can load — custom fonts first, then Google-hosted families) and rasterised at 600 dpi otherwise.
-- SVG `text` renders in the book's fonts everywhere: the previews and the EPUB embed the faces its text names in the SVG before it is shown (an `<img>` cannot see the page's fonts), custom families as uploaded and Google families as the Fontsource files that hold the characters, and the PDF export sets the runs as real, selectable text in the same embedded faces. Name the family in `font-family` exactly as it appears under Fonts. A resource can opt out with `"inlineFonts": false` in its manifest entry (`svg.inlineFonts`).
-- The SVG source editor only lets you type inside text nodes (tinted) so a figure cannot be broken by accident; the lock button in its header opens the whole source — coordinates, colours, structure — and locking again rescans the text nodes.
-- `table.model` is a Postext `TableModel`: `rows` is a row-major array of cells (`content`, optional `colSpan`, `rowSpan`, `isHeader`, `align`, `verticalAlign`), `headerRowCount` the number of leading header rows, and `columnWidths` an optional array of relative column weights. `table.styleId` optionally names one of the config's `tableStyles`.
-- Font files are stored in IndexedDB under ids derived from the preset id and file path, and the families are appended to `config.customFonts` when the preset is applied; a missing or malformed `index.json` yields no presets rather than an error.
-- A family the bundle may not hand on is listed with `"redistributable": false` and an empty `variants`; add `"fallback"` with the name of an open family of about the same width, and the Sandbox, the command line and the engine's hosts set its faces in that family (since postext 1.42). Without it, the book falls back to the default font and its lines break elsewhere.
-- `<preset-dir>/fingerprint.json` is optional and, on the development route, **virtual**: when no such file exists, `GET` answers `{ "fingerprint": "<sha1 hex>", "files": <n> }` computed from the directory's file metadata (relative path, modification time and size of every file up to four levels deep, dotfiles and `node_modules` skipped), never from file contents, with `Cache-Control: no-store`. The sandbox polls it to follow edits to the bundle (see [Books panel](/en/docs/sandbox#books-panel)). A static host can serve a real `fingerprint.json` with the same shape, or none at all, in which case its presets are not followed.
+- **Identity and showcase metadata.** `id` in `preset.json` must match its `index.json` entry. Once the preset loads, its manifest values for `description`, `locale`, `default`, `locales`, `openLocale`, `license`, `credits`, and `tags` take precedence over the index entry. Set `openLocale` (which must appear in `locales`) whenever the original edition is not in the reader's UI language — for example, the 紅樓夢 showcase sets `openLocale: "zh-Hant"` so English readers still open the Chinese original first rather than the translation; the home page's shelf honours it too. Without `openLocale`, the Sandbox picks the UI language. In the Books picker, `locales` (or `locale`) and `license` appear as tags, `credits` prints beneath the description, and `thumbnail` (a small cover image relative to the preset directory) replaces the row's checkmark column and carries over as the cover if the user chooses **Make my own copy**. The public showcase presets in `apps/web/public/presets/` exercise every field and include a `CREDITS.md` documenting each text and image source.
+- **Configuration version (`configVersion`).** Optional field declaring which engine rule set `config` and `localized` overrides target. Every exporter stamps it with the engine's `CONFIG_VERSION` (`21` in this release); use `21` when authoring a manifest by hand for current rules. A manifest without `configVersion` is treated as written by postext 1.4 or earlier, pinning its legacy rules so pages do not reflow: heading breaks, maths size, inline figure spacing (in body text and in boxes), heading marks, drop caps, room under a colon line, box cuts, breaks at dashes and compound hyphens, ragged text breaking, splits under a heading, and spacing under paragraph containers (see *Heading breaks saved by postext 1.4 or earlier*, *Maths size saved before postext 1.5*, *Inline figures saved before postext 1.5*, *Inline figures in boxes saved before postext 1.5*, *Heading marks and drop caps saved before postext 1.5*, *Lists after a colon saved before postext 1.5*, *Box cuts saved before postext 1.5*, *Dashes and ragged text saved before postext 1.5*, *Compounds saved before postext 1.5*, *Splits under a heading saved before postext 1.5* and *Paragraph containers saved before postext 1.5* under [Persistence](/en/docs/sandbox-books-saving#persistence)). Prerelease manifests stamped `3`–`7` receive only the pins introduced after their stamp (`3` gets maths size, inline gap, and the rule-6, rule-7, and rule-8 pins; `4` gets inline gap and rules 6–8; `5` gets rules 6–8; `6` gets rules 7–8; `7` gets rule 8 alone). Manifests stamped `8`–`20` (postext 1.5–1.57) receive the pins introduced after their stamp (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)), and anything stamped `20` or lower replaces shared top-level keys whole with `localized` overrides rather than merging field by field.
+- **Initial view (`view`).** Optional hint controlling how the Sandbox opens the bundle. Setting `{ "canvasScope": "book" }` displays the entire book continuously on the canvas (see [Books and chapters](/en/docs/sandbox-books-saving#books-and-chapters)); when omitted, the canvas opens one chapter at a time. Exported books preserve this setting, though books with more than 200 chapters always open one chapter at a time regardless of the manifest.
+- **Partial-book continuation (`start`).** Optional starting counters for a bundle representing a slice of a larger book — for example, `{ "pageIndexOffset": 57, "pageNumbering": { "startAt": 58 }, "headings": { "h1": 3 } }` starts on page 58 (an even page) at chapter 4. It corresponds to the first chapter's `continuation` option in `buildDocument`: the Sandbox lays the book out from that offset, preserves it in project storage, and writes it back on export (no UI panel edits it). Each `localized` entry may carry its own `start` for that edition.
+- **Per-language overrides (`localized`).** Holds locale-specific adjustments for multilingual bundles, such as `{ "es": { "config": { … }, "resources": [ { "id": "fig-1", "caption": "…", "note": "…", "altText": "…" } ] } }`. When chapters load for a locale, its `config` overrides merge field by field over the shared `config` under `configVersion` 21 (see [General settings and per-language overrides](/en/docs/configuration-bundles#general-settings-and-per-language-overrides)), and its `resources` entries merge captions, notes, alt text, and table cells by `id`; locales without an entry inherit the shared wording. A localized entry can also specify its own `view` — for instance, 紅樓夢 opens its Chinese editions in whole-book mode while opening Joly's English translation, which is much heavier to paint whole, one chapter at a time (`"en": { "view": { "canvasScope": "chapter" } }`).
+- **Chapter lists (`chapters` and `markdown`).** Version 2 manifests provide `chapters` as either an ordered array of `{ title, file }` objects or a map from locale tag to chapter list; version 1 manifests with a single `markdown` file (or locale-to-file map) remain supported, though the Sandbox always exports version 2. When choosing a locale, the Sandbox matches in order: exact tag (case-insensitive), same language and script (`zh-TW` matches `zh-Hant` before `zh-Hans`), same language in another script (`zh-TW` falls back to bare `zh`), the preset's own `locale`, and finally the first entry. Only that locale's chapter files are fetched. If a chapter omits `title`, the Sandbox derives it from the file's first level-1 heading.
+- **Resource dimensions and resolution.** `width` and `height` are optional for `svg` and `bitmap` resources; when omitted, they are read directly from the file on load. Bitmaps may also record `resolution` (their natural print ppi) and `fileResolution` (the resolution declared inside the image file, read on load when `layout.bitmapResolution` is `'file'`).
+- **Vector PDF print masters (`pdfFile`).** Available on `svg` resources to point to a single-page PDF of the same artwork (typically the original Illustrator or vector export). The PDF exporter embeds that page verbatim — preserving fonts, gradients, and colour spaces — while the canvas and HTML previews continue using the SVG. Single-ink mode ignores `pdfFile` because recolouring operates on SVG markup, and a missing PDF simply drops the print master without dropping the figure. Editing the SVG source in the resource detail panel detaches the print master (since it no longer matches the edited markup) so subsequent PDF exports use the edited SVG; use **Restore the original…** in the Books panel to recover it. SVGs without a print master emit as native PDF vector paths whenever they stay within the PDF backend's supported subset (basic shapes, paths, groups, `use`, clip paths, solid fills and strokes, opacity, and `text` / `tspan` runs in loaded custom or Google fonts), and rasterise at 600 dpi otherwise.
+- **Fonts inside SVG text.** SVG `text` elements render in your book's real fonts across every output. Previews and EPUBs embed the referenced faces directly inside the SVG (because an `<img>` cannot inherit page fonts), using uploaded custom families or the matching Fontsource slices for Google fonts; PDF export emits selectable text runs in the same embedded faces. Match the `font-family` string to the exact name shown in the Fonts panel. Individual resources can opt out by setting `"inlineFonts": false` (`svg.inlineFonts`).
+- **Protected SVG editing.** By default, the Sandbox's SVG source editor only permits editing inside tinted text nodes so you can translate or correct labels without breaking geometry. Clicking the lock button in the editor header unlocks the full markup (coordinates, colours, structure); locking it again rescans the text nodes.
+- **Tables (`table.model`).** Uses Postext's `TableModel`: `rows` is a row-major array of cells (`content`, plus optional `colSpan`, `rowSpan`, `isHeader`, `align`, and `verticalAlign`), `headerRowCount` specifies how many leading rows repeat as headers, and `columnWidths` supplies optional relative column weights. `table.styleId` optionally references one of `config.tableStyles`.
+- **Fonts and non-redistributable stand-ins.** Font files persist in IndexedDB under IDs derived from the preset ID and file path, and their families are appended to `config.customFonts` when the preset loads. A missing or malformed `index.json` simply yields no presets rather than throwing an error. When a bundle cannot redistribute a licensed family, list it with `"redistributable": false`, an empty `variants` array, and a `"fallback"` naming an open family of comparable width (since postext 1.42): the Sandbox, CLI, and embedded hosts substitute that stand-in family so line breaks stay close instead of falling back to the default body face.
+- **Live reload via `fingerprint.json`.** `<preset-dir>/fingerprint.json` is optional and, on the development route, **virtual**: when absent on disk, `GET` returns `{ "fingerprint": "<sha1 hex>", "files": <n> }` hashed from file metadata (relative path, mtime, and size up to four levels deep, skipping dotfiles and `node_modules`) with `Cache-Control: no-store`. The Sandbox polls this endpoint to pick up local bundle edits automatically (see [Books panel](/en/docs/sandbox#books-panel)). Static hosts can publish a real `fingerprint.json` with the same shape, or omit it to disable polling.

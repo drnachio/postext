@@ -24,7 +24,7 @@ export function Figure({ title, desc, caption, maxWidth = 760, viewBox, children
           xmlns="http://www.w3.org/2000/svg"
           role="img"
           aria-labelledby={desc ? `${titleId} ${descId}` : titleId}
-          style={{ width: "100%", maxWidth: `${maxWidth / 18}rem`, fontFamily: "var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" }}
+          style={{ width: "100%", maxWidth: `${maxWidth / 18}rem`, fontFamily: "var(--font-sans), system-ui, -apple-system, sans-serif" }}
         >
           <title id={titleId}>{title}</title>
           {desc ? <desc id={descId}>{desc}</desc> : null}

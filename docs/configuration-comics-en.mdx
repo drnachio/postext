@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuration: comics',
   sidebarTitle: 'Comics settings',
-  description: 'The comics settings: the frame and gutters of comic pages, panel styles, lettering, balloon styles and the cast',
+  description: 'Configure comic pages, strips, and spreads: page frames, gutters, panel styles, lettering rules, balloon styles, and character casts.',
   lang: 'en',
   lastUpdated: '2026-10-19',
   readingTime: '7 min',
   order: 18,
   parent: 'configuration',
-  plainSummary: "This page covers the settings for comic pages. You set the frame of the page and the space between panels. You choose the font and the size of the lettering. You define how speech balloons, captions and sound effects are drawn. You can also list the characters, so each one speaks in its own style. The Comics guide explains how to write the pages themselves.",
+  plainSummary: "This reference covers every configuration option for comic pages, strips, and spreads. You can define the page frame, the gutters between panels, and how panel borders and backgrounds are drawn. It also controls book-wide lettering rules along with the appearance of speech balloons, captions, and sound effects. You can register a cast of characters so each speaker gets a consistent voice, color, or typeface. For the Markdown markup used to write comic pages and scripts, see the Comics guide.",
 };
 
 # Configuration: comics
@@ -17,7 +17,9 @@ export const metadata = {
 
 ## Comics
 
-The `comics` property configures comic pages (`:::page`), strips (`:::strip`) and spreads: the frame and the gutters the panels are cut from, the panel styles, the lettering, the balloon styles and the cast. Only documents with comics read it; a document without them lays out exactly as before, and a document with comics and no `comics` section takes the defaults of its language. The markup and the way pages are lettered are explained in [Comics](/en/docs/comics).
+The `comics` object controls everything specific to comic pages (`:::page`), strips (`:::strip`), and spreads: the page frame and panel gutters, panel borders and fills, book-wide lettering conventions, balloon styles, and the cast of characters.
+
+Only documents that actually contain comic blocks read this section. Regular prose books ignore it completely, and a comic document with no `comics` block automatically inherits sensible defaults for its document language. To learn the markup for writing pages, panels, and dialogue, see the [Comics](/en/docs/comics) guide.
 
 ```ts
 const config: PostextConfig = {
@@ -47,86 +49,86 @@ const config: PostextConfig = {
       <td><code>readingDirection</code></td>
       <td><code>'auto' | 'ltr' | 'rtl'</code></td>
       <td><code>'auto'</code></td>
-      <td>The order of the panels in a tier. <code>'auto'</code> reads right to left in a right-to-left document, in a vertical one and in Japanese and Traditional Chinese, and in the direction of <code>artDirection</code> otherwise (Simplified Chinese and Korean included). A page's <code>direction</code> attribute overrides it. With <code>page.binding: 'auto'</code>, a book whose comics read right to left is bound on the right.</td>
+      <td>The order in which panels read across each tier. <code>'auto'</code> reads right-to-left in RTL documents, vertical documents, Japanese, and Traditional Chinese, and otherwise follows <code>artDirection</code> (including Simplified Chinese and Korean). A page's own <code>direction</code> attribute overrides this setting. When <code>page.binding</code> is <code>'auto'</code>, a book with right-to-left comics is automatically bound on the right.</td>
     </tr>
     <tr>
       <td><code>artDirection</code></td>
       <td><code>'ltr' | 'rtl'</code></td>
       <td><code>'ltr'</code></td>
-      <td>The reading direction the art was drawn for: <code>'rtl'</code> for manga.</td>
+      <td>The reading direction the artwork was drawn for—use <code>'rtl'</code> for manga.</td>
     </tr>
     <tr>
       <td><code>mirrorArt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Flip the pictures of a page that reads in the opposite direction to <code>artDirection</code>. A panel keeps its picture as drawn with <code>mirror=false</code>.</td>
+      <td>Flips panel artwork horizontally on pages whose reading direction opposes <code>artDirection</code>. Set <code>mirror=false</code> on an individual panel to keep its artwork unflipped.</td>
     </tr>
     <tr>
       <td><code>frame.margins</code></td>
       <td><code>PageMargins</code></td>
       <td>the page margins</td>
-      <td>Margins of their own for comic pages (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). The panels are cut from the box these margins leave; when unset, from the page's text area.</td>
+      <td>Dedicated margins for comic pages (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Panels are cut from the frame inside these margins; when omitted, they use the page's normal text area.</td>
     </tr>
     <tr>
       <td><code>gutter.horizontal</code></td>
       <td><code>Dimension</code></td>
       <td><code>4mm</code></td>
-      <td>The room between tiers. A page's <code>gutter</code> attribute overrides it.</td>
+      <td>Space between horizontal tiers (rows of panels). Overridden by a page's <code>gutter</code> attribute.</td>
     </tr>
     <tr>
       <td><code>gutter.vertical</code></td>
       <td><code>Dimension</code></td>
       <td><code>2mm</code></td>
-      <td>The room between panels side by side in a tier.</td>
+      <td>Space between side-by-side panels within the same tier.</td>
     </tr>
     <tr>
       <td><code>panel</code></td>
       <td><code>PanelStyleConfig</code></td>
       <td>see below</td>
-      <td>The default panel style.</td>
+      <td>Default style applied to every panel.</td>
     </tr>
     <tr>
       <td><code>panelStyles</code></td>
       <td><code>NamedPanelStyleConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Named panel styles, picked with <code>:::page&#123;style=…&#125;</code> or <code>::panel&#123;style=…&#125;</code>. Each has an <code>id</code>, an optional <code>name</code> (editor UIs only) and the fields of a panel style; unset fields follow <code>panel</code>.</td>
+      <td>Named panel styles applied via <code>:::page&#123;style=…&#125;</code> or <code>::panel&#123;style=…&#125;</code>. Each entry requires an <code>id</code>, accepts an optional <code>name</code> (for editor UIs only), and supports every panel style field; omitted fields inherit from <code>panel</code>.</td>
     </tr>
     <tr>
       <td><code>lettering</code></td>
       <td><code>LetteringConfig</code></td>
       <td>see below</td>
-      <td>The face, size and house rules of every balloon of the book.</td>
+      <td>Book-wide typeface, size, and typographic rules shared by all balloons.</td>
     </tr>
     <tr>
       <td><code>balloonStyles</code></td>
       <td><code>BalloonStyleConfig[]</code></td>
       <td>the nine built-in styles</td>
-      <td>Balloon styles by kind. The built-in ones are always there; an entry with one of their ids changes it, an entry with a new id adds a style laid over <code>speech</code>.</td>
+      <td>Balloon style definitions by ID. The nine built-in styles are always available: reusing a built-in <code>id</code> customizes that style, while a new <code>id</code> defines a custom style inheriting from <code>speech</code>.</td>
     </tr>
     <tr>
       <td><code>cast</code></td>
       <td><code>ComicCastMember[]</code></td>
       <td><code>[]</code></td>
-      <td>The characters (see <a href="#cast">Cast</a>).</td>
+      <td>Character definitions for the book (see <a href="#cast">Cast</a>).</td>
     </tr>
     <tr>
       <td><code>runningHeads</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Print the running heads and folios on comic pages. When off, a comic page holds only panels, and its number still counts.</td>
+      <td>Prints running heads and folios on comic pages. When <code>false</code>, comic pages show only panels, though their page numbers still advance.</td>
     </tr>
     <tr>
       <td><code>viewerLeaf</code></td>
       <td><code>ComicViewerLeafConfig</code></td>
       <td>unset</td>
-      <td>For hosts whose pages are not leaves: lays comic pages out on a print leaf (<code>width</code>, <code>height</code>, <code>margins</code>) scaled to <code>fitWidth</code> px (and at most <code>fitHeight</code> px tall) at the top of the page. The Sandbox's HTML viewer sets it; it is never saved with a document.</td>
+      <td>For host environments whose pages are not print leaves: lays comic pages onto a virtual print leaf (<code>width</code>, <code>height</code>, <code>margins</code>) scaled to <code>fitWidth</code> px (and at most <code>fitHeight</code> px tall) at the top of the page. Set automatically by the Sandbox HTML viewer and never saved with a document.</td>
     </tr>
   </tbody>
 </table>
 
 ### Panel styles
 
-`comics.panel` and each entry of `comics.panelStyles`:
+`comics.panel` sets the baseline appearance for every panel in the book, while each entry in `comics.panelStyles` defines a reusable variant—for flashbacks, night sequences, or borderless bleeds—inheriting any fields you leave unset.
 
 <table>
   <thead>
@@ -142,50 +144,50 @@ const config: PostextConfig = {
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>1pt</code></td>
-      <td>Border width; <code>0</code> draws none. The border is stroked on the panel's outline.</td>
+      <td>Stroke thickness along the panel outline; set <code>0</code> to draw no border.</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>black</td>
-      <td>Border colour (palette-linkable).</td>
+      <td>Panel border color (can link to a palette entry).</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Corner radius of a rectangular panel, clamped to half its shorter side. A panel cut by a slanted line keeps sharp corners.</td>
+      <td>Corner radius for rectangular panels, clamped to half the shorter side. Panels sliced by slanted gutters always keep sharp corners.</td>
     </tr>
     <tr>
       <td><code>borderStyle</code></td>
       <td><code>'solid' | 'rough' | 'none'</code></td>
       <td><code>'solid'</code></td>
-      <td>A clean line, a hand-drawn line that wobbles a little (seeded from the panel, so the same on every build), or none.</td>
+      <td>Draws a crisp geometric border, a subtly hand-drawn wobbly line (seeded per panel so builds stay deterministic), or no border at all.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>white</td>
-      <td>The fill under the picture: the colour of an empty panel and of the bands around a picture shown whole.</td>
+      <td>Background fill behind the artwork—visible inside empty panels and in the letterbox bands around images fitted with <code>contain</code>.</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'cover' | 'contain'</code></td>
       <td><code>'cover'</code></td>
-      <td><code>cover</code> crops the picture to fill the panel, never into its safe area; <code>contain</code> shows it whole.</td>
+      <td><code>cover</code> scales and crops the image to fill the panel without cutting into its safe area; <code>contain</code> shows the entire image uncropped.</td>
     </tr>
     <tr>
       <td><code>bleed</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Panels in this style run past the frame to the trim and the bleed on every side that touches the frame.</td>
+      <td>Extends panels in this style past the page frame to the trim edge and bleed zone on every side that meets the frame.</td>
     </tr>
   </tbody>
 </table>
 
 ### Lettering
 
-`comics.lettering` sets every balloon of the book. There is one size: a balloon style can scale it (`fontScale`), and text is never shrunk to fit a balloon.
+Consistent lettering scale is what makes a comic page read effortlessly. `comics.lettering` defines one baseline text size and house style for the entire book: individual balloon styles can scale it proportionally via `fontScale`, and Postext never shrinks text to cram it into a tight balloon.
 
 <table>
   <thead>
@@ -201,92 +203,92 @@ const config: PostextConfig = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>by language</td>
-      <td>The lettering face. Unset: <code>Comic Neue</code>; <code>Zen Antique</code> in Japanese, <code>Noto Sans SC</code> in Simplified Chinese, <code>LXGW WenKai TC</code> in Traditional Chinese, <code>Playpen Sans Arabic</code> in Arabic, Persian and Urdu, <code>Comic Relief</code> in Greek and Cyrillic (<code>defaultComicFont(locale)</code>).</td>
+      <td>Base lettering typeface. When unset, Postext selects a language-appropriate default via <code>defaultComicFont(locale)</code>: <code>Comic Neue</code> for Latin scripts, <code>Zen Antique</code> for Japanese, <code>Noto Sans SC</code> for Simplified Chinese, <code>LXGW WenKai TC</code> for Traditional Chinese, <code>Playpen Sans Arabic</code> for Arabic, Persian, and Urdu, and <code>Comic Relief</code> for Greek and Cyrillic.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>7.5pt</code></td>
-      <td>The size of balloon text. Comics are usually lettered at 7 to 9 pt on the printed page.</td>
+      <td>Baseline size of balloon text. Printed comics are typically lettered between 7 and 9 pt.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number</code></td>
       <td><code>1.15</code></td>
-      <td>Distance between lines, a multiple of the size. Left at the default, vertical, Chinese and Japanese balloons take 1.5 and Arabic ones 1.45.</td>
+      <td>Line spacing as a multiple of <code>fontSize</code>. When left at the default, vertical, Chinese, and Japanese balloons automatically widen to 1.5, and Arabic balloons to 1.45.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>black</td>
-      <td>Text colour.</td>
+      <td>Default text color for all balloons.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Set all the lettering bold or italic. Chinese, Japanese and Arabic lettering is never slanted.</td>
+      <td>Renders all lettering in bold or italic. Chinese, Japanese, and Arabic lettering is never slanted.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Extra room between letters; <code>em</code> is relative to the text size. Never applied to Arabic. It does not change the glyphs: ligatures stay.</td>
+      <td>Extra tracking between letters; <code>em</code> values are relative to the balloon's font size. Never applied to Arabic, and never breaks existing ligatures.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'auto' | 'horizontal' | 'vertical'</code></td>
       <td><code>'auto'</code></td>
-      <td><code>'auto'</code> letters Japanese and Traditional Chinese, and any document set in vertical writing, in vertical columns, and everything else horizontally. A script line's <code>vertical</code> or <code>horizontal</code> flag sets that line otherwise (see <a href="/en/docs/comics#lettering">Comics › Lettering</a>).</td>
+      <td><code>'auto'</code> sets Japanese, Traditional Chinese, and vertical documents in vertical columns, and everything else horizontally. Individual script lines can override this with the <code>vertical</code> or <code>horizontal</code> flag (see <a href="/en/docs/comics#lettering">Comics › Lettering</a>).</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>All capitals, the classic look of American and European lettering. Scripts without case are left as they are.</td>
+      <td>Sets dialogue in all caps—the classic look of American and European comics. Unicameral scripts without case are unaffected.</td>
     </tr>
     <tr>
       <td><code>dropFinalStop</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Leave out the full stop that ends a balloon (<code>。</code> in manga). <code>'auto'</code>: in Japanese and Chinese only.</td>
+      <td>Omits a trailing period at the end of a balloon (such as <code>。</code> in manga). <code>'auto'</code> enables this for Japanese and Chinese only.</td>
     </tr>
     <tr>
       <td><code>doubleDash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Letter an em dash as <code>--</code>, a habit of American lettering.</td>
+      <td>Renders em dashes as <code>--</code>, following traditional American comic lettering practice.</td>
     </tr>
     <tr>
       <td><code>inset</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5mm</code></td>
-      <td>Room kept between a balloon and its panel's border. A caption butted to the border ignores it.</td>
+      <td>Clearance kept between a balloon and its panel border. Captions set flush against the border (<code>butt: true</code>) ignore this margin.</td>
     </tr>
     <tr>
       <td><code>joinSameSpeaker</code></td>
       <td><code>'butt' | 'connector' | 'none'</code></td>
       <td><code>'butt'</code></td>
-      <td>Two balloons in a row from the same speaker: bodies merged into one outline, linked by a narrow neck, or kept apart. A script line asks for its own with <code>join</code> or <code>join=false</code>.</td>
+      <td>Controls how consecutive balloons from the same speaker connect: merged directly into one outline (<code>'butt'</code>), linked by a narrow bridge (<code>'connector'</code>), or kept separate (<code>'none'</code>). A script line can override this with <code>join</code> or <code>join=false</code>.</td>
     </tr>
     <tr>
       <td><code>maxColumnChars</code></td>
       <td><code>number</code></td>
       <td><code>8</code></td>
-      <td>Vertical lettering: the most characters in one column of a balloon. Sound effects break after five.</td>
+      <td>Maximum number of characters per column in vertical lettering. Sound effects wrap after five characters.</td>
     </tr>
     <tr>
       <td><code>strictPlacement</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>A balloon reshaped to fit its panel does not split a Chinese word to do so: each word that its preferred shape keeps whole and its new lines would cut costs more than a balloon read out of order, so the placement first moves the balloon or changes the order. Japanese lettering, broken by phrases, is not touched. <code>false</code> letters as postext 1.27 did; a document saved before 1.28 that holds a comic is read with <code>false</code>.</td>
+      <td>Prevents reshaped balloons from splitting Chinese words to squeeze into a panel. Any split that breaks a word kept intact in the balloon's preferred shape carries a higher penalty than reading order, so layout moves the balloon or reorders candidates first. Japanese lettering (broken by phrases) is unaffected. Set <code>false</code> to restore Postext 1.27 behavior; documents containing comics saved prior to 1.28 default to <code>false</code>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Balloon styles
 
-Each entry of `comics.balloonStyles` is laid over the built-in style of the same id (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), or over `speech` for a new id. The defaults below are those of `speech`; the [Comics page](/en/docs/comics#balloon-styles) lists what each built-in style changes. Lengths in `em` are relative to the balloon's text size.
+Each entry in `comics.balloonStyles` overlays one of the nine built-in styles (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`) when you reuse its `id`, or extends `speech` when you introduce a new `id`. The defaults below belong to `speech`; see the [Comics page](/en/docs/comics#balloon-styles) for how each built-in style varies from it. All `em` lengths scale relative to the balloon's own text size.
 
 <table>
   <thead>
@@ -302,194 +304,194 @@ Each entry of `comics.balloonStyles` is laid over the built-in style of the same
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>required</td>
-      <td>The word a script line names the style with: <code>ben&#123;whisper&#125;: …</code> or <code>style=whisper</code>.</td>
+      <td>Identifier referenced in script lines, such as <code>ben&#123;whisper&#125;: …</code> or <code>style=whisper</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Human-readable name, for editor UIs only.</td>
+      <td>Human-readable label shown in editor interfaces only.</td>
     </tr>
     <tr>
       <td><code>shape</code></td>
       <td><code>'oval' | 'rounded' | 'rectangle' | 'cloud' | 'burst' | 'wavy' | 'electric' | 'none'</code></td>
       <td><code>'oval'</code></td>
-      <td>The outline around the text. <code>'none'</code> sets the text straight on the picture.</td>
+      <td>Outline drawn around the text. <code>'none'</code> places lettering directly over the artwork.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>white</td>
-      <td>Balloon fill.</td>
+      <td>Interior fill color of the balloon.</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
       <td><code>ColorValue</code></td>
       <td>black</td>
-      <td>Outline colour.</td>
+      <td>Stroke color of the balloon outline.</td>
     </tr>
     <tr>
       <td><code>strokeWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.6pt</code></td>
-      <td>Outline width.</td>
+      <td>Thickness of the balloon outline.</td>
     </tr>
     <tr>
       <td><code>dash</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>A dashed outline (a whisper).</td>
+      <td>Draws a dashed outline, commonly used for whispers.</td>
     </tr>
     <tr>
       <td><code>double</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>A double outline.</td>
+      <td>Draws a double-lined outline.</td>
     </tr>
     <tr>
       <td><code>wobble</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Hand-drawn wobble of the outline, 0 to 1, seeded from the balloon so it never changes between builds.</td>
+      <td>Hand-drawn irregularity along the outline, from 0 to 1. Seeded from the balloon so builds remain identical.</td>
     </tr>
     <tr>
       <td><code>roundness</code></td>
       <td><code>number</code></td>
       <td><code>2.2</code></td>
-      <td>The superellipse exponent of an oval: 2 is an ellipse, higher values are squarer.</td>
+      <td>Superellipse exponent for oval balloons: 2 produces a true ellipse, while higher values square off the sides.</td>
     </tr>
     <tr>
       <td><code>burstPoints</code></td>
       <td><code>number</code></td>
       <td><code>14</code></td>
-      <td>The spikes of a burst; <code>0</code> counts them from the perimeter.</td>
+      <td>Number of spikes on a burst balloon; <code>0</code> derives the spike count automatically from the perimeter.</td>
     </tr>
     <tr>
       <td><code>burstDepth</code></td>
       <td><code>number</code></td>
       <td><code>0.22</code></td>
-      <td>The depth of a burst's spikes, a fraction of the body's radius.</td>
+      <td>Depth of a burst's spikes, expressed as a fraction of the balloon body's radius.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.55em</code></td>
-      <td>The air between the text and the outline.</td>
+      <td>Breathing room between the text block and the balloon outline.</td>
     </tr>
     <tr>
       <td><code>aspect</code></td>
       <td><code>number</code></td>
       <td><code>1.6</code></td>
-      <td>The ratio of width to height that line breaking aims for in the text block (horizontal lettering).</td>
+      <td>Target width-to-height ratio that the line breaker aims for in horizontal lettering.</td>
     </tr>
     <tr>
       <td><code>tail</code></td>
       <td><code>'curved' | 'wedge' | 'bubbles' | 'zigzag' | 'none'</code></td>
       <td><code>'curved'</code></td>
-      <td>The tail.</td>
+      <td>Pointer style connecting the balloon to its speaker.</td>
     </tr>
     <tr>
       <td><code>tailWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.9em</code></td>
-      <td>The width of the tail where it leaves the outline.</td>
+      <td>Width of the tail where it joins the balloon outline.</td>
     </tr>
     <tr>
       <td><code>tailReach</code></td>
       <td><code>number</code></td>
       <td><code>0.55</code></td>
-      <td>How far the tail reaches toward its speaker, a fraction of the gap from the outline to the mouth.</td>
+      <td>How far the tail extends toward the speaker, as a fraction of the distance from the outline to the target anchor.</td>
     </tr>
     <tr>
       <td><code>target</code></td>
       <td><code>'mouth' | 'head'</code></td>
       <td><code>'mouth'</code></td>
-      <td>What the tail points at: the anchor's mouth, or its head (thought balloons).</td>
+      <td>Which speaker anchor the tail aims at: <code>'mouth'</code> for spoken dialogue or <code>'head'</code> for thought balloons.</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'auto' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'top' | 'bottom'</code></td>
       <td><code>'auto'</code></td>
-      <td>Where the balloon goes when its line does not pin a position: placed by the lettering, or at a corner or edge of the panel.</td>
+      <td>Default placement when a script line does not pin coordinates: positioned automatically by the letterer, or anchored to a specific panel corner or edge.</td>
     </tr>
     <tr>
       <td><code>butt</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Set a corner or edge balloon flush against the panel border (captions).</td>
+      <td>Sets a corner- or edge-anchored balloon flush against the panel border—standard for narrative captions.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>the lettering face</td>
-      <td>The face of this style. <code>sfx</code> defaults to the sound-effect face of the language: <code>Bangers</code>, <code>Dela Gothic One</code> in Japanese, Greek and Cyrillic, <code>ZCOOL KuaiLe</code> in Simplified Chinese, <code>LXGW WenKai TC</code> in Traditional Chinese, <code>Lalezar</code> in Arabic (<code>defaultComicSfxFont(locale)</code>).</td>
+      <td>Typeface for this style. The built-in <code>sfx</code> style automatically selects a language-appropriate display face via <code>defaultComicSfxFont(locale)</code>: <code>Bangers</code> for Latin scripts, <code>Dela Gothic One</code> for Japanese, Greek, and Cyrillic, <code>ZCOOL KuaiLe</code> for Simplified Chinese, <code>LXGW WenKai TC</code> for Traditional Chinese, and <code>Lalezar</code> for Arabic.</td>
     </tr>
     <tr>
       <td><code>fontScale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>The text size, a multiple of the lettering size.</td>
+      <td>Size multiplier relative to <code>comics.lettering.fontSize</code>.</td>
     </tr>
     <tr>
       <td><code>bold</code>, <code>italic</code></td>
       <td><code>boolean</code></td>
       <td>the lettering's</td>
-      <td>Bold or italic text.</td>
+      <td>Overrides bold or italic styling for this balloon type.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>the lettering's</td>
-      <td>Text colour.</td>
+      <td>Text color for this style.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td>the lettering's</td>
-      <td>All capitals for this style.</td>
+      <td>Sets all capitals for this style.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>the lettering's</td>
-      <td>Extra room between letters.</td>
+      <td>Extra tracking between letters for this style.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'center' | 'start'</code></td>
       <td><code>'center'</code></td>
-      <td>Line alignment inside the balloon.</td>
+      <td>Horizontal alignment of lines inside the balloon.</td>
     </tr>
     <tr>
       <td><code>halo</code></td>
       <td><code>Dimension</code></td>
       <td>none</td>
-      <td>The width of an outline drawn around the letters, so the text reads over the picture (sound effects).</td>
+      <td>Thickness of a protective outline stroked behind the letters so sound effects and unboxed text stay legible over detailed art.</td>
     </tr>
     <tr>
       <td><code>haloColor</code></td>
       <td><code>ColorValue</code></td>
       <td>white</td>
-      <td>The colour of the halo.</td>
+      <td>Color of the text halo.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Rotation in degrees, clockwise. A line's <code>rotate</code> attribute wins.</td>
+      <td>Clockwise rotation in degrees. Overridden by a script line's own <code>rotate</code> attribute.</td>
     </tr>
     <tr>
       <td><code>skew</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Lean of the letters in degrees, applied before <code>rotate</code>: positive forward like italic, negative back. Text written on an object seen in perspective (a sign, a book cover) follows its top edge with <code>rotate</code> and its sides with <code>skew</code>. A line's <code>skew</code> attribute wins.</td>
+      <td>Slant angle in degrees, applied before <code>rotate</code>: positive leans forward like italic, negative leans back. To match perspective on an angled sign or book cover, align the top edge with <code>rotate</code> and the vertical sides with <code>skew</code>. Overridden by a line's <code>skew</code> attribute.</td>
     </tr>
   </tbody>
 </table>
 
 ### Cast
 
-Each entry of `comics.cast` describes a character:
+Registering your characters in `comics.cast` connects each speaker key in your script to a display name—used in HTML output, reflowable EPUBs, and editor interfaces—and lets you give specific characters their own signature balloon style, color, fill, or typeface.
 
 <table>
   <thead>
@@ -505,50 +507,50 @@ Each entry of `comics.cast` describes a character:
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>required</td>
-      <td>The speaker key of the script and of the pictures' anchors.</td>
+      <td>Speaker key used in comic scripts and artwork anchor definitions.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>The name printed before the character's lines in the HTML output and the reflowable EPUB, and shown in editors.</td>
+      <td>Display name printed before the character's dialogue in HTML and reflowable EPUB exports, and shown in editors.</td>
     </tr>
     <tr>
       <td><code>balloonStyle</code></td>
       <td><code>string</code></td>
       <td><code>speech</code></td>
-      <td>The style of the character's lines that do not name one.</td>
+      <td>Default balloon style for lines by this character that do not specify one explicitly.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>the style's</td>
-      <td>Text colour of the character's balloons.</td>
+      <td>Default text color for this character's balloons.</td>
     </tr>
     <tr>
       <td><code>fill</code></td>
       <td><code>ColorValue</code></td>
       <td>the style's</td>
-      <td>Fill of the character's balloons.</td>
+      <td>Default background fill for this character's balloons.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>the style's</td>
-      <td>The face of the character's balloons.</td>
+      <td>Default typeface for this character's balloons.</td>
     </tr>
   </tbody>
 </table>
 
-A line's own `color` and `font` win over the cast, and the cast over the balloon style. Every comic colour may be a palette entry, which follows the palette like any linked colour.
+Style overrides cascade from most specific to most general: a script line's own `color` and `font` override the cast entry, and the cast entry overrides the balloon style. Every comic color accepts a palette entry, so linked colors update automatically whenever you change the book's palette.
 
 ```ts
 const resolved = resolveComicsConfig(config.comics, 'ja');
-// => every field filled; Zen Antique and Dela Gothic One as the faces
+// => every field populated; Zen Antique and Dela Gothic One selected as faces
 
 const minimal = stripComicsDefaults(config.comics, 'ja');
-// => undefined when everything is a default
+// => undefined when every value matches the locale defaults
 
-const shout = pickBalloonStyle(resolved, 'shout'); // the built-in shout with the book's changes
-const night = pickPanelStyle(resolved, 'night');   // a named panel style, else the default panel
+const shout = pickBalloonStyle(resolved, 'shout'); // built-in shout merged with book overrides
+const night = pickPanelStyle(resolved, 'night');   // named panel style, falling back to default panel
 ```

@@ -3,23 +3,27 @@
 export const metadata = {
   title: 'Configuración: viudas, huérfanas y equilibrado',
   sidebarTitle: 'Viudas, huérfanas y equilibrado',
-  description: 'Las reglas que mantienen juntas las líneas y los bloques cuando cambian de columna, y los recursos con los que el motor consigue que todas las columnas terminen a la misma altura.',
+  description: 'Cómo evitar líneas sueltas, títulos colgados y finales de párrafo demasiado cortos al saltar de columna o página, y cómo nivela Postext la altura de todas las columnas.',
   lang: 'es',
   lastUpdated: '2026-10-24',
   readingTime: '24 min',
   order: 10,
   parent: 'configuration',
-  plainSummary: "Esta página explica cómo decide Postext dónde termina una columna o una página. Una línea de un párrafo no debe quedarse sola arriba o abajo de una columna, y un título no debe quedarse sin su texto. Estas reglas pueden dejar una columna más corta que las demás. Entonces Postext hace pequeños cambios, en un orden fijo, para que todas las columnas terminen a la misma altura. La página enumera cada regla y cada cambio, y cómo ver cuál se ha usado.",
+  plainSummary: "Aquí verás cómo controla Postext el paso del texto de una columna o una página a la siguiente para que el libro tenga un acabado editorial limpio. Las reglas de cohesión evitan que una línea quede aislada arriba o abajo de una columna, que un título pierda a su párrafo o que un párrafo remate en una palabra suelta. Como proteger esos bloques suele dejar alguna columna más corta, el equilibrado aplica ajustes discretos en un orden de prioridad fijo hasta nivelar todos los pies. Al final aprenderás a consultar qué ajuste intervino exactamente en cada columna.",
 };
 
 # Configuración: viudas, huérfanas y equilibrado
 
+Cuando un texto fluye de una página a otra sin supervisión editorial, aparecen defectos que saltan a la vista enseguida: la última línea de un párrafo abandonada en lo alto de una columna, un subtítulo colgado al pie sin su explicación o dos columnas vecinas que terminan a alturas distintas. Postext resuelve estos problemas automáticamente en dos pasos: primero aplica reglas de cohesión para elegir cortes limpios y, después, nivela las columnas que hayan quedado cortas.
+
+<Illustration name="PageFlowRules" data='{"title":"Antes y después de aplicar control de viudas, huérfanas y equilibrado","desc":"Sin reglas editoriales quedan títulos colgados, líneas sueltas y columnas desiguales; Postext mantiene unidos los bloques y nivela la altura.","caption":"Postext evita títulos colgados, líneas sueltas y columnas cojas sin que tengas que añadir saltos manuales.","beforeTitle":"Sin control de flujo","afterTitle":"Con las reglas de Postext","widowBadge":"Viuda arriba","orphanBadge":"Título colgado","unbalancedBadge":"Columnas cojas","balancedBadge":"Columnas niveladas","keepBadge":"Título unido al párrafo"}' />
+
 
 ## Huérfanas, viudas, líneas cortas y reglas de cohesión
 
-Consulta [Separación silábica y justificación](/es/docs/justification) para entender cómo funcionan los deméritos que hay detrás. Esta sección es la referencia de las claves de `bodyText` que los controlan.
+Para entender cómo funcionan internamente las penalizaciones o deméritos que guían estas decisiones, consulta [Separación silábica y justificación](/es/docs/justification). En esta sección tienes la referencia completa de las propiedades de `bodyText` que las gobiernan.
 
-Además de la separación silábica y los límites del espaciado, la configuración del texto base ofrece reglas *blandas* que evitan cortes de párrafo poco afortunados. Todas entran como deméritos en el algoritmo de corte de líneas de Knuth-Plass: inclinan la maquetación hacia cortes limpios, pero nunca imponen una regla estricta. Para desactivar cualquiera de ellas, pon a `0` su valor `*Penalty`.
+Además de la partición de palabras y los márgenes de espaciado, el texto base incorpora reglas *blandas* pensadas para evitar cortes torpes en párrafos y listas. Todas entran como deméritos en el algoritmo de Knuth-Plass: orientan la maquetación hacia cortes elegantes sin bloquear nunca la composición. Si quieres desactivar cualquiera de ellas, basta con poner su `*Penalty` a `0`.
 
 <table>
   <thead>
@@ -35,164 +39,168 @@ Además de la separación silábica y los límites del espaciado, la configuraci
       <td><code>avoidOrphans</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Evita, en lo posible, que un párrafo termine dejando menos de <code>orphanMinLines</code> líneas al principio de la columna siguiente. En una retícula de caracteres (<code>cjk.grid</code>) de la región <code>japan</code>, el valor por defecto es <code>false</code>.</td>
+      <td>Evita, en lo posible, que al partir un párrafo queden menos de <code>orphanMinLines</code> líneas en lo alto de la columna siguiente. En una retícula de caracteres (<code>cjk.grid</code>) de la región <code>japan</code> viene desactivado (<code>false</code>) por defecto.</td>
     </tr>
     <tr>
       <td><code>orphanMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Número mínimo de líneas que deben quedar al principio de la columna siguiente cuando se parte un párrafo. Solo actúa si <code>avoidOrphans</code> es <code>true</code>.</td>
+      <td>Mínimo de líneas que deben abrir la columna siguiente cuando un párrafo se divide. Solo actúa con <code>avoidOrphans: true</code>.</td>
     </tr>
     <tr>
       <td><code>orphanPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Demérito que se suma cuando no se cumple la regla de las huérfanas. Cuanto más alto, más se esfuerza el algoritmo por evitarlas; <code>0</code> desactiva la penalización.</td>
+      <td>Demérito que se añade al infringir la regla anterior. Cuanto mayor sea, con más empeño evitará el algoritmo ese corte; <code>0</code> anula la penalización.</td>
     </tr>
     <tr>
       <td><code>avoidOrphansInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Con <code>true</code>, los elementos de lista también se protegen contra las huérfanas (no solo los párrafos). Solo actúa si <code>avoidOrphans</code> es <code>true</code>.</td>
+      <td>Extiende la misma protección a los elementos de lista, no solo a los párrafos. Requiere <code>avoidOrphans: true</code>.</td>
     </tr>
     <tr>
       <td><code>avoidWidows</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Evita, en lo posible, que un párrafo empiece dejando menos de <code>widowMinLines</code> líneas al pie de la columna en curso. En una retícula de caracteres (<code>cjk.grid</code>), el valor por defecto es <code>false</code>: la página contiene las líneas que cuenta su retícula.</td>
+      <td>Evita, en lo posible, que un párrafo arranque al pie de una columna dejando menos de <code>widowMinLines</code> líneas antes de saltar. En una retícula de caracteres (<code>cjk.grid</code>) es <code>false</code> por defecto para respetar el recuento exacto de líneas de la retícula.</td>
     </tr>
     <tr>
       <td><code>widowMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Número mínimo de líneas que deben quedar al pie de la columna en curso cuando se parte un párrafo. Solo actúa si <code>avoidWidows</code> es <code>true</code>.</td>
+      <td>Mínimo de líneas que deben quedar al pie de la columna actual cuando un párrafo se parte. Solo actúa con <code>avoidWidows: true</code>.</td>
     </tr>
     <tr>
       <td><code>widowPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Demérito que se suma cuando no se cumple la regla de las viudas. <code>0</code> desactiva la penalización.</td>
+      <td>Demérito aplicado al infringir la regla de líneas al pie. Ponlo en <code>0</code> para desactivar la penalización.</td>
     </tr>
     <tr>
       <td><code>avoidWidowsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Con <code>true</code>, los elementos de lista también se protegen contra las viudas. Solo actúa si <code>avoidWidows</code> es <code>true</code>.</td>
+      <td>Aplica también la protección de líneas al pie a los elementos de lista. Requiere <code>avoidWidows: true</code>.</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Qué hacer con una lista corta que queda partida entre dos columnas o páginas, es decir, una lista de hasta <code>shortListMaxItems</code> elementos en el texto corrido, como una de tres elementos repartidos 1 + 2. <code>avoidOrphansInLists</code> y <code>avoidWidowsInLists</code> mantienen juntas las líneas de un mismo elemento; esta regla mantiene juntos los elementos de una misma lista. <code>'allow'</code> parte la lista donde acaba la columna, como cualquier otra. <code>'warn'</code> la compone igual y avisa de cada lista partida (un aviso <code>shortListSplit</code>; véase <a href="/es/docs/configuration-programmatic-usage#avisos-del-documento">Avisos del documento</a>). <code>'avoid'</code> compone la lista entera: si no cabe en lo que queda de columna, pasa a la siguiente, y se lleva consigo los encabezados que tenga justo encima y la línea terminada en dos puntos que la introduce (<code>keepColonWithList</code>). Una lista más alta que una columna vacía se parte como cualquier otra, y se avisa. Las listas que están dentro de un <code>:::callout</code> siguen las reglas de corte del recuadro, y las entradas de <code>:::toc</code> y de <code>:::index</code> no son listas. Desde postext 1.28.</td>
+      <td>Decide qué hacer cuando una lista breve (de hasta <code>shortListMaxItems</code> elementos en el flujo principal, por ejemplo tres elementos partidos 1 + 2) queda dividida entre columnas o páginas. Mientras <code>avoidOrphansInLists</code> y <code>avoidWidowsInLists</code> cuidan las líneas de cada elemento, esta regla mantiene unidos los elementos de la lista entera. Con <code>'allow'</code> se parte normalmente; con <code>'warn'</code> se parte y registra el aviso <code>shortListSplit</code> (consulta <a href="/es/docs/configuration-programmatic-usage#avisos-del-documento">Avisos del documento</a>); con <code>'avoid'</code> la lista pasa íntegra a la siguiente columna si no cabe —llevándose consigo los encabezados inmediatos y la línea con dos puntos de <code>keepColonWithList</code>—. Una lista más alta que una columna vacía se parte inevitablemente y emite aviso. Las listas dentro de <code>:::callout</code> siguen las reglas del recuadro, y <code>:::toc</code> / <code>:::index</code> no cuentan como listas. Disponible desde postext 1.28.</td>
     </tr>
     <tr>
       <td><code>shortListMaxItems</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Número máximo de elementos que puede tener una lista para que <code>shortListSplit</code> la considere corta, contando los de sus listas anidadas. Un número entero, como mínimo 1. Desde postext 1.28.</td>
+      <td>Número máximo de elementos (incluidos los de sublistas anidadas) para que <code>shortListSplit</code> considere corta una lista. Entero mayor o igual que 1. Disponible desde postext 1.28.</td>
     </tr>
     <tr>
       <td><code>avoidRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Evita, en lo posible, que los párrafos terminen con una última línea muy corta, lo que se llama una línea corta (por ejemplo, una sola palabra breve). También en el texto en bandera, con <code>optimalRagged</code>. Un párrafo chino, japonés o coreano no termina en una línea con un único carácter, solo o con los signos de cierre que lo acompañan (孤字): la línea anterior le cede su último carácter si todavía puede justificarse sin pasar del límite de espaciado entre letras. Una línea alineada a la izquierda, a la derecha o centrada también cede el carácter y queda un carácter más corta; con <code>cjk.grid.fullLines</code> (papel de manuscrito) conserva todas sus casillas, y el párrafo puede acabar en un solo carácter.</td>
+      <td>Evita, en lo posible, que un párrafo cierre con una última línea excesivamente corta (por ejemplo, una única palabra breve), también en texto en bandera con <code>optimalRagged</code>. En párrafos chinos, japoneses o coreanos impide que la última línea quede con un único carácter, solo o con puntuación de cierre (孤字): la penúltima línea le cede su último carácter siempre que siga dentro del límite de espaciado (también en texto en bandera o centrado, excepto en papel de manuscrito <code>cjk.grid.fullLines</code>, que rellena todas sus casillas).</td>
     </tr>
     <tr>
       <td><code>runtMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>20</code></td>
-      <td>Umbral para la última línea de un párrafo, contado en espacios entre palabras, no en letras: la línea es corta cuando mide menos de <code>runtMinCharacters × anchoDeEspacioNormal</code> píxeles. En la mayoría de los tipos de letra para texto, un espacio mide entre un cuarto y un tercio de em, más o menos media letra minúscula, así que el valor por defecto, 20, detecta las últimas líneas de menos de 4 a 7 em, es decir, de unas 8 a 12 letras. Para detectar las de menos de unas N letras, ponlo en torno a 2 × N.</td>
+      <td>Umbral mínimo de anchura para la última línea, medido en múltiplos del espacio normal entre palabras: una línea cuenta como corta si mide menos de <code>runtMinCharacters × anchoDeEspacioNormal</code> píxeles. Como un espacio suele medir cerca de media letra minúscula, el valor por defecto (20) protege frente a finales de menos de 4 a 7 em (aproximadamente de 8 a 12 letras). Como regla rápida, usa en torno a <code>2 × N</code> para evitar cierres menores de <em>N</em> letras.</td>
     </tr>
     <tr>
       <td><code>runtPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Penalización equivalente a una <em>badness</em> que se introduce en la fórmula cuadrática de deméritos de Knuth–Plass (en la misma escala que la <em>badness</em> de una línea, que se satura en 10000). <code>0</code> desactiva la penalización.</td>
+      <td>Penalización equivalente a una <em>badness</em> dentro de la fórmula cuadrática de Knuth–Plass (en la misma escala que la <em>badness</em> de línea, acotada en 10000). Con <code>0</code> se desactiva.</td>
     </tr>
     <tr>
       <td><code>gradedRuntPenalty</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Gradúa la penalización según lo corta que se quede la última línea: una última línea de ancho <em>w</em> por debajo del umbral <em>t</em> cuesta <code>runtPenalty × (1 − w / t)</code> en lugar de la penalización entera. Así, un final de dos palabras cuesta menos que uno de una, y el algoritmo baja una palabra cuando una línea de arriba puede cederla («…sallies of» / «our minds.» en lugar de «…sallies of our» / «minds.»). Desactivado por defecto: todas las líneas cortas cuestan lo mismo, y el algoritmo conserva las líneas más apretadas de arriba.</td>
+      <td>Hace la penalización proporcional a lo corta que quede la línea: una última línea de ancho <em>w</em> por debajo del umbral <em>t</em> cuesta <code>runtPenalty × (1 − w / t)</code> en vez de la penalización íntegra. Así, un cierre de dos palabras pesa menos que uno de una sola y el algoritmo tiende a bajar una palabra extra cuando arriba hay margen («…sallies of» / «our minds.» en lugar de «…sallies of our» / «minds.»). Desactivado por defecto, de modo que todas las líneas cortas cuestan igual y se preservan líneas más compactas arriba.</td>
     </tr>
     <tr>
       <td><code>avoidRuntsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Con <code>true</code>, los elementos de lista también reciben la penalización por línea corta. Solo actúa si <code>avoidRunts</code> es <code>true</code>.</td>
+      <td>Aplica también la penalización contra líneas cortas a los elementos de lista. Requiere <code>avoidRunts: true</code>.</td>
     </tr>
     <tr>
       <td><code>tightenRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Si la penalización no ha conseguido evitar una línea corta, compone el párrafo con una línea menos: los espacios entre palabras se estrechan (nunca por debajo de <code>minWordSpacing</code>) y, si con eso no basta, se reduce además un poco el espaciado entre letras. Esa composición más corta se descarta, y la línea corta se queda, si estira una línea justificada más allá de <code>maxWordSpacing</code> (o, si el párrafo ya tiene una línea justificada más abierta, más que esa línea), o si deja en bandera (por encima de 3 veces el espacio normal) más líneas de las que tenía el párrafo. Los espacios del texto en bandera mantienen su ancho, así que ahí solo interviene el espaciado entre letras. Requiere <code>optimalLineBreaking</code> y <code>avoidRunts</code> (y <code>optimalRagged</code> en el texto en bandera).</td>
+      <td>Cuando la penalización por sí sola no basta para eliminar una línea corta, intenta recomponer el párrafo con una línea menos: estrecha los espacios entre palabras (sin bajar de <code>minWordSpacing</code>) y, si hace falta, aplica un ligero ajuste negativo de espaciado entre letras. La versión acortada se descarta —y la línea corta se mantiene— si obliga a estirar alguna línea justificada más allá de <code>maxWordSpacing</code> (o más que la línea ya más abierta del párrafo), o si genera más líneas demasiado sueltas (&gt; 3× el espacio normal) que el original. En texto en bandera los espacios no cambian, así que solo actúa el espaciado entre letras. Requiere <code>optimalLineBreaking</code> y <code>avoidRunts</code> (más <code>optimalRagged</code> en bandera).</td>
     </tr>
     <tr>
       <td><code>maxRuntTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Máximo espaciado entre letras que puede usar ese arreglo, en milésimas de em (la unidad de InDesign: 10 = 0,01 em por carácter), aplicado para estrechar. Con <code>0</code>, el arreglo solo juega con los espacios entre palabras.</td>
+      <td>Tope de ajuste negativo de espaciado entre letras para <code>tightenRunts</code>, en milésimas de em (la misma unidad de InDesign: 10 = 0,01 em por carácter). Con <code>0</code>, el reajuste utiliza únicamente los espacios entre palabras.</td>
     </tr>
     <tr>
       <td><code>slackWeight</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Peso que se aplica al coste cuadrático del «espacio de columna sin usar». Cuanto más alto, más tiende la maquetación a llenar las columnas al máximo; <code>0</code> desactiva por completo esta presión.</td>
+      <td>Peso aplicado al coste cuadrático del espacio desaprovechado al final de la columna. Un valor más alto presiona al motor para apurar mejor cada columna; <code>0</code> elimina esa presión.</td>
     </tr>
     <tr>
       <td><code>keepColonWithList</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Cuando un párrafo termina con dos puntos que introducen directamente una lista, mantiene esa última línea unida a la lista: si, al colocar el párrafo, no queda sitio para que el primer elemento de la lista empiece en la misma columna o página, la última línea (o el párrafo entero, si solo tiene una) pasa a la columna siguiente junto con la lista. Cuánto sitio es suficiente lo decide <code>colonListRoom</code>. Si esta regla obliga a pasar el párrafo entero y justo antes hay en la columna una serie de encabezados, esos encabezados también pasan, para que <code>headings.keepWithNext</code> se siga cumpliendo.</td>
+      <td>Mantiene unida a su lista la última línea de un párrafo terminado en dos puntos: si debajo no queda hueco para que empiece el primer elemento, esa última línea (o el párrafo completo si solo tiene una) salta con la lista a la columna siguiente. El hueco exigido lo marca <code>colonListRoom</code>. Si el párrafo entero tiene que saltar y justo encima hay encabezados en la misma columna, estos también acompañan al párrafo para respetar <code>headings.keepWithNext</code>.</td>
     </tr>
     <tr>
       <td><code>colonListRoom</code></td>
       <td><code>'item' | 'line'</code></td>
       <td><code>'item'</code></td>
-      <td>El sitio que pide <code>keepColonWithList</code> debajo de la línea terminada en dos puntos. <code>'item'</code>: la parte del primer elemento que las reglas de huérfanas y viudas de las listas dejarían al pie de la columna, es decir, una línea si el elemento puede partirse ahí, o el elemento entero si esas reglas lo mantienen unido (por ejemplo, un elemento de dos líneas). <code>'line'</code>: una línea, como hasta postext 1.4; un primer elemento que esas reglas mantienen entero pasa entonces solo a la columna siguiente y deja al pie la línea de los dos puntos. Una configuración guardada antes de <code>configVersion</code> 6, en un libro que introduce una lista con dos puntos, se lee con <code>'line'</code> (véase <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>). Cualquier otro valor se lee como <code>'item'</code>.</td>
+      <td>Espacio mínimo que exige <code>keepColonWithList</code> bajo la línea de los dos puntos. Con <code>'item'</code> pide lo que las reglas de listas permitan dejar al pie (una línea si el primer elemento puede dividirse ahí, o el elemento completo si es indivisible, como uno de dos líneas). Con <code>'line'</code> basta una línea, como hasta postext 1.4, lo que puede dejar la frase introductoria sola al pie si el primer elemento no admite corte. Los documentos anteriores a <code>configVersion</code> 6 con listas introducidas por dos puntos se leen con <code>'line'</code> (consulta <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>). Cualquier otro valor equivale a <code>'item'</code>.</td>
     </tr>
     <tr>
       <td><code>hyphenateAcrossColumns</code></td>
       <td><code>boolean | 'withinPage'</code></td>
       <td><code>true</code></td>
-      <td>Permite que una columna o una página termine en una palabra partida (el <em>Hyphenate Across Column</em> de InDesign). Con <code>false</code>, el párrafo que cruza el cambio de columna se vuelve a cortar para que su última línea en la columna termine en una palabra entera; los espacios entre palabras de las líneas de arriba absorben la diferencia, sin salirse de <code>maxWordSpacing</code> y <code>minWordSpacing</code>. Es una preferencia: si ningún corte dentro de esos límites lo evita, el guion se queda. Se aplica a todos los cambios de columna de un párrafo. El primero, y los siguientes que caen donde termina una columna llena, se resuelven con un único corte nuevo. Un cambio posterior que cae en otro punto (una viuda evitada, una banda cortada a la misma altura) recibe un corte propio a partir de esa columna, que conserva las líneas ya colocadas en las columnas anteriores y solo vuelve a cortar el resto. <code>'withinPage'</code> protege las líneas que cierran una página y ninguna otra: una palabra puede partirse entre dos columnas de la misma página, y la última línea de cada página termina en una palabra entera siempre que los límites lo permitan. Cambia menos líneas que <code>false</code>, y eso importa a partir de tres columnas, donde dos de cada tres finales de columna quedan dentro de la página; con una sola columna, los dos valores dan las mismas líneas. Una columna cierra su página cuando ninguna columna posterior de esa página recibe texto: no lo recibe una columna lateral reservada a los flotantes, ni una columna que haya llenado una tabla o una figura. No afecta al contenido de los recuadros. Con <code>optimalRagged</code>, un párrafo en bandera se vuelve a cortar de la misma forma: sus espacios entre palabras mantienen su ancho, así que solo se mueven los finales de sus líneas. Cada nuevo corte vuelve a medir el párrafo, así que un libro con muchos guiones al pie de columna tarda algo más en maquetarse. Requiere <code>optimalLineBreaking</code>, y <code>optimalRagged</code> en el texto en bandera.</td>
+      <td>Permite terminar una columna o una página en una palabra partida con guion (equivalente al <em>Hyphenate Across Column</em> de InDesign). Si lo pones en <code>false</code>, Postext recompone el párrafo que cruza el salto para cerrar la columna con una palabra entera, absorbiendo la diferencia en el espaciado de las líneas previas sin rebasar <code>minWordSpacing</code> ni <code>maxWordSpacing</code> (si es imposible dentro de esos límites, conserva el guion). Funciona en todos los cambios de columna del párrafo: el primero y los cortes regulares se resuelven de una vez, y un salto posterior irregular (por una viuda evitada o una banda nivelada) recompone solo el resto preservando las líneas ya asentadas. Con <code>'withinPage'</code> solo protege el cierre de cada <strong>página</strong>, permitiendo guiones entre columnas internas de la misma página —ideal con tres o más columnas; con una sola columna equivale a <code>false</code>—. Una columna cierra página cuando ninguna columna posterior recibe texto (por ejemplo, si la columna siguiente es lateral de flotantes o está llena por una figura). No afecta a recuadros; en bandera con <code>optimalRagged</code> solo ajusta finales de línea sin tocar espacios. Reevaluar párrafos supone algo más de cómputo en libros con muchos guiones al pie. Requiere <code>optimalLineBreaking</code> (y <code>optimalRagged</code> en bandera).</td>
     </tr>
     <tr>
       <td><code>paragraphContainerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td><code>'collapse'</code></td>
-      <td>El espacio que queda bajo un contenedor <code>:::paragraphs</code> que termina en un párrafo, entre ese párrafo y el bloque siguiente (véase <a href="/es/docs/configuration-styles#el-contenedor-paragraphs">El contenedor <code>:::paragraphs</code></a>). <code>'collapse'</code>: el mayor de estos valores: el <code>spaceBetween</code> del estilo, su <code>marginBottom</code> y la separación entre párrafos del texto que rodea al contenedor (una línea si hay <code>paragraphSpacing</code>; dentro de un recuadro, la del recuadro), combinado con el espacio que el bloque siguiente reserva por encima, igual que entre dos párrafos del texto corrido: un encabezado bajo una bibliografía queda separado de ella por su propio <code>marginTop</code>, no por ese margen más la separación entre entradas. <code>'add'</code>: como hasta postext 1.4, bajo la última línea se pone solo el espacio del estilo, antes del ajuste a la rejilla; debajo se suma el espacio que el bloque siguiente reserva por encima, y la separación entre párrafos no cuenta, así que el párrafo que sigue al contenedor podía quedar más pegado a él que a cualquier otro. Una configuración guardada antes de <code>configVersion</code> 8 que declara algún estilo de párrafo, en un libro que tiene uno de estos contenedores, se lee con <code>'add'</code> (véase <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>). En los dos casos, un <code>marginBottom</code> negativo sube el bloque siguiente. Un estilo de párrafo puede fijar su propia regla para sus contenedores (<code>containerSpacing</code>, desde postext 1.28).</td>
+      <td>Controla el espacio bajo un contenedor <code>:::paragraphs</code> terminado en párrafo antes del bloque siguiente (consulta <a href="/es/docs/configuration-styles#el-contenedor-paragraphs">El contenedor <code>:::paragraphs</code></a>). Con <code>'collapse'</code> se toma el mayor entre el <code>spaceBetween</code> del estilo, su <code>marginBottom</code> y la separación entre párrafos del entorno (una línea con <code>paragraphSpacing</code>, o la del recuadro si está dentro de uno), fusionándolo con el margen superior del bloque siguiente igual que entre dos párrafos normales: así, un encabezado tras una bibliografía respeta solo su propio <code>marginTop</code> en lugar de sumar ambos márgenes. Con <code>'add'</code> (comportamiento hasta postext 1.4), tras la última línea se aplica únicamente el espacio del estilo antes de ajustar a rejilla y luego se suma el margen superior del bloque siguiente, sin contar la separación entre párrafos. Los documentos anteriores a <code>configVersion</code> 8 con estilos de párrafo y contenedores se leen con <code>'add'</code> (consulta <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>). En ambos modos, un <code>marginBottom</code> negativo acerca el bloque siguiente. Cada estilo de párrafo puede definir su propio <code>containerSpacing</code> desde postext 1.28.</td>
     </tr>
     <tr>
       <td><code>paragraphStylesInBoxes</code></td>
       <td><code>'box' | 'document'</code></td>
       <td><code>'box'</code></td>
-      <td>Qué toman dentro de un recuadro la fuente, el tamaño, el interlineado, los pesos y el color que un estilo de párrafo deja sin fijar (desde postext 1.52, #1119). <code>'box'</code>: el texto del recuadro, así un estilo que solo fija <code>textAlign</code> sirve igual para un recuadro con serifa que para uno de palo seco; un campo que el estilo fija se conserva. <code>'document'</code>: el texto del documento, como hasta postext 1.51. Una configuración guardada antes de <code>configVersion</code> 17 que declara un estilo de párrafo se lee con <code>'document'</code> (consulta <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>).</td>
+      <td>Indica de dónde hereda un estilo de párrafo usado dentro de un recuadro las propiedades que deje sin definir: fuente, tamaño, interlineado, pesos y color (desde postext 1.52, #1119). Con <code>'box'</code> hereda del propio recuadro —así un estilo que solo fija <code>textAlign</code> sirve igual en un recuadro con serifa y en uno de palo seco—, conservando cualquier propiedad declarada en el estilo. Con <code>'document'</code> hereda del texto del documento, como hasta postext 1.51. Los documentos guardados antes de <code>configVersion</code> 17 que declaran estilos de párrafo se leen con <code>'document'</code> (consulta <a href="/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior">Paquetes escritos por postext 1.4 o anterior</a>).</td>
     </tr>
   </tbody>
 </table>
 
-**Sobre las líneas cortas.** Una línea corta (*runt*, en inglés) es la última línea de un párrafo cuando es demasiado breve para parecer una línea de texto de verdad: normalmente, una o dos palabras cortas abandonadas al final del párrafo. Como la comprobación compara el ancho en píxeles de la línea con el ancho del espacio normal, `runtMinCharacters` se adapta automáticamente al cuerpo de la letra en uso. Una palabra corta que visualmente mide más que `runtMinCharacters × anchoDeEspacio` no plantea problema; una palabra más estrecha (o que de verdad está sola) recibe la penalización. El umbral cuenta espacios entre palabras, que miden más o menos la mitad que una letra: el valor por defecto, 20, equivale a una última línea de unas 8 a 12 letras. Todas las líneas cortas cuestan la penalización entera, así que, entre dos finales por debajo del umbral, el algoritmo conserva las líneas más apretadas de arriba; `gradedRuntPenalty`, en cambio, valora cada final según lo que le falta, y gana el más largo. Para quien sienta curiosidad matemática: con el `runtPenalty` por defecto de 1000, evitar una línea corta se impone a cualquier otra solución que exija estirar los espacios entre palabras hasta un factor de r≈2,15, aproximadamente.
+**Sobre las líneas cortas.** En tipografía se llama línea corta (o *runt* en inglés) a la última línea de un párrafo cuando resulta demasiado breve para sostener el cierre visual: habitualmente una o dos palabras escuetas al final del párrafo. Como Postext compara el ancho real en píxeles de esa línea con el ancho del espacio normal, `runtMinCharacters` se adapta automáticamente al cuerpo de letra que estés usando.
 
-**Blandas, no estrictas.** Ninguna de estas reglas puede *impedir* un corte: el motor siempre produce una maquetación. Son deméritos: el algoritmo pondera en una única optimización global la *badness* (lo mal que queda cada línea), el coste de la separación silábica, la regularidad entre clases de ajuste y estas penalizaciones estructurales, y elige el conjunto de cortes con el menor coste total. Si necesitas una garantía más firme, sube la penalización; si un documento concreto se lee mejor con una penalización más suave, bájala.
+Un espacio entre palabras mide aproximadamente media letra minúscula, de modo que el valor por defecto (`20`) detecta cierres por debajo de unas 8 a 12 letras: una palabra larga que supere `runtMinCharacters × anchoDeEspacio` no se penaliza, mientras que una breve sí. Sin `gradedRuntPenalty`, todas las líneas cortas reciben la misma penalización completa, por lo que entre dos cierres breves el algoritmo prefiere mantener más compactas las líneas superiores; con `gradedRuntPenalty: true`, en cambio, la penalización disminuye cuanto más se acerca el cierre al umbral, favoreciendo el final más largo. Si te interesa la matemática detrás del valor por defecto: `runtPenalty: 1000` hace que evitar una línea corta prevalezca sobre soluciones que exijan estirar los espacios hasta aproximadamente un factor de *r* ≈ 2,15.
+
+**Reglas blandas, nunca bloqueantes.** Ninguna de estas opciones puede impedir que un documento se componga: Postext siempre entrega una maquetación válida. Todas actúan como pesos dentro de una optimización global que equilibra la calidad del espaciado (*badness*), los guiones, la uniformidad entre líneas consecutivas y estas penalizaciones estructurales para elegir el camino de menor coste total. Si un libro necesita mayor rigor, sube las penalizaciones; si prefieres más flexibilidad, redúcelas.
 
 
 ## Equilibrado de columnas
 
-Las editoriales esperan que todas las columnas empiecen en la parte superior de la página y terminen a ras de su pie. Las reglas de corte (la protección contra huérfanas y viudas, los encabezados unidos a su texto, las figuras que no se pueden partir) dejan, de forma natural, columnas cortas, con una o más líneas vacías de la rejilla base al final. Con el equilibrado activado, el motor hace lo que haría un maquetista y aplica sus palancas por orden de prioridad editorial:
+En una maquetación editorial cuidada, todas las columnas de una página deben arrancar en la misma cabeza y terminar a ras en el pie. Sin embargo, al aplicar reglas sanas —proteger viudas y huérfanas, mantener cada título unido a su texto o no partir figuras— es inevitable que algunas columnas acaben una o varias líneas cortas.
 
-1. **Un recuadro que cierra la columna**: un recuadro que termina una columna corta baja exactamente el espacio que queda bajo su pie, de modo que su borde inferior cae en la última línea de la rejilla de la página, a la altura de la última línea de la columna de al lado. Ocupa ese espacio aunque sea menor que una línea, siempre que nada pase a otra columna. Por defecto actúa antes que cualquier otra palanca y se queda con todo el hueco, así que un recuadro que comenta el párrafo de encima puede acabar varias líneas por debajo de él; con `closingBox: 'last'`, los encabezados, los finales de lista y las demás palancas de espacio toman antes las líneas enteras, y el recuadro solo lo que quede, y con `closingBox: 'off'` el recuadro no se mueve nunca.
-2. **Imágenes con zona segura**: una imagen con zona segura (`Resource.safeArea`; véase [Formato del documento › Zona segura](/es/docs/document-format-resources#zona-segura)) colocada en línea en la columna corta, o como flotante en su cabeza o en su pie y solo sobre esa columna, crece en líneas enteras de la rejilla, recortada dentro de su zona segura, hasta llenar la columna o hasta que el recorte alcanza la zona segura. Una imagen más alta no deja ningún hueco en la página, así que esta palanca actúa antes de añadir ningún espacio; un flotante en la cabeza de una columna, en una página o una banda cuyas columnas mantienen la cabeza a la misma altura (véase más abajo), no crece. Se registra como `flexFigure`. No tiene ajuste propio: solo crece una imagen cuyo recurso define una zona segura.
-3. **Encabezados**: se añaden líneas enteras de la rejilla al margen superior de los encabezados de la columna corta. Cuando hacen falta varias líneas y la columna contiene varios encabezados, las líneas se reparten entre ellos, y siempre recibe más el encabezado más importante (un `h2` recibe más que un `h3`). Los encabezados situados justo al principio de una columna nunca reciben espacio adicional, para que las columnas sigan empezando en la parte superior de la página, salvo un encabezado que va justo debajo de una figura o una tabla que encabeza su columna en una página que continúa en la siguiente: el espacio va sobre ese encabezado, debajo de la figura. De este modo, un encabezado toma como mucho `maxLinesBeforeLoose` líneas (dos por defecto) antes de que se prueben las palancas siguientes, y las demás, hasta `maxLinesPerHeading`, solo cuando esas ya no tienen nada más que dar.
-4. **Finales de lista**: cuando los encabezados no pueden absorber todo el hueco, se añade una línea de la rejilla donde termina una lista o enumeración (el espacio tras una lista se lee con naturalidad), con un máximo por lista.
-5. **Bajo fórmulas, recuadros y figuras**: después se añade una línea de la rejilla bajo una fórmula en bloque o un recuadro tras el que continúa el texto (`stretchAfterDisplays`; se lee como un margen del propio elemento), y bajo una figura o una tabla que encabeza la columna (`stretchAfterFloats`, con el máximo que fija `maxLinesAfterFloat`).
-6. **Párrafos aflojados**: como último recurso, un párrafo de la columna se vuelve a cortar con una línea más (el `\looseness=+1` de TeX); se elige el párrafo más largo, para que el espacio adicional entre palabras se reparta sin que se note. Esta solución solo se acepta si todas las líneas quedan **por debajo de `bodyText.maxWordSpacing`**: el gris tipográfico nunca supera el límite que ya hayas configurado. Requiere `bodyText.optimalLineBreaking`.
+Con el equilibrado activado, Postext reproduce el oficio de un maquetista profesional y aplica una serie de palancas siguiendo un orden estricto de prioridad editorial:
 
-En una retícula de caracteres (`cjk.grid`; véase [Composición china › La retícula de caracteres](/es/docs/chinese-layout#la-retícula-de-caracteres)), cada carácter ocupa una casilla de un cuadratín de ancho, y cada línea, un paso de la retícula, que también es la rejilla base. Allí el equilibrado está desactivado por defecto, igual que en el texto vertical: una página compuesta línea a línea sobre una retícula, como la que pide la GB/T 9704 (22 líneas de 28 caracteres), deja corta la columna que sale corta. Si la configuración fija `enabled: true`, las palancas respetan la retícula: los encabezados, los finales de lista, las fórmulas en bloque y las figuras toman líneas enteras de la retícula, de modo que el texto de debajo se desplaza por filas enteras, y `gridLines: 'off'` deja fuera esas palancas para las normas que no tienen ninguna fila vacía que ceder. Un párrafo chino o japonés solo gana una línea si ningún hueco entre dos de sus caracteres se ensancha más de `maxTracking`, y sus letras no reciben espaciado adicional: una línea a la que le falta un carácter tiene que repartir un cuadratín entre sus huecos, mucho más que los 0,01 em por defecto, así que, en una retícula de casillas enteras, la palanca de los párrafos aflojados casi nunca encuentra nada. El recuadro que cierra una columna y las imágenes con zona segura quedan, por diseño, fuera de la retícula y funcionan como en cualquier otra página.
+1. **Recuadro que cierra la columna.** Si una columna corta termina en un recuadro, este desciende exactamente el espacio libre que queda debajo para que su borde inferior caiga sobre la última línea de la rejilla, alineado con la columna vecina (incluso si el ajuste es menor que una línea, siempre que nada salte a otra columna). Por defecto actúa en primer lugar y absorbe todo el hueco, lo que podría separar un recuadro varias líneas del párrafo que comenta; con `closingBox: 'last'`, las palancas de líneas enteras actúan antes y el recuadro solo absorbe el resto, y con `closingBox: 'off'` no se desplaza nunca.
+2. **Imágenes con zona segura.** Si la columna corta contiene una imagen en línea con zona segura (`Resource.safeArea`; consulta [Formato del documento › Zona segura](/es/docs/document-format-resources#zona-segura)) —o un flotante superior o inferior limitado a esa sola columna—, la imagen crece en líneas enteras de rejilla recortándose dentro de su zona segura hasta completar la columna o agotar el margen de recorte. Como ensanchar una foto no introduce blancos artificiales, esta palanca precede a cualquier ajuste de espaciado (se registra como `flexFigure` y no requiere activar nada aparte de definir la zona segura). Eso sí, un flotante en cabeza de columna nunca crece cuando la página o banda mantiene todas las cabezas alineadas.
+3. **Espacio sobre encabezados.** Se añaden líneas enteras de rejilla al margen superior de los encabezados de la columna corta. Si hay varios títulos y faltan varias líneas, el espacio se reparte dando prioridad a los encabezados de mayor jerarquía (un `h2` recibe más que un `h3`). Los títulos que abren la columna en cabeza de página nunca bajan, para no romper la alineación superior —con la única excepción de un encabezado situado justo bajo una figura o tabla superior en una página que continúa en la siguiente, donde el espacio se inserta entre la figura y el título—. Cada título toma primero hasta `maxLinesBeforeLoose` líneas (2 por defecto) antes de ceder el turno a las palancas siguientes, y solo llega hasta `maxLinesPerHeading` si aquellas no bastan.
+4. **Finales de lista.** Si el hueco persiste, se añade una línea de rejilla tras el cierre de una lista o enumeración (donde el ojo percibe el respiro con total naturalidad), respetando el límite por lista.
+5. **Bajo fórmulas, recuadros y flotantes superiores.** A continuación se puede añadir una línea de rejilla bajo una fórmula en bloque o un recuadro seguidos de texto (`stretchAfterDisplays`), y bajo una figura o tabla en cabeza de columna (`stretchAfterFloats`, hasta `maxLinesAfterFloat`).
+6. **Párrafos aflojados.** Como último recurso, Postext recompone un párrafo de la columna con una línea adicional (el `\looseness=+1` de TeX), empezando por el párrafo más largo para que el espacio extra se diluya de forma imperceptible. Esta palanca solo se acepta si todas las líneas resultantes permanecen **por debajo de `bodyText.maxWordSpacing`**: el gris tipográfico nunca empeora más allá de tu límite. Requiere `bodyText.optimalLineBreaking`.
 
-La última columna de una página solo se equilibra si la página continúa de forma natural en la siguiente: es normal que la última página de un capítulo termine corta. En una página así, y en una banda de cierre cortada a la misma altura por `trailing`, las cabezas de las columnas también se mantienen a la misma altura: no se añade ninguna línea bajo una figura o una tabla que encabece una de sus columnas (la palanca de los flotantes), y un encabezado o un recuadro que abre una columna bajo esa figura se queda en su cabeza, diga lo que diga `stretchAfterFloats`. Lo mismo ocurre con el encabezado que va justo debajo de una apertura `span: 'page'`, en la columna de esa apertura. Así, ninguna columna empieza más abajo que la de al lado solo para igualar los pies.
+**Equilibrado en retículas de caracteres CJK.** En una retícula de caracteres (`cjk.grid`; consulta [Composición china › La retícula de caracteres](/es/docs/chinese-layout#la-retícula-de-caracteres)), cada glifo ocupa una casilla cuadrada de un cuadratín y cada línea coincide con un paso de la rejilla. Por defecto, el equilibrado viene desactivado tanto en retículas de caracteres como en texto vertical, ya que normas estrictas como GB/T 9704 (22 líneas de 28 caracteres) prefieren dejar corta una columna antes que alterar la cadencia de filas. Si activas `enabled: true`, las palancas respetan la retícula añadiendo únicamente filas completas (y puedes usar `gridLines: 'off'` si la norma no admite ninguna fila vacía extra). En cuanto a los párrafos aflojados, un párrafo chino o japonés solo gana una línea si ningún espacio entre caracteres supera `maxTracking` (0,01 em por defecto), algo casi imposible cuando falta un cuadratín entero, por lo que rara vez actúa. Los recuadros al pie y las imágenes con zona segura viven fuera de la retícula y operan con normalidad.
 
-Estos ajustes van en `headings.balancing`.
+**Páginas de cierre y alineación superior.** La última columna de una página únicamente se equilibra si el flujo continúa en la página siguiente: es completamente normal que el final de un capítulo termine antes del pie. Tanto en esas páginas de cierre como en las bandas niveladas por `trailing`, las cabezas de las columnas se mantienen estrictamente a la misma altura: no se inserta espacio bajo flotantes superiores, los títulos o recuadros que arrancan bajo esos flotantes no descienden y el encabezado inmediato tras una apertura `span: 'page'` permanece fijo. Ninguna columna bajará su cabeza solo para igualar pies.
+
+Todas las opciones de equilibrado se configuran dentro de `headings.balancing`:
 
 <table>
   <thead>
@@ -208,73 +216,73 @@ Estos ajustes van en `headings.balancing`.
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Si se equilibran los pies de las columnas. Desactivado por defecto en el texto vertical (<code>layout.writingMode: 'vertical-rl'</code>) y en una retícula de caracteres (<code>cjk.grid.enabled</code>, desde postext 1.25); <code>true</code> lo activa también en esos casos.</td>
+      <td>Activa el equilibrado vertical de columnas. Viene desactivado por defecto en escritura vertical (<code>layout.writingMode: 'vertical-rl'</code>) y en retículas de caracteres (<code>cjk.grid.enabled</code>, desde postext 1.25); ponerlo en <code>true</code> lo activa también ahí.</td>
     </tr>
     <tr>
       <td><code>maxLinesPerHeading</code></td>
       <td><code>number</code></td>
       <td><code>4</code></td>
-      <td>Número máximo de líneas de rejilla adicionales que pueden añadirse sobre un mismo encabezado.</td>
+      <td>Máximo de líneas de rejilla adicionales permitidas sobre un mismo encabezado.</td>
     </tr>
     <tr>
       <td><code>maxLinesBeforeLoose</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Líneas de la rejilla que puede tomar un encabezado antes de que se prueben las palancas siguientes: los finales de lista, las fórmulas y los recuadros, las figuras y los párrafos aflojados. El encabezado solo recibe las demás, hasta <code>maxLinesPerHeading</code>, cuando esas ya no tienen nada más que dar; así, una página con un único encabezado no abre cuatro líneas sobre él cuando sus párrafos podrían alargarse una línea. Un valor igual o superior a <code>maxLinesPerHeading</code> da primero todas sus líneas a los encabezados, como hasta postext 1.27; <code>0</code> prueba las demás palancas antes de añadir ninguna línea sobre un encabezado. Desde postext 1.28; los documentos guardados antes conservan el orden anterior (<code>pinLegacyLooseOrder</code>).</td>
+      <td>Líneas de rejilla que un encabezado puede absorber antes de probar las palancas posteriores (finales de lista, fórmulas, recuadros, flotantes y párrafos aflojados). Solo recibe el resto hasta <code>maxLinesPerHeading</code> si aquellas no logran cerrar el hueco, evitando grandes huecos sobre un único título cuando un párrafo puede alargarse una línea sin notarse. Un valor igual o mayor que <code>maxLinesPerHeading</code> da primero todas las líneas a los encabezados (como hasta postext 1.27); <code>0</code> prueba antes las demás palancas. Disponible desde postext 1.28; los documentos antiguos conservan el orden anterior (<code>pinLegacyLooseOrder</code>).</td>
     </tr>
     <tr>
       <td><code>stretchAfterLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permite líneas de rejilla adicionales donde termina una lista, cuando los encabezados no pueden absorber todo el hueco.</td>
+      <td>Permite añadir líneas de rejilla al final de una lista cuando los encabezados no bastan para nivelar la columna.</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterList</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Número máximo de líneas de rejilla adicionales tras el final de una misma lista.</td>
+      <td>Máximo de líneas de rejilla añadidas tras el final de una misma lista.</td>
     </tr>
     <tr>
       <td><code>stretchAfterDisplays</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permite añadir, en la columna corta y después de la palanca de los finales de lista, una línea de la rejilla bajo una fórmula en bloque y bajo un recuadro: el bloque siguiente baja una línea. Con <code>false</code>, el espacio bajo las fórmulas y los recuadros es el que fijan sus propios márgenes; el hueco pasa a las palancas siguientes, y la columna termina corta si no lo cierran. Desde postext 1.28.</td>
+      <td>Permite añadir, tras los finales de lista, una línea de rejilla debajo de una fórmula en bloque o de un recuadro para bajar el bloque siguiente. Con <code>false</code> se respetan estrictamente sus márgenes y el hueco pasa a las palancas posteriores. Disponible desde postext 1.28.</td>
     </tr>
     <tr>
       <td><code>stretchAfterFloats</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permite añadir líneas de la rejilla, después de la palanca de los finales de lista, bajo una figura o una tabla que encabeza la columna corta (un flotante superior), para que el texto de debajo baje en lugar de que la columna termine corta. Nunca en una página que no continúa en la siguiente (la última página de un capítulo) ni en una banda de cierre cortada a la misma altura por <code>trailing</code>: ahí las cabezas de las columnas se mantienen a la misma altura y la última columna puede terminar una línea más corta. El primer bloque bajo la figura puede ser la continuación de un párrafo empezado en la página anterior: baja igualmente, tanto como la línea que las reglas de corte dejaron libre al pie de la columna (una línea que la regla de las viudas dejó vacía, o un espacio entre párrafos sin sitio para el texto que sigue). Con <code>false</code>, el texto queda justo debajo de la figura. Bajo un flotante que ocupa varias columnas, las columnas bajan todas o ninguna; véase <code>stretchAfterWideFloats</code>.</td>
+      <td>Permite añadir líneas de rejilla bajo una figura o tabla situada en cabeza de una columna corta (flotante superior), incluso si el primer bloque inferior continúa un párrafo de la página previa. Nunca actúa en páginas finales de capítulo ni en bandas niveladas por <code>trailing</code>, donde las cabezas deben quedar alineadas. Con <code>false</code>, el texto se pega directamente al margen del flotante. Para flotantes que cruzan varias columnas, consulta <code>stretchAfterWideFloats</code>.</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterFloat</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Número máximo de líneas de rejilla adicionales bajo un mismo flotante superior.</td>
+      <td>Máximo de líneas de rejilla adicionales bajo un mismo flotante superior.</td>
     </tr>
     <tr>
       <td><code>stretchAfterWideFloats</code></td>
       <td><code>'flush' | 'always'</code></td>
       <td><code>'flush'</code></td>
-      <td>Bajo una figura o una tabla que ocupa dos o más columnas de texto. Con <code>'flush'</code>, una columna solo baja bajo ella si todas las columnas de texto que hay bajo el flotante reciben las mismas líneas, de modo que sus cabezas siguen a la misma altura, o si esas líneas dejan la columna a ras; no se añade una línea que bajaría la cabeza de una columna y la dejaría corta igualmente, y el hueco pasa a los párrafos aflojados. <code>'always'</code> estira esa columna como bajo cualquier otro flotante, como hasta postext 1.27. Cualquier otro valor se lee como <code>'flush'</code>. Desde postext 1.28; los documentos guardados antes conservan <code>'always'</code> (<code>pinLegacyWideFloatStretch</code>).</td>
+      <td>Comportamiento bajo figuras o tablas que abarcan dos o más columnas. Con <code>'flush'</code>, una columna solo baja si todas las columnas bajo el flotante reciben el mismo desplazamiento —manteniendo alineadas sus cabezas— o si con ese ajuste la columna ya queda a ras; si bajarla desalinearía las cabezas sin cerrar el pie, el hueco se deriva a los párrafos aflojados. Con <code>'always'</code> se estira igual que bajo un flotante de una columna (comportamiento hasta postext 1.27). Cualquier otro valor equivale a <code>'flush'</code>. Disponible desde postext 1.28; los documentos previos conservan <code>'always'</code> (<code>pinLegacyWideFloatStretch</code>).</td>
     </tr>
     <tr>
       <td><code>looseParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Último recurso: vuelve a cortar párrafos de una columna corta con una línea más cada uno, sin superar <code>bodyText.maxWordSpacing</code>.</td>
+      <td>Último recurso: recompone párrafos de una columna corta con una línea extra cada uno, respetando siempre el límite <code>bodyText.maxWordSpacing</code>.</td>
     </tr>
     <tr>
       <td><code>maxLooseParagraphs</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Cuántos párrafos de una misma columna corta pueden alargarse una línea, empezando por los más largos.</td>
+      <td>Número máximo de párrafos que pueden alargarse una línea en una misma columna corta, empezando por los más largos.</td>
     </tr>
     <tr>
       <td><code>trackParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Si el espacio entre palabras no basta para ganar la línea, el párrafo corrido puede recibir además el menor espaciado positivo entre letras con el que se consiga.</td>
+      <td>Si estirar espacios entre palabras no basta para ganar la línea, autoriza añadir el mínimo espaciado positivo entre letras necesario para lograrlo.</td>
     </tr>
     <tr>
       <td><code>maxTracking</code></td>
@@ -286,60 +294,60 @@ Estos ajustes van en `headings.balancing`.
       <td><code>fillShortColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Llena con sus propios párrafos una columna que las reglas de viudas y huérfanas dejaron una línea corta: también los párrafos en bandera pueden ocupar una línea más, uno justificado no puede abrir ninguna línea más que <code>bodyText.maxWordSpacing</code> ni que su propia línea más abierta, y si ninguno gana la línea, uno se compone con una línea menos para que el corte siguiente la recoja. Solo se conserva si las páginas acaban con menos columnas cortas.</td>
+      <td>Intenta rellenar con sus propios párrafos una columna que las reglas de viudas y huérfanas dejaron una línea corta: permite alargar una línea incluso párrafos en bandera, limita los justificados a <code>bodyText.maxWordSpacing</code> (sin superar su línea ya más abierta) y, si ninguno puede alargarse, prueba a acortar un párrafo una línea para que el siguiente corte recoja la línea pendiente. Solo se conserva el cambio si reduce el total de columnas cortas en la página.</td>
     </tr>
     <tr>
       <td><code>shrinkListSpacing</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Recupera el espacio fuera de retícula de una lista en una columna cuyo último elemento de lista se queda a una fracción de línea de caber una línea más: primero su margen superior y luego, por igual, el espacio entre sus elementos, solo lo que la línea necesita y cuando las reglas de huérfanas y viudas conservan esa línea. No actúa con notas al pie citadas en las líneas del elemento, en una columna con texto que rodea, ni encima de una lista que abre en la retícula (<code>snapTopToGrid</code>). Desactivado por defecto, para que los documentos ya maquetados conserven sus páginas.</td>
+      <td>Cuando el último elemento de una lista en una columna está a una fracción de línea de hacer sitio a una línea más, comprime mínimamente el espacio fuera de rejilla de la lista: primero su margen superior y después, por igual, el espacio entre elementos, solo lo justo para que entre la línea y siempre que las reglas de huérfanas y viudas la conserven. No actúa si hay notas al pie en esas líneas, rodeos de texto o listas ajustadas por arriba a la rejilla (<code>snapTopToGrid</code>). Desactivado por defecto para no mover páginas en documentos ya cerrados.</td>
     </tr>
     <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Iguala la banda de cierre de cada capítulo y del documento: cuando el flujo termina antes de llenar la página (en una apertura de capítulo, un <code>:::part</code>, un recuadro <code>placement: 'fixed'</code> que cierra el capítulo o el final del documento) con las columnas desiguales, estas se cortan a la misma altura, con un tope de <code>ceil(Σ usado / N / rejilla)</code> líneas para la banda, que se calcula después de que las palancas anteriores hayan resuelto las páginas previas. Así, una bibliografía corta termina a la misma altura en todas las columnas, en lugar de llenar la primera y dejar la última a medias. El corte respeta las reglas que se aplican a una banda sin cortar. Si un bloque que no se puede partir en ese punto (el final de un párrafo que los mínimos de huérfanas y viudas mantienen entero, un recuadro que no se parte) lo sobrepasaría, y perdería sus últimas líneas porque los renderizadores recortan cada columna a su caja, o si un encabezado cerraría una columna y su texto abriría la siguiente (con <code>headings.keepWithNext</code>, el valor por defecto), el corte baja una línea, hasta tres veces, y después se descarta. Un bloque que no puede empezar en las líneas que deja el corte bajo una figura que encabeza una columna (un párrafo necesita ahí su mínimo de huérfanas) pasa a la columna siguiente de la banda, como lo haría desde una columna sin cortar, y la figura queda sola en su columna. Las columnas cuyos pies difieren en una línea de la rejilla o menos se dejan como están: una banda de cierre cuya última columna termina una línea más corta es el final habitual, y cortarla solo movería una línea. El corte se aplica a la banda en la que se midió, igual que el que pide un recuadro a ancho de página a mitad de página. Hasta postext 1.4, cuando el primer texto de la página de cierre se había ofrecido antes a una banda sin sitio para él (una página ocupada entera por un flotante, la banda estrecha que deja un recuadro a ancho de página al pie de la página anterior), el corte se gastaba en esa banda, y la página de cierre dejaba todas sus líneas en la primera columna. Las columnas de anchos distintos (una disposición de columna y media con texto en las dos) se cortan por superficie, ponderando la altura de cada columna por su ancho, porque una línea de la columna estrecha contiene menos texto. Solo actúa cuando <code>enabled</code> es true.</td>
+      <td>Nivela la banda de cierre de cada capítulo y del documento: cuando el texto termina a media página (antes de una apertura de capítulo, un <code>:::part</code>, un recuadro <code>placement: 'fixed'</code> final o el fin del libro) con columnas desiguales, recorta la banda a una altura uniforme de <code>ceil(Σ usado / N / rejilla)</code> líneas, de modo que una bibliografía breve termine equilibrada en todas las columnas. Respeta todas las reglas editoriales: si el tope cortara un bloque indivisible o dejara un encabezado sin su texto (<code>headings.keepWithNext</code>), el corte baja una línea (hasta tres intentos) o se descarta; un bloque que no quepa bajo un flotante superior pasa a la columna siguiente dejando la figura sola. Si la diferencia entre pies ya es de una línea o menos, se deja intacta. En columnas de distinto ancho (columna y media con texto en ambas) el reparto se pondera por superficie. El corte se aplica siempre sobre la banda en la que se midió (hasta postext 1.4 podía consumirse en una banda vacía anterior y dejar todas las líneas en la primera columna). Requiere <code>enabled: true</code>.</td>
     </tr>
     <tr>
       <td><code>trailingStep</code></td>
       <td><code>'lines' | 'grid'</code></td>
       <td><code>'lines'</code></td>
-      <td>La unidad del corte a la misma altura que hace <code>trailing</code> (y del corte que hace <code>beforeSpan</code> detrás de un recuadro que pasa a la página siguiente). <code>'lines'</code>: una banda cuyo texto tiene un interlineado propio (un índice analítico, una lista de referencias, un contenedor en cuerpo pequeño) se corta, y se vuelve a intentar, por líneas enteras de ese interlineado, es decir, la altura que comparten la mayoría de las líneas de la banda, sin contar encabezados ni recuadros. Así, sus columnas terminan con una línea de diferencia como mucho, como las de una banda de texto base. Una banda de texto base, y una que mezcla dos interlineados a partes iguales, se cortan en la rejilla base, como antes. Lo mismo ocurre con una banda cuyas líneas tienen la misma altura pero están separadas por una fracción de línea (referencias con un espacio entre entradas, grupos del índice con un margen puesto a mano): en cada columna, cuatro de cada cinco líneas deben estar a un número entero de líneas unas de otras. <code>'grid'</code>: todo corte es un número entero de líneas de la rejilla base, como hasta postext 1.27; entonces, un corte en la rejilla dejaba entrar una línea de más en una columna de una banda fuera de la rejilla, y un corte fallido bajaba más de una de sus líneas (con columnas de hasta tres líneas de diferencia). Cualquier otro valor se lee como <code>'lines'</code>. Desde postext 1.28; los documentos guardados antes conservan <code>'grid'</code> (<code>pinLegacyTrailingStep</code>).</td>
+      <td>Unidad de paso que usan <code>trailing</code> y <code>beforeSpan</code> al nivelar columnas. Con <code>'lines'</code>, una banda con interlineado propio (un índice analítico, una bibliografía o un bloque en cuerpo menor) se nivela en líneas enteras de su propio interlineado —el mayoritario en la banda, excluyendo títulos y recuadros—, logrando que sus columnas difieran en una línea como máximo. Si la banda usa el texto base, mezcla dos interlineados a partes iguales o intercala espacios fraccionarios entre entradas (menos de 4 de cada 5 líneas separadas por múltiplos enteros), recurre a la rejilla base. Con <code>'grid'</code> se usa siempre la rejilla base, como hasta postext 1.27 (donde las bandas fuera de rejilla podían quedar desniveladas hasta tres líneas). Cualquier otro valor equivale a <code>'lines'</code>. Disponible desde postext 1.28; documentos antiguos conservan <code>'grid'</code> (<code>pinLegacyTrailingStep</code>).</td>
     </tr>
     <tr>
       <td><code>beforeSpan</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Iguala la banda que deja atrás un bloque a ancho de página: cuando un recuadro <code>span: 'page'</code> no cabe bajo las columnas en curso ni siquiera tras un corte a la misma altura, y tiene que pasar a la página siguiente o partirse (<code>calloutStyles[].keepTogether: false</code>), las columnas que interrumpe se cortan a la misma altura (con el mismo tope que recibe una banda de cierre), en lugar de que la primera llene la página y la última termine corta. La página queda como un salto explícito, para que las palancas anteriores no vuelvan a estirar su última columna hasta el pie; el recuadro, o la parte que quepa, queda debajo de las columnas igualadas. Solo actúa cuando <code>enabled</code> es true.</td>
+      <td>Nivela las columnas situadas justo encima de un bloque a ancho completo que no cabe en lo que resta de página: cuando un recuadro <code>span: 'page'</code> debe pasar a la página siguiente o dividirse (<code>calloutStyles[].keepTogether: false</code>), las columnas interrumpidas se igualan con el mismo tope que una banda de cierre y la página se trata como un salto explícito para evitar que la última columna vuelva a estirarse hasta el pie; el recuadro (o su primer fragmento) se coloca debajo de las columnas niveladas. Requiere <code>enabled: true</code>.</td>
     </tr>
     <tr>
       <td><code>closingBox</code></td>
       <td><code>'first' | 'last' | 'off'</code></td>
       <td><code>'first'</code></td>
-      <td>Cuándo toma un recuadro que cierra una columna corta el espacio que hay bajo su pie (la palanca 1, que se registra como <code>trailingCallout</code>). <code>'first'</code>: antes que cualquier otra palanca, como hasta postext 1.4; el recuadro se queda con todo el hueco, aunque sean varias líneas, y los encabezados de encima no reciben nada. <code>'last'</code>: después de las palancas de los encabezados, los finales de lista, las fórmulas y los flotantes, que toman antes las líneas enteras; el recuadro baja con el texto de encima y luego toma solo lo que hayan dejado, normalmente una fracción de línea, de modo que su pie sigue cayendo en la última línea de la rejilla y el recuadro queda cerca del texto que comenta. <code>'off'</code>: nunca; el recuadro conserva el espacio bajo su pie, aunque las demás palancas pueden bajarlo líneas enteras cuando añaden espacio por encima, y la fracción de línea que sobra se queda. En una página de cierre, donde el recuadro es la única palanca que alinea su pie con la columna de al lado, <code>'off'</code> lo deja donde lo puso el flujo. Cualquier otro valor se lee como <code>'first'</code>. Un recuadro que cierra la única columna de texto de su banda (una página de una sola columna que termina antes de tiempo porque su bloque siguiente abre la página siguiente) nunca se mueve: no hay ninguna columna al lado con la que alinearlo (desde postext 1.19).</td>
+      <td>Decide cuándo actúa la palanca 1 (<code>trailingCallout</code>) sobre un recuadro que cierra una columna corta. Con <code>'first'</code> actúa antes que cualquier otra palanca y absorbe todo el hueco disponible (comportamiento hasta postext 1.4). Con <code>'last'</code> actúan primero encabezados, finales de lista, fórmulas y flotantes para absorber las líneas enteras, y el recuadro baja luego solo la fracción restante, manteniéndose cerca del texto que comenta. Con <code>'off'</code> el recuadro no se desplaza nunca (aunque puede bajar líneas enteras arrastrado por palancas superiores, y en una página de cierre se queda donde lo dejó el flujo). Cualquier otro valor equivale a <code>'first'</code>. Desde postext 1.19, en páginas de una sola columna un recuadro final nunca se mueve porque no existe ninguna columna vecina con la que alinearlo.</td>
     </tr>
     <tr>
       <td><code>gridLines</code></td>
       <td><code>'allow' | 'off'</code></td>
       <td><code>'allow'</code></td>
-      <td>En una retícula de caracteres: si pueden actuar las palancas que añaden líneas enteras de la retícula (sobre un encabezado, donde termina una lista, bajo una fórmula en bloque o un recuadro, bajo una figura que encabeza la columna). Estas palancas mantienen cada carácter en su casilla; <code>'off'</code> conviene a las normas que cuentan las líneas de la página, y deja corta la columna. Sin efecto fuera de la retícula. Cualquier otro valor se lee como <code>'allow'</code>. Desde postext 1.25.</td>
+      <td>Exclusivo de retículas de caracteres: controla si pueden intervenir las palancas que añaden filas enteras de retícula (encabezados, finales de lista, fórmulas, recuadros y flotantes). Aunque todas mantienen cada carácter en su casilla, <code>'off'</code> las desactiva para normas que fijan un recuento estricto de filas por página, dejando la columna corta. Sin efecto fuera de la retícula. Cualquier otro valor equivale a <code>'allow'</code>. Disponible desde postext 1.25.</td>
     </tr>
   </tbody>
 </table>
 
 ### Qué palanca actuó
 
-La maquetación registra cada palanca que aplica en el bloque sobre el que la aplica: `block.balancing`, en el VDT que devuelve `buildDocument`. Una hoja de pruebas, un test o un informe pueden explicar así por qué una columna termina a ras, y qué columnas no pudo cerrar ninguna palanca. Los bloques que el equilibrado no ha tocado no tienen `balancing`, y en un documento compuesto con `enabled: false` no lo tiene ninguno.
+Si necesitas auditar tu maquetación —por ejemplo, en una hoja de pruebas, en tests automáticos o en un informe de control de calidad—, Postext anota cada palanca aplicada directamente sobre el bloque afectado en `block.balancing`, dentro del VDT que devuelve `buildDocument`. Los bloques intactos carecen de `balancing`, y con `enabled: false` no aparece en ninguno.
 
-En una retícula de caracteres, el documento indica por qué una columna puede terminar corta: `doc.gridBalancing` es `{ off: true }` cuando el equilibrado está desactivado porque la página va sobre una retícula y la configuración no lo activa, y `{ gridLines: 'off' }` cuando actúa sin las palancas de líneas enteras. Una columna que sigue corta tiene `column.gridRefused`, con las palancas que la retícula le negó (`'looseParagraph'`, cuando un párrafo solo podía ganar su línea sacando sus caracteres de sus casillas, y las palancas de líneas enteras con `gridLines: 'off'`). Ninguno de los dos aparece fuera de la retícula.
+En retículas de caracteres encontrarás además diagnósticos específicos: `doc.gridBalancing` vale `{ off: true }` si el equilibrado quedó apagado automáticamente por la retícula, o `{ gridLines: 'off' }` si se desactivaron las palancas de filas enteras. Cuando una columna sigue corta, `column.gridRefused` enumera qué palancas rechazó la retícula (`'looseParagraph'` si alargar el párrafo habría roto las casillas, o las palancas de líneas enteras con `gridLines: 'off'`). Fuera de una retícula, ninguno de estos dos campos aparece.
 
 ```ts
 interface VDTBalancing {
-  levers: BalanceLever[]; // normalmente una: un párrafo tras una lista puede tomar la línea de final de lista y además ganar una línea
-  spaceAbove: number;     // px que las palancas de espaciado añadieron sobre el bloque (0 si solo actuó looseParagraph o flexFigure)
-  bodyGrowth?: number;    // flexFigure: px que creció la imagen, recortada dentro de su zona segura
-  extraLines?: number;    // looseParagraph: líneas que ganó el párrafo
-  tracking?: number;      // looseParagraph: el tracking con que las ganó, en milésimas de eme (0 = solo con el espaciado entre palabras)
+  levers: BalanceLever[]; // normalmente una: un párrafo tras una lista puede tomar listEnd y además looseParagraph
+  spaceAbove: number;     // px añadidos sobre el bloque por las palancas de espacio (0 si solo actuó looseParagraph o flexFigure)
+  bodyGrowth?: number;    // flexFigure: px de crecimiento de la imagen, recortada dentro de su zona segura
+  extraLines?: number;    // looseParagraph: líneas ganadas por el párrafo
+  tracking?: number;      // looseParagraph: espaciado entre letras usado, en milésimas de em (0 = solo espacios entre palabras)
 }
 type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | 'afterDisplay' | 'afterFloat' | 'looseParagraph';
 ```
@@ -356,42 +364,42 @@ type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | '
     <tr>
       <td><code>trailingCallout</code></td>
       <td>el bloque del marco del recuadro</td>
-      <td>Un recuadro que cierra la columna bajó exactamente el espacio que quedaba bajo su pie (<code>spaceAbove</code>; puede ser una fracción de línea).</td>
+      <td>Desplazó el recuadro que cerraba la columna exactamente el espacio restante bajo su pie (<code>spaceAbove</code>; puede ser una fracción de línea).</td>
     </tr>
     <tr>
       <td><code>flexFigure</code></td>
-      <td>el bloque de la imagen (en línea) o el flotante</td>
-      <td>Una imagen con zona segura se compuso <code>bodyGrowth</code> px más alta, en líneas enteras de la rejilla, recortada dentro de la zona segura. El <code>bodySource</code> del bloque del recurso es la parte que se ve, y <code>bodyFlex.delta</code>, ese mismo crecimiento.</td>
+      <td>el bloque de imagen (en línea) o el flotante</td>
+      <td>Aumentó la altura de una imagen con zona segura en <code>bodyGrowth</code> px (líneas enteras de rejilla), recortada dentro de su zona segura. El fragmento visible queda en <code>bodySource</code> y el crecimiento en <code>bodyFlex.delta</code>.</td>
     </tr>
     <tr>
       <td><code>heading</code></td>
       <td>el encabezado</td>
-      <td>Líneas enteras de la rejilla sobre el encabezado, hasta <code>maxLinesPerHeading</code>.</td>
+      <td>Añadió líneas enteras de rejilla sobre el encabezado, hasta <code>maxLinesPerHeading</code>.</td>
     </tr>
     <tr>
       <td><code>listEnd</code></td>
       <td>el primer bloque tras la lista</td>
-      <td>Una línea de la rejilla donde termina una lista, hasta <code>maxLinesAfterList</code>.</td>
+      <td>Añadió una línea de rejilla al final de la lista, hasta <code>maxLinesAfterList</code>.</td>
     </tr>
     <tr>
       <td><code>afterDisplay</code></td>
       <td>el bloque que sigue a la fórmula o al recuadro</td>
-      <td>Una línea de la rejilla bajo una fórmula en bloque o un recuadro.</td>
+      <td>Añadió una línea de rejilla debajo de una fórmula en bloque o un recuadro.</td>
     </tr>
     <tr>
       <td><code>afterFloat</code></td>
       <td>el primer bloque de la columna</td>
-      <td>Una línea de la rejilla entre una banda de flotantes que encabeza la columna y su texto, hasta <code>maxLinesAfterFloat</code>.</td>
+      <td>Añadió una línea de rejilla entre un flotante superior y el texto siguiente, hasta <code>maxLinesAfterFloat</code>.</td>
     </tr>
     <tr>
       <td><code>looseParagraph</code></td>
       <td>el párrafo</td>
-      <td>El párrafo, vuelto a cortar con <code>extraLines</code> líneas más y con el menor espaciado entre letras que lo consiguió (<code>tracking</code>; <code>block.letterSpacing</code> es el mismo valor en px).</td>
+      <td>Recompuso el párrafo con <code>extraLines</code> líneas adicionales aplicando el mínimo espaciado entre letras necesario (<code>tracking</code>; <code>block.letterSpacing</code> contiene el mismo valor en px).</td>
     </tr>
   </tbody>
 </table>
 
-Los cortes a la misma altura se registran en las columnas que cortan: `column.bandCapped` vale true en todas las columnas cortadas así (la banda que deja un recuadro a ancho de página, una banda de cierre), y `column.trailingCap` marca además la banda de cierre de un capítulo o del documento (`trailing`).
+Por su parte, los cortes de nivelación a la misma altura se registran a nivel de columna: `column.bandCapped` es `true` en cualquier columna recortada para nivelar una banda (ya sea antes de un recuadro a ancho completo o al final de un capítulo), y `column.trailingCap` identifica específicamente las bandas de cierre niveladas por `trailing`.
 
 ```ts
 import { buildDocument } from 'postext';
@@ -408,4 +416,3 @@ for (const page of doc.pages) {
 // página 3, columna 1: heading, heading
 // página 3, columna 2: listEnd, looseParagraph
 ```
-

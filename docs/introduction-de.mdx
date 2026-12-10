@@ -3,125 +3,76 @@
 export const metadata = {
   title: 'Einführung in Postext',
   sidebarTitle: 'Einführung',
-  description: 'Was Postext ist, warum es existiert und welches Problem es löst',
+  description: 'Was Postext ist, warum verlegerischer Satz im Web bisher fehlte und wie die Engine arbeitet',
   lang: 'de',
   lastUpdated: '2026-10-26',
   readingTime: '6 min',
   order: 1,
-  plainSummary: "Postext ist freie Software, die die Seiten von Büchern, Zeitschriften und Berichten im Web gestaltet. Gedruckte Bücher folgen seit Jahrhunderten sorgfältigen Satzregeln: Spalten sind gleich hoch, Bilder stehen nahe beim Text, der sie erwähnt. Webseiten kannten diese Regeln nie, und Postext bringt sie ins Web. Sie schreiben den Text, und Postext setzt jede Zeile, jedes Bild und jede Anmerkung für Sie auf die Seite. Diese Seite erklärt, warum es das Projekt gibt und wie es begann.",
+  plainSummary: "Postext ist eine freie Software, die Bücher, Zeitschriften und Berichte für Web und Druck nach klassischen Satzregeln gestaltet. Gedruckte Bücher folgen seit Jahrhunderten bewährten Prinzipien wie ausgeglichenen Spalten und Abbildungen nahe am zugehörigen Text. Webbrowser kannten solche verlegerischen Regeln bisher nicht – genau hier setzt Postext an. Sie liefern den Text, und die Engine setzt jede Zeile, jede Abbildung und jede Anmerkung automatisch in einen sauberen Satzspiegel. Diese Einführung zeigt, was Postext leistet, warum es entwickelt wurde und wie es seinen Anfang nahm.",
 };
 
 # Einführung in Postext
 
 **Ein programmierbares Satzsystem für das Web.**
 
-Schlagen Sie ein schön gesetztes Buch auf. Achten Sie darauf, wie der Text auf der Seite steht: Spalten
-genau ausgeglichen, Bilder in den Textfluss eingebettet, keine unschönen Lücken, keine einsamen Zeilen
-oben in einer Spalte. Jahrhunderte handwerklicher Erfahrung stecken darin, dass das so selbstverständlich
-wirkt.
+Schlagen Sie ein sorgfältig gesetztes Buch auf und betrachten Sie den Satzspiegel: Die Spalten schließen auf gleicher Höhe ab, Abbildungen fügen sich harmonisch in den Lesefluss, die Abstände atmen ohne unschöne Lücken, und nirgends bleibt eine einzelne Zeile verloren am Spaltenende zurück. In dieser scheinbaren Selbstverständlichkeit stecken fünf Jahrhunderte typografischen Handwerks.
 
-Öffnen Sie nun eine Webseite. Selbst die besten wirken anders. Text prallt gegen Bilder. Spalten laufen
-über oder bleiben halb leer. Fußnoten verschwinden ans Seitenende, statt bei den Wörtern zu bleiben, die
-auf sie verweisen. Das Web hat uns responsives Layout gegeben – aber nie ein *verlegerisches* Layout.
+Öffnen Sie nun eine gewöhnliche Webseite. Selbst bei aufwendig gestalteten Seiten stößt das Layout rasch an Grenzen: Text prallt an Bilder, Spalten laufen über oder brechen halb leer ab, und Fußnoten wandern ans Ende des gesamten Dokuments statt an den Fuß der jeweiligen Seite. Das Web beherrscht responsives Layout – fließende Raster und flexible Container für jede Bildschirmgröße –, aber ein echtes *verlegerisches* Layout hat es nie bekommen.
 
-Postext schließt diese Lücke. Es ist eine Layout-Engine, die Ihre Inhalte entgegennimmt – Markdown-Text
-und deklarierte Ressourcen (Bitmap-Bilder, SVG-Diagramme, Tabellen und Videos), die per Verweis eingebunden
-werden – und dieselben Regeln anwendet wie ein professioneller Setzer: Vermeiden von Waisen und Witwen,
-Spaltenausgleich, Text, der um Hindernisse fließt, bewusst gesetzte Abstände. Das Ergebnis ist eine
-Layoutgeometrie in Verlagsqualität, ausgegeben als Canvas, HTML, PDF, EPUB oder als Buch in 3D.
+Postext schließt diese Lücke. Sie übergeben der Engine Ihren Markdown-Text samt deklarierten Ressourcen (Bitmap-Bilder, SVG-Grafiken, Tabellen und Videos), auf die Sie im Fließtext verweisen. Postext wendet darauf dieselbe Sorgfalt an wie ein erfahrener Buchsetzer: Schutz vor alleinstehenden Zeilen, ausgeglichene Spalten, sauberer Textumfluss um Hindernisse und ein stimmiges Grundlinienraster. Das Ergebnis ist eine satzreife Layoutgeometrie in Verlagsqualität – ausgegeben als Canvas, HTML, PDF, EPUB oder interaktives 3D-Buch.
 
-Grundlage ist [`@chenglou/pretext`](https://github.com/chenglou/pretext): Die Bibliothek misst Text
-ohne DOM, und zwar so schnell, dass all das erst möglich wird.
+Die technische Grundlage bildet [`@chenglou/pretext`](https://github.com/chenglou/pretext): Die Bibliothek misst Text völlig ohne DOM und so schnell, dass ein iterativer Buchsatz in Echtzeit möglich wird.
 
 
 ## Die Kluft zwischen Druck und Web
 
-Seit Jahrhunderten folgen Setzer Regeln, die Text angenehm lesbar machen. Das sind keine ästhetischen
-Vorlieben – es sind hart erarbeitete Grundsätze, über Generationen gedruckter Bücher, Zeitungen und
-Zeitschriften verfeinert:
+Seit Jahrhunderten folgen Setzerinnen und Setzer festen Regeln, damit sich langer Text mühelos erfassen lässt. Das ist keine bloße Geschmackssache – diese Grundsätze wurden über Generationen von Büchern, Zeitungen und Zeitschriften geschliffen:
 
-- Keine Waisen (eine einzelne Zeile eines Absatzes, die allein am Kopf einer Spalte steht).
-- Keine Witwen (eine einzelne Zeile eines Absatzes, die allein am Fuß zurückbleibt).
-- Ausgeglichene Spalten (die Spalten einer Doppelseite sind ungefähr gleich hoch).
-- Text, der um Abbildungen, herausgestellte Zitate und eingesetzte Bilder fließt.
-- Fußnoten an der richtigen Stelle: am Fuß der Spalte, in der auf sie verwiesen wird.
-- Randnoten auf der Höhe des Absatzes, der auf sie verweist.
-- Einheitliche und bewusst gesetzte Abstände um Überschriften, Zitatblöcke und Abbildungen.
-- Eine Silbentrennung, die Gießbäche und einen übermäßig unruhigen Flattersatz vermeidet.
+- **Keine Waisen** – keine einzelne Schlusszeile eines Absatzes bleibt verloren am Kopf der nächsten Spalte zurück.
+- **Keine Witwen** – keine einzelne Anfangszeile eines Absatzes steht isoliert am Fuß einer Spalte.
+- **Ausgeglichene Spalten** – benachbarte Spalten einer Doppelseite schließen auf derselben Höhe ab.
+- **Sauberer Textumfluss** – Fließtext legt sich gleichmäßig um Abbildungen, Zitate und eingesetzte Grafiken.
+- **Fußnoten am rechten Ort** – Anmerkungen stehen am Fuß genau der Spalte, in der auf sie verwiesen wird.
+- **Ausgerichtete Randnoten** – Marginalien sitzen exakt auf Höhe des zugehörigen Absatzes.
+- **Stimmiger vertikaler Rhythmus** – bewusste, gleichmäßige Abstände um Überschriften, Zitatblöcke und Abbildungen halten das Grundlinienraster stabil.
+- **Sorgfältige Silbentrennung** – saubere Worttrennungen verhindern Gießbäche im Blocksatz und einen unruhigen Flattersatz.
 
-Über diese Regeln hinaus zeigen zwei konkrete, messbare Größen, wie weit sich das Web vom Druck entfernt:
+Wie groß der Abstand zwischen Druck und Web bis heute geblieben ist, zeigen bereits zwei messbare Grundgrößen:
 
-- **Zeilenlänge.** Bringhurst gibt den angenehmen Bereich mit **45–75 Zeichen** je Zeile bei einer
-  Spalte an (und **40–50** bei mehreren Spalten); die Barrierefreiheitsrichtlinie
-  [WCAG 1.4.8](https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html) begrenzt sie
-  auf 80. Die meisten Websites lassen Zeilen auf 100, 120 oder mehr Zeichen anwachsen – weit über den
-  Punkt hinaus, an dem das Auge einer Zeile folgen kann, ohne die Stelle zu verlieren.
-- **Zeilenabstand.** Die Tradition empfiehlt **das 1,3- bis 1,5-Fache der Schriftgröße**, und
-  [WCAG 1.4.12](https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html) verlangt, dass Inhalte
-  bei 1,5-fachem oder größerem Zeilenabstand benutzbar bleiben. Der richtige Wert hängt jedoch von der
-  Zeilenlänge ab: Ein Zeilenabstand, der sich bei 50 Zeichen gut liest, wirkt bei 90 eng. Setzer stimmen
-  das eine auf das andere ab; CSS bietet keinen automatischen Weg dazu.
+- **Satzbreite (Zeilenlänge).** Robert Bringhurst empfiehlt für einspaltigen Satz angenehme **45 bis 75 Zeichen** pro Zeile (und **40 bis 50 Zeichen** im mehrspaltigen Satz); die Barrierefreiheitsrichtlinie [WCAG 1.4.8](https://www.w3.org/WAI/WCAG21/Understanding/visual-presentation.html) zieht die Obergrenze bei 80 Zeichen. Viele Websites lassen Zeilen auf 100, 120 oder noch mehr Zeichen ausufern – weit jenseits der Spanne, in der das Auge sicher zum nächsten Zeilenanfang zurückfindet.
+- **Durchschuss (Zeilenabstand).** Klassische Typografie rät zu **dem 1,3- bis 1,5-Fachen der Schriftgröße**, und [WCAG 1.4.12](https://www.w3.org/WAI/WCAG21/Understanding/text-spacing.html) verlangt, dass Inhalte auch beim 1,5-fachen Zeilenabstand lesbar bleiben. Der passende Durchschuss hängt jedoch unmittelbar von der Satzbreite ab: Was bei 50 Zeichen luftig wirkt, erscheint bei 90 Zeichen gedrängt. Im Buchsatz werden beide Werte aufeinander abgestimmt – CSS kennt keine Möglichkeit, sie automatisch zu koppeln.
 
-Und hier stößt CSS an seine Grenzen: Sie bekommen `column-count` und wenig sonst. Keine Kontrolle über
-die Platzierung von Ressourcen, kein Erkennen von Überlauf, keine spaltenübergreifende Vermeidung von
-Waisen und Witwen, keine eingebaute Möglichkeit, Text um ein beliebiges Hindernis fließen zu lassen. Mehrspaltige
-verlegerische Layouts im Web bleiben Handarbeit – statische Entwürfe, die zerbrechen, sobald sich die
-Bildschirmgröße ändert.
+Das mehrspaltige Standard-CSS hört fast dort auf, wo es beginnt: Sie erhalten `column-count` und kaum mehr. Es gibt keine Kontrolle über die Platzierung von Abbildungen, keine Überlauferkennung, keine spaltenübergreifende Regelung für Witwen und Waisen und keinen nativen Textumfluss um beliebige Hindernisse. Anspruchsvolle Mehrspaltigkeit im Web bleibt daher Handarbeit – starre Einzelentwürfe, die bei der kleinsten Änderung des Ansichtsfensters zerfallen.
 
-Responsives Layout gibt es im Web seit über einem Jahrzehnt – Flexbox, Grid, Container, die sich jedem
-Bildschirm anpassen. Was es nie gab, ist responsives *verlegerisches* Layout: eines, bei dem der Inhalt
-klug durch Spalten, um Bilder und an Fußnoten vorbei umbricht und dabei den Regeln folgt, die Text
-*angenehm lesbar* machen.
+Responsives Layout begleitet das Web nun seit über einem Jahrzehnt – Flexbox, Grid und Container passen sich jedem Bildschirm an. Was immer gefehlt hat, ist ein responsives *verlegerisches* Layout: ein Satzsystem, das Texte klug durch Spalten, um Abbildungen und an Fußnoten vorbei umbricht und dabei jene Regeln achtet, die langes Lesen zum Vergnügen machen.
 
 <Illustration name="CssGapVsEditorial" data='{"title": "Die Kluft zwischen CSS-Mehrspaltigkeit und verlegerischem Layout", "desc": "CSS bietet column-count und wenig sonst; verlegerisches Layout braucht die Kontrolle von Waisen und Witwen, Textumfluss um Hindernisse, Spaltenausgleich, die Platzierung von Fußnoten und eine Verfeinerung durch Konvergenz.", "caption": "Was CSS bietet und was verlegerisches Layout tatsächlich verlangt.", "cssTitle": "Was CSS bietet", "cssLead": "column-count", "cssMore": "… und das war’s auch schon.", "cssCons": ["Keine Kontrolle von Waisen und Witwen", "Kein Textumfluss um Hindernisse", "Kein Spaltenausgleich", "Keine Platzierung von Fußnoten", "Keine Konvergenz oder Verfeinerung"], "gap": "die Kluft", "editorialTitle": "Was verlegerisches Layout braucht", "editorialPros": ["Vermeiden von Waisen &amp; Witwen", "Textumfluss um Ressourcen", "Ausgeglichene Spalten", "Platzierung von Fußnoten", "Kontrolle der Silbentrennung", "Verfeinerung durch Konvergenz"], "equals": "= Postext"}' />
 
 
 ## Ein Jahrzehnt auf der Suche nach dem fehlenden Teil
 
-Das Projekt [Content First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293)
-begann 2014 als früher Versuch, die Qualität verlegerischen Layouts ins Web zu bringen. Spaltenbasierte
-Layouts, Experimente mit Textfluss, ein Prototyp nach dem anderen – und immer dieselbe Wand:
-**Ohne genau zu wissen, wie viel Platz ein Text einnehmen wird, lassen sich keine guten
-Layoutentscheidungen treffen.**
+Das Projekt [Content First](https://medium.com/binpar/el-arte-de-maquetar-para-ser-le%C3%ADdo-933be57cb293) trat bereits 2014 an, um echten Buchsatz ins Web zu bringen. Ein Prototyp folgte auf den nächsten – spaltenbasierter Satz, Experimente mit flexiblem Textfluss – und jeder stieß an dieselbe gläserne Decke: **Ohne vorab genau zu wissen, wie viel Raum ein Text einnimmt, lassen sich keine guten Umbruchentscheidungen treffen.**
 
-Das klingt einfach, ist aber das ganze Problem. Jedes Mal, wenn Sie den Browser fragen: „Wie hoch ist
-dieser Absatz bei dieser Breite?“, lösen Sie einen vollständigen Reflow aus. Tun Sie das ein paar hundert
-Mal für ein komplexes mehrspaltiges Dokument, friert die Seite ein. Der Browser war nie für diese Art
-spekulativer Messung gebaut – zehn verschiedene Spaltenbreiten durchprobieren, um die beste zu finden,
-prüfen, wo ein Absatz umbrochen werden soll, testen, ob ein Bild hierher passt oder in die nächste
-Spalte wandern muss.
+Das klingt schlicht, beschreibt aber den eigentlichen Engpass. Jedes Mal, wenn Sie den Browser fragen: „Wie hoch ist dieser Absatz bei dieser Spaltenbreite?“, erzwingen Sie einen vollständigen Reflow des DOM. Stellt ein komplexes mehrspaltiges Dokument diese Frage einige hundert Mal hintereinander, friert die Seite ein. Browser waren schlicht nie für spekulativen Satz gebaut – etwa um zehn verschiedene Satzbreiten durchzutesten, Kandidaten für Absatzumbrüche zu bewerten oder zu prüfen, ob eine Abbildung hier noch Platz findet oder in die nächste Spalte gleiten muss.
 
-Es fehlte ein Weg, Text so schnell zu messen, dass man frei experimentieren kann, ohne den Hauptthread
-zu blockieren. Ein Jahrzehnt lang gab es dieses Werkzeug nicht.
+Was fehlte, war ein Verfahren, Text so rasant zu vermessen, dass die Engine frei ausprobieren kann, ohne den Haupt-Thread zu blockieren. Zehn Jahre lang existierte kein solches Werkzeug.
 
 
 ## Das fehlende Teil
 
-2025 veröffentlichte Cheng Lou [`Pretext`](https://github.com/chenglou/pretext): eine Bibliothek zur
-Textmessung ohne DOM, 300- bis 600-mal schneller als der Reflow des Browsers und pixelgenau in Chrome,
-Safari und Firefox. Sie nutzt die Schriftmetriken des Canvas und reine Arithmetik, um Texthöhe und
-Zeilenumbrüche zu berechnen, ohne je das DOM zu berühren.
+2025 veröffentlichte Cheng Lou [`Pretext`](https://github.com/chenglou/pretext): eine Bibliothek zur Textmessung ganz ohne DOM, 300- bis 600-mal schneller als ein Browser-Reflow und dabei pixelgenau in Chrome, Safari und Firefox. Statt das DOM anzufassen, berechnet sie Zeilenumbrüche und Blockhöhen anhand von Canvas-Schriftmetriken und reiner Arithmetik.
 
-Mit Pretext verschwindet der Engpass, der diese Arbeit zehn Jahre lang blockiert hat. Jetzt lassen sich
-Tausende Textblöcke in Millisekunden messen, zehn verschiedene Spaltenkonfigurationen ausprobieren und
-die beste behalten, und der gesamte Layoutalgorithmus läuft bei jeder Änderung der Fenstergröße, ohne
-den Hauptthread zu blockieren.
+Dieser eine Durchbruch löst den Knoten, der die Entwicklung ein Jahrzehnt lang blockiert hat. Nun lassen sich Tausende Textblöcke in wenigen Millisekunden vermessen, verschiedene Spaltenaufteilungen vergleichen und das gesamte Satzbild bei jeder Fensteränderung neu berechnen – flüssig und ohne den Browser auszubremsen.
 
-Postext ist das, was danach kommt.
+Postext ist der nächste Schritt darauf.
 
 
 ## Pretext + Postext
 
-Die Namen sind mit Absicht gewählt: zwei Hälften desselben Vorgangs. Dass beide getrennt bleiben, ist
-wichtig, denn es sind verschiedene Aufgaben – das eine misst, das andere entscheidet –, und eine
-eigenständige Messung kann jedes Backend nutzen, ohne an verlegerische Regeln gebunden zu sein.
+Die beiden Namen markieren zwei Hälften desselben Arbeitsgangs. Dass Messung und Gestaltung sauber getrennt bleiben, ist bewusste Architektur: Die eine Schicht ermittelt die Geometrie, die andere trifft die typografischen Entscheidungen. So kann jedes Ausgabe-Backend dieselben Messwerte nutzen, ohne an bestimmte Satzregeln gebunden zu sein.
 
-**Pretext** ist das, was geschieht, *bevor* Text platziert wird: messen, wie viel Platz er brauchen wird.
-Ohne DOM, auf Canvas-Basis, nur mit Zahlen.
-
-**Postext** ist das, was *nach* der Messung geschieht: die verlegerischen Entscheidungen. Mit den genauen
-Maßen jedes Textblocks bei jeder Breite entscheidet die Engine, wohin jedes Element kommt: in welche
-Spalte, an welche Position, um welche Ressourcen der Text fließt und nach welchen typografischen Regeln.
+- **Pretext** arbeitet *vor* dem Satz: Es bestimmt rein rechnerisch und auf Canvas-Basis, wie viel Platz jeder Text benötigt – ganz ohne DOM.
+- **Postext** übernimmt *nach* dem Messen: Mit den exakten Maßen jedes Blocks bei jeder Breite legt die Engine den Umbruch fest – welche Spalte, welche Koordinaten, wie der Text um Ressourcen fließt und welche Satzregeln greifen.
 
 ```ts
 import { prepare, layout } from '@chenglou/pretext';
@@ -144,7 +95,7 @@ const html = renderToHtml(vdt);                             // selectable DOM fo
 const pdfBytes = await renderToPdf(vdt, { fontProvider });  // print-ready PDF
 ```
 
-Pretext liefert Ihnen die Maße. Postext liefert Ihnen das Layout.
+Pretext liefert die Maße; Postext komponiert die Seite.
 
 <Illustration name="PretextPostextPipeline" data='{"title": "Pretext misst, Postext entscheidet", "desc": "Pretext liefert eine Textmessung ohne DOM auf Canvas-Basis. Postext nutzt diese genauen Maße, um über Spalte, Position, Textumfluss um Ressourcen sowie die Regeln für Waisen, Witwen und Spaltenausgleich zu entscheiden.", "caption": "Zwei Hälften desselben Vorgangs: Pretext davor, Postext danach.", "pretextTitle": "Pretext", "pretextSubtitle": "messen", "pretextBullets": ["Ohne DOM, auf Canvas-Basis", "300- bis 600-mal schneller als Reflow", "pixelgenaue Zeilenumbrüche"], "bridge": ["genaue", "Maße"], "postextTitle": "Postext", "postextSubtitle": "entscheiden", "postextBullets": ["Welche Spalte, welche Position", "Textumfluss um Ressourcen", "Waisen, Witwen, Ausgleich"]}' />
 
@@ -153,60 +104,29 @@ Pretext liefert Ihnen die Maße. Postext liefert Ihnen das Layout.
 
 ## So funktioniert es
 
-Der Vorgang hat drei Stufen:
+Jede Postext-Publikation durchläuft drei Stufen:
 
-1. **Sie liefern den Inhalt.** Markdown-Text und deklarierte Ressourcen – Bitmap-Bilder,
-   SVG-Diagramme, Tabellen und Videos. Ein `:ref{id="..."}` im Text nummeriert eine Ressource und setzt sie
-   zugleich als Gleitobjekt an den Kopf oder Fuß der Seite, nahe ihrem ersten Verweis – so wie ein
-   Setzer im Druck Abbildungen platziert. Der Inhalt bleibt rein semantisch: Er beschreibt, *was*
-   dargestellt wird, nicht *wie*; Layoutentscheidungen stehen nie fest in der Quelle. Die vollständige
-   Syntax beschreibt der Abschnitt über Ressourcen im Dokument
-   [Dokumentformat](/de/docs/document-format).
+1. **Sie schreiben rein semantischen Inhalt.** Sie verfassen Ihren Text in Markdown zusammen mit deklarierten Ressourcen – Bitmap-Bildern, SVG-Diagrammen, Tabellen und Videos. Ein Verweis `:ref{id="..."}` im Fließtext nummeriert eine Ressource automatisch und setzt sie als Gleitobjekt an den Kopf oder Fuß einer Seite nahe der ersten Erwähnung – genau wie ein Setzer im Buchdruck Abbildungen platziert. Ihre Quelle beschreibt also stets, *was* ausgesagt wird, niemals *wo* etwas stehen muss; Layoutanweisungen verschmutzen das Manuskript nicht. Die vollständige Syntax finden Sie im Abschnitt über Ressourcen unter [Dokumentformat](/de/docs/document-format).
 
-2. **Die Engine trifft die Entscheidungen.** Postext liest den Inhalt ein, ruft Pretext für eine
-   pixelgenaue Textmessung auf, ohne das DOM zu berühren, und führt dann eine Layout-Pipeline in
-   mehreren Durchgängen aus: Spalten ausgleichen, Ressourcen nummerieren und als Gleitobjekte setzen,
-   Witwen und Waisen vermeiden, Grundlinien ausrichten, Abstände verfeinern. Jede Entscheidung folgt der
-   Konfiguration – Seiten- und Layoutgeometrie, Grundtext und Überschriften, dazu `tableStyle` für die
-   Typografie der Tabellenzellen, `captionStyle` für Legenden und `diagramStyle` mit
-   `singleInk`, das SVG-Diagramme in nach Helligkeit abgestufte Tönungen einer einzigen Farbe umfärbt,
-   für den Druck mit nur einer Sonderfarbe. Sie bestimmen die Regeln, die Engine wendet sie an.
+2. **Die Engine übernimmt den Umbruch.** Postext liest das Manuskript ein, lässt Pretext alle Textblöcke ohne DOM pixelgenau vermessen und durchläuft anschließend eine mehrstufige Satz-Pipeline: Spalten ausgleichen, Ressourcen nummerieren und als Gleitobjekte einpassen, Witwen und Waisen verhindern, Zeilen am Grundlinienraster ausrichten und Abstände verfeinern. Jede Entscheidung richtet sich nach Ihrer Konfiguration – von Satzspiegel, Spalten, Grundtext und Überschriften über `tableStyle` für die Tabellentypografie und `captionStyle` für Bildlegenden bis hin zu `diagramStyle` mit `singleInk`, das SVG-Diagramme für den Einfarbendruck nach Helligkeit in Tonwerte einer einzigen Druckfarbe überführt. Sie definieren die Hausregeln; die Engine setzt sie konsequent um.
 
-3. **Sie erhalten ein vollständiges Layout.** Genaue Koordinaten und Maße für jedes Element auf jeder
-   Seite. Renderer übertragen diese Geometrie in das Zielformat – **Canvas** für eine pixelgenaue
-   Bitmap-Vorschau (`renderToCanvas`, `renderPage`), **HTML** für auswählbare Typografie im Web, die auf
-   Größenänderungen reagiert (`renderToHtml`, `renderToHtmlIndexed`), **PDF** für eine druckfertige
-   Ausgabe mit eingebetteten Schriften (`renderToPdf`, aus dem Paket `postext-pdf`), **EPUB 3** für
-   E-Book-Reader (`renderToEpub`, aus `postext-epub`), **SCORM-Pakete**, deren Übungen ihre Ergebnisse
-   an eine Lernplattform melden (`renderToScorm`, aus `postext-scorm`), und ein **Buch in 3D**, dessen Seiten man im
-   Browser umblättert (`createFolioFromDocument`, aus `postext-folio`). Alle Ausgaben werden aus
-   demselben Layout gezeichnet.
+3. **Ein Satzbild speist jedes Zielformat.** Am Ende liegen für jedes Element auf jeder Seite exakte Koordinaten und Maße vor. Spezialisierte Renderer übertragen genau diese Geometrie in das gewünschte Medium:
+   - **Canvas** (`renderToCanvas`, `renderPage`) für eine pixelgenaue Seitenvorschau
+   - **HTML** (`renderToHtml`, `renderToHtmlIndexed`) für auswählbare, reaktionsfähige Web-Typografie
+   - **PDF** (`renderToPdf` aus `postext-pdf`) für druckfertige Ausgaben mit eingebetteten Schriften
+   - **EPUB 3** (`renderToEpub` aus `postext-epub`) für E-Book-Reader
+   - **SCORM** (`renderToScorm` aus `postext-scorm`) für Lernpakete, deren Aufgaben Ergebnisse direkt an ein LMS melden
+   - **3D-Buch** (`createFolioFromDocument` aus `postext-folio`) zum interaktiven Umblättern im Browser
 
 <Illustration name="LayoutProcess" data='{"title": "Layout in drei Stufen", "desc": "Erweitertes Markdown samt Konfiguration geht in die Engine, die eine Layout-Pipeline in mehreren Durchgängen mit eingebauter Pretext-Messung ausführt und gerendertes HTML oder PDF ausgibt.", "caption": "Inhalt hinein, Geometrie heraus – dann im Zielformat gerendert.", "inputTitle": "Erweitertes Markdown", "inputSubtitle": "+ Konfiguration", "parse": "einlesen", "engineTitle": "Postext-Engine", "engineSub1": "mit Pretext-Messung", "engineSub2": "Layout in Durchgängen", "render": "rendern", "outputTitle": "HTML / PDF", "outputSubtitle": "gerenderte Ausgabe"}' />
 
-Einen genauen Blick in das Innere der Engine – den virtuellen Dokumentbaum, die Pipeline in mehreren
-Durchgängen und die Konvergenzschleife – bietet das Dokument [Architektur](/de/docs/architecture). Eine
-vollständige Referenz aller Konfigurationsoptionen – von der Seitengeometrie bis zur Gestaltung von
-Tabellen, Legenden und Diagrammen – finden Sie auf der Seite
-[Konfiguration](/de/docs/configuration). Und um alles live auszuprobieren – einen Texteditor für
-Kapitel, ein Bedienfeld Ressourcen mit Tabelleneditor und Upload von Bildern und SVGs, ein Bedienfeld
-Gestaltung, das jede Einstellung in der Sprache des Verlagswesens zeigt, Live-Vorschauen als Canvas,
-PDF, Folio (3D), HTML und EPUB sowie einen SCORM-Export –, öffnen Sie die [Sandbox](/de/docs/sandbox).
+Möchten Sie tiefer in das Innenleben der Engine einsteigen? Unter [Architektur](/de/docs/architecture) lernen Sie den virtuellen Dokumentbaum, die mehrstufige Satz-Pipeline und die Konvergenzschleife im Detail kennen. Eine vollständige Übersicht aller Einstellungen – vom Satzspiegel bis zur Gestaltung von Tabellen, Legenden und Diagrammen – bietet die Seite [Konfiguration](/de/docs/configuration). Und wenn Sie Postext direkt im Browser ausprobieren möchten – mit Kapitel-Editor, Ressourcenverwaltung samt Tabelleneditor, einem in Verlagssprache gehaltenen Gestaltungsbereich sowie Live-Vorschauen für Canvas, PDF, Folio (3D), HTML, EPUB und SCORM –, öffnen Sie die [Sandbox](/de/docs/sandbox).
 
 
 ## Danksagung
 
-**[Pretext](https://github.com/chenglou/pretext)** von Cheng Lou – die grundlegende Bibliothek zur
-Textmessung, die Postext möglich macht. Ohne pixelgenaue Messung ohne DOM in weniger als einer
-Millisekunde wäre nichts davon praktikabel.
+**[Pretext](https://github.com/chenglou/pretext)** von Cheng Lou – die Textmessbibliothek, die Postext überhaupt erst ermöglicht. Ohne pixelgenaue Messungen ohne DOM im Sub-Millisekundenbereich wäre all dies nicht praktikabel.
 
-**Content First** (~2014) – die ursprüngliche Erkundung hochwertigen verlegerischen Layouts im Web.
-Ein Jahrzehnt, in dem das Projekt gegen Wände lief, lernte, was nicht funktioniert, und die
-Überzeugung gewann, dass dieses Problem eine echte Lösung verdient.
+**Content First** (~2014) – die frühe Entdeckungsreise auf dem Weg zu echtem verlegerischem Satz im Web: ein Jahrzehnt des Ausprobierens, des Scheiterns an Browsergrenzen und der wachsenden Überzeugung, dass das Web ein würdiges Satzsystem verdient.
 
-Postext steht auf Jahrhunderten typografischer Tradition. Die Regeln, die es umsetzt, sind nicht
-erfunden – sie sind aus der Arbeit von Setzern, Typografen und Gestaltern übernommen, die das Handwerk,
-Text lesbar zu machen, verfeinert haben, lange bevor es Bildschirme gab. Von Gutenbergs beweglichen
-Lettern über Tschicholds asymmetrische Typografie bis zu Bringhursts *Elements of Typographic Style*
-entwickelt sich das Handwerk, Text auf einer Seite anzuordnen, seit über fünfhundert Jahren weiter.
-Postext bringt dieses gesammelte Wissen ins Web, wo es bisher auffällig fehlte.
+Vor allem aber steht Postext auf den Schultern von über fünfhundert Jahren typografischer Tradition. Keine dieser Regeln wurde am Reißbrett neu erfunden – sie stammen von Generationen von Stempelschneidern, Setzern und Buchgestaltern, die ihr Handwerk in den Dienst guter Lesbarkeit gestellt haben. Von Gutenbergs beweglichen Lettern über Jan Tschicholds asymmetrische Typografie bis zu Robert Bringhursts *Elements of Typographic Style* ist die Kunst, Text auf eine Seite zu setzen, über ein halbes Jahrtausend gewachsen. Postext bringt diese ruhige, hart erarbeitete Disziplin nun ins Web.

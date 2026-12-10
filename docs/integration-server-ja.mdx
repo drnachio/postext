@@ -3,56 +3,56 @@
 export const metadata = {
   title: '連携：サーバーとパイプライン',
   sidebarTitle: 'サーバーとパイプライン',
-  description: 'ブラウザーの外のPostext：@napi-rs/canvasを使ったNodeでの章のレイアウト、ホストのマークを描き込んだページ画像、またはannotationsSvgで重ねたページ画像、コメントのPDF、各パッケージによるPDF、EPUB、Word、InDesignの書き出し、--jsonを付けたpostextコマンドラインとそのPythonとRustのラッパー、パイプラインでのpostext checkとinfo、ページ割りの記録を持つバンドル、分冊の結合',
+  description: 'ブラウザーの外でPostextを動かすためのリファレンス：@napi-rs/canvasを用いたNodeでの章の組版、注釈付きページ画像やSVGオーバーレイ、コメント入りPDFの作成、PDF・EPUB・Word・InDesignファイルの書き出し、--json対応のCLIおよびPython・Rustラッパーによる自動化、postext checkでのCI検証、レイアウト情報を保持したバンドルの管理と分冊の結合。',
   lang: 'ja',
   lastUpdated: '2026-12-07',
   readingTime: '18分',
   order: 67,
   parent: 'integration',
-  plainSummary: "このページは、本のファイルをWebページの中ではなくサーバーで作る開発者のためのものです。サーバーで章を組み、そのページの画像を保存する方法を示します。画像には、コンテンツシステムの訂正やメモを描き込めます。同じ本からPDF、電子書籍、Wordのファイル、InDesignのファイルを作る方法も示します。端末やスクリプトから同じことをするpostextというプログラムと、本に問題があるときにビルドを止める方法も説明します。",
+  plainSummary: "このページでは、ブラウザーではなくサーバー環境やCIパイプラインでPostextを実行する方法を解説します。Node上でSkiaを使って章を組み、校正用の注釈入りページ画像やコメント付きPDFを作成し、同じ組版結果から印刷用PDF・EPUB・Word・InDesignファイルを書き出す手順を学べます。あわせて、コマンドラインツール「postext」とPython・Rustラッパーを使って、チェックや書き出しを自動化する方法も紹介します。最後に、組版や品質に問題があるときにビルドを自動で止める仕組みと、分冊されたバンドルを一冊にまとめる方法を説明します。",
 };
 
 # サーバーとパイプライン
 
-**エンジンはブラウザーと同じようにNodeでも動きます。コンテンツのパイプラインは章を組み、自分のマークを描いたページ画像を作り、印刷用と電子書籍のファイルを書き出し、`postext check`が問題を見つけたらビルドを止めます。**
+**Postextの組版エンジンは、ブラウザー上とまったく同じようにサーバー環境でも動作します**。制作パイプラインに組み込めば、章の自動組版から注釈入り校正画像の生成、印刷用PDFや電子書籍の書き出し、さらには`postext check`が問題を検出した時点でビルドを自動停止する仕組みまで、一貫して自動化できます。
 
-ブラウザーの外でPostextを動かす方法は二つあります。
+ブラウザーの外でPostextを動かす方法は大きく2つあります。
 
-- **Nodeでライブラリーを使う**。`postext`、`postext/annotate`、`postext-pdf`、`postext-epub`、`postext/word`、`postext-idml`は、エンジンがテキストを測るためのcanvasを手に入れれば、Node（そしてBunとDeno）で動きます。ホストのスクリプトは自分の記録を読み、章を組み、必要なものを書き出します。マーク付きのページ画像、PDF、報告書などです。
-- **`postext`コマンドラインを使う**。システムごとに一つの実行ファイルで、エンジン、各ライター、ページの描画、既定のフォントが入っています。`.postext`バンドル、本のフォルダー、ばらのMarkdownを読み、PDF、HTML、EPUB、ページ画像、Word、IDMLを書き出し、本を検査し、JSONで答えます。PythonとRustのパッケージは同じ実行ファイルを動かします。
+- **Node（およびBun・Deno）でJavaScriptパッケージを使う**：`postext`、`postext/annotate`、`postext-pdf`、`postext-epub`、`postext/word`、`postext-idml`はいずれも、文字計測用のcanvasを用意するだけでヘッドレス環境で動作します。バックエンドのスクリプトからデータベースの原稿を読み出し、章を組んで、注釈入りのページ画像やPDF、独自のQAレポートなどを出力できます。
+- **`postext`コマンドラインツールを使う**：組版エンジン、各種エクスポーター、ページ描画機能、既定フォントを1つにまとめた各OS向けの単体実行ファイルです。`.postext`バンドルや書籍フォルダー、あるいは個別のMarkdownファイルを読み込み、PDF・HTML・EPUB・ページ画像・Word・IDMLを書き出せるほか、書籍の品質検査や構造化JSONレポートの出力も行えます。公式のPythonおよびRustパッケージも、内部ではこの実行ファイルを呼び出しています。
 
 <table>
   <thead>
     <tr>
-      <th>パイプラインに要るもの</th>
-      <th>使うもの</th>
+      <th>パイプラインで実現したいこと</th>
+      <th>おすすめの方法</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>ホストのマークを付けたページ画像、校正の報告書、コメントのPDF</td>
-      <td>Node：<a href="#マーク付きのページ画像">マーク付きのページ画像</a></td>
+      <td>ホスト側の注釈が入った校正用ページ画像、QAレポート、コメント付きPDFの作成</td>
+      <td>Node API：<a href="#マーク付きのページ画像">マーク付きのページ画像</a></td>
     </tr>
     <tr>
-      <td>バンドルやフォルダーから作る、本のPDF、EPUB、Word、IDMLのファイル</td>
-      <td>コマンドライン（<code>postext build</code>）。ホストが本を独自の記録で持つときはNodeでパッケージを使う</td>
+      <td>バンドルやフォルダーから印刷用PDF、EPUB、Word、IDMLファイルを書き出す</td>
+      <td>CLI（<code>postext build</code>）。原稿をデータベースで管理している場合はNodeパッケージを使用</td>
     </tr>
     <tr>
-      <td>本に問題があるときに失敗するビルド</td>
+      <td>組版・コントラスト・プリフライトに問題があればCIビルドを落とす</td>
       <td><code>postext check --strict --json</code></td>
     </tr>
     <tr>
-      <td>PythonやRustのサービス</td>
-      <td><code>pip install postext</code>、<code>cargo add postext</code>：コードから使うコマンドライン</td>
+      <td>PythonやRustのサービスからPostextを呼び出す</td>
+      <td><code>pip install postext</code>または<code>cargo add postext</code>（CLIをラップした型付きAPI）</td>
     </tr>
     <tr>
-      <td>別々に作った章を一冊の本にまとめる</td>
+      <td>別々に執筆・編集された章を一冊の本にまとめる</td>
       <td><code>postext join</code>、または<code>postext/bundle</code>の<code>joinBundleFiles</code></td>
     </tr>
   </tbody>
 </table>
 
-どちらの方法も、[Sandbox](/ja/sandbox)や[ページビューアー](/ja/docs/integration-viewer)と同じように本を組みます。そのため、ホストが保存したMarkdownの範囲は、どの出力でも同じ言葉を指します。ブラウザーで本を組む方法は[本の読み込み](/ja/docs/integration-books)にあります。
+どちらの方法でも、[Sandbox](/ja/sandbox)や[ページビューアー](/ja/docs/integration-viewer)とまったく同じ組版エンジンが使われます。そのため、アプリケーション側で保存したMarkdownの文字範囲は、どの出力形式でも寸分違わず同じ語句を指します。ブラウザー上での読み込みやワーカー構成については、[本の読み込み](/ja/docs/integration-books)を参照してください。
 
 ## Node
 
@@ -60,7 +60,7 @@ export const metadata = {
 npm install postext postext-pdf @napi-rs/canvas
 ```
 
-エンジンは`OffscreenCanvas`の上でテキストを測ります。Nodeにはそれがないので、最初のビルドの前に用意します。`@napi-rs/canvas`はSkiaで、コマンドラインが使っている描画エンジンです（postext 1.112.0ではバージョン1.0.13）。
+Postextの組版エンジンは、文字の幅や高さを計測するために`OffscreenCanvas`を使用します。Nodeにはこれが標準で備わっていないため、最初の組版を実行する前に`@napi-rs/canvas`でポリフィルを用意します（`postext` 1.112.0では、CLIも同じくSkiaベースの`@napi-rs/canvas` 1.0.13を採用しています）。
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -75,27 +75,27 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-エンジンは最初に測るときに測定用のコンテキストを作るので、これらの行はインポートの前ではなく、最初の`buildDocument`の前に実行すれば足ります。
+エンジンが計測用コンテキストを実際に生成するのは最初の文字計測を行うタイミングです。したがって、このポリフィルは`import`文より前である必要はなく、最初の`buildDocument`を呼び出す前までに実行されていれば問題ありません。
 
-**フォント**。Skiaは、自分に登録された書体で測ります。本がテキストを組むすべての書体を、設定が使うファミリー名で、`GlobalFonts.register(bytes, family)`か`GlobalFonts.registerFromPath(path, family)`を使って登録します。
+**フォントの登録**：Skiaが計測できるのは、`GlobalFonts.register(bytes, family)`または`GlobalFonts.registerFromPath(path, family)`で明示的に登録された書体だけです。設定ファイルで参照しているすべてのフォントファミリーを登録してください。その際、Skia特有の次の点に注意が必要です。
 
-- SkiaはTrueTypeとOpenTypeを読みます。WOFF2の書体は、先に`postext-pdf`の`decompressWoff2`で展開します。
-- `@napi-rs/canvas`は、インポートのときに環境変数`DISABLE_SYSTEM_FONTS_LOAD`が設定されていなければ、マシンにインストールされたフォントも読み込みます。コマンドラインはこれを設定して、本がどのマシンでも同じように改行されるようにしています。スクリプトでも設定してください（`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`）。スクリプトが登録し忘れたファミリーは、たまたまあるサーバーにインストールされていたフォントとしてではなく、代替フォントとして現れます。
-- Skiaは書体のウェイトと傾きをファイルそのものから取ります。ブラウザーは`@font-face`規則から取ります。フラグが、表すはずの書体と食い違っているファイルは、別の書体として登録されます。コマンドラインはそのようなファイルの修正したコピーを書きます。スクリプトでは正しいファイルを渡します。
-- Skiaがフォントの一括指定の中のウェイトを読むのは、100の倍数のときだけです。450や550のようなウェイトを指定する設定は、素のNodeスクリプトでは正しく測られません。コマンドラインは、Skiaに渡す前にそうしたウェイトを書き換えます。
-- [数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)は、そのテキストを機能付きのファミリー（`EB Garamond@onum`）で組みます。SkiaはOpenTypeの機能を適用しません。`freezeFontFeatures(bytes, features)`で作った書体のコピーを、機能付きのファミリーの名前で登録します。
+- Skiaが直接読み込めるのはTrueType（`.ttf`）とOpenType（`.otf`）です。`.woff2`形式の書体は、あらかじめ`postext-pdf`の`decompressWoff2`で展開してから登録します。
+- インポート時に環境変数`DISABLE_SYSTEM_FONTS_LOAD`が未設定だと、`@napi-rs/canvas`はOSにインストールされているシステムフォントも自動で読み込んでしまいます。環境によって改行位置がずれるのを防ぐため、CLIではこの変数を設定しています。自作スクリプトでも同様に`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`のように指定してください。バンドルに書体を入れ忘れていた場合に、たまたまサーバーに入っていたフォントが紛れ込むのではなく、明確に代替フォントへフォールバックさせるためです。
+- ブラウザーが`@font-face`の宣言に従って書体を扱うのに対し、Skiaはフォントファイル内部のテーブルからウェイト（太さ）やイタリックのフラグを直接読み取ります。内部フラグが意図したスタイルと食い違っているファイルは、別のスロットに登録されてしまいます。CLIはこうしたヘッダーの不整合を自動で補正しますが、Nodeスクリプトでは正しいバイナリを用意してください。
+- CSSのフォント一括指定に含まれるウェイトについて、Skiaが正しく解釈できるのは100の倍数のみです。`450`や`550`といった中間ウェイトは、素のNodeスクリプトでは正確に計測されません（CLIではSkiaに渡す前に数値を正規化しています）。
+- [数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)では、`EB Garamond@onum`のようにOpenType機能名を付けた仮想ファミリー名で組版します。Skiaはcanvas上での計測時にCSSのOpenType機能を適用しないため、`freezeFontFeatures(bytes, features)`であらかじめ機能を焼き込んだフォントデータを生成し、その機能付きファミリー名のまま登録してください。
 
-**画像**。canvasのレンダラーは、`fileId`に登録された画像から図を描きます。各ファイルを`@napi-rs/canvas`の`loadImage`でデコードし、`registerResourceImage(fileId, image, { vector })`で登録します。何も登録されていない図はプレースホルダーとして描かれ、`onWarning`に`missingImage`として報告されます。1色で刷る本では、`diagramInkHex(config)`（`postext/bundle`）がその色を返します。設定がそれを求めていないときは`null`です。コマンドラインと同じように、各SVGのマークアップを、デコードする前に`applySingleInkToSvg(svgText, ink)`で塗り替えます。SkiaのSVGレンダラーはブラウザーのものとは違い、コマンドラインはその違いのいくつかを回避しています。SVGの図が多い本では、スクリプトに頼る前に`postext image`でページを比べてください。
+**画像の登録**：canvasレンダラーは、`fileId`に紐づけて登録された画像データから図版を描画します。各アセットを`@napi-rs/canvas`の`loadImage`でデコードし、`registerResourceImage(fileId, image, { vector })`で登録してください。未登録の図版はプレースホルダーとして描画され、`onWarning`に`missingImage`警告が通知されます。単色刷りの書籍では、`diagramInkHex(config)`（`postext/bundle`）からインクの16進カラーを取得し（単色モードでない場合は`null`）、CLIと同様に`applySingleInkToSvg(svgText, ink)`でSVGマークアップを塗り替えてからデコードします。なお、SkiaのSVGレンダラーはブラウザーとは挙動が一部異なり、CLIではいくつかの回避策を講じています。SVG図版が多い書籍では、独自スクリプトを本番運用する前に`postext image`の出力と見比べておくと安心です。
 
-**ブラウザーが要るもの**。`renderPage`は`document.createElement`でcanvasを作ります。Nodeでは、Skiaのcanvasを`renderPageToCanvas`に渡します。`loadBundleFonts`と`registerBundleImages`は、ページのフォントセットに読み込み、ブラウザーの画像デコーダーでデコードします。Nodeでは、バンドルの`fonts`と画像を上のようにSkiaに登録します。`prepareFonts`はフォントセットのないところでは何もせず、すべての書体を読み込み済みと報告します。レイアウトワーカーは、応答を保たなければならないページのためのものです。サーバーは`buildDocument`を直接呼びます。
+**ブラウザー専用ヘルパーとの違い**：`renderPage`は内部で`document.createElement`を呼んでcanvasを生成するため、NodeではSkiaのcanvasを用意して`renderPageToCanvas`に渡します。同様に`loadBundleFonts`と`registerBundleImages`もブラウザーAPI向けですので、Nodeでは前述の方法でバンドルのフォントと画像をSkiaへ手動登録してください。`prepareFonts`はブラウザー外では何もせず、即座に全書体読み込み済みとして返ります。また、UIスレッドの応答性を保つ必要のないサーバー上では、レイアウトワーカーを立ち上げず`buildDocument`を直接呼び出せます。
 
-**1章か、本全体か**。`buildDocument({ markdown, resources }, config)`は1章を単独で組みます。ページ番号は1から振られ、カウンターは0から始まります。`buildBundle(bundle)`は章を順に組み、それぞれが前の章を引き継ぎます（ページ番号、見出しと図のカウンター、ページの奇数偶数）。そして章ごとに一つの文書を返します。印刷された本と同じノンブルを画像に出したいときは、こちらを使います。コマンドラインの`--chapters`は、`buildDocument`と同じく章を単独で組みます。
+**1章単位か、書籍全体か**：`buildDocument({ markdown, resources }, config)`は1つの章を単独で組みます。ノンブルは1ページ目から始まり、見出しや図表のカウンターも0から数えられます。一方、`buildBundle(bundle)`は全章を順番に組み、ページ番号・セクションや図のカウンター・奇数／偶数ページ（表裏）の連続性を引き継ぎながら、章ごとのドキュメント配列を返します。印刷物と同じ通しノンブルをページ画像に出したい場合は`buildBundle`を使ってください（CLIで`--chapters`を付けた場合は、`buildDocument`と同じく章単独で組まれます）。
 
 ## マーク付きのページ画像
 
-校正の報告書も、レビューのメールも、コメントのPDFも、始まりは同じです。章のページを画像にし、その上にホストのマークを置きます。マークはホストの記録です。Postextはそれを行の上に配置して描きますが、誰が付けたのか、その後どうなったのかは知りません（[注釈のマーク](/ja/docs/integration-marks)を参照）。
+校正レポートやレビュー用メール、コメント付きPDFなど、編集ワークフローの出発点はいずれも同じです。組版済みのページを画像として書き出し、その上にホスト側で保持している注釈マークを重ねます。注釈そのものはアプリケーション側のデータであり、Postextは誰が付けたかや解決状況といった状態を関知せず、指定された位置にマークをレイアウトして描画する役割を担います（詳しくは[注釈のマーク](/ja/docs/integration-marks)を参照してください）。
 
-次のスクリプトは、`.postext`バンドルと、ホストのマークのJSONファイルを読みます。マークはそれぞれ[テキストのアンカー](/ja/docs/integration-anchors)付きで保存されています。そして最初の章の各ページについて、マークを描き込んだPNGを1枚ずつ書き出します。
+次のスクリプトは、`.postext`バンドルと[テキストのアンカー](/ja/docs/integration-anchors)付きで保存されたマークのJSONファイルを読み込み、最初の章の各ページにマークを描き込んだPNG画像を出力します。
 
 ```js
 // marked-pages.mjs
@@ -108,7 +108,7 @@ import { decompressWoff2 } from 'postext-pdf';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. 最初のビルドの前に、エンジンのためのcanvas。
+// 1. 最初のビルドの前に、エンジン用のcanvasを用意する
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -118,35 +118,35 @@ globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 
-// 2. 本、その書体、その画像。
+// 2. バンドルを開き、書体と画像をSkiaへ登録する
 const bundle = await openBundle(await readFile(bookPath));
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;
   GlobalFonts.register(Buffer.from(sfnt), face.family);
 }
-GlobalFonts.registerFromPath('fonts/OpenSans-Regular.ttf', 'Open Sans'); // マーク自身のテキスト用
+GlobalFonts.registerFromPath('fonts/OpenSans-Regular.ttf', 'Open Sans'); // 注釈ラベル用の書体
 for (const r of bundle.resources) {
   const fileId = r.kind === 'bitmap' ? r.bitmap?.fileId : r.kind === 'svg' ? r.svg?.fileId : undefined;
   const bytes = fileId ? bundle.files.get(fileId) : undefined;
   if (bytes) registerResourceImage(fileId, await loadImage(Buffer.from(bytes)), { vector: r.kind === 'svg' });
 }
 
-// 3. 1章を単独で組む。
+// 3. 最初の章を単独で組版する
 const chapter = bundle.chapters[0];
 const doc = buildDocument({ markdown: chapter.markdown, resources: bundle.resources }, bundle.config);
 
-// 4. ホストのマークを、今日のテキストの中で見つけ直す。
+// 4. 保存済みのアンカーを現在の章テキスト上で解決する
 const stored = JSON.parse(await readFile(marksPath, 'utf8')); // [{ id, kind, anchor, text?, label? }]
 const marks = [];
 for (const m of stored) {
   const found = resolveAnchor(chapter.markdown, m.anchor);
-  if (found.status !== 'exact' && found.status !== 'moved') continue; // ambiguous か orphaned：別に並べる
+  if (found.status !== 'exact' && found.status !== 'moved') continue; // ambiguous や orphaned は別途一覧にする
   marks.push({ id: m.id, kind: m.kind, range: { start: found.start, end: found.end }, text: m.text, label: m.label });
 }
 const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Open Sans' });
 
-// 5. 150 dpiで1ページに1枚のPNG。マークはページの上に描く。
+// 5. 150 dpiで1ページ1枚のPNGを書き出し、ページの上にマークを描画する
 const scale = 150 / (doc.config.page.dpi || 300);
 await mkdir(outDir, { recursive: true });
 for (const page of doc.pages) {
@@ -157,14 +157,16 @@ for (const page of doc.pages) {
 }
 ```
 
-- `renderPageToCanvas`は、canvasの大きさをページの大きさの`scale`倍にします。`scale`はページpxあたりのビットマップのピクセル数で、ページpxは設定の`page.dpi`（既定は300）での1ドットです。そのため`150 / dpi`で150 dpiの画像になります。
-- `paintAnnotations`は、原点がページの左上の角にあり、単位がページpxの`scale`倍のコンテキストに描き、コンテキストを元の状態に戻します。先にページを描き、それからマークを描きます。
-- マークのラベル（置換、挿入、メモの旗）は`fontFamily`で組まれ、既定は`system-ui, sans-serif`です。システムのフォントを切っているときは、そのファミリーも登録してください。そうしないとラベルにグリフがありません。
-- このスクリプトは、ホストの編集者が見たとおりに章を組みます。マークの範囲は、フロントマターを含む章のMarkdownファイルの中で数えるので、ファイルは保存されているとおりに渡します。
+実装にあたっては、次の点に留意してください。
+
+- `renderPageToCanvas`は、ページの寸法に`scale`を掛けたサイズへcanvasを自動的にリサイズします。ページ座標の単位（ページpx）は設定の`page.dpi`（既定値は`300`）基準のドット数なので、`150 / dpi`を渡せば精細な150 dpiのPNGが得られます。
+- `paintAnnotations`は、ページの左上を原点として`scale`倍した座標系にマークを描画し、描き終えるとcanvasの状態を元に戻します。必ず先にページ本体を描画し、その上からマークを描いてください。
+- 置換・挿入・メモの旗などの注釈ラベルは`fontFamily`（既定は`system-ui, sans-serif`）で組まれます。`DISABLE_SYSTEM_FONTS_LOAD=1`を有効にしている場合は、ラベル用の書体も忘れずに登録してください。登録されていないと文字が欠落してしまいます。
+- 章のMarkdownは、フロントマターを含めホストに保存されているままの文字列を渡してください。編集者がブラウザー上で見たときとまったく同じ文字オフセットでマークが解決されます。
 
 ### 画像に重ねるSVGのマーク
 
-ページがすでに画像としてある場合（`postext images`、ページのキャッシュ、上の手順からマークを除いたもの）、`annotationsSvg`は1ページのマークを、その画像に重ねるSVGとして書き出します。SVGはページpxでページの大きさを持ち、`viewBox`があるので、下の画像に合わせて拡大縮小します。
+すでにクリーンなページ画像（`postext images`の出力、レンダリングキャッシュ、あるいは上の手順からマーク描画を省いたもの）がある場合は、`annotationsSvg`を使って各ページのマークを重ねるためのSVGオーバーレイを生成できます。SVGの`viewBox`はページ本来のピクセル寸法に設定されているため、下に敷いた画像に合わせて滑らかに拡大・縮小します。
 
 ```js
 import { annotationsSvg } from 'postext/annotate';
@@ -177,14 +179,14 @@ for (const page of doc.pages) {
     <div class="marks" style="position:absolute;inset:0">${svg}</div>
   </figure>`;
 }
-// ホスト自身のスタイルシート：.marks svg { width: 100%; height: 100%; }
+// ホスト側CSSの例：.marks svg { width: 100%; height: 100%; }
 ```
 
-各マークは`<g data-annotation="…" data-kind="…">`なので、報告書はコメントの一覧をそのマークに結び付けられ、CSSでスタイルを付けられます。置換やメモのテキストはSVGの中でエスケープされます。画像はシェイプと同じレイアウトから作ったものでなければなりません。単独で組んだ章（`buildDocument`、`postext images --chapters`）か、本の中で組んだ章（`buildBundle`、本全体に対する`postext images`）です。インラインのSVGを表示しないメールソフトは多いので、メールでは、スクリプトのようにマークを描き込んだPNGを送ります。レシピ集の[ページ画像に重ねる SVG の注釈：報告書のために](/ja/cookbook/marks-as-svg-over-pages)は、そのような報告書を作ります。
+各注釈は`<g data-annotation="…" data-kind="…">`要素として出力されるため、サイドバーのコメント一覧とページ上のマークを双方向に連動させたり、CSSで見た目を装飾したりできます。置換テキストやメモの内容はSVG内で自動的にエスケープされます。なお、背景のページ画像は必ず`shapes`と同じ組版モードから生成してください。章単独の組版（`buildDocument`／`postext images --chapters`）か、書籍全体の通し組版（`buildBundle`／書籍全体に対する`postext images`）かを揃える必要があります。また、メールクライアントの多くはインラインSVGを表示しないため、レビュー用メールには前節のようにPNGへ直接描き込んだ画像を送るのが確実です。HTMLレポートの具体的な実装例は、レシピ集の[ページ画像に重ねる SVG の注釈：報告書のために](/ja/cookbook/marks-as-svg-over-pages)をご覧ください。
 
 ### コメントのPDF
 
-`postext-pdf`は本を書き出しますが、注釈のマークは描きません。コメントのPDFは、マークを付けたページ画像をPDFの1ページに1枚ずつ置き、ホストがすでに使っているPDFライブラリーでまとめたものです。`pdf-lib`では次のようになります。
+`postext-pdf`が書き出すのは本編の清潔な入稿用PDFであり、編集上の注釈マークはあえて描画しません。マークを焼き込んだレビュー用PDFを作りたいときは、注釈入りのページPNGを`pdf-lib`などお好みのPDFライブラリーで各ページに貼り込んでまとめます。
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises';
@@ -194,25 +196,25 @@ const pdf = await PDFDocument.create();
 const dpi = doc.config.page.dpi || 300;
 for (const page of doc.pages) {
   const image = await pdf.embedPng(await readFile(`out/page-${page.index + 1}.png`));
-  const width = (page.width * 72) / dpi; // ページpxからPDFのポイントへ
+  const width = (page.width * 72) / dpi; // ページpxをPDFポイントへ換算
   const height = (page.height * 72) / dpi;
   pdf.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
 }
 await writeFile('comments.pdf', await pdf.save());
 ```
 
-ページは画像なので、このPDFには検索や選択のできるテキストがありません。コメントとその言葉の一覧が欲しいときは、ページのあとにホストの記録から書き出すか、上のHTMLの報告書をヘッドレスブラウザーで印刷します。
+このPDFでは各ページがビットマップ画像として埋め込まれるため、本文のテキスト検索やコピーはできません。レビュアーがコメント本文を検索できるようにしたい場合は、ページ画像の後にホスト側のコメント一覧を書き出すか、先ほどのHTML＋SVGレポートをヘッドレスブラウザーでPDF印刷する方法をおすすめします。
 
 ## 書き出し
 
-どのライターも、組まれた文書を章ごとに一つずつ受け取ります。そのため本のファイルは一つのレイアウトから作られます。
+Postextのエクスポーターはどれも、同じ組版済みドキュメント配列（章ごとのドキュメント）を入力として受け取ります。これにより、一冊の本から生成するあらゆる成果物が、ただ一度の組版パスから一貫して作られます。
 
 <table>
   <thead>
     <tr>
-      <th>出力</th>
-      <th>Nodeでは</th>
-      <th>コマンドライン</th>
+      <th>出力形式</th>
+      <th>Node API</th>
+      <th>CLIコマンド</th>
     </tr>
   </thead>
   <tbody>
@@ -227,7 +229,7 @@ await writeFile('comments.pdf', await pdf.save());
       <td><code>postext epub</code></td>
     </tr>
     <tr>
-      <td>Word</td>
+      <td>Word（.docx）</td>
       <td><code>postext/word</code>の<code>semanticDocx</code>、<code>facsimileDocx</code></td>
       <td><code>postext docx</code></td>
     </tr>
@@ -237,19 +239,19 @@ await writeFile('comments.pdf', await pdf.save());
       <td><code>postext idml</code></td>
     </tr>
     <tr>
-      <td>HTMLのページ</td>
+      <td>HTMLページ</td>
       <td><code>postext</code>の<code>renderToHtml</code></td>
       <td><code>postext html</code></td>
     </tr>
     <tr>
       <td>ページ画像</td>
-      <td>Skiaのcanvasに<code>renderPageToCanvas</code></td>
+      <td>Skiaのcanvasへ<code>renderPageToCanvas</code></td>
       <td><code>postext image</code>、<code>postext images</code></td>
     </tr>
   </tbody>
 </table>
 
-バンドルのPDFとEPUBをNodeで作る例です。canvasとフォントは[Node](#node)の節のとおりに用意してあるものとします。
+[Node](#node)の手順でcanvasのポリフィルとフォント登録を済ませておけば、バンドルから印刷用PDFとリフロー型EPUBの両方を書き出す処理も、わずか数行で書けます。
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises';
@@ -258,12 +260,12 @@ import { decompressWoff2, renderToPdf } from 'postext-pdf';
 import { renderToEpub } from 'postext-epub';
 
 const bundle = await openBundle(await readFile('book.postext'));
-const docs = buildBundle(bundle); // 章ごとに一つの文書。本として番号が振られる
+const docs = buildBundle(bundle); // 章ごとに1つのドキュメント。書籍全体で通しノンブルが振られる
 
 const pdf = await renderToPdf(docs, {
   fontProvider: bundleFontProvider(bundle, {
     decodeWoff2: decompressWoff2,
-    // バンドルが持っていないファミリー：ホスト自身のファイル。
+    // バンドルに含まれていないファミリーはホスト側ファイルで補う
     fallback: async (family, weight, style) => new Uint8Array(await readFile(fontFileOf(family, weight, style))),
   }),
   resourceBytes: bundleResourceBytes(bundle),
@@ -283,28 +285,28 @@ const epub = await renderToEpub(docs, {
 await writeFile('book.epub', epub);
 ```
 
-- `fontFileOf`は、ホスト自身がフォントファイルを探す処理の代わりです。設定の既定値は、バンドルが持っていないかもしれないファミリーを指定しています（一部の見出しやラベルのOpen Sans）。それに対する`fallback`がないと、`renderToPdf`は`failed to load font(s)`で止まり、その書体の名前を挙げます。
-- PDFライターには、フォントのバイト列をそれ専用の`Uint8Array`として渡します。このページを確かめたとき、`readFile`から直接受け取ったNodeの`Buffer`を渡すと、フォントのサブセット処理が`Index out of range`で失敗しました。`new Uint8Array(buffer)`でコピーします。
-- 各ライターのオプションは、[PDF出力](/ja/docs/configuration-pdf-output)、[EPUBの本](/ja/docs/configuration-html-folio-epub#epubの本postext-epub)、[Word文書](/ja/docs/configuration-programmatic-usage#word文書postextword)、[InDesignパッケージ](/ja/docs/configuration-programmatic-usage#indesignパッケージpostext-idml)にあります。
+- `fontFileOf`は、ローカル環境からフォントファイルを探し出すホスト側関数の例です。設定の既定値では、バンドルに含まれていない書体（一部の見出しやラベル用のOpen Sansなど）が参照されることがあります。それらに対する`fallback`を用意していない場合、`renderToPdf`は不足している書体名を挙げて`failed to load font(s)`エラーで停止します。
+- `renderToPdf`へ渡すフォントのバイト列は、`readFile`が返すNodeの`Buffer`をそのまま渡さず、独立した`Uint8Array`にコピーして渡してください。プールされた`Buffer`をそのまま渡すと、フォントのサブセット化処理で`Index out of range`エラーが発生することがあります。`new Uint8Array(buffer)`とすれば安全にコピーできます。
+- 各エクスポーターの詳細なオプションについては、[PDF出力](/ja/docs/configuration-pdf-output)、[EPUBの本](/ja/docs/configuration-html-folio-epub#epubの本postext-epub)、[Word文書](/ja/docs/configuration-programmatic-usage#word文書postextword)、[InDesignパッケージ](/ja/docs/configuration-programmatic-usage#indesignパッケージpostext-idml)を参照してください。
 
-**ホストの記録からバンドルを作る**。章ごとのMarkdown、設定、その画像をデータベースに持つホストは、`createBundle({ name, locale, chapters, config, resources, files, mtime })`で`.postext`を書き出します（[バンドルを作成する](/ja/docs/configuration-bundles#バンドルを作成する)を参照）。`new Date(1980, 0, 1)`のように`mtime`を固定すると、同じ入力から同じバイト列ができます。そのためパイプラインはファイルのハッシュを取り、何も変わっていなければビルドを省けます。`postext pack`は、フォルダーやばらのMarkdownについて同じことを保証します。`createBundle`と`openBundle`はDOMを必要としません。
+**データベースのレコードからバンドルを組み立てる**：章ごとのMarkdownや設定、画像をデータベースで管理している場合は、`createBundle({ name, locale, chapters, config, resources, files, mtime })`を使って`.postext`アーカイブを直接生成できます（[バンドルを作成する](/ja/docs/configuration-bundles#バンドルを作成する)を参照）。`new Date(1980, 0, 1)`のように固定の`mtime`を渡しておけば、同じ入力から常にバイト単位で同一のファイルが生成されるため、パイプライン側でハッシュ値を比較して不要な再ビルドをスキップできます（ディレクトリーや個別Markdownに対する`postext pack`でも同じ再現性が保証されます）。なお、`createBundle`と`openBundle`のどちらもDOMは不要です。
 
 ## コマンドライン
 
-本がバンドル、フォルダー、いくつかのMarkdownファイルであるとき、本からそのファイルへのいちばんの近道はコマンドラインです。[Homebrew、Scoop、GitHub Release](/ja/docs/command-line#入手する)からインストールするか、`npx postext-cli`で実行します。バージョンはpostextと同じで、`postext-cli` 1.112.0にはエンジン1.112.0が入っています。
+原稿がすでにディスク上の`.postext`バンドルや書籍フォルダー、あるいは個別のMarkdownファイルとして揃っているなら、コマンドラインツール（CLI）を使うのが最も手軽です。[Homebrew、Scoop、GitHub Release](/ja/docs/command-line#入手する)からインストールするか、`npx postext-cli`で直接実行できます。バージョン番号は`postext`本体と連動しており、たとえば`postext-cli` 1.112.0にはバージョン1.112.0のエンジンが内蔵されています。
 
 ```sh
-# 本全体。一つのレイアウトからいくつかの出力
+# 書籍全体：1つの組版結果から複数の出力形式を一括生成
 postext build book.postext --pdf out/book.pdf --epub out/book.epub --images out/pages --pages 1-4
 
-# ホストが書き出したばらのMarkdown：章は指定した順
+# ホストが書き出した個別のMarkdown：指定した順序で章を組む
 postext pdf 01-intro.md 02-method.md --config design.json --resources pictures/ --fonts fonts/ --name "Field notes" -o notes.pdf
 
-# この実行だけ設定を一つ変える
+# 今回の実行だけ設定値を1つ上書きする
 postext pdf book.postext --set page.dpi=150 -o screen.pdf
 ```
 
-どのコマンドも`--json`を受け取ります。コマンドが終わると標準出力にJSONオブジェクトを一つ出力し、メッセージはすべて標準エラー出力に送ります。
+すべてのサブコマンドは`--json`オプションに対応しています。指定すると、完了時に単一のJSONレポートを標準出力（stdout）へ書き出し、人間向けの進行ログはすべて標準エラー出力（stderr）へ送ります。
 
 ```json
 {
@@ -331,17 +333,17 @@ postext pdf book.postext --set page.dpi=150 -o screen.pdf
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>ok</code>、<code>exitCode</code></td><td>コマンドがコード0で終わったかどうかと、そのコード。</td></tr>
-    <tr><td><code>outputs</code></td><td>書き出したファイルごとに一つの<code>&#123; kind, path, bytes, pages &#125;</code>。</td></tr>
-    <tr><td><code>warnings</code></td><td>問題ごとに一つの<code>&#123; kind, severity, message, at, page, data &#125;</code>。<code>severity</code>は<code>error</code>、<code>warning</code>、<code>info</code>のどれかです。<code>at</code>は章のファイルと行（<code>chapters/02-night.md:14</code>）、<code>page</code>は印刷されるとおりのページです。</td></tr>
-    <tr><td><code>timings</code></td><td>手順ごとのミリ秒。</td></tr>
-    <tr><td><code>error</code></td><td>コマンドが失敗したときのメッセージ。</td></tr>
-    <tr><td><code>check</code>、<code>contrast</code>、<code>preflight</code>、<code>reflow</code></td><td><code>check</code>のみ：件数と本が合格したかどうか、そして各検査の結果。</td></tr>
-    <tr><td><code>chapters</code>、<code>resources</code>、<code>fonts</code></td><td><code>info</code>のみ：章（タイトル、ファイル、語数、<code>--pages</code>を付けたときはページ）、種類ごとのリソース、各フォントファミリーとその出どころ。</td></tr>
+    <tr><td><code>ok</code>、<code>exitCode</code></td><td>コマンドが正常終了（<code>exitCode === 0</code>）したかどうかの真偽値と、終了コード。</td></tr>
+    <tr><td><code>outputs</code></td><td>生成されたファイルごとの<code>&#123; kind, path, bytes, pages &#125;</code>の配列。</td></tr>
+    <tr><td><code>warnings</code></td><td>検出された問題ごとの<code>&#123; kind, severity, message, at, page, data &#125;</code>の配列。<code>severity</code>は<code>error</code>・<code>warning</code>・<code>info</code>のいずれか、<code>at</code>は元のファイル名と行番号（<code>chapters/02-night.md:14</code>）、<code>page</code>は印刷ノンブルです。</td></tr>
+    <tr><td><code>timings</code></td><td>処理ステージごとの所要時間（ミリ秒）。</td></tr>
+    <tr><td><code>error</code></td><td>コマンドが失敗した際のエラーメッセージ。</td></tr>
+    <tr><td><code>check</code>、<code>contrast</code>、<code>preflight</code>、<code>reflow</code></td><td><code>check</code>実行時のみ出力：件数、合否フラグ、各検査の詳細結果。</td></tr>
+    <tr><td><code>chapters</code>、<code>resources</code>、<code>fonts</code></td><td><code>info</code>実行時のみ出力：章情報（タイトル・ファイル・語数、<code>--pages</code>指定時はページ数）、種別ごとのリソース件数、各フォントファミリーとその解決元。</td></tr>
   </tbody>
 </table>
 
-終了コードは、`0`が完了、`1`が失敗、`2`が使い方の誤り（知らないオプション、入力がない）、`3`は`check`がエラーを、`--strict`のときは警告を見つけたときです。報告はコードにかかわらず出力されます。コマンドが入力を待つことはありません。Nodeからは次のように使います。
+終了コードは明確で、標準入力から対話的な入力を待つこともありません。`0`が正常終了、`1`が実行時エラー、`2`がコマンドライン引数の誤りや入力不足、そして`3`は`check`がエラー（または`--strict`指定時の警告）を検出したことを意味します。終了コードが0以外であっても、`--json`を付けていれば完全なレポートが出力されます。Nodeから呼び出す例は次のとおりです。
 
 ```js
 import { execFile } from 'node:child_process';
@@ -349,21 +351,21 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-/** postextのコマンドを実行し、終了コードにかかわらずそのJSONの報告を返す。 */
+/** postextのコマンドを実行し、終了コードにかかわらずJSONレポートを返す */
 async function postext(...args) {
   try {
     const { stdout } = await run('postext', [...args, '--json'], { maxBuffer: 64 * 1024 * 1024 });
     return JSON.parse(stdout);
   } catch (error) {
     if (typeof error.stdout === 'string' && error.stdout.trim().startsWith('{')) return JSON.parse(error.stdout);
-    throw error; // 実行ファイルが動かなかった
+    throw error; // 実行ファイル自体を起動できなかった場合
   }
 }
 
 const report = await postext('build', 'book.postext', '--pdf', 'out/book.pdf');
 ```
 
-**PythonとRust**。`pip install postext`と`cargo add postext`は、最初に使うときに同じバージョンの実行ファイルをダウンロードし、`--json`を付けて実行します。各コマンドは関数（Python）またはビルダー（Rust）で、報告はオブジェクトとして返ってきます。
+**PythonとRust**：`pip install postext`や`cargo add postext`で導入できるパッケージは、初回実行時に同じバージョンのCLIバイナリを自動ダウンロードし、裏側で`--json`経由で通信します。各コマンドはPythonの関数やRustのビルダーとして用意されており、型付きのレポートオブジェクトを返します。
 
 ```python
 import postext
@@ -390,20 +392,20 @@ fn main() -> postext::Result<()> {
 }
 ```
 
-`POSTEXT_BIN`でマシンにすでにある実行ファイルを指定すると、何もダウンロードされません。オプションはすべて[コマンドライン › Python](/ja/docs/command-line#python)と[コマンドライン › Rust](/ja/docs/command-line#rust)に載っています。
+すでにマシン上にある実行ファイルを環境変数`POSTEXT_BIN`で指定しておけば、自動ダウンロードをスキップできます。完全なAPI仕様は[コマンドライン › Python](/ja/docs/command-line#python)および[コマンドライン › Rust](/ja/docs/command-line#rust)に掲載しています。
 
-**ビルド用マシンのフォント**。本が持っていないファミリーは、`--font-dir`のフォルダー、実行ファイルの中（EB GaramondとOpen Sans）、ダウンロードのキャッシュ、Google FontsまたはFontsourceの順に探されます。コマンドラインがマシンにインストールされたフォントを使うことはありません。毎回同じ結果になるビルドのためには、書体をバンドルの中か`--font-dir`で指定するフォルダーに入れ、`--offline`を付けます。ビルドの間でダウンロードを保つには、`--cache-dir`が指すフォルダー（既定は`~/.cache/postext`）をキャッシュします。どこにも見つからないファミリーは、その名前のままEB Garamondで組まれ、`missingFont`として報告されます（[コマンドライン › フォント](/ja/docs/command-line#フォント)を参照）。
+**ビルドサーバー上のフォント解決**：バンドルに埋め込まれていないフォントファミリーが参照された場合、CLIは次の優先順で書体を探します。`--font-dir`で指定したディレクトリー、実行ファイルに同梱されたフォント（EB GaramondとOpen Sans）、ローカルのダウンロードキャッシュ、そしてGoogle FontsまたはFontsourceです。**OSにインストールされたシステムフォントは一切読み込みません**。CI環境で常に同じ組版結果を得るには、使用する書体をバンドルに含めるか`--font-dir`で渡し、`--offline`を指定して実行してください。オンライン取得を許可する場合は、`--cache-dir`（既定は`~/.cache/postext`）をCIのキャッシュ対象にしておくと効率的です。どの経路でも見つからないファミリーは、指定された名前のままEB Garamondで代用され、`missingFont`警告が報告されます（詳しくは[コマンドライン › フォント](/ja/docs/command-line#フォント)を参照してください）。
 
 ## パイプラインでの検査
 
-`postext check`は本を組み、Sandboxの検査パネルが示すものを報告します。閉じていないMarkdown、知らないリソース、ディレクティブ、スタイル、レイアウトが無理に配置した囲み、ないフォント（`missingFont`、`fontFallback`）、書体にグリフのない文字（`glyphFallback`）、エンジンが置き換えた設定、背景に対して読みにくいテキスト（`contrast.*`）、そして印刷用に設定された本や`--preflight`を付けたときは印刷のプリフライト（`preflight.*`）です。それぞれの問題について、章のファイル、行、ページを示します。
+`postext check`は書籍全体を組み、Sandboxの「チェック」パネルと同じ品質検査を一括実行します。閉じ忘れたMarkdownブロック、未定義のリソース・ディレクティブ・スタイル、やむを得ず溢れたり縮小されたボックス、欠落しているフォント（`missingFont`、`fontFallback`）やグリフ（`glyphFallback`）、エンジンによって正規化された設定値、背景とのコントラストが低いテキスト（`contrast.*`）、さらに印刷向け設定の書籍や`--preflight`指定時の印刷プリフライト項目（`preflight.*`）まで網羅し、すべての診断情報に章ファイル名・行番号・印刷ノンブルを添えて報告します。
 
 ```sh
-postext check book.postext --strict --json > check.json   # 警告が一つでもあれば終了コード3
-postext info book.postext --pages --json > info.json      # 章、語数、ページ、リソース、フォント
+postext check book.postext --strict --json > check.json   # 警告が1つでもあれば終了コード3で終了
+postext info book.postext --pages --json > info.json      # 章、語数、ページ数、リソース、フォントを出力
 ```
 
-問題があればビルドを失敗させ、そのあと書き出す手順を、GitHub Actionsで書くと次のようになります。
+問題があればビルドを停止し、検査をパスしたときだけ成果物を書き出すGitHub Actionsのワークフローは次のようになります。
 
 ```yaml
 - name: Check the book
@@ -419,23 +421,23 @@ postext info book.postext --pages --json > info.json      # 章、語数、ペ�
       check.json
 ```
 
-検査が失敗すると最初の手順はコード3で終わり、ジョブはそこで止まります。JSONは残るので、ホストはそれを読めます。プルリクエストのコメントにしたり、コンテンツシステムの中に、章と行へのリンク付きで一覧にしたりできます。`--strict`を付けなければ、手順を失敗させるのはエラーだけで、警告は一覧に載るだけです。本が意図して受け入れる警告（色の組み合わせ、デザインの中のテキスト）は、パイプラインから外すのではなく、`contrast.allow`や`checks.contentInConfig.allow`のように本の設定の中で受け入れます。
+検査で問題が見つかると、最初のステップが終了コード`3`で停止するため、書き出しステップは実行されません。それでも`if: always()`によって`check.json`はアーティファクトとして残るため、後続の自動化処理でプルリクエストにコメントを投稿したり、CMS上に章と行番号へのリンク付きで警告一覧を表示したりできます。`--strict`を外せば、警告があってもビルドを止めずエラー時のみ失敗させることができます。意図的なデザイン上の選択（ブランドカラーの組み合わせや設定ファイル内の固定テキストなど）による警告は、CIで検査自体を無効化するのではなく、`contrast.allow`や`checks.contentInConfig.allow`を使って書籍の設定側で許容リストに登録してください。
 
-同じ道具でパイプラインができるほかの検査です。
+同じCLIコマンドを組み合わせれば、さらに3つの自動チェックをパイプラインに追加できます。
 
-- **ページ数**。`info --pages --json`は各章のページを返します。その数を保存しておくパイプラインは、本のページを1ページずらした訂正に印を付けられます。
-- **見た目の変化**。変更の前と後に`postext images book.postext --pages 1-10 --dpi 72 -o pages/`を実行し、好きな画像差分ツールで比べます。ページは印刷されるとおりの名前（`12`、`iv`）か、位置（`#1`）で指定します。
-- **1章ずつ**。`--chapters 3`は1章を、その章自身の最初のページから番号を振って組みます。直したばかりの章の検査には速いのですが、本のノンブルの確認には向きません。
+- **ページ数の増減検知**：`info --pages --json`で取得した章ごとのページ数を基準値と比較しておけば、ちょっとした文章修正で意図せず1ページ増えてしまったケースを即座に検知できます。
+- **見た目の差分チェック（ビジュアルリグレッション）**：変更の前後で`postext images book.postext --pages 1-10 --dpi 72 -o pages/`を実行し、お好みの画像差分ツールで比較します。ページ指定には印刷ノンブル（`12`、`iv`）のほか、1始まりの物理ページ位置（`#1`）も使えます。
+- **変更した章だけの高速チェック**：`--chapters 3`のように指定すると、該当の章だけをその章自身の1ページ目から番号を振って単独検査します。執筆中の素早いフィードバックには最適ですが、書籍全体の通しノンブルを確認する用途には向きません。
 
 ### バンドル、ページ割り、分冊
 
-Sandboxが書き出したバンドルは、本のページ割りを`layouts.json`（何か国語かで出す本では版ごとに`layouts.<locale>.json`）として持っています。各章のページ数と番号付けで、それを組んだときのエンジンのバージョン、設定、リソースの刻印が付いています。Sandboxはそのような本を、すでにページ割りされた状態で開き、刻印がもう保証しないところだけを組み直します。`openBundle`はこのファイルを無視します。コマンドラインはこれを各章が始まったページ数として読み、`--threads auto`はそれを必要とします。複数のスレッドで本を組むのは、その記録があり、章が8以上、文字数が4,000,000以上のときだけです。4コアのランナーでは、2,030ページで260万文字の本は複数のスレッドで1割遅く組まれ、2,700ページで740万文字の本は4分の1速く組まれました（#1611）。ページはスレッドの数にかかわらず同じです。バンドルを書き直すパイプラインは、その中に`layouts.json`を残してください。`postext join`は、バンドルのほかの版、表紙、保存されたレイアウトをそのまま保ちます。
+Sandboxから書き出されたバンドルには、各章のページ数と開始ノンブルを記録した`layouts.json`（多言語書籍では言語ごとに`layouts.<locale>.json`）が含まれています。そこには組版に使用したエンジンのバージョン、設定ハッシュ、リソース一覧のスタンプも刻まれており、Sandboxで再び開いたときはスタンプが古くなった章だけを再組版します。`openBundle`はこのファイルを無視しますが、CLIでは`--threads auto`を実行する際の開始ページ数として参照します。なお、並列組版が有効になるのは、このレイアウト記録が存在し、**かつ**書籍が8章以上・4,000,000文字以上ある場合のみです。スレッド起動には一定のオーバーヘッドがあるためで、実際に4コアのCIランナーで検証したところ、2,030ページ・260万文字の書籍は並列処理で10%遅くなった一方、2,700ページ・740万文字の書籍では25%高速化しました（#1611）。出力されるページ内容はスレッド数にかかわらず完全に同一です。バンドルを再生成するパイプラインでは`layouts.json`を消さずに引き継いでください（`postext join`は他言語版、表紙、保存済みレイアウト記録を自動で保持します）。
 
-分冊で作った本（別々に変換したり訂正したりして、それぞれを独立した`.postext`として書き出した章）は、`postext join`でまとめ直します。
+章ごとに分担して変換・編集・校正を行い、それぞれ独立した`.postext`ファイルとして書き出した場合は、`postext join`で親となる書籍バンドルへ統合できます。
 
 ```sh
-postext join book.postext part.postext --dry-run --json   # 計画だけで、何も書き出さない
-postext join book.postext part.postext                    # 各章がその番号の位置で置き換わる、または加わる
+postext join book.postext part.postext --dry-run --json   # 統合計画だけを表示し、ファイルは書き換えない
+postext join book.postext part.postext                    # 各章を自身の番号の位置へ置換または挿入
 ```
 
-分冊の各章はレイアウトが与える番号を保ち、本の同じ番号の章を置き換えるか、その位置に加えられます。idがぶつかるリソースは、一緒に来る章の中で名前を変えられ（`--rename OLD=NEW`で名前を選べます）、フォントファミリーは本にないものだけが加えられます。合わない選択があるとコマンドは止まり、何も書き出しません。Nodeでは、`postext/bundle`の`inspectBundleJoin`、`joinBundleFiles`、`planPartJoin`が、本を独自の記録で持つホストのために同じ計画と結果を返します（[本の一部を結合する](/ja/docs/configuration-bundles#本の一部を結合する)を参照）。
+統合元の各章はレイアウトに基づく自身の番号を保持し、親バンドル内の同じ番号の章を置き換えるか、新しい位置に差し込まれます。IDが重複したリソースは取り込まれる章側で衝突しないよう自動的にリネームされ（`--rename OLD=NEW`で名前を明示することも可能）、親バンドルにないフォントファミリーだけが追加されます。設定に不整合がある場合は、ファイルを一切変更せずに安全な状態で停止します。書籍データをNode上で独自管理している場合は、`postext/bundle`の`inspectBundleJoin`、`joinBundleFiles`、`planPartJoin`から、CLIとまったく同じ統合計画と実行結果を取得できます（[本の一部を結合する](/ja/docs/configuration-bundles#本の一部を結合する)を参照）。

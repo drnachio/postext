@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuració: capçaleres i peus de pàgina',
   sidebarTitle: 'Capçaleres i peus de pàgina',
-  description: "Què s'imprimeix a dalt i a baix de cada pàgina (text amb marcadors, filets, caixes, imatges i traçats vectorials), com canvia segons si la pàgina és parella o senar, i on es col·loca cada element",
+  description: "Com definir què apareix a la capçalera i al peu de cada pàgina —text amb marcadors, filets, caixes, imatges i traçats vectorials—, com variar-ho entre pàgines parelles, senars i obertures, i com posicionar cada element amb precisió.",
   lang: 'ca',
   lastUpdated: '2026-11-10',
   readingTime: '33 min',
   order: 6,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina reuneix el que s'imprimeix a dalt i a baix de cada pàgina. Una capçalera o un peu de pàgina pot contenir el número de pàgina, el títol del llibre o del capítol, una línia, una caixa o una imatge petita. Les pàgines de l'esquerra i les de la dreta poden mostrar coses diferents. Cada element pot anar a l'esquerra, al centre o a la dreta, o bé al marge, al costat del text. La capçalera i el peu de pàgina van dins dels marges, així que mai no treuen espai al text.",
+  plainSummary: "Aquesta guia explica com dissenyar la capçalera i el peu de pàgina del teu llibre. Hi pots combinar el número de pàgina, el títol de l'obra o del capítol, filets decoratius, caixes de fons, logotips i formes vectorials. També pots mostrar continguts diferents a les pàgines parelles i senars, o amagar-los a les obertures de capítol i a les pàgines en blanc. Com que tots aquests elements es dibuixen dins dels marges de la pàgina, mai no treuen espai a la caixa de text principal.",
 };
 
 # Configuració: capçaleres i peus de pàgina
@@ -17,20 +17,24 @@ export const metadata = {
 
 ## Capçaleres i peus
 
-Les propietats `header` i `footer` controlen les zones de disseny de la capçalera i del peu de pàgina. Les capçaleres i els peus es dibuixen **dins dels marges de la pàgina**: no reserven espai addicional ni redueixen l'àrea de contingut.
+Les propietats `header` i `footer` defineixen les zones de disseny de la capçalera i del peu de pàgina. Tots dos elements es dibuixen **dins dels marges de la pàgina**: no reserven espai addicional ni redueixen mai l'àrea de la caixa de text principal.
 
-**Marc del contenidor.** Un element ancorat a `'container'` es col·loca a la franja de marge entre el cos i la vora de tall, amb l'amplada de l'àrea de contingut. El contenidor de la capçalera va des de la **vora superior de tall** fins a la part superior del cos; el del peu, des de la part inferior del cos fins a la **vora inferior de tall**. Així, els ancoratges `top-*` de la capçalera i `bottom-*` del peu es mesuren des de la vora de tall, mentre que els `bottom-*` de la capçalera i `top-*` del peu es mesuren des de la vora del cos. El contenidor no inclou mai la zona de sang ni la franja de les marques de tall, de manera que una capçalera o un peu queda a la mateixa posició a la pàgina tallada tant si `page.cutLines` està activat com si no. Ancora l'element a `'page'` (la caixa de tall) o a `'bleed'` per sortir de l'amplada de l'àrea de contingut o arribar a la zona de sang.
+<Illustration name="HeadersFootersZones" data='{"title":"Zones de capçalera i peu en pàgines parelles i senars","desc":"Les pàgines parelles solen mostrar el foli a l’esquerra i el títol del llibre; les senars mostren el capítol i el foli a la vora exterior.","caption":"Les capçaleres i els peus s’adapten automàticament a pàgines parelles, senars i obertures de capítol.","evenPage":"Pàgina parella (esquerra)","oddPage":"Pàgina senar (dreta)","headerZone":"Peu de pàgina · {section}","footerZone":"Peu de pàgina · {date}","bookTitle":"Títol del llibre","chapterTitle":"{chapter}","leftFolio":"{page}","rightFolio":"{page}","bodyArea":"Caixa de text principal"}' />
 
-Les zones fan servir el model unificat de **zona de disseny**: cada element té un `placement` amb un `anchor` (al contenidor o a un altre element per `#id`), un `offset` opcional i un `size` opcional. Els camps plans antics `align`, `marginFromBody`, `marginFromEdge` i `width: 'full'` encara s'accepten com a entrada i es converteixen automàticament al format nou; més avall es documenta l'equivalència.
+**Marc del contenidor.** Quan ancores un element a `'container'`, es situa dins la franja de marge compresa entre la caixa de text i la vora de tall, amb la mateixa amplada que l'àrea de contingut. El contenidor de la capçalera va des de la **vora superior de tall** fins al cap de la caixa de text; el del peu, des del peu de la caixa de text fins a la **vora inferior de tall**. Això vol dir que els ancoratges `top-*` de la capçalera i `bottom-*` del peu es mesuren des de la vora de tall, mentre que els `bottom-*` de la capçalera i `top-*` del peu es mesuren des de la caixa de text.
 
-Cada zona conté una llista d'elements de **text**, de **filet** (`rule`), de **caixa** (`box`), d'**imatge** (`image`) i de **traçat** (`path`) (la decoració d'una pàgina composta també admet **connectors**, vegeu [Configuració › Pàgines compostes](/ca/docs/configuration-composed-pages#connectors)). L'ordre de l'array és l'ordre de pintura (el primer element es pinta primer, i l'últim, a sobre de tot). Això es compleix diguin el que diguin els ancoratges: un element es pot ancorar a un altre que apareix després a la llista (`anchor.to: '#ttl'`), de manera que una caixa de fons pot anar primer i col·locar-se respecte al text que queda al damunt.
+El contenidor no inclou mai la zona de sang ni la franja de marques de tall: així, una capçalera o un peu queda exactament a la mateixa posició sobre la pàgina tallada tant si `page.cutLines` està activat com si no. Si necessites sortir de l'amplada de la caixa de text o estendre un element fins a la zona de sang, ancora'l a `'page'` (la caixa de tall) o a `'bleed'`.
 
-**Valors per defecte integrats.** Quan `header` o `footer` són `undefined`, Postext aplica un valor per defecte raonable en lloc d'una zona buida:
+Aquestes zones segueixen el model unificat de **zona de disseny**: cada element inclou un objecte `placement` amb un `anchor` (respecte al contenidor o a un altre element mitjançant `#id`), un `offset` opcional i un `size` opcional. Els camps plans antics (`align`, `marginFromBody`, `marginFromEdge` i `width: 'full'`) continuen funcionant i es tradueixen automàticament al model nou; trobaràs les equivalències més avall.
 
-- **Capçalera per defecte:** `{title}` alineat a la dreta a les pàgines senars, `{chapterTitle}` alineat a l'esquerra a les pàgines parelles i un filet a tota l'amplada, tot en el color principal de la paleta, Open Sans 8pt/600, `marginFromBody` `16pt` (text) / `13pt` (filet).
-- **Peu de pàgina per defecte:** `{pageNumber}` centrat a totes les pàgines en el color principal de la paleta, Open Sans 8pt/600, `marginFromBody` `16pt`.
+Cada zona accepta una llista ordenada d'elements de **text**, **filet** (`rule`), **caixa** (`box`), **imatge** (`image`) i **traçat** (`path`) —i a la decoració d'una pàgina composta també hi caben **connectors** (vegeu [Configuració › Pàgines compostes](/ca/docs/configuration-composed-pages#connectors)). L'ordre de l'array determina l'ordre de pintura: el primer element es dibuixa a sota de tot i l'últim, al damunt. Aquesta regla es manté independentment dels ancoratges: pots ancorar un element a un altre que aparegui més endavant a la llista (`anchor.to: '#ttl'`), una tècnica molt útil per col·locar una caixa de fons en primer lloc i fer-la ajustar al text que s'imprimirà al damunt.
 
-Per prescindir dels valors per defecte, fixa `header: { elements: [] }` (o `footer: { elements: [] }`). Un array `elements` buit explícit es conserva com a «cap element»: només `undefined` activa els valors per defecte.
+**Valors per defecte integrats.** Si deixes `header` o `footer` com a `undefined`, Postext hi aplica una composició editorial equilibrada en comptes de deixar la zona buida:
+
+- **Capçalera per defecte:** `{title}` alineat a la dreta a les pàgines senars, `{chapterTitle}` alineat a l'esquerra a les pàgines parelles i un filet a tota l'amplada; tot en el color principal de la paleta, amb Open Sans 8 pt/600 i `marginFromBody` de `16pt` per al text i `13pt` per al filet.
+- **Peu de pàgina per defecte:** `{pageNumber}` centrat a totes les pàgines en el color principal de la paleta, amb Open Sans 8 pt/600 i `marginFromBody` de `16pt`.
+
+Si vols prescindir d'aquests valors per defecte i deixar la zona neta, defineix `header: { elements: [] }` (o `footer: { elements: [] }`). Un array `elements` buit s'interpreta explícitament com «cap element»: només `undefined` activa la capçalera o el peu integrats.
 
 <table>
   <thead>
@@ -46,15 +50,15 @@ Per prescindir dels valors per defecte, fixa `header: { elements: [] }` (o `foot
       <td><code>elements</code></td>
       <td><code>HeaderFooterElement[]</code></td>
       <td>valors per defecte integrats quan és <code>undefined</code>; <code>[]</code> els desactiva</td>
-      <td>Llista ordenada d'elements de text, de filet, de caixa, d'imatge i de traçat.</td>
+      <td>Llista ordenada d'elements de text, filet, caixa, imatge i traçat.</td>
     </tr>
   </tbody>
 </table>
 ### Elements de text
 
-Els elements de text renderitzen una plantilla en què se substitueixen els marcadors. Els marcadors fan servir la sintaxi `{nombre}`; `{{` i `}}` produeixen claus literals.
+Els elements de text renderitzen una plantilla en què se substitueixen marcadors dinàmics com el número de pàgina o el títol del capítol. Els marcadors segueixen la sintaxi `{nom}`; si necessites imprimir claus literals, escriu-les doblades (`{{` i `}}`).
 
-Els valors per defecte de la taula següent són els d'un element de text que afegeixes tu. La capçalera i el peu integrats que es descriuen més amunt a **Valors per defecte integrats** són elements ja fets amb valors propis (Open Sans 8pt/600 en el color principal de la paleta), no els valors per defecte de l'element.
+Els valors per defecte de la taula següent corresponen a un element de text que afegeixes tu des de zero. La capçalera i el peu integrats que hem descrit a **Valors per defecte integrats** són elements predefinits amb el seu propi estil (Open Sans 8 pt/600 en el color principal de la paleta), no pas els valors per defecte genèrics.
 
 <table>
   <thead>
@@ -70,49 +74,49 @@ Els valors per defecte de la taula següent són els d'un element de text que af
       <td><code>kind</code></td>
       <td><code>'text'</code></td>
       <td>—</td>
-      <td>Discriminador.</td>
+      <td>Identifica l'element com a bloc de text.</td>
     </tr>
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Id estable, únic dins de la zona. Els altres elements s'hi ancoren amb <code>anchor.to: '#id'</code>. El Sandbox n'assigna un quan es crea l'element.</td>
+      <td>Identificador estable i únic dins de la zona. Altres elements s'hi poden ancorar amb <code>anchor.to: '#id'</code>. El Sandbox n'assigna un automàticament en crear l'element.</td>
     </tr>
     <tr>
       <td><code>content</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Plantilla. Admet els marcadors que es llisten més avall, a més de <code>{'{attr.<clave>}'}</code>, un atribut escrit a la línia de l'H1 del capítol actual (<code># Título {'{author="I. Zango"}'}</code>). Un atribut que no hi és es resol com a cadena buida, sense cap avís. Un salt de línia —o els dos caràcters <code>\n</code>, escrits a la plantilla o al valor d'un atribut— comença sempre una línia nova, sigui quin sigui l'<code>overflow</code>. El text que un marcador copia del document (un títol, un camp del frontmatter) s'imprimeix tal com és: aquí només un salt de línia real, com el salt de línia d'un títol, comença una línia nova.</td>
+      <td>Plantilla de text. Admet els marcadors llistats més avall i <code>{'{attr.<clau>}'}</code>, que llegeix un atribut escrit a la línia de l'H1 del capítol actual (<code># Títol {'{author="I. Zango"}'}</code>). Si l'atribut no existeix, queda buit sense emetre cap avís. Un salt de línia —o la seqüència <code>\n</code> dins la plantilla o en el valor d'un atribut— força sempre una línia nova, sigui quin sigui l'<code>overflow</code>. En canvi, el text que un marcador copia del document (un títol o un camp del frontmatter) s'imprimeix literalment: només un salt de línia real, com el d'un títol en dues línies, inicia una línia nova.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'left' | 'center' | 'right' | 'justify' | 'start' | 'end'</code></td>
       <td><code>'center'</code></td>
-      <td>Alineació horitzontal de les línies dins de la caixa de l'element. <code>'justify'</code> eixampla els espais entre paraules de cada línia partida, excepte l'última de cada paràgraf, fins que la línia omple la caixa; les línies del costat d'una caplletra omplen l'espai que hi ha al costat de la lletra. Amb <code>hyphenate</code>, una paraula que no cap en el que queda d'una línia justificada també es parteix per una síl·laba per omplir-la. L'última línia d'un paràgraf, una línia sense espais per eixamplar i un text que no es parteix en línies s'alineen a l'esquerra. El text justificat es compon paràgraf a paràgraf, de manera que diverses línies en blanc entre paràgrafs compten com una. El canvas i el PDF col·loquen cada paraula on l'ha posat la maquetació; l'HTML eixampla els espais amb <code>word-spacing</code>. <code>'start'</code> i <code>'end'</code> segueixen la <code>direction</code> del text: la dreta i l'esquerra d'un text de dreta a esquerra. <code>'left'</code> i <code>'right'</code> són els costats de la mateixa caixa; en un disseny que es compon en el flux d'una pàgina de dreta a esquerra (una banda d'obertura, el disseny d'un encapçalament), el flux està emmirallat, així que en són l'inici i el final, com al text de cos.</td>
+      <td>Alineació horitzontal de les línies dins la caixa de l'element. <code>'justify'</code> eixampla els espais entre paraules de cada línia partida —tret de l'última de cada paràgraf— fins a omplir tota la caixa; les línies al costat d'una caplletra omplen l'espai que queda lliure al seu costat. Amb <code>hyphenate</code> activat, una paraula que no hi cap es parteix per síl·labes per arrodonir la línia. L'última línia d'un paràgraf, les línies sense espais i els textos d'una sola línia s'alineen a l'esquerra. El text justificat es compon paràgraf a paràgraf (diverses línies en blanc seguides compten com una sola separació). El canvas i el PDF situen cada paraula a la coordenada exacta calculada per la maquetació, mentre que l'HTML ajusta els espais amb <code>word-spacing</code>. <code>'start'</code> i <code>'end'</code> segueixen la <code>direction</code> del text (dreta i esquerra en textos de dreta a esquerra). <code>'left'</code> i <code>'right'</code> es refereixen als costats físics de la caixa; en dissenys integrats dins del flux d'una pàgina de dreta a esquerra (una banda d'obertura o un disseny d'encapçalament), el flux ja va emmirallat i actuen com a inici i final, igual que al text de cos.</td>
     </tr>
     <tr>
       <td><code>direction</code></td>
       <td><code>'ltr' | 'rtl' | 'auto'</code></td>
       <td>la del document</td>
-      <td>Direcció base del text: on van els caràcters neutres, l'ordre dels trams en una línia i quins costats volen dir <code>'start'</code> i <code>'end'</code>. <code>'auto'</code> llegeix la primera lletra forta del text resolt i, si no n'hi ha, pren la <a href="/ca/docs/configuration-language#direcció-del-text"><code>direction</code></a> del document. Els trams en àrab o hebreu es llegeixen de dreta a esquerra sigui quina sigui la base. Un text que conté una lletra àrab no s'espaia mai (s'ignora el <code>letterSpacing</code> de tot el text) i les paraules no es tallen mai, ni en partir les línies ni en truncar-les; una paraula més ampla que la caixa la desborda, i Postext en dona un avís (<code>unbreakableWordOverflow</code>).</td>
+      <td>Direcció base del text: determina on se situen els caràcters neutres, l'ordre dels trams dins la línia i quin costat correspon a <code>'start'</code> i <code>'end'</code>. <code>'auto'</code> inspecciona la primera lletra direccional forta del text resolt i, si no n'hi ha, adopta la <a href="/ca/docs/configuration-language#direcció-del-text"><code>direction</code></a> del document. Els trams en àrab o hebreu es llegeixen sempre de dreta a esquerra sigui quina sigui la direcció base. Si el text conté alguna lletra àrab, no s'aplica mai tracking (s'ignora <code>letterSpacing</code>) i les paraules no es tallen mai, ni en partir línies ni en truncar; una paraula més ampla que la caixa la desborda i genera l'avís <code>unbreakableWordOverflow</code>.</td>
     </tr>
     <tr>
       <td><code>parity</code></td>
       <td><code>'all' | 'odd' | 'even'</code></td>
       <td><code>'all'</code></td>
-      <td>En quines pàgines apareix l'element (paritat per número de pàgina: la pàgina 1 és senar).</td>
+      <td>Defineix en quines pàgines apareix l'element segons la paritat del número de pàgina (la pàgina 1 és senar).</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td><code>'all' | 'body' | 'opener' | 'part' | 'blank' | 'comic' | 'composed' | 'plate'</code></td>
       <td><code>'all'</code></td>
-      <td>En quins <em>rols</em> de pàgina apareix l'element, combinat amb <code>parity</code>. Després de la col·locació, cada pàgina es classifica com a <code>'blank'</code> (pàgina afegida per paritat o com a separador, o sense contingut), <code>'part'</code> (pàgina divisòria de part), <code>'opener'</code> (el primer bloc és un encapçalament amb un nivell que ocupa l'amplada de la pàgina o que força un salt de pàgina abans: la primera pàgina d'un capítol), <code>'comic'</code> (una pàgina de còmic, <code>:::page</code>), <code>'composed'</code> (una pàgina composta, o el <code>role</code> que indica la seva plantilla) o <code>'body'</code> (la resta). <code>pages: 'body'</code> amaga una capçalera a les obertures de capítol; <code>pages: 'opener'</code> mostra un foli només allà. Una pàgina que una làmina cobreix a tall o a sang (<code>placement.plate: 'trim' | 'bleed'</code>) és <code>'plate'</code>: només s'hi dibuixa un element el <code>pages</code> del qual anomena aquest rol, i no els de <code>'all'</code>.</td>
+      <td>Rols de pàgina on es mostra l'element, combinat amb <code>parity</code>. Un cop feta la paginació, cada pàgina rep un rol: <code>'blank'</code> (pàgina en blanc de paritat, separadora o buida), <code>'part'</code> (portadella divisòria de part), <code>'opener'</code> (primera pàgina d'un capítol, quan comença amb un encapçalament a amplada de pàgina o amb salt de pàgina previ), <code>'comic'</code> (pàgina de còmic, <code>:::page</code>), <code>'composed'</code> (pàgina composta, o el <code>role</code> propi de la seva plantilla) i <code>'body'</code> (tota la resta). Per exemple, <code>pages: 'body'</code> oculta la capçalera a les obertures de capítol, i <code>pages: 'opener'</code> hi reserva un foli exclusiu. Una pàgina coberta per una làmina a tall o a sang (<code>placement.plate: 'trim' | 'bleed'</code>) té el rol <code>'plate'</code>: només s'hi pinten els elements que esmenten <code>'plate'</code> explícitament, mai els de <code>'all'</code>.</td>
     </tr>
     <tr>
       <td><code>when</code>, <code>unless</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Encapçalaments i decoració d’una plantilla de pàgina: dibuixa l’element només en una pàgina composta el bloc de la qual fixa aquest atribut (<code>when</code>), o el treu d’aquesta pàgina (<code>unless</code>). Els admeten tots els tipus d’element. Vegeu <a href="/ca/docs/configuration-composed-pages#es-dibuixa-si-la-pàgina-ho-diu">Es dibuixa si la pàgina ho diu</a>. Des de postext 1.50.</td>
+      <td>Per a encapçalaments i decoració d'una plantilla de pàgina: pinta l'element només en una pàgina composta el bloc de la qual defineix aquest atribut (<code>when</code>), o bé l'exclou d'aquesta pàgina (<code>unless</code>). Disponible en tots els tipus d'element. Vegeu <a href="/ca/docs/configuration-composed-pages#es-dibuixa-si-la-pàgina-ho-diu">Es dibuixa si la pàgina ho diu</a>. Des de postext 1.50.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
@@ -124,25 +128,25 @@ Els valors per defecte de la taula següent són els d'un element de text que af
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>les de la font</td>
-      <td>Les xifres de l'element: folis en <code>'oldstyle'</code> al costat d'un text en xifres elzevirianes. L'element nomena la seva família, així que les xifres del cos no hi arriben. Vegeu [Estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres).</td>
+      <td>Estil de les xifres de l'element —per exemple, folis en <code>'oldstyle'</code> per harmonitzar amb un text en xifres elzevirianes. Com que cada element especifica la seva pròpia família, no hereta l'estil de xifres del text de cos. Vegeu <a href="/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres">Estils de xifres</a>.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>8 pt</code></td>
-      <td>Mida de la font.</td>
+      <td>Cos de la lletra.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>400</code></td>
-      <td>Gruix de la font (100–900).</td>
+      <td>Gruix tipogràfic (100–900).</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Si es renderitza en cursiva.</td>
+      <td>Activa la variant cursiva.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -154,133 +158,133 @@ Els valors per defecte de la taula següent són els d'un element de text que af
       <td><code>overflow</code></td>
       <td><code>'wrap' | 'ellipsis-start' | 'ellipsis-middle' | 'ellipsis-end' | 'clip'</code></td>
       <td><code>'wrap'</code> en dissenys d'encapçalament, de part i de requadre; si no, <code>'ellipsis-end'</code></td>
-      <td>Com tracta el motor el text que supera l'amplada disponible de l'element. <code>'wrap'</code> parteix el text en diverses línies; les variants amb punts suspensius mantenen cada línia en una de sola i la trunquen amb <code>…</code> al principi, al mig o al final; <code>'clip'</code> retalla el text al rectangle de l'element sense afegir cap caràcter. Els salts de línia del contingut valen en tots els modes: els punts suspensius i el retall s'apliquen a cada línia per separat. Un element que no indica <code>overflow</code> pren el valor per defecte de la seva zona: en un disseny d'encapçalament (<code>advancedDesign.slot</code>), en una pàgina de part (<code>parts.design</code>, <code>parts.versoDesign</code>) o en el <a href="/ca/docs/configuration-callouts#dissenys-de-requadre">disseny d'un requadre</a> (<code>calloutStyles[].design</code>) passa de línia; en una capçalera, un foli o una fila de part de l'índex (<code>toc.parts.design</code>, una fila d'alçada fixa) acaba en <code>…</code>. Fes servir <code>'wrap'</code> en una capçalera que pugui ocupar diverses línies (una adreça), o punts suspensius en un avantítol que s'hagi de quedar en una sola línia dins d'una obertura. Una línia tallada amb punts suspensius, o retallada amb tinta fora de la caixa, genera un avís de contingut <code>designTextTruncated</code>, una vegada per element i pàgina (en una capçalera o un foli, una vegada per element i capítol). Una configuració desada abans de postext 1.24 (<code>configVersion</code> 9 o anterior) es llegeix amb <code>'ellipsis-end'</code> a cada text d'encapçalament o de part que no el fixi, perquè no se'n moguin les pàgines. Un text amb <code>dropCap</code> es parteix en línies digui el que digui aquest valor; amb <code>'clip'</code>, les línies es continuen tallant a la vora d'una caixa d'alçada fixa. <code>'ellipsis-end'</code> i <code>'ellipsis-start'</code> tallen entre paraules (<em>La història de la…</em>, no <em>La història de la na…</em>), i no queda cap espai ni cap signe d'enllaç (coma, dos punts, ratlla, barra, parèntesi d'obertura) tocant els punts suspensius. Una paraula només es talla pel mig quan, si es tallés entre paraules i se suprimissin aquests signes, es conservaria menys de la meitat del que hi cap: una paraula llarga o un URL (<em>http://exampl…</em>, no <em>http…</em>). Un espai de no separació o un guionet de no separació (U+2011, com en <em>MS‑DOS</em>) no és un límit de paraula; <code>'ellipsis-middle'</code> talla en qualsevol punt, però suprimeix els espais que l'envolten. Fins a postext 1.4 tots els modes tallaven a l'últim caràcter que hi cabia, espais inclosos.</td>
+      <td>Com reacciona el motor quan el text supera l'amplada disponible. <code>'wrap'</code> fa salt de línia en tantes línies com calgui; les opcions amb punts suspensius mantenen cada línia en una de sola i la trunquen amb <code>…</code> al principi, al mig o al final; <code>'clip'</code> retalla el text estrictament al rectangle de la caixa sense afegir cap signe. Els salts de línia explícits del contingut s'apliquen en tots els modes, i l'el·lipsi o el retall actuen sobre cada línia per separat. Si no defineixes <code>overflow</code>, el valor per defecte depèn de la zona: en dissenys d'encapçalament (<code>advancedDesign.slot</code>), pàgines de part (<code>parts.design</code>, <code>parts.versoDesign</code>) i <a href="/ca/docs/configuration-callouts#dissenys-de-requadre">dissenys de requadre</a> (<code>calloutStyles[].design</code>) ajusta en diverses línies; en capçaleres, folis i files de part de l'índex (<code>toc.parts.design</code>, d'alçada fixa) trunca amb <code>…</code>. Tria <code>'wrap'</code> en capçaleres que puguin ocupar diverses línies (com una adreça), o punts suspensius en un avantítol que s'hagi de mantenir en una sola línia dins d'una obertura. Cada línia truncada o retallada fora de la caixa emet l'avís de contingut <code>designTextTruncated</code> (un cop per element i pàgina; en capçaleres i folis, un cop per element i capítol). Les configuracions desades abans de postext 1.24 (<code>configVersion</code> 9 o anterior) es llegeixen amb <code>'ellipsis-end'</code> als textos d'encapçalament i de part sense <code>overflow</code>, per no alterar la paginació original. Un text amb <code>dropCap</code> sempre fa salt de línia independentment d'aquest camp (tot i que amb <code>'clip'</code> continua retallant-se a la vora d'una caixa d'alçada fixa). <code>'ellipsis-end'</code> i <code>'ellipsis-start'</code> tallen entre paraules (<em>La història de la…</em>, mai <em>La història de la na…</em>) i netegen espais o signes d'enllaç (coma, dos punts, ratlla, barra, parèntesi d'obertura) just tocant els punts suspensius. Només tallen una paraula pel mig si tallar entre paraules deixaria menys de la meitat de l'amplada útil, com ara en una paraula molt llarga o un URL (<em>http://exampl…</em>, no pas <em>http…</em>). Ni l'espai de no separació ni el guionet de no separació (U+2011, com a <em>MS‑DOS</em>) es consideren límit de paraula; <code>'ellipsis-middle'</code> pot tallar en qualsevol caràcter, però suprimeix els espais que toquen l'el·lipsi. Fins a postext 1.4 tots els modes tallaven a l'últim caràcter que hi cabia, espais inclosos.</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom'</code></td>
       <td><code>'middle'</code></td>
-      <td>On es col·loca el text dins d'una caixa més alta que les línies: un <code>placement.size.height</code> fix, o una caixa estirada per un element veí ancorat. Si les línies són més altes que la caixa (una xifra gran en una caixa d'alçada fixa, un <code>lineHeight</code> estret), sobresurten pel costat que l'alineació deixa lliure, com passa amb l'alineació flex de CSS: <code>'bottom'</code> manté el peu de la caixa de l'última línia sobre el peu de la caixa i sobresurt per dalt, <code>'middle'</code> sobresurt el mateix pels dos extrems i <code>'top'</code> pel peu. Fins a postext 1.4 aquestes línies penjaven sempre de la part superior, fos quina fos l'alineació. La caplletra (<code>dropCap</code>) es mou amb les línies (fins a postext 1.4 es quedava a dalt de la caixa encara que <code>'middle'</code> o <code>'bottom'</code> fessin baixar les línies).</td>
+      <td>Alineació vertical del text dins una caixa més alta que les seves línies (per un <code>placement.size.height</code> fix o perquè la caixa s'ha estirat per un element veí ancorat). Si, al contrari, les línies són més altes que la caixa (una xifra monumental dins una caixa d'alçada fixa o un <code>lineHeight</code> molt estret), el text sobresurt pel costat que l'alineació deixa lliure, igual que l'alineació flex de CSS: <code>'bottom'</code> fixa el peu de l'última línia al peu de la caixa i sobresurt per dalt, <code>'middle'</code> reparteix el desbordament a parts iguals i <code>'top'</code> sobresurt per sota. Fins a postext 1.4 aquestes línies penjaven sempre de dalt fos quina fos l'alineació. La caplletra (<code>dropCap</code>) acompanya les línies (fins a postext 1.4 quedava enganxada a dalt encara que <code>'middle'</code> o <code>'bottom'</code> fessin baixar el text).</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number | Dimension</code></td>
       <td><code>1.2</code></td>
-      <td>Interlineat de les línies de l'element. Un nombre és un múltiple de <code>fontSize</code>. També s'accepta un <code>Dimension</code>, com s'escriuen tots els altres interlineats de la configuració: <code>em</code> / <code>rem</code> és el mateix múltiple, i una longitud absoluta (<code>pt</code>, <code>mm</code>, <code>px</code>…) és la distància entre línies de base: <code>{"{ value: 15.5, unit: 'pt' }"}</code> fixa un interlineat de 15,5 pt sigui quin sigui el cos. Qualsevol altre valor (zero, un nombre negatiu, una dimensió mal formada) pren el valor per defecte. Fins a postext 1.4, un <code>Dimension</code> en aquest camp feia impossible mesurar l'alçada del disseny: aleshores una obertura no reservava cap espai, ni tan sols el <code>minHeight</code>, i el text de cos passava per sota del títol.</td>
+      <td>Interlineat de l'element. Un nombre sense unitat actua com a múltiple de <code>fontSize</code>. També s'admet una <code>Dimension</code>, igual que a la resta d'interlineats de la configuració: <code>em</code> / <code>rem</code> operen com el mateix múltiple, i una longitud absoluta (<code>pt</code>, <code>mm</code>, <code>px</code>…) fixa la distància exacta entre línies de base (<code>{"{ value: 15.5, unit: 'pt' }"}</code> imposa 15,5 pt sigui quin sigui el cos). Qualsevol valor no vàlid (zero, negatiu o mal format) recorre al valor per defecte. Fins a postext 1.4, passar una <code>Dimension</code> en aquest camp impedia mesurar l'alçada del disseny: l'obertura no reservava cap espai —ni tan sols el <code>minHeight</code>— i el text de cos s'encavalcava sota el títol.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Tracking: espai addicional que s'afegeix després de cada caràcter, espais inclosos, exactament com el <code>letter-spacing</code> de CSS. Les amplades mesurades creixen en proporció, de manera que una caixa d'amplada automàtica continua ajustada. No canvia mai els glifs: les lligadures de la font es conserven al canvas, a l'HTML, a l'EPUB i al PDF (fins a postext 1.27, el canvas i l'HTML les perdien en el text del disseny amb tracking, que quedava més ample del que s'havia mesurat). Un tram en hebreu rep tracking com el text llatí; només un text amb lletres àrabs no en rep. El tracking que hi ha després de l'últim caràcter d'una línia no es té en compte per a l'alineació ni per a una caixa d'amplada automàtica, així que un títol espaiat i centrat queda centrat sobre les lletres, un d'alineat a la dreta acaba a la vora i l'última lletra d'una línia justificada arriba a la vora (fins a postext 1.4 quedaven mig espai de tracking, o un de sencer, a l'esquerra, i un element ancorat a la dreta d'un d'espaiat quedava un espai de tracking més lluny). Un valor negatiu estreny les lletres —un títol de 36 pt sol portar <code>&#123; value: -0.3, unit: 'pt' &#125;</code>— i les mesures es redueixen igual; canvas, HTML i PDF el pinten igual (fins a postext 1.4 un valor negatiu es componia com a <code>0</code>, sense avís).</td>
+      <td>Tracking: espai extra afegit després de cada caràcter (espais inclosos), exactament com <code>letter-spacing</code> en CSS. L'amplada mesurada creix en proporció, de manera que les caixes d'amplada automàtica continuen ajustades. No altera mai els glifs: les lligadures de la font es preserven al canvas, a l'HTML, a l'EPUB i al PDF (fins a postext 1.27, el canvas i l'HTML les perdien en textos de disseny amb tracking, cosa que feia el text més ample del mesurat). Els trams en hebreu admeten tracking com el llatí; només els textos amb lletres àrabs l'ometen. El tracking posterior a l'últim caràcter de cada línia es descarta en alinear i en calcular caixes d'amplada automàtica, així que un títol espaiat i centrat queda òpticament centrat sobre les lletres, un d'alineat a la dreta arrana exactament a la vora i l'última lletra d'una línia justificada toca el marge (fins a postext 1.4 sobrava mig espai o un espai sencer a l'esquerra, i un element ancorat a la dreta quedava desplaçat un tracking addicional). Els valors negatius estrenyen els caràcters —en un títol de 36 pt és habitual <code>&#123; value: -0.3, unit: 'pt' &#125;</code>— i redueixen igualment les mesures en canvas, HTML i PDF (fins a postext 1.4 els valors negatius s'ignoraven sense avís com si fossin <code>0</code>).</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Transformació de majúscules i minúscules aplicada al text resolt, marcadors inclosos: per exemple, el títol d'una part en versals a l'índex general.</td>
+      <td>Transformació de caixa aplicada al text resolt, marcadors inclosos —útil, per exemple, per compondre el títol d'una part en versals a l'índex general.</td>
     </tr>
     <tr>
       <td><code>box</code></td>
       <td><code>ElementBoxStyle</code></td>
       <td>—</td>
-      <td>Fons i vora opcionals dibuixats darrere del text: <code>backgroundColor</code>, <code>borderColor</code>, <code>borderWidth</code>, <code>borderRadius</code> i un <code>padding</code> per costat que amplia la caixa més enllà del text (vegeu <a href="#elements-de-caixa">Elements de caixa</a> per als camps).</td>
+      <td>Fons i vora opcionals pintats darrere del text: <code>backgroundColor</code>, <code>borderColor</code>, <code>borderWidth</code>, <code>borderRadius</code> i un <code>padding</code> per costat que amplia el rectangle més enllà del text (vegeu <a href="#elements-de-caixa">Elements de caixa</a>).</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>&#123; lines, fontFamily, fontWeight, fontSize, color, gap &#125;</code></td>
       <td>—</td>
-      <td>Caplletra: la primera lletra, en gran, al costat de les primeres <code>lines</code> línies (2 per defecte), amb font, gruix i color propis, i a una distància <code>gap</code> del text. La lletra s'assenta a la línia de base de l'última línia que ocupa, i <code>fontSize</code> pren per defecte la mida que n'anivella la part superior amb les majúscules de la primera línia: el cos del text més <code>lines</code> − 1 interlineats, prenent l'alçada de les majúscules com a 0,72 del cos (una font amb majúscules molt més altes o més baixes demana el seu propi <code>fontSize</code>). Un text amb caplletra es parteix en línies sigui quin sigui l'<code>overflow</code>; amb <code>'clip'</code>, les línies es continuen tallant a la vora d'una caixa d'alçada fixa. Un <code>color</code> enllaçat a la paleta segueix les paletes de la part i de la secció, com la resta del disseny. En el disseny d'un encapçalament, la lletra no reserva espai per sota del text: la part de la caixa de línia que queda sota la línia de base no empeny cap avall el text de cos. Per això, una lletra que baixa de la línia de base (la Q o la J de moltes fonts) pot entrar en l'espai que hi ha sota el disseny: en aquest cas, dona un <code>marginBottom</code> a l'encapçalament. Fins a postext 1.4, la mida per defecte feia la lletra tan alta com totes les caixes de línia que ocupa, de manera que sobresortia per damunt de la primera línia; qualsevol <code>overflow</code> diferent de <code>'wrap'</code> eliminava la lletra sense cap avís; la paleta d'una secció o d'una part no en canviava el color, i una lletra tan profunda com el text del costat podia fer baixar el cos una línia de la retícula. Les configuracions desades abans conserven la mida de la 1.4, escrita com a <code>fontSize</code> (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). La caplletra del text corregut, en canvi, es fixa des dels estils de paràgraf i d'encapçalament (vegeu <a href="/ca/docs/configuration-text#caplletres">Caplletres</a>), amb les alçades de les majúscules mesurades a les fonts.</td>
+      <td>Caplletra: compon la primera lletra en gran al costat de les primeres <code>lines</code> línies (2 per defecte), amb família, gruix i color propis i separada del text per <code>gap</code>. La lletra reposa sobre la línia de base de l'última línia que abasta; per defecte, <code>fontSize</code> s'ajusta perquè el cap de la caplletra quedi a nivell amb les majúscules de la primera línia (el cos del text més <code>lines</code> − 1 interlineats, estimant una alçada de majúscules de 0,72 vegades el cos; si la teva font té majúscules molt altes o molt baixes, convé definir-ne el <code>fontSize</code> a mà). Un text amb caplletra sempre fa salt de línia sigui quin sigui l'<code>overflow</code> (amb <code>'clip'</code>, les línies continuen retallant-se a la vora d'una caixa d'alçada fixa). Un <code>color</code> vinculat a la paleta acompanya els canvis de paleta de cada part i secció. En un disseny d'encapçalament, la part de la caixa de línia que queda sota la línia de base no reserva espai extra i no empeny el text de cos cap avall; si una lletra amb descendent (com una Q o una J) envaeix l'espai inferior, afegeix <code>marginBottom</code> a l'encapçalament. Fins a postext 1.4, la mida per defecte igualava l'alçada total de les caixes de línia i sobresortia per dalt; qualsevol <code>overflow</code> diferent de <code>'wrap'</code> suprimia la caplletra en silenci; les paletes de part o secció no l'afectaven; i el descendent podia desplaçar el text de cos una línia a la retícula. Les configuracions anteriors conserven la mida d'1.4 explícitament a <code>fontSize</code> (vegeu <a href="/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior">Paquets escrits per postext 1.4 o anterior</a>). Per a les caplletres del text corregut, consulta els estils de paràgraf i d'encapçalament (<a href="/ca/docs/configuration-text#caplletres">Caplletres</a>), que mesuren l'alçada real de les majúscules de cada font.</td>
     </tr>
     <tr>
       <td><code>paragraphIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Sagnat de primera línia de cada paràgraf a partir del segon. Un salt de línia en el contingut (o els dos caràcters <code>\n</code>, en un text que ve del valor d'un atribut) separa paràgrafs; diversos salts seguits compten com un.</td>
+      <td>Sagnat de primera línia aplicat a partir del segon paràgraf. Cada salt de línia del contingut (o <code>\n</code> dins el valor d'un atribut) inicia un paràgraf nou; diversos salts seguits compten com un de sol.</td>
     </tr>
     <tr>
       <td><code>hyphenate</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Quan és <code>true</code> i el text es parteix en línies (<code>overflow: 'wrap'</code>, o un <code>dropCap</code>, que sempre ho fa), les paraules llargues que encara sobresortirien després d'un salt de línia normal es parteixen entre síl·labes (amb la llengua de partició de mots activa del document), amb un guionet tou al tall. En un text justificat (<code>align: 'justify'</code>), una paraula que no cap en el que queda d'una línia també es parteix per l'última síl·laba que hi càpiga, per omplir la línia.</td>
+      <td>Quan és <code>true</code> i el text fa salt de línia (<code>overflow: 'wrap'</code> o amb <code>dropCap</code>), les paraules llargues que desbordarien la caixa es parteixen per síl·labes amb la llengua de partició de mots activa del document i un guionet tou. En text justificat (<code>align: 'justify'</code>), qualsevol paraula que no càpiga al final d'una línia també es parteix per l'última síl·laba possible per evitar espais excessius.</td>
     </tr>
     <tr>
       <td><code>inlineMarks</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Llegeix el text resolt (inclosos els valors dels marcadors) com a Markdown en línia: <code>**negrita**</code>, <code>*cursiva*</code>, <code>^superíndice^</code>, <code>~subíndice~</code>. Si està desactivat, els signes de marcatge s'imprimeixen tal com són. En el disseny d'un encapçalament, <code>{'{titleText}'}</code> conserva llavors els trams del mateix encapçalament en negreta, en cursiva, en superíndex i en subíndex (<code>*Pneumocystis*</code>, <code>CO~2~</code>), amb la resta de caràcters escapats perquè s'imprimeixin tal qual (des de postext 1.19). Vegeu <a href="#marques-en-línia-i-contorns">Marques en línia i contorns</a>.</td>
+      <td>Interpreta el text resolt (inclosos els valors dels marcadors) com a Markdown en línia: <code>**negreta**</code>, <code>*cursiva*</code>, <code>^superíndex^</code> i <code>~subíndex~</code>. Quan és <code>false</code>, aquests signes s'imprimeixen tal qual. En un disseny d'encapçalament, <code>{'{titleText}'}</code> conserva aleshores les negretes, cursives, superíndexs i subíndexs del títol original (<code>*Pneumocystis*</code>, <code>CO~2~</code>) i escapa la resta de caràcters especials perquè no s'alterin (des de postext 1.19). Vegeu <a href="#marques-en-línia-i-contorns">Marques en línia i contorns</a>.</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
       <td><code>&#123; width, color?, hollow? &#125;</code></td>
       <td>—</td>
-      <td>Contorn traçat al voltant de les lletres: <code>width</code> (un <code>Dimension</code>, centrat a les vores dels glifs), <code>color</code> (per defecte, el del text; la caplletra fa servir el seu color) i <code>hollow</code> (<code>true</code> pinta només el contorn). Vegeu <a href="#marques-en-línia-i-contorns">Marques en línia i contorns</a>.</td>
+      <td>Contorn traçat al voltant de les lletres: <code>width</code> (una <code>Dimension</code> centrada sobre el perfil dels glifs), <code>color</code> (per defecte el del text; la caplletra fa servir el seu propi color) i <code>hollow</code> (<code>true</code> dibuixa només el contorn, sense emplenament). Vegeu <a href="#marques-en-línia-i-contorns">Marques en línia i contorns</a>.</td>
     </tr>
     <tr>
       <td><code>dotted</code></td>
       <td><code>&#123; spacing?, size? &#125;</code></td>
       <td>—</td>
-      <td>Pinta les lletres com a fileres de punts pel mig dels traços, perquè un infant les repassi: <code>spacing</code> entre dos punts (per defecte <code>0.1em</code>) i <code>size</code> de cada punt (per defecte <code>0.05em</code>), tots dos relatius a la mida del text. La composició no canvia. No s’aplica a un text vertical. Vegeu <a href="#marques-en-línia-i-contorns">Marques en línia i contorns</a>.</td>
+      <td>Dibuixa les lletres com a fileres de punts seguint l'eix central dels traços —ideal per a quaderns de cal·ligrafia: <code>spacing</code> fixa la distància entre punts (per defecte <code>0.1em</code>) i <code>size</code> el diàmetre de cada punt (per defecte <code>0.05em</code>), tots dos relatius al cos. La composició no varia. No s'aplica a textos verticals. Vegeu <a href="#marques-en-línia-i-contorns">Marques en línia i contorns</a>.</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>&#123; gap?, count? &#125;</code></td>
       <td>—</td>
-      <td>Torna a compondre un text d’una línia darrere seu, separat per <code>gap</code> (per defecte <code>1em</code>), tantes vegades senceres com hi càpiguen, o <code>count</code> vegades com a màxim: una filera de còpies d’una paraula per repassar. Les còpies formen una sola línia, s’alineen en bloc i comencen pel costat on comença la direcció del text. Un text que ocupa més d’una línia, un de vertical o un amb caplletra es compon una sola vegada.</td>
+      <td>Repeteix un text d'una sola línia al llarg de la caixa, amb una separació <code>gap</code> (per defecte <code>1em</code>), tantes vegades senceres com hi càpiguen o fins a un màxim de <code>count</code> còpies —molt pràctic per a pautes de repetició d'una paraula. Totes les còpies formen una única línia, s'alineen en bloc i arrenquen pel costat d'inici de la direcció del text. Els textos de diverses línies, els verticals i els que porten caplletra només es componen una vegada.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td><code>'vertical-rl'</code> compon el text de dalt a baix, amb les línies de dreta a esquerra i els caràcters drets: una capçalera al llarg del marge exterior, un títol vertical al costat d'un capítol horitzontal. Vegeu <a href="#elements-de-text-verticals">Elements de text verticals</a>.</td>
+      <td><code>'vertical-rl'</code> compon el text en vertical de dalt a baix, amb les línies succeint-se de dreta a esquerra i els caràcters drets: perfecte per a una capçalera al llarg del marge exterior o un títol vertical al costat d'un capítol horitzontal. Vegeu <a href="#elements-de-text-verticals">Elements de text verticals</a>.</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Només en dissenys d'encapçalament i de requadre: si l'element compta per a l'alçada que l'encapçalament reserva en el flux del text, o per a l'alçada de la banda del disseny d'un requadre (<code>calloutStyles[].design</code>). <code>false</code> per a la decoració que pot quedar sota el text (un segell al peu de la pàgina, un marc, una banda lateral). Vegeu <a href="/ca/docs/configuration-headings#alçada-reservada">Alçada reservada</a>. Les capçaleres i peus de pàgina i els dissenys de part l'ignoren.</td>
+      <td>Només en dissenys d'encapçalament i de requadre: determina si l'element suma alçada a l'espai que l'encapçalament reserva en el flux del text o a la banda del disseny d'un requadre (<code>calloutStyles[].design</code>). Posa-hi <code>false</code> en elements decoratius que poden quedar sota el text (un segell al peu, un marc o una banda lateral). Vegeu <a href="/ca/docs/configuration-headings#alçada-reservada">Alçada reservada</a>. Les capçaleres, els peus i els dissenys de part ignoren aquest camp.</td>
     </tr>
     <tr>
       <td><code>marginFromBody</code></td>
       <td><code>Dimension</code></td>
       <td><code>6 pt</code></td>
-      <td>Distància absoluta entre la vora de l'element que dona al cos i la vora del cos. No depèn dels altres elements. Es converteix en <code>placement.offset.y</code>.</td>
+      <td>Distància absoluta entre la caixa de text i la vora de l'element que hi encara, independentment de la resta d'elements. Es converteix en <code>placement.offset.y</code>.</td>
     </tr>
     <tr>
       <td><code>marginFromEdge</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 pt</code></td>
-      <td>Desplaçament horitzontal respecte a la vora on s'alinea. Només s'aplica quan <code>align</code> és <code>'left'</code> o <code>'right'</code>. Es converteix en <code>placement.offset.x</code>.</td>
+      <td>Desplaçament horitzontal respecte a la vora d'alineació. Només té efecte quan <code>align</code> és <code>'left'</code> o <code>'right'</code>. Es converteix en <code>placement.offset.x</code>.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>derivat d'<code>align</code> + <code>marginFromBody</code> + <code>marginFromEdge</code></td>
-      <td>Posicionament avançat (vegeu més avall). Si es defineix, té prioritat sobre els camps plans antics.</td>
+      <td>Posicionament avançat (vegeu més avall). Quan es defineix, té prioritat sobre els camps plans antics.</td>
     </tr>
   </tbody>
 </table>
 
 Marcadors disponibles:
 
-- `{pageNumber}`: número de la pàgina actual (comptant des de 1).
-- `{totalPages}`: nombre total de pàgines del document. En un llibre maquetat capítol a capítol (el Sandbox, `buildBundle`), cada capítol és un document, de manera que és el recompte del mateix capítol.
-- `{bookTotalPages}`: nombre total de pàgines del llibre sencer, amb tots els capítols i les pàgines en blanc incloses. En un document maquetat tot sol, coincideix amb `{totalPages}`. Consulta [Recompte de pàgines del llibre](#recompte-de-pàgines-del-llibre) més avall.
-- `{title}`, `{subtitle}`, `{author}`, `{publishDate}`: valors llegits de `content.metadata`. Les metadades desconegudes o buides es renderitzen com a cadena buida (i generen un avís al Sandbox).
-- `{chapterTitle}`: text de l'H1 més recent, a la pàgina actual o abans. Se salta un H1 amb un [estil d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament) que fixa `runningChapter: false` (una làmina, un mapa).
-- `{chapterNumber}`: el número d'aquest capítol, que és el del seu H1 quan el nivell o el seu estil d'encapçalament tenen `numberingTemplate` i, si no, el seu ordinal (`1`, `2`…). Buit en un capítol sense numerar.
-- `{chapterTitleAtTop}`, `{chapterNumberAtTop}`: títol i número del capítol vigent al capdamunt de la pàgina, que no coincideixen amb `{chapterTitle}` i `{chapterNumber}` en una pàgina on un capítol nou comença sota un altre text. Consulta [Capítol al cap de pàgina](#capítol-al-cap-de-pàgina) més avall.
-- `{partTitle}`, `{partNumber}`: títol i número de la part actual (la pàgina `:::part` més recent, a la pàgina actual o abans; les pàgines en blanc afegides per paritat just abans d'una pàgina de part ja en formen part). Buits abans de la primera part.
-- `{firstMark.<clave>}`, `{lastMark.<clave>}`: la primera i l'última paraula guia de la pàgina, és a dir, un encapçalament d'un nivell (`h1`–`h6`) o una entrada d'un estil de paràgraf. Consulta [Paraules guia](#paraules-guia-primera-i-última-marca) més avall.
+- `{pageNumber}`: número de la pàgina actual (començant per 1).
+- `{totalPages}`: nombre total de pàgines del document. En un llibre maquetat capítol a capítol (al Sandbox o amb `buildBundle`), cada capítol és un document independent i aquest marcador mostra el total d'aquell capítol.
+- `{bookTotalPages}`: nombre total de pàgines del llibre sencer, comptant tots els capítols i les pàgines en blanc. En un document maquetat sol, coincideix amb `{totalPages}`. Consulta [Recompte de pàgines del llibre](#recompte-de-pàgines-del-llibre) més avall.
+- `{title}`, `{subtitle}`, `{author}`, `{publishDate}`: metadades llegides de `content.metadata`. Els camps absents o buits s'imprimeixen com a cadena buida (i generen un avís al Sandbox).
+- `{chapterTitle}`: text de l'H1 més recent, situat a la pàgina actual o en una d'anterior. Omet els H1 amb un [estil d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament) que defineixi `runningChapter: false` (com una làmina o un mapa).
+- `{chapterNumber}`: número del capítol actual, generat amb la `numberingTemplate` del nivell o del seu estil d'encapçalament, o bé el seu ordinal (`1`, `2`…) si no en té cap. Queda buit en capítols sense numerar.
+- `{chapterTitleAtTop}`, `{chapterNumberAtTop}`: títol i número del capítol vigent al capdamunt de la pàgina, útils quan un capítol nou arrenca a mitja pàgina sota el text de l'anterior. Consulta [Capítol al cap de pàgina](#capítol-al-cap-de-pàgina) més avall.
+- `{partTitle}`, `{partNumber}`: títol i número de la part vigent (el bloc `:::part` més recent a la pàgina actual o abans; les pàgines en blanc inserides per paritat just davant d'una portadella de part ja pertanyen a la part nova). Queden buits abans de la primera part.
+- `{firstMark.<clau>}`, `{lastMark.<clau>}`: primera i última paraula guia de la pàgina, extretes d'un nivell d'encapçalament (`h1`–`h6`) o d'un estil de paràgraf. Consulta [Paraules guia](#paraules-guia-primera-i-última-marca) més avall.
 
 #### Recompte de pàgines del llibre
 
-`{bookTotalPages}` imprimeix el nombre de pàgines del llibre sencer, el que el lector veu a «pàgina 12 de 348». Compta pàgines físiques, incloses les blanques, com `{totalPages}`, però de tots els capítols:
+Quan vols mostrar una numeració com «pàgina 12 de 348», `{bookTotalPages}` imprimeix el total físic de pàgines de tot el llibre —pàgines en blanc incloses—, exactament com `{totalPages}` però sumant tots els capítols:
 
-- **Un document compost tot sol** (`buildDocument` sense `continuation`) és el llibre sencer: `{bookTotalPages}` coincideix amb `{totalPages}`.
-- **`buildBundle`** compon el llibre, suma les pàgines de tots els capítols i el compon un cop més amb aquest total, de manera que tots els capítols imprimeixen el mateix nombre. El recompte mai no mou un salt de pàgina, així que n'hi ha prou amb una volta més; una configuració que no imprimeix `{bookTotalPages}` no paga res.
-- **El Sandbox** lliura el total a tots els capítols tan bon punt coneix les pàgines de cadascun. Fins llavors, un capítol imprimeix les pàgines fins al seu propi final. L'exportació del llibre sencer a la pestanya PDF compta les pàgines que maqueta: si un capítol va imprimir un altre recompte, perquè encara no se'n coneixien les pàgines, torna a maquetar el llibre amb el total al qual van arribar els capítols.
-- **Un amfitrió que compon els capítols pel seu compte** passa el total com a `continuation.bookPageCount` (també al primer capítol). Sense això, `{bookTotalPages}` compta les pàgines fins al final del document (`continuation.pageIndexOffset` més les seves), cosa que només és exacta per a l'últim capítol.
+- **Un document compost sol** (`buildDocument` sense `continuation`) constitueix el llibre sencer, de manera que `{bookTotalPages}` i `{totalPages}` coincideixen.
+- **`buildBundle`** maqueta el llibre, suma les pàgines resultants de cada capítol i fa una segona passada amb aquest total perquè tots els capítols imprimeixin la mateixa xifra. Com que el recompte no altera mai els salts de pàgina, amb una sola passada addicional n'hi ha prou; si la configuració no fa servir `{bookTotalPages}`, no s'executa cap passada extra ni hi ha cap sobrecost.
+- **El Sandbox** comunica el total a cada capítol tan bon punt acaba de paginar-los tots; fins a aquell moment, cada capítol mostra el recompte acumulat fins al seu final. En exportar el llibre sencer des de la pestanya PDF, si algun capítol encara tenia un recompte provisional, el Sandbox el torna a maquetar amb el total definitiu abans de generar el PDF.
+- **Un amfitrió que compon els capítols pel seu compte** pot passar el total mitjançant `continuation.bookPageCount` (també al primer capítol). Sense aquest camp, `{bookTotalPages}` suma `continuation.pageIndexOffset` i les pàgines del capítol actual, una xifra que només coincideix amb el total real a l'últim capítol.
 
 ```ts
 footer: {
@@ -292,16 +296,18 @@ footer: {
 }
 ```
 
-`configUsesPlaceholder(config, 'bookTotalPages')` diu a un amfitrió si val la pena calcular el recompte.
+Si programes un amfitrió propi, `configUsesPlaceholder(config, 'bookTotalPages')` et permet comprovar ràpidament si cal calcular el total abans de compondre.
 
 #### Paraules guia: primera i última marca
 
-Un diccionari imprimeix a la capçalera el primer i l'últim lema de cada pàgina («Abacà – Àncora»); una obra de consulta, la primera i l'última secció. `{firstMark.<clave>}` i `{lastMark.<clave>}` els imprimeixen. La clau indica què marca una pàgina:
+Els diccionaris solen imprimir a la capçalera el primer i l'últim lema de cada pàgina («Abacà – Àncora»), i les obres de consulta, la primera i l'última secció. Pots automatitzar aquestes capçaleres vives amb `{firstMark.<clau>}` i `{lastMark.<clau>}`, on `<clau>` indica quin element marca la pàgina:
 
-- **De `h1` a `h6`**: un encapçalament d'aquest nivell. La marca és el seu text, sense el número.
-- **L'id d'un estil de paràgraf** (`entry`): un paràgraf d'un contenidor `:::paragraphs{style="entry"}`. La marca és el tram en negreta amb què obre el paràgraf, el lema, sense la puntuació final: `**Abacá.** Planta de…` marca `Abacá`. Un paràgraf que no obre en negreta no posa marca.
+- **De `h1` a `h6`**: qualsevol encapçalament d'aquest nivell. La marca n'extreu el text sense la numeració.
+- **L'identificador d'un estil de paràgraf** (per exemple, `entry`): els paràgrafs dins un contenidor `:::paragraphs{style="entry"}`. La marca captura el tram inicial en negreta —el lema— sense la puntuació final: `**Abacà.** Planta de…` produeix `Abacà`. Els paràgrafs que no comencen en negreta no generen cap marca.
 
-`{firstMark.<clave>}` és la primera marca que comença a la pàgina i `{lastMark.<clave>}` l'última. Una pàgina en què no en comença cap (una entrada llarga que continua) imprimeix en tots dos la marca vigent, l'última anterior. Les pàgines anteriors a la primera marca no imprimeixen res; en un llibre maquetat capítol a capítol és la primera marca del capítol, perquè les marques no passen d'un capítol al següent. Un títol o un paràgraf partit entre pàgines marca només la pàgina en què comença. La clau s'escriu després del punt amb lletres, dígits, `_` i `-`, començant per una lletra o `_`; una clau desconeguda no imprimeix res.
+`{firstMark.<clau>}` recull la primera marca que comença a la pàgina i `{lastMark.<clau>}`, l'última. Si en una pàgina no comença cap entrada nova (perquè una entrada extensa continua des de la pàgina anterior), tots dos marcadors repeteixen l'última marca vigent.
+
+Abans de la primera marca del document no s'imprimeix res; en llibres maquetats capítol a capítol, les marques no travessen d'un capítol al següent, de manera que cada capítol comença de zero. Un encapçalament o paràgraf partit entre dues pàgines només deixa marca a la pàgina on comença. La clau pot contenir lletres, xifres, `_` i `-`, començant per una lletra o `_`; si no correspon a cap nivell ni estil existent, queda buida.
 
 ```md
 :::paragraphs{style="entry"}
@@ -321,16 +327,18 @@ header: {
 }
 ```
 
-Les paraules guia són capçaleres: es resolen a les zones de disseny de la capçalera i del peu de pàgina (també al `header` i al `footer` d'un estil d'encapçalament) i no imprimeixen res als dissenys d'encapçalament, de part i d'índex general; als d'encapçalament i de part, el tauler Revisió les marca com a marcadors desconeguts. Per mostrar el primer lema a les pàgines parelles i l'últim a les senars, fes servir dos elements amb `parity: 'even'` i `parity: 'odd'`. Un H1 amb un estil d'encapçalament que fixa `runningChapter: false` no posa cap marca `h1`.
+Les paraules guia estan pensades exclusivament per a capçaleres i peus de pàgina (inclosos el `header` i el `footer` d'un estil d'encapçalament). No produeixen res en dissenys d'encapçalament, portadelles de part ni índexs generals —on el tauler Revisió les senyala com a marcadors desconeguts. Per imprimir el primer lema a la pàgina parella i l'últim a la senar, crea dos elements amb `parity: 'even'` i `parity: 'odd'`. Els H1 amb un estil d'encapçalament que defineixi `runningChapter: false` tampoc no generen marques `h1`.
 
 #### Capítol al cap de pàgina
 
-`{chapterTitle}` i `{chapterNumber}` indiquen l'últim capítol començat a la pàgina o abans. En un llibre amb capítols seguits, sense salt de pàgina entre ells, una pàgina que tanca un capítol i comença el següent a prop del peu mostra llavors el títol del capítol nou damunt d'un text que encara és de l'anterior. `{chapterTitleAtTop}` i `{chapterNumberAtTop}`, en canvi, indiquen el capítol vigent al capdamunt de la pàgina, com fan les novel·les de capítols seguits i moltes obres de consulta:
+`{chapterTitle}` i `{chapterNumber}` reflecteixen l'últim capítol començat fins a la pàgina actual. Ara bé, en llibres amb capítols seguits —sense salt de pàgina entre l'un i l'altre—, una pàgina que tanca un capítol i n'obre un de nou prop del peu acabaria lluint el títol del capítol nou damunt d'un text que encara pertany a l'anterior.
 
-- una pàgina que comença amb l'H1 d'un capítol indica aquest capítol;
-- qualsevol altra pàgina indica el capítol que hi continua, encara que més avall en comenci un de nou;
-- una pàgina en blanc afegida per paritat va amb la pàgina que la segueix, i la separadora dels modes `always-*` amb la que la precedeix (consulta [Pertinença de les pàgines en blanc](/ca/docs/configuration-headings#pertinença-de-les-pàgines-en-blanc)); si la pàgina que segueix una blanca de paritat comença amb el final d'un capítol i no amb el seu H1, la blanca també es queda amb aquest capítol;
-- se salta un H1 amb `runningChapter: false`.
+Per evitar aquest desajust, `{chapterTitleAtTop}` i `{chapterNumberAtTop}` retornen el capítol vigent exactament al capdamunt de la pàgina, seguint la tradició editorial de les novel·les de capítols seguits i les obres de consulta:
+
+- Si la pàgina arrenca amb l'H1 d'un capítol, mostren aquest capítol nou.
+- En qualsevol altre cas, mantenen el capítol que continua des de la pàgina anterior, encara que més avall en comenci un altre.
+- Les pàgines en blanc afegides per paritat hereten el capítol de la pàgina que les segueix, i les pàgines separadores dels modes `always-*`, el de la pàgina que les precedeix (consulta [Pertinença de les pàgines en blanc](/ca/docs/configuration-headings#pertinença-de-les-pàgines-en-blanc)); si la pàgina posterior a una blanca de paritat arrenca amb el tram final d'un capítol i no amb un H1, la blanca també conserva aquell capítol.
+- Igual que `{chapterTitle}`, ometen els H1 marcats amb `runningChapter: false`.
 
 ```ts
 header: {
@@ -342,26 +350,26 @@ header: {
 }
 ```
 
-Com les paraules guia, tots dos són capçaleres: es resolen a les zones de disseny de la capçalera i del peu de pàgina, i no imprimeixen res als dissenys d'encapçalament, de part i d'índex general. `{attr.<clave>}` llegeix sempre l'últim capítol començat.
+Com les paraules guia, tots dos marcadors funcionen només a les zones de capçalera i peu de pàgina, i queden buits en dissenys d'encapçalament, de part i d'índex general. `{attr.<clau>}` continua llegint sempre l'últim capítol iniciat.
 
 #### Alineació implícita per vora
 
-Quan el `placement.anchor.to` d'un element de text apunta a un altre element amb `#id`, la vora de l'ancoratge implica una alineació per defecte per a les línies partides:
+Quan ancores un element de text a un altre element mitjançant `#id` (`placement.anchor.to`), la vora escollida ja suggereix cap on ha de créixer el text si es parteix en diverses línies:
 
-- `right-of` i `align-left` impliquen `align: 'left'`: les línies partides avancen cap a la dreta des de l'ancoratge.
-- `left-of` i `align-right` impliquen `align: 'right'`: les línies partides queden arran del costat més proper a l'element de referència.
+- `right-of` i `align-left` impliquen `align: 'left'`: les línies flueixen cap a la dreta a partir del punt d'ancoratge.
+- `left-of` i `align-right` impliquen `align: 'right'`: les línies s'arranen al costat més pròxim a l'element de referència.
 
-L'editor d'encapçalaments del Sandbox aplica automàticament aquestes alineacions implícites quan canvies la vora o l'element de destí de l'ancoratge. Així, el text de diverses línies queda visualment lligat a l'element amb què es relaciona (de manera que, per exemple, la «P» d'un «Postext» partit queda just sota la «I» d'«Introducció»).
+L'editor d'encapçalaments del Sandbox aplica aquesta alineació implícita automàticament quan canvies la vora o l'element de destí. Així els textos multilínia queden sempre visualment cosits a l'element amb què dialoguen —per exemple, la «P» d'un títol partit com «Postext» cau exactament sota la «I» d'«Introducció».
 
 #### Marques en línia i contorns
 
-Per defecte, un element de text compon tot el text amb una sola font: `**`, `^` i els altres signes de marcatge de Markdown s'imprimeixen tal com són. Amb `inlineMarks: true` el text resolt es llegeix com a Markdown en línia, amb les mateixes marques que admet el text de cos (vegeu **Format del document → Format en línia**):
+Per defecte, un element de text compon tot el contingut amb una única font i imprimeix literalment signes com `**` o `^`. Quan actives `inlineMarks: true`, Postext analitza el text resolt com a Markdown en línia amb les mateixes convencions que el text de cos (vegeu **Format del document → Format en línia**):
 
-- `**negrita**` compon amb gruix 700 (o amb el `fontWeight` de l'element, si és més gruixut); `*cursiva*` inverteix la inclinació de l'element, de manera que l'èmfasi dins d'un element en cursiva surt en rodona; `***ambas***` fa totes dues coses. També funcionen les formes amb guió baix (`__negrita__`, `_cursiva_`).
-- `^superíndice^` i `~subíndice~` es componen al 58 % de la mida; el superíndex, elevat un terç de la mida, i el subíndex, baixat 0,15; un subíndex i un superíndex que es toquen (`T~0~^2^`) s'apilen, com al cos.
-- Una barra inversa imprimeix el signe de marcatge literal (`\*`, `\_`, `\^`, `\~`). Un enllaç conserva el text; els accents greus del codi desapareixen.
+- `**negreta**` compon amb gruix 700 (o conserva el `fontWeight` de l'element si ja és més gruixut); `*cursiva*` inverteix la inclinació activa, de manera que l'èmfasi dins un bloc en cursiva apareix en rodona; `***totes dues***` combina negreta i cursiva. També s'admeten les formes amb guió baix (`__negreta__`, `_cursiva_`).
+- `^superíndex^` i `~subíndex~` es componen al 58 % del cos; el superíndex s'eleva un terç del cos i el subíndex baixa un 15 % (`0,15`). Si un subíndex i un superíndex van seguits (`T~0~^2^`), s'apilen l'un sobre l'altre com al text de cos.
+- Una barra inversa imprimeix el caràcter literal (`\*`, `\_`, `\^`, `\~`). Els enllaços conserven el text visible i els accents greus del codi en línia desapareixen.
 
-Les marques es llegeixen després de substituir els marcadors, així que un valor les pot portar: la línia d'autors d'un atribut de l'encapçalament rep els seus números de filiació com a superíndexs. L'ajust de línia, la justificació, els modes d'el·lipsi, `dropCap` i `paragraphIndent` funcionen amb text marcat; tots els trams conserven el color de l'element.
+Com que aquestes marques s'interpreten *després* de substituir els marcadors, els valors que venen dels atributs del document també poden portar format —per exemple, una línia d'autors amb números de filiació en superíndex. L'ajust de línia, la justificació, els modes d'el·lipsi, `dropCap` i `paragraphIndent` funcionen plenament amb text marcat, i tots els trams mantenen el color de l'element.
 
 ```json
 { "kind": "text", "id": "authors", "content": "{attr.authors}", "inlineMarks": true, "overflow": "wrap",
@@ -373,7 +381,7 @@ Les marques es llegeixen després de substituir els marcadors, així que un valo
 # Innivació i cabal dels rius {authors="Ana Ruiz^1^, Luis Gil^2^ i Marta Sanz^1,3^"}
 ```
 
-`stroke` traça un contorn al voltant de les lletres: `width` és el gruix de la línia, centrada a les vores dels glifs (la meitat cau dins de les lletres i la meitat fora; l'amplada mesurada del text no canvia), `color` és per defecte el del text i `hollow: true` deixa les lletres sense farciment, de manera que només es veu el contorn: una xifra de titular perfilada, un títol que destaca sobre una fotografia. El contorn es pinta damunt de l'emplenament, igual al canvas, en HTML (`-webkit-text-stroke`) i al PDF (mode de renderització de text 2, o 1 si és buit).
+Amb `stroke` pots traçar un contorn al voltant de cada lletra: `width` defineix el gruix del traç, centrat sobre el perfil dels glifs (la meitat cau dins la lletra i la meitat fora, sense variar l'amplada mesurada), `color` pren per defecte el color del text i `hollow: true` elimina l'emplenament interior per deixar només el perfil —un recurs molt expressiu per a xifres de titular o títols sobre fotografia. El contorn es dibuixa sempre sobre l'emplenament, de manera idèntica al canvas, a l'HTML (`-webkit-text-stroke`) i al PDF (mode de renderització de text 2, o 1 quan és buit).
 
 ```json
 { "kind": "text", "id": "year", "content": "1863", "fontFamily": "Bitter", "fontSize": { "value": 120, "unit": "pt" }, "fontWeight": 700,
@@ -382,9 +390,11 @@ Les marques es llegeixen després de substituir els marcadors, així que un valo
   "placement": { "anchor": { "to": "page", "edge": "bottom-right" }, "offset": { "x": { "value": -15, "unit": "mm" }, "y": { "value": -20, "unit": "mm" } } } }
 ```
 
-`dotted` pinta les lletres com a fileres de punts perquè un infant les repassi, l’exercici d’un quadern de cal·ligrafia. El text es mesura i es col·loca com si fos ple; el navegador el dibuixa en un llenç petit i els punts es reparteixen pel mig de cada traç, separats per `spacing`, de manera que una lletra escolar lligada conserva els enllaços i una paraula àrab les seves formes. Un signe massa petit per a una filera (el punt de la i, un accent, un signe vocàlic) queda en un sol punt. Qualsevol pes serveix, i el més fi d’una família dona les fileres més regulars. Els punts prenen el color del text i substitueixen el farciment i el `stroke`. El llenç, l’HTML (un SVG damunt del text, que queda transparent) i el PDF pinten els mateixos punts; el PDF conserva el text a sota, invisible (mode de renderització de text 3), perquè es pugui cercar, copiar i etiquetar.
+`dotted` dibuixa les lletres com a fileres de punts pensades perquè els infants les repassin en quaderns de cal·ligrafia. El text es mesura i se situa igual que un text ple; el navegador el dibuixa en un canvas auxiliar i distribueix els punts al llarg de l'eix central de cada traç, separats per `spacing`. D'aquesta manera, la lletra escolar lligada conserva els enllaços i l'escriptura àrab preserva les seves formes contextuals.
 
-`repeat` torna a compondre un text d’una línia darrere seu fins a omplir l’espai: amb `{boxText}` com a contingut i una amplada `fill`, un estil d’avís imprimeix una filera de còpies de la paraula que el requadre porti al Markdown, i en canviar la paraula canvien totes les còpies i els seus punts.
+Els signes massa menuts per formar una filera (el punt de la «i», un accent o un signe vocàlic) es renderitzen com un sol punt. Qualsevol gruix de font funciona, tot i que el pes més fi de la família produeix les fileres més regulars. Els punts hereten el color del text i substitueixen tant l'emplenament com el `stroke`. Canvas, HTML (un SVG superposat damunt del text fet transparent) i PDF pinten exactament els mateixos punts; al PDF el text original queda conservat a sota de forma invisible (mode de renderització de text 3) perquè continuï sent cercable, copiable i accessible.
+
+`repeat` torna a compondre un text d'una sola línia tantes vegades seguides com càpiguen dins l'espai disponible: si el combines amb `{boxText}` i amplada `'fill'` dins un estil d'avís, el requadre omple automàticament una pauta sencera amb la paraula escrita al Markdown —i en editar la paraula al text, s'actualitzen al vol totes les còpies i els seus punts.
 
 ```json
 { "kind": "text", "id": "copies", "content": "{boxText}", "fontFamily": "Playwrite ES", "fontWeight": 100,
@@ -394,49 +404,51 @@ Les marques es llegeixen després de substituir els marcadors, així que un valo
   "placement": { "anchor": { "to": "container", "edge": "top-left" }, "size": { "width": "fill" } } }
 ```
 
-Al PDF, els trams en negreta i en cursiva incrusten les variants corresponents de la família de l'element, així que el proveïdor de fonts les ha de subministrar.
+Al PDF, els trams en negreta i en cursiva incrusten les variants corresponents de la família de l'element; assegura't, doncs, que el proveïdor de fonts les subministri.
 
 #### Valors per defecte del text i paranys de l'ancoratge
 
-Un element de text que escrius tu parteix d'aquests valors, i alguns sorprenen:
+Quan escrius un element de text a mà, convé tenir presents tres valors per defecte que de vegades agafen per sorpresa:
 
-- **`overflow` depèn de la zona.** En un disseny d'encapçalament, en una pàgina de part o en el disseny d'un requadre, un títol llarg passa a més línies; en una capçalera, un foli o una fila de part de l'índex, un text massa ample per al seu espai es talla en una línia amb `…`. Fes servir `overflow: 'wrap'` en una capçalera que es pugui allargar (una adreça, una signatura) i revisa els avisos `designTextTruncated` dels textos tallats. Un salt de línia en el contingut (un salt real, o `\n` a la plantilla o al valor d'un atribut) comença una línia nova en tots els modes; els modes amb punts suspensius tallen cada línia per separat.
-- **`align` val `'center'` i `verticalAlign` val `'middle'`.** Un element d'amplada automàtica s'ajusta a la línia més llarga, de manera que les línies queden centrades entre si; fes servir `align: 'left'` per a un bloc alineat a l'esquerra (un element d'amplada automàtica ancorat a un altre element alinea les línies per si mateix pel costat de l'ancoratge, vegeu més amunt).
-- **La font és EB Garamond de 8 pt, en negre, amb `lineHeight` de `1.2`**, sigui quina sigui la del text de cos. A diferència dels altres interlineats de la configuració, el `lineHeight` d'un text del disseny sol ser un múltiple sense unitat (`1.2`); un `Dimension` també val (vegeu més amunt).
+- **`overflow` canvia segons la zona.** En dissenys d'encapçalament, pàgines de part i dissenys de requadre, un títol llarg salta automàticament a la línia següent; en capçaleres, folis i files de part de l'índex, en canvi, es trunca en una sola línia amb `…`. Posa `overflow: 'wrap'` si la capçalera pot créixer en diverses línies (com una adreça o una signatura) i revisa els avisos `designTextTruncated` per detectar textos tallats. Recorda que els salts de línia explícits del contingut (salts reals o `\n` en plantilles i atributs) s'apliquen en tots els modes, i l'el·lipsi trunca cada línia per separat.
+- **`align` és `'center'` i `verticalAlign` és `'middle'`.** Un element d'amplada automàtica s'ajusta a la línia més llarga, de manera que diverses línies queden centrades entre si; especifica `align: 'left'` si vols un bloc alineat a l'esquerra (llevat que l'element vagi ancorat a un altre per `#id`, cas en què hereta l'alineació del costat d'ancoratge).
+- **La font per defecte és EB Garamond de 8 pt en negre, amb `lineHeight` `1.2`**, independentment de la tipografia del cos. A diferència d'altres seccions de la configuració, aquí `lineHeight` acostuma a ser un múltiple sense unitat (`1.2`), tot i que també admet una `Dimension`.
 
-Un element sense `placement.size.width` (o amb `'auto'`) pren la mida del text, però només dins de l'espai que va del punt d'ancoratge a la vora del contenidor cap a la qual creix; per a un ancoratge `top` o `bottom`, el doble de la distància a la vora més propera. L'`offset` també compta. Un desplaçament que l'allunya d'aquesta vora no li treu res: una capçalera ancorada a `top-left` amb una `x` negativa (que penja al marge esquerre) no perd espai, perquè creix cap a la dreta. Un desplaçament cap a aquesta vora li'n treu el mateix (el doble en un ancoratge `top` o `bottom`), i un que empeny el punt d'ancoratge més enllà de la vora el deixa sense espai: un ancoratge `top-right` amb una `x` menor que menys l'amplada del contenidor, o un ancoratge `top` desplaçat de costat més de la meitat d'aquesta amplada. Sense espai, un mode amb punts suspensius no imprimeix res i `'wrap'` apila un caràcter per línia. Hi ha tres solucions:
+Un altre detall important és com es calcula l'amplada disponible quan no fixes `placement.size.width` (o el deixes en `'auto'`). L'element s'adapta al seu text, però només fins a la vora del contenidor cap on creix —i en ancoratges centrats (`top` o `bottom`), disposa del doble de la distància fins a la vora més pròxima.
 
-- donar a l'element un `size.width` fix: les amplades fixes no es limiten mai;
-- ancorar-lo a `'page'` o a `'bleed'`, que converteix el marc de la pàgina (o de l'àrea de sang) en el seu espai;
+L'`offset` també modifica aquest espai útil. Un desplaçament que *allunya* l'element de la vora cap on creix no li resta gens d'espai (per exemple, una capçalera ancorada a `top-left` amb `x` negativa que sobresurt al marge esquerre continua podent créixer cap a la dreta). En canvi, un desplaçament *cap a* aquella vora redueix l'amplada disponible en la mateixa mesura (o el doble en ancoratges `top` / `bottom`). Si el desplaçament empeny el punt d'ancoratge més enllà de la vora —com un `top-right` amb una `x` inferior a menys l'amplada del contenidor, o un `top` desplaçat lateralment més de mitja amplada—, l'element es queda sense espai: amb el·lipsi desapareix del tot i amb `'wrap'` apila un caràcter per línia. Tens tres maneres netes d'evitar-ho:
+
+- definir una `size.width` fixa (les amplades fixes no es limiten mai);
+- ancorar l'element a `'page'` o a `'bleed'`, que amplien el marc de referència a tota la pàgina o a l'àrea de sang;
 - ancorar-lo a la vora oposada del contenidor.
 
-El contenidor de la capçalera va de la vora superior de tall al cos, i el del peu, del cos a la vora inferior de tall: a la capçalera, els ancoratges `top-*` es mesuren des de la vora de tall i els `bottom-*` des del cos, i a l'inrevés al peu (vegeu **Marc del contenidor** més amunt). Una capçalera o un peu de pàgina mai no desplacen el text de cos i es pinten a sobre, així que un element empès fins a l'àrea del cos tapa el text. Una banda d'obertura, en canvi, es pinta sota el text de cos; l'espai que ocupa en el flux es descriu a [Alçada reservada](/ca/docs/configuration-headings#alçada-reservada).
+Recorda, finalment, la geometria del contenidor: el de la capçalera va de la vora superior de tall al cap de la caixa de text, i el del peu, del peu de la caixa a la vora inferior de tall. Per tant, a la capçalera els ancoratges `top-*` es mesuren des de la vora de tall i els `bottom-*` des de la caixa de text, i al peu passa exactament al revés (vegeu **Marc del contenidor** més amunt). Les capçaleres i els peus no desplacen mai el text de cos i es pinten al damunt, així que un element desplaçat dins la caixa de text taparà les línies. Una banda d'obertura, en canvi, es pinta per sota del text de cos i reserva espai segons les regles descrites a [Alçada reservada](/ca/docs/configuration-headings#alçada-reservada).
 
 ### Elements de text verticals
 
-Un element de text amb `writingMode: 'vertical-rl'` es compon en vertical dins d'una zona amb text horitzontal: les capçaleres i els folis de qualsevol llibre, que es queden al full, i qualsevol disseny d'una pàgina horitzontal. Es compon com un text horitzontal en un marc propi girat un quart de volta en el sentit de les agulles del rellotge, i es torna a girar per col·locar-lo a la pàgina:
+Quan marques un element de text amb `writingMode: 'vertical-rl'`, Postext el compon en vertical dins d'una zona horitzontal —tant en capçaleres i peus de qualsevol llibre com en qualsevol disseny d'una pàgina horitzontal. Internament, el text es compon en un marc girat un quart de volta en sentit horari i després es torna a girar per encaixar-lo a la pàgina:
 
-- La caixa queda on la posa la col·locació. L'alçada és la llargada d'una línia: la fixa `size.height` (o `'auto'`, el que mesura el text; `'fill'`, fins a la vora del contenidor), `size.width` fixa quantes línies hi caben d'amplada i `size.maxWidth` limita la llargada d'una línia.
-- `align` col·loca les línies al llarg de la caixa (`'left'` a dalt) i `verticalAlign`, en sentit transversal (`'top'` a la dreta, on va la primera línia), i el farciment d'una caixa es queda al costat per al qual s'ha escrit.
-- Els caràcters es mesuren i es pinten com en una pàgina vertical: els caràcters han, drets, a un quadratí cadascun; la puntuació, en la forma vertical; les paraules llatines, de costat; els números curts, en una casella (`cjk.uprightDigits`). El canvas, el PDF i l'HTML el col·loquen al mateix rectangle.
-- Amb `inlineMarks: true`, les marques d'orientació separen un tram com al cos: `第:tcy[3.0]回` posa 3.0 en una casella, `:upright[GDP]` posa les lletres dretes una sota l'altra, `:sideways[…]` gira de costat un tram; una línia no es talla mai dins d'una d'aquestes marques. Un element horitzontal les ignora.
-- Un element vertical no porta caplletra.
-- En el flux d'una pàgina vertical (una obertura, una pàgina de part, el títol d'un requadre) el text ja va cap avall i `writingMode` no canvia res.
+- La caixa ocupa la posició definida pel seu `placement`. L'alçada determina la llargada de cada línia (`size.height`, o `'auto'` per ajustar-se al text i `'fill'` per arribar fins a la vora del contenidor), `size.width` determina quantes línies hi caben de costat i `size.maxWidth` limita la llargada màxima de cada línia.
+- `align` distribueix les línies al llarg de la caixa (`'left'` equival a dalt) i `verticalAlign` ho fa en sentit transversal (`'top'` equival a la dreta, on comença la primera línia); el marge interior (`padding`) d'una caixa es manté sempre al costat per al qual s'ha declarat.
+- Els caràcters es mesuren i es dibuixen exactament com en una pàgina vertical: els sinogrames drets a un quadratí cadascun, la puntuació en la seva forma vertical, les paraules llatines girades de costat i les xifres curtes en una sola casella (`cjk.uprightDigits`). Canvas, PDF i HTML els situen en el mateix rectangle.
+- Amb `inlineMarks: true`, les marques d'orientació funcionen igual que al text de cos: `第:tcy[3.0]回` agrupa `3.0` en una casella horitzontal, `:upright[GDP]` col·loca les lletres dretes una sota l'altra i `:sideways[…]` gira de costat el tram indicat; les línies no es tallen mai dins d'aquestes marques. Un element horitzontal les ignora.
+- Els elements verticals no admeten caplletra (`dropCap`).
+- Dins el flux d'una pàgina vertical (una obertura, una portadella de part o el títol d'un requadre), el text ja corre cap avall i `writingMode` no introdueix cap canvi.
 
-Els llibres xinesos verticals posen capçaleres i folis en un de tres llocs ([clreq §7.2](https://www.w3.org/TR/clreq/#x7-2-page-headers-footers-etc); per al japonès, [JLREQ §2.6](https://www.w3.org/TR/jlreq/#running_heads_and_page_numbers)):
+En l'edició tradicional xinesa i japonesa en vertical, les capçaleres i els folis segueixen tres grans convencions ([clreq §7.2](https://www.w3.org/TR/clreq/#x7-2-page-headers-footers-etc); per al japonès, [JLREQ §2.6](https://www.w3.org/TR/jlreq/#running_heads_and_page_numbers)):
 
 <table>
   <thead>
-    <tr><th>Convenció</th><th>On</th><th>Com es configura</th></tr>
+    <tr><th>Convenció</th><th>Ubicació</th><th>Com es configura</th></tr>
   </thead>
   <tbody>
-    <tr><td>Capçalera i peu horitzontals</td><td>Damunt i sota de la caixa de text, com als llibres horitzontals; és el més habitual.</td><td>La capçalera i el peu tal com són.</td></tr>
-    <tr><td>Marge exterior (estil 中缝; 邊峰 a Taiwan)</td><td>Al llarg del marge exterior: el títol del capítol o del llibre des d'uns quatre caràcters per sota del cap de la caixa, i el foli fins a uns cinc per damunt del peu, en nombres xinesos, a un 80 % del cos del text.</td><td>Dos elements verticals ancorats a <code>'outer'</code>, a sota.</td></tr>
-    <tr><td>Cantonada exterior del peu</td><td>El foli al peu de la pàgina, a la cantonada exterior (les normes de Taiwan per a llibres 中式).</td><td>Un element horitzontal al peu a <code>'bottom-left'</code> amb <code>parity: 'odd'</code> i un altre a <code>'bottom-right'</code> amb <code>parity: 'even'</code> en un llibre enquadernat per la dreta (a l'inrevés en un per l'esquerra).</td></tr>
+    <tr><td>Capçalera i peu horitzontals</td><td>Damunt i sota de la caixa de text, com en els llibres horitzontals; és l'opció més habitual.</td><td>La capçalera i el peu estàndard.</td></tr>
+    <tr><td>Marge exterior (estil 中缝; 邊峰 a Taiwan)</td><td>Al llarg del marge exterior: el títol del capítol o del llibre comença uns quatre caràcters sota el cap de la caixa, i el foli s'atura uns cinc caràcters per damunt del peu, en xifres xineses, a un 80 % del cos del text.</td><td>Dos elements verticals ancorats a <code>'outer'</code> (vegeu l'exemple següent).</td></tr>
+    <tr><td>Cantonada exterior del peu</td><td>El foli al peu de la pàgina, arran de la cantonada exterior (convenció de Taiwan per a llibres 中式).</td><td>Un element horitzontal al peu ancorat a <code>'bottom-left'</code> amb <code>parity: 'odd'</code> i un altre a <code>'bottom-right'</code> amb <code>parity: 'even'</code> en llibres enquadernats per la dreta (i a l'inrevés si s'enquadernen per l'esquerra).</td></tr>
   </tbody>
 </table>
 
-Les capçaleres al marge exterior, tal com les afegeix el Sandbox (**Capçalera › Capçaleres al marge exterior (vertical)**), aquí per a un cos de 10 pt (el Sandbox les posa al 80 % del cos del text):
+A continuació tens la configuració de capçaleres al marge exterior tal com l'insereix el Sandbox (**Capçalera › Capçaleres al marge exterior (vertical)**), adaptada aquí a un cos de 10 pt (el Sandbox les calcula al 80 % del cos del text):
 
 ```json
 {
@@ -452,12 +464,12 @@ Les capçaleres al marge exterior, tal com les afegeix el Sandbox (**Capçalera 
 }
 ```
 
-`anchor.to: 'outer'` (vegeu [Posicionament d'elements](#posicionament-delements)) és el marge exterior de cada pàgina, així que els dos elements baixen per la vora esquerra d'una pàgina senar i per la dreta d'una de parella en un llibre enquadernat per la dreta (`page.binding`). `{pageNumber}` surt en el format de la numeració: `trad-chinese-informal` dona 一百零三 a la pàgina 103, i `cjk-decimal`, 一〇三. Les regles de cada zona continuen valent: `pages: 'body'` treu la capçalera de les obertures de capítol. Un ornament curt entre la capçalera i el foli (una cua de peix ︻, un filet) és un element normal ancorat al mateix marc.
+`anchor.to: 'outer'` (vegeu [Posicionament d'elements](#posicionament-delements)) apunta sempre al marge exterior de cada pàgina: així, en un llibre enquadernat per la dreta (`page.binding`), tots dos elements baixen per la vora esquerra de les pàgines senars i per la dreta de les parelles. `{pageNumber}` respecta el format de numeració configurat: `trad-chinese-informal` imprimeix 一百零三 a la pàgina 103, i `cjk-decimal`, 一〇三. La resta de regles de zona continuen actives: per exemple, `pages: 'body'` oculta la capçalera a les obertures de capítol. Si hi vols afegir un ornament entre la capçalera i el foli (una cua de peix ︻ o un filet), només cal ancorar un element normal al mateix marc.
 
-Al VDT, un bloc vertical té `vertical` (`VDTDesignTextBlock.vertical`: la regió, les xifres dretes i l'eix central de cada família); les línies són al marc girat del mateix bloc: `xOffset` cap avall des de la vora superior de la caixa i `baselineY` cap a l'esquerra des de la vora dreta. Un tram d'una línia amb marques porta `tcy` o `orientation`, com un segment del cos.
+Al VDT, cada bloc vertical exposa la propietat `vertical` (`VDTDesignTextBlock.vertical`, amb la regió, les xifres dretes i l'eix central de cada família). Les línies s'expressen dins el marc girat del bloc: `xOffset` avança cap avall des de la vora superior de la caixa i `baselineY` cap a l'esquerra des de la vora dreta. Els trams amb marques d'orientació inclouen `tcy` o `orientation`, igual que els segments del text de cos.
 ### Elements de línia
 
-Els elements de filet dibuixen una línia: horitzontal, al llarg de l'amplada de la zona, o vertical, al llarg de l'alçada.
+Els elements de filet (`rule`) tracen una línia recta: horitzontal al llarg de l'amplada de la zona, o vertical al llarg de la seva alçada. Són el recurs més habitual per separar la capçalera del text o dividir un foli del títol corrent.
 
 <table>
   <thead>
@@ -473,19 +485,19 @@ Els elements de filet dibuixen una línia: horitzontal, al llarg de l'amplada de
       <td><code>kind</code></td>
       <td><code>'rule'</code></td>
       <td>—</td>
-      <td>Discriminador.</td>
+      <td>Identifica l'element com a filet.</td>
     </tr>
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Id estable, únic dins de la zona, per a referències <code>anchor.to: '#id'</code>.</td>
+      <td>Identificador estable i únic dins la zona, útil per ancorar-hi altres elements amb <code>anchor.to: '#id'</code>.</td>
     </tr>
     <tr>
       <td><code>direction</code></td>
       <td><code>'horizontal' | 'vertical'</code></td>
       <td><code>'horizontal'</code></td>
-      <td>Una línia horitzontal recorre <code>placement.size.width</code> (<code>'fill'</code> = fins a la vora del contenidor) i fa <code>thickness</code> d'alçada. Una vertical recorre <code>placement.size.height</code> (<code>'fill'</code> o sense definir = fins a la vora del contenidor) i fa <code>thickness</code> d'amplada: un separador entre la capçalera i el foli.</td>
+      <td>Un filet horitzontal recorre <code>placement.size.width</code> (<code>'fill'</code> arriba fins a la vora del contenidor) amb una alçada igual a <code>thickness</code>. Un filet vertical recorre <code>placement.size.height</code> (<code>'fill'</code> o omès fins a la vora del contenidor) amb una amplada de <code>thickness</code> —ideal com a separador entre capçalera i foli.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -497,62 +509,62 @@ Els elements de filet dibuixen una línia: horitzontal, al llarg de l'amplada de
       <td><code>thickness</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 pt</code></td>
-      <td>Gruix de la línia. Un filet que no l'indica es dibuixa amb el valor per defecte (fins a postext 1.4 no pintava res).</td>
+      <td>Gruix del filet. Si no s'indica, s'aplica el valor per defecte (fins a postext 1.4 no es dibuixava res).</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension | 'full'</code></td>
       <td><code>'full'</code></td>
-      <td><code>'full'</code> ocupa tota l'àrea de contingut; una <code>Dimension</code> limita la línia a una llargada fixa, col·locada segons <code>align</code>.</td>
+      <td><code>'full'</code> abasta tota la caixa de text; una <code>Dimension</code> fixa una llargada concreta, posicionada segons <code>align</code>.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
       <td><code>'center'</code></td>
-      <td>Alineació quan <code>width</code> no és <code>'full'</code>.</td>
+      <td>Alineació horitzontal quan <code>width</code> no és <code>'full'</code>.</td>
     </tr>
     <tr>
       <td><code>marginFromBody</code></td>
       <td><code>Dimension</code></td>
       <td><code>6 pt</code></td>
-      <td>Distància absoluta entre la vora del filet que dona al cos i la vora del cos. No depèn dels altres elements.</td>
+      <td>Distància absoluta entre la caixa de text i la vora del filet que hi encara, independentment d'altres elements.</td>
     </tr>
     <tr>
       <td><code>marginFromEdge</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 pt</code></td>
-      <td>Desplaçament horitzontal respecte a la vora alineada. Només s'aplica quan <code>width</code> és una <code>Dimension</code> fixa i <code>align</code> és <code>'left'</code> o <code>'right'</code>.</td>
+      <td>Desplaçament horitzontal respecte a la vora d'alineació. Només té efecte quan <code>width</code> és una <code>Dimension</code> fixa i <code>align</code> és <code>'left'</code> o <code>'right'</code>.</td>
     </tr>
     <tr>
       <td><code>parity</code></td>
       <td><code>'all' | 'odd' | 'even'</code></td>
       <td><code>'all'</code></td>
-      <td>En quines pàgines apareix el filet.</td>
+      <td>Paritat de les pàgines on apareix el filet.</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td><code>'all' | 'body' | 'opener' | 'part' | 'blank' | 'comic' | 'composed' | 'plate'</code></td>
       <td><code>'all'</code></td>
-      <td>Rols de pàgina en què apareix el filet (vegeu el camp <code>pages</code> dels elements de text).</td>
+      <td>Rols de pàgina on es dibuixa el filet (vegeu el camp <code>pages</code> dels elements de text).</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Només en dissenys d'encapçalament: si el filet compta per a l'alçada que l'encapçalament reserva en el flux del text (vegeu <a href="/ca/docs/configuration-headings#alçada-reservada">Alçada reservada</a>).</td>
+      <td>Només en dissenys d'encapçalament: indica si el filet suma alçada a l'espai que l'encapçalament reserva en el flux del text (vegeu <a href="/ca/docs/configuration-headings#alçada-reservada">Alçada reservada</a>).</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>derivat d'<code>align</code> + <code>marginFromBody</code> + <code>marginFromEdge</code></td>
-      <td>Posicionament avançat (vegeu <a href="#posicionament-delements">Posicionament d'elements</a>). <code>size.width</code> / <code>size.height</code> fixen la llargada del filet; <code>width: 'fill'</code> és l'antic <code>'full'</code>.</td>
+      <td>Posicionament avançat (vegeu <a href="#posicionament-delements">Posicionament d'elements</a>). <code>size.width</code> i <code>size.height</code> fixen la llargada del filet; <code>width: 'fill'</code> equival a l'antic <code>'full'</code>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Elements de caixa
 
-Els elements de caixa pinten un rectangle arrodonit dins de la zona, útil com a fons darrere d'un text en obertures de capítol, columnes laterals o peus de pàgina. Les caixes només es col·loquen amb el camp `placement`; no tenen cap variant plana antiga. L'emplenament, el traç i el radi de les cantonades són a l'objecte niat `style` (`ElementBoxStyle`), com a l'exemple JSON de «Posicionament d'elements».
+Els elements de caixa (`box`) dibuixen rectangles —rectes o amb cantonades arrodonides— dins de la zona de disseny. Són ideals per crear bandes de color darrere d'obertures de capítol, fons de peus de pàgina o pastilles per emmarcar un foli. A diferència del text o dels filets, les caixes sempre se situen amb `placement` (no tenen camps plans antics). L'emplenament, la vora i el radi de cantonada es configuren dins l'objecte niat `style` (`ElementBoxStyle`), tal com es mostra als exemples JSON de «Posicionament d'elements».
 
 <table>
   <thead>
@@ -568,43 +580,43 @@ Els elements de caixa pinten un rectangle arrodonit dins de la zona, útil com a
       <td><code>kind</code></td>
       <td><code>'box'</code></td>
       <td>—</td>
-      <td>Discriminador.</td>
+      <td>Identifica l'element com a caixa.</td>
     </tr>
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Id estable, únic dins de la zona. Els altres elements de la zona s'hi ancoren amb <code>anchor.to: '#id'</code>. El Sandbox n'assigna un quan es crea l'element.</td>
+      <td>Identificador estable i únic dins la zona perquè altres elements s'hi ancoren amb <code>anchor.to: '#id'</code>. El Sandbox el genera automàticament en crear l'element.</td>
     </tr>
     <tr>
       <td><code>style.backgroundColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>transparent</code></td>
-      <td>Color de fons. Posa <code>transparent</code> per a una caixa només de vora.</td>
+      <td>Color de fons. Deixa'l en <code>transparent</code> per crear un marc només amb vora.</td>
     </tr>
     <tr>
       <td><code>style.borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>transparent</code></td>
-      <td>Color del traç.</td>
+      <td>Color de la vora.</td>
     </tr>
     <tr>
       <td><code>style.borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 pt</code></td>
-      <td>Gruix del traç. El traç es pinta cap a l'interior del rectangle de la caixa, de manera que les dimensions exteriors no varien: la vora exterior del traç va per la vora de la caixa, i una caixa arrodonida conserva el radi exterior. Un traç tan ample com la caixa l'omple. El canvas, l'HTML i el PDF el dibuixen igual (fins a postext 1.4 el canvas i el PDF centraven el traç a la vora, amb la meitat fora de la caixa).</td>
+      <td>Gruix de la vora. El traç creix sempre cap a l'interior del rectangle, de manera que les dimensions exteriors de la caixa no canvien mai i una caixa arrodonida conserva intacte el seu radi exterior. Si el traç iguala o supera la mida de la caixa, l'omple del tot. Canvas, HTML i PDF el dibuixen idènticament (fins a postext 1.4, canvas i PDF centraven el traç sobre la vora i en deixaven la meitat fora).</td>
     </tr>
     <tr>
       <td><code>style.borderRadius</code></td>
       <td><code>Dimension | &#123; topLeft?, topRight?, bottomRight?, bottomLeft? &#125;</code></td>
       <td><code>0 pt</code></td>
-      <td>Radi de les cantonades. En renderitzar, es limita a la meitat del costat més curt. Des de postext 1.48, un objecte dona a cada cantonada el seu radi, i una cantonada que no hi surt queda recta: una banda arrodonida només a les cantonades de dalt.</td>
+      <td>Radi de les cantonades (en renderitzar, es limita a la meitat del costat més curt). Des de postext 1.48 accepta un objecte per definir el radi cantonada per cantonada —les que s'ometen queden rectes, cosa que permet arrodonir, per exemple, només les cantonades superiors d'una banda.</td>
     </tr>
     <tr>
       <td><code>style.borderSides</code></td>
       <td><code>&#123; top?, right?, bottom?, left? &#125;</code></td>
       <td>tots els costats</td>
-      <td>La vora costat per costat, cadascun amb <code>&#123; enabled?, color?, width? &#125;</code> per sobre de <code>borderColor</code> i <code>borderWidth</code>. Un costat es dibuixa quan té color i gruix, llevat que indiqui <code>enabled: false</code>: una banda amb un filet només al peu és <code>borderSides: &#123; top: &#123; enabled: false &#125;, right: &#123; enabled: false &#125;, left: &#123; enabled: false &#125; &#125;</code>. Des de postext 1.48.</td>
+      <td>Configura la vora costat per costat amb <code>&#123; enabled?, color?, width? &#125;</code>, sobreescrivint <code>borderColor</code> i <code>borderWidth</code>. Cada costat es pinta si té color i gruix, llevat que fixi <code>enabled: false</code>: una banda amb filet només al peu s'escriu <code>borderSides: &#123; top: &#123; enabled: false &#125;, right: &#123; enabled: false &#125;, left: &#123; enabled: false &#125; &#125;</code>. Des de postext 1.48.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
@@ -616,26 +628,26 @@ Els elements de caixa pinten un rectangle arrodonit dins de la zona, útil com a
       <td><code>parity</code></td>
       <td><code>'all' | 'odd' | 'even'</code></td>
       <td><code>'all'</code></td>
-      <td>En quines pàgines apareix la caixa.</td>
+      <td>Paritat de les pàgines on apareix la caixa.</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td><code>'all' | 'body' | 'opener' | 'part' | 'blank' | 'comic' | 'composed' | 'plate'</code></td>
       <td><code>'all'</code></td>
-      <td>Rols de pàgina en què apareix la caixa (vegeu el camp <code>pages</code> dels elements de text).</td>
+      <td>Rols de pàgina on apareix la caixa (vegeu el camp <code>pages</code> dels elements de text).</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Només en dissenys d'encapçalament: si la caixa compta per a l'alçada que l'encapçalament reserva en el flux del text (vegeu <a href="/ca/docs/configuration-headings#alçada-reservada">Alçada reservada</a>).</td>
+      <td>Només en dissenys d'encapçalament: indica si la caixa suma alçada a l'espai reservat per l'encapçalament en el flux del text (vegeu <a href="/ca/docs/configuration-headings#alçada-reservada">Alçada reservada</a>).</td>
     </tr>
   </tbody>
 </table>
 
 ### Elements d'imatge
 
-Un element `image` dibuixa un recurs de mapa de bits o SVG del document: el logotip de l'editorial a la portada, una marca en una capçalera. La mida la fixa `placement.size`: si un dels costats `width` / `height` queda en `'auto'` (el valor per defecte), l'altre segueix la proporció de la imatge; amb tots dos fixats, la imatge s'ajusta dins de la caixa, centrada. Un recurs inexistent o que no sigui una imatge no dibuixa res.
+Un element `image` insereix un recurs gràfic del document (mapa de bits o SVG): el logotip de l'editorial a la portada, un emblema a la capçalera o una vinyeta d'obertura. La mida es controla amb `placement.size`: si un dels costats (`width` o `height`) queda en `'auto'` (el valor per defecte), l'altre es calcula mantenint la proporció original; si fixes tots dos costats, la imatge s'encabeix dins la caixa centrada (o l'omple segons `fit`). Si el recurs no existeix o no és una imatge, l'element no dibuixa res.
 
 ```ts
 {
@@ -644,7 +656,7 @@ Un element `image` dibuixa un recurs de mapa de bits o SVG del document: el logo
 }
 ```
 
-`resourceId` admet els mateixos marcadors que el `content` d'un element de text, de manera que un mateix disseny pot dibuixar una imatge diferent a cada encapçalament. Amb `resourceId: '{attr.vineta}'` en un estil d'encapçalament, `# Capítulo I {style="apertura" vineta="tronco"}` dibuixa el recurs `tronco` i `# Capítulo II {style="apertura" vineta="peluca"}` dibuixa `peluca`: els capítols comparteixen l'estil en lloc de clonar-lo per a cada imatge. Una capçalera o un peu de pàgina llegeixen els atributs del capítol de la pàgina, com fa `{attr.<clave>}` en una capçalera, i també hi funcionen els altres marcadors (`'mapa-{chapterNumber}'`). Un id que queda buit, com el d'un encapçalament sense l'atribut, no dibuixa res. Des de postext 1.8.
+`resourceId` admet els mateixos marcadors que el `content` d'un element de text, així que un sol disseny pot mostrar una il·lustració diferent a cada capítol. Si defineixes `resourceId: '{attr.vineta}'` en un estil d'encapçalament, `# Capítol I {style="apertura" vineta="tronco"}` dibuixa el recurs `tronco` i `# Capítol II {style="apertura" vineta="peluca"}` dibuixa `peluca`, sense haver de duplicar l'estil per a cada vinyeta. A les capçaleres i peus de pàgina s'hi llegeixen els atributs del capítol vigent —igual que amb `{attr.<clau>}`— i també funcionen la resta de marcadors (com `'mapa-{chapterNumber}'`). Si el marcador resol una cadena buida (per exemple, en un capítol sense aquest atribut), l'element simplement no es pinta. Des de postext 1.8.
 
 <table>
   <thead>
@@ -660,60 +672,62 @@ Un element `image` dibuixa un recurs de mapa de bits o SVG del document: el logo
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Identificador estable; altres elements s'hi poden ancorar com a <code>#id</code>.</td>
+      <td>Identificador estable al qual es poden ancorar altres elements amb <code>#id</code>.</td>
     </tr>
     <tr>
       <td><code>resourceId</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Id d'un <code>Resource</code> de mapa de bits o SVG del document. Pot contenir marcadors, com ara <code>&#123;attr.&lt;clave&gt;&#125;</code>, que es completen per a cada encapçalament, part, requadre o pàgina.</td>
+      <td>Identificador d'un <code>Resource</code> de mapa de bits o SVG del document. Admet marcadors com <code>&#123;attr.&lt;clau&gt;&#125;</code>, que es resolen per a cada encapçalament, part, requadre o pàgina.</td>
     </tr>
     <tr>
       <td><code>decorative</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>La imatge és només decorativa (un ornament, una banda): no aporta cap text alternatiu a la sortida encara que el recurs en tingui (vegeu més avall).</td>
+      <td>Marca la imatge com a purament decorativa (un ornament o una banda): omet qualsevol text alternatiu a la sortida encara que el recurs en tingui (vegeu més avall).</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'contain' | 'cover'</code></td>
       <td><code>'contain'</code></td>
-      <td>Amb <code>width</code> i <code>height</code> fixades: <code>'contain'</code> encabeix la imatge sencera dins la caixa, centrada; <code>'cover'</code> omple la caixa i retalla el que sobra, com una fotografia a sang. El retall de <code>'cover'</code> conserva sencera la zona segura del recurs (vegeu <a href="/ca/docs/document-format-resources">Recursos</a>); si la forma de la caixa no la pot contenir, es mostra la finestra més petita que la conté, i la caixa queda sense omplir per un dels costats. No s'aplica si un costat és <code>'auto'</code>. Des de postext 1.38. Una imatge que es manté dreta en el flux d'una pàgina vertical (el disseny d'un encapçalament en un llibre vertical) es retalla tal com es veu al full des de postext 1.39; fins a la 1.38 s'encabia sencera.</td>
+      <td>Quan <code>width</code> i <code>height</code> són fixes: <code>'contain'</code> encabeix la imatge sencera dins la caixa, centrada; <code>'cover'</code> omple tota la caixa retallant el sobrant, com una fotografia a sang. El retall de <code>'cover'</code> protegeix sempre la zona segura del recurs (vegeu <a href="/ca/docs/document-format-resources">Recursos</a>); si la proporció de la caixa no la pot encabir sencera, mostra la finestra mínima que la conté i deixa un marge buit a un costat. No s'aplica si algun costat és <code>'auto'</code>. Des de postext 1.38. Una imatge que es manté dreta dins el flux d'una pàgina vertical (com en un disseny d'encapçalament d'un llibre vertical) es retalla tal com es veu sobre el full des de postext 1.39; fins a la 1.38 s'encabia sencera.</td>
     </tr>
     <tr>
       <td><code>focus</code></td>
       <td><code>&#123; x: number; y: number &#125;</code></td>
       <td>—</td>
-      <td>El punt de la imatge que centra el retall de <code>'cover'</code>, en fraccions de la imatge: <code>&#123; x: 0.5, y: 0.3 &#125;</code> per a una cara al terç superior. El retall continua deixant a la vista la zona segura. Sense ell, els marges al voltant de la zona segura es retallen en proporció a la seva mida, o la imatge se centra. Al Sandbox, el <strong>Punt focal</strong> de l'editor d'imatges mostra la imatge amb un contorn al voltant de la part que conserva el retall; amb un clic a sobre, o amb les fletxes, se'n fixa el punt (des de postext 1.39).</td>
+      <td>Punt focal al voltant del qual se centra el retall de <code>'cover'</code>, expressat en fraccions de la imatge: <code>&#123; x: 0.5, y: 0.3 &#125;</code> per enfocar un rostre al terç superior. El retall respecta igualment la zona segura. Si s'omet, els marges al voltant de la zona segura es retallen proporcionalment o la imatge se centra. Al Sandbox, el control <strong>Punt focal</strong> de l'editor d'imatges ressalta l'àrea conservada i permet moure el punt amb un clic o amb les fletxes del teclat (des de postext 1.39).</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>—</td>
-      <td>Ancoratge, desplaçament i mida (vegeu <a href="#posicionament-delements">Posicionament d'elements</a>). Un costat <code>'fill'</code> arriba fins a la vora del contenidor.</td>
+      <td>Ancoratge, desplaçament i mida (vegeu <a href="#posicionament-delements">Posicionament d'elements</a>). Un costat definit com a <code>'fill'</code> s'estén fins a la vora del contenidor.</td>
     </tr>
     <tr>
       <td><code>parity</code>, <code>pages</code></td>
-      <td>com a dalt</td>
+      <td>vegeu més amunt</td>
       <td><code>'all'</code></td>
-      <td>En quines pàgines apareix la imatge.</td>
+      <td>En quines pàgines i rols de pàgina es mostra la imatge.</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Només en dissenys d'encapçalament: si la imatge compta per a l'alçada que l'encapçalament reserva en el flux del text (vegeu <a href="/ca/docs/configuration-headings#alçada-reservada">Alçada reservada</a>).</td>
+      <td>Només en dissenys d'encapçalament: determina si la imatge suma alçada a l'espai reservat en el flux del text (vegeu <a href="/ca/docs/configuration-headings#alçada-reservada">Alçada reservada</a>).</td>
     </tr>
   </tbody>
 </table>
 
-El generador de PDF incrusta el recurs com una figura (si un SVG té original d'impremta, fa servir l'original); el visor HTML el resol amb <code>resourceImageUrl</code>.
+El backend PDF incrusta el recurs com a figura (si un SVG disposa d'original d'impremta, n'empra l'original), mentre que el visor HTML el resol a través de `resourceImageUrl`.
 
-Una imatge que dibuixa un disseny és contingut quan el seu recurs la descriu. La descripció (l'`altText` del recurs o, si no en té, el peu com a text sense format, amb els xips (`:chip`) llegits pel text i les `:ref` pel seu `text`, si en tenen) passa al VDT (`VDTDesignImageBlock.altText`). En HTML és l'`alt` de l'`<img>`, i en un PDF etiquetat, una `Figure` amb `/Alt`, que es llegeix just després del text del disseny (la làmina d'un capítol, després de l'encapçalament del capítol). Una imatge amb un recurs que no té cap de les dues coses, i una imatge marcada com a `decorative`, és decoració: `alt=""` amb `role="presentation"`, i un artefacte al PDF. La imatge d'una capçalera o d'un peu de pàgina es repeteix a totes les pàgines, així que es tracta com a element de paginació digui el que digui el recurs: sense `altText` al VDT, `alt=""` amb `role="presentation"` en HTML i un artefacte de la pàgina al PDF.
+**Accessibilitat i text alternatiu.** Una imatge dins d'un disseny es considera contingut significatiu quan el seu recurs la descriu. Aquesta descripció —l'`altText` del recurs o, si no en té, el seu peu en text pla, llegint els `:chip` pel text i les `:ref` pel seu `text`— passa al VDT (`VDTDesignImageBlock.altText`), es converteix en l'atribut `alt` de l'`<img>` en HTML i genera una etiqueta `Figure` amb `/Alt` en PDF etiquetat (llegida tot seguit del text del disseny, com la làmina d'un capítol després del seu títol).
+
+En canvi, si el recurs no aporta cap descripció o l'element porta `decorative: true`, es marca com a decoració (`alt=""` i `role="presentation"` en HTML; artefacte al PDF). Les imatges situades a la capçalera o al peu de pàgina es repeteixen a cada pàgina i, per tant, sempre es tracten com a elements de paginació encara que el recurs tingui text alternatiu: no reben `altText` al VDT, surten amb `alt=""` i `role="presentation"` en HTML, i s'etiqueten com a artefacte de pàgina al PDF.
 
 ### Elements de traçat
 
-Un element `path` dibuixa una forma vectorial que una caixa no pot fer: una barra que arriba al llom amb l'extrem inclinat, una cinta amb una osca, els galons al costat d'una capçalera, la cua d'una bafarada en una targeta. El contorn són dades de traçat SVG, escrites per defecte en fraccions de la caixa del mateix element, de manera que la forma s'estira amb la caixa i la segueix quan la caixa es mou: una cinta amb la mida `{ to: '#title', edge: 'right' }` és tan llarga com el títol en totes les llengües. L'admet qualsevol zona de disseny: capçaleres i peus, dissenys d'encapçalament i de part, files de part de l'índex general, dissenys de requadre i la decoració d'una pàgina composta. Des de postext 1.48.
+Un element `path` dibuixa formes vectorials que una caixa rectangular no pot expressar: una barra diagonal que arriba al llom, una cinta amb osca, galons al costat d'un títol o la cua d'una bafarada en una targeta. El perfil es descriu amb dades de traçat SVG expressades per defecte en fraccions de la caixa de l'element (`[0..1]`), de manera que la forma s'adapta automàticament quan la caixa creix o es desplaça: una cinta amb amplada `{ to: '#title', edge: 'right' }` s'allarga exactament fins al final del títol en qualsevol llengua. Funciona en totes les zones de disseny: capçaleres i peus, encapçalaments, portadelles de part, files de part de l'índex general, dissenys de requadre i decoració de pàgines compostes. Des de postext 1.48.
 
 ```ts
 {
@@ -738,58 +752,58 @@ Un element `path` dibuixa una forma vectorial que una caixa no pot fer: una barr
       <td><code>kind</code>, <code>id</code></td>
       <td><code>'path'</code>, <code>string</code></td>
       <td>—</td>
-      <td>Discriminador, i un id estable al qual es poden ancorar altres elements.</td>
+      <td>Identifica l'element com a traçat i li assigna un id estable al qual es poden ancorar altres elements.</td>
     </tr>
     <tr>
       <td><code>d</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Dades de traçat SVG: <code>M L H V C S Q T A Z</code>, absolutes i relatives, en les unitats de <code>viewBox</code>. Unes dades que no es poden llegir (sense moviment inicial, amb una lletra que no és cap ordre, o amb una ordre a la qual falten números) no dibuixen res i es donen com a <code>unknownConfigValue</code>; la caixa de l'element es manté per als elements que s'hi ancoren.</td>
+      <td>Dades de traçat SVG: ordres <code>M L H V C S Q T A Z</code>, absolutes i relatives, en les unitats del <code>viewBox</code>. Si el traçat no es pot analitzar (sense moviment inicial, amb una ordre inexistent o amb paràmetres incomplets), no dibuixa res i es notifica com a <code>unknownConfigValue</code>; la caixa de l'element es manté igualment per no trencar els ancoratges d'altres elements.</td>
     </tr>
     <tr>
       <td><code>viewBox</code></td>
       <td><code>[number, number]</code></td>
       <td><code>[1, 1]</code></td>
-      <td>L'amplada i l'alçada de l'espai on s'escriu <code>d</code>. Amb el valor per defecte, <code>1</code> és tota l'amplada o tota l'alçada de la caixa. Un traçat copiat d'un dibuix hi conserva la mida del dibuix (<code>[24, 24]</code>).</td>
+      <td>Amplada i alçada del sistema de coordenades de <code>d</code>. Amb <code>[1, 1]</code>, el valor <code>1</code> correspon a tota l'amplada o alçada de la caixa. Si copies un traçat d'una icona o dibuix, pots conservar-ne el marc original (per exemple, <code>[24, 24]</code>).</td>
     </tr>
     <tr>
       <td><code>preserveAspectRatio</code></td>
       <td><code>'none' | 'meet'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'none'</code> estira el <code>viewBox</code> fins a la caixa en cada eix; <code>'meet'</code> l'escala per igual perquè hi càpiga a dins, centrat: per a una icona que no s'ha de deformar.</td>
+      <td><code>'none'</code> estira el <code>viewBox</code> independentment en cada eix fins a omplir la caixa; <code>'meet'</code> l'escala proporcionalment i el centra a dins, ideal per a icones que no s'han de deformar.</td>
     </tr>
     <tr>
       <td><code>fill</code>, <code>stroke</code></td>
       <td><code>ColorValue</code></td>
-      <td>farciment negre</td>
-      <td>El farciment i el contorn. Sense cap dels dos, la forma s'omple de negre, com un traçat SVG; amb només <code>stroke</code>, no té farciment. Els colors vinculats a la paleta segueixen les paletes de la pàgina i de la part.</td>
+      <td>emplenament negre</td>
+      <td>Color d'emplenament i de contorn. Si s'ometen tots dos, la forma s'omple de negre com qualsevol traçat SVG; si només defineixes <code>stroke</code>, queda sense emplenament. Els colors vinculats a la paleta segueixen automàticament les paletes de cada pàgina i part.</td>
     </tr>
     <tr>
       <td><code>width</code>, <code>dash</code></td>
       <td><code>Dimension</code>, <code>Dimension[]</code></td>
       <td><code>0.5pt</code>, continu</td>
-      <td>El gruix i el patró de traços del contorn, longituds de pàgina que no s'estiren amb la caixa, de manera que una forma estirada manté una línia regular.</td>
+      <td>Gruix i patró de discontinuïtat del contorn, expressats en longituds reals de pàgina: no es deformen quan la caixa s'estira, de manera que el traç conserva sempre un gruix uniforme.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>—</td>
-      <td>Es col·loca i es dimensiona com un element de caixa (vegeu <a href="#posicionament-delements">Posicionament d'elements</a>): un costat que no s'indica, o <code>'fill'</code>, arriba fins a la vora del contenidor.</td>
+      <td>Es posiciona i es dimensiona igual que una caixa (vegeu <a href="#posicionament-delements">Posicionament d'elements</a>): un costat omès o fixat com a <code>'fill'</code> arriba fins a la vora del contenidor.</td>
     </tr>
     <tr>
       <td><code>parity</code>, <code>pages</code>, <code>pin</code>, <code>reserve</code></td>
       <td>com els elements de caixa</td>
       <td><code>'all'</code>, <code>false</code>, <code>true</code></td>
-      <td>A quines pàgines apareix, si es queda on la plantilla en dibuixa el marc (a la decoració d'una pàgina composta) i si compta per a l'alçada reservada d'un encapçalament.</td>
+      <td>En quines pàgines es pinta, si queda fixat on el situa la plantilla (a la decoració d'una pàgina composta) i si computa en l'alçada reservada d'un encapçalament.</td>
     </tr>
   </tbody>
 </table>
 
-Un traçat es pinta com a forma vectorial al canvas, al PDF, al visor HTML i a l'EPUB de maquetació fixa; és un artefacte de maquetació al PDF etiquetat, i l'EPUB de maquetació fluida el deixa fora amb la resta d'elements de paginació. Un clic respon sobre la seva tinta, no sobre la caixa buida. Una clau que l'element no té es dona com a `unknownConfigKey`. En aquesta versió els traçats no es giren.
+El traçat es renderitza vectorialment al canvas, al PDF, al visor HTML i a l'EPUB de maquetació fixa. Al PDF etiquetat s'hi desa com a artefacte de maquetació, i l'EPUB fluid l'exclou juntament amb la resta d'elements de paginació. Els clics només responen sobre la tinta del traçat, no pas sobre la caixa buida que l'envolta. Qualsevol propietat desconeguda es notifica com a `unknownConfigKey`. En aquesta versió els traçats no admeten rotació.
 
 ### Posicionament d'elements
 
-`ElementPlacement` és el model unificat de posicionament que fan servir tots els tipus d'elements (text, filet, caixa, imatge, traçat) dins de qualsevol zona de disseny: la capçalera, el peu de pàgina o la zona de disseny avançat d'un nivell d'encapçalament. Tres camps descriuen un `placement`:
+`ElementPlacement` ofereix un únic model de posicionament per a tots els elements (text, filet, caixa, imatge i traçat) dins de qualsevol zona de disseny: capçalera, peu de pàgina o zona de disseny avançat d'un encapçalament. Tot plegat s'articula al voltant de tres camps:
 
 ```ts
 interface ElementPlacement {
@@ -811,53 +825,59 @@ interface ElementPlacement {
 }
 ```
 
-`AnchorEdge` admet:
+Les vores disponibles a `AnchorEdge` depenen del destí de l'ancoratge:
 
-- **Vores del contenidor** (quan `anchor.to` és `'container'`, `'page'`, `'bleed'` o `'outer'`): `top`, `top-left`, `top-right`, `bottom`, `bottom-left`, `bottom-right`, `left`, `right` i `center`, el centre del marc.
+- **Vores de contenidor** (quan `anchor.to` és `'container'`, `'page'`, `'bleed'` o `'outer'`): `top`, `top-left`, `top-right`, `bottom`, `bottom-left`, `bottom-right`, `left`, `right` i `center` (el centre del marc).
 - **Vores relatives a un altre element** (quan `anchor.to === '#someId'`): `right-of`, `left-of`, `below`, `above`, `align-top`, `align-bottom`, `align-left`, `align-right`.
 
-Cada vora relativa a un altre element posa una cantonada de l'element sobre una cantonada de l'element al qual s'ancora, i `offset` el desplaça des d'allà:
+Cada vora relativa fa coincidir una cantonada de l'element amb una cantonada de l'element de referència, i `offset` el desplaça a partir d'aquest punt:
 
-- `right-of`: la seva cantonada superior esquerra sobre la superior dreta del de referència (al costat, amb les parts superiors a la mateixa alçada); `left-of`: la seva cantonada superior dreta sobre la superior esquerra del de referència;
-- `below`: la seva cantonada superior esquerra sobre la inferior esquerra del de referència (a sota, amb les vores esquerres alineades); `above`: la seva cantonada inferior esquerra sobre la superior esquerra del de referència;
-- `align-top` i `align-left`: la seva cantonada superior esquerra sobre la superior esquerra del de referència. Els dos noms donen la mateixa col·locació: s'alineen alhora les vores superiors i les esquerres;
-- `align-bottom`: la seva cantonada inferior esquerra sobre la inferior esquerra del de referència;
-- `align-right`: la seva cantonada superior dreta sobre la superior dreta del de referència.
+- `right-of`: cantonada superior esquerra sobre la superior dreta del referent (al costat dret, anivellats per dalt); `left-of`: cantonada superior dreta sobre la superior esquerra del referent.
+- `below`: cantonada superior esquerra sobre la inferior esquerra del referent (a sota, alineats per l'esquerra); `above`: cantonada inferior esquerra sobre la superior esquerra del referent.
+- `align-top` i `align-left`: cantonada superior esquerra sobre la superior esquerra del referent. Tots dos noms produeixen la mateixa posició (alineen alhora la vora superior i l'esquerra).
+- `align-bottom`: cantonada inferior esquerra sobre la inferior esquerra del referent.
+- `align-right`: cantonada superior dreta sobre la superior dreta del referent.
 
-Una vora relativa a un altre element usada amb `'container'`, `'page'` o `'bleed'`, i una vora de contenidor usada amb `'#id'`, es llegeixen com la cantonada superior esquerra.
+Si fas servir una vora relativa amb `'container'`, `'page'` o `'bleed'`, o bé una vora de contenidor amb `'#id'`, el motor recorre a la cantonada superior esquerra.
 
-**Un punt al llarg d'un costat.** En un ancoratge a `'#id'` (un altre element o, en una pàgina composta, un marc o un grup), `at` tria un punt al llarg del costat que indica la vora: `'start'`, `'center'`, `'end'`, o una fracció del costat des del seu inici, de `0` a `1`. Al llarg del costat, l'element queda centrat en aquest punt; de través, la vora es manté al seu lloc, de manera que `below` amb `at: 'center'` penja una marca sota el centre d'un marc i `right-of` amb `at: 0.5` posa un senyal a mitja alçada del seu costat. Un costat horitzontal (`top`, `bottom`, `below`, `above`, `align-top`, `align-bottom`, i les cantonades, llegides com el seu costat) comença on comencen les línies de la pàgina: a la dreta en una pàgina de dreta a esquerra. Un costat vertical (`left`, `right`, `right-of`, `left-of`, `align-left`, `align-right`, `start`, `end`) comença a dalt. Un número fora de l'interval de 0 a 1 es queda a l'extrem més proper; una paraula que no sigui cap de les tres es dona com a `unknownConfigValue` i no es té en compte, igual que `at` amb `'container'`, `'page'`, `'bleed'`, `'outer'` i amb `center`. Des de postext 1.48; sense `at`, la vora conserva el seu punt, com abans.
+**Triar un punt al llarg d'un costat (`at`).** Quan ancores un element a `'#id'` (un altre element o, en una pàgina composta, un marc o un grup), `at` et permet escollir en quin punt del costat es situa: `'start'`, `'center'`, `'end'` o una fracció numèrica de `0` a `1` mesurada des de l'inici del costat. Al llarg del costat, l'element queda centrat en aquest punt mentre la vora transversal es manté intacta: així `below` amb `at: 'center'` penja una marca sota el centre d'un marc, i `right-of` amb `at: 0.5` col·loca un senyal a mitja alçada del seu costat dret.
+
+Els costats horitzontals (`top`, `bottom`, `below`, `above`, `align-top`, `align-bottom`, i les cantonades preses pel seu costat) comencen pel costat d'inici de les línies de la pàgina (a la dreta en pàgines de dreta a esquerra). Els costats verticals (`left`, `right`, `right-of`, `left-of`, `align-left`, `align-right`, `start`, `end`) comencen sempre per dalt. Un valor numèric fora de `[0, 1]` s'ajusta a l'extrem més pròxim; un text diferent dels tres admesos es notifica com a `unknownConfigValue` i s'ignora, igual que l'ús d'`at` amb `'container'`, `'page'`, `'bleed'`, `'outer'` o amb `center`. Disponible des de postext 1.48; sense `at`, cada vora conserva el seu punt habitual.
 
 ```json
 { "kind": "rule", "id": "tick", "direction": "vertical", "placement": { "anchor": { "to": "#card", "edge": "below", "at": "center" }, "size": { "height": { "value": 4, "unit": "mm" } } } }
 ```
 
-**Vores d'inici i de final.** `top-start`, `start`, `bottom-start`, `top-end`, `end` i `bottom-end` (amb `'container'`, `'page'`, `'bleed'` o `'outer'`), i `align-start` i `align-end` (amb `'#id'`), indiquen el costat per on comencen les línies de la pàgina en lloc d'un costat fix. En una pàgina d'esquerra a dreta, `top-start` és `top-left`; en una pàgina de dreta a esquerra, i en una pàgina vertical, on les línies se succeeixen des de la dreta, és `top-right`. Amb aquestes vores, la `x` del desplaçament va del costat d'inici al costat final, de manera que en una pàgina de dreta a esquerra una `x` positiva mou l'element cap a l'esquerra: l'element és la imatge en mirall del d'esquerra a dreta. La decoració d'una plantilla i les capçaleres es col·loquen al full, així que un avantítol amb `top-start` queda sobre el marc del títol tant en una edició àrab com en una de catalana. Un marc es col·loca en el flux de la pàgina, que ja està emmirallat o girat, on `start` sempre és l'esquerra, igual que `left`. En el disseny d'un encapçalament, que també es col·loca en el flux, `start` és `left`. Al Sandbox, la llista **Alineació** de l'editor de la zona té **Inici** i **Final**, i les llistes de vores tenen els costats d'inici i final. Des de postext 1.39; fins a la 1.38 aquestes paraules es llegien com a `top-left`.
+**Vores d'inici i de final.** Les vores `top-start`, `start`, `bottom-start`, `top-end`, `end` i `bottom-end` (amb `'container'`, `'page'`, `'bleed'` o `'outer'`), així com `align-start` i `align-end` (amb `'#id'`), fan referència al costat on comencen les línies de la pàgina en lloc d'un costat físic fix. En una pàgina d'esquerra a dreta, `top-start` equival a `top-left`; en una pàgina de dreta a esquerra —i en una de vertical, on les línies avancen des de la dreta—, equival a `top-right`.
 
-`anchor.to: 'page'` ancora l'element a la **caixa de tall** (la pàgina física un cop tallada) i `'bleed'`, a la caixa de tall ampliada per `cutLines.bleed` a tots els costats (idèntica a la caixa de tall mentre les marques de tall estiguin desactivades). Tots dos marcs també passen a ser la referència de `size: 'fill'` i del límit automàtic d'amplada, de manera que una banda de color pot anar de vora a vora sense dependre dels marges de la pàgina:
+Amb aquestes vores lògiques, la coordenada `x` d'`offset` apunta de l'inici cap al final: en una pàgina de dreta a esquerra, una `x` positiva empeny l'element cap a l'esquerra, creant automàticament la imatge en mirall de l'edició d'esquerra a dreta. Tant les capçaleres com la decoració d'una plantilla se situen directament sobre el full, de manera que un avantítol amb `top-start` queda ben alineat sobre el marc del títol tant en una edició catalana com en una d'àrab. Els marcs i els dissenys d'encapçalament, en canvi, viuen dins el flux de la pàgina —que ja va emmirallat o girat—, on `start` equival sempre a `left`. Al Sandbox, el selector **Alineació** de l'editor de zona inclou **Inici** i **Final**, i els desplegables de vores ofereixen també els costats d'inici i final. Disponible des de postext 1.39 (fins a la 1.38 aquests valors es llegien com a `top-left`).
+
+**Ancoratge a pàgina (`'page'`) i a sang (`'bleed'`).** `anchor.to: 'page'` pren com a referència la **caixa de tall** (el format físic del llibre guillotinat), mentre que `'bleed'` amplia aquesta caixa amb `cutLines.bleed` per tots quatre costats (coincideix amb `'page'` mentre les marques de tall estiguin desactivades). Tots dos marcs també passen a ser la referència per a `size: 'fill'` i per al límit d'amplada automàtica, cosa que permet estendre una banda de color de vora a vora sense dependre dels marges:
 
 ```json
 { "kind": "box", "id": "band", "placement": { "anchor": { "to": "bleed", "edge": "top-left" }, "size": { "width": "fill", "height": { "value": 6, "unit": "cm" } } }, "style": { "backgroundColor": { "hex": "#1d3557", "model": "hex" } } }
 ```
 
-Una mida també pot arribar fins a una vora d'una altra caixa: `{ to, edge }`, on `to` indica la caixa com ho fa un ancoratge (`'container'`, `'page'`, `'bleed'`, `'outer'`, o `'#id'` d'un altre element i, a la decoració d'una pàgina composta, d'un marc o d'un grup) i `edge`, quina de les seves vores: `'top'` o `'bottom'` per a una alçada, `'left'` o `'right'` per a una amplada, o `'center'` per al seu centre en qualsevol dels dos eixos (des de postext 1.48): una banda des de la vora esquerra d'un marc fins al centre del marc del costat, un filet vertical des de sota d'una targeta fins al centre de la filera de sota. La mida va del punt d'ancoratge de l'element fins a aquesta vora, en el sentit en què creix l'element; una vora que queda darrere del punt d'ancoratge dona 0, i una vora de l'altre eix, o una caixa que no existeix, es llegeix com a `'fill'`. Un fons que va del peu d'una banda fins a la sang es queda a la plantilla i segueix la banda quan aquesta es mou. Des de postext 1.38:
+**Mides fins a una vora (`{ to, edge }`).** En comptes d'una longitud fixa, `width` o `height` poden estendre's exactament fins a la vora d'una altra caixa mitjançant `{ to, edge }`. El camp `to` accepta els mateixos destins que un ancoratge (`'container'`, `'page'`, `'bleed'`, `'outer'`, un `'#id'` d'un altre element o, en decoració de pàgines compostes, d'un marc o grup), i `edge` tria la vora de destí: `'top'` o `'bottom'` per a l'alçada, `'left'` o `'right'` per a l'amplada, o `'center'` en qualsevol dels dos eixos (des de postext 1.48) —útil per portar una banda fins al centre del marc veí o un filet vertical fins al centre de la filera inferior.
+
+La mida es calcula des del punt d'ancoratge de l'element fins a la vora indicada, en el sentit en què creix l'element. Si la vora queda darrere del punt d'ancoratge, el resultat és `0`; si la vora pertany a l'altre eix o el destí no existeix, s'interpreta com a `'fill'`. Així un fons que baixa des del peu d'una banda fins a la sang inferior s'adapta automàticament cada vegada que la banda canvia d'alçada (des de postext 1.38):
 
 ```json
 { "kind": "box", "id": "ground", "placement": { "anchor": { "to": "#band", "edge": "below" }, "size": { "width": "fill", "height": { "to": "bleed", "edge": "bottom" } } }, "style": { "backgroundColor": { "hex": "#f6efe0", "model": "hex" } } }
 ```
 
-`minHeight` (des de postext 1.64) és un terra per a una alçada fixa o per a una que arriba fins a una vora: l'element no és mai més baix que això i creix quan baixa la vora a la qual arriba. La banda d'una portadella de capítol que arriba a uns mil·límetres sota l'entradeta (una capsa buida `leadPad` penjada sota seu) conserva l'alçada del disseny mentre el títol és curt i creix amb un títol que ocupa més línies; el que penja sota la banda la segueix. No afecta una alçada `'auto'` ni `'fill'`.
+**Alçada mínima (`minHeight`).** Des de postext 1.64, `minHeight` estableix un mínim per a una alçada fixa o per a una alçada lligada a una vora: l'element no baixa mai per sota d'aquesta mesura, però s'expandeix si la vora a la qual apunta baixa més. És ideal per a la banda d'una portadella de capítol que baixa fins a uns mil·límetres sota l'entradeta (per exemple, fins a una capsa buida `leadPad` ancorada a sota): conserva l'alçada base del disseny quan el títol és curt i creix de manera orgànica quan ocupa més línies, arrossegant tot el que en penja a sota. No té efecte sobre alçades `'auto'` ni `'fill'`.
 
 ```json
 { "kind": "box", "id": "band", "placement": { "anchor": { "to": "bleed", "edge": "top-left" }, "size": { "width": "fill", "height": { "to": "#leadPad", "edge": "bottom" }, "minHeight": { "value": 101, "unit": "mm" } } }, "style": { "backgroundColor": { "hex": "#2b4acb", "model": "hex" } } }
 ```
 
-Amb les marques de tall activades, el que un element pinta fora de la caixa de sang es retalla (vegeu [Marques de tall](/ca/docs/configuration-page-layout#marques-de-tall)).
+Quan les marques de tall estan activades, qualsevol porció d'un element que surti fora de la caixa de sang queda retallada automàticament (vegeu [Marques de tall](/ca/docs/configuration-page-layout#marques-de-tall)).
 
-`anchor.to: 'outer'` (zones de la capçalera i del peu de pàgina) ancora l'element al **marge exterior** de la pàgina: de la vora de la caixa de text a la vora de tall al costat contrari al llom, i del cap de la caixa de text al seu peu. Queda a la dreta d'una pàgina senar i a l'esquerra d'una parella en un llibre enquadernat per l'esquerra, i al revés en un d'enquadernat per la dreta (`page.binding`), de manera que un sol element serveix per a les dues pàgines d'una doble pàgina: una capçalera al llarg del marge exterior (vegeu [Elements de text verticals](#elements-de-text-verticals)). En qualsevol altra zona es llegeix com a `'container'`. L'`offset` d'un element de text pot anar en `em`, quadratins del seu propi `fontSize`: quatre caràcters per sota del cap de la caixa de text és `{ "y": { "value": 4, "unit": "em" } }`.
+**Ancoratge al marge exterior (`'outer'`).** Disponible a les zones de capçalera i peu de pàgina, `anchor.to: 'outer'` apunta al **marge exterior** del full: des de la vora exterior de la caixa de text fins a la vora de tall al costat oposat al llom, i del cap al peu de la caixa de text. En un llibre enquadernat per l'esquerra cau a la dreta de les pàgines senars i a l'esquerra de les parelles —i al revés si s'enquaderna per la dreta (`page.binding`)—, de manera que un sol element serveix per a totes dues cares de la doble pàgina (vegeu [Elements de text verticals](#elements-de-text-verticals)). En qualsevol altra zona es comporta com `'container'`. Recorda que l'`offset` d'un element de text accepta la unitat `em` (quadratins del seu `fontSize`): per baixar quatre caràcters des del cap de la caixa, només cal `{ "y": { "value": 4, "unit": "em" } }`.
 
-Dins de la zona de disseny avançat d'un encapçalament, els elements ancorats a la pàgina o a la sang no augmenten l'alçada reservada per a l'encapçalament llevat que s'estenguin per sota de la seva vora superior (una banda a la part superior de la pàgina queda darrere de l'obertura; una banda que baixi més enllà de l'encapçalament empeny el cos cap avall). Fes servir `advancedDesign.minHeight` per reservar una alçada fixa d'obertura en qualsevol cas, i `reserve: false` en un element que no hagi d'empènyer el text de cap manera. Les regles completes són a [Alçada reservada](/ca/docs/configuration-headings#alçada-reservada).
+Dins la zona de disseny avançat d'un encapçalament, els elements ancorats a `'page'` o a `'bleed'` no incrementen l'alçada reservada de l'encapçalament llevat que baixin més enllà de la seva vora superior: una banda al capdamunt de la pàgina queda darrere de l'obertura, però si s'allarga per sota de l'encapçalament empeny el text de cos cap avall. Fes servir `advancedDesign.minHeight` per garantir sempre una alçada mínima d'obertura, i `reserve: false` en els elements decoratius que no hagin d'empènyer mai el flux. Tens tots els detalls a [Alçada reservada](/ca/docs/configuration-headings#alçada-reservada).
 
-Cada element té un `id` estable (que assigna automàticament el Sandbox; també el pots fixar a mà). Els elements ancorats a altres elements formen un petit graf de dependències que el motor resol abans de mesurar, de manera que un element es pot encadenar a un altre sense coordenades manuals.
+Cada element disposa d'un `id` estable (assignat automàticament pel Sandbox o definit a mà). Els elements ancorats entre si formen un petit graf de dependències que el motor resol abans de mesurar, permetent encadenar blocs sense calcular coordenades manuals.
 
-La forma antiga `align` + `marginFromBody` + `marginFromEdge` s'interpreta a l'entrada i es converteix en un `placement` en el moment de resoldre la configuració, de manera que les configuracions existents continuen funcionant sense canvis.
+La sintaxi plana antiga (`align` + `marginFromBody` + `marginFromEdge`) continua sent plenament compatible: es converteix automàticament en un `placement` en carregar la configuració perquè tots els projectes existents segueixin maquetant-se sense canvis.

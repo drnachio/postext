@@ -3,25 +3,31 @@
 export const metadata = {
   title: 'Music notation',
   sidebarTitle: 'Music notation',
-  description: 'How Postext sets music in a book: notation written as text in ABC, MusicXML, MEI or Humdrum, engraved at the width of the column, broken into systems that run on over columns and pages, numbered music examples as resources, the score style, the outputs, and how a music publisher brings its scores in',
+  description: 'Set music directly from ABC, MusicXML, MEI, or Humdrum notation: column-width engraving, flowing multi-system scores, numbered examples, score styling, output formats, and publisher workflows',
   lang: 'en',
   lastUpdated: '2026-10-22',
   readingTime: '12 min',
   order: 37,
-  plainSummary: "This page explains how to put music in a Postext book. The music is written as text, in one of the formats musicians and notation programs already use, and Postext draws the staves, notes and words from it. A long piece is cut into lines of music that continue on the next column or page like a paragraph. A music example can also be numbered and captioned like a figure. The look of every score (the size of the staves, the music font, the bar numbers) is set once in the configuration. The page ends with the way a music publisher can work with Postext and the limits that remain.",
+  plainSummary: "This page explains how to include engraved music in a Postext book. You write the music as plain text in a standard notation format, and Postext draws the staves, notes, and lyrics automatically. Long pieces break cleanly into lines of music that flow across columns and pages just like paragraphs. You can also number and caption music examples like figures, and control staff size, music font, and bar numbers across the whole book from one configuration section. The page finishes with a practical workflow for music publishers and the current limits of the engraver.",
 };
 
 # Music notation
 
-**The music is text in the book; its look is a setting.**
+**Write the music as notation; style the engraving from configuration.**
 
-A score in Postext is written as notation, not drawn. A fenced block in the chapter holds the music in one of four text formats, and the engine engraves it with [Verovio](https://www.verovio.org), the engraving library of the Music Encoding Initiative. The score is engraved at the width of its column and cut into **systems**, the lines of music a reader follows from left to right. Each system is placed as a block of its own, so a score longer than the room left on a page goes on at the head of the next column, and a score never breaks inside a system. Staff size, music font, bar numbers and spacing come from the [`scoreStyle` section of the configuration](/en/docs/configuration-resources#score-style), so a whole book changes its look by changing one setting.
+In Postext, scores live in your manuscript as plain-text notation rather than static bitmaps. Place a fenced notation block in any chapter — using ABC, MusicXML, MEI, or Humdrum — and the engine engraves it with [Verovio](https://www.verovio.org), the engraving library of the Music Encoding Initiative.
 
-Music is opt-in: a document with no notation fence lays out as before, and the engraver (about 3.7 MB) is loaded only by books that have music.
+Each score is engraved to match its column width and divided into **systems** (the horizontal lines of music a reader follows from left to right). Because Postext treats every system as its own layout block, a long passage flows smoothly onto the top of the next column or page without ever splitting mid-system. Staff size, music font, bar numbers, and spacing all come from [`scoreStyle`](/en/docs/configuration-resources#score-style), so restyling every example in a textbook takes a single configuration change.
+
+<Illustration name="MusicNotationFlow" data='{"title":"From plain-text music notation to engraved score on the page","desc":"Postext reads ABC, MusicXML, MEI, or Humdrum, engraves crisp vector scores, and flows them with prose and lyrics.","caption":"Write music in plain text and Postext engraves and integrates it with vector sharpness.","sourceTitle":"1. Text notation","sourceFormats":"ABC · MusicXML · MEI","engraveTitle":"2. Vector engraving","engraveSub":"Crisp staves and measures","pageTitle":"3. Integrated in the book","pageSub":"Flows with text and lyrics"}' />
+
+Music support is completely opt-in. Documents without notation fences lay out with zero overhead, and the engraver (roughly 3.7 MB) loads only when a book actually contains music.
 
 <YouTubeVideo film="music" />
 
 ## Formats
+
+Postext supports four standard notation formats, so you can write brief melodies by hand or import full scores straight from desktop engraving tools:
 
 <table>
   <thead>
@@ -32,16 +38,18 @@ Music is opt-in: a document with no notation fence lays out as before, and the e
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>&#96;&#96;&#96;abc</code></td><td>ABC 2.1</td><td>Melodies and one-voice examples, songs with words under the notes. Compact and easy to write by hand. The engraver reads <strong>one voice</strong> of an ABC tune: write parts in one of the other formats.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;musicxml</code></td><td>MusicXML 4.0</td><td>Anything exported from Dorico, Sibelius, Finale or MuseScore. Long, so better kept in a resource file.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;mei</code></td><td>MEI</td><td>Critical and scholarly editions, early music.</td></tr>
-    <tr><td><code>&#96;&#96;&#96;humdrum</code>, <code>&#96;&#96;&#96;kern</code></td><td>Humdrum (kern)</td><td>Chorales and four-part harmony, analysis examples: one tab-separated column per voice, the lowest first.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;abc</code></td><td>ABC 2.1</td><td>Melodies, single-voice examples, and songs with lyrics beneath the notes. Compact and quick to type by hand. The engraver reads <strong>one voice</strong> from an ABC tune; use another format for multi-part writing.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;musicxml</code></td><td>MusicXML 4.0</td><td>Scores exported from Dorico, Sibelius, Finale, or MuseScore. Because MusicXML files are verbose, store them as external resource files rather than pasting them inline.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;mei</code></td><td>MEI</td><td>Critical editions, scholarly musicology, and early music.</td></tr>
+    <tr><td><code>&#96;&#96;&#96;humdrum</code>, <code>&#96;&#96;&#96;kern</code></td><td>Humdrum (kern)</td><td>Chorales, four-part harmony, and analytical examples: one tab-separated column per voice, ordered from lowest to highest.</td></tr>
   </tbody>
 </table>
 
-A plain <code>&#96;&#96;&#96;xml</code> fence stays a code listing. A notation fence with `{listing}` stays a listing too, to show the source of a tune in a tutorial.
+A plain <code>&#96;&#96;&#96;xml</code> fence is still rendered as an ordinary code listing. If you want to show raw notation source in a tutorial without engraving it, add `{listing}` to the notation fence.
 
 ## A score in the text
+
+Drop a notation fence right between paragraphs when the music belongs directly in the flow of your explanation:
 
 ````md
 The perfect authentic cadence closes on the tonic in the soprano:
@@ -62,7 +70,7 @@ The perfect authentic cadence closes on the tonic in the soprano:
 The half cadence stops on the dominant instead.
 ````
 
-A melody with words, in ABC:
+Here is a short melody with lyrics written in ABC:
 
 ````md
 ```abc
@@ -76,16 +84,16 @@ w: Now the day is o-ver, night is draw-ing nigh, sha-dows of the eve-ning steal 
 ```
 ````
 
-The fence takes two attributes:
+A notation fence accepts two optional attributes:
 
-- `alt="…"`: what the score is, for screen readers, the tagged PDF and the EPUB. Unset, the title and composer written in the notation (ABC `T:` and `C:`, MusicXML `<work-title>` and `<creator type="composer">`) are read out. The title is not printed: give it in the text or a caption.
-- `style="…"`: a named score style of the book (`scoreStyles`), such as one with smaller staves for examples in a box.
+- `alt="…"` — Accessible text describing the score for screen readers, tagged PDFs, and EPUBs. When omitted, Postext falls back to the title and composer embedded in the notation (ABC `T:` and `C:`, or MusicXML `<work-title>` and `<creator type="composer">`). The metadata title is never printed above the score; place visible titles in your surrounding prose or a figure caption.
+- `style="…"` — Selects a named style from `scoreStyles`, such as a compact staff size for examples inside sidebars or callout boxes.
 
-A score in the text is not numbered and has no caption, like a display formula. It takes the score style's margins above and below, the system gap between two systems, and the text after it goes back on the baseline grid.
+Like a display equation, a fenced score in running text has no number or caption. It inherits the active score style's top and bottom margins and inter-system gap, and the paragraph that follows snaps cleanly back onto the baseline grid.
 
 ## Numbered music examples
 
-A music example that the text cites ("see Example 3.2") is a resource of kind `score`, set like a figure: numbered, captioned, floated or placed where it stands, and cited with `:ref`.
+When prose refers to a passage by number ("see Example 3.2"), declare it as a resource of kind `score`. It behaves just like a figure: numbered automatically, captioned, floated or placed in-line, and cited with `:ref`.
 
 ```json
 {
@@ -103,19 +111,21 @@ The cadence in :ref{id="ex-cadence"} closes the phrase.
 ::resource{id="ex-cadence"}
 ```
 
-A resource typed `example` is numbered with the built-in **Example** type, in the document's language: Example, Ejemplo, Exemple, Notenbeispiel, Esempio, Exemplo, 谱例, 譜例, مثال. The type is added to a book's [resource types](/en/docs/configuration-resources#resource-types) when a resource uses it; define a type of your own for another name. In a bundle (`preset.json`), the resource may point to a notation file instead of carrying its text:
+Resources with `typeId: "example"` use Postext's built-in **Example** label, localized automatically to the document language: Example, Ejemplo, Exemple, Notenbeispiel, Esempio, Exemplo, 谱例, 譜例, مثال. Postext registers this type in the book's [resource types](/en/docs/configuration-resources#resource-types) as soon as a resource uses it; define your own resource type if you prefer a different label.
+
+In a publication bundle (`preset.json`), you can point a resource to an external notation file instead of embedding the markup inline:
 
 ```json
 { "id": "ex-cadence", "typeId": "example", "kind": "score", "file": "resources/ex-cadence.musicxml" }
 ```
 
-A file ending in `.abc`, `.musicxml`, `.mei` or `.krn` is read as a score whatever the `kind` says. The [command line](/en/docs/command-line) reads the same files from a `--resources` folder as music examples, and the Sandbox's Resources panel creates one with **New › New score** or from a dropped file.
+Any file ending in `.abc`, `.musicxml`, `.mei`, or `.krn` is automatically recognized as a score regardless of `kind`. The [command line](/en/docs/command-line) imports those files from a `--resources` directory as music examples, and the Sandbox Resources panel lets you add them via **New › New score** or by dropping a file straight into the panel.
 
-A score resource is kept whole: it floats or is set as one block. A piece longer than a page belongs in a fence, which breaks between systems.
+Because a score resource floats or sits as a single unbreakable figure, keep it to passages that fit within a page. Longer pieces that need to break across columns or pages belong in a fenced block in the chapter text.
 
 ## The look of a score
 
-Every score follows `scoreStyle`; a named style laid over it changes only what it sets:
+Every score inherits defaults from `scoreStyle`. Named entries in `scoreStyles` layer on top and override only the fields they specify:
 
 ```ts
 const config: PostextConfig = {
@@ -131,35 +141,41 @@ const config: PostextConfig = {
 };
 ```
 
-- **Staff size**: the height of a five-line staff. School books use 6 to 7 mm, textbooks and methods 5 to 6 mm, examples in the running text 4 to 5 mm.
-- **Music font**: Bravura (the traditional engraved look), Leland (lighter), Petaluma (handwritten), Leipzig and Gootville.
-- **Text font**: lyrics, tempo marks and directions, in the body font unless set. A word wider in this font than in the engraver's Times is set smaller, so syllables never run into each other.
-- **Spacing**, **bar numbers**, **system gap**, **margins** and **ink**.
-- **Systems kept together** (`minSystemsAtBreak`): the fewest systems a score leaves at the foot of a column or carries over. With 2, a single system is never left alone; a score with fewer than four systems moves whole.
+Here are the main typographic controls available:
 
-Every field, its type and default are in [Configuration › Score style](/en/docs/configuration-resources#score-style). The Sandbox edits them in **Design › Figures & tables › Music scores** and **Score styles**.
+- **Staff size** — Height of a five-line staff. As a rule of thumb, school books use 6–7 mm, textbooks and instrumental methods use 5–6 mm, and compact examples in running text sit comfortably at 4–5 mm.
+- **Music font** — Choose from Bravura (traditional engraved weight), Leland (cleaner and lighter), Petaluma (handwritten jazz/lead-sheet style), Leipzig, or Gootville.
+- **Text font** — Applied to lyrics, tempo markings, and expressive directions; defaults to your body font. Whenever a word sets wider in your chosen face than in the engraver's reference Times metrics, Postext scales it down slightly so adjacent syllables never collide.
+- **Spacing, bar numbers, system gap, margins, and ink** — Fine-tune horizontal density, measure numbering, vertical breathing room between systems, and print ink color.
+- **Systems kept together (`minSystemsAtBreak`)** — Sets the minimum number of systems left at the foot of a column or carried over to the top of the next. At `2`, a single system is never stranded alone, and any score shorter than four systems moves as one unit.
+
+See [Configuration › Score style](/en/docs/configuration-resources#score-style) for every field, type, and default value. In the Sandbox, you can adjust these visually under **Design › Figures & tables › Music scores** and **Score styles**.
 
 ## In every output
 
-- **Canvas and HTML**: each system is painted as vector paths and words in the score's ink; the HTML viewer names the score with its alt text.
-- **PDF**: vector drawings, the words in the book's embedded faces. In a tagged PDF each score is a `Figure` with its alt text.
-- **EPUB**: a reflowable EPUB shows the systems as inline SVG as wide as the reading column, read as one image; a fixed-layout EPUB keeps the printed pages.
-- **Word**: an exported document keeps the notation fence as written, like a code listing, so the score comes back when the document is imported again.
+Because engraving produces resolution-independent vector geometry, scores stay razor-sharp in every renderer:
+
+- **Canvas and HTML** — Each system renders as vector paths and text in the score's ink color, and the HTML viewer exposes the alt text for assistive technology.
+- **PDF** — Staves and glyphs draw as pure vectors, while lyrics and markings use the book's embedded fonts. In a tagged PDF, every score is marked as a `Figure` carrying its alt text.
+- **EPUB** — Reflowable EPUBs embed the systems as full-width inline SVGs read as a single accessible image; fixed-layout EPUBs preserve the exact printed pagination.
+- **Word** — Exported `.docx` files preserve the original notation fence verbatim as a code block, so re-importing the manuscript brings the engraved score straight back.
 
 ## Working with a music publisher
 
-Postext typesets the book around the music; the notation software stays where the music is written.
+Postext does not try to replace your notation suite — it typesets the book around the music you already author there:
 
-1. Engrave or correct the music in Dorico, Sibelius, Finale or MuseScore, and export each example as MusicXML (`.musicxml`, uncompressed).
-2. Put the files in the book's resources and type them `example`. Short one-voice examples can be written in ABC straight in the chapter.
-3. Measure the staff size and match the music font of the house style in `scoreStyle`; examples in boxes or margins get a named style.
-4. Lay out the book and check the page breaks. The bars per system follow the column width, the staff size and the spacing.
+1. **Engrave and proof the music** in Dorico, Sibelius, Finale, or MuseScore, then export each example as uncompressed MusicXML (`.musicxml`).
+2. **Add the scores to your project** as book resources with `typeId: "example"`. Short single-voice melodies can also be written directly in the chapter using ABC.
+3. **Match your house style** by setting staff size and music font once in `scoreStyle`, and creating named styles in `scoreStyles` for boxed or marginal examples.
+4. **Compose and review page turns.** Measures per system adapt automatically to your column width, staff size, and spacing, so a quick pass over the rendered proof lets you check breaks across the whole book.
 
-The [postext-port skill](/en/docs/skill) follows the same steps when it ports a music textbook, a method or a songbook.
+The [postext-port skill](/en/docs/skill) follows this exact workflow when migrating music textbooks, instrumental methods, and songbooks into Postext.
 
 ## Limits
 
-- Systems are filled to the width of the column: system breaks written in the notation are not kept yet.
-- The ABC reader takes one voice.
-- Compressed MusicXML (`.mxl`) must be unzipped first.
-- A whole edition of a score (an orchestral score, parts, page turns planned bar by bar) is the work of notation software, not of a book typesetter.
+Keep a few boundaries in mind as you plan a music-heavy publication:
+
+- **Automatic system breaks** — Systems always fill the available column width; explicit system breaks encoded in the source notation are not yet preserved.
+- **Single-voice ABC** — The ABC reader parses one voice per tune; use Humdrum, MusicXML, or MEI for multi-voice passages.
+- **Uncompressed MusicXML only** — Compressed `.mxl` archives must be unzipped to `.musicxml` before use.
+- **Books, not performance parts** — Standalone orchestral scores, extracted instrumental parts, and bar-by-bar page-turn engineering remain the domain of dedicated notation software.

@@ -3,27 +3,29 @@
 export const metadata = {
   title: 'Composición árabe',
   sidebarTitle: 'Composición árabe',
-  description: 'Cómo compone Postext el árabe: la dirección del texto y el algoritmo bidireccional; la encuadernación por la derecha; las palabras enlazadas, que nunca se cortan ni se espacian, y la justificación con cachida; los signos vocálicos, el énfasis, las cifras, la numeración, los ordinales con letras y las notas; el verso clásico, los índices, las citas y las fuentes',
+  description: 'Guía completa de la composición árabe en Postext: dirección de derecha a izquierda y algoritmo bidireccional, encuadernación por la derecha, palabras enlazadas, justificación con cachida, signos vocálicos, énfasis, cifras y numeración, ordinales con letras, notas al pie, verso clásico, índices, citas y fuentes.',
   lang: 'es',
   lastUpdated: '2026-10-19',
   readingTime: '33 min',
   order: 33,
-  plainSummary: "Esta página explica cómo compone Postext el texto en árabe. El árabe se lee de derecha a izquierda, así que las líneas, las columnas y las páginas del libro van en ese sentido, mientras que los números y las palabras en inglés que aparecen en el texto se siguen leyendo de izquierda a derecha. Las letras de una palabra árabe van unidas, por eso Postext nunca parte una palabra ni separa sus letras, y para alargar una línea estira algunas de las uniones. La página trata también los signos de las vocales que van encima y debajo de las letras, las cifras que se usan en cada región, las notas y los poemas. Termina con dos ejemplos completos y los límites que quedan.",
+  plainSummary: "Esta guía explica cómo maqueta Postext los libros en árabe estándar moderno y clásico. El texto árabe se lee de derecha a izquierda, de modo que las líneas, las columnas y el orden de las páginas giran en ese sentido mientras los números y las citas latinas conservan su lectura de izquierda a derecha. Como las letras árabes van enlazadas, Postext jamás parte una palabra ni separa sus caracteres, y justifica las líneas estirando los trazos de unión mediante cachida. También verás cómo manejar los signos vocálicos, las cifras de cada región, las notas al pie y la composición del verso clásico. Al final encontrarás dos configuraciones completas listas para usar y los límites actuales del motor.",
 };
 
 # Composición árabe
 
 **Un libro árabe va de derecha a izquierda, desde sus letras hasta sus dobles páginas, y sus palabras son trazos enlazados que no se pueden cortar.**
 
-Postext compone el árabe estándar moderno y el árabe clásico con el mismo Markdown y la misma configuración que cualquier otro idioma. Un solo ajuste, el idioma del documento, da la vuelta al libro entero: las líneas empiezan por la derecha, la primera columna es la derecha, el libro se encuaderna por el borde derecho y sus dobles páginas se leen de derecha a izquierda, mientras que las palabras latinas y los números de una línea siguen leyéndose de izquierda a derecha. Las palabras se miden y se pintan enteras, con las formas que les da la fuente, y una línea justificada se estira en sus espacios y alargando las uniones entre letras (cachida), nunca separando las letras. Esta página explica qué hace el motor y qué ajustes lo controlan. La [referencia de configuración](/es/docs/configuration-language#dirección-del-texto) recoge cada clave con su valor por defecto, y el [formato de documento](/es/docs/document-format-inline#dirección-del-texto-en-el-marcado), el marcado.
+Postext compone tanto el árabe estándar moderno como el árabe clásico con el mismo Markdown y la misma configuración que cualquier otro idioma. Basta un único ajuste —el idioma del documento— para dar la vuelta al libro entero: las líneas arrancan por la derecha, la primera columna pasa al lado derecho, la encuadernación se sitúa en el borde derecho y las dobles páginas se leen de derecha a izquierda. Al mismo tiempo, las palabras latinas y los números intercalados siguen leyéndose de izquierda a derecha.
 
-Las reglas siguen los *Requisitos para la composición del árabe y el persa* del W3C ([alreq](https://www.w3.org/TR/alreq/)) y el algoritmo bidireccional de Unicode ([UAX #9](https://www.unicode.org/reports/tr9/)), y, para las convenciones del libro, los libros impresos en El Cairo, en Beirut y en la imprenta de Būlāq. Las fuentes están al final.
+En tipografía árabe las palabras se miden y se trazan como un solo cuerpo enlazado, respetando las formas contextuales de la fuente. Por eso una línea justificada nunca abre espacios entre letras: se ajusta mediante los espacios entre palabras y alargando las uniones caligráficas (*cachida*). En esta página verás qué hace el motor y cómo ajustar cada detalle. Tienes el listado completo de opciones en la [referencia de configuración](/es/docs/configuration-language#dirección-del-texto) y la sintaxis de marcado en el [formato de documento](/es/docs/document-format-inline#dirección-del-texto-en-el-marcado).
+
+Las reglas siguen los *Requisitos para la composición del árabe y el persa* del W3C ([alreq](https://www.w3.org/TR/alreq/)) y el algoritmo bidireccional de Unicode ([UAX #9](https://www.unicode.org/reports/tr9/)), junto con la tradición editorial de El Cairo, Beirut y la imprenta de Būlāq. Las referencias completas figuran al final de la guía.
 
 <YouTubeVideo film="everyScript" />
 
 ## Empezar un libro en árabe
 
-Basta con fijar el idioma del documento y el tipo de letra; todo lo demás de esta página se deriva de ellos o tiene un valor por defecto para el árabe:
+Para poner en marcha un libro en árabe solo necesitas declarar el idioma y elegir una tipografía árabe; todo lo demás se deriva automáticamente o parte de valores sensatos para esta escritura:
 
 ```ts
 const config: PostextConfig = {
@@ -33,30 +35,30 @@ const config: PostextConfig = {
 };
 ```
 
-`locale` admite `ar`, `ar-EG`, `ar-MA` o cualquier otra etiqueta árabe. El idioma da al libro:
+Puedes usar `ar`, `ar-EG`, `ar-MA` o cualquier otra etiqueta regional árabe. A partir de `locale`, Postext configura automáticamente:
 
-- **la dirección**, de derecha a izquierda (`direction: 'auto'` la deduce de la escritura del idioma);
-- **la encuadernación**, por el borde derecho (`page.binding: 'auto'`);
-- **las cifras** de los números generados, ٠–٩ en el Máshrek y 0–9 en el Magreb (`numerals: 'auto'`, más abajo);
-- **sin separación silábica**, sin espaciado entre letras ni *tracking* en las palabras árabes, y con justificación por cachida;
-- **énfasis en negrita** en lugar de cursiva, y citas en redonda;
-- **los textos incorporados**: شكل y جدول para figuras y tablas, numeradas por capítulo (شكل ٢-٣), الفصل y ص en las referencias cruzadas, المراجع sobre la bibliografía, انظر y انظر أيضًا en el índice analítico, (تابع) tras el pie de una tabla que continúa;
-- **el orden del índice analítico**, alfabético (hijāʾī), sin tener en cuenta el artículo ال;
-- **la etiqueta de idioma** en el HTML (`lang="ar" dir="rtl"`) y en el PDF (`/Lang`), para que se apliquen las formas de la fuente propias del idioma. También la toman el canvas y los contextos con los que mide la maquetación, en una página en cualquier idioma y en un worker de composición ([`bodyText.shapingLanguage: 'document'`](/es/docs/configuration-text#texto-base), el valor por defecto desde postext 1.30); con `'host'`, que conserva un libro guardado antes de la 1.30, toman el idioma de la página que aloja la maquetación.
+- **Dirección del texto:** de derecha a izquierda (`direction: 'auto'` la deduce de la escritura del idioma).
+- **Encuadernación:** por el borde derecho (`page.binding: 'auto'`).
+- **Cifras automáticas:** arábigo-índicas (`٠–٩`) en el Máshrek y europeas (`0–9`) en el Magreb (`numerals: 'auto'`, detallado más abajo).
+- **Protección de palabras enlazadas:** sin separación silábica, sin espaciado entre letras (*tracking*) en palabras árabes y con justificación por cachida activada.
+- **Énfasis y citas:** énfasis en negrita en lugar de cursiva, y citas en bloque en redonda.
+- **Textos automáticos:** شكل y جدول para figuras y tablas (numeradas por capítulo, como شكل ٢-٣), الفصل y ص en referencias cruzadas, المراجع para la bibliografía, انظر y انظر أيضًا en el índice analítico, y (تابع) en tablas que continúan en la página siguiente.
+- **Índice analítico:** ordenado alfabéticamente (*hijāʾī*) ignorando el artículo determinado ال.
+- **Etiqueta de idioma y conformado (*shaping*):** el HTML declara `lang="ar" dir="rtl"` y el PDF añade `/Lang`, para que se apliquen las formas locales de la fuente. Tanto el canvas como el motor de medición usan también el idioma del documento en cualquier contexto —ya sea una página en otro idioma o un *worker* en segundo plano— gracias a [`bodyText.shapingLanguage: 'document'`](/es/docs/configuration-text#texto-base) (valor por defecto desde postext 1.30; los proyectos anteriores conservan `'host'`, que hereda el idioma de la página anfitriona).
 
-El Sandbox lo hace en un solo paso: elige العربية en **Diseño › Escritura** y pulsa **Ajustes para árabe › Revisar…** (véase [En el Sandbox](#en-el-sandbox)).
+Si trabajas desde el Sandbox, puedes configurar todo esto de golpe: selecciona العربية en **Diseño › Escritura** y pulsa **Ajustes para árabe › Revisar…** (ver [En el Sandbox](#en-el-sandbox)).
 
 ## Dirección y algoritmo bidireccional
 
-Un párrafo árabe va de derecha a izquierda, pero los números, las palabras latinas y las citas que contiene van de izquierda a derecha. El algoritmo bidireccional de Unicode decide el orden de esas piezas en cada línea a partir de los propios caracteres; Postext lo implementa entero (UAX #9, Unicode 18, todos los casos de las pruebas de conformidad). El texto se guarda y se busca en orden lógico, el orden en que se teclea; solo se reordena lo que se pinta.
+Aunque un párrafo árabe fluye de derecha a izquierda, es muy frecuente que contenga números, palabras latinas o citas en otro idioma que se leen de izquierda a derecha. El algoritmo bidireccional de Unicode resuelve el orden visual de cada fragmento a partir de los caracteres presentes. Postext implementa la especificación completa (UAX #9, Unicode 18, superando toda la batería oficial de pruebas de conformidad). El texto se almacena, se copia y se busca siempre en orden lógico —el orden en que lo tecleas—; solo se reordena al dibujarlo.
 
 ### Dirección del documento, del bloque y del texto en línea
 
-La dirección se fija en tres niveles:
+Puedes controlar la dirección en tres niveles, de lo general a lo particular:
 
-- **El documento**: `direction: 'auto' | 'ltr' | 'rtl'`. `'auto'`, el valor por defecto, es de derecha a izquierda cuando la escritura de `locale` se escribe de derecha a izquierda (árabe, persa, urdu, hebreo, siríaco, thaana, n'ko, adlam…) y de izquierda a derecha en los demás casos. Fíjala solo para forzar una: un libro en inglés no la necesita, y un libro árabe compuesto de izquierda a derecha es casi siempre un error.
-- **Un bloque**: `{dir=ltr}` o `{dir=rtl}` tras un encabezado, o en cualquier contenedor `:::`: `:::paragraphs{dir=ltr}`, `:::callout{dir=ltr}`, `:::columns`, `:::part`. Todo lo que hay dentro del contenedor toma esa dirección, hasta un bloque anidado que fije otra. Los párrafos sueltos, los elementos de lista y las citas no tienen atributo propio: envuélvelos en `:::paragraphs{dir=…}`. Un recurso de tabla toma `table.direction`.
-- **Un tramo de texto**: `:ltr[…]` y `:rtl[…]` aíslan su texto, con un `{lang=…}` opcional que etiqueta el tramo en el HTML y en el PDF.
+- **Documento completo:** `direction: 'auto' | 'ltr' | 'rtl'`. Con `'auto'` (el valor por defecto), Postext activa la escritura de derecha a izquierda cuando `locale` pertenece a un alfabeto RTL (árabe, persa, urdu, hebreo, siríaco, thaana, n'ko, adlam…) y de izquierda a derecha en el resto. Solo necesitas fijarlo manualmente si quieres forzar un caso especial; un libro en español o inglés no lo requiere, y forzar LTR en un libro árabe suele ser un error.
+- **Bloques concretos:** añade `{dir=ltr}` o `{dir=rtl}` tras un encabezado o en cualquier contenedor `:::` (`:::paragraphs{dir=ltr}`, `:::callout{dir=ltr}`, `:::columns`, `:::part`). Todo lo que contenga hereda esa dirección salvo que un bloque anidado indique otra. Como los párrafos sueltos, las listas y las citas no llevan atributo propio, envuélvelos en `:::paragraphs{dir=…}`. Para las tablas, utiliza `table.direction`.
+- **Tramos en línea:** usa `:ltr[…]` y `:rtl[…]` para aislar una expresión dentro de un párrafo, con `{lang=…}` opcional para etiquetar el idioma tanto en HTML como en PDF.
 
 ```markdown
 # Introduction {dir=ltr}
@@ -68,53 +70,63 @@ An English paragraph quoted in an Arabic book, set left to right with its indent
 نشر الكتاب في :ltr[The Arabian Nights, vol. 2]{lang=en} سنة ١٨٣٥.
 ```
 
-Un bloque compuesto en dirección contraria a la del documento conserva su propio lado de inicio: la sangría de la primera línea, las marcas de lista y el final en bandera de su última línea pasan al lado por el que empieza su texto, y sus líneas se alinean en la columna como su texto pide. En un libro árabe, una cita en inglés debe llevar `{dir=ltr}`: sin él, su punto final, que es un carácter neutro, pertenece al párrafo de derecha a izquierda y se imprime en el extremo izquierdo de la línea, como lo mostraría un navegador. Un contenedor puede indicar también su idioma, `:::paragraphs{dir=ltr lang=en}`: las listas numeradas que contiene se numeran con las cifras de ese idioma (1. 2. en un libro árabe, ١. ٢. con `lang=ar` en uno español). Los números de notas, figuras, tablas y encabezados del bloque conservan las cifras del documento: pertenecen a las series del libro.
+Cuando un bloque tiene dirección contraria a la del libro, respeta su propio lado de inicio: la sangría de primera línea, las viñetas o números de lista y la última línea en bandera pasan al lado donde empieza ese idioma, y las líneas se alinean en la columna de forma natural. En un libro árabe, recuerda poner `{dir=ltr}` en una cita larga en inglés o español: sin ese atributo, el punto final —al ser un carácter neutro— tomaría la dirección del párrafo árabe y saltaría al extremo izquierdo de la línea, exactamente como ocurriría en un navegador.
+
+Un contenedor también puede declarar su idioma, por ejemplo `:::paragraphs{dir=ltr lang=en}`. En ese caso, las listas ordenadas dentro del bloque usan las cifras de ese idioma (`1. 2.` en un libro árabe, o `١. ٢.` con `lang=ar` en un libro en español). En cambio, los números de notas al pie, figuras, tablas y encabezados conservan las cifras del documento, porque pertenecen a las series globales del libro.
 
 ### Aislamientos
 
-`:ltr[…]` y `:rtl[…]` son aislamientos bidireccionales (los LRI…PDI y RLI…PDI de UAX #9): su texto se ordena dentro de ellos y el párrafo ve cada uno como un único carácter neutro. Usa uno cuando un título latino termine en un carácter neutro (un punto, un paréntesis de cierre, un signo de interrogación) que, de otro modo, se leería con el árabe que lo rodea, o cuando un tramo empiece por una cifra o una letra latina que desviaría la conjetura de un algoritmo basado en el primer carácter fuerte. Una nota al pie, una `:ref` o una fórmula dentro de un aislamiento forman parte de él. Los propios caracteres de control de Unicode (U+2066–2069, U+202A–202E, U+200E y U+200F, la marca de letra árabe U+061C) se respetan cuando están en el texto de origen, pero las directivas son más fáciles de leer y de editar.
+`:ltr[…]` y `:rtl[…]` crean aislamientos bidireccionales reales (los marcadores `LRI…PDI` y `RLI…PDI` de UAX #9): el contenido se ordena de forma independiente y el resto del párrafo lo trata como un único carácter neutro.
+
+Conviene usarlos sobre todo en dos situaciones:
+- Cuando un título latino termina en un signo neutro (punto, paréntesis de cierre, signo de interrogación) que de otro modo se pegaría al texto árabe que lo rodea.
+- Cuando un fragmento empieza por una cifra o una letra latina capaz de confundir a un lector que deduzca la dirección a partir del primer carácter fuerte.
+
+Si incluyes una nota al pie, una referencia `:ref` o una fórmula dentro de un aislamiento, quedan integradas en él. Postext también respeta los caracteres de control bidireccionales de Unicode (`U+2066–2069`, `U+202A–202E`, `U+200E`, `U+200F` y la marca de letra árabe `U+061C`) si ya vienen en tu manuscrito, aunque las directivas son mucho más fáciles de leer y mantener.
 
 ### Números
 
-Un número se lee de izquierda a derecha en cualquier sistema de cifras, con su cifra más significativa a la izquierda: ١٤٤٥ igual que 1445. Las cifras europeas tras letras árabes se leen como números árabes (regla W2), así que `سنة 1835م` y `سنة ١٨٣٥م` se ordenan del mismo modo. Un número que abre un párrafo, sin letra delante, se lee igual en un libro de derecha a izquierda escrito en alfabeto árabe: el número de apartado `3-1` de un encabezado y el pie `شكل 3-1` de una edición magrebí llevan el 3 a la derecha, como `٣-١`. Dos números unidos por una barra, como un volumen y una página o una sura y un versículo (`١٣/٩٠`), forman un solo tramo; un intervalo escrito con guion (`١٢-١٥`) se lee de derecha a izquierda, con el 12 a la derecha, como esperan los lectores árabes. El signo de porcentaje ٪ (U+066A) se teclea tras el número y se muestra a su izquierda. El texto que escribe el autor nunca se reescribe: solo los números que genera el motor toman las cifras del documento ([Cifras](#cifras-y-estilos-de-numeración)).
+Los números se leen siempre de izquierda a derecha en cualquier sistema de cifras, con el dígito de mayor valor a la izquierda: `١٤٤٥` se lee exactamente igual que `1445`. Según la regla W2 de Unicode, las cifras europeas que siguen a letras árabes se comportan como números árabes, por lo que `سنة 1835م` y `سنة ١٨٣٥م` se ordenan del mismo modo.
+
+Si un número abre un párrafo sin ninguna letra delante en un libro árabe RTL, mantiene el mismo criterio: en una edición magrebí, el número de apartado `3-1` o el pie `شكل 3-1` coloca el `3` a la derecha, igual que `٣-١`. Dos cifras separadas por una barra —como volumen y página o sura y versículo (`١٣/٩٠`)— forman un solo bloque; un intervalo con guion (`١٢-١٥`) se lee de derecha a izquierda, con el `12` a la derecha, tal como esperan los lectores árabes. El signo de porcentaje árabe `٪` (`U+066A`) se escribe después de la cifra y aparece a su izquierda. Recuerda que Postext nunca reescribe las cifras que tú tecleas en el manuscrito: las cifras del documento solo se aplican a los números generados automáticamente por el motor (ver [Cifras](#cifras-y-estilos-de-numeración)).
 
 ### Paréntesis y comillas
 
-Los paréntesis, los corchetes, las llaves y las comillas angulares se reflejan en los tramos de derecha a izquierda: un `(` tecleado delante de una palabra árabe la abre por su derecha. Tecléalos en orden lógico, primero el de apertura, como en español; el canvas, el HTML y el PDF dibujan el glifo reflejado (la característica `rtlm` de la fuente, o el punto de código reflejado). « » abren y cierran una cita árabe del mismo modo. El texto que hay detrás de los glifos sigue siendo el que tecleaste. Un signo reflejado se dibuja con el glifo del signo contrario, y el PDF marca cada signo cuyo glifo la fuente ya lee como el otro, de modo que `(Brill, 2017)` en una nota numerada `(١)` se copia, se busca y se lee en voz alta con sus dos paréntesis tal como se escribieron.
+En los tramos de derecha a izquierda, los paréntesis, corchetes, llaves y comillas angulares se reflejan automáticamente: un `(` tecleado delante de una palabra árabe la abre por su derecha. Escríbelos siempre en orden lógico —primero el de apertura, igual que en español—; el canvas, el HTML y el PDF se encargan de pintar el glifo reflejado (usando la función `rtlm` de la fuente o el carácter espejo), manteniendo intacto el texto lógico subyacente. Las comillas angulares `« »` abren y cierran las citas árabes del mismo modo. En el PDF, Postext marca expresamente los signos cuyo glifo reflejado la fuente lee como el signo opuesto, de modo que una cita como `(Brill, 2017)` dentro de una nota numerada `(١)` se copia, se busca y se lee en voz alta con sus paréntesis exactos.
 
-Los paréntesis ornamentales de las citas del Corán, ﴿ (U+FD3F) y ﴾ (U+FD3E), no se reflejan: desde Unicode 14, ﴿ es el de apertura y ﴾ el de cierre, y sus glifos están dibujados para texto de derecha a izquierda. Teclea primero ﴿: `﴿بسم الله الرحمن الرحيم﴾` se imprime con ﴿ a la derecha. Tampoco son corchetes emparejados, así que en un párrafo de izquierda a derecha (un versículo árabe citado en un libro en español) los paréntesis junto a una palabra latina toman la dirección del párrafo: ﴿ queda a la izquierda del versículo y el par se lee invertido, como en un navegador. Compón la cita como un aislamiento de derecha a izquierda, `:rtl[﴿بسم الله الرحمن الرحيم﴾]`, y los dos paréntesis van con el versículo, ﴿ a su derecha.
+Los paréntesis ornamentales para citas coránicas, `﴿` (`U+FD3F`) y `﴾` (`U+FD3E`), son una excepción: no se reflejan, porque desde Unicode 14 `﴿` es por definición el de apertura y `﴾` el de cierre, con glifos ya diseñados para escritura RTL. Teclea siempre `﴿` primero: `﴿بسم الله الرحمن الرحيم﴾` se imprimirá correctamente con `﴿` a la derecha. Eso sí, al no ser corchetes emparejados oficialmente, si citas un versículo dentro de un párrafo en español (LTR) pegado a palabras latinas, los paréntesis heredarán la dirección LTR y quedarán invertidos (lo mismo ocurre en un navegador). Para evitarlo, envuelve la cita en un aislamiento RTL: `:rtl[﴿بسم الله الرحمن الرحيم﴾]`.
 
 ### Palabras sin letras
 
-Una palabra hecha solo de cifras, signos de puntuación o símbolos (`46.`, `1367)`, `».`) no tiene escritura propia, y una fuente puede dibujar sus signos según la escritura. Amiri compone el punto, los paréntesis y las comillas angulares latinos en texto latino y los árabes en el resto: su punto mide 0,20 em frente a 0,32, un paréntesis 0,26 frente a 0,46. Cuando recibe una palabra así aislada, cada motor de composición elige una escritura con su propia regla: una versión de Chrome toma las formas por defecto de la fuente, una posterior las latinas, el PDF las de por defecto. La misma nota cortaba entonces sus líneas de otro modo de un navegador a otro, y su PDF ponía signos de otro ancho en los espacios medidos.
+¿Qué ocurre con un fragmento formado solo por cifras, signos o símbolos, como `46.`, `1367)` o `».`? Como no contiene letras, no pertenece intrínsecamente a ninguna escritura, y muchas tipografías cambian el diseño y el ancho de su puntuación según el contexto. Por ejemplo, Amiri dibuja un punto latino de `0,20 em` frente a `0,32 em` en árabe, y un paréntesis de `0,26 em` frente a `0,46 em`. Si se deja decidir a cada motor por su cuenta, una versión de Chrome usa las formas por defecto de la fuente, otra versión elige las latinas y el PDF toma otra distinta; el resultado serían saltos de línea diferentes en cada visor y signos mal encajados en el PDF.
 
-Postext lo decide (`bodyText.scriptContext`, activado por defecto). Una palabra así toma la escritura del texto que la rodea:
+Para garantizar una composición idéntica en todas partes, Postext resuelve explícitamente la escritura de cada palabra sin letras mediante `bodyText.scriptContext` (activado por defecto):
 
-- pintada de izquierda a derecha, la de la letra más cercana anterior a ella dentro de su fragmento aislado o, si no la hay, la de la más cercana posterior: `46.` al final de una nota en inglés es latina, y el `1367` de `(1367)` en una frase árabe es árabe;
-- pintada de derecha a izquierda (un paréntesis o un punto en un nivel de derecha a izquierda), la de la letra de derecha a izquierda más cercana: los paréntesis de `(1367)` en una frase árabe siguen siendo árabes;
-- sin ninguna letra cerca (un párrafo o un fragmento aislado hecho solo de números), la escritura de la lengua del documento.
+- **Si se pinta de izquierda a derecha:** toma la escritura de la letra anterior más cercana dentro del mismo tramo aislado (o, si no hay ninguna, la de la letra siguiente más cercana). Así, `46.` al final de una nota en inglés adopta formas latinas, y el `1367` de `(1367)` dentro de una frase árabe adopta formas árabes.
+- **Si se pinta de derecha a izquierda** (por ejemplo, un paréntesis o un punto en nivel RTL): toma la escritura de la letra RTL más cercana, de modo que los paréntesis de `(1367)` en una frase árabe siguen siendo árabes.
+- **Si no hay ninguna letra cerca** (como un párrafo compuesto solo de cifras): hereda la escritura del idioma del documento.
 
-La maquetación mide la palabra en esa escritura, y el canvas, el HTML, el EPUB de maquetación fija y el PDF pintan esas formas con ese ancho, igual en todos los navegadores. Una nota en alfabeto latino, una cita o una entrada de bibliografía en un libro árabe no necesitan un espacio de no separación para que `46.` o `(m. 1367)` conserven sus formas latinas: se escriben con espacios normales. Una palabra compuesta en la escritura árabe no lleva espaciado entre letras, como las palabras árabes que la rodean.
+Gracias a esta regla, el motor mide la palabra en esa escritura exacta y el canvas, el HTML, el EPUB de maquetación fija y el PDF dibujan exactamente las mismas formas y anchos en cualquier navegador. Puedes escribir notas latinas o bibliografía con espacios normales (`46.`, `(m. 1367)`) sin recurrir a espacios de no separación. Además, cualquier palabra sin letras asignada a la escritura árabe queda protegida contra el espaciado entre letras, igual que el resto del árabe.
 
-Una palabra que tiene alguna letra es un solo tramo de escritura, y también lo son los trozos en que se pinta. Un DOI o una dirección web pueden acabar la línea en cada una de sus junturas, y una palabra más ancha que su línea se corta donde la línea termina; el trozo que queda sin letras (`10.1006/` y `.2001` de `10.1006/ijhc.2001.0458`) toma la escritura que tiene dentro de su palabra: la de la letra anterior en ella y, si no la hay, la de la primera letra de la palabra. Se mide y se pinta en esa escritura, de modo que la dirección queda compacta en una fuente cuyas cifras cambian con la escritura (Noto Serif SC las dibuja de 0,55 em en texto latino y de 0,47 em en el resto).
+Las palabras con letras forman un único bloque de escritura, incluidos los trozos en que puedan partirse al final de la línea. Si un DOI o una URL se divide en varias líneas —dejando fragmentos sin letras como `10.1006/` o `.2001` en `10.1006/ijhc.2001.0458`—, cada fragmento hereda la escritura que le corresponde dentro de la palabra completa (la letra anterior o, en su defecto, la primera letra de la palabra). Así la dirección mantiene un aspecto compacto incluso en fuentes cuyas cifras varían por escritura (como Noto Serif SC, que dibuja `0,55 em` en latín y `0,47 em` en el resto).
 
-En un documento chino o japonés (`locale` `zh` o `ja`), los puntos suspensivos dobles y la raya doble (`……`, `——`, `――`) son el signo propio del documento allí donde se citen. Una palabra sin letras que contiene uno, como `…….` al final de una frase en inglés del colofón, compone el par con las formas del texto han (seis puntos centrados, una raya de dos cuadratines) y lo que lo acompaña, el punto final o una comilla, en la escritura de la frase. No hace falta `:ltr[…]` ni un tramo con otro estilo.
+En documentos chinos o japoneses (`locale` `zh` o `ja`), los puntos suspensivos dobles y la raya doble (`……`, `——`, `――`) se consideran signos propios del documento allí donde aparezcan: si un colofón en inglés termina en `…….`, el par conserva sus formas han (seis puntos centrados o filete de dos cuadratines) mientras el punto final o las comillas adoptan la escritura de la frase, sin necesidad de `:ltr[…]`.
 
-La regla actúa en contextos latino, griego, cirílico, árabe y hebreo, y solo en una fuente cuya puntuación o cuyas cifras cambian con la escritura; cualquier otra se maqueta como antes. Cubre el texto corrido, los encabezados, las listas, los pies, las notas, las celdas de tabla y la línea de puntos de una entrada del índice. Una palabra de derecha a izquierda se mide tal como se pinta, así que un paréntesis o un punto en su borde ocupa lo mismo en todos los navegadores. Una configuración guardada con postext 1.27 o anterior se lee con `scriptContext: false` y conserva las formas que le dio su navegador. Véase [`bodyText.scriptContext`](/es/docs/configuration-text#texto-base).
+Esta regla opera en contextos latino, griego, cirílico, árabe y hebreo —solo cuando la fuente cambia puntuación o cifras según la escritura— y abarca texto corrido, encabezados, listas, pies, notas, celdas de tabla y líneas de puntos del índice. Una palabra RTL se mide exactamente tal como se pinta, logrando consistencia total entre navegadores. Los archivos de configuración guardados con postext 1.27 o anteriores se abren con `scriptContext: false` para no alterar su maquetación original. Consulta [`bodyText.scriptContext`](/es/docs/configuration-text#texto-base).
 
 ## Orden de las páginas y encuadernación por la derecha
 
-Un libro árabe se encuaderna por su borde derecho. Su primera página es una página izquierda, sus dobles páginas se leen de la página derecha a la izquierda y sus columnas se llenan de derecha a izquierda. Postext compone una página así como una página de izquierda a derecha vista en un espejo: todo lo que está en el flujo del texto (columnas, líneas, sangrías, marcas de lista, flotantes, notas, recuadros, tablas) lo coloca el mismo código que en un libro en español, y después la página se refleja entera, con cada palabra, imagen y fórmula pintada del derecho.
+Un libro árabe se encuaderna por su borde derecho: la página 1 es una página izquierda, las dobles páginas se leen de derecha a izquierda y las columnas se llenan en ese mismo sentido. Internamente, Postext maqueta la página como un espejo de una página LTR: todo el flujo de texto (columnas, líneas, sangrías, marcas de lista, flotantes, notas, recuadros y tablas) se calcula con la misma lógica limpia que en español, y luego se refleja sobre la hoja manteniendo derechas cada palabra, imagen y fórmula.
 
 <Illustration name="ArabicSpread" data='{"title": "Una doble página árabe, encuadernada por la derecha", "desc": "Una doble página: dos páginas que se unen en el lomo. La página 2 está a la derecha y la 3 a la izquierda. En cada página, la primera columna es la de la derecha y las líneas van de derecha a izquierda; el margen interior está junto al lomo, y el exterior, junto al corte. Una flecha muestra el orden de lectura de la página 2 a la 3.", "caption": "La página 2, a la derecha, y la 3, a la izquierda; en cada página, la columna 1 está a la derecha.", "spine": "lomo", "pageOrder": "página siguiente", "columnOrder": "la columna 1 a la derecha", "lineDirection": "las líneas van de derecha a izquierda", "inner": "interior", "outer": "exterior", "sample": "كان في قديم الزمان"}' />
 
-- **Encuadernación.** `page.binding: 'auto'` es el borde derecho en un documento de derecha a izquierda. La página 1 sigue siendo impar (el recto), así que `breakBefore.parity`, `:::pagebreak{parity="odd"}` y los recuentos de páginas conservan su sentido; la página impar es la izquierda de la doble página, y un capítulo que abre en página impar abre en una página izquierda. Con `margins.mirror`, el margen interior de las páginas impares queda a su derecha. El PDF pide a los visores dobles páginas de derecha a izquierda (`/Direction /R2L`, `/PageLayout /TwoPageRight`), el Sandbox muestra las dobles páginas como 3 | 2 y su visor HTML recorre las páginas de derecha a izquierda. Véase [Encuadernación](/es/docs/configuration-page-layout#encuadernación).
-- **Columnas.** En una página a dos columnas, la primera columna es la derecha; el filete de columna, una columna lateral y el medianil la siguen. Un flotante superior se extiende desde la derecha, y las notas al pie van al pie de cada columna con su filete separador a la derecha.
-- **Cabeceras y folios** se quedan en la hoja: las posiciones de cabecera y pie son físicas, y su `left` y su `right` son los lados de la hoja, como en cualquier libro. Ajústalas al borde derecho: el título del capítulo en la página izquierda (impar), el título del libro en la derecha (par) y el folio en la esquina exterior (la izquierda de las páginas impares) o centrado, como hace la mayoría de los libros árabes.
+- **Encuadernación:** con `page.binding: 'auto'`, todo documento RTL se encuaderna por la derecha. La página 1 sigue siendo impar (el recto), así que `breakBefore.parity`, `:::pagebreak{parity="odd"}` y el conteo de páginas conservan su significado habitual; simplemente, la página impar pasa a ser la izquierda de la doble página. Con `margins.mirror`, el margen interior de las impares queda a la derecha. El PDF declara `/Direction /R2L` y `/PageLayout /TwoPageRight`, el Sandbox presenta las dobles páginas como `3 | 2` y el visor HTML avanza de derecha a izquierda. Ver [Encuadernación](/es/docs/configuration-page-layout#encuadernación).
+- **Columnas:** en una página a dos columnas, la lectura empieza en la columna derecha; el filete separador, las columnas laterales y el medianil acompañan esa orientación. Los flotantes superiores nacen desde la derecha y las notas al pie colocan su filete separador también a la derecha.
+- **Cabeceras y folios:** sus posiciones sobre la hoja son físicas, por lo que `left` y `right` siguen indicando izquierda y derecha de la página física. Al diseñar tus cabeceras para encuadernación derecha, coloca el título del capítulo en la página izquierda (impar), el título del libro en la derecha (par) y el folio en la esquina exterior (izquierda en impares) o centrado, que es la opción más extendida en la edición árabe.
 
 ### Qué significan izquierda, derecha, principio y final
 
-Un ajuste que indica un lado se refiere a un lado del texto, no de la hoja, así que un diseño hecho para un libro en español funciona sin cambios cuando el libro pasa al árabe. `start` y `end` se admiten en todas partes como nombres explícitos del principio y del final del texto.
+Para que puedas reutilizar una plantilla diseñada en español en un libro árabe sin tener que invertir cada propiedad a mano, los ajustes de alineación dentro del flujo de texto se interpretan de forma lógica (principio y final del texto), no física. Además, puedes escribir `start` y `end` en cualquier lugar para expresarlo con total claridad:
 
 <table>
   <thead>
@@ -134,39 +146,53 @@ Un ajuste que indica un lado se refiere a un lado del texto, no de la hoja, así
   </tbody>
 </table>
 
-Los elementos de diseño que se colocan en el flujo, como la banda de apertura de un capítulo o el diseño de un encabezado, se reflejan con él: su `left` y su `right` son sus lados de principio y de final, como en el texto del cuerpo. Un elemento de texto admite `direction: 'ltr' | 'rtl' | 'auto'` (por defecto, la dirección del documento; `'auto'` lee la primera letra fuerte de su texto), y su `align: 'start'` y `'end'` la siguen. `placement.rotate` conserva su sentido físico: una figura girada en el sentido de las agujas del reloj gira en ese sentido sobre la hoja.
+Los elementos de diseño integrados en el flujo —como las bandas de apertura de capítulo o los encabezados con diseño avanzado— también se reflejan con él, de modo que su `left` y `right` representan principio y final. Los elementos de texto admiten `direction: 'ltr' | 'rtl' | 'auto'` (por defecto heredan la del documento; `'auto'` mira la primera letra fuerte), y sus valores `align: 'start'` / `'end'` se adaptan a ella. Por su parte, `placement.rotate` conserva su sentido físico: un giro horario gira hacia la derecha sobre el papel.
 
 ## Formas enlazadas y palabras enteras
 
-Las letras de una palabra árabe se enlazan, y cada una toma la forma que le piden sus vecinas: inicial, media, final o aislada, con ligaduras como lām-alif. Postext mide y pinta una palabra como una sola cadena con sus formas, nunca letra a letra. El canvas y el HTML dejan las formas al navegador; el PDF las calcula con HarfBuzz, que solo se carga cuando un documento contiene árabe u otra escritura que lo necesite, y vincula cada glifo con sus caracteres, de modo que el texto que se copia del PDF y el que lee un lector de pantalla es el que se tecleó. Si HarfBuzz no se puede cargar, el PDF se escribe igual, con las marcas mal colocadas, y `renderToPdf` lo notifica con un aviso `complexShapingUnavailable`; su opción `harfbuzzWasm` apunta al archivo cuando un anfitrión lo sirve desde otro sitio.
+A diferencia del alfabeto latino, las letras árabes cambian de forma según sus vecinas (inicial, media, final o aislada) y se combinan en ligaduras como *lām-alif*. Por eso Postext nunca descompone una palabra árabe carácter a carácter: siempre la mide y la dibuja entera.
 
-De estos enlaces se derivan tres reglas, que valen para toda palabra que contenga una letra del alfabeto árabe, esté en un libro árabe o citada en uno en español:
+En canvas y HTML, el conformado (*shaping*) corre a cargo del navegador. En el PDF interviene HarfBuzz, que se carga bajo demanda únicamente cuando el libro contiene árabe u otra escritura compleja, vinculando cada glifo con sus caracteres originales para que puedas copiar texto o usar lectores de pantalla con total fidelidad. Si HarfBuzz no pudiera cargarse, el PDF se generaría igualmente (con los signos mal colocados) y `renderToPdf` emitiría el aviso `complexShapingUnavailable`; si tu aplicación aloja el módulo WASM en otra ruta, indícalo con la opción `harfbuzzWasm`.
 
-- **Sin separación silábica.** El árabe no se divide a final de línea, y la separación silábica está desactivada en un documento escrito en alfabeto árabe. Activarla con un idioma de patrones latino (`hyphenation: { enabled: true, locale: 'en-us' }`) divide las palabras latinas del libro y deja enteras las árabes.
-- **Sin espaciado entre letras.** Separar letras enlazadas rompe los enlaces. El `letterSpacing` de un estilo y el *tracking* de la justificación se saltan las palabras árabes; la composición avisa de un estilo de texto base o de encabezado que fije espaciado entre letras sobre texto árabe (`joiningScriptLetterSpacing`).
-- **Sin cortes.** Una palabra más ancha que la línea nunca se corta entre sus letras. Desborda la medida, la línea queda marcada (`VDTLine.wordOverflow`) y la composición avisa (`unbreakableWordOverflow`). Pasa en celdas de tabla estrechas y en columnas laterales; ensánchalas o reescribe el texto.
+De la naturaleza enlazada de la escritura árabe nacen tres reglas estrictas que Postext aplica a cualquier palabra con letras árabes, tanto en un libro árabe como en una cita dentro de un libro en español:
 
-Un cambio de estilo dentro de una palabra, como una letra en color o un signo vocálico en negrita (`كتا**ب**`), no parte la palabra en dos: la palabra se mide y se conforma entera, y la parte con estilo se pinta encima. El PDF y el HTML colorean exactamente esas letras; el canvas calcula dónde cae la letra dentro de la palabra ya formada, y el color puede alcanzar a su vecina por un pelo. Un texto de diseño nunca corta una palabra árabe al ajustar líneas o al truncar, y una capitular, en un texto de diseño o al abrir un párrafo, no se dibuja cuando la primera letra se enlaza con la siguiente: ese párrafo da un aviso `dropCap` (véase [Letras capitulares](/es/docs/configuration-text#letras-capitulares)). Una letra que no se enlaza con la siguiente (ا, د, ر, و) y una letra hebrea se componen como capitulares a la derecha, con las líneas acortadas por ese lado.
+- **Sin separación silábica:** el árabe nunca se parte con guion a final de línea, por lo que la partición silábica viene desactivada en libros árabes. Si activas patrones latinos (`hyphenation: { enabled: true, locale: 'en-us' }`), solo se dividirán las palabras latinas mientras las árabes permanecen intactas.
+- **Sin espaciado entre letras:** abrir *tracking* entre letras árabes rompería físicamente los trazos de enlace. Postext ignora `letterSpacing` y el *tracking* de justificación sobre palabras árabes, y te avisa (`joiningScriptLetterSpacing`) si un estilo base o de encabezado intenta aplicarlo.
+- **Sin cortes forzados:** una palabra más ancha que la columna nunca se trocea por la mitad; desborda el margen, marca la línea (`VDTLine.wordOverflow`) y lanza el aviso `unbreakableWordOverflow`. Si te ocurre en una tabla estrecha o una columna lateral, ensancha la columna o reformula el texto.
+
+Si cambias el estilo a mitad de una palabra —por ejemplo, para resaltar una letra en color o una vocal en negrita (`كتا**ب**`)—, Postext no rompe el enlace: mide y conforma la palabra entera y pinta encima el tramo resaltado. En PDF y HTML el color recae con exactitud quirúrgica sobre las letras elegidas; en canvas se calcula su posición aproximada dentro de la palabra ya formada, por lo que el color puede rozar ligeramente la letra contigua.
+
+Del mismo modo, los textos de diseño nunca cortan una palabra árabe al ajustar o truncar líneas. En cuanto a las letras capitulares (en párrafos o textos de diseño), si la primera letra se enlaza con la segunda, la capitular se omite con un aviso `dropCap` para no romper la palabra ([Letras capitulares](/es/docs/configuration-text#letras-capitulares)). En cambio, las letras árabes que no enlazan hacia la izquierda (`ا`, `د`, `ر`, `و`) y las letras hebreas sí pueden componerse como capitulares a la derecha, acortando las líneas por ese costado.
 
 ## Justificación y cachida
 
-Los libros árabes se componen justificados. Una línea no se estira espaciando sus letras: se estira en los espacios entre palabras y con cachidas, las uniones alargadas que traza un calígrafo entre dos letras enlazadas (كتاب → كتـاب). Postext inserta las cachidas como tatweels enteros (U+0640, ـ), que la fuente dibuja como un solo trazo; Amiri convierte una serie de ellos en una unión curva.
+Los libros árabes se componen tradicionalmente justificados, pero como no es posible añadir aire entre las letras, las líneas se rellenan ampliando ligeramente los espacios entre palabras y estirando selectivamente los trazos de unión entre letras enlazadas —la **cachida** (`كتاب` → `كتـاب`)—. Postext inserta estas prolongaciones mediante caracteres *tatweel* enteros (`U+0640`, `ـ`), que la tipografía dibuja como un trazo continuo (fuentes caligráficas como Amiri convierten varios seguidos en una elegante curva).
 
-`bodyText.kashida` es `'auto'` en un documento escrito en alfabeto árabe y `'none'` en cualquier otro. Cada línea justificada, salvo la última de un párrafo, abre primero sus espacios entre palabras hasta una cuarta parte de su ancho y luego cubre el resto de lo que le falta con cachidas, un tatweel cada vez y por las mejores uniones primero; lo que sobra, menos de un tatweel, vuelve a los espacios. Knuth–Plass cuenta el alargamiento posible de cada palabra como estiramiento, así que elige los cortes sabiendo que una línea de palabras árabes puede ensancharse por ahí. Las palabras latinas, las cifras, los encabezados, las líneas en bandera y la última línea de un párrafo nunca llevan cachida.
+`bodyText.kashida` se activa automáticamente (`'auto'`) en libros en alfabeto árabe y queda desactivada (`'none'`) en los demás. En cada línea justificada (salvo la última de cada párrafo), el motor sigue un orden preciso:
 
-Dónde puede ir una cachida lo dictan las reglas de [raqim-kashida](https://github.com/aliftype/raqim-kashida): solo entre dos letras que se enlazan, nunca tras una letra que no se enlaza con la siguiente (ا د ذ ر ز و ة), nunca al final de una palabra y nunca dentro de lām-alif. `kashidaPatterns` elige el juego de reglas: `'naskh'` para las reglas clásicas del naskh, `'simple'` para las prioridades de los tipos modernos sencillos, `'nastaliq'` para el nastaʿlīq, y `'auto'` lo deduce del tipo del cuerpo (ninguna cachida en un tipo ruqʿa como Aref Ruqaa, cuyo estilo la prohíbe). `kashidaPerWord` (1 por defecto) y `kashidaMaxLength` (0,6 em) limitan cuánto se estira una palabra; una palabra que lleva un tatweel escrito por el autor se alarga ahí. Los tatweels insertados se pintan, pero quedan fuera del texto plano, del mapa de origen y del texto que se copia del PDF. [Cachida en el texto árabe](/es/docs/justification#cachida-en-el-texto-árabe) detalla los juegos de reglas.
+1. Amplía primero los espacios entre palabras hasta una cuarta parte de su ancho normal.
+2. Cubre el espacio restante añadiendo cachidas de un *tatweel* en un *tatweel*, empezando por las uniones caligráficamente más adecuadas.
+3. Si queda un residuo más estrecho que un *tatweel*, lo reparte de vuelta entre los espacios.
+
+El algoritmo de Knuth–Plass tiene en cuenta este margen de estiramiento desde el principio, de modo que elige los saltos de línea sabiendo qué palabras árabes pueden alargarse. Las palabras latinas, las cifras, los encabezados, el texto en bandera y la última línea de cada párrafo nunca reciben cachida.
+
+La ubicación exacta de cada cachida sigue las reglas de [raqim-kashida](https://github.com/aliftype/raqim-kashida): solo entre dos letras que enlacen entre sí, jamás después de una letra no enlazante (`ا د ذ ر ز و ة`), nunca al final de palabra y nunca dentro de *lām-alif*. Con `kashidaPatterns` eliges la escuela caligráfica: `'naskh'` (reglas clásicas *naskh*), `'simple'` (prioridades para tipos modernos sencillos), `'nastaliq'` (*nastaʿlīq*) o `'auto'`, que detecta la familia del cuerpo y desactiva la cachida en estilos como el *ruqʿa* (por ejemplo, Aref Ruqaa), donde alargar trazos es incorrecto.
+
+Puedes acotar cuánto se estira cada palabra con `kashidaPerWord` (`1` por defecto) y `kashidaMaxLength` (`0,6 em`). Si el autor ya escribió un *tatweel* en una palabra, Postext aprovecha justo ese punto para alargarla. Los *tatweels* generados automáticamente son solo visuales: desaparecen del texto plano, del mapa de origen y del texto que copias del PDF. Tienes el detalle de cada patrón en [Cachida en el texto árabe](/es/docs/justification#cachida-en-el-texto-árabe).
 
 ```ts
 bodyText: {
   textAlign: 'justify',
-  kashida: 'auto',          // el valor por defecto en un libro árabe
-  kashidaPatterns: 'naskh', // 'auto' lo deduce del tipo de letra
+  kashida: 'auto',          // valor por defecto en un libro árabe
+  kashidaPatterns: 'naskh', // 'auto' lo deduce automáticamente de la fuente
 }
 ```
 
 ## Signos vocálicos
 
-Los signos vocálicos (ḥarakāt: fatḥa, ḍamma, kasra, sukūn, shadda, tanwīn, el alif volado) y los signos coránicos se apilan sobre y bajo las letras, en el interlineado. La prosa moderna marca una shadda o una vocal aquí y allá; una edición clásica vocaliza del todo su verso y apenas su prosa; el Corán va siempre vocalizado del todo. El interlineado nunca crece por sí solo a causa de los signos, así que elígelo para el texto más vocalizado que contenga el libro:
+Los signos vocálicos (*ḥarakāt*: *fatḥa*, *ḍamma*, *kasra*, *sukūn*, *shadda*, *tanwīn*, *alif* volado) y las marcas coránicas se apilan por encima y por debajo de las letras, ocupando el espacio del interlineado. Mientras que la prosa moderna apenas marca alguna *shadda* o vocal aislada, las ediciones clásicas vocalizan al completo la poesía y parcialmente la prosa, y el texto coránico va siempre vocalizado en su totalidad.
+
+Como Postext nunca agranda automáticamente el interlineado para acomodar marcas —eso destruiría el ritmo vertical de la página—, conviene elegir desde el principio un `lineHeight` acorde con el nivel de vocalización del texto:
 
 <table>
   <thead>
@@ -182,13 +208,15 @@ Los signos vocálicos (ḥarakāt: fatḥa, ḍamma, kasra, sukūn, shadda, tanw
   </tbody>
 </table>
 
-Cada línea con signos anota hasta dónde llega su tinta por encima y por debajo de la línea base (`VDTLine.markInk`), y el recorte de columna del canvas y del PDF incluye los signos de la primera y la última línea de cada columna. Cuando un signo sobre una palabra toca las letras o los signos que cuelgan bajo la palabra de encima, la composición avisa del párrafo (`arabicMarksExceedLeading`, en el panel Revisión del Sandbox) con el interlineado que necesitaría. Solo se comparan palabras que están una sobre otra, así que una palabra vocalizada bajo una corta pasa. Da a los pasajes vocalizados, y en particular al verso, un estilo de párrafo con más interlineado.
+El motor registra el alcance real de la tinta de cada línea con marcas (`VDTLine.markInk`) y ajusta el recorte del canvas y del PDF para que nunca se corten los signos de la primera ni de la última línea de cada columna. Si una marca superior de una línea choca con los trazos o signos inferiores de la palabra justo encima, Postext emite el aviso `arabicMarksExceedLeading` (visible en el panel **Revisión** del Sandbox) sugiriendo el interlineado mínimo necesario. La comprobación compara solo palabras que coinciden en la misma vertical, evitando falsos positivos. Para pasajes muy vocalizados —sobre todo poesía—, lo ideal es asignarles un estilo de párrafo propio con un interlineado más generoso.
 
-`bodyText.tashkil` quita signos del texto que se compone, para una edición sin vocales hecha a partir de una fuente vocalizada: `'strip'` quita las vocales, el tanwīn, el sukūn, la shadda, el alif volado (هٰذا se compone هذا) y los signos coránicos; `'strip-vowels'` conserva la shadda, como la imprimen la mayoría de los libros modernos. La hamza y la madda se quedan: أ إ آ son letras. El texto de origen conserva sus signos; los párrafos, los encabezados y el índice se componen sin ellos.
+Si partes de un manuscrito vocalizado pero quieres publicar una edición de lectura sin vocales, `bodyText.tashkil` filtra las marcas al componer sin tocar tu archivo original: `'strip'` elimina vocales, *tanwīn*, *sukūn*, *shadda*, *alif* volado (`هٰذا` pasa a `هذا`) y marcas coránicas; `'strip-vowels'` conserva únicamente la *shadda*, que es el criterio habitual en los libros modernos. La *hamza* y la *madda* no se tocan nunca (`أ`, `إ`, `آ` son letras). El filtro se aplica a párrafos, encabezados e índices.
 
 ## Énfasis
 
-La letra árabe no tiene cursiva, y un tipo árabe inclinado es una deformación. En un documento escrito en alfabeto árabe, `*…*` se compone por defecto en negrita (`bodyText.emphasis: 'auto'`); `'color'` lo compone en redonda con `italicColor`, y `'overline'` traza un filete sobre las palabras, el sobrerrayado de los libros árabes antiguos. Se elija lo que se elija, el motor nunca inclina letras árabes: en un tramo en cursiva las palabras árabes van en redonda y las latinas conservan la cursiva, así que `*Kitāb al-ʿIbar كتاب العبر*` imprime la transliteración en cursiva y el título árabe en redonda. En un libro árabe, las citas van en redonda por defecto; un estilo cuya propia fuente es cursiva (`blockquote.italic: true`, un nivel de encabezado en cursiva) compone también en redonda sus palabras árabes, en su fuente sin la inclinación, y en cursiva las latinas. Los pies, las celdas de tabla, el índice general y el índice analítico conservan sus propios ajustes de cursiva.
+La caligrafía árabe carece de cursiva: inclinar artificialmente letras árabes deforma sus proporciones. Por eso, en un documento árabe, el énfasis estándar de Markdown (`*…*`) se compone en **negrita** por defecto (`bodyText.emphasis: 'auto'`). Si prefieres otra convención, puedes elegir `'color'` (texto en redonda pintado con `italicColor`) u `'overline'` (el sobrerrayado tradicional de los impresos árabes clásicos).
+
+Elijas la opción que elijas, Postext nunca inclina caracteres árabes. Si un tramo en cursiva mezcla ambos alfabetos, las palabras árabes se quedan en redonda y las latinas conservan su cursiva: `*Kitāb al-ʿIbar كتاب العبر*` compone la transliteración en cursiva y el título árabe en redonda. Del mismo modo, en un libro árabe las citas en bloque van en redonda por defecto; incluso si un estilo activa cursiva (`blockquote.italic: true` o un nivel de encabezado en cursiva), las palabras árabes saldrán derechas y las latinas en cursiva. Los pies, las celdas de tabla, el índice general y el índice analítico mantienen sus propios ajustes independientes.
 
 ```ts
 bodyText: { emphasis: 'overline', italicColor: { hex: '#8a1c1c', model: 'hex' } }
@@ -196,7 +224,7 @@ bodyText: { emphasis: 'overline', italicColor: { hex: '#8a1c1c', model: 'hex' } 
 
 ## Cifras y estilos de numeración
 
-El árabe se escribe con tres juegos de cifras, según la región:
+En el mundo árabe conviven tres juegos de cifras según la tradición regional:
 
 <table>
   <thead>
@@ -213,9 +241,11 @@ El árabe se escribe con tres juegos de cifras, según la región:
   </tbody>
 </table>
 
-La clave de primer nivel `numerals` fija las cifras de todos los números que escribe el motor: los folios y los números de página del índice general y del índice analítico, los números de lista y de nota al pie, los contadores de encabezado y de capítulo, los números de figura y las referencias a ellos, `{totalPages}`. `'auto'` toma las cifras de la región a partir de `locale` (`ar` sin región, y `ar-AE`, son del Máshrek, porque así las imprimen allí los libros); una etiqueta puede indicar las suyas (`ar-MA-u-nu-arab`). Los números que escribe el autor no se cambian nunca, y se leen en cualquier sistema: un elemento de lista `٣.` empieza en 3, y `{startAt=٥}` vale 5. Véase [Cifras del documento](/es/docs/configuration-language#cifras-del-documento).
+La opción de nivel superior `numerals` define las cifras que empleará el motor en todos los números que genera automáticamente: folios, números de página de los índices, listas, notas al pie, contadores de capítulos y encabezados, figuras, referencias cruzadas y `{totalPages}`. Con `'auto'`, Postext elige el sistema según `locale` (`ar` genérico y `ar-AE` utilizan las cifras del Máshrek, fieles a la edición de libros de la región), aunque también puedes especificarlo en la propia etiqueta (`ar-MA-u-nu-arab`).
 
-Un formato indicado por su nombre en la configuración se imprime tal cual, así que un libro puede mezclar sistemas. Los estilos de numeración árabes:
+Como siempre, las cifras que escribes directamente en el cuerpo del texto nunca se transforman, pero el analizador entiende cualquier sistema: una lista que empieza por `٣.` arranca en 3, y `{startAt=٥}` equivale a 5. Consulta [Cifras del documento](/es/docs/configuration-language#cifras-del-documento).
+
+Si nombras un estilo concreto en un ajuste de numeración, este se respeta tal cual, lo que permite combinar varios sistemas dentro del mismo libro:
 
 <table>
   <thead>
@@ -235,7 +265,9 @@ Un formato indicado por su nombre en la configuración se imprime tal cual, así
   </tbody>
 </table>
 
-Los numerales abjad suman los valores de sus letras, de mayor a menor, como cuentan los manuscritos y los cronogramas: 11 es يا, 1446 es غتمو, 2000 es بغ y 1002 es غب. Los dos estilos de letras numeran elementos de lista y páginas de los preliminares con una letra por elemento; los dos escriben la primera letra con su hamza (أ) y una heh aislada como هـ, para que ninguna se lea como las cifras ١ y ٥. Una edición clásica pagina sus preliminares en orden abjad y empieza las cifras en el texto:
+Los **numerales *abjad* aditivos** suman el valor numérico de cada letra de mayor a menor, tal como se emplean en manuscritos y cronogramas (`11` es `يا`, `1446` es `غتمو`, `2000` es `بغ` y `1002` es `غب`). Las dos series alfabéticas de letras (`abjad` y `hijai`) asignan una letra por elemento —ideales para listas y páginas preliminares—; ambas escriben la primera letra con *hamza* (`أ`) y la *hāʾ* aislada con trazo final (`هـ`) para evitar confusiones con las cifras `١` y `٥`.
+
+Una edición clásica suele paginar los preliminares en orden *abjad* y reiniciar en cifras decimales al comenzar el cuerpo:
 
 ```markdown
 :::numbering{format="abjad" startAt=1}
@@ -248,7 +280,7 @@ Los numerales abjad suman los valores de sus letras, de mayor a menor, como cuen
 :::numbering{format="decimal" startAt=1}
 ```
 
-Las listas ordenadas usan los mismos nombres. Una jerarquía árabe habitual es ١- , después أ- y después (١):
+Las listas ordenadas usan exactamente los mismos formatos. Esta jerarquía clásica numera `١-`, después `أ-` y finalmente `(١)`:
 
 ```ts
 orderedLists: {
@@ -260,11 +292,13 @@ orderedLists: {
 },
 ```
 
-`arabic` es el formato decimal, escrito con las cifras del documento.
+Aquí `arabic` indica numeración decimal expresada con las cifras configuradas para el documento.
 
 ### Ordinales y cardinales con letras
 
-`{1:ordinal}` en una plantilla de encabezado escribe con letras árabes el ordinal determinado, y `{1:words}` el cardinal. Los ordinales árabes concuerdan con el sustantivo que numeran, así que la plantilla indica el género tras un guion: `-feminine` (o `-f`) para un sustantivo femenino como الليلة, y el masculino por defecto para الفصل o الباب. `-classical` escribe مائة en lugar de مئة, como las ediciones de Būlāq. Una noche no tiene título propio: `numberPosition: 'replace'` imprime el número como el título entero, así que `# Noche` (o cualquier título escrito en el texto de origen) imprime الليلة الثانية, y el índice, los titulillos y los marcadores del PDF dicen lo mismo.
+En las plantillas de encabezado, `{1:ordinal}` escribe el número ordinal determinado con palabras árabes y `{1:words}` escribe el cardinal. Como en árabe los ordinales concuerdan en género con el sustantivo, basta añadir un modificador tras guion: `-feminine` (o `-f`) para sustantivos femeninos como الليلة (*la noche*), dejando el masculino por defecto para الفصل o الباب. Además, `-classical` emplea la grafía tradicional مائة en lugar de مئة, siguiendo las ediciones de Būlāq.
+
+Cuando los capítulos carecen de título propio —como las noches de *Las mil y una noches*—, `numberPosition: 'replace'` sustituye el texto del encabezado por el número formateado: así `# Noche` se imprime directamente como الليلة الثانية, y ese mismo texto aparece en el índice, en las cabeceras y en los marcadores del PDF.
 
 ```ts
 headings: {
@@ -272,29 +306,29 @@ headings: {
 },
 ```
 
-Eso imprime الليلة الأولى, الليلة الحادية عشرة, الليلة الخامسة والأربعون بعد الثلاثمئة y, en la 1001, الليلة الحادية بعد الألف; `'الفصل {1:ordinal}'` imprime الفصل الأول, الفصل الحادي عشر. Los ordinales se escriben hasta 9999 y los cardinales hasta 99 999; por encima, el número se imprime en cifras. Los marcadores de diseño `{numberWords}` y `{numberOrdinalWords}` dan las formas masculinas. Véase [Números con letras](/es/docs/configuration-headings#números-con-letras).
+Con esto obtienes الليلة الأولى, الليلة الحادية عشرة, الليلة الخامسة والأربعون بعد الثلاثمئة y, al llegar a la 1001, الليلة الحادية بعد الألف. En masculino, `'الفصل {1:ordinal}'` produce الفصل الأول, الفصل الحادي عشر, etc. Postext escribe con letras los ordinales hasta 9999 y los cardinales hasta 99 999; a partir de ahí pasa automáticamente a cifras. En textos de diseño, `{numberWords}` y `{numberOrdinalWords}` generan las formas masculinas. Consulta [Números con letras](/es/docs/configuration-headings#números-con-letras).
 
 ## Notas al pie
 
-Un libro árabe marca sus notas con el número entre paréntesis, «(١)», volado en el texto y sobre la línea al principio de la nota, y la mayoría de las ediciones clásicas las numeran de nuevo en cada página. El filete separador y los números de nota se colocan solos en el lado de inicio, la derecha.
+En la edición árabe es costumbre encerrar las llamadas de nota entre paréntesis —`«(١)»`—, voladas en el cuerpo y sobre la línea base al comienzo de cada nota, reiniciando la numeración en cada página en las ediciones clásicas. Postext coloca automáticamente tanto el filete separador como los números en el lado de inicio (la derecha):
 
 ```ts
 footnotes: {
-  markerTemplate: '({n})',      // «(١)» en el texto y en la nota
-  numbering: 'page',            // ١ de nuevo en cada página
-  noteNumberPosition: 'inline', // el número de la nota, sobre la línea
+  markerTemplate: '({n})',      // «(١)» tanto en el texto como en la nota
+  numbering: 'page',            // reinicia en ١ en cada página
+  noteNumberPosition: 'inline', // número de la nota sobre la línea base
 }
 ```
 
-`markerTemplate` escribe igual la llamada del texto y el número que abre la nota, con las cifras del documento. El número de una nota depende de la página en que cae, así que un libro numerado por página se compone, se numera según dónde cayeron sus notas y se vuelve a componer. Pon la llamada antes del signo de puntuación que la siga, como hacen los libros árabes: el `[^id]` va justo después de la palabra, antes de la coma o el punto. Véase [Notas al pie](/es/docs/configuration-notes-references#notas-al-pie).
+`markerTemplate` da formato a la llamada y al número de la nota usando las cifras del documento. Cuando la numeración es por página, Postext hace dos pasadas automáticas: maqueta primero el capítulo, calcula qué número corresponde a cada nota en su página definitiva y recompone con los números finales. Siguiendo la práctica editorial árabe, escribe la llamada justo detrás de la palabra y **antes** de la coma o el punto (`[^id]` antes del signo). Consulta [Notas al pie](/es/docs/configuration-notes-references#notas-al-pie).
 
 ## Verso clásico
 
-Un poema árabe clásico (qaṣīda, qiṭʿa) se compone con un verso, el *bayt*, por línea, en dos mitades: el primer hemistiquio, el *ṣadr*, a la derecha, y el segundo, el *ʿajuz*, a la izquierda, con un blanco entre ambos. Todos los hemistiquios del poema se llevan a un mismo ancho, de modo que cada ṣadr empieza en la misma vertical y cada ʿajuz acaba en otra, y las letras de la rima se alinean a lo largo del poema.
+La poesía árabe clásica (*qaṣīda*, *qiṭʿa*) tiene una arquitectura visual inconfundible: cada verso (*bayt*) ocupa una línea dividida en dos mitades iguales —el primer hemistiquio (*ṣadr*) a la derecha y el segundo (*ʿajuz*) a la izquierda—, separadas por un canal central en blanco. Todos los hemistiquios del poema se ajustan a una misma anchura, de modo que cada *ṣadr* arranca en la misma vertical derecha y cada *ʿajuz* remata en la misma vertical izquierda, haciendo brillar la rima en columna.
 
 <Illustration name="BaytLayout" data='{"title": "Un bayt en dos hemistiquios", "desc": "Tres versos de un poema. Cada línea tiene una primera mitad a la derecha y una segunda mitad a la izquierda, separadas por un blanco. Todas las mitades tienen el mismo ancho w, así que las mitades derechas empiezan en una vertical y las izquierdas acaban en otra, donde se alinean las letras de la rima.", "caption": "Cada hemistiquio se compone al ancho común w; las letras de la rima se alinean a la izquierda.", "sadr": "ṣadr (primero)", "ajuz": "ʿajuz (segundo)", "gap": "blanco", "width": "w", "rhyme": "rima", "lines": [["يا حرقة الدهر كفي", "إن لم تكفي فعفي"], ["فلا بحظي أعطي", "ولا بصنعة كفي"], ["كم جاهل في الثريا", "وعالم متخفي"]]}' />
 
-Escribe el poema en un bloque `:::verse`, un bayt por línea, con sus hemistiquios separados por `||` (también vale un `\\` con un espacio a cada lado, como en las transcripciones de Wikisource). Una línea sin separador es un hemistiquio solo, centrado en el poema.
+Para componer un poema clásico, colócalo en un bloque `:::verse`, escribiendo un *bayt* por línea y separando sus dos hemistiquios con `||` (también se admite `\\` rodeado de espacios, habitual en Wikisource). Cualquier línea sin separador se trata como un hemistiquio aislado y se centra dentro del poema:
 
 ```markdown
 فأنشد يقول:
@@ -305,20 +339,20 @@ Escribe el poema en un bloque `:::verse`, un bayt por línea, con sus hemistiqui
 :::
 ```
 
-- **El ancho común** es el del hemistiquio más ancho, como mucho la mitad de la medida menos el blanco; `width` lo fija. Cada hemistiquio lo alcanza primero con cachidas, que el verso admite con más libertad que la prosa, y luego con sus espacios entre palabras.
-- **El blanco** mide 2 em por defecto (`gap`); `ornament` imprime una marca en su centro, como ٭.
-- **Un hemistiquio demasiado largo** aprieta primero sus espacios; si aun así no cabe, su bayt se compone escalonado: el ṣadr alineado a la derecha en su propia línea y el ʿajuz alineado a la izquierda en la siguiente.
-- **Cohesión.** Un bayt nunca se reparte entre columnas ni entre páginas, un poema sigue las reglas de huérfanas y viudas de los párrafos, y la línea que lo presenta («فأنشد يقول:») se queda con sus primeros bayts.
-- **Tipo de letra.** El poema toma el tipo y el cuerpo del texto; `style` indica un estilo de párrafo, y así es como un poema vocalizado recibe el interlineado que piden sus signos. Un poema en transliteración latina dentro de un libro en español se compone igual, con su ṣadr a la izquierda.
-- **Numeración de líneas.** Con `lineNumbers` activado, un poema cuenta un número por bayt, impreso en el margen a su lado; el ʿajuz de un bayt escalonado, en una línea propia, no lleva número. `position: 'start'` pone los números a la derecha de todas las páginas de un libro árabe. Véase [Configuración › Numeración de líneas](/es/docs/configuration-notes-references#numeración-de-líneas).
+- **Ancho común:** se calcula a partir del hemistiquio más largo, con un tope de la mitad de la columna menos el blanco central (puedes fijarlo a mano con `width`). Cada hemistiquio se estira hasta ese ancho primero mediante cachidas —con mayor libertad que en la prosa— y después abriendo espacios entre palabras.
+- **Blanco central:** mide `2 em` por defecto (`gap`); con `ornament` puedes imprimir un pequeño motivo en el centro, como `٭`.
+- **Hemistiquios demasiado largos:** si un hemistiquio excede el ancho disponible, primero comprime sus espacios; si sigue sin caber, el *bayt* se dispone escalonado en dos líneas, con el *ṣadr* a la derecha en la primera y el *ʿajuz* a la izquierda en la segunda.
+- **Cohesión en saltos de página:** un *bayt* nunca se parte entre dos columnas ni entre dos páginas, el poema respeta las reglas de huérfanas y viudas, y el verso introductorio («فأنشد يقول:») permanece unido a los primeros *bayts*.
+- **Tipografía e interlineado:** el bloque hereda la fuente y el cuerpo del texto; usa `style` para aplicar un estilo de párrafo con más interlineado a los poemas vocalizados. Un poema en transliteración latina dentro de un libro en español se compone con las mismas reglas, pero con el *ṣadr* a la izquierda.
+- **Numeración de versos:** si activas `lineNumbers`, Postext numera un número por cada *bayt* en el margen (el *ʿajuz* de un *bayt* escalonado no suma número). Con `position: 'start'`, los números quedan a la derecha en todas las páginas de un libro árabe. Ver [Configuración › Numeración de líneas](/es/docs/configuration-notes-references#numeración-de-líneas).
 
-El texto plano conserva el poema tal como se escribió, un bayt por línea, y deja fuera las cachidas y el ornamento. Véase [`:::verse`](/es/docs/document-format-directives#verse) en el formato de documento.
+Al exportar o copiar texto plano, el poema se conserva limpio, un *bayt* por línea, sin las cachidas automáticas ni el ornamento. Consulta [`:::verse`](/es/docs/document-format-directives#verse) en el formato de documento.
 
-**Verso libre y poemas latinos.** Un poema cuyas líneas no llevan `||` (verso libre moderno, o un poema latino citado en un libro árabe: `:::verse{dir=ltr lang=es}`) se compone en cambio línea a línea: cada línea del texto es un verso, las líneas en blanco separan estrofas, los espacios iniciales sangran desde el propio lado de comienzo del poema, un verso algo más ancho que la medida estrecha sus espacios y se queda en una línea (`bodyText.verse.tighten`) y uno más largo se parte con sangría colgada. `bodyText.verse.layout: 'bayt'` compone en cambio un poema así como hemistiquios sueltos centrados, como hasta postext 1.22. Véase [`:::verse` › Línea a línea](/es/docs/document-format-directives#línea-a-línea).
+**Verso libre y poemas latinos.** Si un bloque `:::verse` no contiene separadores `||` —como ocurre con la poesía libre moderna o un poema occidental citado en un libro árabe (`:::verse{dir=ltr lang=es}`)—, se compone línea a línea: cada línea del Markdown es un verso, las líneas en blanco abren estrofa y los espacios iniciales sangran desde el borde de inicio del poema. Un verso que sobrepase ligeramente la medida aprieta primero sus espacios para no romperse (`bodyText.verse.tighten`), y si es aún más largo se parte con sangría colgada. Si necesitas el comportamiento anterior a postext 1.22 (tratar esas líneas como hemistiquios sueltos centrados), configura `bodyText.verse.layout: 'bayt'`. Consulta [`:::verse` › Línea a línea](/es/docs/document-format-directives#línea-a-línea).
 
 ## Índice general e índice analítico
 
-**Índice general.** Muchos libros árabes, sobre todo las ediciones clásicas, imprimen su índice (فهرس o فهرس المحتويات) al final. `:::toc` imprime el índice general allí donde esté, así que colócalo en el último capítulo bajo un encabezado que quede fuera de él:
+**Índice general.** En la edición árabe —especialmente en textos clásicos— es muy común colocar el índice general (فهرس o فهرس المحتويات) al final del libro. Como `:::toc` imprime la tabla de contenidos exactamente donde la pongas, basta situarla en el último capítulo bajo un título excluido del propio índice:
 
 ```markdown
 # فهرس المحتويات {toc="false"}
@@ -326,17 +360,17 @@ El texto plano conserva el poema tal como se escribió, un bayt por línea, y de
 :::toc
 ```
 
-Una línea del índice general se compone de derecha a izquierda: el número y el título a la derecha, la línea de puntos y el número de página a la izquierda. Un título latino en un libro árabe conserva su número de página a la izquierda, y sus palabras se leen de izquierda a derecha.
+Cada entrada se compone de derecha a izquierda: el número y el título a la derecha, la línea de puntos en el centro y el número de página a la izquierda. Si el libro incluye un capítulo con título latino, su número de página se mantiene alineado a la izquierda mientras las palabras latinas se leen de izquierda a derecha.
 
-**Tabulaciones.** Las tabulaciones del texto base funcionan igual (véase [Tabuladores y tabulaciones](/es/docs/document-format-inline#tabuladores-y-tabulaciones)): la posición de una tabulación se mide desde el borde derecho de la medida, una tabulación `end` queda a la izquierda y el relleno va entre las partes en orden visual. Una lista de precios o un índice escrito como párrafos, `الفصل الأول :tab 12` bajo un estilo cuya tabulación es `{ position: 'end', align: 'end', leader: '.' }`, compone el título a la derecha y el número a la izquierda, tras una línea de puntos.
+**Tabulaciones.** Las tabulaciones del texto base siguen el mismo principio lógico (ver [Tabuladores y tabulaciones](/es/docs/document-format-inline#tabuladores-y-tabulaciones)): las distancias se miden desde el borde derecho de la columna, una tabulación `end` alinea contra el borde izquierdo y el relleno conecta ambas partes en orden visual. Por ejemplo, una entrada como `الفصل الأول :tab 12` con `{ position: 'end', align: 'end', leader: '.' }` coloca el título a la derecha, los puntos en medio y el número a la izquierda.
 
-**Índice analítico.** El índice analítico de un libro árabe ordena sus entradas por orden alfabético (hijāʾī) y las agrupa bajo su primera letra. No tiene en cuenta el artículo determinado: البصرة se ordena bajo ب, entre بدر y بغداد, y se imprime tal como está escrito (`index.ignoreArticle`, activado por defecto cuando el idioma del índice es el árabe; الله conserva su artículo). Tampoco tiene en cuenta los signos vocálicos ni el tatweel, ordena أ إ آ ٱ bajo ا, y ordena ة con ه y ى con ي. Los números de página se separan con la coma árabe (، ) y una remisión dice انظر o انظر أيضًا. Una entrada con su propia clave `sort` conserva el artículo de esa clave. Véase [Índice analítico](/es/docs/configuration-notes-references#índice-analítico).
+**Índice analítico.** En un libro árabe, el índice analítico ordena las entradas en orden alfabético (*hijāʾī*) y las agrupa bajo su letra inicial. Por defecto (`index.ignoreArticle`, activo en árabe) ignora el artículo determinado al ordenar: البصرة aparece bajo ب, entre بدر y بغداد, aunque impresa con su forma completa (الله conserva su artículo). También ignora signos vocálicos y *tatweels*, clasifica `أ إ آ ٱ` bajo `ا`, y agrupa `ة` con `ه` y `ى` con `ي`. Los números de página se separan con coma árabe (`، `) y las remisiones utilizan انظر y انظر أيضًا. Si defines una clave `sort` manual, el artículo que escribas en ella sí se tiene en cuenta. Ver [Índice analítico](/es/docs/configuration-notes-references#índice-analítico).
 
-**Citas.** La bibliografía de un libro árabe toma los términos árabes del lenguaje de estilos de cita (la configuración regional `ar` de CSL: ص para una página, مج para un volumen, و entre dos autores, وآخرون para *et al.*). Una llamada numerada que fija la configuración (`citations.marker: 'brackets'` o `'parentheses'`) separa con la coma árabe, `[2، ص 12]`, y deja sus números en cifras europeas. El título de la bibliografía es المراجع. Las comas y los puntos y comas escritos en un estilo CSL se quedan como los tiene el estilo. Una obra en otra escritura conserva su orden: una referencia latina en una nota o una bibliografía árabes se compone como un tramo aislado en su dirección, de modo que su URL, sus comillas y su punto final se quedan con ella, y la nota sigue siendo un párrafo de derecha a izquierda. Véase [Citas](/es/docs/configuration-notes-references#citas).
+**Citas.** La bibliografía y las citas usan el locale `ar` de CSL (`ص` para página, `مج` para volumen, `و` entre dos autores y `وآخرون` para *et al.*), con المراجع como título predeterminado. Las llamadas numeradas generadas por `citations.marker: 'brackets'` o `'parentheses'` emplean la coma árabe (`[2، ص 12]`) y mantienen las cifras europeas; las comas y puntos y comas propios de cada estilo CSL se conservan tal cual. Cuando una nota o bibliografía árabe cita una obra en alfabeto latino, la referencia se aísla automáticamente en su propia dirección para que la URL, las comillas y el punto final queden en su sitio sin descolocar el párrafo RTL. Consulta [Citas](/es/docs/configuration-notes-references#citas).
 
 ## Fuentes
 
-Postext compone cada estilo en una sola familia y no recurre a otra para un carácter que falte, así que la fuente debe contener todas las letras, signos y cifras árabes que imprime el libro. Fuentes libres para libros (todas con la SIL Open Font License):
+Postext asigna una única familia tipográfica a cada estilo sin recurrir a fuentes de respaldo si falta un glifo, así que la tipografía elegida debe incluir todas las letras, signos vocálicos y cifras árabes que utilice tu libro. Estas fuentes libres (bajo licencia SIL Open Font License) son excelentes para edición de libros:
 
 <table>
   <thead>
@@ -355,24 +389,26 @@ Postext compone cada estilo en una sola familia y no recurre a otra para un car�
   </tbody>
 </table>
 
-Markazi Text y Noto Kufi Arabic sirven para libros modernos (texto y títulos), y El Messiri para exhibición moderna. A un mismo cuerpo nominal, una fuente naskh parece más pequeña que una latina: el texto de un libro árabe suele ir en 13–15 pt donde el latino iría en 10–11 pt.
+Para libros modernos también funcionan muy bien **Markazi Text** y **Noto Kufi Arabic** (combinando cuerpo y títulos), y **El Messiri** para portadas o títulos modernos. Ten en cuenta que, al mismo tamaño nominal, una fuente *naskh* se percibe visualmente más pequeña que una latina: donde un libro en español usa 10–11 pt, uno en árabe suele pedir 13–15 pt.
 
-- **En el navegador y en el Sandbox**, Google Fonts y Fontsource sirven cada familia en un archivo por subconjunto: `latin`, `latin-ext` y `arabic`. El navegador solo carga el archivo `arabic` cuando un carácter lo necesita, y una composición medida antes de que llegue se mide con una fuente de sustitución. El Sandbox lo carga antes de la primera composición; una aplicación anfitriona lo comprueba con una muestra que contenga una letra árabe (`document.fonts.load('16px Amiri', 'ب')`). El proveedor de fuentes del PDF debe pasar a `renderToPdf` el archivo `arabic` para el texto árabe; el proveedor de [Proveedor de fuentes en el navegador](/es/docs/configuration-pdf-output#proveedor-de-fuentes-en-el-navegador-fontsource--woff2) elige el fragmento por punto de código.
-- **En un paquete**, incluye las fuentes enteras o reducidas a los caracteres del libro, conservando las tablas de composición OpenType (`GSUB`, `GPOS`): ahí están las formas de enlace, las ligaduras, la posición de los signos y los paréntesis reflejados. Un subconjunto sin ellas imprime letras aisladas.
-- **Los glifos que faltan** se imprimen como la caja vacía de la fuente; `renderToPdf` avisa de ellos por fuente (`missingGlyph`), y el Sandbox los enumera en el panel Revisión.
-- **El latín dentro de texto árabe** se compone en la misma familia. Amiri trae su propio latino; con una fuente naskh de latino pobre, compón los pasajes latinos largos con un estilo de párrafo que use una fuente latina.
+- **En el navegador y en el Sandbox:** Google Fonts y Fontsource sirven cada familia dividida en subconjuntos (`latin`, `latin-ext`, `arabic`). El navegador no descarga el archivo `arabic` hasta que encuentra un carácter árabe, por lo que medir antes de tiempo provocaría saltos de línea erróneos con una fuente sustituta. El Sandbox precarga ese archivo antes de componer; si integras Postext en tu propia aplicación, asegúrate de cargarlo con una muestra árabe (`document.fonts.load('16px Amiri', 'ب')`). Para el PDF, entrega a `renderToPdf` el archivo `arabic`; el [proveedor de fuentes en el navegador](/es/docs/configuration-pdf-output#proveedor-de-fuentes-en-el-navegador-fontsource--woff2) selecciona automáticamente el subconjunto adecuado por punto de código.
+- **Al empaquetar tu proyecto:** incluye las fuentes completas o recortadas a los caracteres del libro, pero **conserva siempre las tablas OpenType `GSUB` y `GPOS`**: sin ellas desaparecerían las formas enlazadas, las ligaduras, la posición de las vocales y los paréntesis reflejados, y el texto saldría como letras sueltas.
+- **Glifos faltantes:** aparecen como una caja vacía; `renderToPdf` los notifica por familia (`missingGlyph`) y el Sandbox los enumera en el panel **Revisión**.
+- **Texto latino en libros árabes:** se compone por defecto con la misma familia. Amiri incluye un alfabeto latino muy cuidado; si usas una fuente *naskh* cuyo latino no te convenza, asigna una fuente latina específica a los pasajes occidentales largos mediante un estilo de párrafo.
 
 ## En el Sandbox
 
-En **Diseño › Escritura**, el selector Idioma del documento ofrece العربية, العربية (مصر) y العربية (المغرب), y **Dirección del texto** y **Cifras** muestran a qué se resuelve *Automático*. **Ajustes para árabe › Revisar…** enumera lo que cambia al preparar el libro para el árabe antes de aplicarlo, con una elección de tipos (*Clásico*, Amiri; *Moderno*, Noto Naskh Arabic con títulos en Noto Kufi Arabic): la dirección y la encuadernación vuelven a *Automático*, cabeceras y folios en una fuente con letras árabes, interlineado de 1,75 em, texto justificado, las cifras de la región, شكل y جدول numerados por capítulo, pies como شكل ١-١: العنوان, capítulos numerados الفصل الأول, listas numeradas ١- أ- (١) y notas numeradas de nuevo en cada página. Todos los selectores de fuente muestran primero las familias árabes. Una edición en árabe que se añade a un libro con **Añadir un idioma…** recibe los mismos cambios, salvo los ajustes que el libro ya había fijado por su cuenta (véase [Sandbox: libros, archivos de Word y guardado](/es/docs/sandbox-books-saving)).
+En **Diseño › Escritura**, el selector **Idioma del documento** incluye العربية, العربية (مصر) y العربية (المغرب), mientras que **Dirección del texto** y **Cifras** muestran claramente a qué se resuelve *Automático*.
 
-El editor da a cada línea la dirección de su primera letra: una línea en árabe empieza por la derecha, y el cursor y las flechas siguen el orden visual, mientras que el marcado que contiene (atributos `{…}`, `[^id]`, un `:ref[…]`, fórmulas, destinos de enlace) se queda de izquierda a derecha. Véase [Sandbox](/es/docs/sandbox-design-checks#panel-de-diseño).
+Al pulsar **Ajustes para árabe › Revisar…**, el Sandbox te presenta un resumen de todos los cambios antes de aplicarlos y te deja elegir entre dos estilos tipográficos (*Clásico* con Amiri, o *Moderno* con Noto Naskh Arabic y títulos en Noto Kufi Arabic). El asistente devuelve dirección y encuadernación a *Automático*, actualiza cabeceras y folios a una familia con glifos árabes, ajusta el interlineado a `1,75 em`, activa la justificación, selecciona las cifras regionales, configura شكل y جدول por capítulo con pies `شكل ١-١: العنوان`, numera los capítulos como الفصل الأول, configura listas `١- أ- (١)` y activa las notas numeradas por página. Todos los selectores de fuentes colocan además las familias árabes en primer lugar. Si añades una traducción árabe a un libro con **Añadir un idioma…**, se aplican estos mismos ajustes respetando las opciones que ya hubieras personalizado (ver [Sandbox: libros, archivos de Word y guardado](/es/docs/sandbox-books-saving)).
+
+En el editor de código del Sandbox, cada línea adopta automáticamente la dirección de su primera letra: una línea árabe arranca a la derecha y las flechas del teclado siguen el orden visual, mientras que el marcado incrustado (`{…}`, `[^id]`, `:ref[…]`, fórmulas y enlaces) se mantiene legible de izquierda a derecha. Ver [Sandbox](/es/docs/sandbox-design-checks#panel-de-diseño).
 
 ## Dos configuraciones completas
 
 ### Un libro moderno en árabe estándar
 
-Un libro de 14 × 21 cm en Noto Naskh Arabic a 13 pt, con títulos en Noto Kufi Arabic, capítulos numerados الفصل الأول, notas «(١)» numeradas de nuevo en cada página y el folio centrado al pie. La dirección, la encuadernación por la derecha, las cifras ٠–٩, la cachida y el énfasis en negrita salen de `locale: 'ar-EG'`:
+Este ejemplo prepara un libro de 14 × 21 cm en Noto Naskh Arabic a 13 pt, con títulos en Noto Kufi Arabic, capítulos numerados الفصل الأول, notas `(١)` reiniciadas en cada página y folio centrado al pie. Dirección RTL, encuadernación derecha, cifras `٠–٩`, cachida y énfasis en negrita nacen directamente de `locale: 'ar-EG'`:
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -418,11 +454,11 @@ const config: PostextConfig = {
 };
 ```
 
-`parity: 'odd'` abre cada capítulo en una página impar, que en este libro es una página izquierda. Unos dos puntos separan la etiqueta de un pie de su texto (شكل ١-٢: …), porque el punto que va por defecto tras las cifras arábigo-índicas se lee como separador decimal.
+Con `parity: 'odd'`, cada capítulo abre en página impar, que en este libro es la página izquierda. El separador de pies usa dos puntos (`شكل ١-٢: …`) porque un punto tras cifras arábigo-índicas podría confundirse con un separador decimal.
 
 ### Una edición clásica vocalizada
 
-Una edición de 17 × 24 cm de un texto clásico en Amiri a 14 pt, con sus noches numeradas con letras, su verso vocalizado del todo, el folio en la cabeza de la página entre rayas, los preliminares paginados con letras abjad y el índice general al final:
+Aquí tienes un volumen clásico de 17 × 24 cm compuesto en Amiri a 14 pt, con las noches numeradas con palabras en femenino, poesía vocalizada con interlineado amplio, folio centrado en cabecera entre semirrayas, preliminares en letras *abjad* e índice general al cierre:
 
 ```ts
 const config: PostextConfig = {
@@ -458,22 +494,22 @@ const config: PostextConfig = {
 };
 ```
 
-Los capítulos empiezan con `:::numbering{format="abjad" startAt=1}` antes de la introducción y `:::numbering{format="decimal" startAt=1}` antes de la primera noche; los poemas son bloques `:::verse{style="verse"}`; el último capítulo es `# فهرس المحتويات {toc="false"}` seguido de `:::toc`. El índice analítico no necesita ningún ajuste para no tener en cuenta el artículo ال: `index.ignoreArticle` está activado en un índice árabe. Para una edición de lectura sin vocales a partir de la misma fuente, añade `tashkil: 'strip'` a `bodyText`.
+En el Markdown, coloca `:::numbering{format="abjad" startAt=1}` antes de la introducción y `:::numbering{format="decimal" startAt=1}` antes de la primera noche; envuelve los poemas en `:::verse{style="verse"}`, y cierra el libro con `# فهرس المحتويات {toc="false"}` seguido de `:::toc`. El índice analítico ignora el artículo ال automáticamente (`index.ignoreArticle`). Y si quieres publicar además una edición sin vocales desde el mismo original, solo tienes que añadir `tashkil: 'strip'` en `bodyText`.
 
 ## Límites conocidos
 
-- **El persa, el urdu y el hebreo** reciben la dirección, las cifras, las reglas de palabra entera y la encuadernación por la derecha, pero no textos incorporados propios (las figuras, las tablas y el índice analítico se imprimen en inglés) ni composición nastaʿlīq: un tipo nastaʿlīq se compone sobre una línea base plana.
-- **La dirección de bloque** se fija en títulos y contenedores; un párrafo suelto necesita un `:::paragraphs{dir=…}` alrededor, y no existe `{dir=auto}`.
-- **Islas de dirección contraria.** En un bloque compuesto en dirección contraria a la del libro, los pies y las líneas del índice general y del índice analítico siguen la dirección del documento, y el icono, la columna de marca y el título de un recuadro se quedan en el lado de inicio del flujo.
-- **El texto de los diseños** (cabeceras, aperturas, títulos de recuadro) resuelve el orden bidireccional línea a línea, y un texto que contiene una letra árabe pierde entero su espaciado entre letras, también en sus palabras latinas.
-- **Textos de diseño en cursiva.** Una cabecera o un texto de portadilla compuestos en cursiva siguen inclinando las letras árabes.
-- **Los signos vocálicos** pueden pasar del borde de un recuadro o de una celda de tabla, cuyo recorte no crece por ellos; `tashkil` deja los signos de los pies, las celdas de tabla y el texto de los diseños.
-- **Números.** Los números de cita se imprimen en cifras europeas; los ordinales con letras se escriben en la forma determinada y en nominativo que usan los títulos.
-- **Índice analítico**: ة se ordena bajo ه, y los nombres no se ordenan saltando ابن o أبو; no hay índices de rimas ni de raíces.
-- **Verso**: no hay verso seguido dentro de la prosa, ni formas estróficas con un estribillo centrado más allá de líneas centradas sueltas; un hemistiquio más ancho que la medida se parte desde el lado de principio, sin sangría francesa.
-- **Cachida**: el texto que se copia de la salida HTML conserva los tatweels insertados, y nada impide que las cachidas de líneas vecinas se apilen una sobre otra.
-- **Los listados de código** se leen de izquierda a derecha en un libro de derecha a izquierda: cada línea se compone desde el lado opuesto de la caja, como una cita inglesa, con sus números de línea en el margen a su izquierda y su texto copiado en orden lógico. El código en línea también se lee de izquierda a derecha, empiece por el carácter que empiece, y compone sus caracteres árabes en la letra del texto que lo rodea (`codeStyle.inline.otherScripts: 'text'`, el valor por defecto), porque pocas letras de código los tienen. Véase [Listados de código](/es/docs/configuration-styles#listados-de-código).
-- **Las palabras sin letras** toman la escritura de su contexto en el texto corrido, los encabezados, las listas, los pies, las notas y las celdas. El marcador de una lista, el rótulo de una referencia cruzada, la llamada de una nota, el texto de diseño (un folio, una cabecera de números), la rotulación de cómic y un párrafo compuesto por el compositor CJK se componen aislados, como los compone cada navegador.
+- **Persa, urdu y hebreo:** heredan la dirección RTL, las cifras regionales, la protección de palabras enteras y la encuadernación por la derecha, pero aún no cuentan con textos automáticos propios (figuras, tablas e índice analítico aparecen en inglés) ni composición diagonal *nastaʿlīq* (los tipos *nastaʿlīq* se apoyan sobre una línea base horizontal).
+- **Dirección de bloque:** se aplica en encabezados y contenedores `:::`; un párrafo aislado necesita envolverse en `:::paragraphs{dir=…}`, y no existe `{dir=auto}`.
+- **Islas de dirección contraria:** dentro de un bloque con dirección opuesta a la del libro, los pies y las entradas de los índices siguen la dirección del documento, y el icono, la franja lateral y el título de los recuadros permanecen en el borde de inicio del flujo general.
+- **Textos de diseño:** cabeceras, aperturas y títulos de recuadro resuelven el orden bidireccional línea a línea; además, si contienen alguna letra árabe, pierden el `letterSpacing` en todo el elemento, incluidas sus palabras latinas.
+- **Cursiva en textos de diseño:** una cabecera o portadilla configurada en cursiva sí inclina actualmente las letras árabes.
+- **Signos vocálicos:** pueden sobresalir del borde de un recuadro o de una celda de tabla, cuyo recorte no se amplía para ellos; `tashkil` no elimina marcas en pies, celdas de tabla ni textos de diseño.
+- **Números:** los números de citas bibliográficas se imprimen siempre en cifras europeas; los ordinales con letras usan únicamente la forma determinada en nominativo propia de los títulos.
+- **Índice analítico:** `ة` se ordena bajo `ه`, los nombres no omiten partículas genealógicas como ابن o أبو, y no existen índices por rima ni por raíz triconsonántica.
+- **Verso:** no se admite verso corrido dentro de prosa ni estrofas con estribillos más allá de líneas sueltas centradas; un hemistiquio más largo que la columna se parte desde el borde de inicio sin sangría francesa.
+- **Cachida:** el texto copiado desde HTML conserva los *tatweels* insertados, y el motor no evita que coincidan cachidas en la misma vertical de líneas consecutivas.
+- **Listados de código:** se leen siempre de izquierda a derecha incluso en libros RTL, alineados desde el borde izquierdo de la caja con los números de línea a su izquierda y copiados en orden lógico. El código en línea también fluye LTR sin importar su primer carácter y compone las letras árabes en la fuente del texto circundante (`codeStyle.inline.otherScripts: 'text'`, valor por defecto), porque casi ninguna fuente monoespaciada incluye árabe. Ver [Listados de código](/es/docs/configuration-styles#listados-de-código).
+- **Palabras sin letras:** toman la escritura de su contexto en texto corrido, encabezados, listas, pies, notas y celdas de tabla. En cambio, los marcadores de lista, los rótulos de referencias cruzadas, las llamadas de nota, los textos de diseño (folios o cabeceras numéricas), los bocadillos de cómic y los párrafos del compositor CJK se componen aislados según cada navegador.
 
 ## Referencias
 

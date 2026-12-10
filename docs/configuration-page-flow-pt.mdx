@@ -3,23 +3,25 @@
 export const metadata = {
   title: 'Configuração: viúvas, órfãs e equilíbrio',
   sidebarTitle: 'Viúvas, órfãs e equilíbrio',
-  description: 'As regras que mantêm linhas e blocos juntos numa quebra de coluna, e as alavancas que fazem todas as colunas terminarem na mesma altura',
+  description: 'Regras tipográficas que evitam linhas isoladas e blocos quebrados entre colunas, além das alavancas editoriais que nivelam a altura das colunas',
   lang: 'pt',
   lastUpdated: '2026-10-24',
   readingTime: '23 min',
   order: 10,
   parent: 'configuration',
-  plainSummary: "Esta página trata de como o Postext decide onde uma coluna ou uma página termina. Uma linha de um parágrafo não deve ficar sozinha no alto ou no pé de uma coluna, e um título não deve ficar separado do texto que o segue. Essas regras podem deixar uma coluna mais curta que as outras. Nesse caso, o Postext faz pequenas mudanças, numa ordem fixa, para que todas as colunas terminem na mesma altura. A página lista cada regra e cada mudança, e mostra como ver qual delas foi usada.",
+  plainSummary: "Esta página mostra como o Postext decide onde uma coluna ou página deve terminar. As regras de fluxo evitam linhas soltas no alto ou no pé da coluna e mantêm títulos sempre junto do texto seguinte. Como essas proteções podem deixar alguma coluna mais curta que as vizinhas, o motor aplica ajustes sutis, numa ordem editorial fixa, para nivelar o pé de todas elas. Aqui você encontra cada regra de quebra e cada alavanca de equilíbrio, além de como inspecionar quais ajustes entraram em ação.",
 };
 
 # Configuração: viúvas, órfãs e equilíbrio
 
+<Illustration name="PageFlowRules" data='{"title":"Antes e depois de aplicar controle de viúvas, órfãs e equilíbrio","desc":"Sem regras editoriais ficam títulos soltos, linhas isoladas e colunas desiguais; o Postext mantém blocos unidos e nivela a altura.","caption":"O Postext evita títulos soltos, linhas isoladas e colunas desiguais sem exigir quebras manuais.","beforeTitle":"Sem controle de fluxo","afterTitle":"Com as regras do Postext","widowBadge":"Viúva no topo","orphanBadge":"Título solto","unbalancedBadge":"Colunas desiguais","balancedBadge":"Colunas niveladas","keepBadge":"Título unido ao parágrafo"}' />
+
 
 ## Órfãs, viúvas, linhas curtas e regras de manter junto
 
-Veja [Hifenização e justificação](/pt/docs/justification) para a mecânica por trás destes deméritos. Esta seção é a referência das chaves de `bodyText` que os controlam.
+Uma boa paginação quase não se nota: o leitor só percebe quando algo quebra mal — uma linha isolada no alto da página, um título abandonado no pé da coluna ou uma palavrinha solta encerrando o parágrafo. Veja [Hifenização e justificação](/pt/docs/justification) para entender a mecânica por trás desses deméritos; esta seção serve de referência para todas as chaves de `bodyText` que os controlam.
 
-Além da hifenização e dos limites de espaçamento, a configuração do texto do corpo expõe as regras flexíveis que evitam quebras de parágrafo estruturalmente desajeitadas. Todas entram no algoritmo de quebra de linhas de Knuth-Plass como deméritos: elas favorecem quebras limpas sem nunca impor uma regra rígida. Defina os valores `*Penalty` como `0` para desativar, na prática, qualquer uma delas.
+Além da hifenização e dos limites de espaçamento, `bodyText` oferece regras editoriais flexíveis para evitar quebras desajeitadas. Todas entram no algoritmo de Knuth–Plass como deméritos: elas favorecem quebras limpas, sem jamais travar a composição com proibições rígidas. Basta definir qualquer chave `*Penalty` como `0` para desativar aquela penalidade.
 
 <table>
   <thead>
@@ -35,164 +37,164 @@ Além da hifenização e dos limites de espaçamento, a configuração do texto 
       <td><code>avoidOrphans</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Desestimula que um parágrafo termine com menos de <code>orphanMinLines</code> linhas no alto da coluna seguinte. Numa grade de caracteres (<code>cjk.grid</code>) da região <code>japan</code> o padrão é <code>false</code>.</td>
+      <td>Desestimula que um parágrafo termine com menos de <code>orphanMinLines</code> linhas no alto da coluna seguinte. Numa grade de caracteres (<code>cjk.grid</code>) da região <code>japan</code>, o padrão é <code>false</code>.</td>
     </tr>
     <tr>
       <td><code>orphanMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Mínimo de linhas exigidas no alto da coluna seguinte quando um parágrafo é dividido. Só atua quando <code>avoidOrphans</code> é <code>true</code>.</td>
+      <td>Mínimo de linhas exigidas no alto da coluna seguinte quando um parágrafo é dividido. Só atua com <code>avoidOrphans: true</code>.</td>
     </tr>
     <tr>
       <td><code>orphanPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Demérito somado quando a restrição de órfã é violada. Valores maiores inclinam o algoritmo mais fortemente contra órfãs; <code>0</code> desativa a penalidade.</td>
+      <td>Demérito somado quando a regra de órfãs é violada. Valores maiores reforçam a proteção; <code>0</code> desativa a penalidade.</td>
     </tr>
     <tr>
       <td><code>avoidOrphansInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Com <code>true</code>, os itens de lista também recebem proteção contra órfãs (não só os parágrafos). Só tem efeito quando <code>avoidOrphans</code> é <code>true</code>.</td>
+      <td>Estende a proteção contra órfãs também aos itens de lista, não apenas aos parágrafos. Só atua com <code>avoidOrphans: true</code>.</td>
     </tr>
     <tr>
       <td><code>avoidWidows</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Desestimula que um parágrafo comece com menos de <code>widowMinLines</code> linhas no pé da coluna atual. Numa grade de caracteres (<code>cjk.grid</code>) o padrão é <code>false</code>: a página contém as linhas que a grade conta.</td>
+      <td>Desestimula que um parágrafo comece com menos de <code>widowMinLines</code> linhas no pé da coluna atual. Numa grade de caracteres (<code>cjk.grid</code>), o padrão é <code>false</code> para que a página preserve exatamente o número de linhas da grade.</td>
     </tr>
     <tr>
       <td><code>widowMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Mínimo de linhas exigidas no pé da coluna atual quando um parágrafo é dividido. Só atua quando <code>avoidWidows</code> é <code>true</code>.</td>
+      <td>Mínimo de linhas exigidas no pé da coluna atual quando um parágrafo é dividido. Só atua com <code>avoidWidows: true</code>.</td>
     </tr>
     <tr>
       <td><code>widowPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Demérito somado quando a restrição de viúva é violada. <code>0</code> desativa a penalidade.</td>
+      <td>Demérito somado quando a regra de viúvas é violada. Use <code>0</code> para desativar a penalidade.</td>
     </tr>
     <tr>
       <td><code>avoidWidowsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Com <code>true</code>, os itens de lista também recebem proteção contra viúvas. Só tem efeito quando <code>avoidWidows</code> é <code>true</code>.</td>
+      <td>Estende a proteção contra viúvas aos itens de lista. Só atua com <code>avoidWidows: true</code>.</td>
     </tr>
     <tr>
       <td><code>shortListSplit</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Uma lista curta dividida entre duas colunas ou páginas: uma lista de até <code>shortListMaxItems</code> itens no texto corrido, como uma de três itens composta em 1 + 2. <code>avoidOrphansInLists</code> e <code>avoidWidowsInLists</code> mantêm juntas as linhas de um item; esta regra mantém juntos os itens de uma lista. <code>'allow'</code> divide a lista onde a coluna termina, como qualquer outra. <code>'warn'</code> não muda a diagramação e relata cada lista dividida (um aviso <code>shortListSplit</code>, veja <a href="/pt/docs/configuration-programmatic-usage#avisos-no-documento">Avisos no documento</a>). <code>'avoid'</code> compõe a lista inteira: se ela não couber abaixo do que a coluna já tem, abre a coluna seguinte, e os títulos logo acima dela e a linha dos dois-pontos que a introduz (<code>keepColonWithList</code>) vão junto. Uma lista mais alta que uma coluna vazia é dividida como qualquer outra, e relatada. As listas dentro de um <code>:::callout</code> seguem as regras de corte do próprio boxe, e as entradas de <code>:::toc</code> e de <code>:::index</code> não são listas. Desde o postext 1.28.</td>
+      <td>Controla a quebra de listas curtas no texto corrido (até <code>shortListMaxItems</code> itens, como uma lista de três itens dividida em 1 + 2). Enquanto <code>avoidOrphansInLists</code> e <code>avoidWidowsInLists</code> mantêm unidas as linhas de cada item, esta regra mantém unidos os itens da lista inteira. <code>'allow'</code> divide a lista onde a coluna terminar. <code>'warn'</code> compõe da mesma forma, mas emite o aviso <code>shortListSplit</code> (veja <a href="/pt/docs/configuration-programmatic-usage#avisos-no-documento">Avisos no documento</a>). <code>'avoid'</code> mantém a lista inteira: se ela não couber no espaço restante, passa para a coluna seguinte levando junto os títulos imediatamente anteriores e a linha com dois-pontos que a introduz (<code>keepColonWithList</code>). Listas mais altas que uma coluna vazia dividem-se normalmente e geram aviso. Listas dentro de <code>:::callout</code> seguem as regras de corte do próprio boxe, e entradas de <code>:::toc</code> e <code>:::index</code> não contam como listas. Desde o postext 1.28.</td>
     </tr>
     <tr>
       <td><code>shortListMaxItems</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Quantos itens uma lista pode ter, no máximo, para contar como curta em <code>shortListSplit</code>, incluídos os das suas listas aninhadas. Um número inteiro, no mínimo 1. Desde o postext 1.28.</td>
+      <td>Número máximo de itens que uma lista pode ter para ser considerada curta por <code>shortListSplit</code>, incluindo itens de listas aninhadas. Deve ser um inteiro igual ou maior que 1. Desde o postext 1.28.</td>
     </tr>
     <tr>
       <td><code>avoidRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Desestimula parágrafos que terminam com uma última linha muito curta, uma <em>linha curta</em> (runt), por exemplo uma única palavra curta sozinha. Vale também para o texto em bandeira, com <code>optimalRagged</code>. Um parágrafo em chinês, japonês ou coreano não termina numa linha com um só caractere, sozinho ou com os sinais de fechamento (孤字): a linha de cima lhe cede o último caractere quando ainda pode ser justificada dentro do limite de tracking. Uma linha alinhada à esquerda, à direita ou centralizada também o cede e fica um caractere mais curta; com <code>cjk.grid.fullLines</code> (papel de manuscrito) mantém todas as casas, e o parágrafo pode terminar em um só caractere.</td>
+      <td>Desestimula que um parágrafo termine com uma última linha muito curta (<em>runt</em>), como uma única palavra isolada no fim. Vale também para texto em bandeira quando <code>optimalRagged</code> está ativo. Em chinês, japonês e coreano, impede que o parágrafo termine com apenas um caractere, sozinho ou com pontuação de fechamento (孤字): a linha anterior cede seu último caractere se ainda conseguir se justificar dentro do limite de tracking. Linhas alinhadas à esquerda, à direita ou centralizadas também cedem esse caractere e ficam um caractere mais curtas; com <code>cjk.grid.fullLines</code> (papel pautado de manuscrito), todas as células permanecem preenchidas, permitindo terminar em um único caractere.</td>
     </tr>
     <tr>
       <td><code>runtMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>20</code></td>
-      <td>Limite para a última linha de um parágrafo, contado em espaços entre palavras, não em letras: a linha é curta quando é mais estreita que <code>runtMinCharacters × normalSpaceWidth</code> pixels. Um espaço entre palavras mede de um quarto a um terço de eme na maioria das fontes de texto, cerca de meia letra minúscula; por isso, o padrão 20 detecta últimas linhas com menos de 4 a 7 emes, mais ou menos 8 a 12 letras. Para detectar as últimas linhas com menos de cerca de N letras, use um valor perto de 2 × N.</td>
+      <td>Largura mínima da última linha de um parágrafo, medida em espaços entre palavras e não em letras: qualquer linha mais estreita que <code>runtMinCharacters × normalSpaceWidth</code> pixels conta como linha curta. Como um espaço entre palavras mede entre um quarto e um terço de eme na maioria das fontes de texto (cerca de meia letra minúscula), o padrão 20 detecta finais menores que 4 a 7 emes — aproximadamente 8 a 12 letras. Para detectar linhas com menos de N letras, use um valor próximo de 2 × N.</td>
     </tr>
     <tr>
       <td><code>runtPenalty</code></td>
       <td><code>number</code></td>
       <td><code>1000</code></td>
-      <td>Equivalente de badness injetado na fórmula de demérito quadrático de Knuth–Plass (mesma escala da <em>badness</em> da linha, que satura em 10000). <code>0</code> desativa a penalidade.</td>
+      <td>Equivalente de <em>badness</em> somado à fórmula de demérito quadrático de Knuth–Plass (na mesma escala da <em>badness</em> de linha, que satura em 10000). Use <code>0</code> para desativar a penalidade.</td>
     </tr>
     <tr>
       <td><code>gradedRuntPenalty</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Gradua a penalidade de linha curta conforme o quanto a última linha fica curta: uma última linha de largura <em>w</em> abaixo do limite <em>t</em> custa <code>runtPenalty × (1 − w / t)</code> em vez da penalidade inteira. Um final de duas palavras passa a custar menos que um de uma, e o algoritmo de quebra desce uma palavra quando uma linha de cima pode cedê-la ('…sallies of' / 'our minds.' em vez de '…sallies of our' / 'minds.'). Desligado por padrão: toda linha curta custa o mesmo, e o algoritmo mantém as linhas mais apertadas acima.</td>
+      <td>Gradua a penalidade conforme o quanto a última linha ficou curta: uma última linha de largura <em>w</em> abaixo do limite <em>t</em> custa <code>runtPenalty × (1 − w / t)</code>, em vez da penalidade cheia. Um final de duas palavras passa a custar menos que um de uma só palavra, incentivando o algoritmo a descer uma palavra quando a linha anterior puder cedê-la (<code>'…sallies of' / 'our minds.'</code> em vez de <code>'…sallies of our' / 'minds.'</code>). Desativado por padrão, para que toda linha curta tenha o mesmo custo e o texto acima permaneça mais firme.</td>
     </tr>
     <tr>
       <td><code>avoidRuntsInLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Com <code>true</code>, os itens de lista também recebem a penalidade de linha curta. Só tem efeito quando <code>avoidRunts</code> é <code>true</code>.</td>
+      <td>Aplica a penalidade de linha curta também aos itens de lista. Só atua com <code>avoidRunts: true</code>.</td>
     </tr>
     <tr>
       <td><code>tightenRunts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quando a penalidade não conseguiu evitar uma linha curta, compõe o parágrafo com uma linha a menos: os espaços entre palavras se apertam (nunca abaixo de <code>minWordSpacing</code>) e, se isso não bastar para eliminar a linha, entra um pouco de tracking negativo. A versão mais curta é recusada, e a linha curta fica, quando esticaria uma linha justificada além de <code>maxWordSpacing</code> ou, se o parágrafo já tiver uma linha justificada mais frouxa, além dessa linha, ou quando deixaria mais linhas em bandeira (além de 3× o espaço normal) do que o parágrafo tinha. Os espaços entre palavras do texto em bandeira mantêm a largura; por isso, ali só o tracking entra em jogo. Requer <code>optimalLineBreaking</code> e <code>avoidRunts</code> (e <code>optimalRagged</code> para o texto em bandeira).</td>
+      <td>Quando a penalidade sozinha não evita a linha curta, tenta recompor o parágrafo com uma linha a menos, apertando os espaços entre palavras (nunca abaixo de <code>minWordSpacing</code>) e, se necessário, aplicando um leve tracking negativo. A recomposição é descartada — e a linha curta mantida — se esticar alguma linha justificada além de <code>maxWordSpacing</code> (ou além da linha mais frouxa que o parágrafo já tinha), ou se criar mais linhas excessivamente frouxas (acima de 3× o espaço normal) do que o original. No texto em bandeira, os espaços entre palavras ficam fixos e apenas o tracking atua. Requer <code>optimalLineBreaking</code> e <code>avoidRunts</code> (além de <code>optimalRagged</code> para texto em bandeira).</td>
     </tr>
     <tr>
       <td><code>maxRuntTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>O máximo de tracking que a correção de uma linha curta pode usar, em milésimos de eme (a unidade do InDesign: 10 = 0,01 em por caractere), aplicado como aperto. <code>0</code> deixa a correção só para o espaçamento entre palavras.</td>
+      <td>Limite máximo de tracking negativo que a correção de linha curta pode aplicar, em milésimos de eme por caractere (a unidade do InDesign: 10 = 0,01 em). Use <code>0</code> para restringir o ajuste apenas ao espaçamento entre palavras.</td>
     </tr>
     <tr>
       <td><code>slackWeight</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Peso aplicado ao custo quadrático do “espaço de coluna não usado”. Valores maiores fazem a diagramação preferir colunas bem cheias; <code>0</code> desativa totalmente a pressão de folga.</td>
+      <td>Peso aplicado ao custo quadrático do espaço não aproveitado na coluna. Valores maiores incentivam colunas bem preenchidas; <code>0</code> desativa essa pressão.</td>
     </tr>
     <tr>
       <td><code>keepColonWithList</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quando um parágrafo termina com dois-pontos que introduzem diretamente uma lista, mantém a última linha, a dos dois-pontos, junto da lista: se colocar o parágrafo não deixar espaço para o primeiro item da lista começar na mesma coluna/página, a última linha (ou o parágrafo inteiro, se tiver uma só linha) passa para a coluna seguinte junto com a lista. Quanto espaço basta é definido por <code>colonListRoom</code>. Quando esta regra empurraria o parágrafo inteiro e há uma sequência de títulos logo antes dele na coluna, esses títulos também são levados adiante, para que <code>headings.keepWithNext</code> continue valendo.</td>
+      <td>Quando um parágrafo termina em dois-pontos introduzindo diretamente uma lista, mantém a linha dos dois-pontos junto da lista. Se não houver espaço na coluna para o primeiro item começar logo abaixo, a última linha (ou o parágrafo inteiro, se tiver uma só linha) passa para a coluna seguinte com a lista. O espaço exigido é definido por <code>colonListRoom</code>. Se mover o parágrafo inteiro deixar títulos imediatamente anteriores isolados no pé da coluna, esses títulos acompanham o bloco para preservar <code>headings.keepWithNext</code>.</td>
     </tr>
     <tr>
       <td><code>colonListRoom</code></td>
       <td><code>'item' | 'line'</code></td>
       <td><code>'item'</code></td>
-      <td>O espaço que <code>keepColonWithList</code> pede sob a linha dos dois-pontos. <code>'item'</code>: o que as regras de órfãs e viúvas para listas deixariam do primeiro item no pé da coluna: uma linha, quando ele pode ser dividido ali, ou o item inteiro, quando essas regras o mantêm inteiro (um item de duas linhas, por exemplo). <code>'line'</code>: uma linha, como até o postext 1.4; um primeiro item que essas regras mantêm inteiro vai então sozinho para a coluna seguinte e deixa a linha dos dois-pontos no pé. Uma configuração salva antes do <code>configVersion</code> 6, num livro que introduz uma lista com dois-pontos, é lida com <code>'line'</code> (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>). Qualquer outro valor é lido como <code>'item'</code>.</td>
+      <td>Quanto espaço <code>keepColonWithList</code> exige abaixo da linha dos dois-pontos. <code>'item'</code> reserva o mínimo que as regras de órfãs e viúvas em listas permitem no pé da coluna: uma linha se o primeiro item puder ser dividido ali, ou o item inteiro se ele precisar ficar unido (como um item de duas linhas). <code>'line'</code> reserva apenas uma linha, como até o postext 1.4; se as regras mantiverem o primeiro item unido, ele passa sozinho para a coluna seguinte e deixa a linha dos dois-pontos para trás. Configurações salvas antes do <code>configVersion</code> 6 em livros com listas introduzidas por dois-pontos usam <code>'line'</code> por padrão (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>). Qualquer outro valor equivale a <code>'item'</code>.</td>
     </tr>
     <tr>
       <td><code>hyphenateAcrossColumns</code></td>
       <td><code>boolean | 'withinPage'</code></td>
       <td><code>true</code></td>
-      <td>Permite que uma coluna ou uma página termine numa palavra hifenizada (o <em>Hyphenate Across Column</em> do InDesign). <code>false</code> quebra de novo o parágrafo que atravessa a quebra de coluna, para que a última linha dele na coluna termine numa palavra inteira; os espaços entre palavras das linhas acima absorvem a diferença, dentro de <code>maxWordSpacing</code> e <code>minWordSpacing</code>. É uma preferência: onde nenhuma quebra dentro desses limites o evita, o hífen fica. Vale para todas as quebras de coluna de um parágrafo. A primeira, e as posteriores que caem onde termina uma coluna cheia, são tratadas numa só nova quebra. Uma quebra posterior que cai em outro ponto (uma viúva mantida, um corte de faixa nivelado) recebe uma nova quebra própria a partir dessa coluna, que mantém as linhas já compostas nas colunas anteriores e só quebra o resto. <code>'withinPage'</code> protege as linhas que fecham uma página e nenhuma outra: uma palavra pode ser dividida entre duas colunas de uma mesma página, e a última linha de uma página termina numa palavra inteira sempre que os limites permitem. Muda menos linhas que <code>false</code>, o que pesa em três ou mais colunas, onde dois de cada três fins de coluna ficam dentro da página; em uma coluna só, os dois valores dão as mesmas linhas. Uma coluna fecha a página quando nenhuma coluna posterior dessa página recebe texto; não contam como tal uma coluna lateral reservada aos flutuantes nem uma coluna que uma tabela ou uma figura preencheu. O corpo dos boxes não é afetado. Com <code>optimalRagged</code>, um parágrafo em bandeira é quebrado de novo da mesma forma: os espaços entre palavras mantêm a largura; por isso, só os finais das linhas se movem. Cada nova quebra mede o parágrafo mais uma vez, por isso um livro com muitos hífens em fim de coluna é diagramado um pouco mais devagar. Requer <code>optimalLineBreaking</code>, e <code>optimalRagged</code> para o texto em bandeira.</td>
+      <td>Controla se uma coluna ou página pode terminar com uma palavra hifenizada (equivalente ao <em>Hyphenate Across Column</em> do InDesign). Com <code>false</code>, todo parágrafo que atravessa uma quebra de coluna é recomposto para que sua última linha na coluna termine em palavra inteira, absorvendo a diferença nas linhas anteriores dentro de <code>minWordSpacing</code> e <code>maxWordSpacing</code>. Trata-se de uma preferência suave: se nenhuma quebra dentro desses limites evitar a divisão, o hífen permanece. A primeira quebra — e as seguintes que coincidirem com colunas cheias — é resolvida de uma vez; quebras posteriores causadas por proteção de viúvas ou cortes nivelados são recompostas a partir daquela coluna sem alterar as anteriores. Com <code>'withinPage'</code>, apenas a última linha da página é protegida: palavras ainda podem hifenizar entre colunas da mesma página, mas o fim da página termina em palavra inteira sempre que os limites permitirem. Isso altera menos linhas em diagramações de três ou mais colunas (e produz o mesmo resultado de <code>false</code> em página de coluna única). Uma coluna fecha a página quando nenhuma coluna posterior recebe texto do corpo — excluindo colunas laterais exclusivas de flutuantes ou colunas preenchidas por tabela ou figura. Boxes não são afetados. Com <code>optimalRagged</code>, parágrafos em bandeira são recompostos da mesma forma, mantendo fixos os espaços entre palavras. Cada nova quebra exige mais uma passada de medição, tornando livros muito hifenizados ligeiramente mais lentos. Requer <code>optimalLineBreaking</code> (e <code>optimalRagged</code> para texto em bandeira).</td>
     </tr>
     <tr>
       <td><code>paragraphContainerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td><code>'collapse'</code></td>
-      <td>O espaço sob um contêiner <code>:::paragraphs</code> que fecha num parágrafo, entre esse parágrafo e o bloco seguinte (veja <a href="/pt/docs/configuration-styles#o-contêiner-paragraphs">O contêiner <code>:::paragraphs</code></a>). <code>'collapse'</code>: o maior entre o <code>spaceBetween</code> e o <code>marginBottom</code> do estilo e o espaçamento de parágrafo do texto em volta do contêiner (uma linha com <code>paragraphSpacing</code>; num boxe, o do boxe), fundido com o espaço que o bloco seguinte reserva acima de si, como entre dois parágrafos de texto corrido: um título sob uma bibliografia fica à distância do próprio <code>marginTop</code>, não dessa margem mais o espaçamento das entradas. <code>'add'</code>: como até o postext 1.4, só o espaço do estilo é posto sob a última linha antes do ajuste à grade, o espaço próprio do bloco seguinte é somado abaixo dele, e o espaçamento de parágrafo fica de fora, de modo que o parágrafo depois do contêiner podia ficar mais perto dele do que de qualquer outro. Uma configuração salva antes do <code>configVersion</code> 8 que declara um estilo de parágrafo, num livro que contém um contêiner assim, é lida com <code>'add'</code> (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>). Um <code>marginBottom</code> negativo puxa o bloco seguinte para cima em qualquer caso. Um estilo de parágrafo pode definir a própria regra para seus contêineres (<code>containerSpacing</code>, desde o postext 1.28).</td>
+      <td>Define o espaçamento abaixo de um contêiner <code>:::paragraphs</code> terminado em parágrafo (veja <a href="/pt/docs/configuration-styles#o-contêiner-paragraphs">O contêiner <code>:::paragraphs</code></a>). Com <code>'collapse'</code>, o Postext toma o maior valor entre <code>spaceBetween</code>, <code>marginBottom</code> do estilo e o espaçamento de parágrafo do contexto (uma linha com <code>paragraphSpacing</code>, ou o espaçamento do boxe) e o funde com a margem superior do bloco seguinte, exatamente como ocorre no texto corrido — assim, um título após uma bibliografia mantém apenas seu <code>marginTop</code>, sem soma dupla. Com <code>'add'</code> (comportamento até o postext 1.4), aplica-se só o espaço do estilo antes do ajuste à grade, soma-se o espaço superior do bloco seguinte e ignora-se o espaçamento de parágrafo do entorno, o que pode deixar o parágrafo seguinte colado demais ao contêiner. Configurações salvas antes do <code>configVersion</code> 8 que declaram um estilo de parágrafo em livros com esse contêiner assumem <code>'add'</code> (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>). Um <code>marginBottom</code> negativo puxa o bloco seguinte para cima nos dois modos. Cada estilo pode definir sua própria regra em <code>containerSpacing</code> (desde o postext 1.28).</td>
     </tr>
     <tr>
       <td><code>paragraphStylesInBoxes</code></td>
       <td><code>'box' | 'document'</code></td>
       <td><code>'box'</code></td>
-      <td>O que a fonte, o tamanho, a entrelinha, os pesos e a cor que um estilo de parágrafo deixa sem definir tomam dentro de um boxe (desde o postext 1.52, #1119). <code>'box'</code>: o texto do boxe, assim um estilo que só define <code>textAlign</code> serve tanto para um boxe com serifa quanto para um sem serifa; um campo que o estilo define é mantido. <code>'document'</code>: o texto do documento, como até o postext 1.51. Uma configuração salva antes de <code>configVersion</code> 17 que declara um estilo de parágrafo é lida com <code>'document'</code> (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>).</td>
+      <td>Define de onde um estilo de parágrafo dentro de um boxe herda os atributos tipográficos omitidos — família de fonte, corpo, entrelinha, pesos e cor (desde o postext 1.52, #1119). Com <code>'box'</code>, os atributos não definidos vêm do texto do boxe, permitindo que um estilo que só fixa <code>textAlign</code> funcione naturalmente tanto em boxes serifados quanto sem serifa, preservando tudo o que o estilo define de forma explícita. Com <code>'document'</code>, os campos omitidos herdam do texto do documento, como até o postext 1.51. Configurações salvas antes do <code>configVersion</code> 17 que declaram estilos de parágrafo assumem <code>'document'</code> (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>).</td>
     </tr>
   </tbody>
 </table>
 
-**Sobre linhas curtas.** Uma linha curta é a última linha de um parágrafo curta demais para parecer uma linha de texto de verdade, em geral uma ou duas palavras curtas isoladas no fim do parágrafo. Como a verificação se baseia no comprimento da linha em pixels em relação à largura do espaço normal, `runtMinCharacters` se adapta sozinho ao corpo da fonte atual. Uma palavra curta que, visualmente, é mais larga que `runtMinCharacters × spaceWidth` não tem problema; uma palavra mais estreita que isso (ou realmente sozinha) recebe a penalidade de linha curta. O limite conta espaços entre palavras, que têm cerca de metade da largura das letras: o padrão 20 corresponde a uma última linha de mais ou menos 8 a 12 letras. Toda linha curta custa a penalidade inteira; por isso, entre dois finais abaixo do limite o algoritmo de quebra mantém as linhas mais apertadas acima; `gradedRuntPenalty` cobra cada um pelo que lhe falta, e o final mais longo vence. Para os curiosos de matemática: com o `runtPenalty` padrão de 1000, evitar uma linha curta supera qualquer conjunto de quebras alternativo que exija um esticamento do espaçamento entre palavras de até cerca de r≈2,15.
+**Sobre linhas curtas.** Uma linha curta (*runt*) é um final de parágrafo curto demais para se sustentar visualmente — em geral uma ou duas palavrinhas isoladas na última linha. Como a verificação compara a largura da linha em pixels com a do espaço normal entre palavras, `runtMinCharacters` se ajusta sozinho ao corpo da fonte. Uma palavra curta mais larga que `runtMinCharacters × spaceWidth` passa sem problemas; qualquer final mais estreito recebe a penalidade. Como um espaço entre palavras equivale a cerca de meia letra minúscula, o padrão 20 detecta finais abaixo de 8 a 12 letras. Por padrão, toda linha curta paga a mesma penalidade fixa, fazendo o algoritmo preservar linhas mais firmes acima; com `gradedRuntPenalty`, o custo passa a ser proporcional ao que falta para atingir o limite, favorecendo finais ligeiramente mais longos. Para quem gosta dos números: com o `runtPenalty` padrão de 1000, evitar uma linha curta compensa qualquer alternativa de quebra cujo esticamento de espaços entre palavras fique abaixo de aproximadamente r ≈ 2,15.
 
-**Flexíveis, não rígidas.** Nenhuma destas regras pode *impedir* uma quebra: o motor sempre produz uma diagramação. São deméritos: o algoritmo pondera badness, custo de hifenização, suavidade das classes de aptidão e estas penalidades estruturais numa única otimização global e escolhe o conjunto de quebras com o menor custo total. Se você precisa de uma garantia mais firme, aumente a penalidade; se um documento fica melhor com a penalidade mais branda, diminua-a.
+**Regras flexíveis, nunca rígidas.** Nenhuma dessas proteções trava a paginação nem deixa texto sem lugar: o motor sempre entrega uma página válida. Como funcionam por deméritos, o otimizador pondera *badness*, custo de hifenização, suavidade entre classes de aptidão e essas penalidades estruturais numa única avaliação global, escolhendo o conjunto de quebras de menor custo total. Aumente a penalidade quando precisar de uma restrição mais severa; reduza-a quando o texto ganhar fluidez com uma composição mais solta.
 
 
 ## Equilíbrio de colunas
 
-As editoras esperam que toda coluna comece no alto da página e termine alinhada com o pé. As regras de quebra (proteção contra órfãs e viúvas, títulos mantidos junto do texto, figuras indivisíveis) deixam naturalmente colunas curtas, com uma ou mais linhas vazias da grade de linhas de base no pé. Com o equilíbrio ativado, o motor faz o que um compositor faria e aplica suas alavancas na ordem de prioridade editorial:
+Em páginas de várias colunas, o padrão editorial exige que todas abram alinhadas no alto da mancha gráfica e terminem niveladas no pé. Mas as regras de fluxo — proteção contra órfãs e viúvas, títulos presos ao texto, figuras indivisíveis — naturalmente deixam algumas colunas uma ou mais linhas da grade de linhas de base mais curtas. Quando o equilíbrio está ativado, o Postext age como um diagramador experiente, aplicando ajustes numa ordem estrita de prioridade editorial:
 
-1. **Um boxe que fecha a coluna**: um boxe que termina uma coluna curta é empurrado para baixo exatamente pelo espaço que sobra sob o pé dele, de modo que a borda inferior cai na última posição da grade da página, alinhada com a última linha da coluna ao lado. Ele ocupa esse espaço mesmo quando é menor que uma linha, desde que nada passe para outra coluna. Por padrão, roda antes de qualquer outra alavanca e ocupa a lacuna inteira; por isso, um boxe que comenta o parágrafo acima dele pode acabar várias linhas abaixo; `closingBox: 'last'` deixa os títulos, os finais de lista e as outras alavancas de espaçamento ficarem primeiro com as linhas inteiras, e o boxe só com o que sobrar, e `closingBox: 'off'` nunca o move.
-2. **Imagens com área segura**: uma imagem com área segura (`Resource.safeArea`, veja [Formato do documento › Área segura](/pt/docs/document-format-resources#área-segura)) composta no texto da coluna curta, ou flutuando no alto ou no pé dela só sobre essa coluna, cresce em linhas inteiras da grade, recortada dentro da área segura, até a coluna ficar cheia ou o recorte chegar à área segura. Uma imagem mais alta não deixa buraco na página; por isso, essa alavanca atua antes de qualquer espaço ser somado; um flutuante no alto de uma coluna numa página ou faixa cujas cabeças de coluna ficam niveladas (veja abaixo) não cresce. Registrado como `flexFigure`. Não tem ajuste próprio: só cresce uma imagem cujo recurso marca uma área segura.
-3. **Títulos**: linhas inteiras da grade são somadas à margem superior dos títulos dentro da coluna curta. Quando são necessárias várias linhas e a coluna tem vários títulos, as linhas se distribuem entre eles, sempre com a maior parte para o título mais importante (um `h2` recebe mais que um `h3`). Títulos no alto de uma coluna nunca recebem espaço extra, para que as colunas continuem começando no alto da página, exceto um título logo abaixo de uma figura ou tabela que encabeça a coluna numa página que continua: o espaço vai acima desse título, sob a figura. Um título recebe assim no máximo `maxLinesBeforeLoose` linhas (duas por padrão) antes de as alavancas seguintes serem tentados, e as demais, até `maxLinesPerHeading`, só quando elas não têm mais o que dar.
-4. **Finais de lista**: quando os títulos não conseguem absorver a lacuna inteira, uma linha da grade é somada onde uma lista ou enumeração termina (espaço depois de uma lista parece natural), com um limite por final de lista.
-5. **Sob fórmulas, boxes e figuras**: depois, uma linha da grade vai sob uma fórmula em destaque ou um boxe depois do qual o texto continua (`stretchAfterDisplays`; ela é lida como margem do próprio elemento), e sob uma figura ou tabela que encabeça a coluna (`stretchAfterFloats`, com o limite de `maxLinesAfterFloat`).
-6. **Parágrafos frouxos**: como último recurso, um parágrafo da coluna é quebrado de novo com uma linha a mais (o `\looseness=+1` do TeX), escolhendo o parágrafo mais longo para que o espaçamento extra entre palavras se dilua sem ser notado. A solução frouxa só é aceita quando toda linha fica **abaixo de `bodyText.maxWordSpacing`**: a cor tipográfica nunca passa do limite que você já configurou. Requer `bodyText.optimalLineBreaking`.
+1. **Boxe que fecha a coluna**: se um boxe encerra uma coluna curta, ele desce exatamente pela folga restante até que sua borda inferior pouse na última linha da grade, nivelada com a coluna vizinha. Ele fecha até mesmo lacunas menores que uma linha, desde que nada transborde para a coluna seguinte. Por padrão, essa alavanca roda antes de todas as outras e absorve a lacuna inteira — o que pode afastar em várias linhas um boxe que comenta o parágrafo logo acima. Com `closingBox: 'last'`, títulos, finais de lista e demais alavancas consomem primeiro as linhas inteiras, deixando ao boxe apenas a fração restante; com `closingBox: 'off'`, o boxe nunca se move sozinho.
+2. **Imagens com área segura**: uma imagem que define área segura (`Resource.safeArea`, veja [Formato do documento › Área segura](/pt/docs/document-format-resources#área-segura)) — seja inserida no fluxo da coluna curta, seja flutuando no alto ou no pé apenas dessa coluna — cresce em linhas inteiras da grade, recortando dentro da área segura até nivelar a coluna ou atingir o limite seguro. Como expandir uma imagem preenche o espaço sem abrir claros em branco, essa alavanca roda antes de qualquer acréscimo de espaçamento. Flutuantes no alto de uma página ou faixa cujas cabeças de coluna devem ficar niveladas (veja abaixo) não crescem. Esse ajuste é registrado como `flexFigure` e não tem chave própria: qualquer imagem com área segura declarada está habilitada.
+3. **Títulos**: linhas inteiras da grade são somadas à margem superior dos títulos na coluna curta. Havendo mais de um título na coluna, o espaço é repartido priorizando os níveis mais altos (um `h2` recebe mais que um `h3`). Um título bem no alto da coluna nunca recebe espaço extra para manter alinhadas as cabeças de coluna — a única exceção é um título logo abaixo de uma figura ou tabela no alto de uma página que continua na seguinte, caso em que o espaço abre entre o flutuante e o título. Cada título absorve no máximo `maxLinesBeforeLoose` linhas (2 por padrão) antes que as alavancas seguintes sejam tentadas, e só recebe linhas adicionais até `maxLinesPerHeading` se essas outras alavancas não bastarem.
+4. **Finais de lista**: quando os títulos não conseguem absorver toda a diferença, uma linha da grade é somada ao término de uma lista ou enumeração (onde um respiro extra soa natural), respeitando o limite por lista.
+5. **Sob fórmulas, boxes e figuras**: em seguida, o motor pode somar uma linha da grade abaixo de uma fórmula em destaque ou de um boxe seguido por texto (`stretchAfterDisplays`, incorporando o espaço à margem inferior do elemento), ou abaixo de uma figura ou tabela que encabeça a coluna (`stretchAfterFloats`, limitado por `maxLinesAfterFloat`).
+6. **Parágrafos frouxos**: em último caso, o Postext recompõe um parágrafo da coluna com uma linha a mais (o `\looseness=+1` do TeX), escolhendo o parágrafo mais longo para diluir imperceptivelmente o espaço extra entre palavras. A solução mais frouxa só é aceita se nenhuma linha ultrapassar **`bodyText.maxWordSpacing`**, preservando a cor tipográfica configurada. Requer `bodyText.optimalLineBreaking`.
 
-Numa grade de caracteres (`cjk.grid`, veja [Composição chinesa › A grade de caracteres](/pt/docs/chinese-layout#a-grade-de-caracteres)) cada caractere ocupa uma célula de um em de largura e cada linha cai no passo de linhas da grade, que é também a grade de linhas de base. Ali o equilíbrio fica desativado por padrão, como no texto vertical: uma página composta linha a linha sobre uma grade, à maneira da GB/T 9704, que conta 22 linhas de 28 caracteres, não corrige uma coluna curta. Uma configuração que define `enabled: true` recebe alavancas que respeitam a grade: os títulos, os finais de lista, as fórmulas em destaque e as figuras ocupam linhas inteiras da grade, de modo que o texto abaixo deles se desloca em fileiras inteiras, e `gridLines: 'off'` deixa essas alavancas de fora para uma norma que não tem nenhuma fileira vazia para ceder. Um parágrafo chinês ou japonês ganha uma linha só quando nenhum vão entre dois dos seus caracteres se abre mais que `maxTracking`, e não recebe tracking nas letras: uma linha a que falta um caractere distribui um em pelos vãos, muito acima dos 0,01 em do padrão; por isso, numa grade de células inteiras a alavanca dos parágrafos frouxos quase nunca encontra nada. O boxe que fecha uma coluna e as imagens com área segura ficam fora da grade por concepção e funcionam como em qualquer outra página.
+Numa grade de caracteres (`cjk.grid`, veja [Composição chinesa › A grade de caracteres](/pt/docs/chinese-layout#a-grade-de-caracteres)), cada ideograma ocupa uma célula de um eme e cada linha se apoia no passo da grade (que coincide com a grade de linhas de base). Ali o equilíbrio vem desativado por padrão, assim como no texto vertical: normas baseadas em contagem rígida de grade — como a GB/T 9704, de 22 linhas por 28 caracteres — deixam colunas curtas intencionalmente curtas. Ativar `enabled: true` aciona alavancas compatíveis com a grade: títulos, finais de lista, fórmulas em destaque e flutuantes somam linhas inteiras da grade para deslocar o texto em fileiras completas, enquanto `gridLines: 'off'` desabilita esses acréscimos quando a norma proíbe fileiras vazias. Um parágrafo em chinês ou japonês só ganha uma linha adicional se nenhum vão entre caracteres exceder `maxTracking` (sem tracking em letras): como deslocar um caractere abre um eme inteiro ao longo da linha — muito acima do padrão de 0,01 em —, a alavanca de parágrafos frouxos quase nunca se aplica em grades rígidas. Boxes de fechamento e imagens com área segura operam fora da grade de caracteres por natureza e funcionam como nas demais páginas.
 
-A última coluna de uma página só é equilibrada quando a página continua naturalmente na seguinte: a página de fechamento de um capítulo pode, legitimamente, terminar curta. Uma página assim, e uma faixa de fechamento cortada por igual por `trailing`, também mantém niveladas as cabeças de coluna: nenhuma linha é somada sob uma figura ou tabela que encabeça uma das colunas (a alavanca de depois do flutuante), e um título ou um boxe que abre uma coluna sob essa figura fica no alto dela, independentemente do valor de `stretchAfterFloats`. O mesmo vale para o título composto logo abaixo de uma abertura `span: 'page'`, na coluna dessa abertura. Assim, uma coluna nunca começa mais abaixo que a vizinha só para alinhar os pés.
+O Postext só equilibra a última coluna de uma página quando o texto continua naturalmente na seguinte: a página final de um capítulo tem o direito de terminar mais curta. Nessas páginas finais — e nas faixas de encerramento niveladas por `trailing` — as cabeças das colunas também permanecem niveladas: nenhum espaço é somado abaixo de figuras ou tabelas no alto (`stretchAfterFloats` é suspenso), e qualquer título ou boxe logo abaixo do flutuante, ou logo abaixo de uma abertura `span: 'page'` em sua própria coluna, fica ancorado no topo. Nenhuma coluna rebaixa sua margem superior apenas para alinhar o pé com a vizinha.
 
-Esses ajustes ficam em `headings.balancing`.
+Todos esses ajustes ficam em `headings.balancing`.
 
 <table>
   <thead>
@@ -208,7 +210,7 @@ Esses ajustes ficam em `headings.balancing`.
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se os pés das colunas são equilibrados. Desativado por padrão no texto vertical (<code>layout.writingMode: 'vertical-rl'</code>) e numa grade de caracteres (<code>cjk.grid.enabled</code>, desde o postext 1.25); <code>true</code> o ativa ali também.</td>
+      <td>Ativa o equilíbrio no pé das colunas. Vem desativado por padrão no texto vertical (<code>layout.writingMode: 'vertical-rl'</code>) e em grades de caracteres (<code>cjk.grid.enabled</code>, desde o postext 1.25); defina <code>true</code> para ativá-lo nesses modos.</td>
     </tr>
     <tr>
       <td><code>maxLinesPerHeading</code></td>
@@ -220,126 +222,126 @@ Esses ajustes ficam em `headings.balancing`.
       <td><code>maxLinesBeforeLoose</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Linhas da grade que um título pode receber antes de as alavancas seguintes serem tentadas: os finais de lista, as fórmulas e os boxes, as figuras e os parágrafos frouxos. O título só recebe as demais, até <code>maxLinesPerHeading</code>, quando essas alavancas não têm mais o que dar, de modo que uma página com um único título não abre quatro linhas acima dele enquanto os parágrafos poderiam ganhar uma linha. Um valor igual ou maior que <code>maxLinesPerHeading</code> dá primeiro todas as linhas aos títulos, como até o postext 1.27; <code>0</code> tenta as outras alavancas antes de somar qualquer linha acima de um título. Desde o postext 1.28; os documentos salvos antes mantêm a ordem anterior (<code>pinLegacyLooseOrder</code>).</td>
+      <td>Máximo de linhas da grade que um título pode receber antes que as alavancas seguintes (finais de lista, fórmulas, boxes, flutuantes e parágrafos frouxos) sejam tentadas. O título só recebe linhas extras — até <code>maxLinesPerHeading</code> — se essas alavancas não conseguirem fechar a lacuna, evitando um vão de quatro linhas acima de um único título quando um parágrafo poderia ganhar uma linha discretamente. Um valor igual ou maior que <code>maxLinesPerHeading</code> restaura a ordem até o postext 1.27 (gastar todas as linhas nos títulos primeiro); <code>0</code> tenta todas as outras alavancas antes de adicionar espaço acima de títulos. Desde o postext 1.28; documentos salvos antes mantêm a ordem antiga (<code>pinLegacyLooseOrder</code>).</td>
     </tr>
     <tr>
       <td><code>stretchAfterLists</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permite linhas extras da grade onde uma lista termina, quando os títulos não conseguem absorver a lacuna inteira.</td>
+      <td>Permite somar linhas extras da grade após o fim de uma lista quando os títulos não bastam para fechar a diferença.</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterList</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Máximo de linhas extras da grade depois de um único final de lista.</td>
+      <td>Máximo de linhas extras da grade somadas após o final de uma mesma lista.</td>
     </tr>
     <tr>
       <td><code>stretchAfterDisplays</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permite uma linha extra da grade sob uma fórmula em destaque, e sob um boxe, na coluna curta, depois da alavanca de final de lista: o bloco seguinte desce uma linha. Defina como <code>false</code> para deixar o espaço sob fórmulas e boxes como as próprias margens definem; a lacuna passa às alavancas seguintes, e a coluna termina curta se eles não a fecharem. Desde o postext 1.28.</td>
+      <td>Permite uma linha extra da grade abaixo de uma fórmula em destaque ou de um boxe numa coluna curta (tentada após a alavanca de final de lista), deslocando o bloco seguinte uma linha para baixo. Defina como <code>false</code> para manter fixas as margens inferiores de fórmulas e boxes; a diferença passa às alavancas seguintes ou a coluna permanece curta. Desde o postext 1.28.</td>
     </tr>
     <tr>
       <td><code>stretchAfterFloats</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Permite linhas extras da grade sob uma figura ou tabela que encabeça a coluna curta (um flutuante no alto), depois da alavanca de final de lista, para que o texto abaixo desça em vez de a coluna terminar curta. Nunca numa página que não continua (a página de fechamento de um capítulo) nem numa faixa de fechamento cortada por igual por <code>trailing</code>: ali as cabeças de coluna ficam niveladas e a última coluna pode terminar uma linha mais curta. O primeiro bloco sob a figura pode ser o resto de um parágrafo começado na página anterior: ele desce do mesmo jeito, pela linha que as regras de quebra deixaram livre no pé da coluna (uma linha que a regra de viúvas deixou vazia, ou um espaço de parágrafo sem lugar para texto depois dele). Defina como <code>false</code> para manter o texto logo abaixo da figura. Sob um flutuante em várias colunas, as colunas descem juntas ou não descem: veja <code>stretchAfterWideFloats</code>.</td>
+      <td>Permite linhas extras da grade abaixo de uma figura ou tabela no alto de uma coluna curta (após a alavanca de final de lista), descendo o texto abaixo em vez de deixar a coluna curta. É suspenso em páginas que não continuam (finais de capítulo) e em faixas de encerramento niveladas por <code>trailing</code>, mantendo niveladas as cabeças de coluna mesmo que a última termine uma linha mais curta. Atua inclusive quando o primeiro bloco sob o flutuante continua um parágrafo da página anterior, descendo-o pela linha que as regras de quebra deixaram vaga no pé (como por proteção de viúvas ou espaço de parágrafo sem texto depois). Defina como <code>false</code> para manter o texto colado sob o flutuante. Para flutuantes que atravessam várias colunas, veja <code>stretchAfterWideFloats</code>.</td>
     </tr>
     <tr>
       <td><code>maxLinesAfterFloat</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Máximo de linhas extras da grade sob um único flutuante no alto.</td>
+      <td>Máximo de linhas extras da grade somadas abaixo de um mesmo flutuante no alto.</td>
     </tr>
     <tr>
       <td><code>stretchAfterWideFloats</code></td>
       <td><code>'flush' | 'always'</code></td>
       <td><code>'flush'</code></td>
-      <td>Sob uma figura ou tabela que ocupa duas ou mais colunas de texto. Com <code>'flush'</code>, uma coluna só desce sob ela quando todas as colunas de texto sob o flutuante recebem as mesmas linhas, de modo que as cabeças continuam niveladas, ou quando as linhas deixam essa coluna rente ao pé; não se soma uma linha que baixaria a cabeça de uma coluna e ainda a deixaria curta, e a lacuna passa aos parágrafos frouxos. <code>'always'</code> estica essa coluna como sob qualquer flutuante, como até o postext 1.27. Qualquer outro valor é lido como <code>'flush'</code>. Desde o postext 1.28; os documentos salvos antes mantêm <code>'always'</code> (<code>pinLegacyWideFloatStretch</code>).</td>
+      <td>Controla o espaçamento abaixo de figuras ou tabelas que ocupam duas ou mais colunas de texto. Com <code>'flush'</code>, uma coluna só desce abaixo do flutuante quando todas as colunas sob ele descem na mesma medida (mantendo suas cabeças alinhadas) ou quando o deslocamento já leva essa coluna rente ao pé; o motor evita rebaixar uma coluna deixando-a ainda curta e prefere passar a diferença aos parágrafos frouxos. <code>'always'</code> estica cada coluna de forma independente, como até o postext 1.27. Qualquer outro valor equivale a <code>'flush'</code>. Desde o postext 1.28; documentos salvos antes mantêm <code>'always'</code> (<code>pinLegacyWideFloatStretch</code>).</td>
     </tr>
     <tr>
       <td><code>looseParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Último recurso: quebra de novo parágrafos de uma coluna curta com uma linha mais frouxa (uma linha a mais cada um), dentro de <code>bodyText.maxWordSpacing</code>.</td>
+      <td>Alavanca de último recurso: recompõe parágrafos de uma coluna curta com uma linha a mais, sem ultrapassar <code>bodyText.maxWordSpacing</code>.</td>
     </tr>
     <tr>
       <td><code>maxLooseParagraphs</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Quantos parágrafos de uma mesma coluna curta podem ganhar uma linha, do mais longo para o mais curto.</td>
+      <td>Número máximo de parágrafos numa mesma coluna curta que podem ganhar uma linha, do mais longo para o mais curto.</td>
     </tr>
     <tr>
       <td><code>trackParagraphs</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quando o espaçamento entre palavras sozinho não consegue ganhar a linha, um parágrafo frouxo pode também usar o menor tracking positivo (espaçamento entre letras) que consiga.</td>
+      <td>Quando o espaçamento entre palavras sozinho não consegue abrir a linha extra, permite que o parágrafo frouxo use o menor tracking positivo (espaçamento entre letras) necessário.</td>
     </tr>
     <tr>
       <td><code>maxTracking</code></td>
       <td><code>number</code></td>
       <td><code>10</code></td>
-      <td>Limite superior desse tracking, em milésimos de eme por caractere (10 = 0,01 em).</td>
+      <td>Limite máximo desse tracking positivo, em milésimos de eme por caractere (10 = 0,01 em).</td>
     </tr>
     <tr>
       <td><code>fillShortColumns</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Preenche com os próprios parágrafos uma coluna que as regras de viúvas e órfãs deixaram uma linha curta: parágrafos não justificados também podem ganhar uma linha, um justificado não abre nenhuma linha mais que <code>bodyText.maxWordSpacing</code> nem mais que sua própria linha mais aberta, e quando nenhum ganha a linha, um é composto com uma linha a menos para que a quebra seguinte a receba. Só é mantido se as páginas terminam com menos colunas curtas.</td>
+      <td>Tenta preencher colunas deixadas uma linha curtas pelas regras de viúvas e órfãs usando os próprios parágrafos da coluna: parágrafos em bandeira também podem ganhar uma linha, os justificados nunca excedem <code>bodyText.maxWordSpacing</code> nem sua própria linha mais aberta, e, se nenhum parágrafo puder crescer, um deles é recomposto com uma linha a menos para que a quebra seguinte complete o espaço. Só é aplicado quando reduz o total de colunas curtas nas páginas.</td>
     </tr>
     <tr>
       <td><code>shrinkListSpacing</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Recupera o espaço fora da grade de uma lista numa coluna cujo último item fica a uma fração de linha de caber mais uma linha: primeiro a margem superior, depois, por igual, o espaço entre os itens, só o que a linha precisa e quando as regras de órfãs e viúvas mantêm essa linha. Não atua com notas de rodapé citadas nas linhas do item, numa coluna com texto contornando, nem acima de uma lista que abre na grade (<code>snapTopToGrid</code>). Desativado por padrão, para que documentos já diagramados mantenham suas páginas.</td>
+      <td>Recupera espaço vertical fora da grade em uma lista quando o último item da coluna fica a uma fração de linha de comportar mais uma linha. Reduz primeiro a margem superior da lista e depois, por igual, o espaço entre seus itens, apenas o bastante para encaixar a linha — e só quando as regras de órfãs e viúvas a mantêm ali. Não atua se o item citar notas de rodapé, se a coluna contornar um flutuante ou se a lista abrir alinhada à grade (<code>snapTopToGrid</code>). Desativado por padrão para preservar a paginação de documentos existentes.</td>
     </tr>
     <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Nivela a faixa de fechamento de um capítulo e do documento: quando o fluxo termina antes de a página ficar cheia (numa abertura de capítulo, num <code>:::part</code>, num boxe <code>placement: 'fixed'</code> que fecha o capítulo ou no fim do documento) com as colunas desiguais, elas são cortadas por igual, com um limite de faixa de <code>ceil(Σ used / N / grid)</code> linhas, resolvido depois que as alavancas acima acertaram as páginas anteriores, para que uma bibliografia curta termine na mesma altura em todas as colunas em vez de encher a primeira e deixar a última meio vazia. O corte respeita as regras que uma faixa sem corte respeita: quando um bloco que não pode ser dividido nele (uma cauda de parágrafo que os mínimos de órfãs e viúvas mantêm inteira, um boxe que se mantém junto) passaria do corte, e perderia as últimas linhas, já que os renderizadores recortam a coluna pela caixa dela, ou quando um título fecharia uma coluna enquanto o texto dele abre a seguinte (com <code>headings.keepWithNext</code>, o padrão), o corte desce uma linha, até três vezes, e, depois disso, é abandonado. Um bloco que não consegue começar nas linhas que o corte deixa sob uma figura que encabeça uma coluna (um parágrafo precisa ali do mínimo de órfãs) passa para a coluna seguinte da faixa, como faria a partir de uma coluna sem corte, e a figura fica sozinha na coluna. Colunas cujos pés diferem em uma linha da grade ou menos ficam como estão: uma faixa de fechamento cuja última coluna termina uma linha mais curta é o acabamento habitual, e cortá-la só moveria uma linha. O corte vai para a faixa em que foi medido, e o mesmo vale para o corte que um boxe de página inteira pede no meio da página: até o postext 1.4, quando o primeiro texto da página de fechamento tinha sido oferecido antes a uma faixa sem espaço para ele (uma página que um flutuante ocupa inteira, a faixa estreita que um boxe de página inteira deixa no pé da página anterior), o corte era gasto nessa faixa e a página de fechamento mantinha todas as linhas na primeira coluna. Colunas de larguras diferentes (um layout de coluna e meia com texto nas duas) são cortadas por área, com a altura de cada coluna ponderada pela largura, já que uma linha da coluna estreita comporta menos texto. Só atua quando <code>enabled</code> é true.</td>
+      <td>Nivela a faixa de encerramento de capítulos e do documento. Quando o texto termina antes de preencher a página — numa abertura de capítulo, num <code>:::part</code>, num boxe <code>placement: 'fixed'</code> de fechamento ou no fim do documento —, colunas desiguais são cortadas por igual até o limite de <code>ceil(Σ used / N / grid)</code> linhas (calculado após as páginas anteriores assentarem), de modo que uma bibliografia curta termine na mesma altura em todas as colunas em vez de lotar a primeira e deixar a última quase vazia. O corte respeita todas as regras de quebra: se um bloco indivisível (como o final de um parágrafo protegido por órfãs/viúvas ou um boxe indivisível) fosse ultrapassar o limite e ser cortado, ou se um título ficasse isolado no pé com <code>headings.keepWithNext</code> ativo, o motor desce o corte uma linha por vez (até três tentativas) antes de desistir dele. Se um bloco não puder começar no espaço restante abaixo de um flutuante no alto (por exemplo, pelo mínimo de órfãs), ele avança para a coluna seguinte e deixa o flutuante sozinho. Colunas cujos pés já diferem em uma linha da grade ou menos permanecem como estão. O corte vale estritamente para a faixa em que foi medido (inclusive cortes no meio da página antes de boxes de largura total): até o postext 1.4, se o texto final tivesse sido oferecido antes a uma faixa sem espaço útil (como uma página ocupada por um flutuante inteiro ou uma tira estreita sob um boxe largo), o corte se perdia ali e a página final despejava tudo na primeira coluna. Em layouts assimétricos (como uma coluna e meia com texto nas duas), o corte equilibra por área, ponderando a altura de cada coluna pela sua largura. Só atua com <code>enabled: true</code>.</td>
     </tr>
     <tr>
       <td><code>trailingStep</code></td>
       <td><code>'lines' | 'grid'</code></td>
       <td><code>'lines'</code></td>
-      <td>A unidade do corte por igual que <code>trailing</code> faz (e do corte que <code>beforeSpan</code> faz atrás de um boxe que passa para a página seguinte). <code>'lines'</code>: uma faixa cujo texto tem entrelinha própria (um índice, uma lista de referências, um contêiner em corpo pequeno) é cortada, e tentada de novo, por linhas inteiras dessa entrelinha: a altura que a maioria das linhas da faixa tem, sem contar títulos e boxes. As colunas terminam então com no máximo uma linha de diferença, como numa faixa de texto do corpo. Uma faixa de texto do corpo, e uma que mistura duas entrelinhas em partes iguais, é cortada na grade de linhas de base como antes. O mesmo vale para uma faixa cujas linhas têm a mesma altura mas ficam separadas por uma fração de linha (referências com um espaço entre as entradas, grupos de índice com uma margem posta à mão): quatro de cada cinco linhas de cada coluna precisam estar a um número inteiro de linhas umas das outras. <code>'grid'</code>: todo corte é um número inteiro de linhas da grade de linhas de base, como até o postext 1.27, em que um corte na grade deixava entrar uma linha a mais numa coluna de uma faixa fora da grade e um corte que falhava descia mais do que uma linha dela (colunas com até três linhas de diferença). Qualquer outro valor é lido como <code>'lines'</code>. Desde o postext 1.28; os documentos salvos antes mantêm <code>'grid'</code> (<code>pinLegacyTrailingStep</code>).</td>
+      <td>Define a unidade do passo nos cortes nivelados feitos por <code>trailing</code> (e por <code>beforeSpan</code> antes de um boxe largo deslocado). Com <code>'lines'</code>, faixas com entrelinha própria — como índices, bibliografias ou contêineres em corpo menor — são cortadas e testadas novamente em linhas inteiras dessa entrelinha (a altura modal das linhas da faixa, excluindo títulos e boxes), mantendo as colunas com no máximo uma linha de diferença. Faixas em texto corrido, faixas que misturam duas entrelinhas por igual e faixas com espaçamentos irregulares (como referências com vão entre entradas ou grupos de índice espaçados à mão) continuam sendo cortadas pela grade de linhas de base: pelo menos quatro em cada cinco linhas de cada coluna precisam cair em múltiplos inteiros da entrelinha. Com <code>'grid'</code>, todo corte se apoia na grade de linhas de base, como até o postext 1.27 (em que faixas fora da grade podiam terminar com até três linhas de desnível). Qualquer outro valor equivale a <code>'lines'</code>. Desde o postext 1.28; documentos salvos antes mantêm <code>'grid'</code> (<code>pinLegacyTrailingStep</code>).</td>
     </tr>
     <tr>
       <td><code>beforeSpan</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Nivela a faixa que um bloco de página inteira deixa para trás: quando um boxe <code>span: 'page'</code> não cabe sob as colunas atuais nem depois de um corte por igual, e precisa passar para a página seguinte ou se dividir (<code>calloutStyles[].keepTogether: false</code>), as colunas que ele interrompe são cortadas por igual, com o mesmo limite de fechamento que uma faixa de fechamento recebe, em vez de a primeira encher a página e a última terminar curta. A página fica como uma quebra explícita, para que as alavancas acima não estiquem de novo a última coluna até o pé da página; o boxe, ou a parte dele que cabe, fica então sob as colunas niveladas. Só atua quando <code>enabled</code> é true.</td>
+      <td>Nivela as colunas imediatamente acima de um bloco largo deslocado. Quando um boxe <code>span: 'page'</code> não cabe abaixo das colunas atuais — mesmo após nivelamento — e precisa ir para a página seguinte ou se dividir (<code>calloutStyles[].keepTogether: false</code>), as colunas interrompidas recebem o mesmo teto nivelado de uma faixa de encerramento, evitando encher a primeira coluna e deixar a última curta. A faixa termina com quebra explícita para que as alavancas de equilíbrio não voltem a esticar a última coluna até o pé; o boxe (ou sua primeira parte) entra então sob as colunas niveladas. Só atua com <code>enabled: true</code>.</td>
     </tr>
     <tr>
       <td><code>closingBox</code></td>
       <td><code>'first' | 'last' | 'off'</code></td>
       <td><code>'first'</code></td>
-      <td>Quando um boxe que fecha uma coluna curta ocupa o espaço sob o pé (alavanca 1, registrado como <code>trailingCallout</code>). <code>'first'</code>: antes de qualquer outra alavanca, como até o postext 1.4; o boxe ocupa a lacuna inteira, mesmo várias linhas, e os títulos acima dele não recebem nada. <code>'last'</code>: depois das alavancas de título, final de lista, fórmula em destaque e flutuante, que ficam primeiro com as linhas inteiras; o boxe desce com o texto acima dele e depois ocupa só o que sobrou, em geral uma fração de linha, de modo que o pé dele ainda encontra a última posição da grade e ele fica perto do texto que comenta. <code>'off'</code>: nunca; o boxe mantém o espaço sob o pé, embora as outras alavancas ainda possam descê-lo em linhas inteiras quando somam espaço acima dele, e a fração de linha que sobra sob ele fica. Numa página de fechamento, onde o boxe é a única alavanca que alinha o pé dele com a coluna ao lado, <code>'off'</code> o deixa onde o fluxo o pôs. Qualquer outro valor é lido como <code>'first'</code>. Um boxe que fecha a única coluna de texto da faixa (uma página de uma coluna que termina antes, com o bloco seguinte abrindo a página seguinte) nunca é movido: não há coluna ao lado com a qual alinhar (desde o postext 1.19).</td>
+      <td>Controla quando um boxe que encerra uma coluna curta absorve a folga abaixo dele (alavanca 1, registrada como <code>trailingCallout</code>). <code>'first'</code> roda antes de todas as outras alavancas (como até o postext 1.4): o boxe absorve a lacuna inteira — mesmo que tenha várias linhas — sem alterar os títulos acima. <code>'last'</code> deixa títulos, finais de lista, fórmulas e flutuantes consumirem primeiro as linhas inteiras; o boxe acompanha o texto acima e fecha apenas o restante (em geral uma fração de linha), encostando o pé na grade sem se afastar do parágrafo que comenta. <code>'off'</code> nunca desloca o boxe por conta própria, embora outras alavancas ainda possam movê-lo em linhas inteiras ao abrir espaço acima; numa página de fechamento, onde nenhuma outra alavanca alinha o pé à coluna vizinha, <code>'off'</code> o deixa onde o fluxo natural o colocou. Qualquer outro valor equivale a <code>'first'</code>. Um boxe que encerra a única coluna de texto de uma faixa (em página de coluna única) nunca se move, pois não há coluna ao lado para alinhar (desde o postext 1.19).</td>
     </tr>
     <tr>
       <td><code>gridLines</code></td>
       <td><code>'allow' | 'off'</code></td>
       <td><code>'allow'</code></td>
-      <td>Numa grade de caracteres: se as alavancas que somam linhas inteiras da grade (acima de um título, onde uma lista termina, sob uma fórmula em destaque ou um boxe, sob uma figura que encabeça a coluna) podem atuar. Elas mantêm cada caractere na célula; <code>'off'</code> convém a uma norma que conta as linhas da página, e deixa a coluna curta. Sem efeito fora da grade. Qualquer outro valor é lido como <code>'allow'</code>. Desde o postext 1.25.</td>
+      <td>Numa grade de caracteres, define se as alavancas de linhas inteiras da grade (acima de títulos, após finais de lista, sob fórmulas ou boxes e sob flutuantes no alto) podem atuar. Elas mantêm cada caractere alinhado à sua célula; use <code>'off'</code> em normas que exigem contagem rígida de linhas por página, deixando a coluna curta. Não tem efeito fora da grade de caracteres. Qualquer outro valor equivale a <code>'allow'</code>. Desde o postext 1.25.</td>
     </tr>
   </tbody>
 </table>
 
 ### Qual alavanca atuou
 
-A diagramação registra cada alavanca aplicada no bloco em que o aplicou: `block.balancing` no VDT que `buildDocument` devolve. Uma prova, um teste ou um relatório pode dizer por que uma coluna termina alinhada, e quais colunas nenhuma alavanca conseguiu fechar. Os blocos que o equilíbrio não tocou não levam `balancing`, e um documento construído com `enabled: false` não tem nenhum.
+O Postext registra cada ajuste aplicado diretamente no bloco modificado dentro do VDT devolvido por `buildDocument`, na propriedade `block.balancing`. Provas tipográficas, testes automatizados e relatórios podem consultar esse campo para saber exatamente por que uma coluna terminou nivelada — ou quais colunas nenhuma alavanca conseguiu fechar. Blocos não tocados pelo equilíbrio omitem `balancing`, e documentos compostos com `enabled: false` não geram nenhum registro.
 
-Numa grade de caracteres o documento diz por que uma coluna pode terminar curta: `doc.gridBalancing` é `{ off: true }` quando o equilíbrio está desativado porque a página está sobre uma grade e a configuração não o ativa, e `{ gridLines: 'off' }` quando ele roda sem as alavancas de linhas inteiras; uma coluna que continua curta leva `column.gridRefused`, as alavancas que a grade lhe negou (`'looseParagraph'` quando um parágrafo só podia ganhar a linha tirando os caracteres das células, e as alavancas de linhas inteiras com `gridLines: 'off'`). Nenhum dos dois aparece fora da grade.
+Em grades de caracteres, o documento também informa por que uma coluna permaneceu curta: `doc.gridBalancing` traz `{ off: true }` quando o equilíbrio está desativado por padrão na grade, ou `{ gridLines: 'off' }` quando as alavancas de linhas inteiras estão desligadas. Qualquer coluna que continue curta recebe `column.gridRefused` listando as alavancas bloqueadas pela grade (`'looseParagraph'` quando ganhar uma linha tiraria caracteres das células, ou as alavancas de linhas inteiras sob `gridLines: 'off'`). Ambos os campos são omitidos fora da grade.
 
 ```ts
 interface VDTBalancing {
-  levers: BalanceLever[]; // em geral um: um parágrafo depois de uma lista pode ficar com a linha do final de lista e também ganhar uma linha
-  spaceAbove: number;     // px que os recursos de espaçamento somaram acima do bloco (0 quando só atuou looseParagraph ou flexFigure)
+  levers: BalanceLever[]; // em geral uma; um parágrafo após uma lista pode receber listEnd e looseParagraph juntos
+  spaceAbove: number;     // px somados acima do bloco pelas alavancas de espaçamento (0 se só atuar looseParagraph ou flexFigure)
   bodyGrowth?: number;    // flexFigure: px que a imagem cresceu, recortada dentro da área segura
-  extraLines?: number;    // looseParagraph: linhas que o parágrafo ganhou
-  tracking?: number;      // looseParagraph: o tracking que as ganhou, em milésimos de eme (0 = só espaçamento entre palavras)
+  extraLines?: number;    // looseParagraph: linhas ganhas ao recompor o parágrafo
+  tracking?: number;      // looseParagraph: tracking aplicado em milésimos de eme (0 = só espaçamento entre palavras)
 }
 type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | 'afterDisplay' | 'afterFloat' | 'looseParagraph';
 ```
@@ -348,7 +350,7 @@ type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | '
   <thead>
     <tr>
       <th>Alavanca</th>
-      <th>Registrado em</th>
+      <th>Registrada em</th>
       <th>O que fez</th>
     </tr>
   </thead>
@@ -356,42 +358,42 @@ type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | '
     <tr>
       <td><code>trailingCallout</code></td>
       <td>o bloco de moldura do boxe</td>
-      <td>Um boxe que fecha a coluna desceu exatamente pelo espaço sob o pé (<code>spaceAbove</code>; uma fração de linha é aceitável).</td>
+      <td>Deslocou o boxe de fechamento da coluna exatamente pela folga restante (<code>spaceAbove</code>; pode ser fração de linha).</td>
     </tr>
     <tr>
       <td><code>flexFigure</code></td>
-      <td>o bloco da imagem (no texto) ou o flutuante</td>
-      <td>Uma imagem com área segura composta <code>bodyGrowth</code> px mais alta, em linhas inteiras da grade, recortada dentro da área segura. O <code>bodySource</code> do bloco do recurso é a parte mostrada e <code>bodyFlex.delta</code>, o mesmo crescimento.</td>
+      <td>o bloco da imagem (no fluxo) ou o flutuante</td>
+      <td>Expandiu uma imagem com área segura em <code>bodyGrowth</code> px (em linhas inteiras da grade), recortando dentro da área segura. <code>bodySource</code> registra o recorte visível e <code>bodyFlex.delta</code> traz o mesmo crescimento.</td>
     </tr>
     <tr>
       <td><code>heading</code></td>
-      <td>o título</td>
-      <td>Linhas inteiras da grade acima do título, até <code>maxLinesPerHeading</code>.</td>
+      <td>o bloco do título</td>
+      <td>Somou linhas inteiras da grade acima do título, até <code>maxLinesPerHeading</code>.</td>
     </tr>
     <tr>
       <td><code>listEnd</code></td>
-      <td>o primeiro bloco depois da lista</td>
-      <td>Uma linha da grade onde uma lista termina, até <code>maxLinesAfterList</code>.</td>
+      <td>o primeiro bloco após a lista</td>
+      <td>Somou uma linha da grade após o fim de uma lista, até <code>maxLinesAfterList</code>.</td>
     </tr>
     <tr>
       <td><code>afterDisplay</code></td>
-      <td>o bloco depois da fórmula ou do boxe</td>
-      <td>Uma linha da grade sob uma fórmula em destaque ou um boxe.</td>
+      <td>o bloco após a fórmula ou o boxe</td>
+      <td>Somou uma linha da grade abaixo de uma fórmula em destaque ou de um boxe.</td>
     </tr>
     <tr>
       <td><code>afterFloat</code></td>
-      <td>o primeiro bloco da coluna</td>
-      <td>Uma linha da grade entre uma faixa de flutuantes que encabeça a coluna e o texto dela, até <code>maxLinesAfterFloat</code>.</td>
+      <td>o primeiro bloco de texto da coluna</td>
+      <td>Somou uma linha da grade entre um flutuante no alto da coluna e o texto abaixo, até <code>maxLinesAfterFloat</code>.</td>
     </tr>
     <tr>
       <td><code>looseParagraph</code></td>
-      <td>o parágrafo</td>
-      <td>O parágrafo quebrado de novo com <code>extraLines</code> a mais, com o menor tracking que o conseguiu (<code>tracking</code>; <code>block.letterSpacing</code> é o mesmo valor em px).</td>
+      <td>o bloco do parágrafo</td>
+      <td>Recompôs o parágrafo com <code>extraLines</code> linhas a mais usando o menor tracking possível (<code>tracking</code>; <code>block.letterSpacing</code> traz o mesmo valor em px).</td>
     </tr>
   </tbody>
 </table>
 
-Os cortes por igual ficam registrados nas colunas que cortam: `column.bandCapped` é true em toda coluna cortada por igual (a faixa que um boxe de página inteira deixa, uma faixa de fechamento), e `column.trailingCap` marca também a faixa de fechamento de um capítulo ou do documento (`trailing`).
+Cortes nivelados também ficam marcados nas colunas afetadas: `column.bandCapped` é `true` em toda coluna nivelada (tanto acima de um boxe largo quanto numa faixa de encerramento), e `column.trailingCap` identifica especificamente a faixa de fechamento de um capítulo ou do documento nivelada por `trailing`.
 
 ```ts
 import { buildDocument } from 'postext';

@@ -3,32 +3,23 @@
 export const metadata = {
   title: 'Ligne de commande : postext dans un terminal, un script ou un agent',
   sidebarTitle: 'Ligne de commande',
-  description: 'Un exécutable autonome pour macOS, Linux et Windows qui transforme un livre .postext, un dossier de livre ou des fichiers Markdown isolés en PDF, HTML, EPUB, images de pages et Word, crée des paquets et vérifie des livres, avec une sortie JSON pour les scripts et les agents, et des paquets Python et Rust qui le pilotent depuis le code',
+  description: 'Un exécutable autonome pour macOS, Linux et Windows qui compose un fichier .postext, un dossier de projet ou des fichiers Markdown en PDF, HTML, EPUB, images de pages, Word ou IDML, gère les paquets et le contrôle qualité, avec sortie JSON pour scripts et agents ainsi que des paquets Python et Rust.',
   lang: 'fr',
   lastUpdated: '2026-11-27',
   readingTime: '14 min',
   order: 54,
-  plainSummary: "Cette page s’adresse à ceux qui veulent faire des livres avec Postext depuis un terminal plutôt que depuis le site. Vous téléchargez un seul fichier pour votre ordinateur et vous le lancez, sans rien installer. Vous lui donnez votre livre, ou quelques fichiers texte, et il produit un PDF, une page web, un livre numérique, des images des pages ou un document Word. Il peut aussi vérifier qu’un livre n’a pas de problème et réunir ses fichiers en un seul. Les programmes et les assistants d’IA peuvent l’utiliser eux aussi, car il sait répondre dans un format qu’ils lisent facilement.",
+  plainSummary: "Ce guide s’adresse à celles et ceux qui souhaitent composer des livres avec Postext depuis un terminal plutôt que depuis l’interface web. Il suffit de télécharger un seul fichier pour votre ordinateur et de l’exécuter, sans aucune installation préalable. Vous lui confiez un projet ou quelques fichiers texte, et il génère au choix un PDF prêt à imprimer, une page HTML, un livre numérique EPUB, des images de pages ou un document Word. Il permet aussi de contrôler la mise en page, d’assembler des chapitres et d’empaqueter vos ressources. Grâce à sa sortie JSON et à ses paquets Python et Rust, il s’intègre tout aussi naturellement dans des scripts ou des flux de travail pilotés par des agents.",
 };
 
 # Ligne de commande
 
-**`postext` compose votre livre depuis un terminal, un script ou un agent.**
+**Composez et contrôlez vos livres avec `postext` directement depuis un terminal, un script ou un agent.**
 
-Le [Sandbox](/fr/sandbox) est l’endroit où vous écrivez et mettez en page un
-livre à l’œil. La ligne de commande prend le même livre et en produit les
-fichiers sans navigateur : un PDF prêt pour l’impression, les pages en HTML, un
-EPUB, l’image d’une page ou de toutes les pages, un document Word. Elle crée et
-décompresse aussi les paquets `.postext`, importe des documents Word, décrit un
-livre et y cherche des problèmes.
+Là où le [Sandbox](/fr/sandbox) vous permet d’écrire et d’ajuster votre maquette visuellement, la ligne de commande prend le même ouvrage et en produit tous les livrables sans navigateur : PDF prêt pour l’impression, pages HTML, EPUB, captures d’une ou de toutes les pages, documents Word ou paquets InDesign. Elle sait également créer et décompresser des archives `.postext`, importer du Word ou de l’IDML, inspecter un ouvrage et détecter les défauts de composition.
 
-C’est **un exécutable autonome** par système. Le moteur postext, les
-générateurs PDF, EPUB, HTML et Word, le moteur de peinture des pages (Skia),
-HarfBuzz pour l’arabe et les autres écritures complexes, les profils ICC
-d’impression et les polices par défaut (EB Garamond et Open Sans) sont tous à
-l’intérieur. Il n’y a ni environnement d’exécution, ni paquet, ni bibliothèque à
-installer, et la mise en page est celle du Sandbox : le même livre se coupe en
-les mêmes pages.
+Chaque système dispose d’**un exécutable autonome unique**. Il embarque le moteur Postext, les générateurs PDF, EPUB, HTML et Word, le moteur de rendu des pages (Skia), HarfBuzz pour l’arabe et les écritures complexes, les profils ICC d’impression ainsi que les polices par défaut (EB Garamond et Open Sans). Aucune dépendance ni aucun environnement d’exécution n’est requis, et la composition est rigoureusement identique à celle du Sandbox : un même ouvrage produit exactement les mêmes coupures de ligne et de page.
+
+<Illustration name="CliPipeline" data='{"title":"Flux de travail avec la ligne de commande Postext","desc":"Depuis un dossier de projet, la CLI génère les sorties, exécute les vérifications automatiques et contrôle les métriques en CI.","caption":"Intégrez la mise en page et le contrôle qualité dans votre terminal ou vos pipelines CI/CD.","inputTitle":"Votre projet","inputSub":"dossier ou .postext","commands":[{"cmd":"postext build","role":"Génère PDF, HTML, EPUB ou paquet"},{"cmd":"postext check","role":"Détecte débordements, veuves et avis"},{"cmd":"postext inspect","role":"Inspecte pages, polices et métriques"}],"outputsTitle":"Sorties vérifiées","outputsSub":"Prêtes à publier"}' />
 
 ## L’obtenir
 
@@ -45,14 +36,10 @@ scoop bucket add postext https://github.com/drnachio/scoop-postext
 scoop install postext
 ```
 
-Les deux installent l’exécutable de la dernière version comme commande
-`postext`, vérifié avec sa somme de contrôle, et `brew upgrade postext` ou
-`scoop update postext` apporte la suivante. Sans gestionnaire de paquets,
-téléchargez vous-même le fichier.
+Les deux gestionnaires installent la dernière version sous la commande `postext`, après vérification de son empreinte de contrôle. Pour mettre à jour ensuite, il suffit de lancer `brew upgrade postext` ou `scoop update postext`. Si vous préférez vous passer de gestionnaire de paquets, vous pouvez télécharger le binaire directement.
 
-Chaque version de Postext publie les exécutables sur sa
-[GitHub Release](https://github.com/drnachio/postext/releases/latest), avec
-leurs sommes de contrôle (`SHA256SUMS`) et un `readme.txt` :
+Chaque version de Postext publie ses exécutables sur la
+[GitHub Release](https://github.com/drnachio/postext/releases/latest) correspondante, accompagnés des sommes de contrôle (`SHA256SUMS`) et d’un `readme.txt` :
 
 <table>
   <thead>
@@ -63,14 +50,13 @@ leurs sommes de contrôle (`SHA256SUMS`) et un `readme.txt` :
     <tr><td><code>postext-macos-x64</code></td><td>macOS sur Intel</td></tr>
     <tr><td><code>postext-linux-x64</code></td><td>Linux x86-64 avec glibc (Debian, Ubuntu, Fedora…)</td></tr>
     <tr><td><code>postext-linux-arm64</code></td><td>Linux ARM64 avec glibc (Raspberry Pi OS 64 bits, serveurs ARM dans le cloud)</td></tr>
-    <tr><td><code>postext-linux-x64-musl</code></td><td>Linux x86-64 avec musl (Alpine ; lancez d’abord <code>apk add libstdc++ libgcc</code>)</td></tr>
+    <tr><td><code>postext-linux-x64-musl</code></td><td>Linux x86-64 avec musl (Alpine ; installez d’abord <code>apk add libstdc++ libgcc</code>)</td></tr>
     <tr><td><code>postext-windows-x64.exe</code></td><td>Windows x64</td></tr>
   </tbody>
 </table>
 
-Chaque fichier pèse entre 115 et 140 Mo. Le lien
-`https://github.com/drnachio/postext/releases/latest/download/<file>` donne
-toujours le plus récent.
+Chaque exécutable pèse entre 115 et 140 Mo. L’URL
+`https://github.com/drnachio/postext/releases/latest/download/<file>` pointe toujours vers la version la plus récente.
 
 Sous Linux ou macOS :
 
@@ -80,10 +66,7 @@ chmod +x postext
 ./postext
 ```
 
-Placez-le dans un dossier de votre `PATH` (`/usr/local/bin`, `~/.local/bin`)
-pour le lancer en tapant `postext` depuis n’importe où. macOS met en
-quarantaine un fichier téléchargé avec un navigateur ; retirez l’indicateur une
-fois pour toutes :
+Déplacez le fichier dans un répertoire de votre `PATH` (`/usr/local/bin`, `~/.local/bin`) pour appeler `postext` depuis n’importe quel dossier. Sous macOS, un binaire téléchargé via un navigateur est placé en quarantaine ; levez cette restriction une fois pour toutes avec :
 
 ```bash
 xattr -d com.apple.quarantine postext-macos-arm64
@@ -96,35 +79,27 @@ Invoke-WebRequest https://github.com/drnachio/postext/releases/latest/download/p
 .\postext.exe
 ```
 
-Si Node.js est installé, `npx postext-cli` télécharge depuis npm l’exécutable
-de votre système et le lance, et `npm install -g postext-cli` le garde comme
-commande `postext`.
+Si Node.js est déjà présent sur votre machine, `npx postext-cli` télécharge depuis npm le binaire adapté à votre système et l’exécute immédiatement, tandis que `npm install -g postext-cli` l’installe de façon permanente en tant que commande `postext`.
 
-Lancé sans arguments, `postext` affiche son aide ; `postext help <command>`
-liste les options d’une commande.
+Exécuté sans argument, `postext` affiche l’aide générale ; `postext help <command>` détaille les options d’une commande précise.
 
-Pour l’appeler depuis un programme, `pip install postext` (Python) et `cargo add postext` (Rust) enveloppent ce même exécutable et le téléchargent à la première utilisation : voir [Python](#python) et [Rust](#rust) plus bas.
+Pour piloter Postext depuis un programme, `pip install postext` (Python) et `cargo add postext` (Rust) encapsulent ce même exécutable et le téléchargent automatiquement à la première utilisation : reportez-vous aux sections [Python](#python) et [Rust](#rust) plus bas.
 
 ## Un premier livre
 
-Trois fichiers Markdown dans un dossier forment un livre, d’un chapitre
-chacun, dans l’ordre de leurs noms :
+Réunissez trois fichiers Markdown dans un dossier : ils forment aussitôt un livre, à raison d’un chapitre par fichier dans l’ordre alphabétique de leurs noms :
 
 ```bash
 postext pdf chapters/ --name "Field notes" -o field-notes.pdf
 ```
 
-L’en-tête YAML du premier chapitre donne au livre son titre et son auteur, et
-les valeurs par défaut du moteur font le reste : deux colonnes, une grille de
-ligne de base, un texte justifié avec césure, des titres courants. Ajoutez une
-configuration et des images quand vous en avez besoin :
+L’en-tête YAML du premier chapitre fournit le titre et l’auteur de l’ouvrage, et les réglages typographiques par défaut assurent le reste : empagement sur deux colonnes, grille de ligne de base, texte justifié avec césure et titres courants. Ajoutez ensuite une configuration et des illustrations dès que le projet le demande :
 
 ```bash
 postext pdf chapters/ --config design.json --resources pictures/ -o field-notes.pdf
 ```
 
-Un livre fait dans le Sandbox (**Livres → Exporter .postext**) fonctionne tel
-quel :
+Un ouvrage préparé dans le Sandbox (**Livres → Exporter .postext**) se compile tel quel :
 
 ```bash
 postext pdf my-book.postext -o my-book.pdf
@@ -133,30 +108,17 @@ postext image my-book.postext --page 1 -o cover.png
 
 ## Ce que peut être un livre
 
-Toute commande qui lit un livre accepte l’une de ces formes :
+Toute commande prenant un livre en entrée accepte indifféremment l’un de ces trois formats :
 
-- **Un fichier `.postext`** : le paquet que le Sandbox exporte et ouvre (voir
-  [Paquets](/fr/docs/configuration-bundles#paquets-fichiers-postext)).
-- **Un dossier de livre** : un paquet décompressé, avec son `preset.json`, ses
-  chapitres, ses ressources et ses polices. C’est ce que livre le skill pour
-  agents, et `postext unpack` en écrit un.
-- **Des fichiers Markdown isolés** : un ou plusieurs fichiers `.md`, un
-  chapitre chacun dans l’ordre donné, ou un dossier dont les fichiers `.md`
-  sont pris par ordre de nom (`01-intro.md`, `02-method.md`…). Avec eux :
-  - `--config design.json` : la configuration, soit un objet de configuration
-    seul, soit un `preset.json` complet ;
-  - `--resources pictures/` : les images, chacune étant une figure nommée
-    d’après son nom de fichier sans l’extension (`map.png` est
-    `::resource{id="map"}`) ; un `resources.json` dans le dossier les décrit à
-    la place (identifiants, types, légendes, texte de remplacement), sous la même forme
-    que les `resources` d’un `preset.json` ;
-  - `--fonts fonts/` : les fichiers de polices que fournit le livre (TTF, OTF,
-    WOFF2), nommés d’après la famille qu’indiquent leurs tables ;
-  - `--name "Title"` : le nom du livre.
+- **Un fichier `.postext`** : le paquet complet qu’exporte et ouvre le Sandbox (voir [Paquets](/fr/docs/configuration-bundles#paquets-fichiers-postext)).
+- **Un dossier de livre** : l’équivalent décompressé du paquet, contenant `preset.json`, les chapitres, les ressources et les polices. C’est le format produit par le skill pour agents ainsi que par `postext unpack`.
+- **Des fichiers Markdown isolés** : un ou plusieurs fichiers `.md` traités chacun comme un chapitre dans l’ordre indiqué, ou un dossier dont tous les `.md` sont assemblés par ordre alphabétique (`01-intro.md`, `02-method.md`…). Complétez-les au besoin avec :
+  - `--config design.json` : une configuration, sous forme d’un objet de réglages seul ou d’un `preset.json` complet ;
+  - `--resources pictures/` : un dossier d’images, chaque fichier devenant une figure nommée d’après son nom sans extension (`map.png` donne `::resource{id="map"}`) ; un fichier `resources.json` placé dans ce dossier peut décrire explicitement les ressources (identifiants, types, légendes, texte de remplacement), selon le même schéma que la clé `resources` d’un `preset.json` ;
+  - `--fonts fonts/` : les fichiers de polices propres à l’ouvrage (TTF, OTF, WOFF2), identifiés par le nom de famille inscrit dans leurs tables internes ;
+  - `--name "Title"` : le titre du livre.
 
-`--config` fonctionne aussi sur un paquet ou un dossier : il est fusionné
-par-dessus la configuration propre du livre. Un paquet multilingue est lu dans
-sa propre langue, sauf si `--locale` en demande une autre (`--locale en`).
+L’option `--config` fonctionne également sur un paquet `.postext` ou un dossier de livre : elle vient alors surcharger la configuration propre de l’ouvrage. Un paquet multilingue est lu dans sa langue par défaut, sauf si `--locale` en spécifie une autre (`--locale en`).
 
 ## Commandes
 
@@ -165,29 +127,27 @@ sa propre langue, sauf si `--locale` en demande une autre (`--locale en`).
     <tr><th>Commande</th><th>Ce qu’elle fait</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>pdf</code></td><td>Le PDF, avec signets, liens, polices incorporées et, par défaut, balisé pour l’accessibilité (PDF/UA) ; PDF/X et CMJN pour l’impression.</td></tr>
-    <tr><td><code>html</code></td><td>Les pages en HTML avec du vrai texte : un seul fichier autonome, ou un dossier avec <code>index.html</code> et <code>assets/</code>.</td></tr>
-    <tr><td><code>epub</code></td><td>Un livre EPUB 3, avec des pages fixes comme à l’impression ou un texte recomposable.</td></tr>
-    <tr><td><code>cover</code></td><td>La couverture imprimée de l’une des versions du livre : la feuille entière en PDF, ou l’un de ses panneaux en image.</td></tr>
-    <tr><td><code>image</code></td><td>Une page sous forme d’image PNG, JPEG ou WebP.</td></tr>
-    <tr><td><code>images</code></td><td>Toutes les pages, ou une plage, sous forme d’images dans un dossier.</td></tr>
-    <tr><td><code>docx</code></td><td>Les chapitres en document Word : sémantique (le contenu seul, dans des styles Word simples), mis en page (le même texte modifiable avec la maquette du livre) ou fac-similé des pages (chaque ligne dans une zone de texte fixe).</td></tr>
-    <tr><td><code>idml</code></td><td>Les pages en paquet InDesign (IDML), à finir dans InDesign.</td></tr>
-    <tr><td><code>import-docx</code></td><td>Les corrections faites dans un fichier Word exporté, rapportées dans le livre ; tout autre document Word, en nouveau livre (un dossier ou un <code>.postext</code>).</td></tr>
-    <tr><td><code>import-idml</code></td><td>Un document InDesign enregistré en IDML, ou un assemblage InDesign compressé, en nouveau livre (un dossier ou un <code>.postext</code>).</td></tr>
-    <tr><td><code>design</code></td><td>La maquette d’un livre (certaines de ses parties, ou toutes) en fichier de maquette, un <code>.postext</code> sans chapitres.</td></tr>
-    <tr><td><code>join</code></td><td>Les chapitres d’un autre <code>.postext</code> (une partie du livre faite à part) joints au livre, chacun à son numéro.</td></tr>
-    <tr><td><code>pack</code></td><td>Un dossier de livre ou des fichiers Markdown isolés réunis en un seul fichier <code>.postext</code>.</td></tr>
-    <tr><td><code>unpack</code></td><td>Un fichier <code>.postext</code> décompressé dans un dossier.</td></tr>
-    <tr><td><code>info</code></td><td>Les chapitres, les langues, les ressources et les polices du livre, et avec <code>--pages</code> son nombre de pages.</td></tr>
-    <tr><td><code>check</code></td><td>Met le livre en page et signale chaque problème ; pour l’impression, le contrôle prépresse.</td></tr>
-    <tr><td><code>build</code></td><td>Met le livre en page une fois et écrit plusieurs des sorties ci-dessus ; <code>--watch</code> continue et régénère à chaque enregistrement.</td></tr>
+    <tr><td><code>pdf</code></td><td>Génère le PDF avec signets, hyperliens, polices incorporées et, par défaut, structure balisée pour l’accessibilité (PDF/UA) ; PDF/X et séparation CMJN pour l’impression.</td></tr>
+    <tr><td><code>html</code></td><td>Exporte les pages en HTML avec du vrai texte : soit en un fichier autonome, soit dans un dossier contenant <code>index.html</code> et <code>assets/</code>.</td></tr>
+    <tr><td><code>epub</code></td><td>Produit un livre numérique EPUB 3, à mise en page fixe comme à l’impression ou à texte recomposable.</td></tr>
+    <tr><td><code>cover</code></td><td>Compose la couverture imprimée d’une version du livre : feuille complète en PDF ou panneau isolé en image.</td></tr>
+    <tr><td><code>image</code></td><td>Rendu d’une page isolée en PNG, JPEG ou WebP.</td></tr>
+    <tr><td><code>images</code></td><td>Rendu de toutes les pages, ou d’une plage de pages, sous forme d’images dans un dossier.</td></tr>
+    <tr><td><code>docx</code></td><td>Exporte les chapitres en document Word : sémantique (contenu seul sous styles Word simples), mis en page (texte modifiable reprenant la maquette) ou fac-similé (chaque ligne dans un bloc fixe).</td></tr>
+    <tr><td><code>idml</code></td><td>Exporte les pages en paquet InDesign Markup (IDML) pour les finitions dans InDesign.</td></tr>
+    <tr><td><code>import-docx</code></td><td>Réinjecte dans le livre les corrections apportées à un fichier Word exporté, ou convertit tout autre document Word en nouveau livre (dossier ou <code>.postext</code>).</td></tr>
+    <tr><td><code>import-idml</code></td><td>Convertit un document InDesign enregistré en IDML, ou un assemblage InDesign compressé, en nouveau livre (dossier ou <code>.postext</code>).</td></tr>
+    <tr><td><code>design</code></td><td>Extrait la maquette d’un livre (en tout ou partie) dans un fichier de maquette, un <code>.postext</code> sans chapitres.</td></tr>
+    <tr><td><code>join</code></td><td>Intègre dans le livre les chapitres d’un autre <code>.postext</code> (une partie composée à part), chacun à sa place selon son numéro.</td></tr>
+    <tr><td><code>pack</code></td><td>Empaquette un dossier de livre ou des fichiers Markdown isolés en une archive <code>.postext</code> unique.</td></tr>
+    <tr><td><code>unpack</code></td><td>Décompresse un fichier <code>.postext</code> dans un dossier.</td></tr>
+    <tr><td><code>info</code></td><td>Affiche les chapitres, langues, ressources et polices du livre et, avec <code>--pages</code>, son foliotage complet.</td></tr>
+    <tr><td><code>check</code></td><td>Compose le livre et signale chaque anomalie ; lance le contrôle prépresse pour les ouvrages destinés à l’impression.</td></tr>
+    <tr><td><code>build</code></td><td>Compose le livre une seule fois pour produire plusieurs sorties simultanément ; <code>--watch</code> surveille le projet et recompile à chaque enregistrement.</td></tr>
   </tbody>
 </table>
 
-Chaque commande écrit dans le dossier d’où vous la lancez, sous le nom de
-l’entrée, sauf si `-o` donne le chemin (`images` écrit dans `pages/`). `-o -`
-écrit une sortie unique sur la sortie standard.
+Par défaut, chaque commande écrit dans le répertoire courant en reprenant le nom du fichier d’entrée, sauf si `-o` précise un autre chemin (`images` écrit dans `pages/`). L’argument `-o -` redirige une sortie unique vers la sortie standard.
 
 ### pdf
 
@@ -197,23 +157,19 @@ postext pdf book/ --pdfx x4 --profile fogra51 -o book-print.pdf
 postext pdf book/ --color-space grayscale --no-outlines
 ```
 
-Le PDF suit les réglages propres du livre (voir
+Le PDF hérite des réglages du livre (voir
 [Génération du PDF](/fr/docs/configuration-fonts-colors-viewers#génération-pdf-configuration) et
-[Production pour l’impression](/fr/docs/configuration-fonts-colors-viewers#production-pour-limpression-configuration)) ; ces options
-les modifient le temps d’une exécution :
+[Production pour l’impression](/fr/docs/configuration-fonts-colors-viewers#production-pour-limpression-configuration)). Les options suivantes permettent de les surcharger le temps d’une exécution :
 
-- `--pdfx none|x1a|x4` : la norme PDF/X pour un imprimeur.
-- `--profile NAME|FILE` : le profil ICC de sortie, par son nom (`fogra39`,
+- `--pdfx none|x1a|x4` : norme PDF/X demandée par l’imprimeur.
+- `--profile NAME|FILE` : profil ICC de sortie, désigné par son nom (`fogra39`,
   `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26` et les
-  autres profils des réglages d’impression) ou un fichier `.icc`.
+  autres profils des réglages d’impression) ou par le chemin d’un fichier `.icc`.
 - `--color-space rgb|cmyk|grayscale`.
-- `--accessible` / `--no-accessible` : la structure balisée pour les lecteurs
-  d’écran.
-- `--no-outlines` : omettre les signets.
-- `--page-negative` : des pages en négatif, pour certains flux d’impression.
-- `--die-line page|none` : le tracé de découpe d’un livre avec des découpes, sur sa propre plaque
-  (`page`, par défaut) ou omis (`none`) ; voir
-  [Le tracé de découpe dans le PDF](/fr/docs/special-inks-die-cuts#le-tracé-de-découpe-dans-le-pdf).
+- `--accessible` / `--no-accessible` : balisage structurel destiné aux lecteurs d’écran.
+- `--no-outlines` : omet les signets (table des matières PDF).
+- `--page-negative` : génère des pages en négatif pour certains flux d’impression.
+- `--die-line page|none` : place le tracé de découpe sur sa propre plaque (`page`, par défaut) ou l’omet (`none`) dans les ouvrages comportant des découpes ; voir [Le tracé de découpe dans le PDF](/fr/docs/special-inks-die-cuts#le-tracé-de-découpe-dans-le-pdf).
 
 ### html
 
@@ -222,14 +178,9 @@ postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
 ```
 
-Un chemin qui finit par `.html` donne un seul fichier contenant les images et
-les polices, facile à envoyer. Tout autre chemin est un dossier : `index.html`
-à côté de `assets/`, qui contient les images, les polices et les vidéos
-auto-hébergées. `--assets embed|folder` choisit l’une ou l’autre forme pour
-n’importe quel chemin. Les pages sont la mise en page imprimée, montrée à la
-taille de l’écran : côte à côte (`--mode multi`, par défaut) ou l’une sous
-l’autre (`--mode single`). Les polices marquées `redistributable: false` sont
-nommées mais pas copiées. Quand la famille indique un `fallback`, ce sont les fontes de cette famille libre qui sont écrites à sa place, sous le nom de la famille (depuis postext 1.43).
+Un chemin de sortie se terminant par `.html` produit un fichier unique embarquant images et polices, facile à partager. Tout autre chemin désigne un dossier contenant `index.html` à côté d’un répertoire `assets/` pour les images, polices et vidéos auto-hébergées ; `--assets embed|folder` permet d’imposer l’un ou l’autre mode quel que soit le chemin.
+
+Les pages reproduisent fidèlement la composition imprimée à l’échelle de l’écran, présentées en vis-à-vis (`--mode multi`, par défaut) ou en colonne continue (`--mode single`). Les polices marquées `redistributable: false` sont simplement nommées sans être copiées ; lorsqu’une famille déclare un `fallback`, ce sont les fontes de cette famille libre qui sont écrites à sa place sous le nom de la famille d’origine (depuis postext 1.43).
 
 ### epub
 
@@ -239,15 +190,11 @@ postext epub book.postext --layout reflowable --cover cover.jpg
 postext epub book.postext --layout reflowable --optimize-images --marketplace co.uk
 ```
 
-`--layout fixed` (par défaut) garde chaque page comme à l’impression, avec un
-texte sélectionnable ; `--layout reflowable` laisse le système de lecture
-recomposer le texte pour son écran (voir [Livres EPUB](/fr/docs/configuration-html-folio-epub#livres-epub-postext-epub)). La
-couverture est l’image que donne `--cover` ; sans elle, la première de couverture
-imprimée du livre quand il a une version imprimée, et sinon sa vignette. Les
-métadonnées du paquet EPUB (titre, auteurs, langue, identifiant) viennent du
-l’en-tête YAML du premier chapitre, comme dans le Sandbox. Les polices marquées `redistributable: false` ne sont pas copiées ; une famille qui indique un `fallback` est incorporée avec les fontes de cette famille libre, sous son propre nom (depuis postext 1.43).
+`--layout fixed` (par défaut) conserve exactement l’empagement imprimé de chaque page avec texte sélectionnable ; `--layout reflowable` laisse la liseuse recomposer le texte selon la taille de son écran (voir [Livres EPUB](/fr/docs/configuration-html-folio-epub#livres-epub-postext-epub)).
 
-`--optimize-images`, `--max-image-side`, `--image-quality` et `--convert-webp` remplacent `epubGeneration.images` du livre le temps d'une exécution, et `--marketplace` sa boutique (depuis postext 1.115). Après l'écriture, la commande affiche le poids du fichier, ses fichiers les plus lourds et les frais de livraison KDP avec la redevance que laisse chaque prix de vente (voir [Images allégées et frais de livraison](/fr/docs/configuration-html-folio-epub#images-allégées-et-frais-de-livraison)) ; avec `--json`, le même rapport est le `report` de la sortie.
+La couverture utilise l’image passée à `--cover` ; à défaut, le moteur reprend la première de couverture imprimée si l’ouvrage possède une édition papier, ou sinon sa vignette. Les métadonnées du paquet EPUB (titre, auteurs, langue, identifiant) proviennent de l’en-tête YAML du premier chapitre, comme dans le Sandbox. Comme en HTML, les polices `redistributable: false` ne sont pas copiées, et une famille pourvue d’un `fallback` embarque les fontes de cette famille libre sous son propre nom (depuis postext 1.43).
+
+Les options `--optimize-images`, `--max-image-side`, `--image-quality` et `--convert-webp` surchargent temporairement la section `epubGeneration.images` du livre, et `--marketplace` sa boutique cible (depuis postext 1.115). Une fois l’archive écrite, la commande affiche le poids total de l’EPUB, ses fichiers les plus lourds et les frais de livraison KDP avec la redevance nette selon différents prix de vente (voir [Images allégées et frais de livraison](/fr/docs/configuration-html-folio-epub#images-allégées-et-frais-de-livraison)) ; avec `--json`, ce bilan figure dans le champ `report`.
 
 ### cover
 
@@ -257,32 +204,16 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-La feuille de couverture de l’une des versions imprimées du livre (ses réglages
-`production`) : quatrième de couverture, dos et première, et les rabats, au
-format que donnent la reliure et les pages du livre, avec le fond perdu et les
-repères de pli, composée d’après la maquette de couverture du livre et son
-Markdown de couverture. Le titre, l’auteur et le dos viennent des métadonnées du
-livre là où le Markdown de couverture les omet. Voir
-[Couvertures imprimées](/fr/docs/print-covers).
+Produit la feuille complète de couverture d’une version imprimée du livre (réglages `production`) : quatrième de couverture, dos, première de couverture et rabats, dimensionnés d’après le mode de reliure et la pagination réelle de l’ouvrage, avec fond perdu et repères de pli. La feuille est composée selon la maquette et le Markdown de couverture du livre, en puisant le titre, l’auteur et les mentions du dos dans les métadonnées du livre partout où le Markdown de couverture ne les redéfinit pas. Voir [Couvertures imprimées](/fr/docs/print-covers).
 
-- `--print-version ID` : la version (`production.versions[].id` ; la première
-  par défaut). Ce n’est pas `--version`, qui affiche la version du programme.
-- `--sheet cover|jacket|endpaper-front|endpaper-back` : la feuille (`cover` par défaut).
-- Un chemin qui se termine par `.png`, `.jpg` ou `.webp`, ou `--format`, peint
-  un panneau au lieu d’écrire le PDF : la première de couverture, sauf si
-  `--zone` nomme `back`, `spine`, `flapFront`, `flapBack` ou `sheet` pour la
-  feuille entière. `--dpi` et `--quality` s’appliquent comme pour `image`.
-- `--guides`, avec un chemin d’image : la feuille entière en épreuve, avec sa
-  coupe, ses plis, ses zones de sécurité et le cadre du code-barres tracés
-  par-dessus, au `--dpi` donné.
-- `--bleed-guide`, avec un chemin d’image : la même épreuve avec, en plus, le bord
-  du fond perdu, le bord extérieur de la feuille. `--guides` seul ne le trace pas.
-- Les options de `pdf` (`--pdfx`, `--profile`, `--color-space`…) s’appliquent au PDF.
+- `--print-version ID` : identifiant de la version imprimée (`production.versions[].id` ; la première par défaut). À ne pas confondre avec `--version`, qui affiche la version du binaire.
+- `--sheet cover|jacket|endpaper-front|endpaper-back` : feuille à générer (`cover` par défaut).
+- Un chemin terminé par `.png`, `.jpg` ou `.webp` (ou `--format`) restitue un panneau en image au lieu d’un PDF : la première de couverture par défaut, ou bien `back`, `spine`, `flapFront`, `flapBack` ou `sheet` (feuille entière) via `--zone`. Les options `--dpi` et `--quality` s’appliquent comme pour `image`.
+- `--guides`, associé à une sortie image : génère une épreuve de la feuille entière avec tracé du rognage, des plis, des zones de sécurité et du cadre code-barres, à la résolution `--dpi` demandée.
+- `--bleed-guide`, associé à une sortie image : ajoute à cette épreuve le contour du fond perdu, correspondant au bord extérieur de la feuille (`--guides` seul ne l’affiche pas).
+- Les options de `pdf` (`--pdfx`, `--profile`, `--color-space`…) s’appliquent à la sortie PDF.
 
-Les vérifications de la couverture (un dos trop mince pour du texte, des pages
-blanches ajoutées par les cahiers, un ISBN illisible, un nombre de pages hors
-des limites d’une plateforme d’impression à la demande, les mots-clés et la
-description de la fiche de vente) s’affichent comme des avertissements.
+Les contrôles propres à la couverture (dos trop étroit pour recevoir du texte, pages blanches imposées par les cahiers, ISBN illisible, pagination hors des bornes d’une plateforme d’impression à la demande, mots-clés et résumé commercial) apparaissent sous forme d’avertissements.
 
 ### image et images
 
@@ -293,24 +224,13 @@ postext images book.postext -o pages/ --dpi 100
 postext images book.postext --pages 1-10,iv -f webp --pattern "{chapter}-{label}"
 ```
 
-Les pages se désignent **telles qu’elles sont imprimées** (`12`, `iv`, une
-plage `7-9`) ou **par leur position** dans le livre avec `#` (`#1` est la
-première page quel que soit son numéro imprimé, `#10-#20`, `#30-` jusqu’à la
-fin). `--pages` accepte une liste séparée par des virgules. Le moteur de
-peinture est celui de la vue Canvas du Sandbox : une image montre donc la page
-exactement telle qu’elle a été mise en page, sans passer par un PDF.
+Vous pouvez désigner les pages **par leur folio imprimé** (`12`, `iv`, une plage `7-9`) ou **par leur rang absolu** dans l’ouvrage à l’aide de `#` (`#1` désigne toujours la toute première page quel que soit son folio imprimé, `#10-#20`, `#30-` jusqu’à la fin). `--pages` accepte une liste séparée par des virgules. Le rendu s’appuie sur le même moteur graphique que la vue Canvas du Sandbox : chaque image montre la page composée à l’identique, sans passer par une conversion PDF.
 
-- `--format png|jpeg|webp` (ou l’extension de `-o`), `--quality 1-100` pour le
-  JPEG et le WebP.
-- `--dpi` : la résolution, 150 par défaut ; 72–100 suffit pour lire une page,
-  300 pour l’impression.
-- `--pattern` : les noms de fichiers d’`images`, à partir de `{n}` (la
-  position, `{n:03}` complétée à trois chiffres), `{label}` (le numéro
-  imprimé) et `{chapter}` ; `page-{n:03}` par défaut.
-- `--print-preview` : la page telle que l’imprimeur la reproduira, à travers le
-  profil de sortie, avec le rognage et le fond perdu dessinés.
-- `--jobs N` : le nombre d’images encodées en même temps (par défaut, autant
-  que l’ordinateur a de processeurs).
+- `--format png|jpeg|webp` (ou déduit de l’extension de `-o`), `--quality 1-100` pour JPEG et WebP.
+- `--dpi` : résolution en points par pouce, 150 par défaut ; 72–100 suffisent pour relire à l’écran, 300 conviennent à l’impression.
+- `--pattern` : modèle de nommage des fichiers d’`images`, utilisant `{n}` (position absolue, `{n:03}` sur trois chiffres), `{label}` (folio imprimé) et `{chapter}` ; `page-{n:03}` par défaut.
+- `--print-preview` : simule le rendu chez l’imprimeur à travers le profil de sortie, en affichant les traits de coupe et le fond perdu.
+- `--jobs N` : nombre d’images encodées en parallèle (par défaut, égal au nombre de cœurs logiques de la machine).
 
 ### docx et import-docx
 
@@ -323,105 +243,29 @@ postext import-docx book.docx book/
 postext import-docx manuscript.docx -o manuscript/ --locale es --report
 ```
 
-`docx` écrit les documents Word qu’exporte le Sandbox (voir
-[Sandbox › Documents Word](/fr/docs/sandbox-books-saving#documents-word)), et un
-troisième. `--variant formatted`, la valeur par défaut, construit un document
-modifiable à partir du Markdown, avec les titres, les listes, les notes de bas
-de page, les tableaux, les équations et les sections propres à Word, composé
-avec la maquette du livre autant que Word le permet et avec les polices du livre
-incorporées (`--no-embed-fonts` se contente de les nommer) ; ce qui n’a pas de
-structure dans Word voyage sous forme de source dans des contrôles de contenu
-*Postext Source*. `--variant semantic` écrit le même texte en contenu seul : un
-document simple (A4, une colonne, Arial) dans des styles Word qui disent ce
-qu’est chaque partie, sans rien de la maquette de la page et sans polices
-incorporées. Aucun des deux ne demande de mise en page ; tous deux s’ouvrent
-dans Word et dans Google Docs, et tous deux reviennent par `import-docx`.
-`--variant facsimile` met le livre en page comme `pdf` et écrit chaque page
-comme une section Word, chaque ligne dans une zone de texte fixe, polices
-incorporées : un fichier pour regarder la mise en page dans Word pour
-ordinateur, pas pour corriger ni pour Google Docs. Une famille que le livre ne
-peut pas transmettre (`redistributable: false` dans `customFonts`) est laissée
-de côté et sa police de repli libre la remplace, comme dans l’EPUB ; une police
-dont la licence interdit l’incorporation, une police à contours PostScript et
-une police variable sont signalées et seulement nommées. Dans `build`,
-`--docx FICHIER` écrit le même fichier, avec `--docx-variant` et
-`--no-docx-fonts`. Depuis postext 1.68 ; `--template` ne s’applique plus à
-`docx` ni à `build`.
+`docx` génère les mêmes documents Word que le Sandbox (voir [Sandbox › Documents Word](/fr/docs/sandbox-books-saving#documents-word)), auxquels s’ajoute une troisième variante :
 
-Avec un livre après le fichier, `import-docx` rapporte les corrections faites
-dans un document que `docx` a exporté depuis ce livre. Il lit la carte que
-porte le fichier, compare le texte à la copie des chapitres faite à l’export et
-fusionne chaque correction avec le livre tel qu’il est maintenant : les
-fichiers de chapitre d’un dossier, d’un `.postext` ou de Markdown isolé, et le
-texte des ressources (légendes, notes, texte alternatif, cellules de tableau)
-dans `preset.json`, ou dans le `resources.json` de `--resources DIR` pour du
-Markdown isolé. Pour un livre en plusieurs langues, `--locale` désigne
-l’édition depuis laquelle le fichier a été exporté, et une correction du texte
-d’une ressource va dans le bloc `localized` de cette édition. Chaque correction
-est signalée sur sa propre ligne :
+- `--variant formatted` (par défaut) crée un document modifiable à partir du Markdown, avec titres, listes, notes de bas de page, tableaux, équations et sections Word, composé selon la maquette du livre autant que Word le permet et avec polices incorporées (`--no-embed-fonts` se contente de les nommer). Les constructions propres à Postext voyagent sous forme de source dans des contrôles de contenu *Postext Source*.
+- `--variant semantic` exporte le même contenu brut dans une maquette neutre (A4, une colonne, Arial) en utilisant des styles Word qui nomment chaque rôle structurel, sans habillage de page ni polices incorporées.
+- `--variant facsimile` compose le livre comme `pdf` et place chaque page dans une section Word, chaque ligne étant figée dans un bloc de texte avec polices incorporées : un fichier conçu pour inspecter la mise en page dans Word sur ordinateur, non pour la retouche ni pour Google Docs.
 
-- `applied`, avec le fichier et la ligne où elle est allée ;
-- `conflict` : le texte a aussi changé dans le livre depuis l’export, le
-  chapitre ou la ressource n’existe plus, ou deux corrections se chevauchent ;
-- `rejected` : du texte que produit le livre lui-même (numéros, étiquettes de
-  légende, ce qu’un style de citation écrit à partir de la bibliographie) ou une
-  mise en forme qui traverse le balisage Postext.
+Les variantes `formatted` et `semantic` ne nécessitent aucune composition préalable, s’ouvrent dans Word comme dans Google Docs et peuvent toutes deux être réimportées par `import-docx`. Une famille non redistribuable (`redistributable: false` dans `customFonts`) est écartée au profit de sa police de repli libre, comme dans l’EPUB ; une fonte dont la licence interdit l’incorporation, une fonte à contours PostScript ou une fonte variable est signalée et simplement nommée. Dans `build`, `--docx FICHIER` écrit le même fichier, accompagné de `--docx-variant` et `--no-docx-fonts` (depuis postext 1.68 ; `--template` ne s’applique plus à `docx` ni à `build`).
 
-Une correction dans une citation y revient quand elle tombe dans une partie
-que l’auteur a écrite : le localisateur, ou les mots avant ou après l’ouvrage.
-Dans `[see also @simmons1991, 346–47]`, une plage de pages corrigée en `346–48`
-dans Word devient `[see also @simmons1991, 346–48]`. La ligne nomme la citation
-(`citation simmons1991: locator "7" → "8"`). Une modification du nom de
-l’auteur, du titre ou d’*Ibid.* est refusée, et une partie imprimée autrement
-qu’elle n’est écrite (`346--47` imprimé `346–47`) est refusée avec sa place
-dans le livre, pour être changée là.
+Lorsqu’un livre est indiqué après le fichier Word, `import-docx` réinjecte les corrections effectuées dans un document exporté par `docx`. La commande lit la carte embarquée dans le fichier, compare le texte à l’instantané pris lors de l’export et fusionne chaque modification dans l’état actuel du livre — aussi bien dans les chapitres (dossier, `.postext` ou Markdown isolé) que dans les textes de ressources (légendes, notes, texte alternatif, cellules de tableau) de `preset.json` ou du `resources.json` de `--resources DIR`. Dans un livre multilingue, `--locale` identifie l’édition d’origine, et toute retouche d’une ressource rejoint alors son bloc `localized`. Chaque correction fait l’objet d’une ligne de rapport :
 
-Les modifications suivies sont prises comme acceptées, et les commentaires sont
-listés avec leur auteur et leur place, sans être écrits. Le code de sortie est
-3 quand une correction n’a pas été appliquée. `--dry-run` (`-n`) affiche le
-rapport et un diff unifié de chaque fichier qui changerait, et n’écrit rien.
-Chaque fichier est écrit à côté de sa cible puis renommé par-dessus, si bien
-qu’une exécution interrompue ne laisse jamais un demi-chapitre ; un fichier de
-chapitre qui a changé pendant l’importation est laissé tel quel, avec un
-avertissement `docx.fileChanged`. `-o` ne va pas avec un livre. Avec `--json`,
-la réponse comporte `variant` (l’export qu’est le fichier : `formatted`,
-`semantic` ou `facsimile`), `writer` (le générateur que nomment ses
-propriétés), `exportId`, `edits` (chacune avec `status`, `reason`, `kind`,
-`before`, `after` et `at`, et dans une citation `citation` et `citationPart`),
-`comments`, `files` et, lors d’un essai à blanc, `diff`.
+- `applied`, avec le fichier et le numéro de ligne modifiés ;
+- `conflict` : le passage a aussi changé dans le livre depuis l’export, le chapitre ou la ressource n’existe plus, ou deux retouches se chevauchent ;
+- `rejected` : du texte généré par la composition (numéros, étiquettes de légende, texte produit par un style bibliographique) ou une mise en forme qui chevauche un balisage Postext.
 
-Un fichier modifié dans Google Docs et téléchargé en `.docx` revient aussi. Docs
-n’y garde ni la carte ni la copie des chapitres ; l’importation réécrit la carte
-à partir du livre, et le dit dans le rapport. Comme ce fichier ne porte aucune
-copie du texte exporté, il est comparé au livre tel qu’il est maintenant. Si le
-livre a changé depuis l’export, le rapport le signale, et un changement fait
-entre-temps dans le livre peut apparaître comme une modification qui l’annule.
-Importez un fichier Docs dans le livre dont il a été exporté, avant de changer
-ce livre ; un fichier enregistré par Word garde sa carte et se fusionne avec les
-changements ultérieurs du livre. Docs supprime aussi le signet masqué d’un texte
-remplacé en entier (un titre, une cellule de tableau, une légende, le titre d’un
-encadré, une note de bas de page). L’importation retrouve ce texte par sa place
-entre ses voisins : un titre reste un titre et une légende va à sa ressource.
-Quand cela ne peut pas être décidé, par exemple parce qu’un paragraphe a aussi
-été tapé à côté et que rien ne les distingue, le rapport montre à la place une
-suppression et un ajout. Importer le même fichier une seconde fois n’apporte
-rien.
+Une retouche dans une citation est acceptée dès lors qu’elle porte sur une partie rédigée par l’auteur : le localisateur ou les mots avant ou après la référence. Par exemple, corriger `346–47` en `346–48` dans `[see also @simmons1991, 346–47]` met à jour la source en `[see also @simmons1991, 346–48]`, signalée par `citation simmons1991: locator "7" → "8"`. En revanche, modifier le nom d’auteur, le titre ou *Ibid.* est rejeté, tout comme un passage composé différemment de sa saisie (`346--47` imprimé `346–47`), auquel cas le rapport indique l’emplacement exact à corriger dans le livre.
 
-Sans livre, `import-docx` transforme n’importe quel document Word en nouveau
-livre : un chapitre à chaque titre de niveau 1 (`--no-split` en garde un seul),
-les images et les tableaux comme ressources, et `--report` affiche le rapport
-de qualité que montre le Sandbox (styles utilisés, mise en forme directe,
-numérotation tapée à la main…). `--template` accepte un modèle d’importation
-(un `.json` enregistré depuis le Sandbox ou un `.docx` qui en contient un).
+Les modifications suivies (Suivi des modifications) sont traitées comme acceptées, et les commentaires sont listés avec leur auteur et leur emplacement sans être écrits dans les sources. Le code de sortie vaut `3` si au moins une correction n’a pas pu être appliquée. `--dry-run` (`-n`) affiche le rapport et le diff unifié de chaque fichier concerné sans rien modifier. Chaque écriture passe par un fichier temporaire renommé de façon atomique, afin qu’une interruption ne laisse jamais un chapitre tronqué ; si un fichier a été modifié sur disque pendant l’importation, il reste intact avec un avertissement `docx.fileChanged`. L’option `-o` ne s’utilise pas avec un livre cible. Avec `--json`, la sortie contient `variant` (`formatted`, `semantic` ou `facsimile`), `writer`, `exportId`, `edits` (avec `status`, `reason`, `kind`, `before`, `after`, `at`, plus `citation` et `citationPart` pour les citations), `comments`, `files` et, en mode simulation, `diff`.
 
-L’espacement des caractères appartient au style, pas au texte : il n’est donc pas dans le
-Markdown. `docx` écrit le `letterSpacing` des styles de paragraphe, des styles de titre
-et des niveaux de titre comme espacement des caractères du style Word, et `import-docx`
-le relit en em de la taille du style : il le pose en `letterSpacing` sur les styles du livre
-qui n’en ont aucun (les styles de paragraphe et de titre du fichier `--config` auxquels
-correspondent les styles Word, et les niveaux de titre), et laisse tel quel tout espacement
-que le livre définit déjà. Avec `--json`, `styleTracking` énumère ce qui a été posé (`applied`)
-et ce qui a été laissé (`skipped`). Depuis postext 1.39.
+Un fichier retouché dans Google Docs puis téléchargé au format `.docx` s’importe également. Comme Docs ne conserve ni la carte ni la copie de référence des chapitres, l’importation reconstruit la carte à partir du livre et le mentionne dans le rapport. Faute d’instantané d’origine, le fichier est comparé directement au livre actuel : si le livre a évolué entre-temps, le rapport le signale et une modification intermédiaire du livre peut apparaître comme une correction inverse. Importez donc un fichier Google Docs avant de modifier le livre d’origine (un fichier enregistré par Microsoft Word conserve sa carte et fusionne proprement avec les éditions ultérieures). Par ailleurs, Docs supprime le signet masqué lorsqu’un texte entier est remplacé (titre, cellule de tableau, légende, titre d’encadré, note de bas de page) ; l’importateur retrouve alors ce bloc par sa position entre ses voisins, de sorte qu’un titre reste un titre et une légende retrouve sa ressource. En cas d’ambiguïté (par exemple si un paragraphe a été ajouté juste à côté), le rapport préfère indiquer une suppression suivie d’un ajout. Importer deux fois le même fichier reste sans effet.
+
+Utilisé sans livre cible, `import-docx` convertit n’importe quel document Word en un nouveau livre : un chapitre par titre de niveau 1 (`--no-split` regroupe tout en un seul chapitre), images et tableaux extraits en ressources, et `--report` affichant le même bilan qualité que le Sandbox (styles employés, formatage direct, numérotation manuelle…). `--template` accepte un modèle d’importation (fichier `.json` exporté depuis le Sandbox ou `.docx` en contenant un).
+
+L’interlettrage appartenant au style plutôt qu’au texte, il ne figure pas dans le Markdown. `docx` exporte le `letterSpacing` des styles de paragraphe, des styles de titre et des niveaux de titre comme espacement des caractères du style Word, et `import-docx` le relit en `em` du corps du style : il renseigne `letterSpacing` sur les styles du livre qui n’en définissent pas encore (styles de paragraphe et de titre du fichier `--config` correspondant aux styles Word, et niveaux de titre) sans jamais écraser un réglage existant. Avec `--json`, `styleTracking` liste les réglages appliqués (`applied`) et ignorés (`skipped`). Depuis postext 1.39.
 
 ### idml
 
@@ -431,31 +275,16 @@ postext idml book.postext -o book.idml --images link
 postext idml book/ -o out/book.idml --lines reflow --fonts
 ```
 
-`idml` met le livre en page comme `pdf` et écrit les pages en paquet InDesign
-Markup, à finir dans InDesign : les pages en planches de part et d’autre du
-dos pour un livre aux marges de pages en regard (une page par planche pour
-tout autre), filets, encadrés, tracés et images comme objets de page, les
-tableaux comme tableaux InDesign, le texte de chaque bloc d’une page composée
-comme un bloc de texte avec son propre article (les blocs chaînés par `next`
-en partagent un), les styles d’encadré comme styles de paragraphe et les
-couleurs CMJN définies par l’auteur comme nuances. Les pastilles qui portent
-un champ de formulaire deviennent des champs de formulaire InDesign. `--lines
-keep` (par défaut) finit chaque ligne là où Postext l’a finie, si bien
-qu’InDesign affiche les mêmes lignes que le PDF ; `--lines reflow` laisse les
-paragraphes au compositeur d’InDesign, et les fins de ligne peuvent changer.
-Le texte courant des pages composées en colonnes court dans un seul article, chaîné à travers un bloc par colonne, que l’import relit comme un livre à flux ; `--text frames` écrit à la place un bloc et un article par élément (depuis postext 1.85.0). `--spreads facing` ou `--spreads single` groupe les pages par deux, ou non,
-quelles que soient les marges.
-`--images link` place les images à côté du fichier, dans `Links/`, au lieu de
-les y inclure. `--fonts` écrit les fichiers de police des variantes utilisées
-à côté du paquet, dans `Document fonts/`, où InDesign les trouve pour ce
-document ; il faut que `-o` nomme un fichier, et une famille que le livre ne
-peut pas redistribuer est laissée de côté, avec un avertissement. Ce que le
-paquet ne peut pas porter tel que le livre l’a (les points d’emphase du texte vertical, le cadre
-arrondi d’un tableau) est signalé par un avertissement `idml.*`. Le générateur
-est le paquet `postext-idml` : voir [Utilisation programmatique › Paquets
-InDesign](/fr/docs/configuration-programmatic-usage#paquets-indesign-postext-idml).
-Dans `build`, `--idml FICHIER` écrit le même paquet, avec `--idml-images`, `--idml-lines`, `--idml-spreads`, `--idml-text` et `--idml-fonts`.
-Depuis postext 1.71 ; `--lines` et `--fonts` depuis 1.76, `--spreads` depuis 1.78.
+`idml` compose le livre comme `pdf` et génère un paquet InDesign Markup prêt pour les finitions dans InDesign. Les pages sont montées en planches de part et d’autre du dos dès que le livre utilise des marges en regard (et une page par planche sinon), avec filets, encadrés, tracés et images convertis en objets de page, tableaux natifs InDesign, styles d’encadré traduits en styles de paragraphe et couleurs CMJN nommées transformées en nuances. Les pastilles portant un champ de formulaire deviennent des champs de formulaire InDesign.
+
+Sur une page composée, chaque bloc devient un bloc de texte doté de son propre article (les blocs chaînés par `next` partagent un même article), tandis que le texte courant des pages en colonnes s’enchaîne dans un article unique d’une colonne à l’autre — ce qui permet ensuite de le réimporter comme livre à flux ; `--text frames` génère au contraire un bloc et un article distincts par élément (depuis postext 1.85.0).
+
+- `--lines keep` (par défaut) force chaque fin de ligne exactement là où Postext l’a coupée, afin qu’InDesign reproduise le PDF au mot près ; `--lines reflow` confie la justification au compositeur d’InDesign, ce qui peut modifier les retours à la ligne.
+- `--spreads facing` ou `--spreads single` impose ou désactive le montage en planches doubles, indépendamment des marges.
+- `--images link` place les images à côté du fichier, dans `Links/`, au lieu de les incorporer.
+- `--fonts` copie les fontes des variantes utilisées dans un dossier `Document fonts/` voisin du paquet, là où InDesign les charge automatiquement ; `-o` doit alors désigner un fichier, et toute famille non redistribuable est écartée avec un avertissement.
+
+Les éléments qu’IDML ne sait pas exprimer à l’identique (points d’emphase du texte vertical, bordure arrondie d’un tableau) émettent un avertissement `idml.*`. Le générateur repose sur le paquet `postext-idml` : voir [Utilisation programmatique › Paquets InDesign](/fr/docs/configuration-programmatic-usage#paquets-indesign-postext-idml). Dans `build`, `--idml FICHIER` produit le même paquet, avec `--idml-images`, `--idml-lines`, `--idml-spreads`, `--idml-text` et `--idml-fonts`. Depuis postext 1.71 (`--lines` et `--fonts` depuis 1.76, `--spreads` depuis 1.78).
 
 ### import-idml
 
@@ -467,9 +296,15 @@ postext import-idml package.zip -o book.postext
 postext import-idml package.zip --document Book/Book.idml -o book/
 ```
 
-`import-idml` lit un paquet InDesign Markup et écrit un nouveau livre, dans un dossier ou dans un `.postext` : les chapitres en Markdown, la configuration que donnent les styles et les pages du document, et ses images et tableaux comme ressources. Un `.indd` n’est pas lu : enregistrez-le d’abord depuis InDesign au format InDesign Markup. `--layout pages` suit le document page par page avec des pages composées, chaque bloc là où il était ; `--layout flow` écrit un livre de texte courant, dans l’ordre de lecture et sous les styles du document, que Postext met de nouveau en page ; `auto` (par défaut) choisit l’un des deux et dit pourquoi. Le fichier peut aussi être un assemblage InDesign compressé, le dossier que crée **Fichier › Assembler** avec l’IDML ajouté (**Include IDML** dans l’InDesign anglais), envoyé en un seul `.zip` : la commande en importe l’IDML avec les images de son dossier `Links/` et met dans le livre les fichiers de police de son dossier `Document fonts/`. Quand le zip contient plusieurs documents IDML, `--document` nomme celui à importer par son chemin dans le zip (`--document Book/Book.idml`) ; sans cette option, la commande les liste. Un assemblage qui ne contient que le `.indd` est refusé, avec la manière d’obtenir l’IDML. Les images liées sont lues d’abord dans `--links`, puis dans l’assemblage, puis dans le dossier du fichier et dans son `Links/`, et celles qui manquent sont listées. Les polices que nomme le document sont listées aussi : un `.idml` seul ne contient aucun fichier de police, il faut donc les donner avec `--font-dir` quand le livre est généré. Avec un assemblage, une police trouvée dans `--font-dir` entre dans le livre à la place du fichier de l’assemblage. Une collection de polices (`.ttc`, `.otc`), dans l’assemblage ou dans `--font-dir`, est séparée en styles isolés, et seuls les styles que le livre utilise y entrent (depuis postext 1.83).
+`import-idml` convertit un paquet InDesign Markup en un nouveau livre (dossier ou `.postext`) : chapitres en Markdown, configuration déduite des styles et des gabarits du document, images et tableaux extraits en ressources. Le format natif `.indd` n’est pas lu directement : enregistrez d’abord le document en IDML depuis InDesign.
 
-Un livre exporté depuis Postext revient avec les mêmes lignes. Un document fait dans InDesign est lu avec des pertes : la commande affiche le verdict (`faithful`, `approximate` ou `lossy`), les décomptes et ce qui a été perdu ou approché ; `--report` ajoute les notes et la façon dont chaque style de paragraphe a été lu, et `--json` porte le tout comme données. `--hidden`, `--pasteboard` et `--non-printing` lisent aussi les calques et les objets masqués, la table de montage et les objets non imprimables ; `--conditions all` lit tout le texte conditionnel, `--changes reject` lit les modifications suivies comme refusées et `--no-masters` laisse de côté les éléments des gabarits. `--name` et `--locale` donnent le titre et la langue. L’importateur est `idmlToPostext`, du paquet `postext-idml` : voir [Utilisation programmatique › Paquets InDesign](/fr/docs/configuration-programmatic-usage#paquets-indesign-postext-idml). L’import copie le document tel qu’il est ; pour porter un livre que vous garderez, avec ses règles de mise en page dégagées, utilisez plutôt le skill pour agents (voir [InDesign : import, export et portage](/fr/docs/indesign)).
+Trois modes de lecture sont proposés : `--layout pages` reproduit le document page par page sous forme de pages composées, chaque bloc à sa place exacte ; `--layout flow` reconstitue un livre à texte courant, dans l’ordre de lecture et avec les styles du document, que Postext recompose librement ; `--layout auto` (par défaut) choisit l’approche la plus adaptée et explique sa décision.
+
+L’entrée peut aussi être un assemblage InDesign compressé (le dossier créé par **Fichier › Assembler** avec l’option **Include IDML** cochée, réuni en `.zip`) : la commande en extrait l’IDML, les images de `Links/` et les polices de `Document fonts/`. Si l’archive contient plusieurs fichiers IDML, `--document` désigne celui à importer (`--document Book/Book.idml`) ; sans cette option, la commande en dresse la liste. Un assemblage ne contenant que le `.indd` est refusé avec la marche à suivre pour inclure l’IDML. Les images liées sont recherchées successivement dans `--links`, dans l’assemblage, puis dans le répertoire du fichier et son sous-dossier `Links/`, et les liens manquants sont signalés. Comme un fichier `.idml` isolé n’embarque aucune fonte, indiquez leur dossier avec `--font-dir` lors de l’import ; dans un assemblage, toute police présente dans `--font-dir` prend le pas sur celle de l’archive. Les collections de polices (`.ttc`, `.otc`) sont scindées en styles individuels, et seuls les styles réellement utilisés rejoignent le livre (depuis postext 1.83).
+
+Un livre exporté par Postext revient avec des sauts de ligne identiques. Un document conçu directement dans InDesign comporte inévitablement des approximations : la commande affiche le verdict (`faithful`, `approximate` ou `lossy`), les statistiques et la liste des pertes ou équivalences ; `--report` ajoute les notes détaillées et la correspondance de chaque style de paragraphe, tandis que `--json` structure l’ensemble. Les options `--hidden`, `--pasteboard` et `--non-printing` incluent respectivement les calques masqués, la table de montage et les objets non imprimables ; `--conditions all` conserve tout le texte conditionnel, `--changes reject` ignore les modifications suivies, `--no-masters` exclut les éléments de gabarit, et `--name` / `--locale` fixent le titre et la langue.
+
+L’importateur repose sur `idmlToPostext` du paquet `postext-idml` (voir [Utilisation programmatique › Paquets InDesign](/fr/docs/configuration-programmatic-usage#paquets-indesign-postext-idml)). Comme `import-idml` transpose le document tel qu’il est monté, privilégiez plutôt le skill pour agents si vous portez un ouvrage destiné à vivre dans Postext avec des règles typographiques propres et épurées (voir [InDesign : import, export et portage](/fr/docs/indesign)).
 
 ### design
 
@@ -479,11 +314,11 @@ postext design book/ --parts page,text,headings -o type.postext
 postext pdf other/ --design novel.postext -o other.pdf
 ```
 
-Un fichier de maquette garde la maquette d’un livre et rien de son texte : les réglages des parties demandées (les groupes du panneau Maquette, voir [Fichiers de maquette](/fr/docs/configuration-bundles#fichiers-de-maquette)) avec les fichiers de police et le profil de couleur qu’ils nomment. Une police marquée comme non redistribuable reste derrière. `--parts` ne prend que certaines parties, séparées par des virgules ; `--design-name`, `--id` et `--description` nomment la maquette. Le même livre donne toujours les mêmes octets.
+Un fichier de maquette extrait uniquement l’habillage d’un livre, sans son texte : les réglages des sections demandées (les groupes du panneau Maquette, voir [Fichiers de maquette](/fr/docs/configuration-bundles#fichiers-de-maquette)), accompagnés des fichiers de polices et du profil colorimétrique associés. Les polices non redistribuables ne sont pas copiées. `--parts` limite l’extraction à certaines sections séparées par des virgules ; `--design-name`, `--id` et `--description` renseignent les métadonnées de la maquette. La génération est déterministe : un même livre produit toujours exactement les mêmes octets.
 
-`--design FICHIER`, une option de toutes les commandes qui lisent un livre, met le livre dans un fichier de maquette ou dans la maquette d’un autre livre, avant `--config` et `--set` : les réglages de ses parties remplacent ceux du livre, les styles nommés se fusionnent par identifiant et les polices de la maquette s’ajoutent à celles du livre. `--design-parts` n’en prend que certaines parties. Le panneau Maquette du Sandbox importe et exporte les mêmes fichiers.
+L’option `--design FICHIER`, disponible sur toute commande qui lit un livre, applique un fichier de maquette — ou la maquette d’un autre livre `.postext` — avant `--config` et `--set` : les réglages des sections importées remplacent ceux du livre, les styles nommés fusionnent par identifiant et les polices de la maquette s’ajoutent à celles de l’ouvrage (`--design-parts` restreint les sections reprises). Le panneau Maquette du Sandbox importe et exporte ces mêmes fichiers.
 
-`--composition ÉTIQUETTE`, également une option de toutes les commandes qui lisent un livre, applique les règles de composition de la tradition d’une langue après `--design` (depuis postext 1.80) : `es`, `en-US` (ou `en`), `en-GB`, `fr` ou `de`, ou `auto` pour la langue du livre. Les règles de la convention remplacent celles du livre et les autres reviennent à leurs valeurs par défaut ; la typographie reste telle quelle. Voir [Conventions de composition](/fr/docs/configuration-text#conventions-de-composition).
+Enfin, `--composition ÉTIQUETTE` applique les conventions typographiques d’une tradition linguistique donnée après `--design` (depuis postext 1.80) : `es`, `en-US` (ou `en`), `en-GB`, `fr`, `de`, ou `auto` pour suivre la langue du livre. Les règles de composition propres à cette tradition remplacent celles du livre et les autres reviennent aux valeurs par défaut, sans toucher à la typographie elle-même. Voir [Conventions de composition](/fr/docs/configuration-text#conventions-de-composition).
 
 ```bash
 postext pdf book/ --composition auto -o book.pdf
@@ -498,14 +333,7 @@ postext pack 01.md 02.md --name "Notes" --config design.json --resources img/ -o
 postext unpack my-book.postext -o my-book/
 ```
 
-`pack` compresse un dossier de livre tel quel, ou construit un paquet à partir
-de fichiers Markdown isolés. La même entrée donne toujours les mêmes octets :
-un paquet peut donc être comparé ou haché. Pour des fichiers Markdown isolés,
-`--id`, `--description` et `--thumbnail FILE` (une image de couverture)
-fixent l’identifiant, la description et la vignette du paquet ; l’identifiant
-est par défaut une version simplifiée du nom (un slug). Un dossier garde ce
-qu’indique son `preset.json`. Un livre qui n’indique aucune couverture reçoit sa première page comme couverture (`thumbnail.jpg`, 1024 px sur le grand côté), l’image qu’un gestionnaire de fichiers peut afficher pour le fichier ; `--no-auto-thumbnail` l’omet. `unpack` refuse d’écrire dans un
-dossier qui n’est pas vide, sauf avec `--force`.
+`pack` empaquette un dossier de livre tel quel ou assemble une archive `.postext` à partir de fichiers Markdown isolés. La sortie est reproductible octet pour octet, ce qui permet de comparer ou de signer les paquets. Avec des fichiers Markdown isolés, `--id`, `--description` et `--thumbnail FILE` (image de couverture) définissent l’identifiant (par défaut un slug du nom), la description et la vignette ; un dossier conserve simplement les valeurs de son `preset.json`. Tout livre sans image de couverture reçoit automatiquement un aperçu de sa première page (`thumbnail.jpg`, 1024 px sur le grand côté) pour les gestionnaires de fichiers, sauf si `--no-auto-thumbnail` est précisé. À l’inverse, `unpack` refuse d’écrire dans un dossier non vide, à moins de passer `--force`.
 
 ### join
 
@@ -516,11 +344,13 @@ postext join book.postext part.postext --chapters "replace,add:5,skip" --rename 
 postext join book/ part.postext -o joined.postext --json
 ```
 
-`join` fait entrer dans un livre les chapitres d’un autre `.postext` (depuis postext 1.99) : un module converti sur un autre ordinateur, quelques chapitres mis en page à part, un chapitre corrigé puis exporté de nouveau. Chaque chapitre de la partie garde le numéro que lui donne la mise en page : le `{startAt=N}` de son titre de niveau 1, sinon un de plus que le chapitre numéroté précédent (un style de titre avec `numbered: false` ne compte pas). Par défaut, un chapitre remplace le chapitre du livre qui porte le même numéro, dans le fichier de ce chapitre ; sinon il s’ajoute à sa place, dans un fichier nommé d’après son numéro (`chapters/05-wrist-and-hand.md`). Un chapitre sans titre numéroté est laissé de côté.
+`join` intègre dans un livre les chapitres issus d’un autre fichier `.postext` (depuis postext 1.99) — utile pour réunir un module composé sur une autre machine, des chapitres montés séparément ou un chapitre révisé à part. Chaque chapitre entrant conserve son numéro de composition (`{startAt=N}` sur son titre de niveau 1, ou incrémenté après le chapitre numéroté précédent ; un style de titre avec `numbered: false` n’entre pas dans ce décompte). Par défaut, un chapitre remplace dans le même fichier le chapitre portant déjà ce numéro ; sinon, il s’insère à son rang dans un fichier nommé d’après son numéro (`chapters/05-wrist-and-hand.md`). Tout chapitre sans titre numéroté est ignoré.
 
-`--chapters` dit ce que devient chaque chapitre de la partie, dans leur ordre : `add`, `add:N`, `replace`, `replace:N` ou `skip`. `--dry-run` affiche les chapitres du livre avec leurs numéros, ce qui arriverait à chaque chapitre de la partie et les ressources qui seraient renommées, sans rien écrire ; avec `--json`, la même chose sort sous forme de données. Un choix qui ne convient pas (un numéro que le livre a déjà, un remplacement sans chapitre de ce numéro) arrête la commande avec une erreur, et rien n’est écrit.
+`--chapters` dicte le sort de chaque chapitre entrant dans l’ordre : `add`, `add:N`, `replace`, `replace:N` ou `skip`. `--dry-run` détaille les chapitres existants, le sort prévu pour chacun et les ressources renommées sans rien modifier (`--json` renvoie les mêmes informations structurées). Toute incohérence (numéro déjà pris pour un ajout, numéro introuvable pour un remplacement) interrompt l’opération avant toute écriture.
 
-Les ressources qu’utilisent les chapitres arrivent avec leurs fichiers. Une ressource qui porte le nom d’une ressource que le livre continue d’utiliser (dans un autre chapitre, dans sa maquette ou dans une autre ressource) est renommée, en `fig-1-1-2` par défaut ou avec l’identifiant que donne `--rename OLD=NEW`, ainsi que chaque référence à elle dans les chapitres et les ressources avec lesquels elle arrive ; un fichier de la partie qui tomberait sur un autre fichier du livre prend un nom libre à côté. La maquette reste celle du livre : seules les familles de polices qui lui manquent sont ajoutées, avec leurs fichiers. Le livre est modifié sur place : un dossier ne reçoit que les fichiers qu’écrit la jonction, et un `.postext` est réécrit avec tout le reste tel quel (ses autres éditions, ses couvertures et ses mises en page enregistrées). `-o` écrit le résultat ailleurs, en `.postext` ou en dossier. `--locale` choisit l’édition d’un livre en plusieurs langues à laquelle les chapitres se joignent. Le Sandbox fait la même chose depuis le panneau Texte (voir [Ajouter des chapitres d’un autre livre](/fr/docs/sandbox-books-saving#ajouter-des-chapitres-dun-autre-livre)).
+Les ressources utilisées suivent les chapitres entrants avec leurs fichiers. En cas de collision de nom avec une ressource encore employée ailleurs dans le livre (autre chapitre, maquette ou autre ressource), la ressource entrante est renommée (`fig-1-1-2` par défaut, ou selon `--rename OLD=NEW`), et toutes ses références dans les chapitres et ressources importés sont mises à jour automatiquement ; un nom de fichier déjà pris reçoit un suffixe libre. La maquette du livre hôte reste intacte : seules les familles de polices manquantes sont ajoutées avec leurs fichiers.
+
+Le livre est mis à jour sur place — un dossier ne reçoit que les fichiers touchés, et un `.postext` conserve intactes ses autres éditions, couvertures et mises en page enregistrées — ou écrit ailleurs via `-o` (`.postext` ou dossier). `--locale` désigne l’édition cible d’un ouvrage multilingue. Le Sandbox propose la même fonction dans le panneau Texte (voir [Ajouter des chapitres d’un autre livre](/fr/docs/sandbox-books-saving#ajouter-des-chapitres-dun-autre-livre)).
 
 ### info et check
 
@@ -530,30 +360,15 @@ postext check book.postext
 postext check chapters/ --strict --json
 ```
 
-`info` liste les chapitres (titre, mots, fichier et, avec `--pages`, leurs
-pages), les ressources et chaque famille de polices avec sa provenance (le
-livre, un dossier, l’exécutable, le cache de téléchargement ou la police de
-secours). Pour un livre qui indique où il commence (`start` dans `preset.json` : un extrait qui s’ouvre à la page 58, dans le chapitre 4), il l’affiche aussi, et chaque commande met le livre en page à partir de là.
+`info` dresse l’inventaire du livre : chapitres (titre, nombre de mots, fichier source et pagination avec `--pages`), ressources et provenance de chaque famille de polices (embarquée dans le livre, dossier local, binaire, cache ou police de secours). Si l’ouvrage commence en cours de pagination (`start` dans `preset.json`, par exemple un extrait s’ouvrant page 58 au chapitre 4), `info` le signale et toutes les commandes respectent ce point de départ.
 
-`check` met le livre en page et signale ce que montre le panneau Vérifications
-du Sandbox : du Markdown qui ne se ferme pas, des ressources, des directives et
-des styles inconnus, des encadrés que la mise en page a dû forcer, des polices
-manquantes, des réglages que le moteur a dû remplacer et, pour un livre préparé
-pour l’impression (ou avec `--preflight`), le contrôle en amont : images de
-basse résolution, filets trop fins, petit texte en plusieurs encres, encrage
-au-delà de la limite, texte trop près du rognage. Il liste aussi le texte qui
-ne se lit pas sur son fond (`contrast`), une fois par paire de couleurs, avec le
-rapport à l’écran et, pour l’impression, sur le papier du profil de sortie.
-Chaque problème indique le fichier du chapitre, la ligne et la page. Le code de sortie est 3 quand une erreur est trouvée, ou n’importe quel avertissement
-avec `--strict`.
+`check` compose le livre et restitue les mêmes diagnostics que le panneau Vérifications du Sandbox : balises Markdown non refermées, ressources, directives ou styles inconnus, encadrés forcés par la pagination, polices manquantes, réglages substitués par le moteur et contraste insuffisant (`contrast`, signalé une fois par paire de couleurs avec le ratio à l’écran et sur le papier du profil de sortie). Pour les ouvrages destinés à l’impression (ou avec `--preflight`), il lance le contrôle prépresse : images en basse résolution, filets trop fins, petit texte en quadrichromie, taux d’encrage excessif et proximité dangereuse du massicot.
 
-Il signale aussi les textes de maquette de la configuration qui gardent le
-texte du livre au lieu de variables (`contentInConfig`), une fois par style de
-titre, titre courant ou maquette de partie, avec le chemin de chaque texte :
-déplacez ce texte dans le Markdown, ou ajoutez le titre ou le nom de l’éditeur
-à `checks.contentInConfig.allow`.
+Il vérifie également que la maquette ne contient pas de texte éditorial figé là où des variables devraient figurer (`contentInConfig`), en indiquant le chemin exact dans la configuration ; déplacez ce texte vers le Markdown ou autorisez les exceptions légitimes (titre, éditeur) dans `checks.contentInConfig.allow`.
 
-Pour un livre à gabarits de page, `check` signale aussi le texte qui ne tient pas dans son bloc (`frameOverflow`, avec les étapes d’ajustement essayées et les changements qui le feraient tenir), un article qui dépasse les pages qu’un bloc peut ajouter (`frameContinuationLimit`), un renvoi vers une page qui ne suit pas (`continueTargetMissing`), les étiquettes de figure qui ne peuvent pas être dessinées ou qui se heurtent (`labelAnchorUnknown`, `anchorUnlabelled`, `labelOverflow`, `labelOverlap`), les blocs cachés sous d’autres blocs ou qui dépassent leur limite (`frameCovered`, `frameOutsideArea`), une grille qui reçoit plus de cartes qu’elle n’en contient (`repeatOverflow`) et les modules qu’une page ne peut pas placer (`moduleUnknown`, `moduleAsPage`, `moduleNested`, `moduleNameRejected`). Après les avertissements, il imprime une ligne `reflow` par page composée qui a des événements, et `--json` fournit les étapes, les propositions et le journal de recomposition comme données. Voir [Pages composées › Avertissements](/fr/docs/composed-pages#avertissements) et [Journal de recomposition](/fr/docs/composed-pages#journal-de-recomposition).
+Pour les ouvrages à gabarits de page, `check` repère en outre les débordements de bloc (`frameOverflow`, avec les tentatives d’ajustement et les corrections possibles), les articles excédant le quota de pages additionnelles (`frameContinuationLimit`), les renvois de suite orphelins (`continueTargetMissing`), les problèmes d’étiquettes de figure (`labelAnchorUnknown`, `anchorUnlabelled`, `labelOverflow`, `labelOverlap`), les blocs masqués ou hors zone (`frameCovered`, `frameOutsideArea`), les grilles répétitives surchargées (`repeatOverflow`) et les erreurs de modules (`moduleUnknown`, `moduleAsPage`, `moduleNested`, `moduleNameRejected`). Il affiche enfin une ligne `reflow` par page composée comportant des événements (`--json` expose étapes, propositions et journal de recomposition). Voir [Pages composées › Avertissements](/fr/docs/composed-pages#avertissements) et [Journal de recomposition](/fr/docs/composed-pages#journal-de-recomposition).
+
+Chaque diagnostic précise le fichier, la ligne et la page. Le code de sortie vaut `3` en cas d’erreur (ou au moindre avertissement avec `--strict`).
 
 ### build et --watch
 
@@ -562,13 +377,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build` met le livre en page une fois et écrit chaque sortie que vous indiquez
-(`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`), avec les options de chaque
-commande. `--watch` reste actif : quand un chapitre, la configuration ou une
-image change, le livre est remis en page avec les polices et le moteur toujours
-chargés, en général en une fraction de seconde pour un chapitre, et les sorties
-sont réécrites. Un enregistrement qui casse le livre affiche l’erreur et garde
-les derniers fichiers valides.
+`build` compose le livre en une seule passe et génère simultanément toutes les sorties demandées (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`), en acceptant les options propres à chacune. Avec `--watch`, le processus reste actif : dès qu’un chapitre, la configuration ou une image est enregistré, la mise en page est recalculée avec le moteur et les polices déjà en mémoire (souvent en une fraction de seconde pour un chapitre) et les sorties sont régénérées. Si une modification casse la compilation, l’erreur s’affiche tout en préservant les derniers fichiers valides.
 
 ## Options pour tous les livres
 
@@ -577,80 +386,47 @@ les derniers fichiers valides.
     <tr><th>Option</th><th>Ce qu’elle fait</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>--locale TAG</code></td><td>La langue dans laquelle lire un livre multilingue (<code>es</code>, <code>en</code>, <code>pt-BR</code>…).</td></tr>
-    <tr><td><code>--chapters LIST</code></td><td>Ne met en page que certains chapitres : <code>2</code>, <code>1,3-5</code>, <code>4-</code>. Plus rapide sur un long livre ; leurs pages sont numérotées à partir de leur propre première page.</td></tr>
-    <tr><td><code>--set PATH=VALUE</code></td><td>Modifie un réglage le temps de cette exécution, sous forme de chemin pointé : <code>--set page.dpi=150</code>, <code>--set bodyText.fontFamily=Lora</code>, <code>--set headings.levels.0.italic=true</code>. La valeur est lue comme du JSON quand c’est possible (nombres, true et false, objets), sinon comme du texte. Répétable.</td></tr>
-    <tr><td><code>--config FILE</code></td><td>Une configuration (ou un <code>preset.json</code>) pour des fichiers Markdown isolés, ou fusionnée par-dessus celle d’un livre.</td></tr>
-    <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>Met le livre dans la maquette d’un fichier de maquette (de <code>postext design</code> ou du Sandbox) ou du <code>.postext</code> d’un autre livre, avant <code>--config</code> et <code>--set</code>. <code>--design-parts LISTE</code> n’en prend que certaines parties.</td></tr>
-    <tr><td><code>--composition TAG</code></td><td>Applique les règles de composition de la tradition d’une langue (<code>es</code>, <code>en-US</code>, <code>en-GB</code>, <code>fr</code>, <code>de</code> ; <code>auto</code> : la langue du livre) après <code>--design</code>. Depuis postext 1.80.</td></tr>
-    <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>Fusionne un fichier de mots gardés entiers avec les listes du livre pour cette exécution, après <code>--config</code> et avant <code>--set</code>. Lit les mêmes fichiers qu’Importer dans le Sandbox (<a href="/fr/docs/configuration-language#mots-gardés-entiers">mots gardés entiers</a>) : une simple liste, les blocs <code>{'\\hyphenation{…}'}</code> d’un fichier TeX, ou du JSON. Une simple liste va dans la liste de <code>LANG</code>, ou dans celle de toutes les langues sans langue indiquée ; un objet JSON remplit une liste par langue, et sa clé <code>"*"</code> est celle de toutes les langues. Répétable. Depuis postext 1.81.</td></tr>
-    <tr><td><code>--resources DIR</code>, <code>--fonts DIR</code>, <code>--name TEXT</code></td><td>Images, polices et titre pour des fichiers Markdown isolés.</td></tr>
-    <tr><td><code>--font-dir DIR</code></td><td>Un dossier où chercher les polices que le livre ne porte pas. Répétable.</td></tr>
-    <tr><td><code>--offline</code></td><td>Ne jamais télécharger de polices.</td></tr>
-    <tr><td><code>--cache-dir DIR</code></td><td>L’endroit où sont conservées les polices téléchargées.</td></tr>
-    <tr><td><code>--threads N|auto</code></td><td>Compose les chapitres sur <code>N</code> fils d’exécution (<code>auto</code> : autant que le demandent la longueur du livre et les cœurs de la machine). Les pages sont les mêmes que sur un seul fil, le réglage par défaut. Depuis postext 1.89.</td></tr>
+    <tr><td><code>--locale TAG</code></td><td>Langue dans laquelle lire un livre multilingue (<code>es</code>, <code>en</code>, <code>pt-BR</code>…).</td></tr>
+    <tr><td><code>--chapters LIST</code></td><td>Ne compose que les chapitres indiqués (<code>2</code>, <code>1,3-5</code>, <code>4-</code>). Plus rapide sur un gros ouvrage ; le foliotage repart de la première page de cette sélection.</td></tr>
+    <tr><td><code>--set PATH=VALUE</code></td><td>Surcharge ponctuellement un réglage via son chemin pointé (<code>--set page.dpi=150</code>, <code>--set bodyText.fontFamily=Lora</code>, <code>--set headings.levels.0.italic=true</code>). Valeur interprétée en JSON lorsque c’est possible (nombres, booléens, objets), sinon comme chaîne. Répétable.</td></tr>
+    <tr><td><code>--config FILE</code></td><td>Fournit la configuration (ou un <code>preset.json</code>) à des fichiers Markdown isolés, ou vient surcharger celle d’un livre.</td></tr>
+    <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>Habille le livre avec un fichier de maquette (issu de <code>postext design</code> ou du Sandbox) ou avec la maquette d’un autre <code>.postext</code>, avant <code>--config</code> et <code>--set</code>. <code>--design-parts LISTE</code> ne reprend que les sections citées.</td></tr>
+    <tr><td><code>--composition TAG</code></td><td>Applique les conventions typographiques d’une langue (<code>es</code>, <code>en-US</code>, <code>en-GB</code>, <code>fr</code>, <code>de</code> ; <code>auto</code> pour la langue du livre) après <code>--design</code>. Depuis postext 1.80.</td></tr>
+    <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>Fusionne une liste de mots insécables avec celle du livre après <code>--config</code> et avant <code>--set</code>. Accepte les mêmes formats que l’import du Sandbox (<a href="/fr/docs/configuration-language#mots-gardés-entiers">mots gardés entiers</a>) : liste simple, blocs <code>{'\\hyphenation{…}'}</code> d’un fichier TeX ou JSON. Une liste simple cible <code>LANG</code> (ou toutes les langues si omis) ; un objet JSON alimente chaque langue par clé (<code>"*"</code> pour toutes). Répétable. Depuis postext 1.81.</td></tr>
+    <tr><td><code>--resources DIR</code>, <code>--fonts DIR</code>, <code>--name TEXT</code></td><td>Images, polices et titre destinés à des fichiers Markdown isolés.</td></tr>
+    <tr><td><code>--font-dir DIR</code></td><td>Dossier supplémentaire où rechercher les polices absentes du livre. Répétable.</td></tr>
+    <tr><td><code>--offline</code></td><td>Interdit tout téléchargement de polices.</td></tr>
+    <tr><td><code>--cache-dir DIR</code></td><td>Répertoire de stockage des polices téléchargées.</td></tr>
+    <tr><td><code>--threads N|auto</code></td><td>Compose les chapitres sur <code>N</code> fils d’exécution (<code>auto</code> ajuste selon la taille du livre et les cœurs disponibles), avec un foliotage identique à l’exécution monofil par défaut. Depuis postext 1.89.</td></tr>
   </tbody>
 </table>
 
-Et pour toutes les commandes : `--json`, `--quiet` (`-q`, erreurs seulement),
-`--verbose` (progression et tous les avertissements), `--no-color`, `--help`
-(`-h`), `--version` (`-v`).
+Options communes à toutes les commandes : `--json`, `--quiet` (`-q`, erreurs seules), `--verbose` (progression et avertissements complets), `--no-color`, `--help` (`-h`), `--version` (`-v`).
 
 ## Polices
 
-Un livre qui contient ses polices (un paquet, ou `--fonts` avec des fichiers
-Markdown isolés) est composé avec elles et rien d’autre. Pour chaque famille
-qu’indique la configuration et que le livre ne contient pas, `postext` cherche,
-dans l’ordre :
+Lorsqu’un livre embarque ses propres polices (dans un paquet `.postext` ou via `--fonts` avec du Markdown isolé), le moteur compose exclusivement avec elles. Pour toute famille demandée par la configuration mais absente du livre, `postext` procède dans cet ordre :
 
-1. dans les dossiers donnés avec `--font-dir` ;
-2. parmi les caractères compilés dans l’exécutable : EB Garamond et Open Sans,
-   les valeurs par défaut du moteur ;
-3. dans le cache de téléchargement ;
-4. sur [Google Fonts](https://fonts.google.com), qui fournit des fichiers
-   TrueType statiques complets, ou sur [Fontsource](https://fontsource.org)
-   pour une famille que Google Fonts n’a pas (Commit Mono, FiraGO) ; ils sont
-   conservés dans le cache, de sorte qu’une famille n’est téléchargée qu’une
-   fois.
+1. exploration des dossiers fournis via `--font-dir` ;
+2. utilisation des fontes intégrées à l’exécutable : EB Garamond et Open Sans, polices par défaut du moteur ;
+3. consultation du cache local de téléchargement ;
+4. téléchargement sur [Google Fonts](https://fonts.google.com) (fichiers TrueType statiques complets) ou sur [Fontsource](https://fontsource.org) pour les familles absentes de Google Fonts (Commit Mono, FiraGO), avec mise en cache afin qu’une même famille ne soit récupérée qu’une seule fois.
 
-Une graisse qu’une famille ne fournit pas est composée dans le caractère qu’un
-navigateur choisirait à sa place (correspondance des polices CSS : les plus
-grasses d’abord au-dessus de 500, les plus maigres d’abord en dessous de 400 ;
-une graisse 600 d’une famille qui a un 400 et un 700 est donc son 700, tout
-comme une graisse 550), et une inclinaison qu’elle ne fournit pas dans son
-romain, chacun tel quel, dans les images de pages comme dans le PDF : un
-caractère de titrage à une seule graisse garde ses propres lettres pour un
-gras, et une famille droite pour un italique.
+Si une graisse précise fait défaut dans une famille, le moteur applique la règle de correspondance CSS des navigateurs : priorité aux graisses supérieures au-dessus de 500, aux graisses inférieures en dessous de 400 (ainsi, une graisse 600 ou 550 dans une famille dotée du 400 et du 700 bascule sur le 700). De même, un italique absent retombe sur le romain. Ce comportement est identique en image et en PDF : un caractère de titrage à graisse unique reste intact en gras, et une famille sans italique conserve ses formes droites.
 
-Les graisses qu’indique la configuration sont celles qui sont récupérées : le
-normal, le gras et leurs italiques pour chaque famille, et toute autre graisse
-qu’un réglage indique, y compris celle du gras (`bodyText.boldFontWeight: 600`
-demande le caractère 600). Quand une graisse que la famille fournit n’a pas pu
-être chargée (hors ligne sans fichier en cache, un téléchargement qui a échoué,
-un dossier de polices sans le fichier), le texte est composé dans le caractère
-de la famille qui le remplace selon la même règle, et `postext check` le liste
-comme avertissement `fontFallback` : ses lignes peuvent se couper autrement que dans le Sandbox.
+Le moteur récupère toutes les graisses demandées par la configuration : romain, gras et leurs italiques pour chaque famille, plus toute graisse explicite (par exemple `bodyText.boldFontWeight: 600`). Si une graisse attendue ne peut être chargée (mode hors ligne sans cache, échec réseau, fichier absent du dossier), la fonte de substitution prend le relais selon la même règle et `postext check` émet un avertissement `fontFallback`, signalant que les coupures de ligne peuvent différer du Sandbox.
 
-Un caractère pour lequel une police n’a pas de glyphe est dessiné avec une autre police. `postext check` lit la table `cmap` de chaque police qu’il charge et liste ces caractères une fois par police pour tout le livre, en avertissement `glyphFallback` ; avec `--json`, son `data` porte les caractères et leur nombre.
+Tout caractère absent de la police active est dessiné avec une fonte de secours. `postext check` inspecte la table `cmap` de chaque fonte chargée et recense ces caractères une fois par police pour tout l’ouvrage sous l’avertissement `glyphFallback` (avec `--json`, le champ `data` détaille les caractères concernés et leur fréquence).
 
-Le cache est `~/.cache/postext` (`%LOCALAPPDATA%\postext\cache` sous
-Windows) ; `POSTEXT_CACHE_DIR` ou `--cache-dir` le déplace. `--offline` saute
-le téléchargement. Une famille introuvable est composée en EB Garamond sous son
-propre nom, pour que la mise en page et le PDF restent d’accord, et un
-avertissement `missingFont` la signale. `postext info` indique d’où vient chaque
-famille.
+Le cache réside par défaut dans `~/.cache/postext` (`%LOCALAPPDATA%\postext\cache` sous Windows), emplacement modifiable par `POSTEXT_CACHE_DIR` ou `--cache-dir`. `--offline` bloque tout accès réseau. Une famille introuvable bascule sur EB Garamond tout en conservant son nom dans le PDF afin de maintenir l’accord entre mise en page et fichier final, et déclenche un avertissement `missingFont`. `postext info` indique l’origine exacte de chaque famille.
 
-Un paquet qui laisse de côté les fichiers d’une famille sous licence peut lui associer une famille libre de chasse proche (`fallback` dans les `fonts` du manifeste, depuis postext 1.42). `postext` cherche alors cette famille par les étapes ci-dessus et compose les fontes que le livre n’incorpore pas avec les fontes de même graisse et de même inclinaison de cette famille, sous le nom de la famille sous licence : la mise en page ressemble à celle obtenue avec les fichiers et `postext check` ne signale aucun `missingFont` pour elle. Une famille que le livre n’incorpore qu’en partie ne prend au `fallback` que l’inclinaison dont elle n’a aucun fichier. Le PDF incorpore la fonte libre.
+Lorsqu’un paquet omet les fichiers d’une famille commerciale, il peut lui associer une famille libre de chasse voisine via `fallback` dans l’entrée `fonts` du manifeste (depuis postext 1.42). `postext` recherche alors cette famille de secours selon les étapes ci-dessus et substitue chaque graisse et inclinaison manquantes sous le nom de la famille sous licence : la composition reste proche de l’original, le PDF embarque la fonte libre et `postext check` n’émet pas de `missingFont`. Si le livre n’embarque qu’une partie des styles, seul le style absent puise dans le `fallback`.
 
 ## Pour les scripts et les agents
 
-La ligne de commande est conçue pour être pilotée par d’autres programmes, y
-compris des agents de programmation.
+La ligne de commande est taillée pour l’automatisation et l’intégration dans des agents de programmation.
 
-- **`--json`** affiche un objet JSON sur la sortie standard à la fin de la
-  commande ; tous les messages vont sur la sortie d’erreur. Le rapport liste ce
-  qui a été écrit, les pages, chaque avertissement avec sa source et la durée
-  de chaque étape (en millisecondes) :
+- **`--json`** imprime un objet JSON unique sur la sortie standard en fin d’exécution, tandis que tous les journaux partent sur la sortie d’erreur. Ce rapport détaille les fichiers produits, le nombre de pages, les diagnostics localisés et les temps d’exécution étape par étape (en millisecondes) :
 
 ```json
 {
@@ -673,33 +449,16 @@ compris des agents de programmation.
 }
 ```
 
-- **Codes de sortie** : `0` terminé, `1` échec, `2` mauvaise utilisation (une
-  option inconnue, une entrée manquante), `3` `check` a trouvé des erreurs (ou
-  des avertissements avec `--strict`), ou `import-docx` a laissé de côté une correction Word.
-- **Aucune question.** Il n’attend jamais de saisie ; un dossier qui n’est pas
-  vide est refusé au lieu de donner lieu à une question.
-- **Sortie standard** : `-o -` y écrit un PDF, une image ou un paquet, à
-  transmettre par un tube.
-- **Vitesse.** L’exécutable démarre en quelques centièmes de seconde. Un livre
-  court devient un PDF ou une image de page en bien moins d’une seconde ; un
-  long prend le temps que prend sa mise en page (un roman illustré de
-  140 pages, une dizaine de secondes). Pour regarder quelques pages d’un long
-  livre, combinez `--chapters` avec `image` ou `images --pages`. Pour
-  travailler sur un livre au fil de nombreuses modifications, laissez tourner
-  `postext build --watch` et lisez ses sorties.
+- **Codes de sortie** : `0` succès, `1` erreur d’exécution, `2` erreur de syntaxe (option inconnue, entrée introuvable), `3` problèmes détectés par `check` (ou avertissements avec `--strict`), ou correction Word non appliquée par `import-docx`.
+- **Aucune interaction.** La CLI ne demande jamais de saisie au clavier : par exemple, `unpack` échoue proprement devant un dossier non vide au lieu d’attendre une confirmation.
+- **Sortie standard** : `-o -` écrit directement un PDF, une image ou un paquet vers un tube Unix.
+- **Réactivité.** Le binaire démarre en quelques centièmes de seconde. Un ouvrage court se compile en bien moins d’une seconde ; un livre plus dense prend le temps de sa composition (environ dix secondes pour un roman illustré de 140 pages). Pour contrôler rapidement quelques pages d’un long manuscrit, combinez `--chapters` avec `image` ou `images --pages`. Lors de retouches successives, laissez tourner `postext build --watch` en tâche de fond.
 
-Le [skill pour agents](/fr/docs/skill) utilise la ligne de commande pour rendre
-les pages sur lesquelles il travaille et pour vérifier un portage.
+Le [skill pour agents](/fr/docs/skill) s’appuie sur cette ligne de commande pour composer les pages en cours de portage et en auditer le rendu.
 
 ## Python
 
-`pip install postext` fait de la ligne de commande une bibliothèque Python. Le
-paquet est en Python pur, sans dépendances, et sa version est celle de
-postext. La première fois qu’il lance une commande, il télécharge l’exécutable
-de votre système depuis la GitHub Release de cette version, le vérifie avec
-`SHA256SUMS` et le garde dans le cache décrit plus haut, sous
-`bin/<version>/`. Si `POSTEXT_BIN` désigne un exécutable que vous avez déjà
-(Homebrew, Scoop ou votre propre compilation), rien n’est téléchargé.
+`pip install postext` transforme la ligne de commande en bibliothèque Python pure, sans aucune dépendance externe et alignée sur la version de Postext. Au premier appel, le paquet télécharge l’exécutable correspondant à votre système depuis la GitHub Release associée, vérifie sa somme `SHA256SUMS` et le stocke dans le cache sous `bin/<version>/`. Si `POSTEXT_BIN` pointe déjà vers un binaire local (Homebrew, Scoop ou compilation maison), aucun téléchargement n’a lieu.
 
 ```python
 import postext
@@ -712,42 +471,17 @@ for warning in report.warnings:
 pdf = postext.pdf_bytes(open("book.postext", "rb").read())
 ```
 
-- **Une fonction par commande** : `pdf`, `html`, `epub`, `image`, `images`,
-  `docx`, `idml`, `import_docx`, `import_idml`, `design`, `pack`, `unpack`,
-  `info`, `check` et `build`. Les options gardent leur nom, avec des tirets bas
-  (`color_space`, `font_dirs`, `dry_run`). `set` prend un dictionnaire,
-  `config` un fichier ou un dictionnaire, `chapters` un nombre, une liste, un
-  `range` ou `"1,3-5"`. Toute fonction qui lit un livre accepte `design=`, un
-  fichier de maquette en chemin ou en octets, `design_parts=`, une liste ou
-  `"page,text"`, et `composition=`, une étiquette de langue ou `"auto"`.
-- **Des rapports en objets.** Chaque fonction lance sa commande avec `--json`
-  et renvoie le rapport : `outputs`, `pages`, `timings` et `warnings`, chaque
-  avertissement étant un `Diagnostic` avec `kind`, `severity`, `message`, `at`
-  et `page`. `info` y ajoute `chapters`, `resources` et `fonts` ; `check`,
-  `passed`, `error_count` et `warning_count` ; `design`, `name` et `parts` ;
-  `import_idml`, `layout`, `reason`, `chapters`, `quality`, `fonts`,
-  `missing_links` et `package`.
-- **Des erreurs en exceptions.** Un échec lève `PostextError`, une option
-  erronée `UsageError`. Quand `check` trouve des erreurs, il lève
-  `ProblemsFound`, dont le `report` les énumère ; avec
-  `raise_on_problems=False`, il renvoie le rapport.
-- **Des octets.** Un livre peut être donné sous forme des octets d’un paquet
-  `.postext`. Avec `out="-"`, le fichier revient dans `report.content` ;
-  `pdf_bytes`, `html_bytes`, `epub_bytes`, `image_bytes`, `docx_bytes`,
-  `idml_bytes`, `pack_bytes` et `design_bytes` le renvoient directement.
-- `postext.Postext(binary, cwd=…, timeout=…)` utilise un exécutable donné, et
-  `python -m postext …` est la ligne de commande elle-même.
+- **Une fonction par commande** : `pdf`, `html`, `epub`, `image`, `images`, `docx`, `idml`, `import_docx`, `import_idml`, `design`, `pack`, `unpack`, `info`, `check` et `build`. Les options utilisent des tirets bas (`color_space`, `font_dirs`, `dry_run`). `set` prend un dictionnaire, `config` un chemin ou un dictionnaire, `chapters` un entier, une liste, un `range` ou `"1,3-5"`. Toute fonction lisant un livre accepte `design=` (chemin ou octets), `design_parts=` (liste ou `"page,text"`) et `composition=` (étiquette de langue ou `"auto"`).
+- **Des rapports structurés.** Chaque appel exécute la commande avec `--json` et renvoie l’objet correspondant : `outputs`, `pages`, `timings` et `warnings` (chaque avertissement étant un `Diagnostic` doté de `kind`, `severity`, `message`, `at` et `page`). `info` y ajoute `chapters`, `resources` et `fonts` ; `check`, `passed`, `error_count` et `warning_count` ; `design`, `name` et `parts` ; `import_idml`, `layout`, `reason`, `chapters`, `quality`, `fonts`, `missing_links` et `package`.
+- **Des exceptions explicites.** Un échec lève `PostextError`, une option invalide `UsageError`. Quand `check` relève des erreurs, il lève `ProblemsFound` avec le bilan complet dans `report` (`raise_on_problems=False` permet de recevoir ce rapport directement).
+- **Travail en mémoire.** Un livre peut être transmis directement sous forme d’octets d’un paquet `.postext`. Avec `out="-"`, la sortie revient dans `report.content` ; `pdf_bytes`, `html_bytes`, `epub_bytes`, `image_bytes`, `docx_bytes`, `idml_bytes`, `pack_bytes` et `design_bytes` renvoient directement les octets générés.
+- `postext.Postext(binary, cwd=…, timeout=…)` permet de cibler un exécutable précis, et `python -m postext …` expose la CLI complète.
 
-Chaque appel relance l’exécutable. Le [README](https://github.com/drnachio/postext/tree/main/packages/postext-python) du paquet
-liste toutes les options.
+Chaque appel lance un sous-processus dédié. Le [README](https://github.com/drnachio/postext/tree/main/packages/postext-python) du paquet recense l’ensemble des options.
 
 ## Rust
 
-`cargo add postext` fait de même en Rust. La version du crate est celle de
-postext ; il télécharge le même exécutable dans le même dossier de cache à la
-première utilisation (jamais à la compilation, si bien que les compilations
-hors ligne fonctionnent) et lit aussi `POSTEXT_BIN` : le paquet Python et le
-crate Rust partagent ainsi un seul téléchargement sur une même machine.
+`cargo add postext` offre le même accès idiomatique en Rust. Le crate suit le numéro de version de Postext, télécharge au premier appel l’exécutable dans le même dossier de cache (jamais pendant `cargo build`, préservant ainsi les compilations hors ligne) et respecte aussi `POSTEXT_BIN` — permettant aux projets Python et Rust d’une même machine de partager un unique binaire.
 
 ```rust
 let report = postext::pdf("book.postext").out("book.pdf").set("page.dpi", 300).locale("es").run()?;
@@ -759,40 +493,20 @@ for warning in &report.warnings {
 let pdf = postext::pdf(std::fs::read("book.postext")?).bytes()?;
 ```
 
-- **Un constructeur par commande** : `pdf`, `html`, `epub`, `image`,
-  `images`, `docx`, `idml`, `import_docx`, `import_idml`, `design`, `pack`,
-  `unpack`, `info`, `check` et `build`. Les options sont des méthodes aux mêmes
-  noms, avec des tirets bas (`color_space`, `font_dir`, `dry_run`). `set`
-  accepte toute valeur JSON, `config_json` une `serde_json::Value`, `chapters`
-  un nombre, un intervalle, une liste ou `"1,3-5"`. `run()` renvoie le rapport
-  et `bytes()` le fichier.
-- **Des rapports typés** : `Report` avec `outputs`, `pages`, `timings` et
-  `warnings`, et `InfoReport`, `CheckReport`, `DesignReport` et
-  `ImportIdmlReport` avec les champs de leurs commandes ; `raw` garde le JSON
-  entier.
-- **Un seul type d'erreur** : `postext::Error` vaut `Failed`, `Usage`,
-  `ProblemsFound` (avec le rapport ; `allow_problems()` le renvoie à la place),
-  `BinaryNotFound`, `InvalidArgument`, `Timeout` ou `Io`.
-- `postext::Postext::with_binary(chemin)` utilise un exécutable donné, avec
-  son propre dossier, son environnement et son délai. Sans la fonctionnalité
-  `download`, active par défaut, le crate ne télécharge jamais rien.
+- **Un constructeur par commande** : `pdf`, `html`, `epub`, `image`, `images`, `docx`, `idml`, `import_docx`, `import_idml`, `design`, `pack`, `unpack`, `info`, `check` et `build`. Les options deviennent des méthodes en snake_case (`color_space`, `font_dir`, `dry_run`). `set` accepte toute valeur sérialisable en JSON, `config_json` une `serde_json::Value`, `chapters` un entier, un intervalle, une tranche ou `"1,3-5"`. `run()` retourne le rapport et `bytes()` la sortie brute.
+- **Des rapports typés** : `Report` (`outputs`, `pages`, `timings`, `warnings`), complété par `InfoReport`, `CheckReport`, `DesignReport` et `ImportIdmlReport` pour leurs commandes respectives ; `raw` conserve le JSON intégral.
+- **Un type d’erreur unifié** : `postext::Error` couvre `Failed`, `Usage`, `ProblemsFound` (portant le rapport, que `allow_problems()` permet de récupérer sans erreur), `BinaryNotFound`, `InvalidArgument`, `Timeout` et `Io`.
+- `postext::Postext::with_binary(chemin)` cible un exécutable particulier avec son répertoire de travail, son environnement et son délai d’attente. Désactiver la feature `download` (active par défaut) garantit qu’aucun téléchargement n’est jamais déclenché.
 
-Le [README](https://github.com/drnachio/postext/tree/main/packages/postext-rust)
-du crate et sa [documentation d'API](https://docs.rs/postext) détaillent toutes
-les options.
+Le [README](https://github.com/drnachio/postext/tree/main/packages/postext-rust) du crate et sa [documentation d’API](https://docs.rs/postext) détaillent toutes les méthodes.
 
 ## Comment elle est faite
 
-La ligne de commande est le paquet `postext-cli` du
+La ligne de commande correspond au paquet `postext-cli` du
 [dépôt](https://github.com/drnachio/postext/tree/main/packages/postext-cli).
-[Bun](https://bun.sh) le compile, avec le moteur et ses générateurs, en un
-exécutable par système, et [Skia](https://skia.org) (via `@napi-rs/canvas`)
-mesure et peint le texte, comme le fait le canvas du navigateur dans le Sandbox. Une image SVG qui contient une image matricielle (un PNG ou un JPEG incorporé en URI de données, comme l’écrit `pdftocairo -svg` pour un dessin découpé dans un PDF) est dessinée par [resvg](https://github.com/linebender/resvg) à la place, parce que le moteur de rendu SVG de Skia omet ces images. À
-chaque version, les exécutables sont construits, lancés sous Linux, Alpine,
-macOS et Windows, et joints à la GitHub Release ; npm reçoit `postext-cli` et
-un paquet `postext-cli-<system>` par exécutable.
+[Bun](https://bun.sh) le compile avec le moteur de composition et ses générateurs en un binaire autonome par plateforme, tandis que [Skia](https://skia.org) (via `@napi-rs/canvas`) assure la mesure des glyphes et le rendu graphique à l’identique du canvas navigateur du Sandbox. Lorsqu’un SVG embarque une image matricielle (PNG ou JPEG encodé en URI de données, tel qu’en produit `pdftocairo -svg` pour des illustrations détourées), [resvg](https://github.com/linebender/resvg) prend le relais car le moteur SVG de Skia ignore ces images intégrées. À chaque sortie de version, les binaires sont compilés, testés sur Linux, Alpine, macOS et Windows et publiés sur la GitHub Release ; npm reçoit `postext-cli` accompagné d’un paquet `postext-cli-<system>` par architecture.
 
-Pour le lancer depuis une copie du dépôt :
+Pour exécuter ou compiler la CLI depuis une copie locale du dépôt :
 
 ```bash
 pnpm install
@@ -800,29 +514,11 @@ pnpm --filter postext-cli start pdf book.postext
 pnpm --filter postext-cli build:bin --current
 ```
 
-La première commande le lance depuis ses sources ; la seconde écrit
-l’exécutable de cet ordinateur dans `packages/postext-cli/bin/`.
+La première commande lance l’outil directement depuis les sources ; la seconde compile l’exécutable natif de votre machine dans `packages/postext-cli/bin/`.
 
 ## Différences avec le Sandbox
 
-- **Le HTML** est la mise en page imprimée montrée à la taille de l’écran.
-  L’onglet HTML du Sandbox recompose le texte pour la fenêtre.
-- **`--chapters`** met en page les chapitres isolément : leur numérotation des
-  pages recommence, là où le Sandbox poursuit la numérotation du livre.
-- **Les polices** viennent du livre, de vos dossiers, de l’exécutable, de
-  Google Fonts ou de Fontsource (pour une famille que Google Fonts n’a pas),
-  jamais des polices installées sur l’ordinateur : un livre sort donc
-  identique sur toutes les machines.
-- **La langue du texte** est celle du document dans un navigateur
-  (`bodyText.shapingLanguage: 'document'`, la valeur par défaut depuis
-  postext 1.30). Le canvas de Skia accepte une langue mais met en forme sans en
-  tenir compte : la ligne de commande mesure donc les formes de la langue par
-  défaut de chaque police et met toujours ses livres en page avec
-  `shapingLanguage: 'host'`, quoi que dise la configuration ; son PDF et ses
-  images peignent ces mêmes formes. Un livre dont le caractère a des formes
-  pour une langue (un `l·l` catalan, un `fi` turc, les chiffres d’un caractère
-  chinois dans un livre anglais) est composé ici avec les formes par défaut. Ce
-  que `'document'` mesure autrement (les parties d’un mot coupé en fin de
-  ligne, un mot de droite à gauche, un texte de maquette) est mesuré ici comme
-  le mesure `'host'` : une ligne peut donc se couper sur un autre mot que dans
-  le Sandbox.
+- **Le HTML** reproduit ici les pages composées pour l’impression à l’échelle de l’écran, là où l’aperçu HTML du Sandbox recompose librement le texte selon la largeur de la fenêtre.
+- **`--chapters`** compose isolément les chapitres sélectionnés et réinitialise leur foliotage à partir de leur première page, alors que le Sandbox conserve la numérotation continue de tout le livre.
+- **Les polices** proviennent exclusivement du livre, de vos dossiers locaux, du binaire, de Google Fonts ou de Fontsource — jamais des polices installées sur le système d’exploitation — afin de garantir un rendu strictement reproductible d’une machine à l’autre.
+- **La langue de mise en forme (`shapingLanguage`)** suit dans le navigateur la langue déclarée du document (`bodyText.shapingLanguage: 'document'`, par défaut depuis postext 1.30). Bien que Skia accepte un code de langue, il ne l’exploite pas lors de la mise en forme des glyphes : la ligne de commande mesure donc toujours les variantes par défaut de chaque fonte (`shapingLanguage: 'host'`), quel que soit le réglage configuré, et son PDF comme ses images reflètent fidèlement ce choix. Les cas sensibles à la langue (comme le `l·l` catalan, le `fi` turc ou les chiffres d’une fonte chinoise dans un texte anglais) emploient donc les glyphes par défaut de la police, ce qui peut parfois déplacer légèrement une coupure de ligne par rapport au Sandbox.

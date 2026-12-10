@@ -3,18 +3,18 @@
 export const metadata = {
   title: '集成：页面编辑器',
   sidebarTitle: '页面编辑器',
-  description: 'postext-viewer为保存Markdown的宿主系统提供的页面编辑器：createPageEditor及其选项、事件和方法，React组件PageEditor，撤销历史（createHistory、groupOf），先行排版的按键（createLayoutAhead、ahead、setDocument的绘制区域），在change时保存、在layout时写入网页，书的各章，以及测得的耗时',
+  description: '将 Postext 页面查看器变为可实时编辑的 Markdown 排版编辑器：createPageEditor 选项与方法、React 组件 PageEditor、撤销历史、主线程先行排版、保存策略、分章图书与实测按键耗时',
   lang: 'zh',
   lastUpdated: '2026-12-08',
   readingTime: '18分钟',
   order: 66,
   parent: 'integration',
-  plainSummary: "本页写给开发者。它介绍一个现成的编辑器，让人在另一个程序里直接在书页上写字。程序把一章的文字和它的设计交给编辑器，每按一个键都拿回新的文字，存到自己保管文档的地方。编辑器还能撤销和重做修改，大多数字母在屏幕的下一帧之前就出现在页面上。本页最后列出了每种按键测得的耗时。",
+  plainSummary: "本页面向将 Postext 集成到自身应用中的开发者，如果你的应用以 Markdown 存储书籍章节，可直接借助现成编辑器让作者直接在排好版的书页上点击输入。你只需传入一章的 Markdown 和版式配置，每次按键后编辑器都会返回更新后的文本，方便应用按自己的方式保存。内置的撤销重做历史和主线程先行排版机制，让绝大多数输入字符在下一帧屏幕刷新前就能呈现在页面上。文末还附有不同篇幅与版式章节的实测按键耗时，供性能规划参考。",
 };
 
 # 页面编辑器
 
-**`createPageEditor`把页面查看器变成一章Markdown的编辑器：用户在页面上写字，编辑器在每次按键之后重新排版，并告诉宿主系统文字变成了什么。**
+**`createPageEditor` 能把页面查看器直接变成实时排版的 Markdown 编辑器：作者在排好的书页上点击写字，编辑器在每次按键后自动重排，并把最新文本交还给你的应用**。
 
 ```sh
 npm install postext postext-viewer
@@ -29,18 +29,18 @@ const editor = await createPageEditor(document.getElementById('pages'), {
   fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
 });
 
-editor.on('change', ({ markdown }) => store.keep(markdown)); // 宿主系统自己的存储
+editor.on('change', ({ markdown }) => store.keep(markdown)); // 写入宿主应用自己的存储
 ```
 
-对文档就是Markdown的宿主系统来说，这已经是一个完整的编辑器：点在哪里，光标就在哪里，方向键、打字、Enter、Backspace、重音字符和输入法、剪贴板、粗体和斜体、撤销和重做都有，排版在worker中完成。它底下是[在页面上编辑](/zh/docs/integration-editing)介绍的那些部件：带`editable`的查看器、`applyEdit`、历史记录，以及`postext`的`createLayoutAhead`。
+只要你的文档本身就是以 Markdown 保存的，这几行代码就已经搭建起一套完整可用的页面编辑器：点击定位光标、方向键移动、打字、Enter 换行、Backspace 删除、重音符号与输入法组字、剪贴板复制粘贴、粗体与斜体快捷键、撤销与重做一应俱全，而且排版工作默认在后台 Web Worker 中执行。它底层组合了[在页面上编辑](/zh/docs/integration-editing)介绍的基础模块：启用了 `editable` 的查看器、`applyEdit`、撤销历史栈，以及 `postext` 的 `createLayoutAhead`。
 
 <CodePenExample name="page-editor" title="Postext · 在页面上写字" description="在页面上点一下就能写：用postext-viewer在一章的Markdown上搭起的页面编辑器。" height={640} />
 
 ## 创建编辑器
 
-`createPageEditor(element, options)`返回一个给出编辑器的promise。在这段时间里，它在页面上和自己的worker中加载字体（给了`layout`时除外），用编辑用排版（`editing: true`）排出这一章，并在`element`里建立一个带`editable`的查看器。字体或第一次排版失败时，promise被拒绝，编辑器启动的worker也随之结束。
+调用 `createPageEditor(element, options)` 会返回一个解析为编辑器实例的 Promise。在就绪之前，它会先在页面主线程和内部 worker 中加载字体（除非你自行传入了 `layout` 函数），随后使用编辑态排版（`editing: true`）排出这一章，并在 `element` 中挂载一个启用了 `editable` 的查看器。如果字体加载或首次排版失败，Promise 会被拒绝，编辑器自建的 worker 也会自动终止。
 
-查看器会填满它的容器，所以容器需要有自己的高度（固定高度，或者flex、grid中的一条轨道）。查看器的样式和任何查看器一样提供（[页面查看器](/zh/docs/integration-viewer#外观)）。
+由于查看器会撑满父容器，请务必为 `element` 指定明确的高度（固定像素高度，或者 flex / grid 布局中的轨道高度）。样式表的引入方式与普通查看器一致，参见[页面查看器](/zh/docs/integration-viewer#外观)。
 
 <table>
   <thead>
@@ -54,124 +54,124 @@ editor.on('change', ({ markdown }) => store.keep(markdown)); // 宿主系统自�
     <tr>
       <td><code>markdown</code></td>
       <td>必填</td>
-      <td>这一章的Markdown。</td>
+      <td>本章的初始 Markdown 文本。</td>
     </tr>
     <tr>
       <td><code>config</code></td>
       <td>必填</td>
-      <td>这一章的设计。</td>
+      <td>本章的版式设计配置。</td>
     </tr>
     <tr>
       <td><code>resources</code></td>
       <td>无</td>
-      <td>它的图片和表格，和<code>buildDocument</code>一样。</td>
+      <td>本章引用的插图与表格资源，格式与 <code>buildDocument</code> 相同。</td>
     </tr>
     <tr>
       <td><code>fonts</code></td>
       <td>无</td>
-      <td><code>postext</code>中<code>prepareFonts</code>的选项：一个<code>resolve</code>，给出页面上没有声明的那些字面的文件，以及要额外加载的<code>faces</code>。编辑器在第一次排版之前和<code>setConfig</code>之后，在页面上加载它们并发给自己的worker；打出此前文字里没有的字符时，它会再加载一次（这个字符的字面可能在同一字体族的另一个文件里）。设了<code>layout</code>时不使用。</td>
+      <td>透传给 <code>postext</code> 中 <code>prepareFonts</code> 的选项：包括用于定位未声明字面的 <code>resolve</code> 回调，以及需要额外加载的 <code>faces</code>。编辑器会在首次排版前和每次调用 <code>setConfig</code> 后在页面中加载字体并传给 worker；当用户输入本章此前未出现过的字符时，也会再次检查加载（该字符可能位于同一字体族的另一个分片文件中）。若提供了自定义 <code>layout</code> 函数，则忽略此选项。</td>
     </tr>
     <tr>
       <td><code>worker</code></td>
-      <td>由编辑器启动一个</td>
-      <td>宿主系统已经在运行的排版worker（<code>postext/worker</code>的<code>createLayoutWorker</code>）。编辑器自己的worker由<code>destroy()</code>结束；宿主系统的worker则继续运行。</td>
+      <td>由编辑器自行启动</td>
+      <td>复用宿主应用已创建的排版 worker（来自 <code>postext/worker</code> 的 <code>createLayoutWorker</code>）。调用 <code>destroy()</code> 时会终止编辑器自建的 worker，但会保留宿主传入的 worker 继续运行。</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td>无</td>
-      <td><code>(content, config) =&gt; document</code>，或者一个给出文档的promise：用宿主系统自己的排版代替worker。<code>content</code>是<code>&#123; markdown, resources, editing: true &#125;</code>。立刻给出的文档会立刻显示。</td>
+      <td><code>(content, config) =&gt; document</code>（同步或返回 Promise）：用宿主应用自己的排版函数替代内置 worker。其中 <code>content</code> 为 <code>&#123; markdown, resources, editing: true &#125;</code>。若同步返回文档，页面会立即渲染。</td>
     </tr>
     <tr>
       <td><code>ahead</code></td>
       <td><code>true</code></td>
-      <td>设为<code>false</code>时，每个按键都等自己的排版。见<a href="#先行排版">先行排版</a>。</td>
+      <td>设为 <code>false</code> 可关闭主线程先行排版，让每次按键都等待完整 worker 排版结果。详见<a href="#先行排版">先行排版</a>。</td>
     </tr>
     <tr>
       <td><code>viewer</code></td>
       <td>无</td>
-      <td>给查看器的选项（缩放、标签、图层、<code>spread</code>、<code>composition</code>、<code>inputSurface</code>……），不含<code>document</code>、<code>markdown</code>、<code>editable</code>和<code>controlledSelection</code>，这几个归编辑器管。</td>
+      <td>透传给底层查看器的选项（缩放、标签、图层、<code>spread</code>、<code>composition</code>、<code>inputSurface</code> 等），但不能包含 <code>document</code>、<code>markdown</code>、<code>editable</code> 和 <code>controlledSelection</code>，这几项由编辑器全权管理。</td>
     </tr>
     <tr>
       <td><code>syntax</code></td>
       <td><code>'text'</code></td>
-      <td><code>applyEdit</code>怎样读取打出和粘贴的文字：当作文字，在Markdown会读成语法的地方转义；或者当作Markdown（<code>'markdown'</code>）。</td>
+      <td>控制 <code>applyEdit</code> 如何解释输入和粘贴的文本：默认 <code>'text'</code> 会自动转义 Markdown 语法字符，设为 <code>'markdown'</code> 则按原样保留语法。</td>
     </tr>
     <tr>
       <td><code>parse</code></td>
       <td>无</td>
-      <td>排版读取Markdown时与默认值不同的地方（即<code>applyEdit</code>的<code>parse</code>）。</td>
+      <td>当排版采用了非默认的 Markdown 解析选项时，透传给 <code>applyEdit</code> 的 <code>parse</code> 参数。</td>
     </tr>
     <tr>
       <td><code>onEdit</code></td>
       <td>无</td>
-      <td>在每次修改（包括撤销和重做）应用之前收到它；对它调用<code>preventDefault()</code>就拒绝这次修改，文字保持原样。</td>
+      <td>每次编辑生效前（含撤销与重做）触发的拦截器；在回调中调用 <code>preventDefault()</code> 可取消本次修改，保持文本原样。</td>
     </tr>
     <tr>
       <td><code>historyGroupMs</code></td>
       <td>1000</td>
-      <td>一串连续的打字或删除仍算作撤销的同一步时，允许的最长停顿，单位为ms。见<a href="#历史记录">历史记录</a>。</td>
+      <td>连续输入或删除仍合并为同一步撤销记录的最长停顿毫秒数。详见<a href="#历史记录">历史记录</a>。</td>
     </tr>
     <tr>
       <td><code>historyLimit</code></td>
       <td>500</td>
-      <td>保留的撤销步数；最早的先被丢弃。</td>
+      <td>最多保留的撤销步数；超出上限后，最早的记录会被丢弃。</td>
     </tr>
   </tbody>
 </table>
 
-编辑器的句柄：
+编辑器实例暴露以下属性与方法：
 
 <table>
   <thead>
     <tr>
       <th>成员</th>
-      <th>内容</th>
+      <th>说明</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>viewer</code></td>
-      <td>页面所在的查看器：它的缩放、图层、标记和事件。它自己的<code>caret</code>位于页面所显示的文字中，可能落后一次修改。</td>
+      <td>底层的 <code>postext-viewer</code> 实例，用于控制缩放、图层、标记和事件。注意 <code>viewer.caret</code> 反映的是当前已绘制页面的状态，在快速打字、worker 尚在排版途中时可能会比 <code>editor.selection</code> 滞后一两次修改。</td>
     </tr>
     <tr>
       <td><code>markdown</code></td>
-      <td>文字现在的样子。</td>
+      <td>当前的最新 Markdown 字符串。</td>
     </tr>
     <tr>
       <td><code>selection</code></td>
-      <td><code>markdown</code>中的选区，<code>&#123; anchor, focus, affinity &#125;</code>；在用户或宿主系统放下光标之前为null。</td>
+      <td><code>markdown</code> 中的当前选区 <code>&#123; anchor, focus, affinity &#125;</code>；在用户或代码放置光标之前为 <code>null</code>。</td>
     </tr>
     <tr>
       <td><code>canUndo</code>、<code>canRedo</code></td>
-      <td>是否有可撤销或可重做的一步。</td>
+      <td>布尔值，指示当前是否可执行撤销或重做。</td>
     </tr>
     <tr>
       <td><code>apply(edit)</code></td>
-      <td>像用户亲手做出一样应用一次修改：<code>&#123; inputType, range?, text?, dataTransfer? &#125;</code>。没有<code>range</code>时作用于选区。什么也没改变，或者既没有范围也没有选区时，返回false。</td>
+      <td>以与用户按键相同的结构通过代码触发一次修改：<code>&#123; inputType, range?, text?, dataTransfer? &#125;</code>。省略 <code>range</code> 时作用于当前选区。若文本未发生改变，或既无 <code>range</code> 又无选区，则返回 <code>false</code>。</td>
     </tr>
     <tr>
       <td><code>undo()</code>、<code>redo()</code></td>
-      <td>历史记录中的一步；没有时返回false。</td>
+      <td>在历史记录中退回或前进一步；无可撤销或重做项时返回 <code>false</code>。</td>
     </tr>
     <tr>
       <td><code>setMarkdown(markdown, options?)</code></td>
-      <td>替换文字（加载、来自外部的变化）。<code>selection</code>：新文字中的光标；不给时，当前光标会被带过这次变化。<code>history</code>：<code>'reset'</code>（默认值）让历史记录重新开始，<code>'keep'</code>把这次变化记为撤销的一步。</td>
+      <td>整体替换文档内容（如加载新章节或同步外部修改）。可通过 <code>selection</code> 指定新光标位置（省略时自动把当前光标映射到新文本）；<code>history</code> 默认为 <code>'reset'</code>（清空并重置历史记录），设为 <code>'keep'</code> 则将此次替换记为一步可撤销记录。</td>
     </tr>
     <tr>
       <td><code>setConfig(config, resources?)</code></td>
-      <td>用另一种设计排同样的文字，给了资源时也换上新的资源。新设计需要的字体先加载。历史记录保留。</td>
+      <td>用新的设计配置重新排版当前文本，若传入 <code>resources</code> 也一并更新资源。新配置所需的字体会先加载，原有撤销历史保持不变。</td>
     </tr>
     <tr>
       <td><code>settled()</code></td>
-      <td>一个promise，页面显示出文字现在的样子时完成。排版失败和编辑器被销毁时，它也会完成。</td>
+      <td>返回一个 Promise，当屏幕上的页面追上最新文本（或排版出错、编辑器被销毁）时完成。</td>
     </tr>
     <tr>
       <td><code>on(type, handler)</code></td>
-      <td>监听<code>change</code>、<code>layout</code>或<code>error</code>；返回停止监听的函数。</td>
+      <td>订阅 <code>change</code>、<code>layout</code> 或 <code>error</code> 事件；返回取消订阅的函数。</td>
     </tr>
     <tr>
       <td><code>destroy()</code></td>
-      <td>移除查看器，结束编辑器自己的worker，丢掉监听函数，并让等待<code>settled()</code>的地方完成。</td>
+      <td>卸载查看器、终止编辑器自建的 worker、移除所有事件监听，并让尚未完成的 <code>settled()</code> Promise 正常结束。</td>
     </tr>
   </tbody>
 </table>
@@ -180,55 +180,55 @@ editor.on('change', ({ markdown }) => store.keep(markdown)); // 宿主系统自�
   <thead>
     <tr>
       <th>事件</th>
-      <th>字段</th>
-      <th>何时发出</th>
+      <th>事件字段</th>
+      <th>触发时机</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>change</code></td>
       <td><code>markdown</code>、<code>selection</code>、<code>inputType</code>、<code>map</code></td>
-      <td>文字变了：一次修改、一次撤销或重做（<code>historyUndo</code>、<code>historyRedo</code>），或者<code>setMarkdown</code>（<code>inputType: 'set'</code>）。在按键自己的任务里、在它的排版之前发出。</td>
+      <td>文本发生任何变更时立即触发——包括用户输入、撤销/重做（<code>historyUndo</code>、<code>historyRedo</code>）以及 <code>setMarkdown</code>（<code>inputType: 'set'</code>）。它在按键本身的微任务/宏任务内、排版启动之前触发。</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td><code>document</code>、<code>markdown</code></td>
-      <td>一次排版赶上了文字，页面显示出了它。</td>
+      <td>当排版追上当前文本，且页面已在屏幕上绘制完成时触发。</td>
     </tr>
     <tr>
       <td><code>error</code></td>
       <td><code>error</code></td>
-      <td>排版或字体加载失败。文字保留下来，下一次修改会重新排版。</td>
+      <td>排版或字体加载失败时触发。当前文本不会丢失，下一次修改会自动重试排版。</td>
     </tr>
   </tbody>
 </table>
 
-完整的类型（`PageEditorOptions`、`PageEditorEvents`、`PageEditorChange`）见[查看器参考](/zh/docs/integration-viewer-reference#页面编辑器)。
+完整的 TypeScript 类型定义（`PageEditorOptions`、`PageEditorEvents`、`PageEditorChange`）请查阅[查看器参考](/zh/docs/integration-viewer-reference#页面编辑器)。
 
-文字始终归编辑器管，页面跟着文字走，排版还在路上时会落后一两次修改。用户在落后的页面上放下的光标，会被带进文字现在的样子里。
+在数据流上，编辑器的 `markdown` 始终是唯一权威的当前状态，页面渲染则异步追赶——快速连打时最多滞后一两次修改。如果用户在画面尚未完全追上时点击页面放置光标，编辑器会自动把点击落点映射回最新的 Markdown 文本中。
 
 ### 工具栏与用代码放置的光标
 
-宿主系统的按钮就是一次修改，名字和按键会发出的一样。按过之后，焦点回到页面上，让下一个按键重新成为文字：
+工具栏按钮可以直接派发与键盘快捷键同名的 `inputType` 修改。操作后记得把焦点还给查看器，这样作者紧接着就能继续打字：
 
 ```js
 bold.addEventListener('click', () => {
-  editor.apply({ inputType: 'formatBold' }); // 作用于选区，和⌘B或Ctrl+B一样
+  editor.apply({ inputType: 'formatBold' }); // 对当前选区切换加粗，效果与 ⌘B / Ctrl+B 相同
   editor.viewer.element.focus();
 });
 
-// 在宿主系统选定的偏移量处插入一个词
+// 在指定 Markdown 偏移位置插入一个词
 editor.apply({ inputType: 'insertText', range: { start: 120, end: 120 }, text: 'apiary' });
 
-// 用代码放置光标，作用于显示文字的页面
+// 在已绘制的页面上以代码方式定位光标
 editor.viewer.setCaret(120);
 ```
 
-从页面上复制的内容再粘贴回来，格式还在，因为它带着自己的Markdown（`text/markdown`）：编辑器把它当作Markdown粘贴，其他文字则当作纯文本。
+在 Postext 页面内复制内容再粘贴回来时，行内格式会自动保留——因为复制会在剪贴板中写入 `text/markdown`，编辑器会将其作为 Markdown 粘贴；而来自外部应用的纯文本则会按常规文本转义后粘贴。
 
 ### 拒绝修改
 
-`onEdit`最先收到每次修改。把一章中的某一部分锁住的宿主系统，拒绝触及这部分的修改：
+利用 `onEdit` 可以在每次修改生效前进行审查或拦截，例如用来保护章节中被锁定的区域：
 
 ```js
 const editor = await createPageEditor(el, {
@@ -240,19 +240,21 @@ const editor = await createPageEditor(el, {
 });
 ```
 
-`locked`是宿主系统自己的范围列表。它随文字移动：每次`change`时，用`postext/annotate`的`mapOffset(map, offset)`把每个范围带过去。
+随着文档不断编辑，宿主应用可以通过每次 `change` 事件提供的 `map`，调用 `postext/annotate` 中的 `mapOffset(map, offset)` 同步更新自己维护的 `locked` 偏移范围。
 
 ### worker或宿主系统自己的排版
+
+如果应用里已经有其他视图在使用排版 worker，可以让编辑器直接共享它；对于短小文档，也可以传入同步的 `layout` 函数：
 
 ```js
 import { buildDocument } from 'postext';
 import { createLayoutWorker } from 'postext/worker';
 
-// 宿主系统的worker，和它对这本书的其他视图共用
+// 复用宿主应用自己的 worker，与全书其他视图共享
 const worker = createLayoutWorker();
 const editor = await createPageEditor(el, { markdown, config, fonts, worker });
 
-// 或者在页面上排版，适合短文字
+// 或者直接在主线程同步排版，适合较短文本
 const small = await createPageEditor(el, {
   markdown,
   config,
@@ -260,17 +262,17 @@ const small = await createPageEditor(el, {
 });
 ```
 
-设了`worker`，编辑器用自己的`tapesKey`构建，所以每次构建都从上一次出发。设了`layout`，字体由宿主系统在第一次排版之前加载，而在页面上排版要占用页面的线程，排多久就占多久。
+传入共享 `worker` 时，编辑器会为自己分配独立的 `tapesKey`，使每次增量构建都能衔接上一次的断点。若使用自定义 `layout` 函数，则需由宿主应用在首次排版前自行加载字体；另外要注意，主线程同步排版期间会阻塞页面交互。
 
 ### 其他框架
 
-`createPageEditor`是异步的，所以组件可能在promise完成之前就被移除。在元素进入页面后运行的钩子里创建编辑器，离开时销毁它，两件事谁先发生都要照顾到：
+由于 `createPageEditor` 是异步初始化的，组件可能在 Promise 完成前就已经卸载。在 Vue、Svelte、Angular 或原生生命周期钩子中接入时，建议用标志位妥善处理这两种时序：
 
 ```js
 let editor = null;
 let gone = false;
 
-// 挂载时（Vue的onMounted、Svelte的onMount、Angular的ngAfterViewInit）
+// 挂载时（Vue 的 onMounted、Svelte 的 onMount、Angular 的 ngAfterViewInit）
 createPageEditor(el, { markdown, config, fonts }).then((made) => {
   if (gone) made.destroy();
   else editor = made;
@@ -283,7 +285,7 @@ editor?.destroy();
 
 ## React
 
-`<PageEditor>`放在`postext-viewer/editor/react`中，与`postext-viewer/react`分开，这样只用`<PostextViewer>`的宿主系统不会加载排版worker：
+`<PageEditor>` 独立导出在 `postext-viewer/editor/react` 子路径下，与只读查看器 `postext-viewer/react` 彻底分离，确保仅需 `<PostextViewer>` 的应用不会把排版 worker 打包进去：
 
 ```jsx
 import { useRef, useState } from 'react';
@@ -308,20 +310,22 @@ function Chapter({ initial, config, fonts, onSave }) {
 }
 ```
 
-`count`和`onSave`是宿主系统自己的。
+示例中的 `count` 与 `onSave` 由宿主应用自行提供。
 
-属性就是`createPageEditor`的选项，另加`className`、`style`、`onChange`、`onLayout`、`onError`和`onReady(editor)`（编辑器已经建好，第一批页面已经排出）。`ref`给出编辑器的句柄，在它就绪之前为null。组件的元素带有`position: relative`，需要一个高度。
+`<PageEditor>` 接收 `createPageEditor` 的全部选项，外加 `className`、`style`、`onChange`、`onLayout`、`onError` 以及 `onReady(editor)`（编辑器挂载完成且首批页面排出后触发）。通过 `ref` 可获取编辑器实例（就绪前为 `null`）。组件外层元素自带 `position: relative`，记得为它设定高度。
 
-- 编辑器只用第一次渲染时的属性创建一次。之后对`fonts`、`worker`、`layout`、`viewer`、`onEdit`和其他选项的改动都不会被读取。`onChange`、`onLayout`和`onError`在每次事件时读取，所以每次渲染都可以是新的函数。
-- 与编辑器文字不同的`markdown`属性会替换文字，用的是`setMarkdown`，历史记录重新开始。在这一章加载完时传入它的文字，不要传入每次变化后的文字：由`onChange`喂给的属性等于编辑器的文字，什么也不做，但它引起的每次渲染都要让按键多花一帧（见[保存](#保存)）。
-- 新的`config`或`resources`对象会调用`setConfig`。把它们放在state或memo里，免得每次渲染都给出新对象。
-- 页面上显示的东西（字数统计、已保存的标记）在`onLayout`里写，像上面那样，不要在`onChange`里写。
+在 React 中使用时，请留意以下四点：
+
+- **仅初始化一次**：编辑器只在首次渲染时根据初始属性创建一次。之后再修改 `fonts`、`worker`、`layout`、`viewer`、`onEdit` 等初始化选项不会重新生效；不过 `onChange`、`onLayout` 和 `onError` 会在每次触发事件时动态读取，因此可以直接传内联函数。
+- **不要把 `onChange` 的结果回传给 `markdown` 属性**：当传入的 `markdown` 属性与编辑器当前文本不同时，组件会调用 `setMarkdown` 并清空撤销历史。请只在加载章节或外部刷新时更新该属性——即便回传相同字符串不会触发 `setMarkdown`，额外引起的 React 重渲染也会白白吃掉一帧按键时间（详见[保存](#保存)）。
+- **保持 `config` 和 `resources` 引用稳定**：每次传入新的 `config` 或 `resources` 对象引用都会触发 `setConfig`。请用 state 或 `useMemo` 缓存它们，避免无关渲染引发多余重排。
+- **在 `onLayout` 而非 `onChange` 中更新界面状态**：字数统计、已保存徽章等会触发 DOM 更新的状态，放在 `onLayout` 里更新才能维持最快的打字响应。
 
 ## 历史记录
 
-编辑器为文字保留自己的历史记录。⌘Z和Ctrl+Z，Shift ⌘Z、Shift Ctrl+Z和Ctrl+Y，以及`undo()`和`redo()`方法在其中前后移动。每一步都保存修改前后的文字和选区，所以撤销会把光标放回原处。
+编辑器内置了独立的撤销与重做栈，支持 `⌘Z` / `Ctrl+Z`、`Shift+⌘Z` / `Shift+Ctrl+Z`、`Ctrl+Y` 快捷键，以及 `undo()` / `redo()` 方法。每条历史记录都会同时保存修改前后的文本与选区，因此撤销时光标也会精准回到原来的位置。
 
-用户一口气做出的修改算作一步。`groupOf(inputType)`说明一个输入加入哪一类步骤：
+用户连续不断打字或删除时，系统会自动将它们合并为同一条撤销步骤。`groupOf(inputType)` 决定了各类输入所属的合并分组：
 
 <table>
   <thead>
@@ -348,26 +352,26 @@ function Chapter({ initial, config, fonts, onSave }) {
       <td><code>'forward'</code></td>
     </tr>
     <tr>
-      <td>其他任何输入：Enter、换行、粘贴、剪切、删除一个词或一行、粗体、斜体、<code>'set'</code></td>
-      <td><code>null</code>：单独成为一步</td>
+      <td>其他一切输入：Enter、换行、粘贴、剪切、删除词或行、加粗、斜体、<code>'set'</code></td>
+      <td><code>null</code>（各自独立成步）</td>
     </tr>
   </tbody>
 </table>
 
-满足以下全部条件时，一次修改并入它前面的那一步：
+新修改只有同时满足以下四个条件，才会并入上一步操作：
 
-- 两者属于同一分组，并且分组不是`null`；
-- 那一步之后没有撤销过；
-- 这次修改从那一步留下的文字和光标出发；
-- 距那一步的最后一次修改不超过`historyGroupMs`（默认1000 ms）。组字无论用了多久都是一步。
+- 两者属于同一个非 `null` 分组；
+- 该步之后未执行过撤销；
+- 本次修改紧接着上一步留下的文本和光标位置发生；
+- 距上一步最后一次修改不超过 `historyGroupMs`（默认 1000 ms）；输入法组字无论耗时多久，始终合并为同一步。
 
-所以不停顿地打出的一个词是一步，一串Backspace是另一步，Backspace之后再打字就开始第三步。组字在提交时结束它的一步，取消后回到起始文字的组字不留下任何一步。移动光标、撤销和从外部设置的文字会结束当前这一步，下一次修改就开始新的一步。
+因此，一口气连续敲出的短语算作一步，一连串 Backspace 删除算作另一步，删完再重新打字则开启第三步。输入法上屏提交后会封存当前组字步骤；若取消组字使文本回到原状，则不留下任何记录。手动移动光标、执行撤销或从外部设置文本都会封存当前步骤，让下一次编辑重新起算。
 
-`setMarkdown(next)`让历史记录重新开始。`setMarkdown(next, { history: 'keep' })`把这次变化记为一步，宿主系统收到另一位写作者的修改、又要让用户能够撤销到它之前时，就这样做。
+默认情况下，`setMarkdown(next)` 会重置整个历史记录；如果传入 `setMarkdown(next, { history: 'keep' })`，则会把本次替换压入撤销栈作为独立一步——当你收到协作者的远端修改、同时又希望当前作者能够撤销它时非常实用。
 
 ### 给宿主系统自己的循环用的历史记录
 
-`createHistory`和`groupOf`是导出的，供自己运行[在页面上编辑](/zh/docs/integration-editing)那个循环的宿主系统使用：
+如果宿主应用自己编写了[在页面上编辑](/zh/docs/integration-editing)中的编辑循环，可以直接从 `postext-viewer/editor` 导出 `createHistory` 和 `groupOf`：
 
 ```js
 import { createHistory } from 'postext-viewer/editor';
@@ -391,108 +395,108 @@ viewer.on('edit', (e) => {
   viewer.setDocument(layOut(text), { markdown: text, caret: next.selection, reveal: 'caret' });
 });
 
-// 用户移动了光标：下一次修改单独成为一步。
+// 用户手动移动光标后，封存当前步骤，让下一次编辑独立成步。
 viewer.on('caretchange', ({ source }) => {
   if (source !== 'api') history.seal();
 });
 ```
 
-`push(before, after, inputType, now)`记下一次变化；`undo()`和`redo()`返回要恢复的状态`{ markdown, selection }`，或者null；`seal()`结束最后一步；`clear()`清空历史记录。两个函数都是纯函数，不需要浏览器。
+`push(before, after, inputType, now)` 记入一次变更；`undo()` 和 `redo()` 返回待恢复的状态 `{ markdown, selection }` 或 `null`；`seal()` 封存当前合并组；`clear()` 清空整个历史栈。`createHistory` 和 `groupOf` 都是不依赖浏览器环境的纯函数。
 
 ## 先行排版
 
-除了很短的一章，每次按键之后排整章都要花一帧以上的时间。大多数按键并不移动哪一行：在段落里打出或删掉一个字母，段落的行数和高度都不变。对这样的按键，编辑器在页面自己的线程里单独排这个段落，并在按键自己的任务里显示出来。worker对同一份文字的排版随后到来并确认它，比页面所显示的文字更旧的排版不会显示。
+除了极短的章节，每次按键后在 worker 中重排整章通常都要超过一帧（16 ms）的时间。好在日常打字时，大多数按键并不会改变分页：在段落中增删一个字母，往往既不增减行数，也不改变段落高度。对于这类按键，页面编辑器会在页面主线程上同步重排这一个段落，并在按键自己的任务周期内完成绘制；后台 worker 随后送达的完整排版结果仅用于确认，而比当前屏幕文本更旧的 worker 结果则直接忽略。
 
-这就是`postext`的`createLayoutAhead`。其中没有任何猜测：预测通过构建本身排出Markdown的一个切片（这个段落、它所在的围栏以及它前面的块），只有当修改前的切片恰好给出文档中的那些行、修改后的切片给出同样多、同样高的行时，才给出答复。在对展示图书、指南和排版食谱中组版页面食谱的检查里，没有一次预测与构建不同。
+这一机制由 `postext` 的 `createLayoutAhead` 驱动，且全程**没有任何猜测或近似**：它会切出当前段落的一小段 Markdown（段落本身、外层容器与前一个块）交由真实排版引擎试排，只有当编辑前的切片排出与现有文档完全一致的行、编辑后的切片保持完全相同的行数与高度时，才采纳这次预测。在对全部展示图书、用户指南以及排版食谱中模板页案例的自动化检验里，先行排版从未与完整构建产生过任何偏差。
 
 ### 哪些按键先行排版
 
-- **不改变所在段落行数的字母**，无论是打出还是删掉：单独重新排这个段落，并在它所占的区域上重绘。引擎为了拉齐所在的栏而多排一行或少排一行的段落，带着这一行来排。
-- **Enter、换行以及把两个段落接起来的键**（在一个段落开头按Backspace，在前一个段落末尾按Delete）。如果它们涉及的段落完整地位于同一栏中，而这一栏还有地方容纳后面的内容，就重新排这些段落，栏里其余的部分随之下移或上移。
-- **粘贴或拖放**，方式相同。
-- **段落或所在栏容纳不下的按键**：会让行转到下一栏或下一页、或者从那里回来的Enter或合并；增加或减少一行的字母（一个词转到下一行，或者转回来），位于所在栏可能被某个调节手段以另一种方式拉齐的段落中的字母，以及会改变一栏末行结尾方式的字母；标题里的任何按键（标题末尾的空格也算在内），以及练习里的任何按键（题干、选项、连线题的各组、词库）。整章构建在时间预算之内时，这些按键由页面的线程里的整章构建来排，和worker将要做的构建一样。总是先试段落本身，所以不改变行的字母，花费和以前一样。
+- **不改变段落行数的字符增删**：仅局部重排该段落并重绘其包围框。即使该段落因栏平衡调节手段而多排或少排了一行，也会带着这一行调整一起重排。
+- **Enter、换行与合并段落**（段首按 Backspace 或上一段末按 Delete）：只要涉及的段落完整位于同一栏内，且该栏下方仍有足够余量容纳后续内容，就会在栏内局部重排并顺势上移或下移栏内其余内容。
+- **粘贴与拖放**：只要满足同样条件，同样走局部栏内重排路径。
+- **溢出段落或当前栏的编辑**：会把行推入或拉回下一栏/下一页的 Enter 或段落合并；增减了段落行数、位于栏平衡调节段落中可能改变平衡状态、或影响栏末行结尾方式的字符编辑；以及标题（含末尾空格）和练习（题干、选项、连线组、词库）中的任何按键。只要整章构建处于时间预算内，这些按键会直接在主线程运行与 worker 完全一致的整章构建。系统总是先尝试局部段落重排，因此普通打字绝不会承担整章构建的开销。
 
-整章构建要像worker那样排文字，否则不做。worker在需要公式引擎和刻谱器的章之前启动它们；预测则在页面的线程里第一次有构建要排公式或乐谱而它们尚未启动时，启动它们。在它们运行起来之前，需要整章构建的按键等worker。
+主线程整章构建必须与 worker 排出分毫不差的结果，否则绝不启用。若章节含有数学公式或乐谱，worker 会提前启动公式引擎与刻谱器；主线程先行排版则采用惰性策略，直到首次有编辑需要排公式或乐谱时才在主线程启动它们——在引擎就绪之前，需要整章构建的按键先交由 worker 处理。
 
 ### 时间预算
 
-整章构建只在时间预算之内才做（默认14 ms，使构建和它的绘制落在按键的那一帧里）。每次整章构建都会计时，最初几次在页面空闲时进行；只有最近几次的中位数（每页的时间乘以这一章的页数）在预算之内，才做下一次。在公式引擎或刻谱器在页面的线程里运行之前所做的构建，以及启动其中一个的那次构建，都不计时：引擎运行起来以后，计时重新开始。构建超出预算的章，会在页面空闲时不时重新计时，超出越多，间隔越长，这样页面最初几次较慢的构建不会一锤定音。构建会超出预算的按键，在排任何东西之前就被拒绝，并像没有预测时那样等worker。
+主线程整章构建只在时间预算内执行（默认 14 ms，以便在 60 Hz 的同一帧内留出绘制时间）。系统会在浏览器空闲时段测量整章构建耗时，只有最近几次测得的中位数（每页耗时乘以本章页数）落在预算之内，才允许主线程执行整章构建。公式引擎或刻谱器在主线程启动前以及启动当次的构建不计入统计，待引擎热身完毕后再重新计时。最初超出预算的章节也不会被一棍子打死，系统会在空闲时按指数退避间隔定期复测，避免初期 JIT 较慢造成永久禁用。预估会超时的按键会在排版启动前就被立即拒绝，安稳交给 worker 处理。
 
-页面空闲时计时的构建，还会与页面所显示的文档相比较。如果页面的线程排出的文字与worker排出的不同，就不做整章构建，这些按键等worker。每显示一个新的文档都重新比较一次，同一个文档一直显示时，每两秒比较一次。
+空闲校准时构建出的文档还会与当前屏幕上显示的 worker 文档进行比对。一旦发现主线程结果与 worker 存在任何差异，系统会暂停该文档的主线程整章构建，直到显示新文档时（或保持同一文档时每隔两秒）重新比对。
 
-只重绘与当前显示不同的页面，所以worker对同一段文字的排版什么也不画。这次构建省去只产生警告的检查（见[预测返回的文档](#预测返回的文档)）。
+因为查看器只重绘发生变化的页面，随后到达的确认用 worker 排版几乎不需要重绘任何区域。同时，先行排版的整章构建会跳过仅用于生成警告的检查（详见[预测返回的文档](#预测返回的文档)）。
 
 ### 按键等待的情况
 
-以下情况，按键要等worker：
+遇到以下情形时，按键会等待 worker 返回：
 
-- 页面落后于文字、新的设计正在排版，或者字体正在加载（此前文字里没有的字符）；
-- 预测拒绝了它，原因是下面之一。
+- 页面尚落后于最新文本、正在应用 `setConfig` 切换设计，或正在加载新字体（例如输入了此前未出现过的字符）；
+- 先行排版因下列原因之一拒绝了本次按键。
 
 <table>
   <thead>
     <tr>
       <th><code>refused</code></th>
-      <th>这次修改</th>
+      <th>原因</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>'edit'</code></td>
-      <td>位于前置元数据中，或者含有回车符</td>
+      <td>编辑涉及前置元数据（front matter），或包含回车符。</td>
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
-      <td>不在文档正文流中的某一个段落、列表项或引用块之内，或者位于标题或练习中且不做整章构建（<code>budget: 0</code>）</td>
+      <td>编辑不在正文流中的普通段落、列表项或引用块内；或在禁用整章构建（<code>budget: 0</code>）时编辑了标题或练习。</td>
     </tr>
     <tr>
       <td><code>'lever'</code></td>
-      <td>位于为拉齐所在的栏而多排一行或少排一行的段落中，而这个段落单独排出来与文档中的样子不同，或者修改之后不再多出或少掉那一行；或者它位于另一个段落中，并改变了那个段落能否接受所在的栏可能要求它的那一行。构建可能会改动某个调节手段。只在不做整章构建时（<code>budget: 0</code>）给出</td>
+      <td>位于因栏平衡调节手段而增减了一行的段落中，且单独重排不能复现完全相同的行，或编辑后不再适用该调节；或者改变了另一段落能否接受调节手段的条件。仅在禁用整章构建（<code>budget: 0</code>）时返回。</td>
     </tr>
     <tr>
       <td><code>'alone'</code></td>
-      <td>位于不能像文档中那样单独排出的段落里：它绕排一张图片，它位于组版页面的一个框中，它的文字依赖这一章的其余部分</td>
+      <td>段落无法独立精确重排，例如它正在绕排图片、位于模板页的框内，或文本内容依赖本章其余部分。</td>
     </tr>
     <tr>
       <td><code>'structure'</code></td>
-      <td>修改之后，文字不再是原来那一个段落（在段首打出一个标记，例如<code>#</code>或<code>-</code>），或者是列表中的Enter或把段落接起来的键，列表中其后的各项要重新编号</td>
+      <td>修改改变了块的 Markdown 结构（如在段首输入 <code>#</code> 或 <code>-</code>），或者在列表中换行、合并导致后续列表项重新编号。</td>
     </tr>
     <tr>
       <td><code>'lines'</code></td>
-      <td>让段落多出或少了几行，或者行高变了，且不做整章构建</td>
+      <td>禁用整章构建时，编辑改变了段落的行数或行高。</td>
     </tr>
     <tr>
       <td><code>'column'</code></td>
-      <td>改变一栏末行的结尾方式，或者把注释的引用标记移到另一栏，且不做整章构建</td>
+      <td>禁用整章构建时，编辑改变了栏末行的断行方式，或把脚注引用移到了另一栏。</td>
     </tr>
     <tr>
       <td><code>'pages'</code></td>
-      <td>是Enter或把段落接起来的键，它把行移到另一栏或另一页，或者从那里移回一些行，或者位于有浮动体、注释或页边数字的页面上，且不做整章构建（<code>budget: 0</code>）</td>
+      <td>禁用整章构建（<code>budget: 0</code>）时，Enter 或合并段落使行跨栏或跨页移动，或发生在含有浮动体、脚注、页边数字的页面上。</td>
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>是所在栏容纳不下的Enter或把段落接起来的键、所在段落容纳不下的字母，或者是标题或练习里的字母，而这一章的整章构建是否在预算之内尚不可知（还没有计时过任何一次，或者最近几次乘以这一章的页数超出了预算），或者最近一次在空闲时计时的构建排出的文字与页面所显示的不同，或者页面的线程还排不了这一章的公式或乐谱</td>
+      <td>本次编辑需要整章构建（跨栏换行/合并、行数变化、标题或练习编辑），但尚未完成首次空闲计时、近期耗时超出预算、上次空闲比对与 worker 存在差异，或所需的公式/乐谱引擎尚未在主线程就绪。</td>
     </tr>
   </tbody>
 </table>
 
-最后一行的按键在整章构建处于预算之内时整章构建，所以超出预算时它们的原因是`'budget'`，只有不做整章构建时才给出栏或段落的原因。
+最后一行列出的编辑在时间预算充裕时都会走主线程整章构建；超出预算时返回 `'budget'`，只有明确禁用整章构建（`budget: 0`）时才会返回更细致的栏或段落拒绝原因。
 
-漫画的嵌字和表格单元格也不做先行排版。
+漫画分格嵌字与表格单元格一律不做先行排版。
 
 ### 第一个按键之前
 
-页面空闲时，编辑器会预先准备好光标所在的段落：在用户把光标放进去时，以及每次排版之后，用一个什么也不改变的修改在那里调用`ahead.edit`。这样在那里按下的第一个键，花的时间和之后的按键一样，最初几次整章构建也就计了时。它先请求将显示按键字母的那一帧，再排这个字母，这样屏幕在此期间开始的那一帧就能把它画出来。
+每当用户将光标放入段落（以及每次排版稳定之后），编辑器都会趁浏览器空闲以一个“空修改”调用 `ahead.edit` 来预热该段落。这既能提前填充缓存，也能趁早校准整章构建耗时，让**第一下按键**就和后续连打一样快。此外，编辑器会先请求用于绘制结果的动画帧再执行先行排版，确保新字符能赶上下一次屏幕刷新。
 
-`ahead: false`关掉这一切：每个按键都等自己的排版。
+传入 `ahead: false` 可彻底关闭先行排版，使每次按键都等待 worker 结果。
 
 ### 只绘制变化的部分
 
-预测给出的文档带着段落的新行，以及页面上变化了的区域（`paint: [{ pageIndex, box }]`，以页面坐标表示）。`setDocument`接受它们：在这些页面已有的绘制结果上，只重绘这些区域，不比较任何页面。按区域绘制的页面，与整页绘制的页面逐像素相同：页面先在一块自己的画布上整页绘制，画布与位图一样大，不加裁剪，每个区域再按整像素从中复制过来。这块画布每个网页只建一次，之后一直保留。建不了画布的地方（没有DOM，也没有`OffscreenCanvas`），这些区域就在原处加裁剪绘制。
+先行排版成功时，除了新文档外，还会返回发生视觉变化的脏区域列表（`paint: [{ pageIndex, box }]`，以页面坐标表示）。`viewer.setDocument` 收到它后，会直接基于页面已有位图仅重绘这些脏区域，免去整页比对。为确保局部重绘与整页重绘在像素上毫厘不差且无裁剪伪影，查看器会先将页面完整绘制到一块离屏草稿画布上（每个标签页复用同一块画布），再按整像素将脏区域拷贝回页面；在没有 DOM 或 `OffscreenCanvas` 的环境中，则原地加裁剪路径直接重绘。
 
-回车或合并段落之后，变化的大多是只移动了位置的行：在本栏里向下或向上，或者移到另一页。含有这些行的区域带着`from: { pageIndex, x, y }`，指出其内容在之前绘制的文档中位于哪一页的哪个位置。查看器从之前的绘制结果中复制这些像素，再绘制其余部分。如果移动量不是位图像素的整数倍，复制结果的偏差在半个像素以内，该区域会在下一帧重新绘制。自己绘制页面的宿主系统可以用`postext`的`paintPageAreas(page, document, canvas, areas, { scale, previous })`做同样的事，其中`previous(i)`给出编辑前第`i`页的绘制结果；它在`again`中返回之后要重画的内容：以不足一个像素的偏差复制的区域，以及它们旁边的区域，之后用`renderPageToCanvas`和`regions`一次重画。不做复制的绘制程序，把带`from`的区域当作普通区域来画。
+按下 Enter 或合并段落后，绝大多数视觉变化其实只是原本未改动的文字行在栏内整体上移或下移，或者滑到邻近页。这些区域会附带 `from: { pageIndex, x, y }`，指向这批像素编辑前的位置。查看器直接从旧位图中块拷贝平移这些像素，只需真正重画新出现的内容。如果位移量不是位图像素的整数倍，快速拷贝会产生半像素以内的微差，此时系统会在下一帧安排一次精准重绘。自定义渲染器的宿主应用也可以调用 `postext` 的 `paintPageAreas(page, document, canvas, areas, { scale, previous })` 走通同一条快路径（其中 `previous(i)` 返回编辑前第 `i` 页的位图）；返回的 `again` 字段会列出存在亚像素偏差的区域及其相邻区，随后再通过一次带 `regions` 的 `renderPageToCanvas` 补齐即可。不实现像素拷贝的绘制器只需把带 `from` 的区域当成普通脏区域绘制。
 
-宿主系统只自己绘制部分页面时（例如孔里显示其他章节页面的模切页面），其余页面仍然按区域和移动绘制：`paintPage`绘制`paintsPage(page, doc)`回答`true`的页面，其余页面由查看器像没有宿主绘制函数时一样绘制。宿主绘制的页面总是整页绘制，任何移动都不会从它复制，也不会复制到它上面。没有`paintsPage`时，所有页面都由宿主绘制，每页都整页绘制。
+如果宿主应用只接管特定页面的绘制（例如模切页的镂空孔需要透出其他章节的页面），只需同时传入 `paintPage` 和 `paintsPage(page, doc)`：对于 `paintsPage` 返回 `true` 的页面，查看器会交给 `paintPage` 整页绘制（不对其做像素块拷贝）；其余页面仍照常享受局部脏区与平移重绘。若未提供 `paintsPage`，则所有页面一律交由宿主整页绘制。
 
 ```js
 createViewer(element, {
@@ -504,13 +508,13 @@ createViewer(element, {
 
 ### 有自己循环的宿主系统
 
-在查看器外面运行自己循环的宿主系统，使用同样的部件：
+自己驱动编辑循环的宿主应用，也可以直接接入 `createLayoutAhead`：
 
 ```js
 import { createLayoutAhead } from 'postext';
 
-const ahead = createLayoutAhead({ content: { editing: true }, config }); // 构建的内容，不含它的Markdown
-let shown = markdown; // 页面所显示的文字
+const ahead = createLayoutAhead({ content: { editing: true }, config }); // 除 Markdown 外的构建内容
+let shown = markdown; // 当前屏幕上呈现的文本
 
 viewer.on('edit', async (e) => {
   const before = markdown;
@@ -527,67 +531,67 @@ viewer.on('edit', async (e) => {
   }
   if (shown !== markdown) viewer.setPendingSelection(done.selection);
   const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
-  if (markdown !== done.markdown) return; // 后来的修改有自己的排版正在路上
+  if (markdown !== done.markdown) return; // 已有更新的编辑发起排版，放弃过期结果
   shown = markdown;
-  viewer.setDocument(doc, { markdown, caret: done.selection }); // 构建确认预测，或者显示这次修改
+  viewer.setDocument(doc, { markdown, caret: done.selection }); // 确认先行排版，或补绘这次修改
 });
 ```
 
-`createLayoutAhead({ content, config, cache, budget })`接受交给构建的内容中除Markdown以外的部分（资源、接续信息、编辑用排版）以及设计；其中任何一个改变时，都要新建一个。`budget`是Enter、把段落接起来的键、改变所在段落行数的字母以及标题或练习里的字母在页面的线程里整章构建可以花的时间，单位为毫秒（默认14；为0时从不整章构建）。在较慢的设备上，或者网页在按键的那一帧里还有别的工作时，把它调低。最初几次整章构建在一个什么也不改变的修改准备光标所在段落时计时，所以要在页面空闲时做这次调用。
+`createLayoutAhead({ content, config, cache, budget })` 接收 `buildDocument` 除 `markdown` 外的所有内容参数（资源、接续信息、`editing` 等）以及 `config`；其中任何一项变动时，都需要新建实例。`budget` 设定主线程整章构建的最长毫秒预算（默认 `14`，设为 `0` 表示禁用整章构建）；在性能较弱的设备或按键帧负载较重的页面上，可适当调低该值。记得在页面空闲时用一次空修改预热光标所在段落，让初期的整章构建校准在非关键路径上悄悄完成。
 
-`ahead.edit(document, markdown, { start, end, text })`接受由`markdown`排出的文档和对它的一次修改，返回`{ document, markdown, paint }`或`{ document: null, refused }`，整章构建时带有`whole: true`。
+`ahead.edit(document, markdown, { start, end, text })` 接收当前 `VDTDocument`、对应的 `markdown` 以及单处文本替换，返回 `{ document, markdown, paint }`（若走了整章构建还附带 `whole: true`），或 `{ document: null, refused }`。
 
-`ahead.declines(document, markdown, edit)`在只凭文档就能知道修改会被拒绝的原因时，不排任何东西就返回这个原因，否则返回`undefined`：在按键排版之前请求一帧的宿主系统，对等待构建的按键不请求帧，因为一个正在途中的帧会压住worker的回答。
+`ahead.declines(document, markdown, edit)` 会在不执行任何排版的前提下快速判断，若仅凭文档结构就能确定无法先行排版则返回拒绝原因，否则返回 `undefined`。如果宿主应用习惯在排版前主动请求动画帧，对注定等待 worker 的按键就不要多此一举请求帧，因为空转中的帧会拖慢 worker 响应的送达。
 
 ### 预测返回的文档
 
-`ahead.edit`返回的文档，用来在worker对同一段文字的排版到来之前绘制：
+`ahead.edit` 返回的 `VDTDocument` 专为在 worker 确认文档到来前即时绘图而设计：
 
-- 它与原文档共用这次修改没有移动的每一页、每个块和每一行。这个段落的块以及它们所在的页是新的对象。
-- 它在这一章正文中指向的位置随修改移动，与新文字的构建所指的一致：锚点、索引标记，以及每个目录条目对应的标题（`tocEntry.headingSource`）。宿主系统给出的`outline`中的目录条目，以及来自其他章的内容，保持原样。
-- 整章构建省去只产生警告的检查（名字写错的引用和标记、溢出的行和词、字体缺少的字体样式和字符）：它的`contentWarnings`是空的。要列出警告的宿主系统，在页面编辑器的`layout`事件里从worker的文档读取。
+- **结构共享**：所有未受本次编辑波及的页面、块和行都直接复用原对象引用，只为发生改动的块及其所在页创建新对象。
+- **源码偏移同步更新**：正文中各类引用位置——锚点、索引标记以及目录条目的 `tocEntry.headingSource`——都会随编辑精确偏移；来自外部 `outline` 或其他章节的条目则保持原样。
+- **诊断警告交由 worker 处理**：整章先行排版会跳过仅用于生成警告的校验（失效引用、未知样式、溢出词行、缺字形等），因此返回的 `contentWarnings` 为空。需要展示警告的宿主应用，请在页面编辑器的 `layout` 事件中读取 worker 产出的文档。
 
 ## 保存
 
-编辑器保管文字并报告每次变化；把它存起来是宿主系统的事。
+编辑器负责维护最新文本并汇报每次变更，持久化存储则由宿主应用自己掌控。两个事件把“数据保存”与“界面刷新”职责清晰拆开：
 
-- `change`在按键自己的任务里、在排版之前到来，带着新的`markdown`、`selection`、`inputType`以及从旧偏移量到新偏移量的`map`。这里是保存文字、并用`mapOffset`带着宿主系统自己的偏移量（评论、标记、其他光标）一起移动的地方。
-- `layout`在一次排版赶上文字、页面显示出它时到来。先行排版的按键在此之前就已经在页面上了；它的`layout`随确认它的那次worker排版一起到来。这里是宿主系统写入自己网页内容的地方。
+- **`change`** 在按键自身的任务中同步触发（早于排版），携带最新的 `markdown`、`selection`、`inputType` 以及新旧偏移映射 `map`。这里是触发保存（或防抖保存）、并用 `mapOffset` 同步更新评论、批注和协作者光标位置的地方。
+- **`layout`** 在排版追上文本并绘制到页面后触发（对于先行排版的按键，它随后台确认用的 worker 排版一同到达）。这里是更新宿主应用自身 DOM（如字数统计、未保存指示器或前端框架状态）的理想时机。
 
 ```js
 import { mapOffset } from 'postext/annotate';
 
 let timer = 0;
 editor.on('change', ({ markdown, map }) => {
-  comments.forEach((c) => { c.start = mapOffset(map, c.start); c.end = mapOffset(map, c.end); }); // 宿主系统的记录
+  comments.forEach((c) => { c.start = mapOffset(map, c.start); c.end = mapOffset(map, c.end); }); // 同步更新宿主批注偏移
   clearTimeout(timer);
-  timer = setTimeout(() => api.saveChapter(chapterId, markdown), 800); // 宿主系统自己的API
+  timer = setTimeout(() => api.saveChapter(chapterId, markdown), 800); // 防抖写入后端
 });
 
 editor.on('layout', ({ markdown }) => {
-  status.textContent = `${count(markdown)} 字`; // 和页面一起写入，在同一帧里
+  status.textContent = `${count(markdown)} 字`; // 与书页同帧更新界面状态
 });
 ```
 
-在`change`里写宿主系统自己的DOM，要花掉一帧的一部分：这次写入向浏览器请求一帧，绘制页面的那一帧于是要等屏幕的下一次刷新。在4页的一章上，在`change`里写一个字数统计，Enter和把段落接起来的Backspace的绘制时间中位数分别是13.9 ms和13.2 ms，而在保持静止的网页上是6.7 ms和6.0 ms（[耗时](#耗时)）。改在`layout`里写，字数统计不花任何时间。宿主系统在`change`时更新的任何东西都是如此：字数统计、未保存文字的标记、会触发渲染的框架状态。在`change`里保存文字，在`layout`里绘制。
+**为什么不要在 `change` 里写 DOM**？在 `change` 回调中修改宿主 DOM 会立即向浏览器请求一次绘制，导致真正绘制书页的那一帧被迫推迟到下一次屏幕刷新。实测在一份 4 页章节上，仅在 `change` 里更新一句字数统计，就会让 Enter 换行和段首合并 Backspace 的中位绘制耗时分别从 6.7 ms、6.0 ms 飙升到 13.9 ms、13.2 ms（见[耗时](#耗时)）。把这行更新挪到 `layout` 中，耗时几乎归零。一切与界面渲染相关的操作——字数统计、脏状态标记、触发重渲染的框架 state——都应遵循同一原则：在 `change` 里存数据，在 `layout` 里绘界面。
 
-`editor.markdown`在任何时刻都是当前的文字，所以离开页面时才保存的宿主系统在那时读取它。`settled()`等待页面，供要给页面截图或导出页面内容的宿主系统使用。
+`editor.markdown` 随时保持最新，因此只需在离开页面时才保存的应用（如 `beforeunload`）直接读取它即可。若需要在截图或导出前确保画面已追上最新文本，调用 `await editor.settled()` 等待即可。
 
-按锚点而不是偏移量保存标记的存储方式，见[锚点与修改](/zh/docs/integration-anchors)。
+如果你的后台是以语义锚点而非字符偏移量来存储批注和高亮，请参见[锚点与修改](/zh/docs/integration-anchors)。
 
 ## 书的各章
 
-一个编辑器保管一章。宿主系统中的一本书是每章一份Markdown（[加载图书](/zh/docs/integration-books#书的各章)），编辑器显示正在写的那一章：
+一个编辑器实例对应一章。对于分章存储的多章图书（见[加载图书](/zh/docs/integration-books#书的各章)），编辑器只需加载作者当前正在撰写的那一章：
 
-- 要打开另一章，调用`setMarkdown(next)`（历史记录重新开始），这一章用另一种设计时再调用`setConfig`；或者`destroy()`这个编辑器，再新建一个。
-- 排这一章，不要排整本书。一个按键所花的时间随章的长度增加（见[耗时](#耗时)）。
-- 在书中排版的一章，会接续前面各章的编号，并列出全书的目录。编辑器自己的worker只排Markdown本身。要加上其余部分，给一个把它们加进内容的`layout`：
+- **切换章节**：调用 `setMarkdown(next)` 切换内容（默认重置撤销历史），若新章采用不同设计配置再调用 `setConfig`；或者直接 `destroy()` 旧实例并重新挂载。
+- **只排当前章，不要整本书一起排**：单次按键耗时随章节篇幅线性增加（见[耗时](#耗时)），切勿把整本书拼在一起交给编辑器。
+- **衔接全书编号与目录**：编辑器内置 worker 只单独排版当前章节的 Markdown。若要承接前序各章的页码、章节与插图编号并输出全书目录，请通过自定义 `layout` 函数传入 `continuation` 和 `outline`：
 
 ```js
 import { createLayoutWorker } from 'postext/worker';
 
 const worker = createLayoutWorker();
-await worker.prepareFonts({ markdown, editing: true }, config, fonts); // 设了layout时，字体由宿主系统负责
+await worker.prepareFonts({ markdown, editing: true }, config, fonts); // 使用自定义 layout 时由宿主负责加载字体
 
 const editor = await createPageEditor(el, {
   markdown,
@@ -596,113 +600,113 @@ const editor = await createPageEditor(el, {
 });
 ```
 
-`continuation`来自前面各章（`postext`的`continuationAfter`，逐章串起来），`outline`是全书的大纲。请传入`outline`：没有它，构建会从这一章本身推导目录，每按一个键都要为此多排一轮（在指南中一个八页的章上是4轮对3轮）。
+`continuation` 通过沿前序各章逐章串联 `postext` 的 `continuationAfter` 得到，`outline` 则是全书大纲。请务必传入 `outline`：如果省略它，构建引擎每次都不得不从本章自身推导局部目录，导致每次按键多跑一轮排版（在指南的一份 8 页章节上，会从 3 轮变成 4 轮）。
 
 ## 耗时
 
-在Apple M4上的Chrome 158中测得，用的是仓库里的检查（`packages/postext-viewer/e2e`）。
+以下数据均在搭载 Apple M4 的机器上通过 Chrome 158 运行仓库端到端基准测试（`packages/postext-viewer/e2e`）测得。
 
 <table>
   <thead>
     <tr>
-      <th>项目</th>
-      <th>时间</th>
+      <th>测试项目</th>
+      <th>实测耗时</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>在27页的一章上调用<code>setDocument</code>，其中一页有变化，不含绘制</td>
+      <td>在 27 页章节上调用 <code>setDocument</code>（仅 1 页变更，不含画布绘制）</td>
       <td>0.7 ms</td>
     </tr>
     <tr>
-      <td>绘制有变化的那一页</td>
+      <td>绘制发生变更的那 1 页</td>
       <td>1.1 ms</td>
     </tr>
     <tr>
-      <td>比较27个完整的页面，针对每次都构建整份文档的宿主系统</td>
+      <td>完整比对 27 页（针对未设 <code>tapesKey</code>、每次重建整份文档的宿主）</td>
       <td>3.0 ms</td>
     </tr>
     <tr>
-      <td>按一次键之后在worker中排版，5页、11,000个字符的一章</td>
+      <td>按键后在 worker 中排版（5 页，11,000 字符）</td>
       <td>20 ms</td>
     </tr>
     <tr>
-      <td>同上，7页的一章</td>
-      <td>19到32 ms</td>
+      <td>同上，7 页章节</td>
+      <td>19 至 32 ms</td>
     </tr>
     <tr>
-      <td>同上，39页的一章</td>
-      <td>83到110 ms</td>
+      <td>同上，39 页章节</td>
+      <td>83 至 110 ms</td>
     </tr>
     <tr>
-      <td>页面编辑器，从在段落中间按下Enter到显示出两个段落的那一帧，以及从把它们重新接起来的Backspace算起，4页的一章，两个键都等worker时</td>
-      <td>中位数6.7 ms和6.0 ms</td>
+      <td>页面编辑器：4 页章节中，从段中按下 Enter 分段或按 Backspace 合并到画面绘制完成（等待 worker）</td>
+      <td>中位数 6.7 ms 与 6.0 ms</td>
     </tr>
     <tr>
-      <td>同样的两个键，27页的一章</td>
-      <td>中位数25.1 ms和23.8 ms</td>
+      <td>同上，27 页章节</td>
+      <td>中位数 25.1 ms 与 23.8 ms</td>
     </tr>
     <tr>
-      <td>同样的两个键，6页的一章，其中有一个横跨各栏的框</td>
-      <td>中位数11.2 ms和10.5 ms</td>
+      <td>同上，6 页章节（含一个横跨各栏的方框）</td>
+      <td>中位数 11.2 ms 与 10.5 ms</td>
     </tr>
     <tr>
-      <td>同样的两个键，4页的那一章，所在网页每次屏幕刷新都请求一帧</td>
-      <td>中位数28.0 ms和24.0 ms</td>
+      <td>同上，4 页章节，但所在网页每次屏幕刷新都持续请求动画帧</td>
+      <td>中位数 28.0 ms 与 24.0 ms</td>
     </tr>
     <tr>
-      <td>页面编辑器，用默认预算先行排版的Enter和把两个段落重新接起来的Backspace，7页的那一章（每个键在五个位置各60次，其中58次和57次先行排版），从按键到页面绘制完成</td>
-      <td>中位数21.9 ms和24.0 ms，第95百分位38.8 ms和34.1 ms（全部等worker时为28.4和28.7、41.7和35.1）</td>
+      <td>页面编辑器（默认预算先行排版）：7 页章节中的 Enter 与合并 Backspace（5 个位置各测 60 次，分别有 58 次和 57 次命中先行排版），按键到页面绘制完成</td>
+      <td>中位数 21.9 ms 与 24.0 ms，p95 为 38.8 ms 与 34.1 ms（全部等 worker 时中位数 28.4 / 28.7 ms，p95 为 41.7 / 35.1 ms）</td>
     </tr>
     <tr>
-      <td>同样的两个键，指南中排在组版页面上的一个4页的章（40次中27次和33次先行排版）</td>
-      <td>中位数23.6 ms和22.3 ms（全部等worker时为30.8和28.5）</td>
+      <td>同上，指南中采用模板页排版的 4 页章节（40 次中分别有 27 次和 33 次命中先行排版）</td>
+      <td>中位数 23.6 ms 与 22.3 ms（全部等 worker 时为 30.8 ms 与 28.5 ms）</td>
     </tr>
     <tr>
-      <td>同样的两个键，五页组版页面的一篇专题报道，其整章构建超出预算：每个按键都等worker</td>
-      <td>中位数36.9 ms和40.1 ms（不做预测时为38.2和38.0）</td>
+      <td>同上，5 页模板页杂志专题报道（整章构建超出预算，全部等待 worker）</td>
+      <td>中位数 36.9 ms 与 40.1 ms（关闭预测时为 38.2 ms 与 38.0 ms）</td>
     </tr>
     <tr>
-      <td>页面编辑器，从按键到页面绘制完成，在7页那一章正中间的一个段落和五分之一处的一个段落里各输入60个字符，增加或减少一行的按键由整章构建来排（60次中59次和58次先行排版；那些按键等worker时为58次和57次）</td>
-      <td>中位数5.4 ms和7.2 ms，第95百分位15.4 ms和18.4 ms（那些按键等worker时为5.9和6.9、16.3和29.9）</td>
+      <td>页面编辑器：在 7 页章节中部和五分之一处各键入 60 个字符，行数变化由整章构建处理（60 次中分别有 59 次和 58 次命中先行排版；若行数变化键等待 worker 则为 58 次和 57 次），按键到绘制完成</td>
+      <td>中位数 5.4 ms 与 7.2 ms，p95 为 15.4 ms 与 18.4 ms（行数变化键等 worker 时中位数 5.9 / 6.9 ms，p95 为 16.3 / 29.9 ms）</td>
     </tr>
     <tr>
-      <td>同样的测量，指南中排在组版页面上的一个3页的章（两个位置都是60次中60次先行排版；那些按键等worker时为57次）</td>
-      <td>中位数7.2 ms和6.0 ms，第95百分位19.9 ms和18.5 ms（那些按键等worker时为7.2和7.6、21.0和20.6）</td>
+      <td>同上，指南中采用模板页排版的 3 页章节（两处均 60 次中 60 次命中先行排版；若行数变化键等 worker 则为 57 次）</td>
+      <td>中位数 7.2 ms 与 6.0 ms，p95 为 19.9 ms 与 18.5 ms（行数变化键等 worker 时中位数 7.2 / 7.6 ms，p95 为 21.0 / 20.6 ms）</td>
     </tr>
     <tr>
-      <td>页面编辑器，从按下一个键到显示出这个字母的那一帧，27页的一章：先行排版的按键（200个中的194个）</td>
-      <td>中位数8.3 ms，第95百分位15.9 ms</td>
+      <td>页面编辑器：27 页章节中，从按键到显示新字母的那一帧（命中先行排版的 194 / 200 次）</td>
+      <td>中位数 8.3 ms，p95 为 15.9 ms</td>
     </tr>
     <tr>
-      <td>同上，等worker的按键（200个中的6个）</td>
-      <td>中位数32.4 ms，第95百分位59.8 ms</td>
+      <td>同上，等待 worker 的按键（6 / 200 次）</td>
+      <td>中位数 32.4 ms，p95 为 59.8 ms</td>
     </tr>
     <tr>
-      <td>同上，设了<code>ahead: false</code>时的所有按键</td>
-      <td>中位数22.5 ms，第95百分位37.9 ms</td>
+      <td>同上，设置 <code>ahead: false</code> 时的全部 200 次按键</td>
+      <td>中位数 22.5 ms，p95 为 37.9 ms</td>
     </tr>
     <tr>
-      <td>页面编辑器，从按下一个键到显示出这个字母的那一帧，五页组版页面的一篇专题报道（每个按键都等worker）</td>
-      <td>中位数27.9 ms，第95百分位41.6 ms</td>
+      <td>页面编辑器：5 页模板页杂志专题报道中，从按键到显示新字母的那一帧（每次均等待 worker）</td>
+      <td>中位数 27.9 ms，p95 为 41.6 ms</td>
     </tr>
   </tbody>
 </table>
 
-最后四行是用真实的按键事件，以每秒十五个的速度打出200个字符，屏幕为60 Hz：一个字符也没有丢，也没有哪一帧里光标离开了最后打出的那个字母。
+最后四行是在 60 Hz 屏幕上以每秒 15 个字符的速度输入 200 个真实按键事件测得的结果：全程零丢字，且没有任何一帧出现光标滞后于刚打出字母的情况。
 
-这些章取自展示图书和指南：27页的一章是英文版《红楼梦》中的一章，4页和6页的两章出自西班牙文版《Señales 2020》，5页的一章是指南的第一章，7页的一章是指南讲行的排版的那一章，3页的一章是指南讲组版页面的那一章（39页的一章是同一段文字重复五遍）。组版页面是排版食谱中那篇穿过各个框排的杂志专题报道。在`packages/postext-viewer`中运行`node e2e/keys.mjs`，可以重新测量按键。
+上述测试章节均直接取自 Postext 的展示图书与用户指南：27 页章节出自英文版《红楼梦》；4 页与 6 页章节出自西班牙文版《Señales 2020》；5 页章节为指南第一章；7 页章节为指南中讲行排版的章节；3 页章节为指南中讲模板页的章节（39 页章节则是将该文本重复五遍）；5 页模板页专题报道则是排版食谱中跨框串排的杂志文章。在 `packages/postext-viewer` 目录下运行 `node e2e/keys.mjs` 即可在本地复现全部测试。
 
-自己应用修改的宿主系统，从按下一个键到字母出现，中间要把这一章排一遍：篇幅平常的一章是60 Hz下的一两帧，很长的一章更多。对于先行排版的按键，页面编辑器缩短了这段时间（[先行排版](#先行排版)）；在页面的线程里整章构建，所花的时间与worker的构建相当，省去了往返worker的路程。无论哪种情况，都只排正在写的那一章，不要排整本书；给worker的构建设一个`tapesKey`，让它每次都从上一次的结果出发。
+如果你在不使用先行排版的情况下自行驱动 worker，每次按键大约需要等待一次整章排版——常规章节在 60 Hz 屏幕下耗时约 1 到 2 帧，超长章节则更久。页面编辑器通过[先行排版](#先行排版)将这一耗时压低到一帧以内，而且即便触发主线程整章构建，也能省去与 worker 之间的序列化往返开销。无论采用哪种方案，都请只排版正在编辑的当前章而非整本书，并为 worker 构建指定 `tapesKey` 以充分利用增量断点。
 
-按下Enter或把两个段落接起来的键之后，对于较长的一章，worker从按键前一页排到第一个排出来和原先一样的页，后面的页沿用上一次的排版。在27页的那一章里，这两个键在全章五分之一处用21.3 ms画出，在一半处用31.8 ms，在五分之四处用22.5 ms。
+按下 Enter 或合并段落后，在较长章节上，worker 会从按键所在页的前一页开始重排，一旦遇到排版结果与上一轮完全相同的页面便立即停止，后续页面全部直接沿用。在 27 页那章上，这两个按键在全章五分之一处耗时 21.3 ms，在一半处耗时 31.8 ms，在五分之四处耗时 22.5 ms。
 
-等worker的按键要等多久，要看网页还在做什么。按键之后，如果网页每次屏幕刷新都请求一帧（`requestAnimationFrame`循环或正在运行的CSS动画就是这样），Chrome会把worker的回答压到下一帧完成之后，排版因此晚一帧绘制：表中是28 ms对7 ms。有人打字时，让网页保持静止。查看器的光标因此用定时器闪烁，没有画出来的时候带有`pv-off`这个类。在`change`事件里写网页自己的DOM，也要花掉一帧的一部分（[保存](#保存)）。
+**打字时保持周围网页静止**。对于必须等待 worker 的按键，只要网页在每次屏幕刷新时都主动请求一帧（例如运行中的 `requestAnimationFrame` 循环或连续 CSS 动画），Chrome 就会把 worker 返回的结果推迟到下一帧绘制完毕之后才处理，白白多拖慢一帧（上表中表现为 28 ms 与 7 ms 之差）。正因如此，查看器的光标才改用定时器切换 `pv-off` 类来实现闪烁，而不是 CSS 动画；同理，你也应避免在 `change` 事件中直接修改页面 DOM（见[保存](#保存)）。
 
-整个应用依据这些数字应当预留多少时间，见[投入生产](/zh/docs/integration-production#性能)。
+关于如何根据上述性能数据为整个应用预留时间余量，请参考[投入生产](/zh/docs/integration-production#性能)。
 
 ## 排版食谱中的示例
 
-- [在页面上写字](/zh/cookbook/writing-on-the-page)：带宿主系统工具栏的页面编辑器。
-- [一页上的两个光标](/zh/cookbook/two-carets-on-one-page)：另一位写作者的光标，跟着每一次修改走，用的是`setMarkdown(next, { history: 'keep' })`。
-- [把页面上的修改写进自己的模型](/zh/cookbook/edits-into-your-own-model)：不用页面编辑器，把查看器的修改应用到宿主系统自己的模型上。
+- [在页面上写字](/zh/cookbook/writing-on-the-page)：为页面编辑器搭配宿主应用自己的工具栏。
+- [一页上的两个光标](/zh/cookbook/two-carets-on-one-page)：使用 `setMarkdown(next, { history: 'keep' })` 让协作者的光标跟随每次编辑同步移动。
+- [把页面上的修改写进自己的模型](/zh/cookbook/edits-into-your-own-model)：不借助页面编辑器，直接将查看器的编辑事件同步到宿主应用自有数据模型中。

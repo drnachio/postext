@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuració: recursos i taules',
   sidebarTitle: 'Recursos i taules',
-  description: 'Els tipus de recurs i la seva numeració, els estils de taules i de peus de recurs, els diagrames a una tinta i els vídeos impresos',
+  description: "Com configurar els tipus de recurs i la seva numeració, l'estil de taules, peus, diagrames SVG a una tinta, partitures i vídeos impresos",
   lang: 'ca',
   lastUpdated: '2026-11-12',
   readingTime: '47 min',
   order: 14,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina reuneix els paràmetres de figures, taules, diagrames i vídeos. Postext els anomena recursos i numera cada tipus per separat. Hi pots decidir l'aspecte de les taules (els filets, els fons, la tipografia i com es parteixen entre pàgines) i com s'escriu el peu d'una figura o d'una taula. També pots imprimir els diagrames a una sola tinta i triar com apareix un vídeo sobre el paper.",
+  plainSummary: "En aquesta pàgina trobaràs tots els paràmetres per donar forma a figures, taules, diagrames, partitures i vídeos. Postext els agrupa sota el nom de recursos i numera cada categoria per separat segons les regles que defineixis. Hi pots ajustar l'aspecte de les taules —filets, fons, tipografia i salts entre pàgines— així com la composició dels peus i les notes. També hi podràs preparar diagrames SVG per imprimir a una sola tinta, definir l'aspecte de les partitures musicals i triar com es presenten els vídeos sobre el paper.",
 };
 
 # Configuració: recursos i taules
@@ -17,11 +17,11 @@ export const metadata = {
 
 ## Tipus de recurs
 
-Un **tipus de recurs** és una categoria que pot definir l'usuari (*Figura*, *Taula*, *Diagrama*, *Llistat*…) i que determina com es numeren els recursos d'aquella classe, com s'escriu el peu i com s'hi fa referència. La llista és a `config.resourceTypes`; el Sandbox l'edita a **Disseny → Figures i taules → Numeració i col·locació**.
+En un llibre o un informe, no tot es numera ni s'etiqueta igual: les fotografies solen portar el seu propi comptador (*Figura 1.1*), les taules de dades un altre (*Taula 1.1*), i potser un manual tècnic també necessita *Llistat* o *Diagrama*. A Postext, cadascuna d'aquestes categories és un **tipus de recurs**: defineix com es numeren els elements d'aquella classe, com se n'escriu el peu i com s'hi fa referència des del text. La llista es configura a `config.resourceTypes` i, al Sandbox, la trobaràs a **Disseny → Figures i taules → Numeració i col·locació**.
 
-Quan `config.resourceTypes` no està definit, Postext porta tres tipus integrats per defecte: **Figura**, **Taula** i **Vídeo**, cadascun numerat per separat com `{h1}.{n}` (`{h1}-{n}` en xinès, japonès i àrab), amb reinici a cada encapçalament de nivell 1 i comptadors decimals. Una llista sense cap tipus `video`, la d'un llibre desat abans que existissin els vídeos, continua numerant els recursos de vídeo de tipus `video`: s'hi afegeix per a ells el tipus Vídeo integrat (`effectiveResourceTypes(config, resources)`), i `defaultVideoResourceType(locale)` el retorna tot sol. Els noms surten en la llengua del document: `config.locale` o, si no, `bodyText.hyphenation.locale` o, si no, l'anglès (vegeu [Llengua del document](/ca/docs/configuration-language#llengua-del-document)).
+Si no defineixes `config.resourceTypes`, Postext ja incorpora tres tipus per defecte: **Figura**, **Taula** i **Vídeo**. Cada tipus porta un comptador decimal independent amb la plantilla `{h1}.{n}` (`{h1}-{n}` en xinès, japonès i àrab) que es reinicia a cada encapçalament de nivell 1. Fins i tot si obres un llibre antic amb una llista personalitzada sense cap tipus `video`, els recursos de vídeo continuen numerant-se correctament: `effectiveResourceTypes(config, resources)` hi afegeix automàticament el tipus Vídeo integrat, i `defaultVideoResourceType(locale)` el retorna per separat. Els noms s'adapten a la llengua del document —la de `config.locale`, si no n'hi ha la de `bodyText.hyphenation.locale` i, en darrer terme, l'anglès (consulta [Llengua del document](/ca/docs/configuration-language#llengua-del-document)).
 
-Els valors per defecte integrats s'adapten a la llengua. La funció exportada `defaultResourceTypes(locale = 'en')` tradueix a la llengua del document els noms dels tipus, les etiquetes curtes i els prefixos del peu: l'anglès produeix *Figure*/*Fig.* i *Table*/*Tab.*; el castellà, *Figura*/*Fig.* i *Tabla*/*Tabla*; el francès, l'alemany, l'italià, el portuguès, el català, el neerlandès, el grec, les dotze llengües escrites en ciríl·lic, el xinès (simplificat i tradicional), el japonès i l'àrab tenen els seus (la taula de [Llengua del document](/ca/docs/configuration-language#llengua-del-document) els recull). Les etiquetes regionals com `es-ES` es resolen per la llengua, i qualsevol llengua sense traducció fa servir l'anglès. En totes les llengües el comptador es reinicia a `h1` i compta en decimal. La plantilla és `'{h1}.{n}'`, excepte en xinès, japonès i àrab, que uneixen el número del capítol i el comptador amb un guionet: `'{h1}-{n}'` (图1-1, 図1-1). Cada crida retorna objectes nous, de manera que pots mutar el resultat lliurement:
+Els valors integrats també estan disponibles per codi amb `defaultResourceTypes(locale = 'en')`, que tradueix els noms, les etiquetes curtes i els prefixos del peu a la llengua indicada: en anglès obtens *Figure* / *Fig.* i *Table* / *Tab.*; en castellà, *Figura* / *Fig.* i *Tabla* / *Tabla*; i també tenen traducció pròpia el català, el francès, l'alemany, l'italià, el portuguès, el neerlandès, el grec, les dotze llengües escrites en ciríl·lic, el xinès (simplificat i tradicional), el japonès i l'àrab (pots consultar-los tots a la taula de [Llengua del document](/ca/docs/configuration-language#llengua-del-document)). Les etiquetes regionals com `es-ES` es resolen per la llengua base, i qualsevol idioma sense traducció recau en l'anglès. En totes les llengües el comptador és decimal i es reinicia a `h1`, amb la plantilla `'{h1}.{n}'` excepte en xinès, japonès i àrab, on el capítol i el número s'uneixen amb un guionet: `'{h1}-{n}'` (图1-1, 図1-1). Com que cada crida retorna objectes nous, pots modificar el resultat directament:
 
 ```ts
 import { defaultResourceTypes } from 'postext';
@@ -76,15 +76,16 @@ interface ResourceType {
 }
 ```
 
-Un tipus pot ometre camps (des de postext 1.38): els completa el tipus integrat del mateix id (`figure`, `table`, `video`, en la llengua del document) i, si no n'hi ha, `name` pren l'id, `shortLabel` i `captionPrefix` prenen `name`, `numberingTemplate` val `{'{h1}.{n}'}` (`{'{h1}-{n}'}` en xinès, japonès i àrab), `resetOn` val `'h1'` i `counterFormat` val `'decimal'`. Un `resetOn` que no indica cap nivell compta com a `'h1'`, i Postext en dona un avís `unknownConfigValue`. Un tipus que dona el seu propi `name` i cap `shortLabel` es cita amb aquest nom, com abans de la 1.38, i no amb l'etiqueta curta del tipus integrat: en un document en anglès, `{ id: 'table', name: 'Table' }` es llegeix «Table 1», no «Tab. 1».
+Des de postext 1.38, no cal omplir tots els camps d'un tipus de recurs. Si n'omets algun, Postext el completa a partir del tipus integrat amb el mateix `id` (`figure`, `table` o `video`, en la llengua del document). Per a un `id` nou, `name` adopta el valor de l'`id`, `shortLabel` i `captionPrefix` copien `name`, `numberingTemplate` val `{'{h1}.{n}'}` (`{'{h1}-{n}'}` en xinès, japonès i àrab), `resetOn` és `'h1'` i `counterFormat` és `'decimal'`. Si `resetOn` conté un valor desconegut, actua com `'h1'` i emet un avís `unknownConfigValue`. A més, si defineixes el teu propi `name` però deixes fora `shortLabel`, les referències en línia fan servir aquest `name` —i no l'abreviatura del tipus integrat—, tal com passava abans de la 1.38: així, en un document en anglès, `{ id: 'table', name: 'Table' }` es llegeix «Table 1», i no «Tab. 1».
 
-`ResourcePlacement` té la mateixa forma que el `placement` que un recurs defineix pel seu compte. `position` tria la classe d'espai lliure que pot ocupar el flotant: `auto` (el valor per defecte) pren el primer després de la primera referència, `top` / `bottom` el limiten a aquella classe de banda i `here` insereix el recurs en línia. `span` fixa l'extensió del flotant: una columna, tota l'amplada de contingut o la columna lateral només per a flotants d'una disposició de columna i mitja. `rotate` gira el recurs un quart de volta i el converteix en un flotant d'amplada de pàgina en una pàgina pròpia. `width` estreny el flotant a una fracció de la seva columna (o de la pàgina, en un flotant d'amplada de pàgina), per exemple per a una taula petita en una columna ampla. `align` indica on se situa aquest flotant més estret (a l'esquerra per defecte, centrat o a la dreta) i on se situa dins el seu espai una imatge més estreta que ell: un mapa de bits més petit que la columna, o una imatge que `layout.fitFiguresToPage` ha reduït. El peu i la nota conserven la mesura de l'espai. (Fins a postext 1.4, aquesta imatge es componia sempre alineada a l'esquerra.) `left` i `right` són costats del flux del text, invertits a les pàgines d'un document de dreta a esquerra; `start` i `end` anomenen aquests mateixos costats. `captionSide` posa el peu al costat de la figura a la columna lateral només per a flotants d'una disposició de columna i mitja (`layout.sideColumnRole: 'floats'`), a l'alçada de la vora superior de la figura (de la inferior en un flotant de peu); s'aplica als flotants de columna i, des de postext 1.28, a un recurs posat en el text (`position: 'here'`, d'una columna, sense text que l'envolti); en aquest cas, el peu i la nota van a la columna lateral, a l'alçada de la vora superior del recurs, si aquella columna és lliure al costat, i a sota si no ho és (`layout.inlineCaptionSide`, activat per defecte; `false` deixa els peus al marge només per als flotants de columna); una pàgina sense aquella columna manté el peu sota la figura. Quan ni el recurs ni el seu tipus defineixen una col·locació, el valor integrat és `auto` / `column`. `shrink` (`'never'`, `'page'`, `'slot'`) i `minScale` (0.7 si no s'indica) redueixen una imatge flotant a l'espai lliure que té en lloc de portar-la més endavant, i `captionMeasure: 'body'` compon el peu i la nota d'una imatge més estreta que el seu espai a l'amplada de la imatge (vegeu [Format del document › Col·locació](/ca/docs/document-format-resources#collocació)); `layout.floatShrink` dona el valor del document per als dos primers. `wrap` col·loca una inserció en línia o un flotant d'una columna a un costat de la columna amb el text compost al costat, a `wrapGap` de distància; `layout.wrap` desa els valors per defecte (vegeu [Format del document › Ajust del text](/ca/docs/document-format-resources#ajust-del-text)). `wrap: 'contour'` compon el text al voltant de la forma de la imatge, que es llegeix del `contour` del recurs (`points`, `alpha`, `threshold`, `margin` i el `traced` de l'amfitrió; vegeu [Format del document › Ajust al contorn](/ca/docs/document-format-resources#ajust-al-contorn)). `citingPage` deixa que un flotant `top` o `auto` encapçali la pàgina o la columna on queda la línia que el cita en lloc de prendre el primer espai lliure després d'ella; `layout.floatsAtCitingPage` dona el valor per defecte del document i `layout.maxTopFraction` la fracció de la columna que pot ocupar (vegeu [Format del document › Col·locació](/ca/docs/document-format-resources#collocació)).
+`ResourcePlacement` comparteix exactament la mateixa forma que el `placement` individual de cada recurs. Si ni el recurs ni el seu tipus indiquen cap col·locació, el motor aplica `auto` / `column`. Aquestes són les opcions principals (trobaràs el detall complet a [Format del document › Col·locació](/ca/docs/document-format-resources#collocació)):
 
-`width` també pot ser una mesura (`{ value: 80, unit: 'mm' }`, o en `cm`, `in` o `pt`), mesurada en l'espai on va el recurs, i `plate` posa una imatge sola en una pàgina pròpia, a la caixa o sobre la pàgina sencera; `plate: false` en un recurs desactiva la làmina del seu tipus. Vegeu [Format del document › Col·locació](/ca/docs/document-format-resources#collocació).
-
-`columns` (des de postext 1.18) col·loca un flotant `span: 'column'` sobre aquest nombre de columnes contigües en una pàgina de diverses: una foto sobre dues de les cinc columnes d'un diari. La mesura és la d'aquestes columnes més els espais que les separen. Ocupa el cap d'una sèrie de columnes buides que comencen a la mateixa altura, o el peu de la columna que el cita i de les columnes buides que la segueixen; tantes columnes com té la pàgina, o més, el converteixen en un flotant a tota l'amplada. No s'aplica als `span` `'page'` i `'side'`, a un recurs girat (`rotate`) ni a una inserció en línia (`here`), i `captionSide` només val per a un flotant d'una columna.
-
-`captionSide: 'inside'` (des de postext 1.52) posa el peu i la nota al costat d'una imatge estreta dins del seu propi espai, en qualsevol maquetació: la columna d'una pàgina a una o dues columnes, un flotant a tota la pàgina, un recurs posat en el text, un requadre o el marc d'una pàgina composta. L'espai conserva tota la seva amplada; la imatge n'ocupa `width` (la meitat si no s'indica `width`) al costat que diu `align` (`'center'` es llegeix com `'left'`), i el peu ocupa la resta després de `layout.gutterWidth`, amb la primera línia a l'altura de la vora superior de la imatge. El bloc fa el que fa el més alt dels dos, de manera que un peu llarg empeny avall el text que el segueix, i passa sencer a la columna següent quan l'espai que queda al peu de la columna no n'hi ha prou. Una banda de peu més estreta que la cinquena part de l'espai torna a sota de la imatge. Val per a imatges (mapa de bits, SVG, vídeo); una taula, un recurs girat i un recurs en una pàgina vertical mantenen el peu a sobre o a sota, i el text no envolta una imatge així.
+- **Posició i abast (`position`, `span`, `rotate`, `columns`, `plate`):** `position` tria on pot situar-se el recurs: `auto` (per defecte) ocupa el primer espai lliure després de la primera referència, `top` i `bottom` el restringeixen al capdamunt o al peu, i `here` l'insereix en línia dins del flux. `span` decideix si ocupa una columna (`'column'`), tota l'amplada de contingut (`'page'`) o la columna lateral dedicada a flotants d'una maquetació de columna i mitja (`'side'`). `rotate` gira el recurs un quart de volta i el situa com a flotant d'amplada de pàgina en una pàgina pròpia. `plate` converteix una imatge en una làmina a pàgina completa —dins la caixa (`true` o `'content'`), a tall (`'trim'`) o a sang (`'bleed'`); posar `plate: false` en un recurs concret anul·la la làmina del seu tipus.
+- **Múltiples columnes (`columns`, des de postext 1.18):** permet que un flotant `span: 'column'` abasti diverses columnes contigües en una pàgina multicolumna, com una fotografia sobre dues de les cinc columnes d'un diari. L'amplada suma aquestes columnes i els carrers intermedis; el flotant ocupa el capdamunt d'una sèrie de columnes buides que comencen a la mateixa altura, o bé el peu de la columna on es cita i de les buides que la segueixen. Si indiques tantes columnes com té la pàgina (o més), es comporta com un flotant a tota l'amplada. No s'aplica a `span: 'page'`, `span: 'side'`, recursos girats (`rotate`) ni insercions en línia (`here`), i `captionSide` només és vàlid per a flotants d'una sola columna.
+- **Amplada i alineació (`width`, `align`):** `width` estreny el recurs a una fracció de la seva columna o pàgina (ideal per a una taula petita dins una columna ampla) o a una mesura explícita (`{ value: 80, unit: 'mm' }`, o en `cm`, `in` o `pt`), sempre relativa a l'espai que ocupa. `align` situa dins del seu espai tant un flotant estret com una imatge més petita que la columna (un mapa de bits reduït o una imatge escalada per `layout.fitFiguresToPage`); el peu i la nota conserven la mesura de l'espai (fins a postext 1.4, aquestes imatges s'alineaven sempre a l'esquerra). Per defecte és `'left'`; en documents de dreta a esquerra, `left` i `right` s'inverteixen segons el flux del text, igual que `start` i `end`.
+- **Peus al costat (`captionSide`, `captionMeasure`):** en una maquetació de columna i mitja (`layout.sideColumnRole: 'floats'`), `captionSide: true` situa el peu a la columna lateral, alineat amb la vora superior de la figura (o amb la inferior en un flotant de peu). S'aplica als flotants de columna i, des de postext 1.28, també als recursos inserits en el text (`position: 'here'`, d'una columna i sense text que els envolti), sempre que aquell tram de la columna lateral estigui lliure —en cas contrari, o en pàgines sense columna lateral, el peu torna a sota (`layout.inlineCaptionSide` ho controla i ve activat per defecte; posa'l a `false` per limitar els peus laterals als flotants de columna). D'altra banda, `captionMeasure: 'body'` ajusta l'amplada del peu i de la nota a la de la imatge quan aquesta és més estreta que el seu espai.
+- **Peu lateral integrat (`captionSide: 'inside'`, des de postext 1.52):** col·loca el peu i la nota al costat d'una imatge estreta *dins del seu propi espai*, en qualsevol maquetació: una columna normal, una pàgina a dues columnes, un flotant d'amplada de pàgina, un recurs en el text, un requadre o un marc de pàgina composta. L'espai manté tota la seva amplada: la imatge ocupa `width` (o la meitat si no l'indiques) al costat que fixa `align` (`'center'` s'interpreta com `'left'`), i el peu ocupa la resta després de `layout.gutterWidth`, alineat a la vora superior de la imatge. El bloc pren l'alçada de l'element més alt dels dos —un peu llarg empeny avall el text posterior— i salta sencer a la columna següent si no cap al peu de l'actual. Si la banda del peu quedés més estreta que una cinquena part de l'espai, torna automàticament sota la imatge. Funciona amb imatges (mapa de bits, SVG i vídeo); les taules, els recursos girats i les pàgines verticals mantenen el peu a sobre o a sota, i el text mai no envolta una imatge amb aquesta opció.
+- **Ajust de mida, contorn i pàgina de cita (`shrink`, `minScale`, `wrap`, `wrapGap`, `citingPage`):** `shrink` (`'never'`, `'page'` o `'slot'`) i `minScale` (`0.7` per defecte) redueixen una imatge flotant perquè càpiga en el buit disponible en lloc d'empènyer-la a una pàgina posterior (`layout.floatShrink` en defineix el valor global). `wrap` arramba una inserció en línia o un flotant d'una columna a un costat perquè el text el rodegi a una distància `wrapGap`, amb els valors per defecte a `layout.wrap` (consulta [Format del document › Ajust del text](/ca/docs/document-format-resources#ajust-del-text)). Amb `wrap: 'contour'`, el text ressegueix la silueta de la imatge a partir del seu `contour` (`points`, `alpha`, `threshold`, `margin` i el `traced` de l'amfitrió; consulta [Format del document › Ajust al contorn](/ca/docs/document-format-resources#ajust-al-contorn)). Finalment, `citingPage` permet que un flotant `top` o `auto` encapçali la mateixa pàgina o columna on es cita, en lloc d'esperar el buit següent; `layout.floatsAtCitingPage` n'és el valor per defecte i `layout.maxTopFraction` limita quina fracció de la columna pot ocupar.
 
 <table>
   <thead>
@@ -98,77 +99,77 @@ Un tipus pot ometre camps (des de postext 1.38): els completa el tipus integrat 
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
-      <td>Identificador estable referenciat pel <code>typeId</code> de cada recurs. Es fixa en crear el tipus; si suprimeixes un tipus que encara fan servir alguns recursos, Postext en dona un avís de <strong>tipus penjant</strong>.</td>
+      <td>Identificador estable al qual apunta el <code>typeId</code> de cada recurs. Es fixa en crear el tipus; si suprimeixes un tipus que encara fa servir algun recurs, Postext emet un avís de <strong>tipus penjant</strong>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
-      <td>Nom singular. El fa servir la referència en línia amb <code>style="full"</code> (p. ex. <code>Figura 1.7</code>).</td>
+      <td>Nom singular. S'utilitza en les referències en línia amb <code>style="full"</code> (p. ex., <code>Figura 1.7</code>).</td>
     </tr>
     <tr>
       <td><code>namePlural</code></td>
       <td><code>string</code> (opcional)</td>
-      <td>Nom plural, per a etiquetes de la interfície i llistes de recursos.</td>
+      <td>Nom plural, útil per a etiquetes de la interfície i llistes de recursos.</td>
     </tr>
     <tr>
       <td><code>shortLabel</code></td>
       <td><code>string</code></td>
-      <td>Abreviatura compacta que fa servir l'estil de referència en línia per defecte (p. ex. <code>Fig. 1.7</code>).</td>
+      <td>Abreviatura compacta que fa servir l'estil de referència en línia per defecte (p. ex., <code>Fig. 1.7</code>).</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
-      <td>Plantilla del número calculat. Vegeu <strong>Tokens de plantilla</strong> més avall. Les formes habituals són <code>{'{h1}.{n}'}</code> (àmbit de capítol, p. ex. <code>2.3</code>) i <code>{'{n}'}</code> (un únic recompte continu).</td>
+      <td>Plantilla del número calculat (consulta <strong>Tokens de plantilla</strong> més avall). Les formes més habituals són <code>{'{h1}.{n}'}</code> (per capítol, p. ex. <code>2.3</code>) i <code>{'{n}'}</code> (recompte continu).</td>
     </tr>
     <tr>
       <td><code>resetOn</code></td>
       <td><code>ResourceCounterReset</code></td>
-      <td><code>'never'</code> dona un recompte continu per a tot el document; <code>'h1'</code>..<code>'h6'</code> reinicien el comptador <code>{'{n}'}</code> cada vegada que es troba un encapçalament d'aquell nivell (o d'un nivell superior). Fes-lo coincidir amb el nivell d'encapçalament que apareix a la plantilla, p. ex. <code>{'{h1}.{n}'}</code> amb <code>resetOn: 'h1'</code>.</td>
+      <td><code>'never'</code> manté un recompte continu a tot el document; <code>'h1'</code>..<code>'h6'</code> reinicien <code>{'{n}'}</code> cada vegada que apareix un encapçalament d'aquest nivell (o d'un nivell superior). Fes-lo coincidir amb el nivell de la plantilla, p. ex., <code>{'{h1}.{n}'}</code> amb <code>resetOn: 'h1'</code>.</td>
     </tr>
     <tr>
       <td><code>counterFormat</code></td>
       <td><code>ResourceCounterFormat</code></td>
-      <td>Com es renderitza el comptador <code>{'{n}'}</code>: decimal (<code>1, 2, 3</code>), romà minúscul/majúscul (<code>i, ii</code> / <code>I, II</code>) o alfabètic minúscul/majúscul (<code>a, b</code> / <code>A, B</code>). També s'accepten les grafies de pàgines i llistes (<code>'lower-roman'</code>, <code>'arabic'</code>…; vegeu <a href="/ca/docs/configuration-page-layout#grafies-dels-formats-de-numeració">Grafies dels formats de numeració</a>), i també els estils de l'Àsia oriental i àrabs (<code>'simp-chinese-informal'</code> compta 一, 二, 三; <code>'arabic-indic'</code>, ١, ٢, ٣); un valor desconegut compta en decimal i genera un avís. Els tokens d'encapçalament (<code>{'{h1}'}</code>…) es renderitzen sempre com a decimals.</td>
+      <td>Com es representa <code>{'{n}'}</code>: decimal (<code>1, 2, 3</code>), romà en minúscules o majúscules (<code>i, ii</code> / <code>I, II</code>) o alfabètic en minúscules o majúscules (<code>a, b</code> / <code>A, B</code>). També admet les grafies de pàgines i llistes (<code>'lower-roman'</code>, <code>'arabic'</code>…; consulta <a href="/ca/docs/configuration-page-layout#grafies-dels-formats-de-numeració">Grafies dels formats de numeració</a>) i els estils de l'Àsia oriental i àrabs (<code>'simp-chinese-informal'</code> compta 一, 二, 三; <code>'arabic-indic'</code>, ١, ٢, ٣). Un valor desconegut compta en decimal i genera un avís. Els tokens d'encapçalament (<code>{'{h1}'}</code>…) es mostren sempre en decimal si no porten estil propi.</td>
     </tr>
     <tr>
       <td><code>captionPrefix</code></td>
       <td><code>string</code></td>
-      <td>Text que s'anteposa al peu de figura o de taula. El número calculat va després del prefix: un peu es renderitza com <code>{'{captionPrefix}'} {'{número}'}. {'{text del peu}'}</code>, p. ex. <strong>Figura 1.7. El plànol original.</strong> Un tipus amb <code>numberingTemplate</code> buit no porta número, i el seu peu es llegeix <code>{'{captionPrefix}'}. {'{text del peu}'}</code>. Els espais al final del prefix es treuen, i un prefix que ja acaba en <code>.</code>, <code>:</code>, <code>!</code>, <code>?</code> o <code>…</code> (o en la forma d'amplada completa) no porta un segon punt: <strong>Làm. Línies a 0°</strong>.</td>
+      <td>Text que encapçala el peu de figura o de taula abans del número: el resultat segueix el patró <code>{'{captionPrefix}'} {'{número}'}. {'{text del peu}'}</code>, com ara <strong>Figura 1.7. El plànol original.</strong> Si <code>numberingTemplate</code> és buit, el peu omet el número i es compon com <code>{'{captionPrefix}'}. {'{text del peu}'}</code>. Els espais finals del prefix s'eliminen i, si el prefix ja acaba en <code>.</code>, <code>:</code>, <code>!</code>, <code>?</code> o <code>…</code> (o en la variant d'amplada completa), no s'hi afegeix un segon punt: <strong>Làm. Línies a 0°</strong>.</td>
     </tr>
     <tr>
       <td><code>defaultPlacement</code></td>
       <td><code>ResourcePlacement</code> (opcional)</td>
-      <td>Col·locació que fan servir els recursos d'aquest tipus que no defineixen un <code>placement</code> propi: tots els camps de <code>ResourcePlacement</code> (<code>position</code>, <code>span</code>, <code>rotate</code>, <code>width</code>, <code>align</code>, <code>captionSide</code>, <code>columns</code>, <code>shrink</code>, <code>minScale</code>, <code>captionMeasure</code>, <code>wrap</code>, <code>wrapGap</code>, <code>citingPage</code>, <code>plate</code>), cadascun resolt per separat. Quan ni el recurs ni el tipus defineixen un camp, s'aplica el valor integrat: <code>auto</code> / <code>column</code>, sense girar, tota l'amplada, alineat a l'esquerra, peu sota la figura. Vegeu <a href="#numeració-i-referències">Numeració i referències</a> més avall per a la cadena de resolució i <a href="/ca/docs/document-format-resources#recursos">Format del document › Recursos</a> per al que fa cada valor, inclosos els recursos girats.</td>
+      <td>Col·locació per defecte dels recursos d'aquest tipus que no defineixen un <code>placement</code> propi. Cobreix tots els camps de <code>ResourcePlacement</code> (<code>position</code>, <code>span</code>, <code>rotate</code>, <code>width</code>, <code>align</code>, <code>captionSide</code>, <code>columns</code>, <code>shrink</code>, <code>minScale</code>, <code>captionMeasure</code>, <code>wrap</code>, <code>wrapGap</code>, <code>citingPage</code>, <code>plate</code>), resolts camp per camp. Si ni el recurs ni el tipus defineixen un camp, s'aplica el valor integrat: <code>auto</code> / <code>column</code>, sense gir, tota l'amplada, alineació a l'esquerra i peu sota la figura. Consulta <a href="#numeració-i-referències">Numeració i referències</a> més avall i <a href="/ca/docs/document-format-resources#recursos">Format del document › Recursos</a> per veure què fa cada valor, inclosos els recursos girats.</td>
     </tr>
     <tr>
       <td><code>captionStyle</code></td>
       <td><code>CaptionStyleConfig</code> (opcional)</td>
-      <td>Canvis parcials a l'<a href="#estil-dels-peus-de-recurs">estil dels peus</a> per als recursos d'aquest tipus. Només les claus que indiquis substitueixen el <code>captionStyle</code> global; la resta s'hereta (si canvies el <code>color</code>, canvien també el de l'etiqueta i el de la nota, llevat que es fixin explícitament). Ús típic: taules amb el peu <em>a sobre</em>, damunt d'una barra de color, mentre les figures conserven el peu a sota. Les referències a la paleta es resolen com qualsevol altre color.</td>
+      <td>Sobreescriptures parcials de l'<a href="#estil-dels-peus-de-recurs">estil dels peus</a> per als recursos d'aquest tipus. Només les claus que indiquis substitueixen el <code>captionStyle</code> global; la resta s'hereta (si canvies <code>color</code>, també canvien l'etiqueta i la nota, tret que els fixis a part). Un ús habitual és situar el peu de les taules <em>a sobre</em> amb una barra de color, mentre les figures el mantenen a sota. Les referències a la paleta es resolen com qualsevol altre color.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code> (opcional)</td>
-      <td>Per defecte <code>true</code>. Si una figura o taula d’aquest tipus col·locada en el text s’assenta a la retícula de base: el flux hi torna sota el recurs. <code>false</code> conserva l’espai exacte que deixa el recurs. No afecta els flotants al capdamunt o al peu d’una columna.</td>
+      <td>Per defecte <code>true</code>. Ajusta a la retícula de base les figures o taules d'aquest tipus col·locades dins del text, de manera que el text posterior hi torni a encaixar. Amb <code>false</code> es conserva l'espai exacte que ocupa el recurs. No afecta els flotants al capdamunt ni al peu de columna.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code> (opcional)</td>
-      <td>Per defecte <code>false</code>. Comença una figura o taula d’aquest tipus col·locada en el text en una línia de la retícula, acabi com acabi el bloc anterior. No afecta els flotants al capdamunt o al peu d’una columna, una figura envoltada pel text ni la que obre una columna. Al Sandbox: <strong>Començar en una línia de la retícula</strong>.</td>
+      <td>Per defecte <code>false</code>. Fa que una figura o taula d'aquest tipus inserida en el text arrenqui sempre sobre una línia de la retícula, independentment d'on hagi acabat el bloc anterior. No afecta els flotants de capdamunt o peu de columna, les figures envoltades de text ni les que obren columna. Al Sandbox apareix com a <strong>Començar en una línia de la retícula</strong>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Tokens de plantilla
 
-`numberingTemplate` es renderitza amb el mateix motor que la numeració d'encapçalaments (vegeu [Encapçalaments](/ca/docs/configuration-headings#encapçalaments)). Reconeix dues classes de token:
+`numberingTemplate` fa servir el mateix motor de plantilles que la numeració d'encapçalaments (consulta [Encapçalaments](/ca/docs/configuration-headings#encapçalaments)). Admet aquests tokens:
 
-- `{n}`: el comptador per tipus, formatat segons `counterFormat`. És el valor que s'incrementa per recurs i es reinicia segons `resetOn`.
-- `{h1}` … `{h6}`: els números d'encapçalament vigents al punt de la primera referència, en decimal llevat que el token indiqui un estil. `{h1}` és el número de l'encapçalament de nivell 1 actual, `{h2}` el de nivell 2, i així successivament.
-- `{h1:A}`, `{h2:i}`, `{n:i}`: un token seguit de dos punts i un estil s'escriu en aquell estil, qualsevol dels que admet la plantilla d'un encapçalament: `1`, `01`, `A`, `a`, `I`, `i`, el nom d'un format de numeració com `upper-roman`, un token d'un caràcter com `一` o `①`, o un estil en paraules com `Words`. A `{n}` l'estil té prioritat sobre `counterFormat` per a aquell token. Un estil desconegut compta en decimal. Des de postext 1.28.
+- `{n}`: el comptador del tipus, formatat amb `counterFormat`. Avança a cada nou recurs citat i es reinicia segons `resetOn`.
+- `{h1}` … `{h6}`: els números d'encapçalament vigents en el punt de la primera referència, en decimal tret que especifiquis un estil. `{h1}` correspon a l'encapçalament de nivell 1 actual, `{h2}` al de nivell 2, i així successivament.
+- `{h1:A}`, `{h2:i}`, `{n:i}` (des de postext 1.28): afegeix dos punts i un estil després de qualsevol token per formatar-lo amb qualsevol estil vàlid d'encapçalament: `1`, `01`, `A`, `a`, `I`, `i`, un nom de format com `upper-roman`, un caràcter com `一` o `①`, o un estil en paraules com `Words`. En `{n}`, aquest estil té prioritat sobre `counterFormat` per a aquell token concret. Un estil desconegut recau en decimal.
 
-Qualsevol altre text és literal. Una barra inversa escapa un `{`, `}` o `\` literal. Quan un token d'encapçalament no té valor en el seu àmbit (p. ex. `{h1}` abans de qualsevol encapçalament de nivell 1), desapareix juntament amb el separador adjacent; així, `{h1}.{n}` es redueix sense problemes al comptador sol.
+Tota la resta de caràcters són literals; per escriure `{`, `}` o `\` tal qual, escapa'ls amb una barra inversa. Si un token d'encapçalament encara no té valor (per exemple `{h1}` abans del primer encapçalament de nivell 1), desapareix juntament amb el separador adjacent, de manera que `{h1}.{n}` es redueix netament al comptador sol.
 
-Una plantilla buida (`''`) no imprimeix número, encara que el tipus continuï comptant els seus recursos: el peu es llegeix *Detall. Línies a 0°* i un `:ref` imprimeix només l'etiqueta (*Detall*). Fins a postext 1.4 aquest peu es llegia *Detall .Línies a 0°* i la referència acabava en un espai de no separació.
+Una plantilla buida (`''`) suprimeix el número imprès, tot i que el tipus continua comptant els recursos internament: el peu es llegeix *Detall. Línies a 0°* i un `:ref` imprimeix només l'etiqueta (*Detall*). (Fins a postext 1.4, aquest peu s'imprimia *Detall .Línies a 0°* i la referència acabava amb un espai de no separació.)
 
 <table>
   <thead>
@@ -182,39 +183,43 @@ Una plantilla buida (`''`) no imprimeix número, encara que el tipus continuï c
     <tr>
       <td><code>{'{n}'}</code></td>
       <td><code>3</code></td>
-      <td>Un únic recompte continu. Combina'l amb <code>resetOn: 'never'</code>.</td>
+      <td>Recompte continu per a tot el document. Combina-ho amb <code>resetOn: 'never'</code>.</td>
     </tr>
     <tr>
       <td><code>{'{h1}.{n}'}</code></td>
       <td><code>2.3</code></td>
-      <td>Àmbit de capítol. Combina'l amb <code>resetOn: 'h1'</code>.</td>
+      <td>Numeració per capítol. Combina-ho amb <code>resetOn: 'h1'</code>.</td>
     </tr>
     <tr>
       <td><code>{'{h1}.{h2}.{n}'}</code></td>
       <td><code>2.0.3</code></td>
-      <td>Àmbit de secció. Combina'l amb <code>resetOn: 'h2'</code>.</td>
+      <td>Numeració per secció. Combina-ho amb <code>resetOn: 'h2'</code>.</td>
     </tr>
     <tr>
       <td><code>{'{h1:A}.{n}'}</code></td>
       <td><code>B.3</code></td>
-      <td>Amb lletra, per als apèndixs. Combina'l amb <code>resetOn: 'h1'</code>.</td>
+      <td>Amb lletra, ideal per a apèndixs. Combina-ho amb <code>resetOn: 'h1'</code>.</td>
     </tr>
   </tbody>
 </table>
 
-**Apèndixs.** Un llibre amb apèndixs que porten lletra gràcies a un estil d'encapçalament (`numberingTemplate: 'Apèndix {1:A}'`, amb `startAt=1` al primer) dona a les figures i taules dels apèndixs un tipus propi, `{ ...table, id: 'table-a', numberingTemplate: '{h1:A}.{n}', resetOn: 'h1' }`. Un sol tipus serveix per a tots els apèndixs: imprimeix *Taula A.1*, *A.2* i *B.1*, al peu i a `:ref`. Un `{h1}` sense estil hi imprimeix el número de l'encapçalament en decimal (*Taula 1.1*).
+**Apèndixs.** Si el teu llibre numera els apèndixs amb lletres mitjançant un estil d'encapçalament (`numberingTemplate: 'Apèndix {1:A}'`, amb `startAt=1` al primer), crea un tipus específic per a les seves figures o taules, com ara `{ ...table, id: 'table-a', numberingTemplate: '{h1:A}.{n}', resetOn: 'h1' }`. Un únic tipus cobreix tots els apèndixs i genera *Taula A.1*, *A.2* i *B.1* tant al peu com a `:ref`. Sense especificar l'estil (`{h1}`), el número de l'encapçalament sortiria en decimal (*Taula 1.1*).
 
 ### Numeració i referències
 
-El número que produeix un tipus de recurs és el que imprimeix `:ref` i el que segueix el prefix del peu. `:ref{id}` és la forma principal: la primera referència en ordre de lectura **incorpora** el recurs, que flota fins al primer espai lliure després d'aquella referència (el final de la columna de la referència, el principi o el final de la columna buida següent, o una banda de la pàgina següent), segons la col·locació resolta: `position: 'auto' | 'top' | 'bottom' | 'here'` i `span: 'column' | 'page' | 'side'`, més `rotate`, `width`, `align` i `captionSide`, resolta primer per recurs, després pel `defaultPlacement` del tipus i finalment pel valor integrat `auto` / `column`; `'top'` / `'bottom'` limiten la cerca a espais d'aquell tipus. La inserció en bloc `::resource{id}` és opcional i només cal per a `placement.position: 'here'`, és a dir, una inserció en línia, sense flotar, en un punt exacte del flux. La sintaxi completa del costat del document (totes dues formes i les opcions `style` i `text` de `:ref`) es documenta a [Format del document › Recursos](/ca/docs/document-format-resources#recursos), inclòs com l'ordre de primera referència determina el recompte.
+El número calculat pel tipus de recurs apareix tant a `:ref` com al peu del recurs. La forma principal per citar un recurs és `:ref{id}`: la primera referència en ordre de lectura **incorpora** el recurs al document, i aquest flota fins al primer espai lliure posterior —al final de la columna actual, al capdamunt o al peu de la columna buida següent, o en una banda de la pàgina següent— segons la col·locació resolta.
 
-Funciona com la numeració dels encapçalaments: igual que un nivell d'encapçalament porta un `numberingTemplate`, un tipus de recurs també en porta; però el comptador del recurs (`{n}`) avança amb cada primera referència en lloc d'avançar amb cada encapçalament, i `resetOn` el lliga de nou a la jerarquia d'encapçalaments.
+Aquesta col·locació (`position: 'auto' | 'top' | 'bottom' | 'here'`, `span: 'column' | 'page' | 'side'`, a més de `rotate`, `width`, `align` i `captionSide`) es resol en cascada: primer preval el `placement` del recurs, després el `defaultPlacement` del seu tipus i, finalment, el valor integrat `auto` / `column` (`'top'` i `'bottom'` limiten la cerca a bandes d'aquell tipus). La directiva de bloc `::resource{id}` és opcional i només la necessites quan vols inserir el recurs en línia (`placement.position: 'here'`) en un punt exacte del flux, sense que floti. Trobaràs tota la sintaxi del document —incloses les opcions `style` i `text` de `:ref` i com l'ordre de primera referència determina la numeració— a [Format del document › Recursos](/ca/docs/document-format-resources#recursos).
+
+El mecanisme és paral·lel al dels encapçalaments: igual que cada nivell d'encapçalament té el seu `numberingTemplate`, cada tipus de recurs té el seu; la diferència és que `{n}` avança amb cada primera referència en lloc de fer-ho amb cada encapçalament, mentre que `resetOn` el torna a sincronitzar amb la jerarquia del llibre.
 
 ### Què es numera
 
-Un recurs es numera quan el text hi fa referència (amb `:ref` o amb una inserció `::resource`), en l'ordre d'aquestes primeres referències i sigui quina sigui la col·locació: flotant, en línia (`here`), a la columna lateral o girat. Un recurs que només dibuixa un disseny (un element `image` d'una obertura de capítol, d'una capçalera o d'una pàgina de part) o al qual no fa referència res no porta número ni fa avançar el comptador del seu tipus. Així, en un assaig fotogràfic en què les làmines a sang són imatges de les obertures i l'única làmina petita és un flotant citat, aquest flotant és la làmina **I**, per moltes làmines que hagin mostrat abans les obertures; numera les làmines de les obertures en el seu disseny (amb un atribut com `{attr.plate}`) i deixa el comptador per a les làmines que cita el text.
+Un recurs només rep número quan el text hi fa referència —amb `:ref` o amb una inserció `::resource`—, seguint sempre l'ordre de les primeres referències i sense importar com es col·loqui (flotant, en línia `here`, a la columna lateral o girat). En canvi, un recurs que només apareix en un disseny decoratiu (com una `image` en una obertura de capítol, una capçalera o una pàgina de part) o que ningú no cita mai no porta número ni fa avançar el comptador. Així, en un assaig fotogràfic on les làmines a sang formen part de les obertures i només se cita al text una làmina petita, aquesta serà la làmina **I** malgrat les obertures anteriors; si vols numerar les làmines d'obertura, fes-ho al seu disseny (amb un atribut com `{attr.plate}`) i reserva el comptador del tipus per a les làmines citades.
 
-En un llibre que es maqueta capítol a capítol (el Sandbox, `buildBundle`, o `buildDocument` amb els comptadors que lliura `continuationAfter()`), compta la primera referència de tot el llibre: un recurs conserva el número que va rebre al capítol que el cita per primera vegada, i només aquell capítol el col·loca. El `:ref` d'un capítol posterior imprimeix aquell número i no col·loca res, i una inserció `::resource` d'un recurs flotant hi és una referència més (una inserció `here` en línia es continua component on està escrita). Aquesta referència enllaça amb la figura quan la figura és a la mateixa sortida: un PDF del llibre sencer l'enllaça amb la pàgina del capítol anterior. Un capítol que es renderitza sol, en HTML o en PDF, compon la referència com a text sense enllaç, amb el color dels enllaços, perquè la figura no és en aquell document. Un amfitrió que uneix en una sola pàgina l'HTML dels capítols passa a `renderToHtml` els recursos que ancoren els capítols, com a `refTargets`, i aquesta referència torna a enllaçar amb la figura del capítol anterior:
+Quan maquetes un llibre capítol a capítol —al Sandbox, amb `buildBundle`, o amb `buildDocument` passant els comptadors de `continuationAfter()`—, mana la primera referència de tot el llibre: el recurs conserva el número assignat al capítol on es cita per primer cop, i només aquell capítol el col·loca. En un capítol posterior, `:ref` imprimeix aquell mateix número sense duplicar la figura, i una directiva `::resource` d'un recurs flotant actua simplement com una referència més (mentre que una inserció en línia `here` sí que es compon allà on és escrita).
+
+Aquesta referència creuada genera un enllaç actiu sempre que la figura formi part de la mateixa sortida —en el PDF del llibre complet, salta directament a la pàgina del capítol anterior. Si renderitzes un capítol tot sol (en HTML o PDF), la referència es compon com a text amb el color dels enllaços però sense destinació, ja que la figura no existeix en aquell document. Si el teu amfitrió reuneix l'HTML de diversos capítols en una sola pàgina, passa a `renderToHtml` el conjunt de recursos ancorats com a `refTargets` i tots els enllaços entre capítols tornaran a funcionar:
 
 ```ts
 import { anchoredResourceIds, buildBundle, renderToHtml } from 'postext';
@@ -224,12 +229,12 @@ const refTargets = new Set(docs.flatMap((d) => [...anchoredResourceIds(d)]));
 const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 ```
 
-**Canvia a postext 1.5:** fins a la 1.4, cada capítol que citava una figura la tornava a col·locar com a flotant, i l'HTML de qualsevol `:ref` era un enllaç, tant si la figura era a la pàgina com si no.
+**Canvi a postext 1.5:** fins a la 1.4, cada capítol que citava una figura la tornava a inserir com a flotant, i l'HTML de qualsevol `:ref` generava un enllaç encara que la figura no fos a la pàgina.
 
-`{h1}` és el recompte dels encapçalaments de nivell 1: tot H1 el fa avançar llevat que el seu estil d'encapçalament fixi `numbered: false`; un `numberingTemplate` buit amaga el número de l'encapçalament, però no atura el recompte. Per això un article en què l'únic H1 és el títol numera les figures `1.1`, `1.2`… amb els tipus integrats `{h1}.{n}`. Hi ha dues maneres d'imprimir Figura 1, 2…:
+Tingues en compte que `{h1}` compta tots els encapçalaments de nivell 1 tret que el seu estil d'encapçalament tingui `numbered: false`; un `numberingTemplate` buit amaga el número de l'encapçalament, però no n'atura el comptador. Per això, en un article on l'únic H1 és el títol, les figures surten numerades `1.1`, `1.2`… amb els tipus per defecte `{h1}.{n}`. Si prefereixes una numeració senzilla (*Figura 1*, *Figura 2*…), tens dues opcions:
 
-- un tipus numerat `{n}` amb `resetOn: 'never'` (amb `resetOn: 'h1'` el recompte tornaria a començar a cada H1);
-- un [estil d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament) amb `numbered: false` al títol, i a qualsevol altre H1 que no hagi de comptar: un encapçalament així no fa avançar `{h1}`, sinó que el deixa com estava (buit abans del primer H1 que compta, on `{h1}.{n}` es redueix al comptador sol) i no activa mai `resetOn: 'h1'`, de manera que el recompte continua sense interrupció. Després de `# Introducción` i la seva figura 1.1, la primera figura sota un `# Apéndice` sense número és la 1.2, no la 2.1.
+- Defineix la plantilla com `{n}` amb `resetOn: 'never'` (amb `resetOn: 'h1'` el comptador es reiniciaria a cada H1).
+- Assigna un [estil d'encapçalament](/ca/docs/configuration-styles#estils-dencapçalament) amb `numbered: false` al títol i a qualsevol altre H1 que no hagi de comptar. Un encapçalament així no incrementa `{h1}` —si va abans del primer H1 numerat, `{h1}` queda buit i `{h1}.{n}` es redueix al comptador sol— ni dispara `resetOn: 'h1'`. Així, després de `# Introducció` i la seva figura 1.1, la primera figura sota un `# Apèndix` no numerat serà la 1.2, i no la 2.1.
 
 ```ts
 // Figura 1, 2, 3… en un document d'un sol article
@@ -239,7 +244,7 @@ resourceTypes: defaultResourceTypes('es').map((t) => ({ ...t, numberingTemplate:
 
 ## Estil de taules
 
-La propietat `tableStyle` controla la tipografia i la decoració de les taules que són recursos (de totes, llevat de les que trien un [estil de taula amb nom](#estils-de-taula-amb-nom)). Les cel·les del cos i les de la capçalera tenen estils independents. Si no s'indiquen, la família de fonts, la mida i els colors s'hereten del text de cos, de manera que un document sense `tableStyle` renderitza les taules amb la tipografia del cos.
+Una bona taula organitza les dades sense carregar la pàgina. La propietat `tableStyle` governa la tipografia, els fons, els filets i els salts de pàgina de totes les taules del document —tret d'aquelles que trien un [estil de taula amb nom](#estils-de-taula-amb-nom). Les cel·les de capçalera i les del cos es configuren per separat; tot allò que deixis sense definir (família, cos, color) s'hereta del text de cos, de manera que fins i tot sense `tableStyle` les taules s'integren d'entrada amb la tipografia del llibre.
 
 ```ts
 const config: PostextConfig = {
@@ -290,7 +295,7 @@ const config: PostextConfig = {
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>les de la família de les cel·les</td>
-      <td>Les xifres de totes les cel·les, de capçalera i de cos: <code>'lining-tabular'</code> posa en filera els dígits d'una columna. Sense fixar, les cel·les prenen les xifres del cos amb la seva família. Un estil de taula amb nom pot fixar les seves. Vegeu [Estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres).</td>
+      <td>Estil de xifres per a totes les cel·les, tant de capçalera com de cos: <code>'lining-tabular'</code> alinea els dígits en columna. Si no s'indica, les cel·les hereten l'estil de xifres del cos amb la seva família. Un estil de taula amb nom pot definir el seu. Consulta <a href="/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres">Estils de xifres</a>.</td>
     </tr>
     <tr>
       <td><code>headerFontSize</code></td>
@@ -308,31 +313,31 @@ const config: PostextConfig = {
       <td><code>headerBold</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Renderitza les cel·les de capçalera en negreta.</td>
+      <td>Compon les cel·les de capçalera en negreta.</td>
     </tr>
     <tr>
       <td><code>headerItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Renderitza les cel·les de capçalera en cursiva.</td>
+      <td>Compon les cel·les de capçalera en cursiva.</td>
     </tr>
     <tr>
       <td><code>headerLetterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0pt</code></td>
-      <td>Espaiat després de cada caràcter d'una cel·la de capçalera, espais inclosos, com el <code>letter-spacing</code> de CSS. Un valor positiu obre les lletres (una capçalera en majúscules sol demanar entre <code>0.05em</code> i <code>0.1em</code>) i un de negatiu les estreny. Un <code>em</code> és la mida de la lletra de la capçalera. Les línies de capçalera es mesuren amb aquest espaiat, de manera que tallen, es centren i s'alineen amb l'espaiat, i canvas, HTML i PDF el pinten igual. S'aplica a totes les cel·les de capçalera: les files de capçalera i qualsevol cel·la marcada amb <code>isHeader</code>.</td>
+      <td>Espaiat addicional després de cada caràcter d'una cel·la de capçalera (espais inclosos), equivalent al <code>letter-spacing</code> de CSS. Un valor positiu obre el cos de lletra —una capçalera en majúscules sol demanar entre <code>0.05em</code> i <code>0.1em</code>— i un de negatiu l'estreny. Un <code>em</code> pren com a referència la mida de la capçalera. Les línies es mesuren ja amb aquest espaiat, així que es tallen, se centren i s'alineen amb precisió idèntica al canvas, a l'HTML i al PDF. S'aplica tant a les files de capçalera com a qualsevol cel·la amb <code>isHeader</code>.</td>
     </tr>
     <tr>
       <td><code>headerTextTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Compon les cel·les de capçalera en majúscules. El text conserva la longitud, de manera que el Sandbox continua associant cada lletra al text font: una lletra que en majúscula s'allarga (<code>ß</code>) es queda com està. Les referències a recursos conserven la seva etiqueta.</td>
+      <td>Passa les cel·les de capçalera a majúscules. El text manté la mateixa longitud perquè el Sandbox continuï associant cada caràcter amb el text font (una lletra que en majúscules s'allargaria, com <code>ß</code>, queda intacta). Les referències a recursos conserven la seva etiqueta original.</td>
     </tr>
     <tr>
       <td><code>headerBackgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Pinta un fons darrere de la fila de capçalera.</td>
+      <td>Aplica un color de fons a la fila de capçalera.</td>
     </tr>
     <tr>
       <td><code>headerBackground</code></td>
@@ -344,19 +349,19 @@ const config: PostextConfig = {
       <td><code>bodyBackgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Pinta un fons darrere de les files del cos.</td>
+      <td>Aplica un color de fons a les files del cos.</td>
     </tr>
     <tr>
       <td><code>bodyBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#ffffff</code></td>
-      <td>Color de fons de les files del cos (només es pinta quan està activat).</td>
+      <td>Color de fons de les files del cos (només es pinta quan <code>bodyBackgroundEnabled</code> és actiu).</td>
     </tr>
     <tr>
       <td><code>bodyAlternateBackgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Files alternes: pinta una de cada dues files del cos amb <code>bodyAlternateBackground</code>. Vegeu <a href="#files-alternes">files alternes</a>.</td>
+      <td>Files alternes: ombreja una de cada dues files del cos amb <code>bodyAlternateBackground</code>. Consulta <a href="#files-alternes">Files alternes</a>.</td>
     </tr>
     <tr>
       <td><code>bodyAlternateBackground</code></td>
@@ -368,19 +373,19 @@ const config: PostextConfig = {
       <td><code>borders</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Dibuixa les vores de les cel·les.</td>
+      <td>Dibuixa les vores i els filets de les cel·les.</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>color del cos</td>
-      <td>Color del traç de les vores.</td>
+      <td>Color del traç dels filets i les vores.</td>
     </tr>
     <tr>
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75pt</code></td>
-      <td>Gruix del traç de les vores (≈1px a 96 DPI; s'escala amb els DPI de la pàgina). <code>'booktabs'</code> no el fa servir: té gruixos propis.</td>
+      <td>Gruix del traç de les vores (≈ 1 px a 96 DPI; s'escala segons els DPI de la pàgina). <code>'booktabs'</code> no el fa servir, ja que disposa de gruixos propis.</td>
     </tr>
     <tr>
       <td><code>cellPadding</code></td>
@@ -392,100 +397,100 @@ const config: PostextConfig = {
       <td><code>rules</code></td>
       <td><code>'grid' | 'horizontal' | 'outer' | 'none' | 'booktabs'</code></td>
       <td><code>'grid'</code></td>
-      <td>Quins filets traçar quan <code>borders</code> està actiu: la retícula completa de cel·les, només filets horitzontals (vora superior i inferior de cada fila, sense verticals), només el marc exterior, cap, o els tres filets d’una taula de revista (vegeu <a href="#filets-booktabs">filets booktabs</a>).</td>
+      <td>Quins filets es tracen quan <code>borders</code> és actiu: la retícula completa (<code>'grid'</code>), només filets horitzontals sense línies verticals (<code>'horizontal'</code>), només el marc exterior (<code>'outer'</code>), cap (<code>'none'</code>), o els tres filets clàssics d'una taula acadèmica (consulta <a href="#filets-booktabs">Filets booktabs</a>).</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Radi de les cantonades del marc exterior de la taula. El marc es traça arrodonit (amb els filets <code>grid</code> o <code>outer</code>), els fons de les cel·les i de la capçalera s'hi retallen (també amb <code>rules: 'none'</code> o sense vores) i els filets horitzontals es retallen al contorn exterior; els filets interiors continuen rectes. Una taula partida entre pàgines arrodoneix les cantonades superiors de la primera part i les inferiors de l'última. Es limita a la meitat de l'amplada i de l'alçada de la taula. Els filets <code>'booktabs'</code> continuen rectes (els fons sí que es retallen).</td>
+      <td>Radi de les cantonades del marc exterior. El marc es dibuixa arrodonit amb <code>grid</code> o <code>outer</code>; els fons de cel·les i capçalera s'hi retallen (fins i tot amb <code>rules: 'none'</code> o sense vores) i els filets horitzontals s'ajusten al contorn exterior, mentre que els filets interiors continuen rectes. En una taula partida entre pàgines s'arrodoneixen les cantonades superiors de la primera part i les inferiors de l'última. El valor es limita a la meitat de l'amplada i de l'alçada de la taula. Els filets <code>'booktabs'</code> es mantenen rectes, encara que els fons sí que es retallen.</td>
     </tr>
     <tr>
       <td><code>heavyRuleWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.08em</code></td>
-      <td>Booktabs: el filet de sobre la taula i el de sota l'última fila. Un <code>em</code> és la mida de la lletra de les cel·les.</td>
+      <td>Booktabs: gruix del filet superior de la taula i del filet sota l'última fila. Un <code>em</code> correspon a la mida de lletra de les cel·les.</td>
     </tr>
     <tr>
       <td><code>lightRuleWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.05em</code></td>
-      <td>Booktabs: el filet sota les files de capçalera i els filets de grup.</td>
+      <td>Booktabs: gruix del filet sota les files de capçalera i dels filets de grup.</td>
     </tr>
     <tr>
       <td><code>spanRuleWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.03em</code></td>
-      <td>Booktabs: els filets sota les cel·les de capçalera que abasten diverses columnes.</td>
+      <td>Booktabs: gruix dels filets sota les cel·les de capçalera que abasten diverses columnes.</td>
     </tr>
     <tr>
       <td><code>spanRules</code></td>
       <td><code>'trimmed' | 'full' | 'none'</code></td>
       <td><code>'trimmed'</code></td>
-      <td>Booktabs: els filets sota les cel·les de capçalera que abasten diverses columnes, per sobre de l’última fila de capçalera: escurçats pels dos extrems en <code>spanRuleTrim</code>, d’una banda a l’altra de la cel·la, o cap.</td>
+      <td>Booktabs: comportament dels filets sota capçaleres multicolumna situades per sobre de l'última fila de capçalera: escurçats pels dos extrems en <code>spanRuleTrim</code> (<code>'trimmed'</code>), d'extrem a extrem (<code>'full'</code>) o suprimits (<code>'none'</code>).</td>
     </tr>
     <tr>
       <td><code>spanRuleTrim</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Booktabs: quant s’escurça per cada extrem un filet d’agrupació retallat.</td>
+      <td>Booktabs: quant s'escurça per cada extrem un filet d'agrupació retallat.</td>
     </tr>
     <tr>
       <td><code>groupRules</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Booktabs: un filet prim a sobre de cada fila del cos que encapçala un grup.</td>
+      <td>Booktabs: traça un filet prim sobre cada fila del cos que encapçala un grup.</td>
     </tr>
     <tr>
       <td><code>continuedFootRule</code></td>
       <td><code>'bottom' | 'light' | 'none'</code></td>
       <td><code>'light'</code></td>
-      <td>Booktabs: què tanca la part d’una taula dividida que continua a la pàgina següent.</td>
+      <td>Booktabs: filet de tancament per a les parts d'una taula dividida que continuen a la pàgina següent.</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
       <td><code>'split' | 'clip' | 'hide'</code></td>
       <td><code>'split'</code></td>
-      <td>Què passa amb una taula més alta que la pàgina: continuar-la a les pàgines següents, conservar només les files que hi caben, o no col·locar-la. Amb <code>splitInline</code>, també s'aplica a una taula col·locada al text que no cap en el que queda de la columna. Vegeu més avall.</td>
+      <td>Com actuar quan una taula supera l'alçada de la pàgina: partir-la entre pàgines (<code>'split'</code>), conservar només les files que hi caben (<code>'clip'</code>) o no col·locar-la (<code>'hide'</code>). Amb <code>splitInline</code>, també regeix les taules inserides en el text que no caben en el tram restant de la columna. Consulta l'apartat següent.</td>
     </tr>
     <tr>
       <td><code>splitInline</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Aplicar <code>overflow</code> també a les taules col·locades <code>here</code>: una taula en línia que no cap en l'espai que queda a la columna es talla entre files i continua al principi de la columna següent. Amb <code>false</code> una taula així passa sencera a la columna següent, com fins a postext 1.24; les configuracions desades per versions anteriors amb capítols que insereixen un recurs es llegeixen amb <code>false</code>. Vegeu <a href="#taules-més-altes-que-la-pàgina">Taules més altes que la pàgina</a>. Des de postext 1.25.</td>
+      <td>Estén <code>overflow</code> a les taules col·locades <code>here</code> (des de postext 1.25): si una taula en línia no cap a l'espai restant de la columna, es talla entre files i continua al principi de la columna següent. Amb <code>false</code>, la taula salta sencera a la columna següent, com fins a postext 1.24 (les configuracions desades per versions anteriors amb insercions de recursos es llegeixen amb <code>false</code>). Consulta <a href="#taules-més-altes-que-la-pàgina">Taules més altes que la pàgina</a>.</td>
     </tr>
     <tr>
       <td><code>continuedSuffix</code></td>
       <td><code>string</code></td>
       <td><code>'(cont.)'</code></td>
-      <td>S'afegeix, en cursiva, al peu de cada part continuada d'una taula dividida, després d'un espai; un sufix que comença per un caràcter xinès o d'amplada completa (<code>'（续）'</code>) va enganxat al peu.</td>
+      <td>Text que s'afegeix en cursiva al peu de cada part continuada d'una taula dividida, precedit d'un espai (si comença per un caràcter xinès o d'amplada completa, com <code>'（续）'</code>, s'hi enganxa sense espai).</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Col·loca un indicador sota cada part que continua a la pàgina següent.</td>
+      <td>Mostra un avís de continuació sota cada part que segueix a la pàgina següent.</td>
     </tr>
     <tr>
       <td><code>continuesMarker</code></td>
       <td><code>string</code></td>
       <td><code>'Continúa'</code> / <code>'Continued'</code></td>
-      <td>Text d'aquest indicador, alineat a la dreta sota la part, amb la tipografia de la nota (vegeu <a href="#estil-dels-peus-de-recurs">estil dels peus</a>). El valor per defecte segueix la llengua del document (vegeu <a href="/ca/docs/configuration-language#llengua-del-document">Llengua del document</a> per al de cada llengua).</td>
+      <td>Text de l'indicador de continuació, alineat a la dreta sota la taula amb la tipografia de la nota (consulta <a href="#estil-dels-peus-de-recurs">Estil dels peus de recurs</a>). Per defecte s'adapta a la llengua del document (consulta <a href="/ca/docs/configuration-language#llengua-del-document">Llengua del document</a>).</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compon les cel·les com a text corregut, com <code>captionStyle.hyphenation</code> el peu: cada cel·la es talla sencera amb el partidor òptim. Les cel·les van en bandera, així que les seves paraules només es divideixen amb <code>bodyText.hyphenation.ragged</code> actiu. <code>false</code> talla les cel·les línia a línia sense dividir paraules. Des de postext 1.81.</td>
+      <td>Compon les cel·les com a text corregut, igual que <code>captionStyle.hyphenation</code> fa amb el peu (des de postext 1.81): cada cel·la es talla sencera amb el partidor òptim. Com que les cel·les van en bandera, les paraules només es divideixen amb guionet si <code>bodyText.hyphenation.ragged</code> està activat. Amb <code>false</code>, les cel·les es tallen línia a línia sense partir paraules.</td>
     </tr>
   </tbody>
 </table>
 
-Els gruixos de vora es conserven fraccionaris: un filet de `0.5pt` es traça com a línia fina al PDF i a la pantalla en lloc d'arrodonir-se a un píxel complet (el mínim és 0.25px).
+Els gruixos de vora conserven decimals: un filet de `0.5pt` es dibuixa ben fi tant al PDF com en pantalla en lloc d'arrodonir-se a un píxel sencer (el mínim és de 0,25 px).
 
 ### Files alternes
 
-Una taula de dades llarga se segueix millor d'un costat a l'altre quan una de cada dues files va ombrejada. `bodyAlternateBackgroundEnabled` activa les franges i `bodyAlternateBackground` en fixa el color:
+En una taula de dades extensa, ombrejar una de cada dues files guia la vista d'extrem a extrem i evita saltar de línia. `bodyAlternateBackgroundEnabled` activa aquestes franges i `bodyAlternateBackground` n'estableix el color:
 
 ```ts
 const config: PostextConfig = {
@@ -498,13 +503,13 @@ const config: PostextConfig = {
 };
 ```
 
-Les files es compten des de la primera després de les files de capçalera (`TableModel.headerRowCount`, o les files inicials formades per cel·les de capçalera): aquesta fila conserva `bodyBackground` (o cap fons, mentre `bodyBackgroundEnabled` està desactivat), la següent pren el fons alternat, i així successivament. El recompte segueix el model de la taula, no la pàgina, de manera que una taula partida entre pàgines conserva la franja de cada fila en totes, i una cel·la combinada al llarg de diverses files pren la franja de la primera. Les cel·les de capçalera conserven el fons de capçalera, el `background` propi d'una cel·la preval sobre tots dos i un color lligat a la paleta segueix la paleta. Un [estil de taula amb nom](#estils-de-taula-amb-nom) defineix els dos camps com qualsevol altre, de manera que un estil pot portar franges mentre les altres taules del document no; al Sandbox són l'interruptor *Files alternes* i el seu color, a **Cel·les del cos**.
+El recompte comença a la primera fila posterior a les files de capçalera (`TableModel.headerRowCount`, o les files inicials formades per cel·les de capçalera): aquesta primera fila conserva `bodyBackground` (o cap fons si `bodyBackgroundEnabled` és `false`), la següent rep el fons alternat, i així successivament. Com que l'alternança depèn del model i no de la pàgina, una taula partida entre pàgines manté intacte el color de cada fila, i una cel·la combinada en vertical adopta la franja de la seva primera fila. Les cel·les de capçalera conserven sempre el fons de capçalera, el `background` propi d'una cel·la té prioritat sobre tot, i qualsevol color vinculat a la paleta s'actualitza amb ella. Com a qualsevol altra opció, un [estil de taula amb nom](#estils-de-taula-amb-nom) pot activar les franges només per a certes taules. Al Sandbox trobaràs l'interruptor *Files alternes* i el selector de color dins de **Cel·les del cos**.
 
-Al VDT, les cel·les de les files alternes porten `alternate: true` i la maquetació de la taula porta `bodyAlternateBackground`. `tableCellFill(table, cell)` retorna el fons amb què es pinta una cel·la (el propi, el de capçalera, l'alternat o el del cos), que és el que pinten les sortides canvas, HTML i PDF. Els fons veïns s'ajunten sense costura: un navegador amb una densitat de píxels fraccionària o un visor de PDF suavitzen cada fons per separat i deixarien veure el paper en un filet finíssim entre dues cel·les, així que les sortides HTML i PDF pinten `tableCellFillRects(table)` (el fons de cada cel·la amb una franja de més sobre cada vora que comparteix amb una cel·la pintada després, que la cobreix) i el canvas ajusta els fons als píxels del dispositiu.
+Al VDT, les cel·les de les files alternes porten `alternate: true` i la maquetació de la taula inclou `bodyAlternateBackground`. La funció `tableCellFill(table, cell)` retorna el color de fons efectiu de cada cel·la (propi, de capçalera, alternat o del cos), el mateix que fan servir el canvas, l'HTML i el PDF. A més, els fons contigus s'uneixen sense costures: com que un navegador amb escala fraccionària o un visor de PDF podrien deixar entreveure una escletxa blanca entre dues cel·les en suavitzar cada rectangle per separat, les sortides HTML i PDF pinten `tableCellFillRects(table)` —que solapa lleugerament cada cel·la sobre la vora de la cel·la següent— i el canvas alinea cada fons als píxels físics del dispositiu.
 
 ### Filets booktabs
 
-Les taules de les revistes i dels llibres de text se solen compondre amb tres filets i cap línia vertical: un de gruixut a sobre de la taula, un de prim sota la capçalera i un altre de gruixut sota l’última fila, amb filets curts sota les capçaleres que agrupen diverses columnes (el paquet `booktabs` de LaTeX: `\toprule`, `\midrule`, `\cmidrule`, `\bottomrule`). `rules: 'booktabs'` traça aquest patró:
+Les taules editorials —a revistes científiques, monografies i llibres de text— prescindeixen de les línies verticals i confien la jerarquia a tres filets horitzontals: un de gruixut a dalt, un de prim sota la capçalera i un altre de gruixut al peu, amb filets curts sota les capçaleres que agrupen diverses columnes (l'estil del cèlebre paquet `booktabs` de LaTeX: `\toprule`, `\midrule`, `\cmidrule` i `\bottomrule`). Pots aconseguir-lo directament amb `rules: 'booktabs'`:
 
 ```ts
 const config: PostextConfig = {
@@ -516,18 +521,18 @@ const config: PostextConfig = {
 };
 ```
 
-- El filet de sobre la taula i el de sota l'última fila tenen el gruix `heavyRuleWidth` (`0.08em`); el de sota les files de capçalera, `lightRuleWidth` (`0.05em`). Una taula sense files de capçalera no porta filet de capçalera.
-- Una cel·la de capçalera que abasta diverses columnes per sobre de l’última fila de capçalera porta a sota un filet de gruix `spanRuleWidth` (`0.03em`). Amb `spanRules: 'trimmed'` (el valor per defecte) el filet s’escurça en `spanRuleTrim` (`0.5em`) pels dos extrems, perquè els filets de dues capçaleres veïnes no es toquin; `'full'` l’estén d’una banda a l’altra de la cel·la i `'none'` el suprimeix.
-- `groupRules: true` afegeix un filet prim a sobre de cada fila del cos que encapçala un grup (una sola cel·la d’una banda a l’altra de la taula, o una fila de cel·les de capçalera), llevat que la fila obri la taula o una pàgina, on ja hi ha el filet de capçalera.
-- Els gruixos es resolen respecte a la mida de la lletra de les cel·les (`bodyFontSize`), de manera que una capçalera amb la lletra més gran no engruixeix el seu filet. Un gruix de `0` suprimeix aquest filet.
-- Els filets prenen `borderColor` (un color lligat a la paleta segueix la paleta i `:::part palette`), i `borders: false` els apaga. `borderWidth` no s’hi aplica, ni tampoc `borderRadius`: els filets continuen rectes, tot i que els fons de les cel·les sí que es retallen al marc arrodonit. Els fons de capçalera, les files alternes i el `background` propi d’una cel·la funcionen com amb els altres patrons, sota els filets.
-- Una taula dividida entre pàgines repeteix les files de capçalera a cada part, així que cada part comença amb el filet gruixut i el de capçalera. El filet gruixut sota l’última fila tanca només l’última part; una part que continua a la pàgina següent acaba amb `continuedFootRule`: un filet prim (`'light'`, el valor per defecte), el gruixut (`'bottom'`) o cap (`'none'`).
+- El filet superior i el filet inferior tenen gruix `heavyRuleWidth` (`0.08em`), i el que separa la capçalera del cos, `lightRuleWidth` (`0.05em`). Si la taula no té files de capçalera, no es dibuixa cap filet de capçalera.
+- Tota cel·la de capçalera que abasta diverses columnes per sobre de l'última fila de capçalera porta a sota un filet de gruix `spanRuleWidth` (`0.03em`). Per defecte (`spanRules: 'trimmed'`), aquest filet s'escurça `spanRuleTrim` (`0.5em`) per cada extrem perquè dos grups veïns no es confonguin en una sola línia; `'full'` l'estén d'extrem a extrem i `'none'` l'elimina.
+- `groupRules: true` afegeix un filet prim sobre cada fila del cos que fa de títol de grup (una sola cel·la que ocupa tota l'amplada de la taula o una fila de cel·les de capçalera), excepte quan obre la taula o una pàgina nova, on ja hi ha el filet de capçalera.
+- Tots els gruixos es calculen sobre la mida de lletra del cos (`bodyFontSize`), de manera que una capçalera més gran no engruixeix els filets. Un gruix de `0` suprimeix el filet corresponent.
+- Els filets prenen `borderColor` (si apunta a la paleta, segueix la paleta i `:::part palette`) i s'apaguen amb `borders: false`. `borderWidth` i `borderRadius` no afecten els filets —continuen rectes—, tot i que els fons de cel·la sí que es retallen al marc arrodonit. Els fons de capçalera, les files alternes i el `background` individual funcionen amb normalitat, sempre sota els filets.
+- Quan una taula es parteix entre pàgines, cada part repeteix la capçalera i, per tant, torna a obrir amb el filet gruixut i el filet de capçalera. El filet gruixut inferior només tanca l'última part; les parts intermèdies es tanquen amb `continuedFootRule`: un filet prim (`'light'`, per defecte), el gruixut (`'bottom'`) o cap (`'none'`).
 
-La maquetació calcula els filets una sola vegada. La taula del VDT els porta com a `strokes` (`{ x1, y1, x2, y2, widthPx }`, relatius a la cantonada superior esquerra del cos de la taula), i el canvas, el visor HTML, el PDF i l’EPUB de maquetació fixa tracen exactament aquests filets; en un PDF etiquetat són artefactes de maquetació. L’EPUB adaptable els escriu com a vores CSS de la taula i la seva capçalera, amb els filets retallats dibuixats com a línies de fons. Al Sandbox, **Booktabs** al selector *Filets* mostra aquests camps i amaga *Gruix de la vora* i *Radi de les cantonades*.
+El motor calcula la geometria dels filets un sol cop i la desa al VDT com a `strokes` (`{ x1, y1, x2, y2, widthPx }`, relatius a la cantonada superior esquerra del cos de la taula). El canvas, el visor HTML, el PDF i l'EPUB de maquetació fixa tracen exactament aquests mateixos segments —en un PDF etiquetat es marquen com a artefactes decoratius—, mentre que l'EPUB adaptable els tradueix a vores CSS i línies de fons per als filets retallats. Al Sandbox, triar **Booktabs** al selector *Filets* desplega aquests paràmetres i amaga *Gruix de la vora* i *Radi de les cantonades*.
 
 ### Estils de taula amb nom
 
-Un document poques vegades compon totes les taules igual: una llista de comprovació en una graella blau marí amb el marc arrodonit, una fila d'opcions tancada només pel seu marc exterior, una taula de dades amb filets horitzontals. `tableStyles` declara variants amb nom, i un recurs de taula en tria una amb `table.styleId`. Cada camp que un estil deixa sense definir es llegeix primer de `tableStyle` i després del text de cos, de manera que un estil només indica el que distingeix les taules que el fan servir. Una taula sense `styleId`, o amb un id que cap estil no declara, conserva `tableStyle`: un document sense `tableStyles` es compon exactament igual que abans.
+Poques publicacions fan servir un únic format de taula: un mateix llibre pot combinar una llista de comprovació amb graella blau marí i cantonades arrodonides, una fila d'opcions emmarcada només per fora i una taula estadística amb filets horitzontals. Per a aquests casos existeix `tableStyles`, que declara variants amb nom que després selecciones a cada recurs amb `table.styleId`. Qualsevol camp que deixis en blanc s'hereta primer de `tableStyle` i després del text de cos, de manera que només has d'escriure el que canvia. Una taula sense `styleId` —o amb un identificador desconegut— conserva `tableStyle`, així que els documents sense `tableStyles` no canvien gens.
 
 ```ts
 const config: PostextConfig = {
@@ -556,30 +561,43 @@ const resource: Resource = {
 };
 ```
 
-Cada entrada admet tots els camps de `tableStyle` més `id` (el valor a què fa referència `table.styleId`) i un `name` opcional per a l'editor (per defecte, l'id). Tot el que un estil pot definir s'aplica per taula: tipografia, fons, vores, filets, radi de les cantonades, farciment i el comportament de desbordament amb les seves cadenes de continuació. `resolveTableStylesConfig(styles, tableStyle, resolvedBodyText, locale?)` retorna la llista resolta, `pickTableStyle(resolved, styleId)` l'estil amb què es compon una taula, i `stripTableStylesDefaults` elimina els camps sense definir (conserva un camp igual al valor per defecte, perquè continua substituint un valor diferent de `tableStyle`). En un EPUB adaptable, un estil amb nom és una classe de la taula (`pt-table-<id>`) a la qual dona estil el full d’estils del llibre.
+Cada entrada admet tots els camps de `tableStyle` més `id` (al qual apunta `table.styleId`) i un `name` opcional per a l'editor (si falta, mostra l'`id`). Totes les opcions s'apliquen per taula: tipografia, fons, vores, filets, radi de cantonades, farciment i comportament de salt de pàgina amb els seus textos de continuació. Si treballes per codi, `resolveTableStylesConfig(styles, tableStyle, resolvedBodyText, locale?)` retorna la llista resolta, `pickTableStyle(resolved, styleId)` tria l'estil d'una taula concreta i `stripTableStylesDefaults` elimina els camps sense definir (conservant un camp igual al valor per defecte quan anul·la un valor diferent de `tableStyle`). En un EPUB adaptable, cada estil amb nom genera una classe CSS pròpia (`pt-table-<id>`) al full d'estils del llibre.
+
 ### Taules més altes que la pàgina
 
-Una taula flotant que no cap a la pàgina nova que se li ofereix no es comprimeix ni es desborda: amb `overflow: 'split'` (el valor per defecte) el motor la talla entre files a l'última vora que cap a la pàgina i la continua a les pàgines següents, tantes com calgui. Cada part continuada repeteix les files de capçalera de la taula (`TableModel.headerRowCount`, o les files inicials formades per cel·les de capçalera quan no està definit) i torna a portar el peu amb `continuedSuffix` després de la descripció: «Taula 6-4. Títol *(cont.)*». Cada part que en segueix una altra porta `continuesMarker` a sota, alineat a la dreta, amb la tipografia de la nota; la nota de la taula es reserva per a l'última part. Un tall no travessa mai una cel·la combinada (una cel·la amb `rowSpan` passa sencera a la part següent), i una fila que encapçala les que la segueixen (una sola cel·la a l'amplada de tota la taula) passa a la part següent en lloc de quedar solta al peu de la pàgina. Una taula booktabs tanca cada part que continua amb `continuedFootRule` (vegeu [filets booktabs](#filets-booktabs)).
+<Illustration name="TablePaginationFlow" data='{"title":"Com es divideix una taula llarga entre dues pàgines","desc":"Quan una taula supera l’alçada disponible, Postext afegeix l’avís de continuació, salta de pàgina i repeteix la fila de capçalera automàticament.","caption":"Les taules llargues no es tallen mai en sec: repeteixen la capçalera i avisen el lector en canviar de pàgina.","page1":"Pàgina 14","page2":"Pàgina 15","captionTitle":"Taula 3.1 · Comparativa de formats","headerRow":"Propietat · Tipus · Valor per defecte","repeatedHeader":"Propietat · Tipus · Valor per defecte (cont.)","continuedNotice":"Continua a la pàgina següent →","rowsLabel":"Fila"}' />
 
-**On acaba la primera part.** Quan a una taula se li ofereix el cap d'una columna buida després de la referència, pren les files que hi caben i continua a l'espai lliure següent. Omple la columna fins al peu quan la té per a ella sola: una part que deixaria menys de tres línies de text a sota també les ocupa, en lloc de deixar un residu de text solt. Quan la columna ja té una altra banda de flotants (una figura a l'amplada de la pàgina al cap, per exemple), la part s'atura almenys tres línies de text abans del peu, l'espai per a text que deixa qualsevol flotant que comparteix columna amb un altre, de manera que la columna acaba amb una mica de text sota la taula i no només amb flotants. Perquè una taula llarga arribi al peu de la columna, cita-la en un punt on la pàgina en què comença no porti cap altre flotant (després de la pàgina d'una figura a l'amplada de pàgina, per exemple), o ajusta'n les files a la columna.
+Quan una taula flotant no cap en una sola pàgina, Postext no l'esclafa ni la deixa desbordar. Amb `overflow: 'split'` (el valor per defecte), el motor la talla netament entre files i la reparteix per tantes pàgines com calgui:
 
-`'clip'` conserva les files inicials que caben a la pàgina i descarta la resta en silenci (la nota continua tancant la part); `'hide'` no col·loca la taula. Tots dos només actuen quan la taula és més alta que una pàgina: una taula que hi cap es col·loca sencera en qualsevol mode.
+- Cada part continuada repeteix automàticament les files de capçalera (`TableModel.headerRowCount`, o les files inicials compostes per cel·les de capçalera) i afegeix `continuedSuffix` en cursiva al peu: «Taula 6-4. Títol *(cont.)*».
+- Cada part que segueix a la pàgina següent mostra `continuesMarker` a sota, alineat a la dreta i amb la tipografia de la nota; la nota de la taula es reserva per a l'última part.
+- El tall respecta sempre les cel·les combinades (una cel·la amb `rowSpan` passa sencera a la part següent) i evita deixar òrfena al peu de pàgina una fila de capçalera de grup (una sola cel·la d'amplada completa), que passa junta amb les files que encapçala. Les taules booktabs tanquen cada part intermèdia amb `continuedFootRule` (consulta [Filets booktabs](#filets-booktabs)).
 
-**Taules col·locades al text.** Una taula col·locada `here` (inserida amb `::resource`) segueix les mateixes regles des de postext 1.25 (`splitInline`, activat per defecte). Quan no cap en l'espai que queda a la columna, es talla entre files: la primera part conserva a sobre l'espai dels flotants i almenys les files de capçalera i dues files del cos (si n'hi caben menys, la taula sencera comença a la columna següent, com abans); cada part posterior obre la columna següent sense espai a sobre, composta a l'amplada d'aquella columna (en una maquetació de columna i mitja, una part que queda a la columna estreta es compon a l'amplada d'aquesta columna), i el text que segueix la línia `::resource` va després de l'última part. La repetició de la capçalera, el peu amb el sufix, la marca, la nota a l'última part, la cua de tres files i els talls que respecten les cel·les combinades i les files que encapçalen un grup són els d'una taula flotant. Una taula de menys de cinc files de cos no es talla mai. `'clip'` conserva les files inicials d'una taula en línia més alta que una columna, composta al principi d'una columna; `'hide'` no col·loca aquesta taula; una de més baixa passa sencera a la columna següent en tots dos modes. Una pàgina que obre una taula en línia només reserva l'espai de la primera part davant dels flotants que acull, de manera que una figura a l'amplada de la pàgina que espera encapçala aquella pàgina i la taula continua a sota. Les taules en línia d'una pàgina vertical i les taules dins d'un requadre no es tallen. Amb `splitInline: false` una taula en línia passa sencera a la columna següent, com fins a postext 1.24.
+**On s'atura la primera part.** Si una taula comença al capdamunt d'una columna buida i la té tota per a ella, l'omple fins al peu: fins i tot si sobrés espai per a menys de tres línies de text a sota, prefereix ocupar-les que deixar un retall de text aïllat. En canvi, si la columna ja allotja una altra banda de flotants —per exemple, una figura d'amplada de pàgina al capdamunt—, la taula s'atura almenys tres línies abans del peu perquè sempre quedi una mica de text sota la taula i la columna no es converteixi en una pila exclusiva de flotants. Si vols que una taula llarga arribi fins al peu de la columna, cita-la on la pàgina d'inici no tingui altres flotants (per exemple, després d'una figura d'amplada de pàgina) o ajusta'n les files a la columna.
 
-Les cadenes de continuació prenen el valor per defecte de la llengua del document (`locale`, o si no n'hi ha, la llengua de la partició de mots): anglès `(cont.)` / `Continued`, castellà `(cont.)` / `Continúa`, i el mateix en francès, alemany, italià, portuguès, català, neerlandès, grec, les dotze llengües escrites en ciríl·lic, xinès, japonès i àrab (recollides a [Llengua del document](/ca/docs/configuration-language#llengua-del-document)).
+Les altres dues opcions de desbordament només entren en joc quan la taula és més alta que una pàgina (una taula que hi cap es col·loca sempre sencera): `'clip'` conserva les files inicials que hi caben —amb la nota al peu— i descarta la resta en silenci, mentre que `'hide'` omet completament la taula.
 
-El contingut d'una cel·la és Markdown en línia, i un salt de línia dins de la cel·la (un caràcter de línia nova, o `\\` com en peus i notes) obre un paràgraf nou. Un paràgraf que comença per una vinyeta o un guionet (`•`, `-`, `*`, `–`) o per un número (`1.`, `1)`) seguit d'un espai es compon com a element de llista: la marca es pinta tal com es va escriure, el text penja a la distància `unorderedLists.gap` del document, les línies partides s'alineen amb el text i dos espais inicials baixen un nivell d'imbricació. Així, una cel·la escrita com `• Ofrece elección\n• Acomoda a personas diestras y zurdas` surt com una llista de dos elements. Una línia amb només espais corrents no afegeix res; una línia amb un espai de no separació (U+00A0) és una línia de la cel·la, com a CommonMark, així que `1\n` seguit d'un espai de no separació dona una fila de dues línies. Un espai de no separació al final del text d'una cel·la conserva l'amplada: `760` i un espai de no separació, alineats a la dreta sobre `(231)`, acaben un espai abans de la vora, cosa que acosta el 0 a l'1. Les xifres només queden exactament en columna si l'espai és tan ample com el parèntesi, i en la majoria de les fonts és més estret. (Fins a postext 1.4, es perdien tots dos.)
+**Taules col·locades dins del text.** Des de postext 1.25 (`splitInline`, activat per defecte), una taula inserida en línia (`position: 'here'` amb `::resource`) segueix les mateixes regles. Si no cap en l'espai que resta de la columna, es parteix entre files: la primera part manté l'espai superior dels flotants i exigeix que hi càpiguen com a mínim les files de capçalera més dues files de cos (si no hi caben, tota la taula passa a la columna següent). Cada part posterior obre la columna següent sense espai superior i s'adapta a l'amplada d'aquella columna —en una maquetació de columna i mitja, una part que caigui a la columna estreta es recompon a la seva amplada—, i el text posterior a `::resource` es reprèn després de l'última part.
 
-Les amplades de columna pertanyen al model de la taula, no a l'estil: `TableModel.columnWidths` és un array opcional de pesos relatius, un per columna, normalitzats en el moment de maquetar: `[2, 1, 1]` dona a la primera columna la meitat de l'amplada. Un array absent, de longitud incorrecta o amb algun pes no positiu torna al repartiment igualitari. L'editor de taules manté l'array alineat en afegir o treure columnes.
+Totes les garanties d'una taula flotant s'hi mantenen: repetició de capçalera, sufix al peu, marcador de continuació, nota al final, cua mínima de tres files i protecció de cel·les combinades i títols de grup. Una taula amb menys de cinc files de cos no es talla mai. En mode `'clip'`, una taula en línia més alta que una columna es retalla des del principi de columna; en mode `'hide'`, s'omet; en tots dos modes, si és més baixa que una columna, hi passa sencera. Quan una taula en línia obre pàgina, només reserva l'alçada de la primera part davant dels flotants en cua, de manera que una figura d'amplada de pàgina pendent pot encapçalar aquella pàgina i la taula continua just a sota. Les taules en línia en pàgines verticals i dins de requadres no es tallen mai. Si poses `splitInline: false`, les taules en línia tornen al comportament anterior a postext 1.25 i passen senceres a la columna següent.
+
+Les cadenes de continuació s'adapten automàticament a la llengua del document (`locale` o, si no s'ha definit, la llengua de partició de mots): `(cont.)` / `Continued` en anglès, `(cont.)` / `Continúa` en castellà, i les formes corresponents en català, francès, alemany, italià, portuguès, neerlandès, grec, les dotze llengües en ciríl·lic, xinès, japonès i àrab (consulta [Llengua del document](/ca/docs/configuration-language#llengua-del-document)).
+
+**Contingut i llistes dins les cel·les.** Cada cel·la admet Markdown en línia, i un salt de línia (caràcter de línia nova o `\\`, igual que als peus i les notes) inicia un paràgraf nou. Si un paràgraf comença amb una vinyeta o guió (`•`, `-`, `*`, `–`) o un número (`1.`, `1)`) seguit d'un espai, es compon com a element de llista: la marca es conserva tal com l'has escrita, el text s'alinea a la distància `unorderedLists.gap` amb sagnat francès, i dos espais inicials baixen un nivell d'imbricació. Així, escriure `• Ofereix elecció\n• S'adapta a persones dretanes i esquerranes` crea una llista ben alineada de dos elements.
+
+Quant als espais especials dins d'una cel·la: una línia amb només espais corrents s'ignora, però una línia que conté un espai de no separació (U+00A0) compta com a línia real —com en CommonMark—, de manera que `1\n` seguit d'un U+00A0 genera una fila de dues línies. Igualment, un espai de no separació al final del text conserva la seva amplada: alinear `760` + U+00A0 a la dreta damunt `(231)` deixa un espai abans de la vora i acosta el 0 a l'1 (l'alineació exacta depèn que l'espai tingui la mateixa amplada que el parèntesi, cosa poc habitual en la majoria de fonts; fins a postext 1.4 tots dos casos es perdien).
+
+Finalment, les amplades de columna viuen al model i no a l'estil: `TableModel.columnWidths` accepta un array opcional de pesos relatius, un per columna, que es normalitzen en maquetar (`[2, 1, 1]` assigna la meitat de l'amplada a la primera columna). Si l'array falta, no coincideix amb el nombre de columnes o conté algun valor no positiu, totes les columnes es reparteixen a parts iguals. L'editor de taules manté aquest array sincronitzat cada vegada que afegeixes o suprimeixes columnes.
 
 ### Construir models de taula
 
-Un `TableModel` és una graella per files, i cada cel·la es maqueta segons la posició que hi ocupa: `rows[r][c]` ocupa la columna `c`. Per això una cel·la combinada conserva a la graella les cel·les que cobreix, cadascuna marcada amb un `hiddenBy` que apunta a la cel·la principal, a diferència d'una taula HTML, que les omet. Les funcions de model que exporta `postext` mantenen aquesta forma; són funcions pures que retornen un model nou: `mergeCells(model, { start, end })` i `unmergeCell(model, at)`, `addRow`, `addColumn`, `removeRow`, `removeColumn`, `setCellContent`, `setCellImage`, `setCellBackground` i `setAlignment`. Les quatre funcions de files i columnes mantenen senceres les combinacions: una fila o columna afegida dins d'un bloc combinat l'eixampla, una afegida abans el desplaça i una que se n'elimina el redueix (un bloc que perd la primera fila o columna conserva el contingut a la nova cel·la superior esquerra), i cada `hiddenBy` continua apuntant a la cel·la principal.
+Un `TableModel` representa la taula com una matriu per files on cada posició `rows[r][c]` correspon exactament a la columna `c`. A diferència d'HTML —que omet les cel·les tapades per una combinació—, aquí les cel·les cobertes es mantenen a la graella amb un atribut `hiddenBy` que apunta a la cel·la principal.
 
-`transposeTable(model)` intercanvia files i columnes (el botó ⇄ de l'editor de taules del Sandbox): cada cel·la passa de `rows[r][c]` a `rows[c][r]` amb el seu contingut, la seva imatge, el seu emplenament i la seva alineació; una combinació conserva les seves cel·les amb les extensions intercanviades; les files de capçalera passen a ser columnes de capçalera, i les primeres columnes fetes només de cel·les de capçalera passen a `headerRowCount`; `columnWidths` es descarta. Una fila que compta `headerRowCount` i les cel·les de la qual no porten `isHeader` (així les deixa una importació de Word) és fila de capçalera igualment, i les seves cel·les queden marcades `isHeader` a la nova columna. Transposar dues vegades torna la taula original, amb les cel·les de les files de capçalera marcades `isHeader`.
+Per treballar-hi sense trencar aquesta estructura, `postext` exporta funcions pures que retornen sempre un model nou: `mergeCells(model, { start, end })`, `unmergeCell(model, at)`, `addRow`, `addColumn`, `removeRow`, `removeColumn`, `setCellContent`, `setCellImage`, `setCellBackground` i `setAlignment`. Les quatre operacions de files i columnes mantenen intactes les combinacions: afegir dins d'un bloc combinat l'eixampla, afegir abans el desplaça, i eliminar-ne una fila o columna el redueix —si cau la primera fila o columna d'una combinació, el contingut es trasllada a la nova cel·la superior esquerra i tots els `hiddenBy` s'actualitzen automàticament.
 
-`parseTSV(text, options?)` construeix un model a partir de text separat per tabuladors (un rang enganxat des d'un full de càlcul): les files se separen per salts de línia, les cel·les per tabuladors, i les files curtes s'omplen perquè la graella sigui rectangular. `headerRows` converteix les files inicials en files de capçalera: les cel·les d'aquestes files reben `isHeader` i el model `headerRowCount`, de manera que una taula partida entre pàgines les repeteix.
+`transposeTable(model)` intercanvia files i columnes (el botó ⇄ de l'editor de taules del Sandbox): cada cel·la passa de `rows[r][c]` a `rows[c][r]` conservant contingut, imatge, fons i alineació; les combinacions intercanvien les seves extensions; les files de capçalera passen a ser columnes de capçalera, i les primeres columnes formades només per cel·les de capçalera passen a comptar a `headerRowCount`, mentre `columnWidths` es descarta. Si una fila compta a `headerRowCount` però les seves cel·les no portaven `isHeader` (com sol passar en importar de Word), es tracta igualment com a capçalera i queda marcada amb `isHeader` a la columna nova. Transposar dues vegades retorna la taula original, ara amb totes les cel·les de capçalera explícitament marcades amb `isHeader`.
+
+Per importar dades directament d'un full de càlcul, `parseTSV(text, options?)` converteix text separat per tabuladors en un model rectangular: separa files per salts de línia, cel·les per tabuladors i completa les files curtes. L'opció `headerRows` marca les files inicials amb `isHeader` i assigna `headerRowCount`, de manera que es repetiran automàticament si la taula es divideix entre pàgines:
 
 ```ts
 import { parseTSV, mergeCells } from 'postext';
@@ -587,10 +605,12 @@ import { parseTSV, mergeCells } from 'postext';
 let model = parseTSV('Peça\tQuant.\tNota\nCargol\t4\tM6\nFemella\t8\t', { headerRows: 1 });
 // model.headerRowCount === 1; model.rows[0][0] és { content: 'Peça', isHeader: true }
 model = mergeCells(model, { start: { row: 2, col: 1 }, end: { row: 2, col: 2 } });
-// rows[2][1] rep colSpan: 2; rows[2][2] continua a la quadrícula amb hiddenBy: { row: 2, col: 1 }
+// rows[2][1] rep colSpan: 2; rows[2][2] continua a la graella amb hiddenBy: { row: 2, col: 1 }
 ```
 
-`tableGridIssues(model)` comprova la graella. Retorna una llista buida per a un model correcte i, si no, cada punt en què la graella es trenca, per ordre de files: `spanOverlap`, una cel·la visible sota el `colSpan` / `rowSpan` d'una altra (`coveredBy` indica aquesta altra cel·la), cosa que passa si s'omet una cel·la coberta a l'estil HTML, perquè totes les cel·les que la segueixen es desplacen sobre la combinació; i `missingCells`, una fila que acaba abans de l'última columna sense que cap combinació en cobreixi la resta, cosa que deixa un buit.
+Si construeixes models a mà o els generes des d'un script, `tableGridIssues(model)` et permet validar la graella. Retorna una llista buida si tot és coherent; si no, enumera cada error per ordre de files:
+- `spanOverlap`: una cel·la visible cau sota el `colSpan` o `rowSpan` d'una altra (indicada a `coveredBy`) —error clàssic quan s'omet una cel·la coberta a l'estil HTML i la resta de la fila es desplaça sobre la combinació.
+- `missingCells`: una fila acaba abans de l'última columna sense que cap combinació en cobreixi el forat.
 
 ```ts
 import { tableGridIssues } from 'postext';
@@ -605,12 +625,14 @@ tableGridIssues({
 //     { kind: 'missingCells', row: 0, col: 2 }]
 ```
 
-Una taula que el document fa servir i que té aquests problemes a la graella apareix a `doc.contentWarnings` com a `raggedTableGrid` (vegeu [Avisos del document](/ca/docs/configuration-programmatic-usage#avisos-del-document)).
+Quan una taula usada al document presenta algun d'aquests problemes, Postext l'inclou a `doc.contentWarnings` amb el codi `raggedTableGrid` (consulta [Avisos del document](/ca/docs/configuration-programmatic-usage#avisos-del-document)).
 
 
 ## Estil dels peus de recurs
 
-La propietat `captionStyle` controla els peus dels recursos (la línia `Figura 1 — …` sota, o sobre, les imatges, els SVG i les taules). L'etiqueta numerada i la descripció comparteixen tipografia i mida (és una limitació del motor), però l'etiqueta pot tenir un pes, una cursiva i un color propis. Si no s'indiquen, la família de fonts, la mida i el color s'hereten del text de cos. El peu es pot situar **damunt** del recurs (la convenció habitual en les taules) i compondre's sobre una **barra** de color que ocupa tota l'amplada del bloc; una **nota** opcional més petita (font, crèdits: `Resource.note`) té l'estil que fixa el subobjecte `note`. Un tipus de recurs pot canviar qualsevol d'aquests camps per als seus recursos mitjançant `ResourceType.captionStyle` (vegeu [Tipus de recurs](#tipus-de-recurs)). Des de postext 1.82, l'EPUB adaptable compon també els peus i les notes d'un tipus amb el seu estil, mitjançant una classe a la caixa de la figura o la taula (`pt-type-<id>`), i l'exportació a Word deixa senceres les paraules d'un peu o una nota tret que el seu `hyphenation` estigui activat, com en la impressió.
+La propietat `captionStyle` dona format als peus de figures, diagrames, vídeos i taules (la línia `Figura 1 — …`). L'etiqueta numerada i la descripció comparteixen família i cos —una limitació pròpia del motor—, però l'etiqueta pot destacar amb negreta, cursiva o color propis. Tot allò que deixis sense especificar (família, cos i color) s'hereta directament del text de cos.
+
+Pots situar el peu **damunt** del recurs (la convenció editorial habitual en les taules), emmarcar-lo sobre una **barra** de color d'amplada completa i afegir-hi una **nota** inferior més petita —ideal per a fonts, crèdits o aclariments (`Resource.note`)— configurada dins del subobjecte `note`. A més, cada tipus de recurs pot redefinir qualsevol d'aquests paràmetres mitjançant `ResourceType.captionStyle` (consulta [Tipus de recurs](#tipus-de-recurs)). Des de postext 1.82, l'EPUB adaptable també aplica els estils específics de cada tipus mitjançant una classe pròpia (`pt-type-<id>`), i l'exportació a Word evita partir paraules en peus i notes llevat que `hyphenation` estigui activat, exactament com en la impressió.
 
 ```ts
 const config: PostextConfig = {
@@ -647,7 +669,7 @@ const config: PostextConfig = {
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>les de la seva família</td>
-      <td>Les xifres de l'etiqueta i la descripció. Sense fixar, un peu en la família del cos pren les xifres del cos. El <code>captionStyle</code> d'un tipus de recurs pot fixar les seves. Vegeu [Estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres).</td>
+      <td>Estil de xifres de l'etiqueta i la descripció. Si no s'especifica, un peu compost en la família del cos n'hereta l'estil de xifres. El <code>captionStyle</code> d'un tipus de recurs pot fixar el seu. Consulta <a href="/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres">Estils de xifres</a>.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -665,37 +687,37 @@ const config: PostextConfig = {
       <td><code>align</code></td>
       <td><code>'left' | 'center' | 'right' | 'justify' | 'start' | 'end'</code></td>
       <td><code>'left'</code></td>
-      <td>Alineació horitzontal de les línies del peu. <code>'justify'</code> porta totes les línies llevat de l'última a l'amplada completa. Sobre una barra de peu, les línies s'alineen dins del farciment de la barra; un peu lateral s'alinea dins de la seva pròpia amplada.</td>
+      <td>Alineació horitzontal de les línies del peu. Amb <code>'justify'</code>, totes les línies tret de l'última s'ajusten a l'amplada completa. Dins d'una barra de peu, les línies s'alineen dins del farciment interior; en un peu lateral, dins de la seva pròpia amplada.</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Parteix el peu com ho fa un estil de paràgraf amb <code>hyphenation: true</code>: justificat, i en bandera si <code>bodyText.hyphenation.ragged</code> és actiu, amb el diccionari i les regles de partició del text general, també amb <code>bodyText.hyphenation.enabled</code> desactivat. El peu es talla llavors sencer amb el partidor òptim (<code>bodyText.optimalLineBreaking</code>), dins dels límits d'espaiat del text general en justificar i amb les seves regles d'escales i de vores de línia (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>). L'etiqueta numerada no es parteix mai. <code>false</code> talla el peu línia a línia sense dividir paraules. Des de postext 1.81.</td>
+      <td>Activa la partició de mots al peu com un estil de paràgraf amb <code>hyphenation: true</code> (des de postext 1.81): aplica el diccionari i les regles del text general —fins i tot si <code>bodyText.hyphenation.enabled</code> és <code>false</code>— tant en justificat com en bandera (si <code>bodyText.hyphenation.ragged</code> és actiu). El peu es compon sencer amb el partidor òptim (<code>bodyText.optimalLineBreaking</code>), respectant els límits d'espaiat i les regles d'escales i vores de línia (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>). L'etiqueta numerada no es parteix mai. Amb <code>false</code>, el peu es talla línia a línia sense dividir paraules.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>el del text general, en proporció</td>
-      <td>L'interlineat del peu. <code>em</code> es mesura sobre el cos del mateix peu. Des de postext 1.81.</td>
+      <td>Interlineat del peu. Les unitats <code>em</code> prenen com a referència el cos del peu. Des de postext 1.81.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code></td>
-      <td>Separació vertical entre el recurs i el seu peu.</td>
+      <td>Separació vertical entre el recurs i el peu.</td>
     </tr>
     <tr>
       <td><code>labelBold</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Renderitza l'etiqueta numerada (p. ex. <code>Figura 1</code>) en negreta.</td>
+      <td>Compon l'etiqueta numerada (p. ex., <code>Figura 1</code>) en negreta.</td>
     </tr>
     <tr>
       <td><code>labelItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Renderitza l'etiqueta numerada en cursiva.</td>
+      <td>Compon l'etiqueta numerada en cursiva.</td>
     </tr>
     <tr>
       <td><code>labelColor</code></td>
@@ -707,25 +729,25 @@ const config: PostextConfig = {
       <td><code>descriptionItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Renderitza el text de la descripció en cursiva.</td>
+      <td>Compon la descripció del peu en cursiva.</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'above' | 'below'</code></td>
       <td><code>'below'</code></td>
-      <td>On se situa el peu. Amb <code>'above'</code> el peu (i la seva barra) va primer i el cos del recurs baixa l'alçada del peu més <code>gap</code>; la nota passa llavors sota el cos.</td>
+      <td>Ubicació del peu. Amb <code>'above'</code>, el peu (i la seva barra) encapçala el bloc, el cos del recurs baixa l'alçada del peu més <code>gap</code>, i la nota passa a sota del cos.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Pinta una barra darrere del peu. La barra ocupa tota l'amplada del bloc i embolcalla les línies del peu més <code>padding</code> per cada costat.</td>
+      <td>Dibuixa una barra de fons darrere del peu que ocupa tota l'amplada del bloc i embolcalla les línies amb <code>padding</code> per cada banda.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>color principal de la paleta</td>
-      <td>Color de fons de la barra (només es pinta quan està activada).</td>
+      <td>Color de fons de la barra (només es pinta quan <code>backgroundEnabled</code> és actiu).</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
@@ -737,36 +759,36 @@ const config: PostextConfig = {
       <td><code>note</code></td>
       <td><code>object</code></td>
       <td>—</td>
-      <td>Estil de la nota del recurs; vegeu la taula següent.</td>
+      <td>Configuració d'estil de la nota del recurs (consulta la taula següent).</td>
     </tr>
     <tr>
       <td><code>labelNumberGap</code></td>
       <td><code>string</code></td>
       <td>espai de no separació; <code>''</code> en un document japonès</td>
-      <td>El que separa l'etiqueta del número, al peu i en una <code>:ref</code> en línia: <em>Figura 1.7</em>, <em>Fig. 1.7</em>. El xinès i el japonès els componen junts: <code>''</code> dona 图1-1, i és el valor per defecte en un document japonès (図1-1).</td>
+      <td>Separador entre l'etiqueta i el número tant al peu com a <code>:ref</code>: <em>Figura 1.7</em>, <em>Fig. 1.7</em>. En xinès i japonès solen anar enganxats: <code>''</code> produeix 图1-1 i és el valor per defecte en japonès (図1-1).</td>
     </tr>
     <tr>
       <td><code>labelSeparator</code></td>
       <td><code>string</code></td>
       <td><code>'. '</code>; <code>'　'</code> en un document japonès</td>
-      <td>El que segueix el número, abans de la descripció: <em>Figura 1.7. Un peu</em>. Els peus xinesos porten un espai ideogràfic, <code>'　'</code> (图1-1　标题), i els japonesos també, per defecte (図1-1　東京の地図, JLReq §4.3). Una etiqueta sense número té una regla pròpia: un punt, llevat que el prefix ja acabi en punt.</td>
+      <td>Text que separa el número de la descripció: <em>Figura 1.7. Un peu</em>. Els peus xinesos i japonesos fan servir un espai ideogràfic, <code>'　'</code> (图1-1　标题; 図1-1　東京の地図, JLReq §4.3). Una etiqueta sense número segueix la seva pròpia regla: porta un punt, llevat que el prefix ja acabi en puntuació.</td>
     </tr>
     <tr>
       <td><code>labelLine</code></td>
       <td><code>'inline' | 'own'</code></td>
       <td><code>'inline'</code>; <code>'own'</code> a les taules de la majoria de les llengües escrites en ciríl·lic</td>
-      <td><code>'own'</code> compon l'etiqueta numerada en una línia a part, damunt de la descripció i sense el separador: les taules russes porten <em>Таблица 1</em> a la dreta i el títol centrat a sota. Des de postext 1.100; vegeu <a href="/ca/docs/cyrillic-layout#peus-i-títols-de-taula">Peus i títols de taula</a>.</td>
+      <td>Amb <code>'own'</code>, l'etiqueta numerada se situa en una línia pròpia damunt de la descripció i sense separador: és el format tradicional de les taules russes, amb <em>Таблица 1</em> a la dreta i el títol centrat a sota. Des de postext 1.100; consulta <a href="/ca/docs/cyrillic-layout#peus-i-títols-de-taula">Peus i títols de taula</a>.</td>
     </tr>
     <tr>
       <td><code>labelAlign</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
       <td>l'<code>align</code> del peu</td>
-      <td>Alineació d'una etiqueta posada en una línia a part.</td>
+      <td>Alineació horitzontal de l'etiqueta quan ocupa una línia pròpia.</td>
     </tr>
   </tbody>
 </table>
 
-El subobjecte `note` dona estil a `Resource.note`, una línia breu (font, crèdits, una observació) composta sota el recurs en una mida menor. Admet el mateix format en línia i les mateixes marques `:ref` que el peu, i hereta la tipografia del peu. Es col·loca sota el peu quan aquest va a sota, i sota el cos del recurs quan el peu va a sobre; la seva alçada compta en el bloc, de manera que un recurs amb nota flota com una sola unitat.
+El subobjecte `note` estilitza `Resource.note`: una línia breu —per indicar la font, els crèdits o un aclariment— composta en un cos menor sota el recurs. Admet el mateix marcatge en línia i les mateixes referències `:ref` que el peu, del qual hereta la tipografia. Se situa sota el peu quan aquest va a sota, o sota el cos del recurs quan el peu va a sobre; la seva alçada se suma a la del bloc perquè el recurs i la nota flotin sempre junts.
 
 <table>
   <thead>
@@ -794,41 +816,43 @@ El subobjecte `note` dona estil a `Resource.note`, una línia breu (font, crèdi
       <td><code>note.italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Renderitza la nota en cursiva.</td>
+      <td>Compon la nota en cursiva.</td>
     </tr>
     <tr>
       <td><code>note.gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.35em</code></td>
-      <td>Separació entre la nota i el que la precedeix (peu o cos).</td>
+      <td>Separació vertical entre la nota i l'element immediatament superior (peu o cos).</td>
     </tr>
     <tr>
       <td><code>note.align</code></td>
       <td><code>'left' | 'center' | 'right' | 'justify' | 'start' | 'end'</code></td>
       <td><code>'left'</code></td>
-      <td>Alineació horitzontal de les línies de la nota, com <code>align</code> per al peu.</td>
+      <td>Alineació horitzontal de la nota, amb les mateixes opcions que <code>align</code> del peu.</td>
     </tr>
     <tr>
       <td><code>note.hyphenation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Parteix la nota, com <code>hyphenation</code> el peu. Des de postext 1.81.</td>
+      <td>Activa la partició de mots a la nota, igual que <code>hyphenation</code> al peu. Des de postext 1.81.</td>
     </tr>
     <tr>
       <td><code>note.lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>el del text general, en proporció</td>
-      <td>L'interlineat de la nota. <code>em</code> es mesura sobre el cos de la mateixa nota. Des de postext 1.81.</td>
+      <td>Interlineat de la nota. Les unitats <code>em</code> es mesuren sobre el cos de la nota. Des de postext 1.81.</td>
     </tr>
   </tbody>
 </table>
 
-Els canvis propis de cada tipus es combinen amb `mergeCaptionStyle(resolvedCaptionStyle, override, palette?)`, exportada per als amfitrions que necessitin fer la mateixa resolució fora del motor.
+Per als amfitrions que necessitin replicar aquesta resolució fora del motor, `mergeCaptionStyle(resolvedCaptionStyle, override, palette?)` combina l'estil global amb les sobreescriptures de cada tipus.
 
 
 ## Estil dels diagrames
 
-La propietat `diagramStyle` controla com s'acoloreixen els diagrames SVG incrustats (recursos amb `kind: 'svg'`) i amb quines fonts es compon el seu text. El **mode d'una sola tinta** és una passada de recoloració que converteix cada color del diagrama en un matís d'una única tinta, de manera que les figures es reprodueixin fidelment quan el document s'imprimeix amb una sola tinta plana. Les **fonts incrustades** posen dins de cada SVG les variants que indica el text, perquè els rètols es componguin amb les fonts del document al canvas, en HTML i en EPUB (consulta [Fonts al text dels SVG](#fonts-al-text-dels-svg)).
+Els diagrames vectorials solen venir d'eines externes amb paletes diverses i fonts pròpies. La propietat `diagramStyle` unifica el tractament de tots els recursos SVG (`kind: 'svg'`) en dos fronts complementaris:
+- **Mode d'una sola tinta (`singleInk`):** recoloreix automàticament tots els tons del diagrama en matisos d'una única tinta, ideal per a llibres impresos en bitò o amb una sola tinta plana.
+- **Fonts incrustades (`inlineFonts`):** insereix dins de cada SVG les variants tipogràfiques que necessiten els seus rètols perquè es vegin amb les fonts del document al canvas, a l'HTML i a l'EPUB (consulta [Fonts al text dels SVG](#fonts-al-text-dels-svg)).
 
 ```ts
 const config: PostextConfig = {
@@ -853,35 +877,34 @@ const config: PostextConfig = {
       <td><code>singleInk</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Torna a pintar tots els diagrames SVG incrustats amb matisos d'una única tinta.</td>
+      <td>Recoloreix tots els diagrames SVG incrustats amb matisos d'una sola tinta.</td>
     </tr>
     <tr>
       <td><code>inkColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Color principal (<code>#295AA3</code>)</td>
-      <td>La tinta. Per defecte és el color principal de la paleta del document (lligat amb <code>paletteId: 'main-color'</code>), de manera que, si canvies aquest color de la paleta, canvia el dels diagrames juntament amb el dels encapçalaments i les negretes.</td>
+      <td>Color de la tinta. Per defecte està vinculat al color principal de la paleta (<code>paletteId: 'main-color'</code>), de manera que canviar-lo actualitza els diagrames alhora que els encapçalaments i les negretes.</td>
     </tr>
     <tr>
       <td><code>inlineFonts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Incrusta a cada SVG les variants que indica el text (<code>font-family</code>) com a data URI de <code>@font-face</code> abans de mostrar-lo com a imatge: al canvas, en HTML, en EPUB i al mapa de bits de reserva del PDF. No s'escriu mai al fitxer desat. Un recurs en queda exclòs amb <code>svg.inlineFonts: false</code> (des de postext 1.25).</td>
+      <td>Incrusta a cada SVG les variants que demana el text (<code>font-family</code>) com a data URI de <code>@font-face</code> abans de renderitzar-lo com a imatge (canvas, HTML, EPUB i mapa de bits de reserva del PDF). Mai no modifica el fitxer desat. Pots excloure un recurs concret amb <code>svg.inlineFonts: false</code> (des de postext 1.25).</td>
     </tr>
   </tbody>
 </table>
 
 ### Com funciona la tinta única
 
-Quan `singleInk` està activat, cada color del marcatge SVG es reescriu com un matís de `inkColor` amb una intensitat d'**1 − luminància relativa** (coeficients Rec. 709 aplicats als canals amb codificació gamma: una aproximació perceptual més que suficient per al mapatge de matisos). El mapatge preserva el valor percebut: el blanc es converteix en el blanc del paper, el negre en la tinta plena, i els fons clars continuen sent clars amb independència del to original. Un fons groc pàl·lid passa a ser un matís pàl·lid de la tinta; un traç fosc s'acosta a la tinta plena.
+Quan actives `singleInk`, cada color del marcatge SVG es transforma en un matís de `inkColor` amb una intensitat d'**1 − luminància relativa** (segons els coeficients Rec. 709 aplicats als canals amb codificació gamma, una aproximació perceptual molt fidel per al mapatge de matisos). Així es conserva el contrast visual original: el blanc esdevé blanc del paper, el negre passa a tinta plena, un fons groc pàl·lid es transforma en un matís molt suau de la tinta i un traç fosc s'acosta al to ple.
 
-La recoloració la fa la funció exportada `applySingleInkToSvg(svgText, inkHex)`, que opera sense DOM, directament sobre el marcatge SVG com a text:
+La recoloració es fa amb la funció exportada `applySingleInkToSvg(svgText, inkHex)`, que transforma el marcatge SVG directament com a text, sense necessitar el DOM:
 
-- Els literals hexadecimals `#rgb` / `#rgba` / `#rrggbb` / `#rrggbbaa`, les funcions `rgb()` / `rgba()` i les funcions `hsl()` / `hsla()` es reescriuen siguin on siguin: atributs de presentació, `style` en línia, degradats, `<defs>`. Les funcions poden fer servir canals enters, decimals o en percentatge i la sintaxi amb comes o amb espais, així que també es recoloreixen `rgb(11.37%, 20%, 50.59%)` (com ho escriu Cairo) i `rgb(51 102 153 / 50%)`. Una funció tenyida es torna a escriure com a `rgb(…)` o `rgba(…)`.
-- Les paraules clau `white` i `black` només se substitueixen quan apareixen com a valors de pintura (`fill`, `stroke`, `stop-color`, `flood-color`, `color`, com a atributs o com a propietats d'estil en línia), mai dins del contingut de text ni de les etiquetes.
-- `none`, `transparent` i `currentColor` es deixen intactes, igual que la resta de colors amb nom (`red`, `steelblue`…) i el negre per defecte d'una forma o un text que no fixa cap emplenament. Dona a aquests elements un color explícit perquè es recoloreixin.
-- Els canals alfa es preserven (els dígits de `#rgba` / `#rrggbbaa` i el component alfa de `rgba(…)` es mantenen sense canvis; un alfa en percentatge s'escriu com a número).
-- Quan `inkHex` no es pot interpretar, l'entrada es retorna sense canvis.
-- El resultat porta `data-postext-single-ink="#…"` (la tinta) al `<svg>` arrel, i un marcatge que ja el porta es retorna tal qual, sigui quina sigui la tinta que indiqui. El mapatge no és idempotent (una segona passada aclareix tots els colors, i el negre surt a uns dos terços de la tinta), així que una imatge es recoloreix una sola vegada, tant si hi arriba abans el teu codi com la sortida. (La marca és nova a postext 1.5; el marcatge recolorit per la 1.4 no la porta.)
+- **Valors numèrics de color:** reescriu `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()` i `hsla()` allà on apareguin (atributs de presentació, `style` en línia, degradats i `<defs>`). Admet canals enters, decimals o en percentatge, tant amb comes com amb espais —com `rgb(11.37%, 20%, 50.59%)` (el format de Cairo) o `rgb(51 102 153 / 50%)`— i retorna sempre `rgb(…)` o `rgba(…)`.
+- **Paraules clau `white` i `black`:** només se substitueixen en propietats de pintura (`fill`, `stroke`, `stop-color`, `flood-color` i `color`, ja siguin atributs o propietats d'estil en línia), mai dins el contingut de text ni dels rètols.
+- **Colors preservats:** `none`, `transparent`, `currentColor`, la resta de colors amb nom (`red`, `steelblue`…) i el negre implícit d'una forma o un text sense `fill` declarat es deixen intactes. Si vols que aquests elements també es tenyeixin, assigna'ls un color explícit.
+- **Transparència i seguretat:** els canals alfa es conserven intactes (un alfa en percentatge es converteix a decimal), i si `inkHex` no és vàlid, l'SVG es retorna sense canvis.
+- **Protecció contra doble passada:** el resultat afegeix `data-postext-single-ink="#…"` a l'etiqueta `<svg>` arrel, i qualsevol SVG que ja porti aquesta marca es retorna tal qual, sigui quina sigui la tinta indicada. Com que el mapatge no és idempotent —una segona passada aclariria tots els tons i deixaria el negre a uns dos terços de la tinta—, aquesta marca garanteix que cada figura es tenyeix un sol cop, tant si la processa el teu codi com la sortida. (Marca introduïda a postext 1.5; el marcatge recolorit amb la 1.4 no la porta.)
 
 ```ts
 import { applySingleInkToSvg } from 'postext';
@@ -890,9 +913,9 @@ const recoloreado = applySingleInkToSvg(svgText, '#295AA3');
 applySingleInkToSvg(recoloreado, '#295AA3') === recoloreado; // true: mai dues vegades
 ```
 
-La tinta única s'aplica a les tres sortides: la sortida PDF recoloreix els bytes SVG que li lliura `resourceBytes` abans de dibuixar-los com a vectors, i les sortides canvas i HTML tenyeixen les imatges SVG que pinten quan els ho demanes (consulta [Tinta única en canvas i en HTML](#tinta-única-en-canvas-i-en-html)), de manera que el PDF exportat coincideix amb la previsualització en pantalla.
+La tinta única funciona de manera coherent a les tres sortides: el PDF recoloreix els bytes SVG de `resourceBytes` abans de traçar-los com a vectors, mentre que canvas i HTML tenyeixen les imatges SVG quan els ho demanes (consulta [Tinta única en canvas i en HTML](#tinta-única-en-canvas-i-en-html)), de manera que la previsualització en pantalla coincideixi amb el PDF d'impremta.
 
-El *resolver* i l'*stripper* funcionen com els de les altres seccions, juntament amb els tipus `DiagramStyleConfig` / `ResolvedDiagramStyleConfig`:
+Com a la resta de seccions, disposes de funcions de resolució, neteja i dels tipus `DiagramStyleConfig` i `ResolvedDiagramStyleConfig`:
 
 ```ts
 import {
@@ -910,24 +933,29 @@ const minimal  = stripDiagramStyleDefaults(config.diagramStyle);
 // => undefined quan tot coincideix amb els valors per defecte
 ```
 
-**Tintes planes dins d’un SVG.** En un PDF d’impremta, un color d’un SVG vectorial s’imprimeix en una tinta plana només en dos casos. Quan anomena la tinta: un color seguit de `icc-named-color(…, "PANTONE 185 C")`, o un element amb `data-spot="PANTONE 185 C"` (i `data-spot-tint="40"`, en percentatge), s’imprimeix a la planxa d’aquesta tinta, amb l’equivalent de la paleta si la paleta té una tinta plana amb aquest nom, i si no amb el CMYK del mateix color. I quan el seu hex és exactament el d’una tinta plana de la paleta: s’imprimeix en la tinta d’aquest color, al to d’aquest color. Qualsevol altre color continua en quadricromia, encara que sembli un to d’una tinta sobre blanc, de manera que els grisos d’un dibuix no passen mai a una planxa de tinta plana. Cada color es resol per separat, així que un diagrama pot barrejar diverses tintes i colors de quadricromia. `diagramStyle.singleInk` té prioritat: amb un `inkColor` de tinta plana, el diagrama recolorit s’imprimeix en tons d’aquesta planxa. Una tinta que anomena un SVG i que no defineix cap color de la paleta (ni cap entrada de la taula de tintes amb `cmyk`) s’imprimeix en una planxa pròpia, amb el CMYK del color de l’SVG com a equivalent; tots els SVG que l’anomenen comparteixen aquesta planxa, i el preflight avisa (`spotInkUndefined`). Molts programes exporten una mostra com un color RGB sense més i en perden el nom: afegeix a la paleta una tinta plana amb exactament aquest `hex`, una per cada to que faci servir el dibuix, o marca els elements amb `data-spot`.
+**Tintes planes dins d'un SVG.** En un PDF d'impremta, un color dins d'un SVG vectorial només passa a una planxa de tinta plana en dos casos:
+
+1. **Tinta anomenada explícitament:** el color va seguit d'`icc-named-color(…, "PANTONE 185 C")`, o bé l'element porta `data-spot="PANTONE 185 C"` (i opcionalment `data-spot-tint="40"`, en percentatge). Es compon a la planxa d'aquesta tinta, usant l'equivalent de la paleta si hi existeix o el CMYK del mateix color si no hi figura.
+2. **Coincidència exacta de `hex`:** el seu valor hexadecimal coincideix exactament amb el d'una tinta plana de la paleta; aleshores s'imprimeix en aquella planxa i amb aquell to.
+
+Tota la resta de colors continua en quadricromia, fins i tot si visualment s'assembla a un to d'una tinta sobre blanc, de manera que els grisos d'un dibuix mai no es colen en una planxa de tinta plana. Cada color es resol per separat, fet que permet combinar diverses tintes planes i quadricromia en un mateix diagrama. `diagramStyle.singleInk` té prioritat: si `inkColor` és una tinta plana, tot el diagrama recolorit s'imprimeix en matisos d'aquesta planxa. Si un SVG anomena una tinta que no apareix a la paleta ni a la taula de tintes amb `cmyk`, s'obre una planxa pròpia compartida per tots els SVG que l'anomenin —amb el CMYK del color com a equivalent— i el preflight emet l'avís `spotInkUndefined`. Com que moltes aplicacions de dibuix exporten les mostres com un simple RGB i en perden el nom, afegeix a la paleta una tinta plana amb aquell `hex` exacte per cada to del dibuix, o bé marca els elements amb `data-spot`.
 
 ### Tinta única en canvas i en HTML
 
-Les sortides canvas i HTML reben les imatges ja descodificades (`registerResourceImage`) o com a URL (`resourceImageUrl`), no el marcatge SVG. Si els ho demanes, apliquen el mateix mapatge al que dibuixen:
+A diferència del PDF, les sortides canvas i HTML treballen amb imatges ja descodificades (`registerResourceImage`) o amb URL (`resourceImageUrl`), sense accés directe al marcatge SVG. Tot i això, poden aplicar el mateix mapatge si els ho indiques:
 
-- **Canvas** (`renderPage`, `renderPageToCanvas`, `renderToCanvas`). Tota imatge SVG que s'ha de tenyir (una figura, la imatge d'una cel·la de taula, una imatge de disseny, una icona o el `marker` d'una caixa) es rasteritza a la mida amb què es col·loca, i els píxels es tenyeixen amb la tinta, tant si es va registrar com a `<img>` com si es va registrar com a `ImageBitmap`. El mapa de bits tenyit es desa a la memòria cau com qualsevol mapa de bits generat a partir d'un vector. Una imatge de mapa de bits no es tenyeix mai.
-- **HTML** (`renderToHtml`, `renderToHtmlIndexed`). Cada `<img>` SVG rep `filter: url(#pt-ink-…)`, que apunta a un `feColorMatrix` inclòs a la mateixa pàgina: un `<svg>` de mida zero amb el `<filter>`, col·locat el primer a la pàgina i part del `decorationHtml` de la pàgina a la sortida indexada. Totes les pàgines el porten mentre s'aplica la tinta única, tinguin o no alguna imatge, de manera que un amfitrió que actualitza els blocs un a un no introdueix mai una imatge a la qual falti el filtre.
+- **Canvas** (`renderPage`, `renderPageToCanvas`, `renderToCanvas`): qualsevol SVG que s'hagi de tenyir —figura, imatge de cel·la, element de disseny, icona o `marker` de requadre— es rasteritza a la mida final i es tenyeix píxel a píxel, tant si s'ha registrat com a `<img>` com si és un `ImageBitmap`. El mapa de bits resultant es desa a la memòria cau com qualsevol rasterització vectorial. Les imatges de mapa de bits no es tenyeixen mai.
+- **HTML** (`renderToHtml`, `renderToHtmlIndexed`): cada `<img>` SVG rep `filter: url(#pt-ink-…)`, que apunta a un filtre `feColorMatrix` definit en un `<svg>` invisible de mida zero al principi de cada pàgina (inclòs dins `decorationHtml` en sortida indexada). Totes les pàgines inclouen el filtre mentre la tinta única és activa, continguin imatges o no, perquè les actualitzacions parcials de blocs no deixin mai cap figura sense filtre.
 
-**No es tenyeix mai dues vegades.** Fins a postext 1.4, les sortides canvas i HTML pintaven les imatges tal qual, així que els amfitrions recolorien el marcatge pel seu compte amb `applySingleInkToSvg` abans de lliurar-lo. Els adaptadors de paquets i el Sandbox ho continuen fent, perquè la passada sobre el marcatge dona exactament els colors del PDF (consulta l'últim paràgraf d'aquest apartat). Així, una imatge es tenyeix una sola vegada, gràcies a tres regles que es compleixen a les tres sortides:
+**Com s'evita tenyir dues vegades.** Fins a postext 1.4, el canvas i l'HTML pintaven les imatges tal qual i els amfitrions havien de recolorir el marcatge prèviament amb `applySingleInkToSvg`. Els adaptadors de paquets i el Sandbox mantenen aquest flux perquè operar sobre el marcatge garanteix exactament els mateixos colors que el PDF (consulta el darrer paràgraf d'aquest apartat). Tres regles coordinen les tres sortides perquè cap imatge es tenyeixi per duplicat:
 
-- **El que ja porta la marca es deixa com està.** La sortida PDF recoloreix `resourceBytes` amb `applySingleInkToSvg`, de manera que uns bytes SVG ja recolorits es dibuixen tal qual. En canvas i en HTML, tampoc no es tenyeix mai una imatge carregada des d'un data URI SVG amb un marcatge que porti la marca.
-- **Desactivat llevat que ho demanis, a postext 1.x.** El canvas tenyeix una imatge SVG registrada sense indicació pròpia només quan el renderitzat passa `singleInk: true` (`RenderPageOptions`), i una de registrada amb `registerResourceImage(id, img, { singleInk: true })` en qualsevol renderitzat. La sortida HTML tenyeix quan `renderToHtml` rep `singleInk: true`, o quan el resolutor `resourceImageUrl` porta `singleInk: true`. Un amfitrió escrit per a la 1.4, que recoloreix el marcatge i registra la imatge descodificada sense indicació, conserva la seva sortida. La pròxima versió major tenyirà per defecte.
-- **`singleInk: false` no es tenyeix mai.** Darrere d'una URL blob o de xarxa no es pot llegir el marcatge, així que una imatge que vas recolorir tu i que descodifiques així es registra amb `singleInk: false`, com fan `registerBundleImages` i el Sandbox. `bundleImageUrl(bundle)` retorna un resolutor que porta `singleInk: false`, i `bundleResourceBytes` lliura al PDF els bytes del mateix paquet, que la sortida PDF recoloreix una vegada.
+- **El marcatge marcat no es torna a tocar:** el PDF passa `resourceBytes` per `applySingleInkToSvg`, que respecta `data-postext-single-ink`; igualment, canvas i HTML mai no tenyeixen un data URI SVG que ja porti aquesta marca.
+- **Actiu només sota petició a postext 1.x:** al canvas, un SVG registrat sense opcions només es tenyeix si passes `singleInk: true` a `RenderPageOptions`, o bé si el registres amb `registerResourceImage(id, img, { singleInk: true })`. En HTML, es tenyeix quan `renderToHtml` rep `singleInk: true` o el resolutor `resourceImageUrl` indica `singleInk: true`. D'aquesta manera els amfitrions de la 1.4 conserven la sortida intacta; la pròxima versió major ho activarà per defecte.
+- **`singleInk: false` desactiva sempre el tenyit:** com que darrere una URL blob o de xarxa no es pot inspeccionar el marcatge, qualsevol imatge que ja hagis recolorit s'ha de registrar amb `singleInk: false` (així ho fan `registerBundleImages` i el Sandbox). `bundleImageUrl(bundle)` retorna un resolutor amb `singleInk: false`, i `bundleResourceBytes` passa al PDF els bytes originals perquè aquest els recoloreixi una sola vegada.
 
-Les dues sortides saben de quin tipus és cada imatge gràcies al VDT: una figura i una imatge de cel·la porten el tipus del seu recurs, i un bloc d'imatge de disseny porta `imageKind` (`'svg'` o `'bitmap'`), pres del seu recurs durant la composició. En un VDT construït abans que existís `imageKind`, el canvas tracta com a SVG una imatge de disseny registrada com a font vectorial, i la sortida HTML, una amb una URL que és un data URI SVG o que acaba en `.svg`.
+Les sortides distingeixen SVG i mapes de bits gràcies al VDT: les figures i imatges de cel·la porten el tipus del recurs, i els blocs d'imatge de disseny inclouen `imageKind` (`'svg'` o `'bitmap'`). En un VDT antic sense `imageKind`, el canvas tracta com a SVG les imatges registrades com a font vectorial, i l'HTML les URL que són data URI SVG o acaben en `.svg`.
 
-O recoloreixes tu el marcatge o deixes que les sortides tenyeixin la imatge original, però no totes dues coses:
+En resum, tria una sola estratègia —o recoloreixes tu el marcatge o delegues el tenyit a les sortides—, però mai totes dues alhora:
 
 ```ts
 import { applySingleInkToSvg, registerResourceImage, renderPage, renderToHtml } from 'postext';
@@ -946,17 +974,19 @@ registerResourceImage('diagrama.svg', await decodificar(entintado), { singleInk:
 const html = renderToHtml(doc, { resourceImageUrl: urlDe, singleInk: true });
 ```
 
-`renderToHtml` pren el valor per defecte de `singleInk` de la indicació del mateix resolutor, així que `bundleImageUrl(bundle)` no necessita l'opció.
+`renderToHtml` hereta el valor per defecte de `singleInk` del mateix resolutor, de manera que `bundleImageUrl(bundle)` no requereix cap opció addicional.
 
-Per a cada color que reescriu la passada sobre el marcatge (valors hexadecimals, `rgb()` i `hsl()`, `white` i `black`; consulta [Com funciona la tinta única](#com-funciona-la-tinta-única)), el mapatge per píxels dona el mateix resultat, inclosos les vores suavitzades i els degradats. Tots dos difereixen on la passada sobre el marcatge deixa un color com està: els colors amb nom diferents de `white` i `black`, `currentColor`, les formes i els textos sense emplenament (dibuixats en el negre per defecte) i els mapes de bits incrustats a l'SVG es tenyeixen en pantalla però conserven el seu color al PDF. Dona a cada element del diagrama un color explícit en hexadecimal, `rgb()` o `hsl()` per obtenir la mateixa sortida. Quan el canvas no pot tornar a llegir els píxels (un `<img>` d'un altre origen, carregat sense CORS), la imatge es pinta sense tenyir.
+Per a tots els colors que tracta `applySingleInkToSvg` (hexadecimals, `rgb()`, `hsl()`, `white` i `black`; consulta [Com funciona la tinta única](#com-funciona-la-tinta-única)), el mapatge per píxels ofereix el mateix resultat, inclosos degradats i vores suavitzades. Les úniques diferències apareixen en els elements que el marcatge deixa intactes —altres colors amb nom, `currentColor`, formes o textos sense `fill` (negre per defecte) i mapes de bits incrustats dins l'SVG—, que es tenyeixen en pantalla però conserven el color original al PDF. Assigna sempre colors explícits en hexadecimal, `rgb()` o `hsl()` perquè totes les sortides coincideixin al 100 %. Si el canvas no pot llegir els píxels d'una imatge (un `<img>` d'un altre origen sense CORS), la dibuixa sense tenyir.
 
 ### Fonts al text dels SVG
 
-Un dibuix SVG es mostra a través d'una imatge: un `<img>` al canvas, en HTML i en EPUB. Un document d'imatge no veu les fonts web de la pàgina, així que `<text font-family="IBM Plex Sans">` es mostraria amb una font del sistema. Des de postext 1.25, el motor incrusta al marcatge les variants que indica el text abans de descodificar la imatge o de lliurar-la com a URL: una regla `@font-face` per fitxer de font, amb els bytes com a data URI, en un `<style>` just després de l'etiqueta `<svg>` arrel. El PDF no necessita res d'això: compon el text SVG com a text real amb les seves fonts incrustades (consulta [Bytes de recursos i màsters d'impressió](/ca/docs/configuration-pdf-output#bytes-de-recursos-i-màsters-dimpressió)).
+Quan un navegador mostra un SVG dins d'un `<img>` (al canvas, en HTML o en un EPUB), la imatge viu aïllada i no té accés a les fonts web de la pàgina: un rètol `<text font-family="IBM Plex Sans">` acabaria renderitzat amb una font genèrica del sistema. Per resoldre-ho, des de postext 1.25 el motor incrusta automàticament dins el marcatge les variants tipogràfiques que fa servir l'SVG —en forma de regles `@font-face` amb data URI dins d'un `<style>` just després de l'etiqueta `<svg>` arrel— abans de descodificar-lo o servir-lo com a URL. El PDF no ho necessita, ja que compon el text SVG com a text vectorial real amb les seves fonts incrustades (consulta [Bytes de recursos i màsters d'impressió](/ca/docs/configuration-pdf-output#bytes-de-recursos-i-màsters-dimpressió)).
 
-El que demana el text es llegeix de `font-family`, `font-weight`, `font-style` i `font`, com a atributs, dins d'atributs `style` i heretat dels grups que el contenen; també compta una regla de `<style>` que indiqui una família. En queden fora les famílies genèriques (`serif`, `sans-serif`…) i el text de `<title>` o `<desc>`, i una família que el mateix SVG declara amb `@font-face` no es toca. Cada tram recorre la seva llista de `font-family` fins a la primera família que tingui la variant. Primer es recoloreix per a la tinta única i després s'incrusten les fonts.
+El motor detecta les fonts requerides a partir de `font-family`, `font-weight`, `font-style` i `font` —tant en atributs directes com en `style` en línia, heretats de grups pare o dins de regles `<style>`. S'ignoren les famílies genèriques (`serif`, `sans-serif`…), el contingut de `<title>` i `<desc>`, i qualsevol família que el mateix SVG ja declari amb `@font-face`. Per a cada tram de text es recorre la llista de `font-family` fins a trobar la primera família disponible. Si la tinta única està activada, primer es recoloreix l'SVG i després s'hi incrusten les fonts.
 
-Les variants les dona un **proveïdor** amb el contracte del `PdfFontProvider` de postext-pdf, de manera que un mateix proveïdor serveix per a tots dos: se'l crida amb la família, el pes i l'estil, i els caràcters que l'SVG compon en aquesta variant, i respon amb un fitxer o amb diversos. A una família servida en trams d'`unicode-range` (Fontsource, Google Fonts) se li respon amb els trams que necessiten aquests caràcters, de manera que un SVG amb rètols llatins porta només el fitxer `latin`. El proveïdor per defecte llegeix el registre de fonts del motor: `loadBundleFonts` hi registra les variants d'un paquet, i un amfitrió hi registra les seves amb `registerFontBytes(family, weight, style, bytes, { unicodeRange })`, o amb `registerFontUrl(…)` per a un fitxer que es descarrega la primera vegada que un SVG el necessita. Una família que no ha registrat ningú es busca a les regles `@font-face` dels fulls d'estil llegibles de la pàgina. Un `FontFace` afegit a `document.fonts` a partir de bytes no en conserva els bytes, així que el motor no el pot tornar a llegir: registra també aquestes variants.
+Els fitxers de font venen d'un **proveïdor** amb el mateix contracte que el `PdfFontProvider` de `postext-pdf`, així que pots reutilitzar el mateix proveïdor per a tots dos: rep la família, el pes, l'estil i el conjunt de caràcters reals de l'SVG, i retorna un o diversos fitxers. En famílies dividides per `unicode-range` (com Fontsource o Google Fonts), només s'inclouen els subconjunts que cobreixen aquells caràcters —un diagrama amb rètols llatins només incrusta el tram `latin`.
+
+El proveïdor per defecte consulta el registre de fonts del motor: `loadBundleFonts` hi afegeix les d'un paquet, i un amfitrió pot registrar les seves amb `registerFontBytes(family, weight, style, bytes, { unicodeRange })` o amb `registerFontUrl(…)` (que descarrega el fitxer sota demanda el primer cop que un SVG el necessita). Si una família no és al registre, el motor la busca als `@font-face` dels fulls d'estil llegibles de la pàgina. Tingues present que un `FontFace` afegit a `document.fonts` a partir de bytes no en conserva una còpia llegible, de manera que cal registrar aquestes variants també al motor.
 
 ```ts
 import { registerFontBytes, registerSvgImage, renderPage } from 'postext';
@@ -966,14 +996,14 @@ await registerSvgImage('chart.svg', svgText);   // recolorit, fonts incrustades,
 const canvas = renderPage(doc.pages[0], doc);
 ```
 
-On passa:
+Com actua a cada sortida:
 
-- **Canvas.** `registerSvgImage(fileId, svgText, options)` recoloreix (`inkHex`), incrusta les fonts (`fonts`, un proveïdor; `inlineFonts: false` ho omet), descodifica i registra la imatge com a font vectorial, i es resol amb el que ha passat amb cada variant. `registerBundleImages(bundle)` fa el mateix amb els SVG d'un paquet, primer amb les variants del mateix paquet. `prepareSvgMarkup(svgText, options)` retorna el marcatge preparat per a un amfitrió que descodifica pel seu compte.
-- **HTML.** `bundleImageUrl(bundle)` serveix el marcatge SVG amb les variants del paquet incrustades. `renderToHtml(doc, { inlineSvgFonts: true })` incrusta als data URI SVG que retorna `resourceImageUrl` les variants que el registre té a la memòria (o `inlineSvgFonts: { fonts, maxBytes, withhold, standIn }`). Una URL d'objecte no es pot llegir de manera síncrona, així que un amfitrió que serveix URL blob incrusta abans de crear-les.
-- **EPUB.** `postext-epub` incrusta des de les `fonts` del llibre, i després des de `svgFonts.provider`, abans d'escriure un SVG (consulta [Llibres EPUB](/ca/docs/configuration-html-folio-epub#llibres-epub-postext-epub)).
-- **PDF.** El text SVG es compon com a text real amb les fonts incrustades. Un `<style>` que només conté regles `@font-face` (variants que va incrustar l'autor) ja no fa que la figura passi a mapa de bits. Quan una figura sí que passa a mapa de bits (per un filtre o un degradat), el mapa de bits es genera amb les variants incrustades des del `fontProvider` del PDF.
+- **Canvas:** `registerSvgImage(fileId, svgText, options)` recoloreix (`inkHex`), incrusta les fonts (`fonts`; omet-ho amb `inlineFonts: false`), descodifica, registra la imatge com a font vectorial i retorna l'estat de cada variant. `registerBundleImages(bundle)` fa el mateix amb tots els SVG d'un paquet, donant prioritat a les fonts del paquet. Si descodifiques pel teu compte, `prepareSvgMarkup(svgText, options)` et retorna el marcatge ja llest.
+- **HTML:** `bundleImageUrl(bundle)` serveix el marcatge SVG amb les fonts del paquet incrustades. `renderToHtml(doc, { inlineSvgFonts: true })` incrusta als data URI SVG retornats per `resourceImageUrl` les variants carregades al registre (o accepta l'objecte `{ fonts, maxBytes, withhold, standIn }`). Com que una URL blob no es pot llegir de forma síncrona, incrusta les fonts abans de crear-la.
+- **EPUB:** `postext-epub` cerca primer a les `fonts` del llibre i després a `svgFonts.provider` abans d'escriure cada SVG (consulta [Llibres EPUB](/ca/docs/configuration-html-folio-epub#llibres-epub-postext-epub)).
+- **PDF:** compon el text SVG com a text real amb les fonts incrustades. Un bloc `<style>` que només contingui regles `@font-face` (afegides per l'autor) ja no obliga a rasteritzar la figura. Quan un filtre o un degradat sí que requereix passar la figura a mapa de bits, aquest es genera amb les variants del `fontProvider` del PDF.
 
-També s'exporten les funcions de nivell més baix: `svgFontRequests(svgText)` enumera les famílies, el pes, l'estil i els caràcters de cada tram; `inlineSvgFonts(svgText, provider, options)` i `inlineSvgFontsSync(svgText, syncProvider, options)` retornen el marcatge; `inlineSvgFontsDetailed` hi afegeix un informe de cada variant (`inlined`, `declared`, `unavailable`, `withheld`, `tooLarge`); una variant incrustada d'una família substituta anomena aquesta família a `standIn`.
+Per a integracions a mida també s'exporten les primitives de baix nivell: `svgFontRequests(svgText)` llista famílies, pesos, estils i caràcters de cada tram; `inlineSvgFonts(svgText, provider, options)` i `inlineSvgFontsSync(svgText, syncProvider, options)` retornen el marcatge processat; i `inlineSvgFontsDetailed` hi afegeix l'informe detallat per variant (`inlined`, `declared`, `unavailable`, `withheld`, `tooLarge`, amb `standIn` indicant la família substituta quan s'ha fet servir).
 
 <table>
   <thead>
@@ -989,43 +1019,43 @@ També s'exporten les funcions de nivell més baix: `svgFontRequests(svgText)` e
       <td><code>maxBytes</code></td>
       <td><code>number</code></td>
       <td>2 MiB</td>
-      <td>Màxim de bytes de font incrustats en un SVG (abans del base64, que n'hi afegeix un terç). Si les variants juntes el superen, no se n'incrusta cap i s'avisa amb <code>svgFontsTooLarge</code>.</td>
+      <td>Límit total de bytes de font incrustats en un mateix SVG (abans de la codificació base64, que n'augmenta la mida un terç). Si la suma el supera, no se n'incrusta cap i s'emet l'avís <code>svgFontsTooLarge</code>.</td>
     </tr>
     <tr>
       <td><code>formats</code></td>
       <td><code>('woff2' | 'woff' | 'ttf' | 'otf')[]</code></td>
       <td>tots quatre</td>
-      <td>Els formats de fitxer que s'incrusten; els fitxers d'altres formats s'ometen.</td>
+      <td>Formats de fitxer de font elegibles per incrustar; la resta s'ignoren.</td>
     </tr>
     <tr>
       <td><code>withhold</code></td>
       <td><code>(family) =&gt; boolean</code></td>
       <td>cap</td>
-      <td>Famílies que es deixen fora d'un fitxer que surt de l'aplicació (no redistribuïbles). La seva referència es manté i el lector fa servir una font de reserva; <code>onWithheld(family)</code> rep avís de cadascuna.</td>
+      <td>Famílies no redistribuïbles que s'han d'ometre en fitxers que surten de l'aplicació. Se'n conserva la referència perquè el lector usi una font de reserva, i <code>onWithheld(family)</code> notifica cada omissió.</td>
     </tr>
     <tr>
       <td><code>standIn</code></td>
       <td><code>(family) =&gt; string | undefined</code></td>
       <td>cap</td>
-      <td>La família lliure amb què es reemplaça, amb el mateix nom, una família que indica <code>withhold</code> (des de postext 1.43): al proveïdor se li demana la substituta, i la imatge conserva la referència i les amplades. Una família sense substituta, o amb una substituta de què el proveïdor no té alguna de les variants que demana l'SVG, queda fora del tot.</td>
+      <td>Família lliure substituta per a una família retinguda per <code>withhold</code> (des de postext 1.43): s'incrusta la substituta sota el nom original perquè la imatge conservi la referència i les amplades. Si no té substituta o al proveïdor li falta alguna variant necessària, la família s'omet del tot.</td>
     </tr>
     <tr>
       <td><code>onWarning</code></td>
       <td><code>(warning) =&gt; void</code></td>
       <td>cap</td>
-      <td>Rep avís d'una família sense variant (<code>svgFontUnavailable</code>) i del límit de mida (<code>svgFontsTooLarge</code>).</td>
+      <td>Funció de retorn per als avisos de variant no disponible (<code>svgFontUnavailable</code>) i d'excés de mida (<code>svgFontsTooLarge</code>).</td>
     </tr>
   </tbody>
 </table>
 
-**Desactivar-ho.** `diagramStyle.inlineFonts: false` deixa tots els SVG tal com estan desats; `svg.inlineFonts: false` en un recurs deixa aquell SVG exactament com és, byte a byte, per a un SVG que porta les seves pròpies variants o que no ha de canviar. Un paquet escriu l'exclusió del recurs com a `"inlineFonts": false` al seu `preset.json`.
+**Com desactivar-ho.** Posa `diagramStyle.inlineFonts: false` per deixar intactes tots els SVG del document, o `svg.inlineFonts: false` en un recurs concret per conservar-lo byte a byte (útil si ja porta les seves pròpies fonts o no s'ha de tocar). Dins d'un paquet, aquesta exclusió individual s'escriu com a `"inlineFonts": false` al `preset.json`.
 
-**Llicències.** Incrustar posa fitxers de font dins d'imatges que poden sortir de l'aplicació (una exportació HTML, un EPUB). Passa quan una imatge es mostra o s'exporta, mai als bytes desats del recurs, i `withhold` deixa fora les famílies que la llicència no et permet distribuir: l'escriptor d'EPUB reté les variants marcades amb `redistributable: false`, i el Sandbox, les famílies personalitzades marcades així. Des de postext 1.43, una família que indica `withhold` pot tenir substituta (`standIn`): la variant lliure s'incrusta amb el nom de la família original i el text de la imatge conserva l'amplada amb què es va compondre.
+**Llicències de fonts.** Incrustar una font incorpora els seus bytes dins d'imatges que poden distribuir-se fora de l'aplicació (HTML exportat, EPUB). Aquest procés només es fa en mostrar o exportar —mai als fitxers font desats—, i `withhold` permet protegir les famílies sense llicència de redistribució: l'exportador EPUB reté automàticament les variants amb `redistributable: false`, i el Sandbox fa el mateix amb les fonts personalitzades marcades així. Des de postext 1.43, pots assignar-hi una substituta lliure amb `standIn`, que s'incrusta sota el nom original per preservar les amplades del text.
 
 
 ## Estil de partitura
 
-La propietat `scoreStyle` (`ScoreStyleConfig`) fixa l'aspecte de totes les partitures: els blocs de notació (```` ```abc ````, ```` ```musicxml ````, ```` ```mei ````, ```` ```humdrum ````) i els recursos `score`. Una partitura es grava a l'amplada de la columna i es divideix en sistemes, i cada sistema es col·loca com un bloc propi, de manera que una partitura llarga continua per columnes i pàgines. Els formats i el Markdown són a [Notació musical](/ca/docs/music).
+La propietat `scoreStyle` (`ScoreStyleConfig`) defineix l'aspecte gràfic de totes les partitures del document, tant si s'escriuen en blocs de notació (```` ```abc ````, ```` ```musicxml ````, ```` ```mei ````, ```` ```humdrum ````) com si es declaren com a recursos `score`. Cada partitura es grava a l'amplada exacta de la columna i es divideix en sistemes independents, de manera que una obra extensa flueix naturalment d'una columna o d'una pàgina a la següent. Trobaràs els formats admesos i la sintaxi Markdown a [Notació musical](/ca/docs/music).
 
 ```ts
 const config: PostextConfig = {
@@ -1055,76 +1085,76 @@ const config: PostextConfig = {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Llegeix els blocs de notació com a partitures. Desactivat, són llistats de codi. Els documents desats abans de la versió de configuració 20 amb un d'aquests blocs al text reben <code>false</code>.</td>
+      <td>Interpreta els blocs de notació com a partitures. Si es desactiva, es componen com a llistats de codi. Els documents anteriors a la versió de configuració 20 que ja contenien algun d'aquests blocs es carreguen amb <code>false</code>.</td>
     </tr>
     <tr>
       <td><code>staffSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 6, unit: 'mm' &#125;</code></td>
-      <td>Alçada del pentagrama, de la primera a la cinquena línia (la mida de ràstrum).</td>
+      <td>Alçada del pentagrama, de la primera a la cinquena línia (mida de ràstrum).</td>
     </tr>
     <tr>
       <td><code>musicFont</code></td>
       <td><code>'Bravura' | 'Leland' | 'Petaluma' | 'Leipzig' | 'Gootville'</code></td>
       <td><code>'Bravura'</code></td>
-      <td>La font SMuFL de les notes, les claus i els signes.</td>
+      <td>Font musical SMuFL per a les notes, les claus i els signes.</td>
     </tr>
     <tr>
       <td><code>textFont</code></td>
       <td><code>string</code></td>
       <td>la font del text principal</td>
-      <td>Font de la lletra, les indicacions de tempo i d'expressió. Una paraula més ampla en aquesta font que en la Times del gravador es compon més petita perquè hi càpiga.</td>
+      <td>Font de la lletra cantada i de les indicacions de tempo i expressió. Si una paraula resulta més ampla en aquesta font que en la Times del gravador, s'escala automàticament perquè no xoquen les síl·labes.</td>
     </tr>
     <tr>
       <td><code>spacing</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Espaiat horitzontal de les notes: per sobre d'1 les separa i cada sistema porta menys compassos.</td>
+      <td>Factor d'espaiat horitzontal de les notes: valors superiors a 1 les separen més i redueixen el nombre de compassos per sistema.</td>
     </tr>
     <tr>
       <td><code>barNumbers</code></td>
       <td><code>'none' | 'system' | 'every'</code></td>
       <td><code>'system'</code></td>
-      <td>Números de compàs al començament de cada sistema, a tots els compassos o enlloc.</td>
+      <td>On mostrar els números de compàs: a l'inici de cada sistema (<code>'system'</code>), a cada compàs (<code>'every'</code>) o enlloc (<code>'none'</code>).</td>
     </tr>
     <tr>
       <td><code>systemGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 3, unit: 'mm' &#125;</code></td>
-      <td>Espai entre dos sistemes d'una partitura.</td>
+      <td>Separació vertical entre sistemes consecutius d'una mateixa partitura.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 6, unit: 'pt' &#125;</code></td>
-      <td>Espai a sobre d'una partitura dins del text.</td>
+      <td>Marge superior d'una partitura dins del flux del text.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 6, unit: 'pt' &#125;</code></td>
-      <td>Espai a sota d'una partitura dins del text.</td>
+      <td>Marge inferior d'una partitura dins del flux del text.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el color del text principal</td>
-      <td>Tinta de la notació i del seu text.</td>
+      <td>Color de tinta de la notació i del text associat.</td>
     </tr>
     <tr>
       <td><code>minSystemsAtBreak</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Mínim de sistemes que una partitura deixa al peu d'una columna o passa a la següent. Una partitura amb menys del doble d'aquesta xifra passa sencera.</td>
+      <td>Nombre mínim de sistemes que han de quedar al peu d'una columna o passar a la següent en dividir una partitura. Si té menys del doble d'aquest valor, salta sencera.</td>
     </tr>
   </tbody>
 </table>
 
-Els estils de partitura amb nom (`scoreStyles`, `NamedScoreStyleConfig[]`) tenen els mateixos camps i, a més, un `id` i un `name` opcional; un bloc en tria un amb `style="…"` i un recurs de partitura amb `score.styleId`. El que un estil amb nom deixa sense definir surt de `scoreStyle`.
+Igual que amb les taules, pots definir variants amb nom a `scoreStyles` (`NamedScoreStyleConfig[]`), que accepten els mateixos camps més `id` i un `name` opcional. Un bloc de notació l'aplica amb `style="…"`, i un recurs de partitura amb `score.styleId`; qualsevol propietat omesa s'hereta de `scoreStyle`.
 
 ## Estil de vídeo
 
-La propietat `videoStyle` defineix com s'imprimeixen els [recursos de vídeo](/ca/docs/document-format-videos#vídeos) (la marca de reproducció i el codi QR sobre la portada, i si la portada enllaça amb el vídeo) i què ofereixen els reproductors al visor HTML i a l'EPUB.
+Com es trasllada un vídeo al paper sense que perdi sentit? La propietat `videoStyle` resol tant la versió impresa dels [recursos de vídeo](/ca/docs/document-format-videos#vídeos) —afegint una marca de reproducció, un codi QR i un enllaç sobre la portada— com el comportament dels reproductors interactius al visor HTML i a l'EPUB.
 
 ```ts
 const config: PostextConfig = {
@@ -1150,31 +1180,31 @@ const config: PostextConfig = {
       <td><code>playMark</code></td>
       <td><code>VideoPlayMarkConfig</code></td>
       <td>vegeu més avall</td>
-      <td>La marca impresa sobre la portada que indica que es reprodueix.</td>
+      <td>Icona de reproducció impresa sobre la portada per assenyalar que es tracta d'un vídeo.</td>
     </tr>
     <tr>
       <td><code>qr</code></td>
       <td><code>VideoQrConfig</code></td>
       <td>vegeu més avall</td>
-      <td>El codi QR imprès sobre la portada: obre la pàgina del vídeo a YouTube o a Vimeo, o l'adreça de producció d'un fitxer.</td>
+      <td>Codi QR imprès sobre la portada per obrir la pàgina del vídeo a YouTube o Vimeo, o bé l'adreça de producció d'un fitxer propi.</td>
     </tr>
     <tr>
       <td><code>linkPoster</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Fa de la portada un enllaç al vídeo: una anotació d'enllaç a sobre al PDF, i un <code>&lt;a&gt;</code> que l'envolta a HTML i a EPUB allà on es mostri la portada.</td>
+      <td>Converteix la portada en un enllaç actiu al vídeo: genera una anotació d'enllaç al PDF i embolcalla la portada en un <code>&lt;a&gt;</code> a l'HTML i l'EPUB allà on aparegui.</td>
     </tr>
     <tr>
       <td><code>html</code></td>
       <td><code>'player'</code> · <code>'poster'</code></td>
       <td><code>'player'</code></td>
-      <td>Què posa la sortida HTML per a un vídeo: el reproductor, o la portada impresa amb les marques que porta a sobre.</td>
+      <td>Què mostra la sortida HTML per a un vídeo: el reproductor interactiu (<code>'player'</code>) o la portada impresa amb les marques superposades (<code>'poster'</code>).</td>
     </tr>
     <tr>
       <td><code>player</code></td>
       <td><code>VideoPlayerOptions</code></td>
       <td>vegeu més avall</td>
-      <td>Les opcions de reproductor de tots els vídeos; el <code>video.player</code> de cada vídeo s'hi aplica per sobre.</td>
+      <td>Opcions per defecte del reproductor per a tots els vídeos; cada vídeo pot ajustar-les puntualment amb el seu <code>video.player</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -1191,14 +1221,14 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Imprimeix la marca.</td></tr>
-    <tr><td><code>shape</code></td><td><code>'circle'</code> · <code>'rounded'</code> · <code>'triangle'</code></td><td><code>'circle'</code></td><td>Un disc amb un triangle, un rectangle arrodonit amb un triangle (1,45 vegades més ample que alt) o només el triangle, perfilat amb el color de fons.</td></tr>
-    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'center'</code></td><td><code>'center'</code>, un cantó (<code>'top-left'</code>, <code>'top-right'</code>, <code>'bottom-left'</code>, <code>'bottom-right'</code>) o el mig d'un costat (<code>'top'</code>, <code>'bottom'</code>, <code>'left'</code>, <code>'right'</code>). Les posicions són físiques: el cantó de dalt a la dreta també ho és en un llibre de dreta a esquerra.</td></tr>
-    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>12mm</code></td><td>Alçada de la marca; mai més del 40 % del costat menor de la portada.</td></tr>
-    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>4mm</code></td><td>Distància a les vores de la portada quan la marca és en un cantó o en un costat.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>blanc</td><td>El triangle.</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>Color principal</td><td>El disc o el rectangle de darrere; el perfil del triangle quan va sol. Per defecte està enllaçat a la paleta.</td></tr>
-    <tr><td><code>backgroundOpacity</code></td><td><code>number</code></td><td><code>0.9</code></td><td>Opacitat del fons, de 0 a 1.</td></tr>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Mostra la marca de reproducció sobre la portada.</td></tr>
+    <tr><td><code>shape</code></td><td><code>'circle'</code> · <code>'rounded'</code> · <code>'triangle'</code></td><td><code>'circle'</code></td><td>Un cercle amb triangle, un rectangle arrodonit amb triangle (1,45 vegades més ample que alt) o només el triangle perfilat amb el color de fons.</td></tr>
+    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'center'</code></td><td><code>'center'</code>, un cantó (<code>'top-left'</code>, <code>'top-right'</code>, <code>'bottom-left'</code>, <code>'bottom-right'</code>) o el centre d'un costat (<code>'top'</code>, <code>'bottom'</code>, <code>'left'</code>, <code>'right'</code>). Les posicions són físiques: el cantó superior dret continua sent-ho en llibres de dreta a esquerra.</td></tr>
+    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>12mm</code></td><td>Alçada de la marca, limitada com a màxim al 40 % del costat curt de la portada.</td></tr>
+    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>4mm</code></td><td>Marges respecte de les vores de la portada quan la marca va en un cantó o en un costat.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>blanc</td><td>Color del triangle interior.</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>Color principal</td><td>Color del cercle o rectangle de fons (o del perfil quan el triangle va sol). Per defecte està vinculat a la paleta.</td></tr>
+    <tr><td><code>backgroundOpacity</code></td><td><code>number</code></td><td><code>0.9</code></td><td>Opacitat del fons, entre 0 i 1.</td></tr>
   </tbody>
 </table>
 
@@ -1214,23 +1244,23 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Imprimeix el codi. Un fitxer sense adreça de producció no en porta.</td></tr>
-    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'bottom-right'</code></td><td>Com a la marca de reproducció. Dona'ls posicions diferents.</td></tr>
-    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>18mm</code></td><td>Costat del codi, inclòs el marge; mai més del 45 % del costat menor de la portada. Les càmeres dels mòbils llegeixen mòduls a partir d'un terç de mil·límetre: una adreça de 30 caràcters dona un codi de 29 mòduls, de manera que 18 mm amb un marge de 2 fan mòduls de 0,55 mm.</td></tr>
-    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Distància a les vores de la portada.</td></tr>
-    <tr><td><code>errorCorrection</code></td><td><code>'L'</code> · <code>'M'</code> · <code>'Q'</code> · <code>'H'</code></td><td><code>'M'</code></td><td>Quina part del codi es pot malmetre o tapar sense que deixi de llegir-se: un 7 %, un 15 %, un 25 % o un 30 %, aproximadament. Augmenta automàticament mentre el codi conservi el mateix nombre de mòduls.</td></tr>
-    <tr><td><code>quietZone</code></td><td><code>number</code></td><td><code>2</code></td><td>Mòduls clars al voltant del codi, sobre la placa (0–8). La placa ja es destaca de la portada, així que no calen els quatre mòduls que demana la norma sobre paper lliure.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>negre</td><td>Els mòduls foscos. Mantén-los foscos sobre una placa clara: la majoria de lectors no llegeixen codis invertits.</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>blanc</td><td>La placa.</td></tr>
-    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td><code>1mm</code></td><td>Radi dels cantons de la placa.</td></tr>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Imprimeix el codi QR (si un fitxer local no té adreça de producció, no s'hi dibuixa).</td></tr>
+    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'bottom-right'</code></td><td>Mateixes posicions que la marca de reproducció. Tria posicions diferents perquè no se solapin.</td></tr>
+    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>18mm</code></td><td>Costat total del codi inclòs el marge, limitat al 45 % del costat curt de la portada. Les càmeres mòbils llegeixen mòduls a partir d'un terç de mil·límetre: una URL de 30 caràcters genera un codi de 29 mòduls, així que 18 mm amb marge de 2 donen mòduls molt còmodes de 0,55 mm.</td></tr>
+    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Distància des de les vores de la portada.</td></tr>
+    <tr><td><code>errorCorrection</code></td><td><code>'L'</code> · <code>'M'</code> · <code>'Q'</code> · <code>'H'</code></td><td><code>'M'</code></td><td>Tolerància davant danys o taques sobre el paper: aproximadament 7 %, 15 %, 25 % o 30 %. El motor puja automàticament de nivell sempre que no augmenti el nombre de mòduls del codi.</td></tr>
+    <tr><td><code>quietZone</code></td><td><code>number</code></td><td><code>2</code></td><td>Marge clar en mòduls al voltant del codi, dins de la placa (0–8). Com que la placa ja contrasta amb la portada, no calen els quatre mòduls de la norma sobre paper sense marc.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>negre</td><td>Color dels mòduls foscos. Conserva sempre un contrast fosc sobre clar, ja que molts lectors no reconeixen codis invertits.</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>blanc</td><td>Color de fons de la placa.</td></tr>
+    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td><code>1mm</code></td><td>Radi de les cantonades de la placa.</td></tr>
   </tbody>
 </table>
 
-El codi el codifica el mateix motor (`encodeQr(text, level)`: mode byte, UTF-8, versions de l'1 al 40, la màscara amb menys penalització) i es dibuixa com a vectors: el canvas omple un sol camí de tirades de mòduls, el PDF fa un sol `drawSvgPath` i l'HTML un sol `<path>` amb `shape-rendering="crispEdges"`, de manera que es manté nítid a qualsevol mida d'impressió.
+Postext codifica el QR internament (`encodeQr(text, level)`: mode byte, UTF-8, versions 1–40, seleccionant la màscara de menor penalització) i el dibuixa sempre com a vectors: el canvas omple un únic traçat, el PDF fa una sola crida `drawSvgPath` i l'HTML genera un únic `<path>` amb `shape-rendering="crispEdges"`, garantint una nitidesa impecable a qualsevol mida d'impressió.
 
 ### Opcions del reproductor
 
-`VideoPlayerOptions`, a `videoStyle.player` i al `video.player` de cada vídeo. El reproductor HTML5 d'un fitxer les respecta totes; els reproductors de YouTube i de Vimeo, les que permeten els seus paràmetres d'inserció.
+`VideoPlayerOptions` es configura globalment a `videoStyle.player` i individualment al `video.player` de cada recurs. El reproductor HTML5 d'un fitxer propi les aplica totes; els de YouTube i Vimeo respecten les que admeten els seus paràmetres d'inserció.
 
 <table>
   <thead>
@@ -1242,26 +1272,28 @@ El codi el codifica el mateix motor (`encodeQr(text, level)`: mode byte, UTF-8, 
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>controls</code></td><td><code>true</code></td><td>YouTube, Vimeo, fitxers</td><td>Mostra els controls del reproductor.</td></tr>
-    <tr><td><code>download</code></td><td><code>true</code></td><td>fitxers</td><td>Ofereix el botó de baixada del navegador (<code>controlslist="nodownload"</code> quan està desactivat). Amaga el botó, no protegeix el fitxer. YouTube i Vimeo no ofereixen mai la baixada.</td></tr>
-    <tr><td><code>fullscreen</code></td><td><code>true</code></td><td>YouTube, Vimeo, fitxers</td><td>Ofereix la pantalla completa (<code>fs=0</code>, l'<code>allowfullscreen</code> de l'iframe, <code>nofullscreen</code>).</td></tr>
-    <tr><td><code>playbackRate</code></td><td><code>true</code></td><td>Vimeo, fitxers</td><td>Ofereix el menú de velocitat (<code>speed=0</code>, <code>noplaybackrate</code>).</td></tr>
-    <tr><td><code>pictureInPicture</code></td><td><code>true</code></td><td>Vimeo, fitxers</td><td>Ofereix la imatge en imatge (<code>pip=0</code>, <code>disablepictureinpicture</code>).</td></tr>
-    <tr><td><code>remotePlayback</code></td><td><code>true</code></td><td>fitxers</td><td>Ofereix enviar el vídeo a una altra pantalla (<code>disableremoteplayback</code>).</td></tr>
-    <tr><td><code>autoplay</code></td><td><code>false</code></td><td>YouTube, Vimeo, fitxers</td><td>Comença a reproduir-se sol, sempre sense so, com exigeixen els navegadors.</td></tr>
-    <tr><td><code>muted</code></td><td><code>false</code></td><td>YouTube, Vimeo, fitxers</td><td>Comença amb el so apagat.</td></tr>
-    <tr><td><code>loop</code></td><td><code>false</code></td><td>YouTube, Vimeo, fitxers</td><td>Torna a començar en acabar.</td></tr>
-    <tr><td><code>exclusive</code></td><td><code>true</code></td><td>Folio, visor HTML, EPUB (si executa scripts); fitxers</td><td>En començar aquest vídeo es posen en pausa els altres que són a la vista, de manera que només se'n reprodueix un alhora. Amb <code>false</code> es reprodueix amb els altres: els clips sense so i en bucle d'una pàgina, diversos alhora. Des de postext 1.18.</td></tr>
-    <tr><td><code>preload</code></td><td><code>'metadata'</code></td><td>fitxers</td><td>Quant carrega el navegador abans de reproduir: <code>'none'</code>, <code>'metadata'</code> o <code>'auto'</code>.</td></tr>
-    <tr><td><code>privacy</code></td><td><code>true</code></td><td>YouTube, Vimeo</td><td>Insercions amb més privadesa: YouTube des de <code>youtube-nocookie.com</code>, Vimeo amb <code>dnt=1</code>.</td></tr>
+    <tr><td><code>controls</code></td><td><code>true</code></td><td>YouTube, Vimeo, fitxers</td><td>Mostra els controls de reproducció.</td></tr>
+    <tr><td><code>download</code></td><td><code>true</code></td><td>fitxers</td><td>Mostra el botó de descàrrega del navegador (afegeix <code>controlslist="nodownload"</code> quan és <code>false</code>). Només amaga el botó; no bloqueja l'accés al fitxer. YouTube i Vimeo no ofereixen mai descàrrega.</td></tr>
+    <tr><td><code>fullscreen</code></td><td><code>true</code></td><td>YouTube, Vimeo, fitxers</td><td>Permet la pantalla completa (<code>fs=0</code>, l'atribut <code>allowfullscreen</code> de l'iframe, <code>nofullscreen</code>).</td></tr>
+    <tr><td><code>playbackRate</code></td><td><code>true</code></td><td>Vimeo, fitxers</td><td>Ofereix el selector de velocitat de reproducció (<code>speed=0</code>, <code>noplaybackrate</code>).</td></tr>
+    <tr><td><code>pictureInPicture</code></td><td><code>true</code></td><td>Vimeo, fitxers</td><td>Permet el mode d'imatge en imatge (<code>pip=0</code>, <code>disablepictureinpicture</code>).</td></tr>
+    <tr><td><code>remotePlayback</code></td><td><code>true</code></td><td>fitxers</td><td>Permet enviar el vídeo a una pantalla externa (<code>disableremoteplayback</code>).</td></tr>
+    <tr><td><code>autoplay</code></td><td><code>false</code></td><td>YouTube, Vimeo, fitxers</td><td>Inicia la reproducció automàticament, sempre sense so tal com exigeixen els navegadors.</td></tr>
+    <tr><td><code>muted</code></td><td><code>false</code></td><td>YouTube, Vimeo, fitxers</td><td>Arrenca amb l'àudio silenciat.</td></tr>
+    <tr><td><code>loop</code></td><td><code>false</code></td><td>YouTube, Vimeo, fitxers</td><td>Reinicia el vídeo automàticament en acabar.</td></tr>
+    <tr><td><code>exclusive</code></td><td><code>true</code></td><td>Folio, visor HTML, EPUB (si executa scripts); fitxers</td><td>Posa en pausa la resta de vídeos visibles quan aquest comença, perquè només en soni un alhora (des de postext 1.18). Amb <code>false</code> pot reproduir-se simultàniament amb d'altres, ideal per a diversos clips muts en bucle en una mateixa pàgina.</td></tr>
+    <tr><td><code>preload</code></td><td><code>'metadata'</code></td><td>fitxers</td><td>Quant carrega el navegador abans d'iniciar el vídeo: <code>'none'</code>, <code>'metadata'</code> o <code>'auto'</code>.</td></tr>
+    <tr><td><code>privacy</code></td><td><code>true</code></td><td>YouTube, Vimeo</td><td>Activa la inserció amb privadesa reforçada: YouTube via <code>youtube-nocookie.com</code> i Vimeo amb <code>dnt=1</code>.</td></tr>
   </tbody>
 </table>
 
-Un EPUB només conserva els atributs que admet el seu esquema: un fitxer es reprodueix amb <code>controls</code>, <code>autoplay</code>, <code>muted</code>, <code>loop</code>, <code>playsinline</code> i <code>preload</code>, a més de la marca <code>data-pt-alongside</code>, i la resta la decideix el lector.
+En un EPUB només es conserven els atributs que admet el seu esquema: un fitxer es reprodueix amb <code>controls</code>, <code>autoplay</code>, <code>muted</code>, <code>loop</code>, <code>playsinline</code> i <code>preload</code>, juntament amb la marca <code>data-pt-alongside</code>; la resta de comportaments queden en mans del lector.
 
-Un vídeo que no és exclusiu porta `data-pt-alongside` a la sortida HTML. `coordinateVideoPlayback(root)` aplica la regla als reproductors que hi ha sota `root` (l'element que conté la sortida de `renderToHtml`): quan comença un vídeo exclusiu, es posen en pausa tots els altres que es reprodueixen, i quan en comença un que es reprodueix amb d'altres, només es posen en pausa els exclusius. Retorna una funció que deixa d'escoltar. `playsAlongside(el)` i `videosToPause(started, videos, alongside)` donen la mateixa regla a un amfitrió amb reproductors propis. A [Folio](/ca/docs/document-format-videos#vídeos-a-les-pàgines-de-folio), un vídeo que arrenca sol i es reprodueix amb d'altres (`autoplay` amb `exclusive: false`) comença, sense so, cada cop que apareix la seva pàgina i s'atura quan es passa la pàgina, diversos alhora, i `loop` el torna a començar en acabar. En un EPUB, la pàgina o el capítol amb vídeos per coordinar (dos o més, un d'ells exclusiu) enllaça la mateixa regla com un petit script, `scripts/videos.js` (l'exportació `VIDEO_PLAYBACK_SCRIPT`), i el paquet declara aquest document `scripted`. Un lector que executa scripts aplica la regla als vídeos d'aquest document, però no als de la pàgina del davant, que és un altre document; un que no els executa reprodueix cada vídeo segons les seves regles, com fan sempre els reproductors de YouTube i Vimeo.
+**Coordinació de diversos vídeos.** Un vídeo no exclusiu porta l'atribut `data-pt-alongside` a la sortida HTML. La funció `coordinateVideoPlayback(root)` aplica la regla a tots els reproductors continguts dins de `root` (l'element on muntes la sortida de `renderToHtml`): en arrencar un vídeo exclusiu es pausen tots els altres, mentre que en arrencar-ne un de no exclusiu només es pausen els exclusius; retorna una funció de neteja per desregistrar els escoltadors. Si fas servir reproductors propis, `playsAlongside(el)` i `videosToPause(started, videos, alongside)` t'ofereixen exactament la mateixa lògica.
 
-El *resolver* i l'*stripper* funcionen com els de les altres seccions, juntament amb els tipus `VideoStyleConfig` / `ResolvedVideoStyleConfig`:
+A [Folio](/ca/docs/document-format-videos#vídeos-a-les-pàgines-de-folio), els vídeos muts amb `autoplay` i `exclusive: false` arrenquen automàticament —diversos alhora— cada cop que entra la seva pàgina, s'aturen en girar full i es repeteixen si tenen `loop`. En un EPUB, qualsevol capítol o pàgina que requereixi coordinació (dos o més vídeos, almenys un d'exclusiu) enllaça el petit script `scripts/videos.js` (exportat com a `VIDEO_PLAYBACK_SCRIPT`) i declara el document com a `scripted`: els lectors amb suport de scripts coordinen els vídeos dins d'aquell document (sense afectar la pàgina oposada, que és un fitxer independent), mentre que els lectors sense scripts —igual que els reproductors de YouTube i Vimeo— reprodueixen cada vídeo de manera independent.
+
+El *resolver* i l'*stripper* segueixen el patró habitual, juntament amb els tipus `VideoStyleConfig` i `ResolvedVideoStyleConfig`:
 
 ```ts
 import {

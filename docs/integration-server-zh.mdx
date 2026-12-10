@@ -3,56 +3,56 @@
 export const metadata = {
   title: '集成：服务器与流水线',
   sidebarTitle: '服务器与流水线',
-  description: '在浏览器之外使用Postext：在Node中借助@napi-rs/canvas排版各章，带有宿主系统标记的页面图像（直接画上，或以annotationsSvg叠在上面），评论的PDF，用各个包导出PDF、EPUB、Word和InDesign文件，带--json的postext命令行及其Python和Rust封装，流水线中的postext check和info，带分页记录的文件包，以及合并分部',
+  description: '在浏览器之外运行 Postext：在 Node 中借助 @napi-rs/canvas 排版各章，生成带宿主批注标记的页面图片或 SVG 叠层，拼装审校 PDF，导出 PDF、EPUB、Word 与 InDesign 文件，通过带 --json 的 postext 命令行及其 Python、Rust 封装实现自动化构建，在流水线中使用 postext check 与 info，并处理分页记录与分部合并。',
   lang: 'zh',
   lastUpdated: '2026-12-07',
   readingTime: '18分钟',
   order: 67,
   parent: 'integration',
-  plainSummary: "本页写给在服务器上而不是在网页里生成书籍文件的开发者。它说明怎样在服务器上排出一章，并把它的页面存成图片，图片上画着内容系统里的修改和附注。它说明怎样从同一本书生成PDF、电子书、Word文件和InDesign文件。它介绍postext程序，这个程序在终端或脚本里做同样的事。它还说明书里有问题时，怎样让构建停下来。",
+  plainSummary: "本页写给需要在服务器或自动化流水线中生成图书文件的开发者。它会说明如何在 Node 环境中排版章节，并把编辑的批注和修订画在页面图片上，或导出成审校用的 PDF。你还将看到如何从同一次排版结果里导出印刷级 PDF、EPUB、Word 和 InDesign 文件。此外，本页也介绍如何在终端或脚本中使用 postext 命令行及其 Python 和 Rust 封装，以及如何在检查发现问题时自动中止构建并合并分部文件包。",
 };
 
 # 服务器与流水线
 
-**引擎在Node中的运行方式和在浏览器中一样。内容流水线排出各章，在页面图像上画出自己的标记，写出印刷和电子书文件，并在`postext check`发现问题时让构建停下。**
+**排版引擎在服务器上的运行效果与浏览器完全一致。你的出版流水线可以自动完成章节排版、绘制带批注的校样图片、导出印刷与电子书成品，并在 `postext check` 发现问题时自动拦截构建。**
 
-在浏览器之外运行Postext有两种方式：
+在浏览器之外运行 Postext 有两种方式：
 
-- **在Node中使用这些库**。只要引擎有一块用来测量文字的canvas，`postext`、`postext/annotate`、`postext-pdf`、`postext-epub`、`postext/word`和`postext-idml`就能在Node中运行（Bun和Deno中也一样）。宿主系统的脚本读取自己的记录，排出各章，再写出它需要的东西：带标记的页面图像、PDF、报告。
-- **`postext`命令行**。每个系统一个可执行文件，引擎、各种写入器、页面绘制器和默认字体都在里面。它读取`.postext`文件包、书的文件夹或零散的Markdown，写出PDF、HTML、EPUB、页面图像、Word和IDML，检查一本书，并以JSON作答。Python包和Rust包驱动的是同一个可执行文件。
+- **在 Node 中直接调用各个库**。只要提供一块用于测量字形的 canvas，`postext`、`postext/annotate`、`postext-pdf`、`postext-epub`、`postext/word` 和 `postext-idml` 都能在 Node 中无头运行（同样适用于 Bun 和 Deno）。后端脚本可以直接从数据库读取书稿、完成章节排版，并输出带批注的页面图片、PDF 或自定义质检报告。
+- **使用 `postext` 命令行工具**。它为各平台提供了独立可执行文件，内置了排版引擎、全部导出器、页面绘制器以及默认字体。它支持读取 `.postext` 文件包、图书目录或零散的 Markdown 文件，输出 PDF、HTML、EPUB、页面图片、Word 和 IDML，检查全书质量并以 JSON 格式返回结果。官方的 Python 和 Rust 包底层调用的正是这个可执行文件。
 
 <table>
   <thead>
     <tr>
-      <th>流水线需要</th>
-      <th>使用</th>
+      <th>流水线需求</th>
+      <th>推荐方案</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>带宿主系统标记的页面图像、校样报告、评论的PDF</td>
+      <td>生成带宿主系统批注的校样图片、质检报告或审校 PDF</td>
       <td>Node：<a href="#带标记的页面图像">带标记的页面图像</a></td>
     </tr>
     <tr>
-      <td>从文件包或文件夹生成书的PDF、EPUB、Word或IDML文件</td>
-      <td>命令行（<code>postext build</code>）；宿主系统把书保存在自己的记录里时，在Node中使用各个包</td>
+      <td>从文件包或目录导出出版级 PDF、EPUB、Word 或 IDML</td>
+      <td>命令行（<code>postext build</code>）；若书稿保存在宿主数据库中，则在 Node 中直接调用各包</td>
     </tr>
     <tr>
-      <td>书有问题时就失败的构建</td>
+      <td>在图书存在排版、对比度或印前问题时中止构建</td>
       <td><code>postext check --strict --json</code></td>
     </tr>
     <tr>
-      <td>Python或Rust服务</td>
-      <td><code>pip install postext</code>、<code>cargo add postext</code>：在代码中调用命令行</td>
+      <td>在 Python 或 Rust 服务中接入</td>
+      <td><code>pip install postext</code> 或 <code>cargo add postext</code>（围绕命令行构建的类型化封装）</td>
     </tr>
     <tr>
-      <td>分开制作的各章，合成一本书</td>
-      <td><code>postext join</code>，或<code>postext/bundle</code>的<code>joinBundleFiles</code></td>
+      <td>将分开制作或校改的章节合并成一本完整的书</td>
+      <td><code>postext join</code>，或调用 <code>postext/bundle</code> 中的 <code>joinBundleFiles</code></td>
     </tr>
   </tbody>
 </table>
 
-两种方式排书的结果都和[沙盒](/zh/sandbox)及[页面查看器](/zh/docs/integration-viewer)一样，所以宿主系统保存的一个Markdown范围，在每种输出中都指向同样的文字。在浏览器中排书的做法见[加载图书](/zh/docs/integration-books)。
+这两种方式底层使用的都是与[沙盒](/zh/sandbox)和[页面查看器](/zh/docs/integration-viewer)完全相同的排版引擎。因此，宿主系统保存的同一个 Markdown 字符范围，在所有输出形式中都严格指向同一段文字。关于浏览器端的加载与 Worker 配置，请参阅[加载图书](/zh/docs/integration-books)。
 
 ## Node
 
@@ -60,7 +60,7 @@ export const metadata = {
 npm install postext postext-pdf @napi-rs/canvas
 ```
 
-引擎在`OffscreenCanvas`上测量文字。Node里没有它，所以要在第一次构建之前提供一个。`@napi-rs/canvas`就是Skia，也就是命令行所用的绘制器（postext 1.112.0中为1.0.13版）：
+Postext 需要在 `OffscreenCanvas` 上测量字形宽度。由于 Node 原生不提供该接口，因此在首次排版前需要通过 `@napi-rs/canvas` 来补齐——它背后正是 `postext` 命令行所使用的 Skia 绘制器（在 `postext` 1.112.0 中对应 1.0.13 版本）：
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -75,27 +75,27 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-引擎在第一次测量时才创建测量用的上下文，所以这几行只要在第一次`buildDocument`之前运行即可，不必放在导入语句之前。
+引擎在第一次需要测量文字时才会创建测量上下文，因此这几行代码只要在首次调用 `buildDocument` 之前执行即可，不必放在所有 `import` 语句前面。
 
-**字体**。Skia用在它那里注册过的字面来测量。书中排文字所用的每个字面都要注册，名称用配置中的字体族名，调用`GlobalFonts.register(bytes, family)`或`GlobalFonts.registerFromPath(path, family)`：
+**注册字体**。Skia 只会使用已经注册到它那里的字面来测量字形。书中排版用到的每一个字面，都必须以配置中使用的字体族名调用 `GlobalFonts.register(bytes, family)` 或 `GlobalFonts.registerFromPath(path, family)` 完成注册，同时留意 Skia 的以下特性：
 
-- Skia读取TrueType和OpenType。WOFF2字面要先用`postext-pdf`的`decompressWoff2`解码。
-- `@napi-rs/canvas`还会加载机器上安装的字体，除非导入它时设置了环境变量`DISABLE_SYSTEM_FONTS_LOAD`。命令行设置了这个变量，好让一本书在每台机器上都在同样的地方断行。脚本也请设置它（`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`），这样脚本漏掉的字体族会以替代字体出现，而不是碰巧用上某台服务器上安装的字体。
-- Skia从文件本身读取字面的字重和倾斜，浏览器则从`@font-face`规则读取。文件里的标志和它所代表的字面不符时，它会注册成另一个字面。命令行会写出这种文件的修正副本；脚本则要给出正确的文件。
-- 字体简写中的字重，Skia只认整百的值。配置里设了450或550这样的字重，在普通的Node脚本里会测错；命令行会在Skia看到之前改写这些字重。
-- [数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)用特性字体族（`EB Garamond@onum`）排文字。Skia不应用任何OpenType特性：用`freezeFontFeatures(bytes, features)`做出字面的一份副本，以特性字体族的名称注册。
+- Skia 原生支持 TrueType（`.ttf`）和 OpenType（`.otf`）。对于 WOFF2 字面，请先使用 `postext-pdf` 提供的 `decompressWoff2` 解码后再注册。
+- 默认情况下，`@napi-rs/canvas` 在导入时会自动扫描并加载操作系统中已安装的字体，除非预先设置了环境变量 `DISABLE_SYSTEM_FONTS_LOAD`。`postext` 命令行正是通过启用这一变量，保证同一本书在不同机器上总能在完全相同的位置断行。你自己的脚本也应当设置它（`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`）：这样一旦遗漏了某个字体族，页面会显式回退到替代字体，而不会因为某台服务器恰巧装了该字体而掩盖问题。
+- Skia 直接从字体文件内部的数据表读取字重和斜体标志，而浏览器则会信任 `@font-face` 规则的声明。如果某个字体文件内部的标志位与其实际字面不符，Skia 就会把它注册到错误的字重或字形槽位上。命令行会自动修补这类文件的头信息；而在自建 Node 脚本中，请确保提供规范的字体文件。
+- 解析 CSS 字体简写中的字重时，Skia 只识别整百的数值。若配置中使用了 `450` 或 `550` 这类中间字重，直接在普通 Node 脚本中会导致测量不准；命令行则会在交给 Skia 之前先对这些字重做规范化处理。
+- [数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)会引用诸如 `EB Garamond@onum` 这样的特性字体族名。由于 Skia 在画布测量时不会应用 OpenType 特性，请先用 `freezeFontFeatures(bytes, features)` 烘焙出包含对应特性的字面副本，再以这个特性字体族名进行注册。
 
-**图片**。canvas渲染器根据为图片的`fileId`注册的图像来绘制它。用`@napi-rs/canvas`的`loadImage`解码每个文件，再用`registerResourceImage(fileId, image, { vector })`注册。没有注册任何图像的图片画成占位框，并以`missingImage`报告给`onWarning`。对单色印刷的书，`diagramInkHex(config)`（在`postext/bundle`中）返回所用的油墨，配置没有要求时返回`null`；像命令行那样，在解码之前用`applySingleInkToSvg(svgText, ink)`给每个SVG的标记重新着色。Skia的SVG渲染器和浏览器的不同，命令行绕开了其中一些差异：SVG插图很多的书，在依赖脚本之前，先用`postext image`对照一页。
+**注册图片**。Canvas 渲染器会根据图片的 `fileId` 查找已注册的图像来绘制插图。请先用 `@napi-rs/canvas` 的 `loadImage` 解码每个资源文件，再调用 `registerResourceImage(fileId, image, { vector })` 完成注册。未注册的图片会画成占位框，并通过 `onWarning` 触发 `missingImage` 警告。对于单色印刷的图书，`postext/bundle` 提供的 `diagramInkHex(config)` 会返回配置指定的油墨色号（未启用单色模式时返回 `null`）；在解码前用 `applySingleInkToSvg(svgText, ink)` 为 SVG 标记重新着色，即可与命令行行为保持一致。由于 Skia 的 SVG 渲染器与浏览器略有差异（命令行内部针对部分边缘情况做了专门处理），如果书中有大量 SVG 插图，建议在正式跑脚本前先用 `postext image` 抽检一页对比效果。
 
-**需要浏览器的部分**。`renderPage`用`document.createElement`创建canvas；在Node中，把Skia的canvas传给`renderPageToCanvas`。`loadBundleFonts`和`registerBundleImages`把字体加载进网页的字体集，并用浏览器的图像解码器解码；在Node中，按上面的做法把文件包的`fonts`和图片注册到Skia。没有字体集的地方，`prepareFonts`什么也不做，并报告每个字面都已加载。排版worker是给必须保持响应的网页用的：服务器直接调用`buildDocument`。
+**仅限浏览器的接口**。`renderPage` 内部会调用 `document.createElement` 创建画布；在 Node 中，请改用自行创建的 Skia canvas 并传给 `renderPageToCanvas`。同样，`loadBundleFonts` 和 `registerBundleImages` 面向的是浏览器 API，在 Node 中请按上文方式手动将文件包中的字体和图片注册到 Skia。`prepareFonts` 在无浏览器字体集的环境中不执行任何操作，并直接报告所有字面已就绪。此外，服务器端不需要像网页那样维持 UI 响应，因此直接调用 `buildDocument` 即可，无需启动排版 Worker。
 
-**一章还是整本书**。`buildDocument({ markdown, resources }, config)`单独排一章：它的页从1开始编号，计数器从零开始。`buildBundle(bundle)`按顺序排各章，每章接着前一章（页码、标题和图的计数器、页的奇偶），每章返回一份文档。图像必须显示印刷书上的页码时，用后者。命令行的`--chapters`像`buildDocument`那样单独排各章。
+**单章排版与整书排版**。`buildDocument({ markdown, resources }, config)` 会孤立地排版单个章节：页码从 1 开始编号，所有计数器归零。`buildBundle(bundle)` 则按全书顺序依次排版各章，自动延续前章的页码、标题与图表计数器以及奇偶页次，并为每一章返回一份文档对象。只要输出的校样需要呈现出版时的真实页码，就应当使用 `buildBundle`。在命令行中，`--chapters` 的行为与 `buildDocument` 一致，即逐章独立排版。
 
 ## 带标记的页面图像
 
-校样报告、审阅邮件和评论的PDF，开头都一样：这一章的页面图像，以及上面宿主系统的标记。标记是宿主系统的记录。Postext把它们排在各行上并画出来；它不知道是谁做的标记，也不知道后来怎样了（见[批注标记](/zh/docs/integration-marks)）。
+无论校样报告、审阅邮件还是带批注的审校 PDF，起点都是同一件事：把章节页面绘制成图像，再把宿主系统里的批注标记叠加到对应位置上。这些批注始终属于宿主系统的业务数据，Postext 只负责在排好的行间定位并绘制它们，并不关心标记是谁留下的，也不跟踪处理状态（详见[批注标记](/zh/docs/integration-marks)）。
 
-下面的脚本读取一个`.postext`文件包和一个保存宿主系统标记的JSON文件（每个标记都带一个[文本锚点](/zh/docs/integration-anchors)），为第一章的每一页写出一张PNG，上面画着标记：
+下面这段脚本会读取一个 `.postext` 文件包和一份保存宿主标记的 JSON 文件（每条标记都附带一个[文本锚点](/zh/docs/integration-anchors)），然后把第一章的每一页连同标记一起渲染为 PNG 图片：
 
 ```js
 // marked-pages.mjs
@@ -108,7 +108,7 @@ import { decompressWoff2 } from 'postext-pdf';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. 给引擎一块canvas，在第一次构建之前。
+// 1. 在首次排版前为引擎补齐 OffscreenCanvas 环境。
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -118,35 +118,35 @@ globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 
-// 2. 书、它的字面和它的图片。
+// 2. 打开文件包，并将字面与图片注册到 Skia。
 const bundle = await openBundle(await readFile(bookPath));
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;
   GlobalFonts.register(Buffer.from(sfnt), face.family);
 }
-GlobalFonts.registerFromPath('fonts/OpenSans-Regular.ttf', 'Open Sans'); // 标记自己的文字
+GlobalFonts.registerFromPath('fonts/OpenSans-Regular.ttf', 'Open Sans'); // 用于绘制标记标签文字
 for (const r of bundle.resources) {
   const fileId = r.kind === 'bitmap' ? r.bitmap?.fileId : r.kind === 'svg' ? r.svg?.fileId : undefined;
   const bytes = fileId ? bundle.files.get(fileId) : undefined;
   if (bytes) registerResourceImage(fileId, await loadImage(Buffer.from(bytes)), { vector: r.kind === 'svg' });
 }
 
-// 3. 一章，单独排版。
+// 3. 单独排版第一章。
 const chapter = bundle.chapters[0];
 const doc = buildDocument({ markdown: chapter.markdown, resources: bundle.resources }, bundle.config);
 
-// 4. 宿主系统的标记，在现在的文字中重新找到。
+// 4. 在当前章节文本中重新定位宿主系统保存的锚点。
 const stored = JSON.parse(await readFile(marksPath, 'utf8')); // [{ id, kind, anchor, text?, label? }]
 const marks = [];
 for (const m of stored) {
   const found = resolveAnchor(chapter.markdown, m.anchor);
-  if (found.status !== 'exact' && found.status !== 'moved') continue; // ambiguous或orphaned：另外列出
+  if (found.status !== 'exact' && found.status !== 'moved') continue; // ambiguous 或 orphaned 标记可另行汇总报告
   marks.push({ id: m.id, kind: m.kind, range: { start: found.start, end: found.end }, text: m.text, label: m.label });
 }
 const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Open Sans' });
 
-// 5. 每页一张150 dpi的PNG，标记画在页面上。
+// 5. 按 150 dpi 导出每一页 PNG，并将标记画在页面上方。
 const scale = 150 / (doc.config.page.dpi || 300);
 await mkdir(outDir, { recursive: true });
 for (const page of doc.pages) {
@@ -157,14 +157,16 @@ for (const page of doc.pages) {
 }
 ```
 
-- `renderPageToCanvas`把canvas的尺寸设为页面乘以`scale`。`scale`是每个页面像素对应的位图像素数，一个页面像素是配置的`page.dpi`（默认300）下的一个点，所以`150 / dpi`得出150 dpi的图像。
-- `paintAnnotations`在原点为页面左上角的上下文上绘制，单位是页面像素乘以`scale`，画完后让上下文保持原样。先画页面，再画标记。
-- 标记的标签（替换文字、插入的文字、附注的旗标）用`fontFamily`排，默认是`system-ui, sans-serif`。关掉系统字体时，也要注册这个字体族，否则标签没有字形。
-- 脚本按宿主系统的编辑看到的样子排这一章。标记的范围按这一章的Markdown文件计数，包括front matter，所以要按保存时的原样传入文件。
+实际使用时需要注意以下几点：
+
+- `renderPageToCanvas` 会自动将目标 canvas 的尺寸调整为“页面尺寸 × `scale`”。这里的页面尺寸以配置中的 `page.dpi`（默认 `300`）为基准，因此用 `150 / dpi` 即可刚好得到 150 dpi 的清晰图像。
+- `paintAnnotations` 以页面左上角为原点、按“页面像素 × `scale`”为单位进行绘制，并在结束后恢复 canvas 上下文状态。请务必先画页面，再画标记。
+- 标记的标签文字（如替换文字、插入内容、附注编号旗标）默认使用 `fontFamily`（即 `system-ui, sans-serif`）排版。在禁用系统字体的环境中，记得显式注册该字体族，否则标签将无法显示字形。
+- 请务必传入宿主编辑当时看到的原始章节 Markdown，包括开头的 front matter，这样字符偏移量才能严丝合缝地对齐。
 
 ### 以SVG叠在图像上的标记
 
-页面已经有图像时（来自`postext images`、页面缓存，或者上面那一步去掉标记），`annotationsSvg`把一页的标记写成SVG，叠在它的图像上。SVG的尺寸是页面像素下的页面尺寸，并带`viewBox`，所以会随下面的图像一起缩放：
+如果你的流水线已经生成了干净的页面 PNG（例如来自 `postext images`、渲染缓存，或将上面的脚本拆为两步），那么无需重绘位图——`annotationsSvg` 可以直接为每一页生成一张批注 SVG 叠层。SVG 自带的尺寸和 `viewBox` 与页面原生像素尺寸完全一致，能够随底图等比例缩放：
 
 ```js
 import { annotationsSvg } from 'postext/annotate';
@@ -177,14 +179,14 @@ for (const page of doc.pages) {
     <div class="marks" style="position:absolute;inset:0">${svg}</div>
   </figure>`;
 }
-// 宿主系统自己的样式表：.marks svg { width: 100%; height: 100%; }
+// 在宿主样式表中添加：.marks svg { width: 100%; height: 100%; }
 ```
 
-每个标记是一个`<g data-annotation="…" data-kind="…">`，所以报告可以把评论列表和对应的标记连起来，CSS也可以给它们设置样式。替换文字或附注的文字在SVG中会被转义。图像必须和图形来自同一次排版：单独排的一章（`buildDocument`、`postext images --chapters`），或在整本书中排的一章（`buildBundle`、对整本书运行`postext images`）。许多邮件客户端不显示内嵌的SVG；发邮件时，像脚本那样发送画好标记的PNG。排版食谱中的[页面图片上的 SVG 批注，用于报告](/zh/cookbook/marks-as-svg-over-pages)就做了这样一份报告。
+每条批注都会渲染为一个 `<g data-annotation="…" data-kind="…">` 元素，方便你的报告页面将侧栏评论列表与画面上的标记联动起来，也可以直接用 CSS 定制样式；替换文字与附注内容在写入 SVG 时会自动转义。请确保底图与 `shapes` 来自同一次、同一种排版模式——要么同为单章独立排版（`buildDocument` / `postext images --chapters`），要么同为整书连续排版（`buildBundle` / 对整书执行 `postext images`）。另外，不少邮件客户端会过滤内嵌 SVG；如果是发送审阅邮件，仍建议像前一小节那样直接导出合成好的 PNG。排版食谱中的[页面图片上的 SVG 批注，用于报告](/zh/cookbook/marks-as-svg-over-pages)提供了一个完整的 HTML 报告范例。
 
 ### 评论的PDF
 
-`postext-pdf`写出书本身，不画批注标记。评论的PDF就是画了标记的页面图像，每张占PDF的一页，用宿主系统已经在用的PDF库拼起来。用`pdf-lib`：
+`postext-pdf` 负责输出纯净的出版级成书，设计上不会把编辑批注画进正文。如果你需要一份把批注直接印在版面上的审校 PDF，只需将前一步画好标记的 PNG 页面逐页嵌入自己常用的 PDF 库即可，例如使用 `pdf-lib`：
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises';
@@ -194,62 +196,62 @@ const pdf = await PDFDocument.create();
 const dpi = doc.config.page.dpi || 300;
 for (const page of doc.pages) {
   const image = await pdf.embedPng(await readFile(`out/page-${page.index + 1}.png`));
-  const width = (page.width * 72) / dpi; // 页面像素换算成PDF点
+  const width = (page.width * 72) / dpi; // 将页面像素换算为 PDF 磅值（pt）
   const height = (page.height * 72) / dpi;
   pdf.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
 }
 await writeFile('comments.pdf', await pdf.save());
 ```
 
-这些页面是图片，所以PDF里没有可以搜索或选取的文字。要附上一份评论及其所指文字的清单，就根据宿主系统的记录，把它写在各页之后，或者用无头浏览器打印上面的HTML报告。
+由于每一页嵌入的都是位图，这种审校 PDF 中的文字无法被搜索或选中。如果审校人需要检索评论，可以根据宿主系统的记录在文末附上一份评论与对应原文的清单，或者直接用无头浏览器把上一节的 HTML+SVG 报告打印成 PDF。
 
 ## 导出
 
-每个写入器都接受排好的文档，每章一份，所以一本书的各种文件出自同一次排版。
+Postext 的所有导出器都接收同一组排好版的章节文档对象，因此同一本书的各类成品始终源自同一次排版结果。
 
 <table>
   <thead>
     <tr>
-      <th>输出</th>
-      <th>在Node中</th>
+      <th>输出格式</th>
+      <th>在 Node 中调用</th>
       <th>命令行</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>PDF</td>
-      <td><code>postext-pdf</code>的<code>renderToPdf(docs, &#123; fontProvider, resourceBytes &#125;)</code></td>
+      <td><code>postext-pdf</code> 的 <code>renderToPdf(docs, &#123; fontProvider, resourceBytes &#125;)</code></td>
       <td><code>postext pdf</code></td>
     </tr>
     <tr>
       <td>EPUB 3</td>
-      <td><code>postext-epub</code>的<code>renderToEpub(docs, &#123; layout, metadata, fonts, resourceBytes &#125;)</code></td>
+      <td><code>postext-epub</code> 的 <code>renderToEpub(docs, &#123; layout, metadata, fonts, resourceBytes &#125;)</code></td>
       <td><code>postext epub</code></td>
     </tr>
     <tr>
-      <td>Word</td>
-      <td><code>postext/word</code>的<code>semanticDocx</code>、<code>facsimileDocx</code></td>
+      <td>Word（.docx）</td>
+      <td><code>postext/word</code> 的 <code>semanticDocx</code>、<code>facsimileDocx</code></td>
       <td><code>postext docx</code></td>
     </tr>
     <tr>
       <td>InDesign（IDML）</td>
-      <td><code>postext-idml</code>的<code>idmlDocument(&#123; docs, resourceBytes &#125;)</code></td>
+      <td><code>postext-idml</code> 的 <code>idmlDocument(&#123; docs, resourceBytes &#125;)</code></td>
       <td><code>postext idml</code></td>
     </tr>
     <tr>
-      <td>HTML页面</td>
-      <td><code>postext</code>的<code>renderToHtml</code></td>
+      <td>HTML 页面</td>
+      <td><code>postext</code> 的 <code>renderToHtml</code></td>
       <td><code>postext html</code></td>
     </tr>
     <tr>
       <td>页面图像</td>
-      <td>在Skia的canvas上调用<code>renderPageToCanvas</code></td>
+      <td>在 Skia canvas 上调用 <code>renderPageToCanvas</code></td>
       <td><code>postext image</code>、<code>postext images</code></td>
     </tr>
   </tbody>
 </table>
 
-在Node中由一个文件包生成PDF和EPUB，前面先做好[Node](#node)一节里的canvas和字体：
+完成 [Node](#node) 一节里的 canvas 补丁和字体环境配置后，只需寥寥数行代码就能从一个文件包同时导出印刷 PDF 与流式 EPUB：
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises';
@@ -258,12 +260,12 @@ import { decompressWoff2, renderToPdf } from 'postext-pdf';
 import { renderToEpub } from 'postext-epub';
 
 const bundle = await openBundle(await readFile('book.postext'));
-const docs = buildBundle(bundle); // 每章一份文档，按整本书编号
+const docs = buildBundle(bundle); // 每章一份文档，按整本书连续编号
 
 const pdf = await renderToPdf(docs, {
   fontProvider: bundleFontProvider(bundle, {
     decodeWoff2: decompressWoff2,
-    // 文件包里没有的字体族：用宿主系统自己的文件。
+    // 对文件包里未包含的字体族，回退到宿主系统本地的字体文件。
     fallback: async (family, weight, style) => new Uint8Array(await readFile(fontFileOf(family, weight, style))),
   }),
   resourceBytes: bundleResourceBytes(bundle),
@@ -283,28 +285,28 @@ const epub = await renderToEpub(docs, {
 await writeFile('book.epub', epub);
 ```
 
-- `fontFileOf`代表宿主系统自己查找字体文件的办法。配置的默认值会用到文件包里可能没有的字体族（某些标题和标签用的Open Sans）；没有为它们提供`fallback`时，`renderToPdf`会以`failed to load font(s)`停下，并列出这些字面。
-- 给PDF写入器的字体字节要用独立的`Uint8Array`。核对本页时，直接从`readFile`得到的Node `Buffer`让字体子集化工具以`Index out of range`失败；`new Uint8Array(buffer)`会复制一份。
-- 各个写入器的选项见[PDF输出](/zh/docs/configuration-pdf-output)、[EPUB电子书](/zh/docs/configuration-html-folio-epub#epub电子书postext-epub)、[Word文档](/zh/docs/configuration-programmatic-usage#word文档postextword)和[InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)。
+- `fontFileOf` 代表宿主系统自己查找本地字体文件的逻辑。默认样式配置可能会引用文件包中未打包的字体族（例如部分标题和标签使用的 Open Sans）；如果不提供 `fallback`，`renderToPdf` 会抛出 `failed to load font(s)` 并列出缺失的字面。
+- 传给 PDF 导出器的字体字节应当是独立的 `Uint8Array`。在验证本页示例时，直接传入 `readFile` 返回的 Node 内存池 `Buffer` 会让字体子集化工具报出 `Index out of range`；用 `new Uint8Array(buffer)` 复制一份即可彻底避免。
+- 各导出器的完整参数说明，请参阅[PDF输出](/zh/docs/configuration-pdf-output)、[EPUB电子书](/zh/docs/configuration-html-folio-epub#epub电子书postext-epub)、[Word文档](/zh/docs/configuration-programmatic-usage#word文档postextword)与[InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)。
 
-**由宿主系统的记录生成文件包**。宿主系统在数据库里为每章保存一份Markdown，另有配置和图片，它可以用`createBundle({ name, locale, chapters, config, resources, files, mtime })`写出一个`.postext`（见[创建文件包](/zh/docs/configuration-bundles#创建文件包)）。给定固定的`mtime`，比如`new Date(1980, 0, 1)`，同样的输入就得到同样的字节，所以流水线可以对文件求哈希值，在没有变化时跳过构建。对文件夹或零散的Markdown，`postext pack`给出同样的保证。`createBundle`和`openBundle`不需要DOM。
+**从宿主记录打包文件包**。如果宿主系统在数据库中分别保存每章的 Markdown、版面配置和图片资源，可以调用 `createBundle({ name, locale, chapters, config, resources, files, mtime })` 直接生成 `.postext` 文件包（见[创建文件包](/zh/docs/configuration-bundles#创建文件包)）。只要传入固定的 `mtime`（例如 `new Date(1980, 0, 1)`），相同输入就会产出逐字节完全一致的压缩包，流水线便能据此计算文件哈希，在内容未变时跳过重复构建（对于本地目录或零散 Markdown，`postext pack` 也提供同样的确定性保证）。`createBundle` 与 `openBundle` 均不依赖 DOM。
 
 ## 命令行
 
-书是一个文件包、一个文件夹或几个Markdown文件时，从书到它的各种文件，命令行是最短的路。从[Homebrew、Scoop或GitHub Release](/zh/docs/command-line#获取)安装，或者用`npx postext-cli`运行。它的版本就是postext的版本：`postext-cli` 1.112.0里面是1.112.0版的引擎。
+当书稿已经以 `.postext` 文件包、图书目录或若干 Markdown 文件的形式躺在磁盘上时，直接调用命令行工具往往是最省事的方案。你可以通过 [Homebrew、Scoop或GitHub Release](/zh/docs/command-line#获取) 安装它，也可以用 `npx postext-cli` 直接运行。它的版本号与引擎严格对应：`postext-cli` 1.112.0 内置的就是 1.112.0 版本的引擎。
 
 ```sh
-# 整本书，一次排版得出几种输出
+# 整本书只需一次排版，同时输出多种成品
 postext build book.postext --pdf out/book.pdf --epub out/book.epub --images out/pages --pages 1-4
 
-# 宿主系统导出的零散Markdown：各章按给出的顺序排列
+# 从宿主系统导出的零散 Markdown 构建：各章按传入顺序排列
 postext pdf 01-intro.md 02-method.md --config design.json --resources pictures/ --fonts fonts/ --name "Field notes" -o notes.pdf
 
-# 这次运行只改一项设置
+# 仅在本次构建中临时覆盖某一项配置
 postext pdf book.postext --set page.dpi=150 -o screen.pdf
 ```
 
-每个命令都接受`--json`。命令结束时，它在标准输出上打印一个JSON对象，所有消息都写到标准错误：
+每个子命令都支持 `--json` 选项。启用后，命令结束时会在标准输出（stdout）打印一段完整的 JSON 报告，同时把所有面向人工阅读的日志都写进标准错误（stderr）：
 
 ```json
 {
@@ -327,21 +329,21 @@ postext pdf book.postext --set page.dpi=150 -o screen.pdf
   <thead>
     <tr>
       <th>字段</th>
-      <th>内容</th>
+      <th>说明</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>ok</code>、<code>exitCode</code></td><td>命令是否以退出码0结束，以及退出码。</td></tr>
-    <tr><td><code>outputs</code></td><td>每写出一个文件，就有一个<code>&#123; kind, path, bytes, pages &#125;</code>。</td></tr>
-    <tr><td><code>warnings</code></td><td>每个问题一个<code>&#123; kind, severity, message, at, page, data &#125;</code>。<code>severity</code>是<code>error</code>、<code>warning</code>或<code>info</code>；<code>at</code>是章节文件和行号（<code>chapters/02-night.md:14</code>）；<code>page</code>是印出的页码。</td></tr>
-    <tr><td><code>timings</code></td><td>每一步用的毫秒数。</td></tr>
-    <tr><td><code>error</code></td><td>命令失败时的消息。</td></tr>
-    <tr><td><code>check</code>、<code>contrast</code>、<code>preflight</code>、<code>reflow</code></td><td>仅限<code>check</code>：各项计数、书是否通过，以及每项检查的结果。</td></tr>
-    <tr><td><code>chapters</code>、<code>resources</code>、<code>fonts</code></td><td>仅限<code>info</code>：各章（标题、文件、字数，加<code>--pages</code>时还有页数）、按种类列出的资源，以及每个字体族和它的来源。</td></tr>
+    <tr><td><code>ok</code>、<code>exitCode</code></td><td>命令是否成功（即退出码是否为 0），以及具体的进程退出码。</td></tr>
+    <tr><td><code>outputs</code></td><td>每个写出文件对应一条 <code>&#123; kind, path, bytes, pages &#125;</code> 记录。</td></tr>
+    <tr><td><code>warnings</code></td><td>每条诊断问题对应一个 <code>&#123; kind, severity, message, at, page, data &#125;</code>。<code>severity</code> 取值为 <code>error</code>、<code>warning</code> 或 <code>info</code>；<code>at</code> 指向章节文件与行号（<code>chapters/02-night.md:14</code>）；<code>page</code> 为印出的页码。</td></tr>
+    <tr><td><code>timings</code></td><td>各阶段耗时（单位为毫秒）。</td></tr>
+    <tr><td><code>error</code></td><td>命令失败时的错误消息。</td></tr>
+    <tr><td><code>check</code>、<code>contrast</code>、<code>preflight</code>、<code>reflow</code></td><td>仅在 <code>check</code> 命令中返回：各类计数、是否通过校验，以及各项检查的详细结果。</td></tr>
+    <tr><td><code>chapters</code>、<code>resources</code>、<code>fonts</code></td><td>仅在 <code>info</code> 命令中返回：各章元数据（标题、文件名、字数，传入 <code>--pages</code> 时还包含页数）、按种类汇总的资源统计，以及每个字体族及其解析来源。</td></tr>
   </tbody>
 </table>
 
-退出码：`0`完成，`1`失败，`2`用法错误（未知选项、缺少输入），`3`表示`check`发现了错误（加上`--strict`时为警告）。不论退出码是什么，报告都会打印出来。命令从不等待输入。在Node中：
+命令行的退出码清晰且从不阻塞等待标准输入：`0` 表示成功，`1` 表示运行时失败，`2` 表示参数错误或缺少输入，`3` 表示 `check` 发现了错误（若加上 `--strict`，则任何警告都会返回 `3`）。无论退出码为何值，只要传入 `--json` 就会照常输出完整报告。在 Node 中调用十分简单：
 
 ```js
 import { execFile } from 'node:child_process';
@@ -349,21 +351,21 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-/** 运行一个postext命令，不论退出码是什么，都返回它的JSON报告。 */
+/** 运行一个 postext 命令，无论退出码是多少都解析并返回其 JSON 报告。 */
 async function postext(...args) {
   try {
     const { stdout } = await run('postext', [...args, '--json'], { maxBuffer: 64 * 1024 * 1024 });
     return JSON.parse(stdout);
   } catch (error) {
     if (typeof error.stdout === 'string' && error.stdout.trim().startsWith('{')) return JSON.parse(error.stdout);
-    throw error; // 可执行文件没有运行
+    throw error; // 可执行文件未能正常启动
   }
 }
 
 const report = await postext('build', 'book.postext', '--pdf', 'out/book.pdf');
 ```
 
-**Python和Rust**。`pip install postext`和`cargo add postext`在第一次使用时下载同一版本的可执行文件，并带`--json`运行它。每个命令是一个函数（Python）或一个构建器（Rust），报告以对象的形式返回：
+**Python 与 Rust**。通过 `pip install postext` 和 `cargo add postext` 安装的封装库，会在首次使用时自动下载对应版本的可执行文件，并通过 `--json` 与其通信。每个子命令都映射为直观的 Python 函数或 Rust 构建器，直接返回带类型的报告对象：
 
 ```python
 import postext
@@ -390,20 +392,20 @@ fn main() -> postext::Result<()> {
 }
 ```
 
-`POSTEXT_BIN`指定机器上已有的可执行文件，这时什么也不下载。所有选项都列在[命令行 › Python](/zh/docs/command-line#python)和[命令行 › Rust](/zh/docs/command-line#rust)中。
+设置环境变量 `POSTEXT_BIN` 指向机器上已安装的可执行文件，即可跳过自动下载。完整接口列表见[命令行 › Python](/zh/docs/command-line#python)与[命令行 › Rust](/zh/docs/command-line#rust)。
 
-**构建机器上的字体**。书里没有带的字体族，依次在`--font-dir`的文件夹、可执行文件内部（EB Garamond和Open Sans）、下载缓存、Google Fonts或Fontsource中查找。命令行从不使用机器上安装的字体。要让每次构建的结果都一样，就把字面放在文件包里，或放在用`--font-dir`给出的文件夹里，并传入`--offline`。要在两次构建之间保留下载的字体，就缓存`--cache-dir`指定的文件夹（默认是`~/.cache/postext`）。哪里都找不到的字体族，用EB Garamond以它自己的名称排出，并报告为`missingFont`（见[命令行 › 字体](/zh/docs/command-line#字体)）。
+**构建机器上的字体解析**。对于书稿中引用但未打包在文件包里的字体族，命令行会按固定顺序依次查找：`--font-dir` 指定的文件夹、可执行文件内置字体（EB Garamond 与 Open Sans）、本地下载缓存，最后是 Google Fonts 或 Fontsource。命令行**绝不会**读取构建机系统目录中安装的字体。为了保证每次 CI 构建结果完全可复现，请将字体打入文件包，或配合 `--font-dir` 与 `--offline` 使用；若允许按需下载，可以在构建之间缓存 `--cache-dir` 指定的目录（默认为 `~/.cache/postext`）。最终仍找不到的字体族会回退为以 EB Garamond 排版（保留原字体族名），并报出 `missingFont` 警告（详见[命令行 › 字体](/zh/docs/command-line#字体)）。
 
 ## 流水线中的检查
 
-`postext check`排出整本书，报告沙盒“检查”面板所显示的内容：没有闭合的Markdown，未知的资源、指令和样式，排版不得不强行放下的框，缺少的字体（`missingFont`、`fontFallback`），字面里没有字形的字符（`glyphFallback`），引擎不得不替换的设置，在背景上难以看清的文字（`contrast.*`），以及为印刷设置的书或带`--preflight`时的印前检查（`preflight.*`）。每个问题都指明章节文件、行号和页码。
+`postext check` 会完整排出全书，并执行与沙盒“检查”面板一致的全套质量校验：未闭合的 Markdown 语法、未知的资源或指令与样式、排版时被迫溢出或缩窄的文本框、缺失的字体（`missingFont`、`fontFallback`）、字面中缺少字形的字符（`glyphFallback`）、引擎自动修正的异常设置、对比度不足导致难以辨认的文字（`contrast.*`），以及针对印刷书籍或启用 `--preflight` 时的印前检查（`preflight.*`）。每条诊断信息都会精确指出章节文件、行号与印刷页码。
 
 ```sh
-postext check book.postext --strict --json > check.json   # 有任何警告时退出码为3
-postext info book.postext --pages --json > info.json      # 各章、字数、页数、资源、字体
+postext check book.postext --strict --json > check.json   # 存在任何警告时即以退出码 3 结束
+postext info book.postext --pages --json > info.json      # 汇总各章、字数、页数、资源与字体
 ```
 
-在GitHub Actions中，先用一步在书有问题时让构建失败，再导出：
+例如在 GitHub Actions 中，可以先用 `check` 把关，确认无误后再导出成品：
 
 ```yaml
 - name: Check the book
@@ -419,23 +421,23 @@ postext info book.postext --pages --json > info.json      # 各章、字数、�
       check.json
 ```
 
-检查不通过时，第一步以退出码3结束，任务就停在那里。JSON留给宿主系统去读：一条拉取请求的评论，或者内容系统里一份带有各章各行链接的清单。不加`--strict`时，只有错误会让这一步失败，警告只列出来。书有意接受的警告（一对颜色、设计中的一段文字），在书的配置里接受，就像`contrast.allow`和`checks.contentInConfig.allow`那样，而不是从流水线里拿掉。
+一旦检查不通过，第一步就会以退出码 `3` 结束并立即中止任务，同时生成的 `check.json` 仍会被上传，供后续步骤自动在 Pull Request 中发表评论，或在内容管理系统中生成直达具体章节和行号的跳转链接。如果不加 `--strict`，流水线只会在出现 `error` 时失败，而将 `warning` 仅作列出。如果某些警告本身就是版面刻意为之（例如特定的品牌配色，或写在配置里的引导文字），应当在书籍配置中将其加入白名单（如 `contrast.allow` 和 `checks.contentInConfig.allow`），而不是在流水线里把检查关掉。
 
-流水线用同样的工具还能做别的检查：
+借助同一套命令行工具，你还可以在流水线中加入三项实用的自动守护：
 
-- **页数**。`info --pages --json`给出每章的页数。保存这些数字的流水线，可以标出让书多出或少了一页的修改。
-- **外观的变化**。在修改之前和之后各运行一次`postext images book.postext --pages 1-10 --dpi 72 -o pages/`，再用任何图像比较工具对比。页可以按印出的页码（`12`、`iv`）或按位置（`#1`）指定。
-- **一次一章**。`--chapters 3`只排一章，从它自己的第一页开始编号：检查刚改过的那一章时很快，但不适合检查整本书的页码。
+- **页数波动监测**。运行 `info --pages --json` 记录并比对每章页数，就能及时发现某次文字修改是否意外导致章节多出一页或少了一页。
+- **视觉回归对比**。在修改前后分别运行 `postext images book.postext --pages 1-10 --dpi 72 -o pages/` 导出低分辨率校样图，再用任意图像对比工具检查差异。选页既支持按印刷页码（`12`、`iv`），也支持按物理页位（`#1`）。
+- **单章快速校验**。传入 `--chapters 3` 可以只排刚刚修改的那一章（从该章第 1 页开始独立编号），非常适合在高频编辑期间快速反馈；但需要核对整书连续页码时，仍应运行全书排版。
 
 ### 文件包、分页与分部
 
-沙盒导出的文件包以`layouts.json`保存书的分页（多语言的书，每个版本一个`layouts.<locale>.json`）：每章的页数和编号，并盖上排版时所用的引擎版本、配置和资源的戳记。沙盒打开这样的书时已经分好页，只重排戳记不再担保的部分。`openBundle`忽略这个文件。命令行把它读作每章起始的页数，`--threads auto`需要这些数据：只有具备这些记录、有8章以上并且有4,000,000个字符以上时，它才用几个线程排一本书。在四核的运行器上，一本260万字符、2,030页的书用几个线程排反而慢了十分之一，一本740万字符、2,700页的书则快了四分之一（#1611）。不论用多少个线程，排出的页都一样。改写文件包的流水线要把`layouts.json`留在里面；`postext join`会原样保留文件包的其他版本、封面和保存的排版。
+从沙盒导出的文件包会在 `layouts.json` 中缓存全书的分页记录（多语言图书则按语言保存为 `layouts.<locale>.json`）：里面记录了每章的页数和起始页码，并盖上当时所用引擎版本、配置哈希与资源清单的戳记。沙盒再次打开该文件包时，只需重排戳记已失效的章节。`openBundle` 会忽略这一文件，而命令行则用它来确定各章起始页码——尤其是 `--threads auto`，它只有在文件包里具备分页记录、**并且**全书超过 8 章且字符数超过 4,000,000 时才会启用多线程并行排版。设此门槛是因为启动线程本身也有开销：在四核运行器上，一本 260 万字符、2,030 页的书开启多线程反而慢了约 10%，而一本 740 万字符、2,700 页的书则快了 25%（#1611）。无论启用多少个线程，最终排出的页面都完全一致。因此，凡是会改写文件包的流水线都应把 `layouts.json` 原样保留下来；`postext join` 会自动保留原文件包里的其他语言版本、封面和已保存的排版记录。
 
-分部制作的书（各章分开转换或校改，各自导出成`.postext`），用`postext join`合回去：
+当团队将长书拆成若干部分分开转换、编辑或校对，并各自导出为 `.postext` 文件包时，可以用 `postext join` 把它们重新合回主书：
 
 ```sh
-postext join book.postext part.postext --dry-run --json   # 只给出计划，什么也不写
-postext join book.postext part.postext                    # 每一章按编号替换原章或并入
+postext join book.postext part.postext --dry-run --json   # 仅输出合并计划，不写入文件
+postext join book.postext part.postext                    # 按章节编号替换原章或插入对应位置
 ```
 
-分部里的每一章保留排版给它的编号，替换书中编号相同的那一章，或者加在它该在的位置。id冲突的资源会在随之而来的各章中改名（`--rename OLD=NEW`指定名称），只添加书里缺少的字体族。不合适的选择会让命令停下，什么也不写。在Node中，`postext/bundle`的`inspectBundleJoin`、`joinBundleFiles`和`planPartJoin`为把书保存在自己记录中的宿主系统给出同样的计划和结果（见[并入书的一部分](/zh/docs/configuration-bundles#并入书的一部分)）。
+分部文件中的每一章都会保留其排版确定的章节编号：如果主书中已有同编号章节则直接替换，若为新增章节则按编号插入对应位置。发生 ID 冲突的资源会在合入的章节中自动重命名（也可用 `--rename OLD=NEW` 手动指定新名称），字体则仅补充主书中缺少的字体族。如果合并选项存在冲突或不合法之处，命令会直接中止而不修改任何文件。对于在 Node 中直接管理图书记录的宿主系统，`postext/bundle` 提供的 `inspectBundleJoin`、`joinBundleFiles` 和 `planPartJoin` 暴露了完全相同的计划分析与合并能力（见[并入书的一部分](/zh/docs/configuration-bundles#并入书的一部分)）。

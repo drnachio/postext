@@ -3,18 +3,18 @@
 export const metadata = {
   title: 'Integration: Bearbeiten auf der Seite',
   sidebarTitle: 'Bearbeiten auf der Seite',
-  description: 'Schreiben auf der gesetzten Seite mit postext-viewer: das Bearbeitungslayout (PostextContent.editing) und die Leerzeichen, die es behält, der Cursor und seine Tasten, wo der Cursor steht, die Eingabefläche und das Ereignis edit, Kompositionen, die Zwischenablage, setPendingSelection, applyEdit mit seinen Maskierungen, Chips und Wortkästen, ein eigenes Modell des Hosts und was jeder Browser tut',
+  description: 'Direkt auf der gesetzten Seite schreiben mit postext-viewer: das Bearbeitungslayout (PostextContent.editing) samt erhaltenen Leerzeichen und Leerzeilen, Cursor-Navigation und -Geometrie, Eingabefläche und edit-Ereignis, IME-Kompositionen, Zwischenablage, setPendingSelection, applyEdit mit Maskierungen, Chips und Wortkästen, eigene Host-Modelle sowie Browser-Besonderheiten.',
   lang: 'de',
   lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
-  plainSummary: "Diese Seite richtet sich an Entwickler. Sie erklärt, wie Menschen direkt auf den Seiten eines Buchs schreiben können, das in einem anderen Programm gezeigt wird, so wie in einer Textverarbeitung. Sie klicken auf eine Seite, ein blinkender Strich zeigt, wo sie sind, und was sie tippen, erscheint dort. Der Betrachter sagt dem Programm, was die Person getan hat, und das Programm ändert seine eigene Kopie des Textes. Die Seite sagt auch, wie Leerzeichen, Akzente und die Zwischenablage behandelt werden und was jeder Webbrowser anders macht.",
+  plainSummary: "Dieser Leitfaden richtet sich an Entwicklerinnen und Entwickler, die direktes Textbearbeiten auf gesetzten Buchseiten in ihre eigene Anwendung einbauen möchten. Lesende und Redakteure klicken einfach in eine gerenderte Seite, sehen eine blinkende Schreibmarke und tippen unmittelbar wie in einer Textverarbeitung. Der Seitenbetrachter übersetzt jede Tastatureingabe in eine strukturierte Markdown-Änderung, während Ihre Anwendung das eigene Dokument aktualisiert und den nächsten Umbruch zurückliefert. Zudem erfahren Sie, wie Leerzeichen, Leerzeilen, Akzente, IME-Kompositionen und die Zwischenablage zusammenspielen und worin sich die einzelnen Browser unterscheiden.",
 };
 
 # Bearbeiten auf der Seite
 
-**Jemand klickt in eine Seite des Buchs und schreibt dort. Der Betrachter nimmt die Tasten entgegen und sagt, was als Änderung des Markdowns gemeint war; der Host ändert seinen Text und gibt dem Betrachter das nächste Layout.**
+**Klicken Sie direkt in eine gesetzte Buchseite und beginnen Sie zu schreiben. Der Betrachter übersetzt jede Eingabe in eine präzise Änderungsabsicht für das Markdown; Ihre Host-Anwendung aktualisiert ihren Quelltext und liefert das nächste Layout zurück.**
 
 ```sh
 npm install postext postext-viewer
@@ -42,110 +42,69 @@ viewer.on('edit', (e) => {
 });
 ```
 
-Diese Schleife ist der ganze Mechanismus: Der Betrachter meldet eine
-Änderung als Bereich des Markdowns, `applyEdit` schreibt sie in den Text,
-und das nächste Layout geht an den Betrachter zurück, mit dem Cursor dort,
-wo die Änderung ihn gelassen hat. Der Betrachter ändert den Text nie selbst.
+Diese Rückkopplungsschleife beschreibt den gesamten Mechanismus: Der Betrachter meldet jede Aktion als Bereich im Markdown, `applyEdit` wendet die Änderung sauber auf Ihren Text an, und Sie übergeben dem Betrachter anschließend das neu umbrochene Dokument samt neuer Cursor-Position. Der Betrachter verändert Ihren Text niemals von sich aus.
 
-Ein Host, der sein Dokument als Markdown führt und sich die Schleife
-abnehmen lassen will, mit einem Layout-Worker, einem Verlauf zum
-Rückgängigmachen und vorab gesetzten Tasten, nimmt [den
-Seiteneditor](/de/docs/integration-page-editor). Diese Seite beschreibt die
-Teile darunter.
+Verwaltet Ihre Anwendung Kapitel bereits als Markdown und soll diese gesamte Schleife schlüsselfertig – inklusive Hintergrund-Worker, Rückgängig-Verlauf und vorab berechneter Tastatur-Reaktionen – übernehmen, greifen Sie am besten gleich zum [Seiteneditor](/de/docs/integration-page-editor). Auf dieser Seite lernen Sie die Bausteine darunter kennen.
 
 ## Drei Einstiege
 
-Ein Host nimmt so viel, wie sein eigenes Modell zulässt.
+Wählen Sie die Integrationsstufe, die am besten zum Datenmodell Ihrer Anwendung passt:
 
 <table>
   <thead>
     <tr>
-      <th>Der Host führt</th>
-      <th>Er verwendet</th>
-      <th>Er schreibt selbst</th>
+      <th>Ihre Anwendung verwaltet</th>
+      <th>Sie nutzen</th>
+      <th>Sie implementieren selbst</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Markdown, und er will einen Editor</td>
+      <td>Markdown, und Sie wünschen einen fertigen Editor</td>
       <td><a href="/de/docs/integration-page-editor"><code>createPageEditor</code></a> oder <code>&lt;PageEditor&gt;</code></td>
-      <td>Das Speichern und das, was er um die Seiten herum zeigt</td>
+      <td>Das Speichern und die umgebende Programmoberfläche</td>
     </tr>
     <tr>
-      <td>Markdown, mit eigener Schleife (sein Worker, sein Verlauf)</td>
+      <td>Markdown, mit eigener Schleife (eigenem Worker oder Verlauf)</td>
       <td>Den Betrachter mit <code>editable</code> und <a href="#änderungen-ins-markdown-applyedit"><code>applyEdit</code></a></td>
-      <td>Das Layout nach jeder Änderung und den Verlauf zum Rückgängigmachen (dafür gibt es <a href="/de/docs/integration-page-editor#verlauf"><code>createHistory</code></a>)</td>
+      <td>Den Umbruch nach jeder Änderung sowie den Verlauf zum Rückgängigmachen (dafür steht <a href="/de/docs/integration-page-editor#verlauf"><code>createHistory</code></a> bereit)</td>
     </tr>
     <tr>
-      <td>Einen Baum, Zeilen einer Datenbank, ein gemeinsames Dokument</td>
-      <td>Den Betrachter mit <code>editable</code> und seine <a href="#die-eingabefläche-und-das-ereignis-edit"><code>edit</code>-Ereignisse</a></td>
-      <td>Jede Änderung als Operation auf seinem Modell und das Markdown aus dem Modell</td>
+      <td>Einen eigenen Knotenbaum, Datenbankzeilen oder ein kollaboratives CRDT</td>
+      <td>Den Betrachter mit <code>editable</code> und seinen <a href="#die-eingabefläche-und-das-ereignis-edit"><code>edit</code>-Ereignissen</a></td>
+      <td>Die Übersetzung jeder Änderung in Modelloperationen und das erneute Schreiben des Markdowns</td>
     </tr>
   </tbody>
 </table>
 
-Alle drei verwenden dasselbe Layout des Textes, das als Nächstes
-beschrieben wird.
+Alle drei Wege stützen sich auf denselben speziellen Satzmodus für die Bearbeitung, den wir uns als Nächstes ansehen.
 
 ## Was getippt wird, hat einen Platz: das Bearbeitungslayout
 
-Das Layout eines Buchs lässt weg, was der Druck nicht zeigt: das Leerzeichen
-am Ende eines Absatzes, das zweite von zwei Leerzeichen, einen leeren Absatz.
-Wer sie tippt, erwartet, dass der Cursor weiterrückt. Ein Dokument, das zum
-Bearbeiten gesetzt wird, behält sie:
+Der klassische Buchdruck verwirft unsichtbare Zeichen, die auf Papier keine Farbe hinterlassen: schließende Leerzeichen am Absatzende, ein zweites Leerzeichen nach dem ersten oder komplett leere Absätze. Beim Schreiben hingegen erwartet jede Autorin und jeder Autor, dass der Cursor beim Drücken der Leertaste oder der Eingabetaste sofort sichtbar vorrückt. Ein Dokument, das mit `editing: true` gesetzt wird, bewahrt all diese Stellen:
 
 ```js
 const doc = buildDocument({ markdown, editing: true }, config);
-// oder auf einem Worker
+// oder auf einem Hintergrund-Worker
 const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
 ```
 
-`editing` ist ein Feld des Inhalts (`PostextContent.editing`), neben
-`markdown`. Das gebaute Dokument sagt, dass es eingeschaltet war
-(`doc.editing === true`). Der Worker hält die beiden Layouts eines Textes
-unter zwei Schlüsseln, sodass ein Host die Option nicht in seinen eigenen
-`cacheKey` aufnimmt, und die Option darf sich zwischen zwei Builds unter
-demselben `tapesKey` ändern.
+`editing` ist ein Feld von `PostextContent` (`PostextContent.editing`) neben `markdown`; das erzeugte Dokument weist über `doc.editing === true` aus, dass der Modus aktiv war. Der Layout-Worker speichert Druck- und Bearbeitungslayout intern unter getrennten Schlüsseln, sodass Sie `editing` nicht in Ihren eigenen `cacheKey` aufnehmen müssen und zwischen zwei Builds mit demselben `tapesKey` beliebig umschalten können.
 
-Mit `editing: true`:
+Ist `editing: true` aktiviert, greifen folgende Regeln:
 
-- Jedes Leerzeichen eines Absatzes, einer Überschrift, eines Listenpunkts
-  und eines Zitats behält seinen Offset und seine Breite. Eine Folge von
-  Leerzeichen innerhalb einer Zeile nimmt den Platz jedes einzelnen
-  Leerzeichens ein.
-- Die Leerzeichen nach dem letzten Zeichen einer Zeile (am Absatzende, vor
-  einem erzwungenen Umbruch, wo der Text umbricht) hängen über die
-  Satzbreite hinaus. Die Zeile wird umbrochen und ausgeschlossen, als wären
-  sie nicht da, sodass ein am Absatzende getipptes Leerzeichen keine seiner
-  Zeilen verschiebt. `VDTLine.hangingSpaces` sagt, wie viele hängen und wie
-  weit.
-- Der Attributblock einer Überschrift (`# Title {lead="…"}`) nimmt das eine
-  Leerzeichen direkt vor seiner `{` als Trennzeichen. Die Leerzeichen vor
-  diesem wurden am Ende des Titels getippt und gehören zum Titel, also hängen
-  sie wie in einer Überschrift ohne Attribute. Der Druck lässt sie weg.
-- Ein Leerzeichen, das am Ende einer Fußnote, eines Verses (`:::verse`), der
-  Aufgabenstellung oder einer Option einer Übung, eines zu verbindenden Paars
-  oder des letzten Worts eines Wortkastens getippt wird, hängt ebenfalls, und
-  der Cursor steht danach. Ein Wortkasten setzt seine Wörter in eine eigene
-  Reihenfolge, daher hängen seine Leerzeichen am Ende seiner Zeile. Der Druck
-  lässt sie weg.
-- Ein leerer Absatz ist eine Zeile, auf der der Cursor stehen kann, und
-  ebenso die Zeile nach einem erzwungenen Umbruch am Absatzende und eine
-  leere Zeile eines Gedichts. Ein leerer Teil einer Übung (ein Absatz ihrer
-  Aufgabenstellung, eine Option, ein Paar, ein Wort ihres Wortkastens) hat
-  ebenfalls einen Platz und einen Cursor.
-- `caretRect`, `caretAt`, `rangeRects` und `blockAt` antworten für alle.
+- Jedes Leerzeichen in einem Absatz, einer Überschrift, einem Listenpunkt oder einem Zitat behält seinen genauen Offset und seine Laufweite. Mehrere Leerzeichen hintereinander innerhalb einer Zeile nehmen jeweils ihren vollen Raum ein.
+- Leerzeichen nach dem letzten sichtbaren Zeichen einer Zeile – am Absatzende, vor einem erzwungenen Zeilenumbruch oder an einem automatischen Zeilenumbruch – hängen über den rechten Rand der Satzbreite hinaus. Umbruch und Blocksatz ignorieren sie, sodass das Tippen eines Leerzeichens am Absatzende niemals frühere Zeilen verschiebt. `VDTLine.hangingSpaces` meldet Anzahl und überhängende Breite.
+- Bei einer Überschrift mit Attributblock (`# Title {lead="…"}`) dient genau das eine Leerzeichen unmittelbar vor `{` als Trenner. Alle Leerzeichen davor wurden am Ende des Titels getippt, gehören zum Titel und hängen über – genau wie in einer Überschrift ohne Attribute. Im Druck entfallen sie.
+- Auch Leerzeichen am Ende einer Fußnote, eines Verses (`:::verse`), der Aufgabenstellung oder einer Option einer Übung, eines zu verbindenden Paars oder des letzten Worts in einem Wortkasten hängen über und tragen einen Cursor-Halt dahinter. Da ein Wortkasten seine Begriffe neu anordnet, hängen seine Leerzeichen am Ende seiner Zeile; der Druck lässt sie weg.
+- Ein leerer Absatz erhält eine echte Zeile mit eigenem Cursor-Halt – ebenso die Zeile nach einem erzwungenen Umbruch am Absatzende sowie eine leere Zeile in einem Gedicht. Leere Bestandteile einer Übung (ein Absatz der Aufgabenstellung, eine Option, ein Paar oder ein Wort im Wortkasten) erhalten ebenfalls Raum und Schreibmarke.
+- Alle Geometrieabfragen (`caretRect`, `caretAt`, `rangeRects` und `blockAt`) decken sämtliche dieser Positionen ab.
 
-Sonst verschiebt sich nichts. Ein Text ohne diese Leerzeichen und leeren
-Absätze wird genau so gesetzt, wie er gedruckt wird, und die Ausgabe für
-Druck, PDF und EPUB entsteht ohne die Option.
+Alles Übrige bleibt unberührt. Ein Manuskript ohne überhängende Leerzeichen und Leerabsätze bricht pixelgenau identisch zur Druckfassung um; für Druck-PDF und EPUB bauen Sie das Dokument natürlich wieder ohne `editing: true`.
 
 ### Leere Absätze
 
-Absätze werden durch eine Leerzeile (zwei Zeilenvorschübe) verbunden, und
-was zwischen zwei Verbindungen liegt, darf leer sein. Die Eingabetaste am
-Ende eines Absatzes schreibt zwei Zeilenvorschübe, und der Offset zwischen
-den beiden Verbindungen gehört dem leeren Absatz.
+In Markdown trennt eine Leerzeile (`\n\n`) zwei Absätze, und zwischen zwei solchen Trennern darf ein leerer Absatz stehen. Die Eingabetaste am Absatzende fügt zwei Zeilenvorschübe ein; der Offset dazwischen gehört dem neuen, leeren Absatz:
 
 <table>
   <thead>
@@ -178,66 +137,24 @@ den beiden Verbindungen gehört dem leeren Absatz.
   </tbody>
 </table>
 
-Ein Listenpunkt ohne Text (`- ` und nichts danach) wird mit seinem
-Aufzählungszeichen und einer leeren Zeile gesetzt. Leerzeilen zwischen
-Punkten bleiben Trenner der Punkte: Eine Liste enthält keine leeren Absätze.
-Eine Zitatzeile ohne Text (`>`) ist eine leere Zeile des Zitats.
+Ein leerer Listenpunkt (`- ` ohne Text danach) erscheint samt seinem Aufzählungszeichen als leere Zeile; Leerzeilen zwischen Punkten bleiben reine Trenner, eine Liste enthält also keine leeren Absätze. Eine leere Zitatzeile (`>`) wird als leere Zeile innerhalb des Zitats gesetzt.
 
 ### Leere Teile einer Übung
 
-Die Eingabetaste in einer Übung lässt einen leeren Teil zurück, in den die
-nächsten Wörter getippt werden. Mit `editing: true` wird jeder an seinem Platz
-gesetzt, und sein Offset (wo seine Wörter hinkommen) hat einen eigenen Cursor,
-auf einer späteren Zeile oder einem späteren Chip als das Ende des Teils
-davor:
+Drückt jemand in einer Übung die Eingabetaste, entsteht ein neuer, noch leerer Platzhalter für den nächsten Eintrag. Mit `editing: true` wird jeder dieser Platzhalter an seiner richtigen Stelle gesetzt und erhält auf der folgenden Zeile oder als eigener Chip einen eigenen Cursor-Halt:
 
-- **Ein Absatz der Aufgabenstellung.** Ein leerer Absatz nach der
-  Aufgabenstellung (2N + 1 Leerzeilen, wie im Fließtext) ist eine Zeile der
-  Aufgabenstellung, im Absatzstil der Aufgabenstellung.
-- **Eine Option** ohne Text (`- [ ] `) behält ihre Zeile, und ihr Cursor steht
-  dort, wo ihr Text beginnt, nach ihrem Kästchen und ihrem Buchstaben. Ebenso
-  eine leere Aussage einer Richtig-oder-falsch-Übung und ein leeres zu
-  ordnendes Element.
-- **Ein zu verbindendes Paar.** Ein Element noch ohne Pfeil, leer (`- `) oder
-  mit Wörtern (`- PDF`), ist ein Paar, das gerade geschrieben wird, und seine
-  Wörter sind seine linke Seite. Es wird in einer eigenen Zeile nach allen
-  Zeilen der Paare gesetzt, gezeichnet oder in Zeilen, und sein Cursor steht
-  dort, wo seine Wörter beginnen. Die rechte Spalte ist gemischt, sodass die
-  rechte Seite des Paars davor in jeder Zeile stehen kann: Die neue Zeile
-  steht unter allen, und die Spalte behält ihre Reihenfolge, bis der Pfeil
-  getippt wird. Eine Seite ohne Wörter (`- -> `, `- PDF ->`,
-  `- -> The printer`) behält ihren Platz in ihrer Spalte, mit ihrem Cursor
-  dort, wo ihre Wörter beginnen. Ein Paar, dessen linke Seite leer ist, behält
-  auch seine Zeile, die der Druck keinem gibt: Dort ist seine rechte Seite ein
-  Distraktor.
-- **Ein Wort des Wortkastens**, in dem nichts geschrieben ist
-  (`::bank[margin |  | column]`, `::bank[margin | column | ]`), ist ein leerer
-  Chip nach dem Wort, das davor geschrieben ist, oder der erste Chip, wenn
-  davor kein Wort geschrieben ist, mit seinem Cursor darin. Sein Offset liegt
-  nach dem Leerzeichen, das dem Strich davor folgt, oder direkt nach diesem
-  Strich, wenn ihm kein Leerzeichen folgt.
+- **Absatz in der Aufgabenstellung:** Ein leerer Absatz nach der Aufgabenstellung (`2N + 1` Leerzeilen, genau wie im Fließtext) wird als Leerzeile im Absatzformat der Aufgabenstellung gesetzt.
+- **Option:** Eine leere Option (`- [ ] `) behält ihre Zeile und setzt die Schreibmarke genau an den Textbeginn nach Ankreuzkästchen und Optionsbuchstaben. Dasselbe gilt für leere Richtig-oder-falsch-Aussagen und leere Sortierelemente.
+- **Zu verbindendes Paar:** Ein Eintrag noch ohne Pfeil – leer (`- `) oder bereits mit Wörtern (`- PDF`) – steht für ein entstehendes Paar, dessen Text die linke Seite bildet. Er erhält eine eigene Zeile unterhalb aller bisherigen Paare (egal ob mit Verbindungslinien oder in Textzeilen gesetzt), mit dem Cursor am Textanfang. Da die rechte Spalte gemischt wird, kann die rechte Hälfte des vorigen Paars auf jeder beliebigen Zeile stehen; die neue Zeile am Schluss bewahrt die Spaltenordnung, bis der Pfeil getippt wird. Eine Seite ohne Wörter (`- -> `, `- PDF ->`, `- -> The printer`) behält ihren Platz in der jeweiligen Spalte mit dem Cursor am Wortbeginn. Auch ein Paar mit leerer linker Seite behält seine Zeile – im Druck erhält es keine, sondern seine rechte Hälfte dient dort als Distraktor.
+- **Wort im Wortkasten:** Ein noch leerer Eintrag (`::bank[margin |  | column]`, `::bank[margin | column | ]`) erscheint als leerer Chip nach dem vorangehenden Wort (oder als erster Chip, falls keines davorsteht) samt Cursor darin. Sein Offset liegt hinter dem Leerzeichen nach dem vorangehenden Trennstrich – oder direkt hinter diesem Strich, falls kein Leerzeichen folgt.
 
-Der Druck bleibt, wie er war, und gibt keinem von ihnen einen Platz: Ein
-leeres Wort eines Wortkastens und ein Element ohne Text zwischen den Paaren
-werden weggelassen. Eine Taste, die einen von ihnen schreibt oder entfernt,
-wird durch einen Build des ganzen Kapitels gesetzt, wie jede Taste in einer
-Übung.
+Der Druck bleibt hiervon unberührt und vergibt für keinen dieser Platzhalter Platz: Leere Wörter eines Wortkastens und Einträge ohne Text zwischen Paaren fallen im Druck weg. Jede Eingabe, die solche Einträge anlegt oder entfernt, wird wie jede Bearbeitung in einer Übung über einen vollständigen Umbruch des Kapitels aktualisiert.
 
 ### Leerzeichen am Anfang eines Blocks
 
-Auch die Leerzeichen, mit denen ein Absatz, eine Überschrift, ein
-Listenpunkt oder ein Zitat beginnt, bleiben erhalten, mit einem Halt für den
-Cursor für jedes Zeichen des Markdowns. Ein Leerzeichen, das am Anfang eines
-Absatzes oder in einem leeren Absatz getippt wird, verschiebt Text und
-Cursor um ein Leerzeichen. Die Leerzeichen werden als eigene Folge gesetzt,
-jedes so breit wie ein Leerzeichen der Schrift des Blocks, sodass der
-Cursor nach dem letzten vor dem ersten Buchstaben steht. In einem Absatz von
-rechts nach links steht die Folge rechts.
+Auch Leerzeichen zu Beginn eines Absatzes, einer Überschrift, eines Listenpunkts oder eines Zitats bleiben erhalten – mit einem eigenen Cursor-Halt für jedes Zeichen im Markdown. Tippen Sie am Absatzanfang oder in einem leeren Absatz ein Leerzeichen, rücken Text und Cursor um eine Leerzeichenbreite nach rechts (bei rechtsläufigem Satz entsprechend nach links). Die einleitenden Leerzeichen werden als eigene Sequenz gesetzt, jedes so breit wie das Leerzeichen der jeweiligen Blockschrift, sodass der Cursor nach dem letzten Leerzeichen unmittelbar vor dem ersten Buchstaben steht.
 
-Der Druck liest diese Leerzeichen als Einrückung und verwirft sie. Nur das
-Leerzeichen, der Tabulator und das ideografische Leerzeichen (U+3000) sind
-Einrückung; jedes andere Leerzeichen ist Text, wo immer es steht, mit der
-Option und ohne sie.
+Im Druck interpretiert Postext solche führenden Zeichen als Einrückung und verwirft sie. Dabei gelten ausschließlich das normale Leerzeichen, der Tabulator und das ideografische Leerzeichen (U+3000) als Einrückung; jedes andere Leerzeichen wird unabhängig von `editing` überall als echter Text behandelt.
 
 <table>
   <thead>
@@ -261,36 +178,26 @@ Option und ohne sie.
     <tr>
       <td><code>#␠␠Title</code>, <code>-␠␠item</code>, <code>&gt;␠␠quoted</code></td>
       <td><code>Title</code>, <code>item</code>, <code>quoted</code></td>
-      <td><code>␠Title</code>, <code>␠item</code>, <code>␠quoted</code> (das Zeichen am Zeilenanfang nimmt ein Leerzeichen)</td>
+      <td><code>␠Title</code>, <code>␠item</code>, <code>␠quoted</code> (das einleitende Syntaxzeichen verbraucht ein Leerzeichen)</td>
     </tr>
     <tr>
-      <td>Ein geschütztes Leerzeichen (U+00A0), ein Geviert-Leerzeichen (U+2003), ein schmales Leerzeichen (U+2009) am Anfang oder Ende eines Blocks</td>
+      <td>Ein geschütztes Leerzeichen (U+00A0), ein Geviert-Leerzeichen (U+2003) oder ein schmales Leerzeichen (U+2009) am Anfang oder Ende eines Blocks</td>
       <td>Gedruckt</td>
       <td>Gedruckt</td>
     </tr>
     <tr>
       <td>Ein ideografisches Leerzeichen (U+3000) am Anfang eines Absatzes</td>
-      <td>Verworfen: Der Absatzeinzug der Gestaltung setzt es</td>
-      <td>Getippter Text, mit seiner Breite und seinem Halt</td>
+      <td>Verworfen: Der Absatzeinzug der Gestaltung übernimmt den Einzug</td>
+      <td>Getippter Text, mit eigener Laufweite und Cursor-Halt</td>
     </tr>
   </tbody>
 </table>
 
-Ein Leerzeichen, das am Anfang eines Absatzes getippt wird, wird also als
-gewöhnliches Leerzeichen geschrieben, und ein Leerzeichen, das dort gedruckt
-werden soll, als geschütztes Leerzeichen. Ein Tabulator unter den
-einleitenden Leerzeichen beendet die Einrückung: Was bis zum letzten
-Tabulator steht, ist Einrückung, und die Leerzeichen danach sind getippter
-Text. (Bis postext 1.107 verwarf das Bearbeitungslayout die Leerzeichen, mit
-denen ein Block beginnt, und ein geschütztes Leerzeichen an einem der beiden
-Enden eines Blocks wurde mit der Option und ohne sie verworfen.)
+Ein am Absatzanfang getipptes Leerzeichen wird also als gewöhnliches Leerzeichen ins Markdown geschrieben; soll ein Abstand dort tatsächlich gedruckt erscheinen, nutzt man ein geschütztes Leerzeichen. Ein Tabulator innerhalb führender Leerzeichen beendet die Einrückung: Alles bis einschließlich zum letzten Tabulator zählt als Einrückung, alle Leerzeichen dahinter als getippter Text. (Bis postext 1.107 verwarf auch das Bearbeitungslayout führende Leerzeichen eines Blocks, und geschützte Leerzeichen an Blockrändern entfielen sowohl mit als auch ohne `editing`.)
 
 ### Leerzeichen nach einem erzwungenen Umbruch
 
-Auch die Leerzeichen, die am Anfang der Zeile nach einem erzwungenen
-Umbruch getippt werden, sind getippter Text, jedes mit seinem Offset, seiner
-Breite und seinem Halt für den Cursor. Der Druck liest sie als Teil des
-Umbruchs.
+Ebenso bleiben Leerzeichen direkt am Beginn einer Zeile nach einem erzwungenen Umbruch als getippter Text erhalten – jeweils mit eigenem Offset, eigener Breite und eigenem Cursor-Halt. Im Druck gehören sie schlicht zur Umbruch-Syntax.
 
 <table>
   <thead>
@@ -301,7 +208,7 @@ Umbruchs.
   </thead>
   <tbody>
     <tr>
-      <td>Ein Absatz <code>{'a\\'}</code>, dann eine Zeile <code>␠b</code></td>
+      <td>Ein Absatz <code>{'a\\'}</code>, gefolgt von der Zeile <code>␠b</code></td>
       <td><code>a</code>, der Umbruch, ein Leerzeichen, <code>b</code></td>
     </tr>
     <tr>
@@ -315,56 +222,22 @@ Umbruchs.
   </tbody>
 </table>
 
-Nach einem umgekehrten Schrägstrich am Zeilenende ist jedes Leerzeichen,
-mit dem die nächste Zeile beginnt, Text. Nach `\\` schließt das erste
-Leerzeichen den Umbruch ab, wie im Druck, und erst die Leerzeichen danach
-sind Text. Ein Text, nach dessen Umbrüchen kein Leerzeichen getippt wurde,
-wird also mit der Option und ohne sie gleich gesetzt. Eine Zeile zwischen
-zwei Umbrüchen, die nur Leerzeichen enthält, zeigt sie einzeln. (Bis
-postext 1.108 verwarf das Bearbeitungslayout diese Leerzeichen.)
+Nach einem Backslash am Zeilenende gilt jedes einleitende Leerzeichen der nächsten Zeile als Text. Nach `\\` schließt dagegen das erste Leerzeichen die Umbruch-Syntax ab (wie im Druck), und erst jedes weitere Leerzeichen dahinter zählt als Text. Texte ohne Leerzeichen nach Umbrüchen werden daher mit und ohne `editing` völlig identisch gesetzt; eine Zeile zwischen zwei Umbrüchen, die nur Leerzeichen enthält, stellt jedes einzelne dar. (Bis postext 1.108 verwarf das Bearbeitungslayout diese Leerzeichen.)
 
 ### Zeilen, die ein erzwungener Umbruch öffnet
 
-Mit der Option hat jeder erzwungene Umbruch seine Zeile: in einem Absatz,
-einem Zitat, einem Listenpunkt, einer im Text gesetzten Überschrift, einem
-Titel, den ein Design zeichnet (das Band, mit dem ein Kapitel beginnt,
-eingeschlossen), und in einer Übung in ihrer Aufgabenstellung, ihren
-Optionen, ihren Richtig-oder-falsch-Aussagen und beiden Seiten eines Paars
-zum Verbinden. Mitten im Text beginnen die Wörter nach dem Umbruch die
-nächste Zeile. Am Ende öffnet der Umbruch eine leere Zeile, und der Cursor
-nach ihm steht dort. Was das Layout nach dem Text schreibt (die Kästchen
-einer Aussage, die nächsten Optionen einer Reihe), geht mit ihm in diese
-Zeile.
+Mit aktiviertem Bearbeitungslayout erhält jeder erzwungene Zeilenumbruch eine eigene Zeile: in Absätzen, Zitaten, Listenpunkten, im Fließtext gesetzten Überschriften, von einem Design gezeichneten Titeln (einschließlich der Kapitel-Eröffnungsbänder) sowie in Übungen innerhalb von Aufgabenstellung, Optionen, Richtig-oder-falsch-Aussagen und beiden Seiten eines Paars zum Verbinden. Mitten im Text beginnen die Wörter nach dem Umbruch auf der nächsten Zeile; am Textende öffnet der Umbruch eine neue leere Zeile, auf der die Schreibmarke landet. Elemente, die das Layout hinter den Text setzt (etwa die Kästchen einer Aussage oder nachfolgende Optionen einer Reihe), wandern mit ihm auf diese Zeile.
 
-- Eine im Text gesetzte Überschrift bricht ihre Zeile bei `\\`. Im Druck
-  steht dort ein Leerzeichen.
-- Ein Verweis, ein Fußnotenzeichen oder ein Zitatnachweis, der den Text vor
-  einem Umbruch beendet, lässt den Umbruch hinter sich.
-- Vor einem Umbruch getippte Leerzeichen hängen über die Zeile hinaus, wie
-  am Ende eines Absatzes, sodass die Zeile nicht an ihnen umbricht. In einem
-  Paar, das ein Kasten zeichnet, gehen sie mit dem Umbruch, wie in einem
-  Titel.
-- Ein Umbruch am Rand einer Seite eines Paars, neben dem Pfeil oder am Anfang
-  des Elements, bleibt bei seiner Seite: Einer, der eine Seite öffnet, lässt
-  vor ihren Wörtern eine leere Zeile, und einer, der die linke Seite beendet,
-  eine leere Zeile nach ihnen, jede mit ihrem Cursor.
-- In Paaren, die in Textzeilen gesetzt sind (`match.look: 'letters'`, auf
-  einer waagerechten Seite), beginnen die Wörter nach einem Umbruch in einer
-  rechten Seite die nächste Zeile in der rechten Spalte. Ein Umbruch an ihrem
-  Ende öffnet seine leere Zeile am Anfang der Paarzeile.
-- Die Wörter einer Übung, die sie in eine eigene Reihenfolge oder in ein
-  Raster setzt (vertauschte Teile, zu suchende Wörter, die Lösungen eines
-  Kreuzworträtsels), haben keine Zeile für einen Umbruch, ebenso wenig
-  Verse, die jede Zeile so setzen, wie sie geschrieben ist.
+- Eine im Fließtext gesetzte Überschrift bricht ihre Zeile bei `\\`; im Druck steht an dieser Stelle ein Leerzeichen.
+- Ein Verweis, ein Fußnotenzeichen oder ein Zitatnachweis am Textende vor einem Umbruch lässt den Umbruch hinter sich.
+- Leerzeichen vor einem Umbruch hängen wie am Absatzende über die Zeile hinaus, sodass die Zeile nicht an ihnen umbricht. In einem als Kasten gezeichneten Paar wandern sie wie in einem Titel mit dem Umbruch weiter.
+- Ein Umbruch am Rand einer Paarseite (neben dem Pfeil oder am Elementanfang) bleibt seiner Seite zugeordnet: Am Anfang einer Seite erzeugt er eine Leerzeile vor den Wörtern, am Ende der linken Seite eine Leerzeile danach – jeweils mit eigenem Cursor.
+- Bei in Textzeilen gesetzten Paaren (`match.look: 'letters'` auf waagerechter Seite) beginnen Wörter nach einem Umbruch auf der rechten Seite die nächste Zeile in der rechten Spalte; ein Umbruch an ihrem Ende öffnet seine Leerzeile am Anfang der Paarzeile.
+- Wörter von Übungen, die in eine eigene Reihenfolge oder ein Raster gesetzt werden (vertauschte Teile, Suchrätsel, Kreuzworträtsel-Lösungen), erzeugen bei Umbrüchen keine eigene Zeile – ebenso wenig Verse, bei denen ohnehin jede Zeile eins zu eins gesetzt wird.
 
 ### Leere Zeilen eines Gedichts
 
-Ein Gedicht, das Vers für Vers gesetzt wird (`:::verse`), liest jede Zeile
-als Vers und eine Leerzeile als Ende einer Strophe. Eine leere Zeile eines
-Gedichts hat darum eine eigene Form: einen Backslash allein auf seiner
-Zeile. Ein einzelner Backslash am Ende eines Verses beendet ihn, wie ein
-erzwungener Umbruch eine Zeile eines Absatzes beendet, und wird nicht
-gedruckt: `Eins\` ist der Vers `Eins`.
+Ein zeilenweise gesetztes Gedicht (`:::verse`) interpretiert jede Zeile als Vers und eine gewöhnliche Leerzeile als Strophenende. Für eine bewusste Leerzeile innerhalb eines Gedichts gibt es deshalb eine eigene Schreibweise: einen einzelnen Backslash auf einer eigenen Zeile. Ein einzelner Backslash am Ende eines Verses beendet diesen wie ein erzwungener Umbruch im Absatz und wird nicht mitgedruckt: `Eins\` ergibt den Vers `Eins`.
 
 ```md
 :::verse
@@ -377,123 +250,71 @@ And grace my fears relieved
 :::
 ```
 
-Dieses Gedicht hat zwei Strophen: eine leere Zeile, einen Vers, eine leere
-Zeile und einen Vers; danach eine Strophe aus einer einzigen leeren Zeile.
+Dieses Beispiel umfasst zwei Strophen: zunächst eine Leerzeile, einen Vers, eine Leerzeile und einen Vers; danach folgt eine Strophe aus einer einzigen Leerzeile.
 
-- Die leere Zeile ist eine Zeile ihrer Strophe ohne Text. Sie behält den
-  Einzug, der vor ihrem Backslash steht, `+ \` ist eine leere gestufte
-  Zeile, und sie bekommt keine Zeilennummer.
-- Ihr Cursor steht an ihrem Backslash. Nach dem Text eines Verses, der auf
-  einen Backslash endet, steht der Cursor an diesem Backslash; was dort
-  getippt wird, ergibt `x\`, den Vers `x`.
-- Eine Strophe, deren letzter Vers auf einen Backslash endet, hat das Ende
-  ihres Texts an diesem Backslash (`breakEnd` des Blocks). Ihr Bereich
-  umfasst weiter alle ihre Verse: über den Backslash hinaus und in der
-  letzten Strophe eines Gedichts bis zum Ende des schließenden `:::`, wie bei
-  einer Strophe, deren letzter Vers auf Text endet. Bis postext 1.114.5
-  endete eine solche Strophe am Backslash, und eine leere letzte Zeile und
-  die schließende Zeile lagen außerhalb jedes Blocks.
-- Zwei oder mehr Backslashes am Ende eines Verses sind Text, und eine
-  Leerzeile oder eine Zeile aus Leerzeichen beendet eine Strophe, wie
-  bisher.
-- Der Text liest sich mit `editing` und ohne gleich: Auch der Druck setzt
-  die leere Zeile.
+- Die Leerzeile verhält sich als textlose Zeile ihrer Strophe: Sie behält einen vor dem Backslash notierten Einzug (`+ \` ergibt eine leere gestufte Zeile) und erhält keine Versnummer.
+- Ihr Cursor steht an diesem Backslash. Endet ein Vers mit Text auf einen Backslash, sitzt der Cursor direkt an diesem Backslash; weiteres Tippen dort erzeugt `x\`, also den Vers `x`.
+- Endet der letzte Vers einer Strophe auf einen Backslash, liegt das Textende (`breakEnd` des Blocks) an diesem Backslash. Der Blockbereich selbst schließt weiterhin alle Verse ein – über den Backslash hinaus und in der letzten Strophe bis zum Ende des schließenden `:::`, genau wie bei einer texttragenden Schlusszeile. (Bis postext 1.114.5 endete eine solche Strophe bereits am Backslash, sodass eine leere Schlusszeile und das schließende `:::` außerhalb jedes Blocks lagen.)
+- Zwei oder mehr Backslashes am Versende werden als sichtbarer Text gedruckt, und eine leere oder nur mit Leerzeichen gefüllte Zeile beendet wie gewohnt die Strophe.
+- Mit und ohne `editing` liest sich das Gedicht gleich: Auch der Druck setzt die Leerzeile.
 
-Ein Host schreibt die Eingabetaste in einem Gedicht (und Umschalt +
-Eingabe, im Vers dieselbe Taste) als Zeilenumbruch am Cursor. Vor den
-Umbruch kommt ein Backslash, wenn auf der Zeile vor dem Cursor kein Text
-steht, und nach ihm einer, wenn auf der Zeile nach dem Cursor gar nichts
-steht, nicht einmal ein Backslash, der sie beendet. Der Cursor steht danach
-hinter dem Zeilenumbruch.
+Die Host-Anwendung überträgt die Eingabetaste (und Umschalt + Eingabe, die im Vers dasselbe bewirkt) im Gedicht als Zeilenumbruch an der Cursor-Position: Vor dem Umbruch wird ein Backslash ergänzt, wenn die Zeile vor dem Cursor leer ist, und nach ihm einer, wenn hinter dem Cursor gar nichts steht – nicht einmal ein schließender Backslash. Der Cursor landet hinter dem Zeilenumbruch.
 
 <table>
   <thead>
     <tr>
-      <th>Wo der Cursor steht</th>
+      <th>Position des Cursors</th>
       <th>Was der Host schreibt</th>
-      <th>Die Zeilen danach</th>
+      <th>Ergebnis</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Am Ende von <code>One</code></td>
-      <td>Einen Zeilenumbruch und <code>{'\\'}</code></td>
-      <td><code>One</code>, dann eine leere Zeile mit dem Cursor</td>
+      <td>Zeilenumbruch und <code>{'\\'}</code></td>
+      <td><code>One</code>, darunter eine leere Zeile mit dem Cursor</td>
     </tr>
     <tr>
-      <td>Am Ende von <code>{'One\\'}</code>, vor seinem Backslash</td>
-      <td>Einen Zeilenumbruch</td>
-      <td><code>One</code>, dann eine leere Zeile mit dem Cursor</td>
+      <td>Am Ende von <code>{'One\\'}</code>, vor dem Backslash</td>
+      <td>Zeilenumbruch</td>
+      <td><code>One</code>, darunter eine leere Zeile mit dem Cursor</td>
     </tr>
     <tr>
       <td>Am Anfang von <code>Two</code></td>
-      <td><code>{'\\'}</code> und einen Zeilenumbruch</td>
-      <td>Eine leere Zeile, dann <code>Two</code> mit dem Cursor</td>
+      <td><code>{'\\'}</code> und Zeilenumbruch</td>
+      <td>Eine leere Zeile, darunter <code>Two</code> mit dem Cursor</td>
     </tr>
     <tr>
       <td>Auf einer leeren Zeile, vor ihrem Backslash</td>
-      <td><code>{'\\'}</code> und einen Zeilenumbruch</td>
+      <td><code>{'\\'}</code> und Zeilenumbruch</td>
       <td>Zwei leere Zeilen, der Cursor auf der zweiten</td>
     </tr>
     <tr>
-      <td>Innerhalb eines Verses</td>
-      <td>Einen Zeilenumbruch</td>
-      <td>Den Vers in zwei Teilen</td>
+      <td>Mitten in einem Vers</td>
+      <td>Zeilenumbruch</td>
+      <td>Der Vers in zwei Zeilen geteilt</td>
     </tr>
   </tbody>
 </table>
 
-Die Rücktaste am Anfang einer Zeile löscht den Zeilenumbruch davor und,
-wenn die Zeile darüber auf einen Backslash endet, auch diesen Backslash.
-Eine neue Strophe aus einer leeren Zeile ist eine Leerzeile und `\` nach
-dem letzten Vers der Strophe. (Bis postext 1.114 wurde ein Backslash am Ende
-eines Verses gedruckt, und ein Gedicht hatte keine leere Zeile.)
+Die Rücktaste am Zeilenanfang löscht den vorangehenden Zeilenumbruch sowie einen etwaigen schließenden Backslash der darüberliegenden Zeile. Eine neue Strophe aus einer leeren Zeile entsteht durch eine Leerzeile samt `\` nach dem letzten Vers der vorigen Strophe. (Bis postext 1.114 wurde ein Backslash am Versende mitgedruckt, und Gedichte kannten keine Leerzeilen.)
 
 ### Titel, die ein Design zeichnet
 
-Ein Titel, den ein Design zeichnet (das Band, mit dem ein Kapitel beginnt,
-die Seite eines Teils, eine Überschrift in ihrem eigenen Design), behält die
-Leerzeichen, die an seinem Anfang und nach seinem erzwungenen Umbruch
-getippt werden, jedes mit seinem Platz, in waagerechtem und senkrechtem
-Text. Ein ausgeschlossener Text eines Designs behält sie in ihrer
-natürlichen Breite, sodass nur die Wortabstände gedehnt werden. Ein
-chinesischer oder japanischer Titel, den der CJK-Setzer setzt, behält sie
-ebenfalls. Unter einer Initiale bleiben sie draußen.
+Ein über das Design gezeichneter Titel (das Kapitel-Eröffnungsband, eine Teilseite oder eine frei gestaltete Überschrift) bewahrt führende Leerzeichen sowie Leerzeichen nach einem erzwungenen Umbruch jeweils mit vollem Raum – sowohl im waagerechten als auch im senkrechten Satz. Bei ausgeschlossenem Design-Text behalten sie ihre natürliche Breite, sodass allein die Wortabstände gedehnt werden. Auch chinesische oder japanische Titel im CJK-Satz behalten sie; unter einer Initiale bleiben sie dagegen außen vor.
 
-Ein Titel, der für sein Band zu lang ist, wie ihn die Rücktaste am Anfang
-des ersten Absatzes eines Kapitels hinterlässt, wird ganz gesetzt, in der
-Größe, die das Design ihm gibt: jede seiner Zeilen, mit einem Cursor auf
-seiner Zeile an jeder Stelle. Das Band wächst mit dem Titel; ein Titel, der
-höher ist als die Seite, läuft über ihren Fuß hinaus. Ein Text eines
-Designs, dessen `overflow` den Titel im Druck auf eine Zeile kürzt
-(`'ellipsis-end'`, `'clip'`), bricht ihn beim Bearbeiten in seiner Breite
-um, und die Kürzung wird weiter gemeldet (`designTextTruncated`). Ein
-Verweis (`:ref{…}`) oder ein Fußnotenzeichen im Titel ist eine einzige
-Stelle: Der Cursor steht vor seiner Beschriftung oder dahinter. Der Druck
-setzt den Titel wie bisher. (Bis postext 1.114 verlor ein Titel mit einem
-Verweis seine Cursor, die alle am Rand des Bands standen.)
+Ist ein Titel zu lang für sein Band – etwa nach dem Drücken der Rücktaste am Beginn des ersten Kapitelabsatzes –, wird er vollständig in der vom Design vorgesehenen Schriftgröße gesetzt: jede seiner Zeilen mit einem Cursor an jeder Zeichenstelle. Das Band wächst dabei mit dem Titel mit; ragt ein Titel über die Seitenhöhe hinaus, läuft er über den unteren Rand weiter. Design-Texte, deren `overflow` im Druck auf eine Zeile kürzt (`'ellipsis-end'`, `'clip'`), brechen beim Bearbeiten innerhalb ihrer Breite um, melden die Überschreitung aber weiterhin über `designTextTruncated`. Ein Verweis (`:ref{…}`) oder ein Fußnotenzeichen im Titel bildet einen untrennbaren Halt: Der Cursor steht vor oder hinter der Beschriftung. Der Druck setzt den Titel unverändert wie gewohnt. (Bis postext 1.114 verlor ein Titel mit Verweis seine Cursor-Positionen, die dann alle am Bandrand klebten.)
 
 ### Was die Option auslässt
 
-- Tabellenzellen. Eine Tabelle ist eine Ressource, kein Text des Markdowns
-  des Kapitels, und der Cursor steht nicht in ihren Zellen.
-- Ein ganzes Buch, das als ein Dokument in mehr als einem Kapitelstil
-  gesetzt wird (`PostextContent.chapters`), wird ohne die Option gesetzt.
-  Setzen Sie das Kapitel, an dem geschrieben wird, für sich.
+- **Tabellenzellen:** Da eine Tabelle eine eigene Ressource und kein Kapitel-Markdown ist, steht innerhalb ihrer Zellen kein Cursor.
+- **Gesamtbücher mit gemischten Kapitelstilen:** Wird ein ganzes Buch als einzelnes Dokument in mehr als einem Kapitelstil gesetzt (`PostextContent.chapters`), ignoriert die Engine die Option `editing`. Setzen Sie beim Bearbeiten stets das aktuell geöffnete Kapitel für sich.
 
 ## Der Cursor und seine Tasten
 
-`caret: true` zeichnet einen Cursor auf die Seiten jedes Betrachters;
-`editable: true` schließt ihn ein. Beide brauchen `markdown` und wirken
-nicht mit `selectable: false`. Ein Klick setzt den Cursor, Umschalt + Klick
-und ein Ziehen erweitern die Auswahl von ihm aus, ein Doppelklick nimmt ein
-Wort und ein Dreifachklick einen Absatz; ein Ziehen danach geht wortweise
-oder absatzweise weiter.
+`caret: true` blendet bei jedem Betrachter eine Schreibmarke auf den Seiten ein; `editable: true` aktiviert ihn automatisch. Beide Optionen setzen `markdown` voraus und bleiben wirkungslos, solange `selectable: false` gesetzt ist. Ein Klick positioniert den Cursor, Umschalt + Klick sowie Ziehen erweitern die Auswahl, ein Doppelklick markiert ein Wort, ein Dreifachklick einen Absatz; weiteres Ziehen danach wählt wort- bzw. absatzweise aus.
 
-Die Pfeile bedeuten, worauf sie auf dem Blatt zeigen. Auf einer Seite, die
-von rechts nach links gesetzt ist, geht ← im Text weiter; auf einer
-vertikalen Seite gehen ↑ und ↓ die Zeile entlang, und ← und → wechseln die
-Zeile.
+Pfeiltasten folgen stets der visuellen Richtung auf dem Blatt: Bei rechtsläufigem Satz (Arabisch, Hebräisch) wandert ← im Text vorwärts; im vertikalen Satz bewegen ↑ und ↓ entlang der Zeile, während ← und → zur Nachbarzeile springen.
 
 <table>
   <thead>
@@ -505,142 +326,70 @@ Zeile.
   <tbody>
     <tr>
       <td>← → ↑ ↓</td>
-      <td>Ein Zeichen entlang der Zeile oder eine Zeile quer dazu, wie das Auge sie sieht: über Spalten und Seiten hinweg, auch in Text von rechts nach links und in vertikalem Text. Eine Folge von ↑ und ↓ behält ihre Position in der Zeile. Bei einer Auswahl geht ein Pfeil entlang der Zeile zum Ende der Auswahl auf seiner Seite.</td>
+      <td>Ein Zeichen entlang der Zeile oder eine Zeile quer dazu, genau wie das Auge es sieht – über Spalten und Seiten hinweg, auch in rechtsläufigem und vertikalem Satz. Eine Folge von ↑ und ↓ merkt sich die horizontale Zielposition in der Zeile. Bei aktiver Auswahl springt ein Pfeil entlang der Zeile an das jeweilige Ende der Auswahl.</td>
     </tr>
     <tr>
       <td>Wahltaste (macOS) oder Strg (Windows, Linux) mit ← →</td>
-      <td>Ein Wort. Vorwärts hält es unter macOS am Ende des Worts und anderswo am Anfang des nächsten Worts, wie es jedes System tut.</td>
+      <td>Wortweise vor oder zurück. Vorwärts hält der Cursor unter macOS am Wortende, unter anderen Systemen am Anfang des nächsten Worts – genau nach Plattformkonvention.</td>
     </tr>
     <tr>
       <td>Wahltaste oder Strg mit ↑ ↓</td>
-      <td>Anfang oder Ende des Absatzes; dort noch einmal gedrückt, des Absatzes davor oder danach</td>
+      <td>An den Anfang oder das Ende des Absatzes; dort erneut gedrückt zum Absatz davor beziehungsweise danach.</td>
     </tr>
     <tr>
       <td>⌘ mit ← → (macOS), Pos1, Ende</td>
-      <td>Die Ränder der Zeile, wie die Seite sie umbricht</td>
+      <td>An die Ränder der Zeile, wie die Seite sie umbricht.</td>
     </tr>
     <tr>
       <td>⌘ mit ↑ ↓ (macOS), Strg mit Pos1 oder Ende (Windows, Linux)</td>
-      <td>Anfang oder Ende des Textes</td>
+      <td>An den Anfang oder das Ende des gesamten Textes.</td>
     </tr>
     <tr>
       <td>Bild auf, Bild ab</td>
-      <td>Eine Ansicht; bei Doppelseiten eine Doppelseite</td>
+      <td>Eine Ansichtshöhe; bei Doppelseiten eine ganze Doppelseite.</td>
     </tr>
     <tr>
-      <td>Umschalt mit jeder davon</td>
-      <td>Erweitert die Auswahl</td>
+      <td>Umschalt mit jeder dieser Tasten</td>
+      <td>Erweitert die bestehende Auswahl.</td>
     </tr>
     <tr>
       <td>⌘ A oder Strg A</td>
-      <td>Der ganze Text</td>
+      <td>Wählt den gesamten Text aus.</td>
     </tr>
     <tr>
       <td>Escape</td>
-      <td>Die Auswahl fällt auf ihren Fokus zusammen</td>
+      <td>Löst die Auswahl auf und setzt den Cursor auf ihren Fokus.</td>
     </tr>
   </tbody>
 </table>
 
-Die erste Taste, die den Cursor bewegt, vor jedem Klick, setzt ihn an die
-erste Stelle der sichtbaren Seite. Die Tasten, die das System für sich
-behält (Strg mit einem Pfeil unter macOS, Alt oder die Windows-Taste
-anderswo), bleiben ihm überlassen.
+Die erste Navigationstaste vor jedem Klick setzt den Cursor an die erste Stelle der aktuell sichtbaren Seite. Betriebssystem-Shortcuts (wie Strg + Pfeil unter macOS oder Alt bzw. die Windows-Taste auf anderen Systemen) werden nicht abgefangen, sondern bleiben dem System vorbehalten.
 
-`viewer.caret` ist `{ anchor, focus, affinity }`, Offsets im Markdown.
-`affinity` sagt, bei welcher Zeile der Cursor bleibt, wenn an seinem Offset
-eine Zeile umbricht (`'upstream'` das Ende der Zeile, `'downstream'` der
-Anfang der nächsten). `setCaret(offset)` oder `setCaret({ anchor, focus })`
-setzt ihn per Code, und `caretchange` meldet jede Bewegung mit `caret`,
-`source` und `rect` (wo der Cursor gezeichnet wird, wie `caretRect` es
-beantwortet). Der Betrachter scrollt nur so weit, wie nötig ist, damit die
-Zeile des Cursors im Bild bleibt. Kommt der Cursor in eine andere Zeile,
-hört ein Screenreader diese Zeile (`labels.caretLine`).
+`viewer.caret` liefert `{ anchor, focus, affinity }` als Offsets im Markdown. `affinity` bestimmt, an welcher Zeile der Cursor bei einem Zeilenumbruch an genau diesem Offset verankert ist (`'upstream'` für das Ende der oberen Zeile, `'downstream'` für den Beginn der nächsten). Mit `setCaret(offset)` oder `setCaret({ anchor, focus })` setzen Sie den Cursor programmatisch; jede Bewegung löst `caretchange` mit `caret`, `source` und `rect` (der Zeichenposition analog zu `caretRect`) aus. Der Betrachter scrollt dabei stets nur so weit, wie nötig ist, um die aktuelle Zeile im Sichtfeld zu halten. Wechselt der Cursor die Zeile, liest ein Screenreader die neue Zeile vor (`labels.caretLine`).
 
-Der Cursor wird nur gezeichnet, solange der Betrachter den Fokus hat und
-nichts ausgewählt ist. Er blinkt über einen Timer, nicht über eine
-CSS-Animation, und trägt die Klasse `pv-off`, solange er nicht gezeichnet
-wird; wer weniger Bewegung verlangt hat, sieht ihn ruhig stehen.
-`--pv-caret` und `--pv-caret-width` bestimmen sein Aussehen.
+Der Cursor wird nur gezeichnet, solange der Betrachter den Fokus besitzt und keine Auswahl aktiv ist. Das Blinken steuert ein Timer statt einer CSS-Animation (mit der Klasse `pv-off` in der Dunkelphase); wer reduzierte Bewegung bevorzugt, sieht einen ruhig stehenden Strich. Über die CSS-Variablen `--pv-caret` und `--pv-caret-width` passen Sie Farbe und Stärke an.
 
 ### Wo der Cursor steht
 
-Jeder Offset des Markdowns hat einen Cursor, und wer die Offsets der Reihe
-nach durchläuft, bewegt ihn nie entlang einer Zeile zurück. Offsets
-innerhalb von Syntax, die nichts malt (`**`, die Adresse eines Links),
-teilen sich den Platz des nächsten gemalten Zeichens. Diese Regeln gelten
-im Druck und im Bearbeitungslayout:
+Jeder Offset im Markdown besitzt eine eindeutige Cursor-Position; durchläuft man die Offsets der Reihe nach, bewegt sich die Schreibmarke innerhalb einer Zeile niemals rückwärts. Offsets innerhalb unsichtbarer Markup-Syntax (`**`, Link-Ziele) teilen sich die Position des nächsten gezeichneten Zeichens. Diese Regeln gelten im Druck- wie im Bearbeitungslayout gleichermaßen:
 
-- **Innerhalb eines Worts** steht der Cursor an der Kante jedes Buchstabens,
-  gemessen in der Schrift, der Größe, der Laufweite und den Versalien, in
-  denen das Wort gemalt wird. `caretAt` auf der ersten Hälfte eines
-  Buchstabens antwortet mit dem Offset davor, auf der zweiten Hälfte mit
-  dem danach. Ein bedingter Trennstrich oder ein Leerzeichen ohne Breite,
-  das nichts druckt, nimmt keinen Platz ein: Die Offsets davor und danach
-  teilen sich eine Stelle.
-- **In einem hoch- oder tiefgestellten Text** nimmt der Cursor dessen
-  Kasten, sodass die Linie, mit der `caretRect` antwortet, so hoch wie
-  dieser Text ist und auf seiner Höhe steht. Wo ein tiefgestellter Text
-  unter einem hochgestellten steht (`x~i~^2^`), beginnen beide an derselben
-  Stelle der Zeile, und jeder hat seine eigenen Halte: `caretAt`
-  unterscheidet sie an der Höhe des Punkts.
-- **Ohne `affinity`** antwortet `caretRect` mit einer der beiden Seiten des
-  Offsets: überall mit dem Platz `'downstream'`, außer wo eine Zeile
-  umbricht, und dort mit dem Ende der Zeile. Wo ein Absatz in der nächsten
-  Spalte oder auf der nächsten Seite weitergeht, steht der Offset nach dem
-  letzten Zeichen der Spalte am Ende ihrer letzten Zeile.
-- **Ein Titel, den ein Design zeichnet**, erhält den Cursor in seiner
-  eigenen Zeile, am Zeichen, und die Tasten durchlaufen ihn wie einen
-  Absatz. Die Nummer und die Beschriftung, die das Design daneben schreibt,
-  haben keinen Halt. In einer Schrift, die ihre Buchstaben verbindet
-  (Arabisch, Syrisch), hat jeder Buchstabe seinen eigenen Platz, gemessen in
-  der Form, die er im Wort annimmt, und Buchstaben, die eine Schrift als eine
-  einzige Glyphe setzt, teilen sich deren Breite.
-- **Ein Chip** (`:chip[…]`) erhält den Cursor zwischen seinen Buchstaben,
-  jeden an der Kante, die die Seite malt. Die Offsets vor und nach dem Chip
-  stehen an den beiden Seiten seines Kastens. Ein Chip, der von rechts nach
-  links gesetzt ist, liest sich von rechts.
-- **Eine Übung** hat einen Halt für den Cursor an jedem Zeichen, das jemand
-  geschrieben hat: ihre Aufgabenstellung, ihre Optionen, die beiden Seiten
-  eines zu verbindenden Paars, die zu ordnenden oder zu sortierenden
-  Elemente und die Wörter ihres Wortkastens, in der Reihenfolge, in der die
-  Übung sie druckt. Was das Layout schreibt (die Nummer, die Buchstaben der
-  Optionen, eine Lücke), hat keinen, und was eine Übung aus ihren Wörtern
-  zeichnet (das Gitter eines Kreuzworträtsels oder eines Suchrätsels, eine
-  in Spalten gesetzte Rechnung), ist kein Ort für einen Cursor. Der Cursor
-  vor dem ersten Buchstaben eines Worts in einem Wortkasten steht an diesem
-  Buchstaben, innerhalb des Kastens. Ein leerer Teil hat einen Halt, dort, wo
-  seine Wörter beginnen.
-- **Ein Offset innerhalb der Zeichen, mit denen ein Kasten geschrieben
-  wird** (die Zeile, die eine Übung öffnet, der Pfeil eines Paars, der
-  Strich eines Wortkastens, ein schließendes `:::`), hat kein Zeichen auf
-  der Seite. `caretRect` antwortet mit dem näheren von beiden, dem Ende des
-  Textes davor oder dem Anfang des Textes danach, innerhalb des Kastens.
-- **Eine Marke, die nichts druckt** (`:index{…}`), am Anfang oder am Ende
-  eines Absatzes gehört zum Absatz: Ihre Offsets stehen am Anfang der
-  ersten Zeile des Absatzes oder am Ende der letzten.
-- **Eine Anmerkung, die das Layout schreibt** (ein Link, der als Anmerkung
-  gedruckt wird), erhält nie den Cursor eines Offsets des Absatzes, der sie
-  aufruft.
-- **Ein Zeichen, das über das Zeilenende hinaus hängt**
-  (`cjk.hangingPunctuation`), steht außerhalb des Kastens seines Blocks, und
-  ein Punkt darauf antwortet mit dem Cursor danach.
-- **Auf einer Seite mit einem Comicstrip** antwortet `caretAt` nur für einen
-  Punkt auf dem Strip mit einer Sprechblase: der Sprechblase unter dem Punkt
-  oder dem Lettering des Strips, das ihm am nächsten liegt. Jeder andere
-  Punkt der Seite antwortet mit dem Text darunter, und der Cursor eines
-  Offsets in den Wörtern einer Sprechblase steht in der Sprechblase.
+- **Innerhalb eines Worts** steht der Cursor exakt an der Kante jedes Buchstabens – vermessen in der Schriftart, Schriftgröße, Laufweite und Großschreibung der gerenderten Zeile. Ein Klick über `caretAt` auf der ersten Hälfte eines Buchstabens liefert den Offset davor, auf der zweiten Hälfte den Offset danach. Bedingte Trennstriche oder unsichtbare Leerzeichen ohne Breite nehmen keinen Raum ein; die Offsets davor und danach teilen sich dieselbe Stelle.
+- **In hoch- oder tiefgestelltem Text** passt sich der Cursor an dessen Kasten an, sodass `caretRect` exakt die Höhe und vertikale Position der Hoch- oder Tiefstellung widerspiegelt. Steht ein tiefgestelltes Zeichen direkt unter einem hochgestellten (`x~i~^2^`), beginnen beide am selben X-Versatz der Zeile, behalten aber getrennte Halte – `caretAt` unterscheidet sie anhand der vertikalen Klickposition.
+- **Ohne `affinity`** liefert `caretRect` standardmäßig die Position `'downstream'`, außer exakt an einem Zeilenumbruch, wo das Zeilenende Vorrang hat. Läuft ein Absatz in die nächste Spalte oder auf die nächste Seite über, sitzt der Offset nach dem letzten Zeichen der Spalte am Ende ihrer letzten Zeile.
+- **Bei von einem Design gezeichneten Titeln** sitzt der Cursor auf der eigenen Titelzeile am jeweiligen Zeichen, und die Pfeiltasten durchlaufen den Text wie einen gewöhnlichen Absatz. Vom Design ergänzte Nummern oder Beschriftungen besitzen keinen Halt. In verbindenden Schriften (Arabisch, Syrisch) behält jeder Buchstabe seine Position gemäß seiner Wortform; Ligaturen teilen sich die Gesamtbreite ihrer Glyphe.
+- **In einem Chip** (`:chip[…]`) wandert der Cursor zeichengenau zwischen den gezeichneten Buchstaben. Die Offsets vor und nach dem Chip liegen an den beiden Außenkanten seines Kastens; ein rechtsläufig gesetzter Chip wird entsprechend von rechts durchlaufen.
+- **In einer Übung** erhält jedes vom Autor geschriebene Zeichen einen eigenen Halt: Aufgabenstellung, Optionen, beide Seiten eines Paars zum Verbinden, Sortier- und Ordnungselemente sowie die Begriffe im Wortkasten – jeweils in der tatsächlichen Druckreihenfolge. Vom Layout erzeugte Elemente (Aufgabennummern, Optionsbuchstaben, Lücken) oder aus Wörtern generierte Konstrukte (Kreuzworträtsel- und Suchrätselgitter, schriftliche Rechenaufgaben) bieten keine Cursor-Position. Vor dem ersten Buchstaben eines Wortkasten-Eintrags steht der Cursor innerhalb des Chips direkt an diesem Buchstaben; ein leerer Platzhalter hat seinen Halt dort, wo der Text beginnt.
+- **Offsets in Block-Syntaxzeichen** (etwa in der einleitenden Zeile einer Übung, im Pfeil eines Paars, im Trennstrich eines Wortkastens oder in einem schließenden `:::`) besitzen kein gedrucktes Zeichen; `caretRect` wählt dann den näheren Nachbarhalt – entweder das Ende des vorangehenden oder den Beginn des nachfolgenden Textes innerhalb des Kastens.
+- **Unsichtbare Marken** (`:index{…}`) am Anfang oder Ende eines Absatzes gehören zum Absatz: Ihre Offsets liegen am Beginn der ersten beziehungsweise am Ende der letzten Zeile.
+- **Vom Layout als Anmerkung gesetzte Links** ziehen niemals einen Cursor aus dem aufrufenden Absatz auf sich.
+- **Überhängende Zeichen am Zeilenende** (`cjk.hangingPunctuation`) stehen außerhalb des Blockkastens; ein Punkt darauf liefert den Cursor danach.
+- **Auf einer Seite mit einem Comicstrip** liefert `caretAt` für Punkte innerhalb des Strips ausschließlich die getroffene Sprechblase beziehungsweise das nächstgelegene Lettering; alle übrigen Punkte der Seite zielen auf den umgebenden Text. Offsets innerhalb einer Sprechblase positionieren den Cursor entsprechend dort.
 
-Das sind die Antworten der Geometrie der Engine, die der Betrachter
-zeichnet. Ein Host, der seinen eigenen Cursor zeichnet, liest dieselben
-Antworten ([Text auf der Seite](/de/docs/integration-geometry)).
+Alle diese Antworten stammen direkt aus der Geometrie der Satz-Engine. Möchte Ihre Host-Anwendung eine eigene Schreibmarke zeichnen, greift sie auf dieselben Methoden zurück ([Text auf der Seite](/de/docs/integration-geometry)).
 
 ### Ein Host, der jeder Bewegung zustimmt
 
-Ein Host, der jeder Bewegung zustimmen muss (ein gesperrtes Kapitel, eine
-mit anderen geteilte Auswahl), hört auf `selectionrequest` oder setzt
-`controlledSelection` und beantwortet jede Anfrage mit `setSelection`; siehe
-den [Seitenbetrachter](/de/docs/integration-viewer#die-auswahl-in-der-hand-des-hosts).
+Muss Ihre Anwendung jede Cursor-Bewegung vorab prüfen oder freigeben – etwa bei einem gesperrten Kapitel oder einer gemeinsam genutzten Auswahl –, lauscht sie auf `selectionrequest` oder aktiviert `controlledSelection` und beantwortet jede Anfrage über `setSelection`; Details dazu stehen im Leitfaden zum [Seitenbetrachter](/de/docs/integration-viewer#die-auswahl-in-der-hand-des-hosts).
 
 ## Die Eingabefläche und das Ereignis `edit`
 
@@ -652,69 +401,56 @@ viewer.on('edit', (e) => {
 });
 ```
 
-Mit `editable` hält der Betrachter den Tastaturfokus in einer Eingabefläche,
-die er am Cursor führt, sodass das Fenster der IME, das Akzentmenü und die
-Diktieranzeige dort aufgehen, wo die Person schreibt. Die Fläche enthält den
-Text des Absatzes, in dem der Cursor steht, so wie er sich liest: Aus ihm
-wandelt eine IME erneut um, aus ihm sagt eine Tastatur Wörter vorher, und
-ihn liest ein Screenreader vor. Zwischen den Buchstaben eines Chips enthält
-sie die Wörter des Chips. `labels.input` gibt ihr den Namen (Standard
-`'Page text'`). Wer das Element des Betrachters fokussiert
-(`viewer.element.focus()`), gibt der Fläche den Fokus.
+Mit `editable: true` hält der Betrachter den Tastaturfokus in einer Eingabefläche, die er präzise am Cursor mitführt, sodass IME-Eingabefenster, Akzentmenüs und Diktieranzeigen direkt dort erscheinen, wo geschrieben wird. Die Eingabefläche enthält stets den reinen Text des aktuellen Absatzes, wie er sich liest: Daraus setzt eine IME erneut um, darauf stützt eine Bildschirmtastatur ihre Wortvorschläge, und genau diesen Text liest ein Screenreader vor. Zwischen den Buchstaben eines Chips enthält die Fläche die Wörter des Chips. `labels.input` benennt sie (Standard `'Page text'`), und ein Fokus auf das Betrachterelement (`viewer.element.focus()`) fokussiert unmittelbar diese Fläche.
 
-`editable` lässt sich an einem laufenden Betrachter ändern:
-`setOptions({ editable: false })` schaltet das Schreiben ab und lässt die
-Seiten, wie sie sind. `viewer.editable` sagt, ob die Seiten jetzt Text
-annehmen.
+`editable` lässt sich zur Laufzeit umschalten: `setOptions({ editable: false })` schaltet das Bearbeiten ab und lässt die gerenderten Seiten unangetastet; `viewer.editable` zeigt den aktuellen Status.
 
-Der Betrachter ändert nichts am Text. Er sagt, was die Person getan hat, und
-die Seiten ändern sich, wenn der Host das nächste Dokument übergibt.
+Der Betrachter verändert Ihren Text nie selbst. Er meldet lediglich, welche Eingabe erfolgte – und die Seiten aktualisieren sich erst, sobald Ihre Host-Anwendung das nächste umbrochene Dokument übergibt.
 
 <table>
   <thead>
     <tr>
       <th>Feld</th>
-      <th>Was es enthält</th>
+      <th>Bedeutung</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>inputType</code></td>
-      <td>Der Name, den die Spezifikation Input Events der Änderung gibt: <code>insertText</code>, <code>insertReplacementText</code> (eine Rechtschreibkorrektur), <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertFromDrop</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> und ihre <code>Forward</code>-Zwillinge, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code> und was der Browser sonst schickt</td>
+      <td>Der Ereignistyp nach der Input-Events-Spezifikation: <code>insertText</code>, <code>insertReplacementText</code> (Rechtschreibkorrektur), <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertFromDrop</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> samt ihren <code>Forward</code>-Gegenstücken, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code> sowie weitere vom Browser gelieferte Typen</td>
     </tr>
     <tr>
       <td><code>range</code></td>
-      <td>Das Markdown, das die Änderung ersetzt: die Auswahl; vom Cursor aus die Einheit, die ein Löschen nimmt (ein Zeichen, ein Wort, die Zeile, wie die Seite sie umbricht); oder der Text, den eine Komposition bisher eingesetzt hat</td>
+      <td>Der zu ersetzende Bereich im Markdown: die aktuelle Auswahl; ausgehend vom Cursor die betroffene Löscheinheit (ein Zeichen, ein Wort oder die aktuelle Zeile, wie sie auf der Seite umbrochen ist); oder der bislang von einer Komposition eingesetzte Text</td>
     </tr>
     <tr>
       <td><code>text</code></td>
-      <td>Der getippte oder komponierte Text. Fehlt, wo die Änderung keinen bringt, und bei einem Einfügen oder Ablegen.</td>
+      <td>Der getippte oder komponierte Text; fehlt bei löschenden Aktionen sowie beim Einfügen oder Ablegen</td>
     </tr>
     <tr>
       <td><code>dataTransfer</code></td>
-      <td>Die Daten der Zwischenablage oder des Ziehens, bei einem Einfügen oder Ablegen. Lesen Sie sie im Listener: Der Browser leert sie danach.</td>
+      <td>Die Daten aus Zwischenablage oder Drag-and-Drop beim Einfügen beziehungsweise Ablegen. Lesen Sie diese sofort im Listener aus, da der Browser sie direkt danach leert.</td>
     </tr>
     <tr>
       <td><code>composing</code></td>
-      <td>Eine Komposition läuft, und dies ist einer ihrer Zustände, der vom nächsten ersetzt wird</td>
+      <td><code>true</code> während einer laufenden Komposition, deren Zwischenstand durch den nächsten ersetzt wird</td>
     </tr>
     <tr>
       <td><code>selection</code>, <code>pending</code></td>
-      <td>Die Auswahl, aus der der Bereich berechnet wurde, und ob es die eigene des Hosts war (siehe <a href="#ein-layout-das-langsamer-ist-als-eine-taste">Ein Layout, das langsamer ist als eine Taste</a>)</td>
+      <td>Die Auswahl, aus der <code>range</code> berechnet wurde, und ob sie als vorläufige Auswahl vom Host stammt (siehe <a href="#ein-layout-das-langsamer-ist-als-eine-taste">Ein Layout, das langsamer ist als eine Taste</a>)</td>
     </tr>
     <tr>
       <td><code>originalEvent</code></td>
-      <td>Das Ereignis des Browsers, wo es eines gibt</td>
+      <td>Das zugrundeliegende Browser-Ereignis, sofern vorhanden</td>
     </tr>
     <tr>
       <td><code>preventDefault()</code>, <code>defaultPrevented</code></td>
-      <td>Der Host lehnt die Änderung ab: Ein Ausschneiden lässt dann die Zwischenablage unberührt, und eine Komposition wird beendet</td>
+      <td>Die Host-Anwendung lehnt die Änderung ab: Ein Ausschneiden lässt die Zwischenablage unberührt, und eine laufende Komposition wird beendet</td>
     </tr>
   </tbody>
 </table>
 
-Das Ereignis hat die Form, die `applyEdit` annimmt, sodass ein Host es
-unverändert weitergibt.
+Das Ereignis entspricht exakt dem Eingabeformat von `applyEdit`, sodass Ihre Anwendung es ohne Umwandlung durchreichen kann.
 
 ### Die Tasten, die bearbeiten
 
@@ -753,36 +489,15 @@ unverändert weitergibt.
   </tbody>
 </table>
 
-Kein Browser schickt für Fett, Kursiv, Rückgängig und Wiederholen jeweils
-ein Eingabeereignis, auch nicht für eine Eingabetaste oder eine Rücktaste,
-bei der das Element nichts zu tun hat. Der Betrachter erkennt sie an den
-Tasten, sodass ein Host in jedem Browser dieselbe Liste von Änderungen hört.
+Kein Browser feuert für Fett, Kursiv, Rückgängig und Wiederholen konsistente Eingabeereignisse – und ebenso wenig für eine Eingabe- oder Rücktaste, wenn das zugrundeliegende DOM-Element dafür keinen Anlass sieht. Der Betrachter erkennt diese Kürzel direkt anhand der Tasten, sodass Ihre Host-Anwendung in allen Browsern denselben sauberen Ereignisstrom erhält.
 
 ### Kompositionen
 
-Eine IME, eine Tottaste und das Akzentmenü setzen Text in Schritten
-zusammen. Mit `composition: 'steps'` (dem Standard) kommt jeder Zustand als
-`edit` mit `composing: true` an: Der erste ersetzt die Auswahl, jeder
-spätere ersetzt, was der vorige gesetzt hat, und der letzte ist
-`insertFromComposition` mit `composing: false`. Die Seite zeigt den
-komponierten Text dort gesetzt, wo er stehen wird, unterstrichen. Mit
-`composition: 'commit'` wird nur das Ende gemeldet, als eine einzige
-Änderung, und bis dahin zeichnet der Betrachter den komponierten Text selbst
-am Cursor (das Element `.pv-composition`). Ein Host, der seinen Text mit
-anderen Schreibenden teilt, nimmt `'commit'`, damit ein halb komponiertes
-Wort sie nie erreicht. `composition` lässt sich an einem laufenden
-Betrachter ändern.
+IMEs, Tottasten und das Akzentmenü setzen Zeichen schrittweise zusammen. Bei `composition: 'steps'` (Standard) trifft jeder Zwischenschritt als `edit` mit `composing: true` ein: Der erste ersetzt die aktuelle Auswahl, jeder weitere ersetzt das Ergebnis des vorherigen, und der Abschluss erfolgt über `insertFromComposition` mit `composing: false`. Der komponierte Text erscheint dabei direkt an seiner endgültigen Position auf der gesetzten Seite, unterstrichen. Mit `composition: 'commit'` meldet der Betrachter hingegen erst das fertige Ergebnis als einzelne Änderung und blendet den Entwurf bis dahin selbst am Cursor ein (im Element `.pv-composition`). Teilt sich der Text mit weiteren Schreibenden, wählen Sie `'commit'`, damit halbfertige Kompositionen nie nach außen wandern. `composition` lässt sich auch im laufenden Betrieb ändern.
 
 ### Die Zwischenablage
 
-Kopieren und Ausschneiden schreiben die Auswahl so, wie sie sich liest
-(`text/plain`), und als Markdown (`text/markdown`). Die Option `copyText`
-des Betrachters ersetzt den reinen Text. Ein Ausschneiden wird zuerst als
-`deleteByCut` gemeldet; ein Host, der es ablehnt, lässt die Zwischenablage,
-wie sie war. Ein Einfügen kommt als `insertFromPaste` mit dem
-`dataTransfer` der Zwischenablage an. Text, der von einer Seite von Postext
-kopiert wurde, bringt sein Markdown mit, sodass ein Host ihn mit seinen
-Auszeichnungen einfügen kann:
+Kopieren und Ausschneiden legen die Auswahl sowohl als reinen Lesetext (`text/plain`) als auch als Markdown (`text/markdown`) in der Zwischenablage ab; über die Option `copyText` lässt sich der reine Text bei Bedarf anpassen. Ein Ausschneiden feuert zunächst `deleteByCut` – lehnt der Host ab, bleibt die Zwischenablage unverändert. Einfügen trifft als `insertFromPaste` samt `dataTransfer` ein. Text, der von einer Postext-Seite kopiert wurde, bringt sein Markdown bereits mit, sodass Sie ihn mitsamt Formatierungen übernehmen können:
 
 ```js
 viewer.on('edit', (e) => {
@@ -796,20 +511,13 @@ viewer.on('edit', (e) => {
 
 ### Ein Layout, das langsamer ist als eine Taste
 
-Ein Host, dessen Layout auf einem Worker läuft, hat die Änderung schon auf
-seinen Text angewendet, bevor die Seiten sie zeigen. Das sagt er dem
-Betrachter mit `setPendingSelection(selection)`, der Auswahl in seinem
-eigenen Text. Bis zum nächsten `setDocument` (oder
-`setPendingSelection(null)`):
+Läuft Ihr Satz im Hintergrund-Worker, wendet der Host eine Bearbeitung bereits auf sein Markdown an, bevor die neuen Seiten gerendert zurückkehren. Mit `setPendingSelection(selection)` teilen Sie dem Betrachter diese vorläufige Auswahl in Ihrem bereits aktualisierten Text mit. Bis zum nächsten `setDocument` (oder `setPendingSelection(null)`):
 
-- werden Änderungen gegen diese Auswahl gemeldet, mit `pending: true`;
-- trägt ein Löschen ohne Auswahl nur den Cursor, da sich die Einheit aus
-  Seiten, die hinterherhinken, nicht ablesen lässt, und `applyEdit` nimmt
-  die Einheit aus dem Text;
-- warten die Tasten, die den Cursor bewegen, auf die Seiten, auf denen sie
-  ihn bewegen.
+- werden weitere Eingaben bereits gegen diese vorläufige Auswahl gemeldet (`pending: true`);
+- übermittelt eine löschende Taste ohne Auswahl nur die Cursor-Position, da die exakte Einheit nicht mehr zuverlässig aus veralteten Seiten gelesen werden kann – `applyEdit` bestimmt die Einheit dann direkt aus dem Text;
+- warten Cursor-Bewegungstasten kurz auf die aktualisierten Seiten, auf denen sie den Cursor verschieben sollen.
 
-So behalten schnell hintereinander getippte Tasten ihre Reihenfolge.
+So behalten selbst schnell hintereinander getippte Tasten stets ihre exakte Reihenfolge.
 
 ```js
 import { createLayoutWorker } from 'postext/worker';
@@ -835,12 +543,7 @@ viewer.on('edit', async (e) => {
 });
 ```
 
-Ein Host, dessen Layout innerhalb derselben Task antwortet (`buildDocument`
-auf der Seite), braucht `setPendingSelection` nicht. Der `tapesKey` lässt
-den Worker jeden Build vom vorigen aus beginnen; siehe [Bücher
-laden](/de/docs/integration-books#layout-in-einem-worker). Wie ein neues
-Dokument die Seiten ohne leeren Frame ersetzt, steht beim
-[Seitenbetrachter](/de/docs/integration-viewer#ein-neues-layout).
+Berechnet Ihre Anwendung das Layout synchron innerhalb derselben Task (`buildDocument` im Hauptthread), ist `setPendingSelection` nicht nötig. Mit demselben `tapesKey` baut der Worker inkrementell auf dem vorigen Umbruch auf (siehe [Bücher laden](/de/docs/integration-books#layout-in-einem-worker)). Wie ein neues Dokument die Seiten ohne leeren Zwischen-Frame austauscht, lesen Sie im Leitfaden zum [Seitenbetrachter](/de/docs/integration-viewer#ein-neues-layout).
 
 ## Änderungen ins Markdown: `applyEdit`
 
@@ -851,75 +554,64 @@ const done = applyEdit(markdown, edit, options);
 // done: { markdown, selection, edits, map }, oder null
 ```
 
-`applyEdit(markdown, edit, options?)` schreibt eine Änderung so ins
-Markdown, wie es eine Textverarbeitung täte. Es ist eine reine Funktion auf
-Strings und braucht weder Betrachter noch Browser. Es antwortet mit:
+`applyEdit(markdown, edit, options?)` schreibt eine Bearbeitungsabsicht so ins Markdown, wie man es von einer Textverarbeitung erwartet. Als reine Funktion auf Strings kommt sie ganz ohne Betrachter oder Browser aus und liefert zurück:
 
-- `markdown`, dem Text nach der Änderung;
-- `selection`, `{ anchor, focus, affinity }`, wo der Cursor danach steht,
-  so wie `caret` von `setDocument` ihn annimmt;
-- `edits`, der Änderung als Ersetzungen im Text davor, in Reihenfolge;
-- `map`, das mit `mapOffset` aus `postext/annotate` jeden anderen Offset
-  des alten Textes in den neuen umrechnet
-  ([Anker und Änderungen](/de/docs/integration-anchors)).
+- `markdown`: der aktualisierte Markdown-Text;
+- `selection`: `{ anchor, focus, affinity }` als neue Cursor-Position, passend für das Feld `caret` von `setDocument`;
+- `edits`: eine geordnete Liste der Ersetzungen im bisherigen Text;
+- `map`: eine Offset-Zuordnung, über die `mapOffset` aus `postext/annotate` alle übrigen Offsets aus dem alten Text in den neuen überführt ([Anker und Änderungen](/de/docs/integration-anchors)).
 
-Es antwortet mit null, wenn die Änderung nichts ändert: eine Rücktaste am
-Anfang des Textes, eine Eingabe, die keine Änderung des Textes ist
-(`historyUndo`, `historyRedo`).
+Ändert der Schritt nichts (etwa eine Rücktaste am Textanfang oder nicht textändernde Ereignisse wie `historyUndo` und `historyRedo`), gibt `applyEdit` `null` zurück.
 
-`edit` ist `{ inputType, range, text?, dataTransfer? }`, die Form des
-Ereignisses des Betrachters. Eine eigene Schaltfläche des Hosts schickt
-dasselbe:
+`edit` erwartet `{ inputType, range, text?, dataTransfer? }` – exakt das Format des Betrachter-Ereignisses. Auch eigene Werkzeugleisten-Schaltflächen Ihres Hosts rufen dieselbe Funktion auf:
 `applyEdit(markdown, { inputType: 'formatBold', range: { start: 40, end: 52 } })`.
 
 <table>
   <thead>
     <tr>
       <th>Option</th>
-      <th>Was sie tut</th>
+      <th>Wirkung</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>syntax</code></td>
-      <td><code>'text'</code> (der Standard): Getippter und eingefügter Text besteht aus den Zeichen, aus denen er gemacht ist, maskiert überall dort, wo Markdown sie als Syntax lesen würde. <code>'markdown'</code>: so in die Datei geschrieben, wie er kommt, für Schreibende, die die Syntax selbst tippen.</td>
+      <td><code>'text'</code> (Standard): Getippter und eingefügter Text wird wörtlich übernommen und an jeder Stelle maskiert, die Markdown sonst als Auszeichnung deuten würde. <code>'markdown'</code>: Schreibt Rohtext unverändert in die Datei, gedacht für Schreibende, die Syntax direkt eintippen.</td>
     </tr>
     <tr>
       <td><code>parse</code></td>
-      <td>Wie das Layout des Hosts das Markdown liest, wo es von den Standardwerten abweicht (<code>fences</code>, <code>indentedCode</code>, <code>scores</code>, <code>plusUnderline</code>). Das Bearbeitungslayout wird immer vorausgesetzt.</td>
+      <td>Parser-Einstellungen Ihres Layouts, soweit sie vom Standard abweichen (<code>fences</code>, <code>indentedCode</code>, <code>scores</code>, <code>plusUnderline</code>). Das Bearbeitungslayout wird dabei stets vorausgesetzt.</td>
     </tr>
   </tbody>
 </table>
 
-`applyEdit` liest den Text mit dem eigenen Parser der Engine und prüft
-jedes Ergebnis, indem es es zurückliest, sodass die Blöcke nach einer
-Änderung die sind, die eine Person erwartet.
+Intern nutzt `applyEdit` den echten Parser der Postext-Engine und liest jedes Ergebnis zur Gegenprobe erneut ein, sodass die Blockstruktur nach jeder Eingabe exakt den Erwartungen beim Schreiben entspricht.
 
 ### Eingabetaste und Zeilenumbruch
 
 <table>
   <thead>
     <tr>
-      <th>Wo der Cursor steht</th>
-      <th>Was die Eingabetaste tut</th>
+      <th>Position des Cursors</th>
+      <th>Wirkung der Eingabetaste</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>In einem Absatz</td>
-      <td>Teilt ihn in zwei; an seinem Ende öffnet sie einen leeren Absatz</td>
+      <td>Teilt den Absatz in zwei; am Absatzende entsteht ein neuer leerer Absatz</td>
     </tr>
     <tr>
       <td>In einer Überschrift</td>
-      <td>Die Überschrift behält, was vor dem Cursor steht; den Rest nimmt ein Absatz</td>
+      <td>Der Teil vor dem Cursor bleibt Überschrift; der Rest wird zum nachfolgenden Absatz</td>
     </tr>
     <tr>
       <td>In einem Listenpunkt</td>
-      <td>Öffnet den nächsten Punkt, nummeriert; ein leerer Punkt verlässt die Liste</td>
+      <td>Beginnt den nächsten Listenpunkt (bei nummerierten Listen fortlaufend); auf einem leeren Punkt wird die Liste verlassen</td>
     </tr>
     <tr>
       <td>In einem Zitat</td>
-      <td>Teilt es in zwei; ein leeres wird zum Absatz</td>
+      <td>Teilt das Zitat in zwei; eine leere Zitatzeile wird zu einem normalen Absatz</td>
     </tr>
     <tr>
       <td>Im letzten, leeren Absatz eines Kastens</td>
@@ -927,119 +619,75 @@ jedes Ergebnis, indem es es zurückliest, sodass die Blöcke nach einer
     </tr>
     <tr>
       <td>In einem Codelisting</td>
-      <td>Fügt eine Zeile hinzu</td>
+      <td>Fügt eine neue Zeile ein</td>
     </tr>
     <tr>
       <td>Zwischen den Buchstaben eines Chips</td>
-      <td>Öffnet einen Absatz nach dem Chip</td>
+      <td>Öffnet einen neuen Absatz hinter dem Chip</td>
     </tr>
     <tr>
-      <td>In einem Wort des Wortkastens einer Übung</td>
-      <td>Nichts</td>
+      <td>In einem Wort im Wortkasten einer Übung</td>
+      <td>Keine Aktion</td>
     </tr>
   </tbody>
 </table>
 
-Leerzeichen, die nach der Eingabetaste den neuen Block eröffnen würden,
-fallen weg, wie es eine Einrückung täte. Die Eingabetaste am ersten
-Buchstaben eines Absatzes, der mit einer Indexmarke beginnt, setzt den
-leeren Absatz vor die Marke.
+Leerzeichen, die nach dem Umbruch am Beginn des neuen Blocks stünden, entfallen analog zu den Einrückungsregeln. Drückt man am ersten Buchstaben eines Absatzes mit führender Indexmarke die Eingabetaste, landet der neue leere Absatz vor dieser Marke.
 
-Umschalt + Eingabetaste (`insertLineBreak`) ist ein Umbruch, der im Block
-bleibt: ein umgekehrter Schrägstrich am Zeilenende in einem Absatz oder
-einem Zitat, zwei umgekehrte Schrägstriche und ein Leerzeichen in einer
-Überschrift oder einem Listenpunkt (die eine Zeile der Datei sind), eine
-Zeile in einem Listing. Der Cursor steht danach, sodass das nächste
-Leerzeichen das erste Zeichen der neuen Zeile ist.
+Umschalt + Eingabetaste (`insertLineBreak`) erzeugt einen harten Umbruch innerhalb desselben Blocks: einen Backslash am Zeilenende in Absätzen und Zitaten, zwei Backslashes samt Leerzeichen in einzeiligen Blöcken wie Überschriften und Listenpunkten sowie einen rohen Zeilenumbruch in Codelistings. Der Cursor steht danach genau hinter dem Umbruch, sodass ein folgendes Leerzeichen sauber als erstes Zeichen der neuen Zeile beginnt.
 
 ### Eingabetaste in einem Gedicht
 
-In einem Gedicht, das Zeile für Zeile gesetzt wird (`:::verse`), schreibt
-`applyEdit` die Tasten so, wie es [Leere Zeilen eines
-Gedichts](#leere-zeilen-eines-gedichts) beschreibt:
+Innerhalb eines zeilenweise gesetzten Gedichts (`:::verse`) setzt `applyEdit` die in [Leere Zeilen eines Gedichts](#leere-zeilen-eines-gedichts) beschriebenen Regeln exakt um:
 
-- Die Eingabetaste schreibt einen Zeilenumbruch am Cursor, mit einem
-  Backslash davor am Anfang einer Zeile oder auf einer leeren Zeile und
-  danach am Ende einer Zeile. Am Anfang einer Zeile kommt die neue leere
-  Zeile vor Einzug und Stufe der Zeile, die diese behält. In einer Zeile
-  fallen die Leerzeichen nach dem Cursor weg.
-- Eine zweite Eingabetaste auf der leeren letzten Zeile einer Strophe
-  setzt eine Leerzeile davor: Die leere Zeile beginnt die nächste Strophe.
-- Eine dritte auf der leeren Zeile, die allein die letzte Strophe des
-  Gedichts bildet, nimmt diese Strophe weg und öffnet einen leeren Absatz
-  nach dem Gedicht. Ist sie die einzige Zeile des Gedichts, tritt ein
-  leerer Absatz an seine Stelle.
-- Umschalt + Eingabetaste schreibt nur die Zeile, auch auf einer leeren
-  letzten Zeile.
-- Die Rücktaste am Anfang einer Zeile nimmt den Zeilenumbruch, mit dem
-  Backslash, der die Zeile davor beendete, und mit Einzug und Stufe der
-  Zeile; auf einer leeren Zeile nimmt sie die Zeile. Am Anfang einer
-  Strophe nimmt sie die Leerzeile und fügt die Strophe an die vorige,
-  deren Zeilen bleiben, wie sie sind. Entf am Ende einer Strophe fügt die
-  nächste an. Keine der beiden Tasten geht über die Zäune des Gedichts
-  hinaus.
+- Die Eingabetaste fügt einen Zeilenumbruch am Cursor ein – mit einem Backslash davor am Zeilenanfang oder auf einer leeren Zeile und einem danach am Zeilenende. Am Zeilenanfang erscheint die neue leere Zeile vor Einzug und Stufe der bisherigen Zeile, die ihre Ausrichtung behält; mitten in einer Zeile fallen überzählige Leerzeichen nach dem Cursor weg.
+- Eine zweite Eingabetaste auf der leeren Schlusszeile einer Strophe fügt eine Leerzeile davor ein: Die Leerzeile eröffnet damit die nächste Strophe.
+- Eine dritte Eingabetaste auf dieser nun allein stehenden leeren Schlussstrophe entfernt sie und öffnet einen leeren Absatz hinter dem Gedicht (oder ersetzt das gesamte Gedicht, falls es seine einzige Zeile war).
+- Umschalt + Eingabetaste fügt stets eine einfache Verszeile ein – selbst auf einer leeren Schlusszeile.
+- Die Rücktaste am Zeilenanfang entfernt den vorangehenden Zeilenumbruch samt eventuellem schließenden Backslash der Zeile darüber sowie Einzug und Stufe der aktuellen Zeile; auf einer leeren Zeile löscht sie diese Zeile. Am Strophenanfang entfernt sie die trennende Leerzeile und verschmilzt die Strophe unverändert mit der vorherigen; Entf am Strophenende zieht die nächste Strophe heran. Keine der beiden Tasten löscht über die Zäune des Gedichts hinaus.
 
 ### Löschen
 
-Ein Löschen entfernt seinen Bereich, lässt die Auszeichnungen um ihn herum
-geschlossen und fügt den Rest seines letzten Blocks an seinen ersten. Ein
-Bereich, der nur der Cursor ist (der Text eines Hosts, der den Seiten
-voraus ist), nimmt die Einheit, die die Eingabe nennt, aus dem Text: ein
-Zeichen, wie eine Person sie zählt, ein Wort mit den Leerzeichen zwischen
-ihm und dem Cursor, oder bis zu einem Umbruch oder zum Rand des Blocks.
+Eine Löschoperation entfernt den gewählten Bereich, schließt umgebende Auszeichnungen sauber ab und führt den Rest des Endblocks mit dem Startblock zusammen. Bei einem zusammengefallenen Bereich ohne Auswahl (etwa während `pending: true`) ermittelt `applyEdit` die im `inputType` benannte Einheit direkt aus dem Markdown: ein vom Menschen wahrgenommenes Graphem-Cluster, ein Wort samt Zwischenräumen zum Cursor oder den Bereich bis zum Zeilenumbruch beziehungsweise Blockrand.
 
-Am Anfang eines Blocks macht eine Rücktaste, die keinen Text nimmt, zuerst
-aus einem Listenpunkt, einer Überschrift oder einem Zitat einen Absatz und
-fügt den Absatz dann an den Textblock davor. Entf am Ende eines Blocks
-fügt den nächsten an. Eingabetaste und dann Rücktaste am Ende des letzten
-Absatzes eines Kastens lassen den schließenden Zaun unter dem Text.
+Ohne Auswahl am Beginn eines Blocks wandelt die Rücktaste zunächst Listenpunkte, Überschriften oder Zitate in einen gewöhnlichen Absatz um und fügt ihn beim nächsten Tastendruck an den vorangehenden Textblock an. Entf am Blockende zieht den nachfolgenden Block heran. Eingabetaste gefolgt von Rücktaste am Ende des letzten Absatzes in einem Kasten belässt den schließenden Zaun sauber unter dem Text.
 
 ### Formate und eingefügter Text
 
-`formatBold` und `formatItalic` legen die Auszeichnung auf den Bereich,
-oder nehmen sie weg, wenn der ganze Bereich sie hat. Ein Einfügen ist
-reiner Text, es sei denn, `{ syntax: 'markdown' }` sagt, dass der Text
-Markdown ist; jedes Zeilenende eines eingefügten Textes ist eine
-Eingabetaste, und ein langer Text, der zwischen zwei Absätzen eingefügt
-wird, kommt als Absätze hinein.
+`formatBold` und `formatItalic` legen die Auszeichnung auf die Auswahl – oder entfernen sie wieder, sobald der gesamte Bereich bereits entsprechend formatiert ist. Eingefügter Text wird standardmäßig als reiner Text maskiert, sofern `{ syntax: 'markdown' }` nicht ausdrücklich Markdown übernimmt; Zeilenwechsel innerhalb des eingefügten Texts wirken wie Eingabetasten, und mehrzeilige Einfügungen zwischen zwei Absätzen entstehen als eigenständige Absätze.
 
 ### Maskierungen
 
-Mit `syntax: 'text'` schreibt `applyEdit` das Getippte so, dass es sich als
-genau dieser Text liest: Ein getipptes Sternchen ist ein Sternchen auf der
-Seite, und eine Zeile, die mit `#` oder `1.` beginnt, bleibt ein Absatz. Ein
-umgekehrter Schrägstrich kommt nur dort vor ein Zeichen, wo die Engine an
-dieser Stelle Auszeichnung lesen würde, und das Ergebnis wird zur Prüfung
-zurückgelesen.
+Unter der Voreinstellung `syntax: 'text'` sorgt `applyEdit` für echtes WYSIWYG-Verhalten: Ein getipptes Sternchen erscheint als Sternchen auf der Seite, und eine Zeile mit `# ` oder `1. ` am Anfang bleibt ein normaler Absatz. Backslashes setzt `applyEdit` ausschließlich dort, wo der Engine-Parser sonst Auszeichnung erkennen würde, und verifiziert das Ergebnis per erneutem Parsen:
 
 <table>
   <thead>
     <tr>
       <th>Getippt</th>
-      <th>Geschrieben</th>
+      <th>Ins Markdown geschrieben</th>
       <th>Warum</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>*b*</code> in einer Zeile</td>
+      <td><code>*b*</code> innerhalb einer Zeile</td>
       <td><code>{'\\*b\\*'}</code></td>
-      <td>Wäre kursiv</td>
+      <td>Würde sonst als kursiv geparst</td>
     </tr>
     <tr>
       <td><code>[a](b)</code></td>
       <td><code>{'\\[a\\](b)'}</code></td>
-      <td>Wäre ein Link; eine maskierte Klammer öffnet nichts</td>
+      <td>Würde sonst als Link geparst; eine maskierte Klammer öffnet keinen Link</td>
     </tr>
     <tr>
-      <td><code># x</code>, <code>- x</code>, <code>&gt; x</code> am Anfang eines Absatzes</td>
+      <td><code># x</code>, <code>- x</code>, <code>&gt; x</code> am Absatzanfang</td>
       <td><code>{'\\# x'}</code>, <code>{'\\- x'}</code>, <code>{'\\> x'}</code></td>
-      <td>Wäre eine Überschrift, ein Listenpunkt, ein Zitat</td>
+      <td>Würde sonst eine Überschrift, einen Listenpunkt oder ein Zitat beginnen</td>
     </tr>
     <tr>
-      <td><code>1. x</code> am Anfang eines Absatzes</td>
+      <td><code>1. x</code> am Absatzanfang</td>
       <td><code>{'1\\. x'}</code></td>
-      <td>Wäre ein nummerierter Punkt</td>
+      <td>Würde sonst einen nummerierten Listenpunkt beginnen</td>
     </tr>
     <tr>
       <td><code>:index[x]</code></td>
@@ -1049,103 +697,50 @@ zurückgelesen.
     <tr>
       <td><code>![x](y)</code></td>
       <td><code>{'!\\[x\\](y)'}</code></td>
-      <td>Wäre ein Bild</td>
+      <td>Würde sonst als Bild geparst</td>
     </tr>
     <tr>
-      <td>Ein umgekehrter Schrägstrich am Ende eines Absatzes</td>
-      <td><code>{'end\\\\\\'}</code>, wenn ein Absatz folgt</td>
-      <td>Das Paar ist der umgekehrte Schrägstrich, und der dritte sagt, dass er kein Umbruch ist</td>
+      <td>Ein Backslash am Absatzende</td>
+      <td><code>{'end\\\\\\'}</code>, wenn ein weiterer Absatz folgt</td>
+      <td>Das Paar steht für den wörtlichen Backslash, der dritte verhindert einen harten Umbruch</td>
     </tr>
   </tbody>
 </table>
 
-Die umgekehrten Schrägstriche neben dem Cursor werden neu geschrieben, wenn
-sich ändert, was ihnen folgt: Ein Buchstabe, der nach `end\\\` getippt wird,
-hinterlässt `end\a`, und ein Löschen, das eine Auszeichnung bis an einen
-umgekehrten Schrägstrich heranbringt, verdoppelt ihn. `escapeText(text)`
-schreibt auf diese Weise ein Stück einer Zeile und `escapeLine(text)` einen
-eigenen Absatz, für einen Host, der Markdown selbst zusammensetzt. Die
-Regeln, die die Engine liest, stehen im
-[Dokumentformat](/de/docs/document-format#konventionen-beim-schreiben); die
-Maskierungen von Klammern, dem Doppelpunkt einer Direktive, dem
-Bildzeichen und dem umgekehrten Schrägstrich werden ab postext 1.106
-gelesen.
+Benachbarte Maskierungen passen sich automatisch an, sobald sich Zeichen daneben ändern: Tippt jemand `a` hinter `end\\\`, vereinfacht sich dies zu `end\a`; umgekehrt verdoppelt eine Löschung, die Markup direkt neben einen Backslash schiebt, diesen automatisch. Baut Ihr Host Markdown direkt zusammen, stehen mit `escapeText(text)` (für Inline-Spannen) und `escapeLine(text)` (für ganze Absätze) die passenden Hilfsfunktionen bereit. Die vollständige Maskierungsgrammatik der Engine beschreibt das [Dokumentformat](/de/docs/document-format#konventionen-beim-schreiben); das Maskieren von Klammern, Direktiven-Doppelpunkten, Ausrufezeichen vor Bildern und Backslashes unterstützt die Engine seit postext 1.106.
 
 ### Chips und die Wörter eines Wortkastens
 
-Zwischen den Buchstaben eines Chips (`:chip[…]`) und eines Worts im
-Wortkasten einer Übung (`::bank[…]`) kommt Text am Cursor in die Klammern
-und Buchstabe für Buchstabe aus ihnen heraus.
+Innerhalb von `:chip[…]` und den Einträgen eines Wortkastens (`::bank[…]`) fließen alle Bearbeitungen nahtlos Zeichen für Zeichen innerhalb der eckigen Klammern:
 
-- Ein getippter, eingefügter oder komponierter Buchstabe kommt am Cursor
-  hinein, maskiert wie in einem Absatz (auch eine schließende Klammer). Ein
-  eingefügter Text aus mehreren Zeilen kommt als eine Zeile hinein, jedes
-  Zeilenende ein Leerzeichen.
-- Text, der über ausgewählte Buchstaben getippt wird, nimmt ihren Platz in
-  einer einzigen Änderung ein, sodass ein Chip, dessen Buchstaben alle
-  ausgewählt sind, seinen Kasten und seinen Stil behält.
-- Der Rand des Kastens eines Chips ist kein Zeichen. Eine Rücktaste direkt
-  hinter dem Kasten nimmt den letzten Buchstaben des Chips, eine an seinem
-  ersten Buchstaben nimmt, was vor dem Kasten steht; Entf dasselbe in die
-  andere Richtung. Ein Chip geht mit seinem letzten Buchstaben, samt
-  Klammern und Attributen.
-- Die Wörter eines Wortkastens stehen für sich. Ein Löschen am Anfang eines
-  Worts nimmt nichts; ein Wort geht mit seinem letzten Buchstaben, und der
-  Strich daneben mit ihm. Ein in einem Wortkasten getippter Strich ist ein
-  Strich: Aus dem Wort werden zwei.
-- `formatBold` und `formatItalic` tun bei einer Auswahl innerhalb eines
-  Chips nichts, und bei einer, die den Kasten überquert, nehmen sie den
-  ganzen Chip.
+- Getippte, eingefügte oder komponierte Zeichen landen am Cursor mit der üblichen Maskierung (einschließlich schließender Klammern). Mehrzeilige Einfügungen werden zu einer einzigen Zeile mit Leerzeichen statt Umbrüchen geglättet.
+- Das Überschreiben ausgewählter Zeichen ersetzt sie in einem Schritt – wer alle Buchstaben eines Chips markiert und neu tippt, behält also Kasten und Stil des Chips.
+- Die Ränder eines Chips sind keine eigenen Zeichen: Die Rücktaste direkt hinter dem Kasten löscht den letzten Buchstaben des Chips, am ersten Buchstaben löscht sie das Zeichen vor dem Kasten; Entf verhält sich spiegelbildlich. Mit dem letzten verbliebenen Buchstaben verschwindet der gesamte Chip samt Klammern und Attributen.
+- Einträge eines Wortkastens bleiben voneinander isoliert: Löschen am Wortanfang bewirkt nichts, mit dem letzten Buchstaben eines Worts verschwindet auch der zugehörige Trennstrich, und das Tippen von `|` innerhalb eines Wortkastens teilt den Eintrag in zwei Wörter.
+- `formatBold` und `formatItalic` tun bei einer Auswahl rein innerhalb eines Chips nichts und umschließen bei grenzüberschreitender Auswahl den gesamten Chip.
 
 ### Grenzen
 
-- Eine Rücktaste entfernt kein Bild, keine Tabelle und keine Formel, die
-  zwischen zwei Absätzen steht. Ein Host entfernt den Block über seine
-  eigenen Bedienelemente.
-- Ein umgekehrter Schrägstrich direkt vor einem weichen Zeilenende
-  innerhalb eines Absatzes ist ein harter Umbruch. In einem Titel, einer
-  Bildunterschrift oder einer Zelle ist `\\` der Umbruch, wo immer es
-  steht, sodass dort ein umgekehrter Schrägstrich vor einer Auszeichnung
-  nicht als Text geschrieben werden kann.
-- Andere Formate als Fett und Kursiv schreibt der Host selbst, mit eigenen
-  Änderungen des Markdowns.
+- Die Rücktaste löscht weder Bilder noch Tabellen oder Formelblöcke zwischen zwei Absätzen; solche Ressourcenblöcke entfernt die Host-Anwendung über ihre eigenen Bedienelemente.
+- Ein Backslash unmittelbar vor einem weichen Zeilenende im Absatz wirkt als harter Umbruch. In Titeln, Bildunterschriften und Tabellenzellen fungiert `\\` an jeder Stelle als Umbruch, sodass dort kein wörtlicher Backslash direkt vor einer Auszeichnung stehen kann.
+- Andere Formatierungen als Fett und Kursiv setzt der Host über eigene Markdown-Änderungen um.
 
 ## Der Seiteneditor
 
-`createPageEditor` aus `postext-viewer/editor` und `<PageEditor>` aus
-`postext-viewer/editor/react` führen die Schleife dieser Seite für einen
-Host aus, der Markdown führt: ein Betrachter mit `editable`, ein
-Layout-Worker, `applyEdit`, ein Verlauf zum Rückgängigmachen und vorab
-gesetzte Tasten. Ihre Optionen, Ereignisse und Methoden, das Speichern und
-die gemessenen Zeiten stehen unter [Der
-Seiteneditor](/de/docs/integration-page-editor).
+Für Hosts, die ihre Dokumente als Markdown führen, bündeln `createPageEditor` aus `postext-viewer/editor` und `<PageEditor>` aus `postext-viewer/editor/react` den gesamten Ablauf dieser Seite in einer komfortablen High-Level-API: bearbeitbarer Betrachter, Layout-Worker, `applyEdit`, Rückgängig-Verlauf und vorab berechnete Tastenreaktionen. Sämtliche Optionen, Ereignisse, Methoden, Speicherabläufe und gemessene Latenzwerte finden Sie unter [Der Seiteneditor](/de/docs/integration-page-editor).
 
 ## Was beim Host bleibt
 
-Wie im Rest der [Integrations-API](/de/docs/integration) liefert Postext die
-Mechanik und führt keine Datensätze.
+Wie im gesamten Rest der [Integrations-API](/de/docs/integration) stellt Postext die Satz- und Bearbeitungsmechanik bereit, belässt die Anwendungsdaten aber vollständig beim Host:
 
-- **Das Dokument.** Der Betrachter ändert den Text nie. Auch der
-  Seiteneditor hält nur das Markdown, das der Host ihm gegeben hat, und
-  meldet jede Änderung.
-- **Wer bearbeiten darf, und was.** Rollen gibt es hier nicht. Ein Host
-  lehnt eine Änderung mit `preventDefault()` ab (in `onEdit` des
-  Seiteneditors oder beim `edit` des Betrachters) und schaltet das
-  Schreiben für einen Leser mit `setOptions({ editable: false })` aus.
-- **Rückgängig.** `historyUndo` und `historyRedo` sind Änderungen wie die
-  anderen. Der Seiteneditor beantwortet sie aus seinem eigenen Verlauf; ein
-  Host mit eigenem Modell beantwortet sie aus dem Verlauf dieses Modells.
-- **Vorschläge, Kommentare, Speichern.** Ein gestrichenes Wort, eine Notiz
-  am Rand und eine nachverfolgte Änderung sind
-  [Zeichen](/de/docs/integration-marks), die der Host aus seinen eigenen
-  Datensätzen zeichnet.
+- **Hoheit über das Dokument:** Der Betrachter verändert niemals Ihre Quellen. Selbst der Seiteneditor hält lediglich das übergebene Markdown und meldet jede Bearbeitung zurück.
+- **Berechtigungen und Schreibschutz:** Ein eingebautes Rollensystem gibt es nicht. Lehnen Sie unerwünschte Aktionen per `preventDefault()` ab (in `onEdit` des Seiteneditors oder im `edit`-Listener des Betrachters) oder schalten Sie das Schreiben für Lesende über `setOptions({ editable: false })` ab.
+- **Rückgängig und Wiederholen:** `historyUndo` und `historyRedo` treffen als reguläre `edit`-Ereignisse ein. Der Seiteneditor bedient sie aus seinem eigenen Verlauf; Hosts mit eigenem Datenmodell verknüpfen sie mit ihrem eigenen Verlaufsspeicher.
+- **Kommentare, Änderungsvorschläge, Speichern:** Durchgestrichene Wörter, Randnotizen und nachverfolgte Änderungen sind [Zeichen](/de/docs/integration-marks), die Ihre Anwendung aus ihren eigenen Datensätzen heraus auf die Seite zeichnet.
 
 ## Ein Baum oder ein gemeinsames Dokument als Modell
 
-Ein Host, dessen Dokument ein Baum aus Knoten ist oder aus Zeilen einer
-Datenbank besteht, behält es. Er schreibt das Markdown aus dem Modell, merkt
-sich, wo darin der Text jedes Knotens beginnt, und liest jedes `edit` über
-diese Tabelle zurück:
+Verwaltet Ihre Anwendung einen strukturierten Knotenbaum oder Datenbankzeilen, bleibt dieses Modell führend. Sie serialisieren es zu Markdown, merken sich die Start-Offsets jedes Knotens und übersetzen jedes `edit`-Ereignis zurück in Modelloperationen:
 
 ```js
 viewer.on('edit', (e) => {
@@ -1158,20 +753,9 @@ viewer.on('edit', (e) => {
 });
 ```
 
-Innerhalb eines Knotens, dessen Text Inline-Markdown ist, erledigt
-`applyEdit` auf dem Text dieses Knotens das Maskieren, die Formate und die
-Einheit eines Löschens. Nehmen Sie `composition: 'commit'`, damit jedes
-komponierte Wort eine Operation ist.
+Innerhalb eines Knotens mit Inline-Markdown übernimmt `applyEdit` auf dem Knotentext automatisch das Maskieren, die Formatierungen und die korrekte Löscheinheit. Setzen Sie dort am besten `composition: 'commit'`, damit jede fertig komponierte Eingabe genau eine Modelloperation erzeugt.
 
-Bei einem Dokument, an dem mehrere schreiben (ein CRDT, Operational
-Transformation), bleibt das gemeinsame Dokument die Wahrheit, und der
-Seiteneditor ist seine Ansicht. Lokale Änderungen gehen von `change` hinaus
-oder von `onEdit`, wenn der Host sie selbst anwendet. Fremde Änderungen
-kommen mit `setMarkdown(next, { history: 'keep' })` herein, das den lokalen
-Cursor über die Änderung hinwegträgt. Jedes `change` hat eine `map`: Die
-Cursor der anderen Schreibenden folgen also mit `mapOffset`, und eine
-[Ebene des Hosts](/de/docs/integration-viewer#ebenen-des-hosts) zeichnet sie
-mit `caretRect`.
+Bei kollaborativen Dokumenten (über CRDTs oder Operational Transformation) bleibt das gemeinsame Dokument die maßgebliche Quelle und der Seiteneditor dessen Ansicht. Lokale Änderungen fließen über `change` hinaus – oder über `onEdit`, falls Ihr Host sie selbst anwendet. Eingehende Änderungen anderer Schreibender übernehmen Sie über `setMarkdown(next, { history: 'keep' })`, wodurch der lokale Cursor sauber mitwandert. Da jedes `change`-Ereignis zudem eine `map` liefert, führen Sie die Schreibmarken der Mitautorinnen und Mitautoren mit `mapOffset` nach und zeichnen sie über eine [Ebene des Hosts](/de/docs/integration-viewer#ebenen-des-hosts) mit `caretRect`.
 
 ## Browser
 
@@ -1179,43 +763,35 @@ mit `caretRect`.
   <thead>
     <tr>
       <th>Browser</th>
-      <th>Die Fläche</th>
-      <th>Was anders ist</th>
+      <th>Eingabefläche</th>
+      <th>Besonderheiten</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Chrome und Edge, ab 121</td>
-      <td>Ein <code>EditContext</code>: kein bearbeitbares Element auf der Seite</td>
-      <td>Text kommt aus dem Kontext, ohne Eingabeereignis; der Betrachter sagt dem Browser, wo der Cursor und der komponierte Text stehen, für das Fenster der IME.</td>
+      <td>Chrome und Edge, ab Version 121</td>
+      <td>Ein <code>EditContext</code>: kein bearbeitbares DOM-Element auf der Seite</td>
+      <td>Texteingaben treffen direkt über den Kontext ohne DOM-Eingabeereignis ein; der Betrachter meldet dem Browser die exakte Lage von Cursor und komponiertem Text für das IME-Fenster.</td>
     </tr>
     <tr>
       <td>Firefox</td>
-      <td>Ein bearbeitbares Element außer Sicht, am Cursor</td>
-      <td>Das Element enthält den Absatz des Cursors, und die Eingabeereignisse des Browsers werden als Änderungen gemeldet, statt auf das Element angewendet zu werden.</td>
+      <td>Ein verborgenes bearbeitbares Element am Cursor</td>
+      <td>Das Element hält den Text des aktuellen Absatzes; die Eingabeereignisse des Browsers werden als Änderungen gemeldet, statt das Element direkt zu verändern.</td>
     </tr>
     <tr>
       <td>Safari</td>
-      <td>Dasselbe Element</td>
-      <td>Safari schickt die Eingabeereignisse einer Komposition, nachdem die Komposition beendet ist; der Betrachter verwirft, was nichts Neues sagt.</td>
+      <td>Dasselbe verborgene Element</td>
+      <td>Safari feuert die Eingabeereignisse einer Komposition teils erst nach deren Abschluss; der Betrachter filtert redundante Nachträge automatisch heraus.</td>
     </tr>
   </tbody>
 </table>
 
-Kein Browser schickt für Fett, Kursiv, Rückgängig und Wiederholen jeweils ein
-Eingabeereignis, auch nicht für eine Eingabetaste oder eine Rücktaste, bei
-der das Element nichts zu tun hat. Der Betrachter erkennt sie an den Tasten,
-sodass ein Host in den drei Browsern dieselbe Liste von Änderungen hört.
+Kein Browser liefert für Fett, Kursiv, Rückgängig und Wiederholen konsistente Eingabeereignisse – und ebenso wenig für Eingabe- oder Rücktasten, bei denen das verborgene Element keinen eigenen Effekt auslöst. Der Betrachter erkennt all diese Tasten direkt, sodass Ihre Host-Anwendung in allen drei Browsern identische Änderungsereignisse empfängt.
 
-`inputSurface: 'element'` verlangt überall das Element (`'auto'` ist der
-Standard). Chrome 158 wurde auf beiden Wegen geprüft, mit Tasten, Tottasten,
-einer japanischen IME und der Zwischenablage. Firefox 158 wurde mit Zeiger
-und Tasten geprüft: Cursor setzen, Tippen, Eingabetaste, Rücktaste und die
-Pfeiltasten. Die Reihenfolge der Ereignisse in Safari decken die Tests des
-Pakets für das Sortieren ab; Safari selbst wurde nicht gesteuert.
+Über `inputSurface: 'element'` erzwingen Sie überall die Element-Variante (`'auto'` ist der Standard). Chrome 158 wurde mit beiden Eingabepfaden getestet – samt Sondertasten, Tottasten, japanischer IME und Zwischenablage. Firefox 158 wurde mit Maus und Tastatur geprüft (Cursor setzen, Tippen, Eingabetaste, Rücktaste und Pfeiltasten). Safaris Ereignisreihenfolge ist durch die Sortier-Tests des Pakets abgedeckt; unter Safari selbst liefen keine automatisierten Browser-Tests.
 
 ## In den Rezepten
 
-- [Schreiben auf der Seite](/de/cookbook/writing-on-the-page): ein Seiteneditor mit der Werkzeugleiste eines Hosts.
-- [Änderungen der Seite ins eigene Modell übernehmen](/de/cookbook/edits-into-your-own-model): Datensätze einer Datenbank als Dokument.
-- [Zwei Cursor auf einer Seite](/de/cookbook/two-carets-on-one-page): der Cursor einer Mitautorin, durch jede Änderung getragen.
+- [Schreiben auf der Seite](/de/cookbook/writing-on-the-page): ein Seiteneditor mit eigener Werkzeugleiste der Host-Anwendung.
+- [Änderungen der Seite ins eigene Modell übernehmen](/de/cookbook/edits-into-your-own-model): Datensätze einer Datenbank als lebendiges Dokument.
+- [Zwei Cursor auf einer Seite](/de/cookbook/two-carets-on-one-page): die Schreibmarke einer Mitautorin über jede Bearbeitung hinweg mitgeführt.

@@ -3,55 +3,63 @@
 export const metadata = {
   title: 'Llibres de pàgines compostes',
   sidebarTitle: 'Llibres de pàgines compostes',
-  description: 'Un recorregut pel Sandbox amb un llibre de text escolar fet de pàgines compostes: crees una plantilla de pàgina, l’omples des del Markdown, retoles un mapa, tradueixes la pàgina, arregles el text que no hi cap i aprens a seleccionar tant a la pàgina com al text; després dibuixes un arbre amb connectors, notes sobre un mapa amb assenyaladors i una llegenda, una graella de targetes de fotos i una biblioteca de mòduls per a una col·lecció',
+  description: "Recorregut pràctic pel Sandbox amb un llibre de text escolar de pàgines compostes: crea una plantilla, omple-la des del Markdown, retola un mapa, tradueix l'edició, resol desbordaments i navega entre pàgina i text; després construeix un arbre amb connectors, notes sobre un mapa amb assenyaladors i llegenda, una graella de targetes i una biblioteca de mòduls per a tota una col·lecció",
   lang: 'ca',
   lastUpdated: '2026-10-20',
   readingTime: '22 min',
   order: 50,
-  plainSummary: "Aquesta pàgina ensenya, pas a pas, com es fa al Sandbox una pàgina d'un llibre de text escolar, d'aquelles que tenen una banda de títol, una mica de text i caixes de colors. Parteixes d'un llibre d'exemple ja acabat i hi afegeixes una pàgina més. Primer dibuixes la pàgina com a plantilla, després hi aboques el text des del Markdown, i tot seguit poses nom als llocs d'un mapa i tradueixes la pàgina a una altra llengua. Després veus què pots fer quan un text no cap a la caixa i com pots saltar de la pàgina al text i del text a la pàgina. Els últims passos dibuixen un arbre de caixes unides per línies, unes notes que assenyalen llocs d'un mapa, una pàgina de targetes de fotos i un joc de blocs que poden compartir els llibres d'una col·lecció.",
+  plainSummary: "Aquesta guia t'ensenya pas a pas a dissenyar al Sandbox una pàgina de llibre de text escolar amb banda de títol, text i caixes de colors. Partiràs d'un llibre d'exemple complet per crear una plantilla de pàgina, omplir-la des del Markdown, retolar un mapa i traduir l'edició a una altra llengua. També veuràs com detectar i resoldre el text que desborda una caixa i com saltar directament de la pàgina al codi i a l'inrevés. Als darrers passos muntaràs un arbre d'idees amb connectors, notes amb assenyaladors i llegenda sobre un mapa, una graella de targetes fotogràfiques i una biblioteca de mòduls compartits per a tota una col·lecció.",
 };
 
 # Llibres de pàgines compostes
 
-**Fas una pàgina d'un llibre de text a partir d'una plantilla, l'omples amb text del Markdown, retoles un mapa, tradueixes la pàgina i arregles el que no hi cap; després hi afegeixes un arbre, notes sobre un mapa, una pàgina de targetes de fotos i una biblioteca de mòduls.**
+**Dissenya una pàgina de llibre de text a partir d'una plantilla, omple-la des del Markdown, retola un mapa, tradueix-la i resol els desbordaments; tot seguit, afegeix-hi un arbre d'idees, notes sobre un mapa, una graella de fotos i una biblioteca de mòduls.**
 
-La pàgina d'un llibre de text escolar és un conjunt de caixes: una banda de títol, un text, una caixa per a una definició, una altra per a una activitat, un mapa. Postext maqueta una pàgina així a partir d'una **plantilla de pàgina** que conté les caixes (els marcs), i el Markdown només diu quines paraules van a cada marc. Aquí es fa tota la feina al Sandbox, sobre un llibre que ja existeix, i s'hi afegeix una pàgina. Les pàgines de referència expliquen què fa cada camp i cada línia de Markdown; aquí fas cada cosa una vegada, per ordre, i veus què canvia: [Pàgines compostes](/ca/docs/composed-pages) per al Markdown, [Configuració › Pàgines compostes](/ca/docs/configuration-composed-pages) per a la plantilla i [Sandbox: les pàgines compostes](/ca/docs/sandbox-composed-pages) per a les pantalles.
+A diferència d'una novel·la de flux continu, la pàgina d'un llibre de text escolar s'articula com un mosaic de caixes: una banda de títol, un cos breu, una caixa de definició, una activitat, un mapa. Postext maqueta aquesta mena de pàgines separant-ne dues capes: una **plantilla de pàgina** defineix els marcs i la seva disposició, mentre que el Markdown només indica quin text omple cada marc.
 
-Només necessites un navegador. Tots els passos es fan al Sandbox, i el que canvies es queda al teu navegador.
+En aquest recorregut treballaràs directament al Sandbox sobre un llibre real i hi afegiràs pàgines noves pas a pas per veure'n el resultat a l'instant. Si més endavant vols consultar la referència completa de cada peça, tens a mà [Pàgines compostes](/ca/docs/composed-pages) per al Markdown, [Configuració › Pàgines compostes](/ca/docs/configuration-composed-pages) per a les plantilles i [Sandbox: les pàgines compostes](/ca/docs/sandbox-composed-pages) per als taulers visuals.
+
+No cal instal·lar res: n'hi ha prou amb el navegador, i tots els canvis es desen localment al teu equip.
 
 ## 1. Obre el llibre
 
-El llibre és *El nostre riu*, una unitat d'un llibre de text de 3r de primària que el [Receptari](/ca/cookbook/children-textbook-pages) publica com a recepta Nº 156. El riu, els pobles i les imatges s'han inventat per a l'ocasió. Té nou pàgines, amb un mapa pintat que ocupa dues pàgines enfrontades, i està disponible en castellà, català i anglès.
+Treballarem amb *El nostre riu*, una unitat de 3r de primària publicada al [Receptari](/ca/cookbook/children-textbook-pages) com a recepta núm. 156. Tant el riu com els pobles i les il·lustracions són creats per a l'ocasió. La unitat té nou pàgines —inclosa una doble pàgina amb un mapa il·lustrat— i està disponible en català, castellà i anglès.
 
-[Obre'l al Sandbox](/ca/sandbox#recipe=children-textbook-pages&lang=ca). La primera vegada, el Sandbox l'afegeix a **Llibres** com un llibre teu, de manera que el pots canviar lliurement; amb `lang=es` o `lang=en` a l'enllaç obtens les altres edicions. Si més endavant tornes a obrir el mateix enllaç, el Sandbox et pregunta si vols obrir la teva còpia o substituir-la per la publicada.
+[Obre'l al Sandbox](/ca/sandbox#recipe=children-textbook-pages&lang=ca). La primera vegada que l'obris, el Sandbox el desarà a **Llibres** com una còpia teva perquè puguis experimentar-hi lliurement (canviant `lang=ca` per `lang=es` o `lang=en` a l'adreça accediràs a les altres edicions). Si hi tornes més endavant des del mateix enllaç, et preguntarà si vols obrir la teva còpia o substituir-la per l'original publicat.
 
-Abans de tocar res, cal que sàpigues dues coses:
+<Illustration name="ComposedSpread" data='{"title":"Estructura d’una doble pàgina en un llibre de pàgines compostes","desc":"Pàgina esquerra i dreta amb sang exterior, banda contínua sobre el llom i columnes alineades.","caption":"Així s’organitza una doble pàgina en un llibre compost: el disseny respira de vora a vora.","verso":"Pàgina parella","recto":"Pàgina senar","spine":"Llom","bleedBand":"Capçalera contínua a doble pàgina","innerMargin":"Marge interior","outerMargin":"Marge exterior"}' />
 
-- La barra que hi ha sobre la previsualització té un commutador amb **Contingut** i **Disseny**. En mode Contingut edites el text, al tauler **Text** o a la mateixa pàgina. En mode Disseny edites plantilles de pàgina i estils, i el text només es pot llegir. **Alt+Maj+M** (**⌥⇧M** en un Mac) canvia de mode.
-- El tauler **Text** mostra un capítol de Markdown. Cada pàgina composta és un bloc que comença amb `::::page{template="…"}` i acaba amb quatre signes de dos punts. Si fas clic en unes paraules d'una pàgina de la previsualització, el cursor salta a aquestes paraules al Markdown.
+Abans de començar, tingues presents dues claus de la interfície:
+
+- **Contingut i Disseny.** A la barra superior de la previsualització hi ha un commutador entre **Contingut** i **Disseny**. En mode *Contingut* edites el text (al tauler **Text** o directament damunt la pàgina). En mode *Disseny* edites plantilles, marcs i estils mentre el text queda protegit en només lectura. Pots alternar entre tots dos amb **Alt+Maj+M** (**⌥⇧M** al Mac).
+- **Cada pàgina composta al Markdown.** Al tauler **Text** veus el capítol complet. Cada pàgina composta s'obre amb `::::page{template="…"}` i es tanca amb quatre signes de dos punts (`::::`). Si fas clic sobre qualsevol frase de la previsualització, el cursor salta al punt exacte del Markdown.
 
 ## 2. Fes una plantilla de pàgina
 
-La pàgina nova serà una pàgina de repàs: una banda de títol, un text breu a sota i dues caixes, una per recordar el que s'ha après i una altra per posar-ho en pràctica. Necessita una plantilla amb quatre marcs.
+Crearem una pàgina de repàs amb quatre peces: una banda de títol, un text introductori curt i dues caixes a sota —una per recordar els conceptes clau i l'altra per a una activitat pràctica. Per aconseguir-ho, muntem una plantilla de quatre marcs:
 
-1. Passa a **Disseny** i obre el tauler **Disseny** de l'esquerra. Tria **Pàgina i columnes** i després **Plantilles de pàgina**. La llista mostra cada plantilla del llibre amb un dibuix dels marcs que té.
-2. Prem **Nova**. S'obre una plantilla anomenada *Plantilla nova*. Dona-li l'**ID** `review` (el nom que farà servir el Markdown) i el **Nom** `Pàgina de repàs` (el que mostra aquest tauler). L'ID admet lletres minúscules, xifres i guions.
-3. La plantilla comença amb un marc, `text`, que té activat **Rep el text solt de la pàgina**. Converteix-lo en la banda de títol: **Nom (ranura)**: `title`; **Estil de caixa**: `portada`, la banda blava que el llibre ja fa servir per als títols; desactiva **Rep el text solt de la pàgina**; **Rep**: *Nivell 1*, perquè aquest marc rebi el primer encapçalament `#` de la pàgina.
-4. Prem **Afegir un marc**. El marc nou s'obre sota la llista de marcs. **Nom (ranura)**: `text`, i activa **Rep el text solt de la pàgina**: tot el que la pàgina escrigui fora d'un marc va aquí.
-5. Afegeix un marc. **Nom (ranura)**: `remember`. **Estil de caixa**: `dato`, una caixa tenyida amb solapa. **Alçada mínima**: 30 mm, perquè la caixa conservi una bona mida quan el text és curt.
-6. Afegeix un últim marc. **Nom (ranura)**: `try`. **Estil de caixa**: `actividad`, una caixa amb una franja al costat. **Alçada mínima**: 30 mm.
-7. A `text`, `remember` i `try` posa **Amplada** a *Fins a la vora* i **Alçada** a *El contingut*: així ocupen tota l'amplada de la pàgina i són tan alts com el text que contenen.
-8. A **Grups** prem **Afegir un grup**. Posa-li de **Nom** `column`, deixa'l *Apilats* i fixa **Espai entre marcs** en 6 mm. A **Marcs del grup, en l'ordre de la pàgina** marca els quatre marcs, en l'ordre en què van i amb el títol primer: la llista numera els membres, i les fletxes pugen o baixen un lloc el marc. Un grup col·loca els marcs l'un sota l'altre i, quan un creix, desplaça els de sota; així, si el text de la primera caixa s'allarga, empeny la segona cap avall en lloc de passar-li per sobre.
+1. Canvia al mode **Disseny**, obre el tauler **Disseny** de l'esquerra i entra a **Pàgina i columnes › Plantilles de pàgina**. Hi veuràs totes les plantilles del llibre amb un esquema en miniatura dels seus marcs.
+2. Prem **Nova**. S'obrirà una plantilla titulada *Plantilla nova*. Assigna-li l'**ID** `review` (l'identificador que farà servir el Markdown; admet minúscules, xifres i guions) i el **Nom** `Pàgina de repàs` (el nom visible al tauler).
+3. Per defecte, la plantilla ja porta un marc `text` amb **Rep el text solt de la pàgina** activat. Converteix-lo en la banda de títol: posa **Nom (ranura)** a `title`, tria l'**Estil de caixa** `portada` (la banda blava que el llibre fa servir als títols), desactiva **Rep el text solt de la pàgina** i selecciona **Rep**: *Nivell 1*, perquè capturi automàticament el primer encapçalament `#` de la pàgina.
+4. Prem **Afegir un marc**. S'obrirà sota la llista: posa-li **Nom (ranura)** `text` i activa **Rep el text solt de la pàgina**, de manera que qualsevol paràgraf escrit fora d'un marc concret vingui aquí.
+5. Afegeix un tercer marc amb **Nom (ranura)** `remember`, **Estil de caixa** `dato` (una caixa tenyida amb solapa) i **Alçada mínima** de `30 mm`, perquè mantingui presència visual fins i tot amb textos curts.
+6. Afegeix l'últim marc: **Nom (ranura)** `try`, **Estil de caixa** `actividad` (una caixa amb franja lateral) i **Alçada mínima** de `30 mm`.
+7. Als marcs `text`, `remember` i `try`, configura **Amplada** a *Fins a la vora* i **Alçada** a *El contingut*: així s'estendran d'un marge a l'altre i s'ajustaran a l'altura exacta del text.
+8. Finalment, a **Grups**, prem **Afegir un grup**, posa-li de **Nom** `column`, deixa'l en *Apilats* i fixa **Espai entre marcs** a `6 mm`. A **Marcs del grup, en l'ordre de la pàgina**, marca tots quatre marcs començant pel títol (pots reordenar-los amb les fletxes). Un grup apilat encadena les caixes verticalment: si el text d'una caixa creix, empeny automàticament les següents cap avall sense trepitjar-les mai.
 
 <Screenshot src="/docs-shots/ca/template.webp" alt="El tauler Disseny obert a Plantilles de pàgina amb la plantilla Pàgina de repàs: els quatre marcs, i els mateixos marcs dibuixats amb contorns discontinus damunt la pàgina." caption="La plantilla: quatre marcs i un grup. A la pàgina, les caixes discontínues són els marcs, i les etiquetes verdes indiquen com es calcula la mida de cadascun." />
 
-La plantilla no conté cap paraula. Res del que has configurat diu quin és el títol ni què hi ha a les caixes: l'estil de caixa dona l'aspecte al marc, i el grup posa els marcs en ordre. Hi ha altres camins per arribar a la mateixa plantilla. En mode Disseny pots dibuixar un marc amb el ratolí en un espai buit d'una pàgina composta, i moure o redimensionar els que ja tens (vegeu [Sandbox: les pàgines compostes](/ca/docs/sandbox-composed-pages#plantilles-de-pàgina)); **Duplicar** copia una plantilla perquè la canviïs; **Desar la maqueta com a plantilla** converteix en plantilla nova una pàgina composta que t'agrada.
+Fixa't que la plantilla no desa ni una sola paraula del llibre: només defineix l'estructura, els estils de caixa i l'ordre del grup. A banda d'aquest editor, en mode Disseny també pots dibuixar marcs directament amb el ratolí damunt d'una pàgina o moure i redimensionar els existents (consulta [Sandbox: les pàgines compostes](/ca/docs/sandbox-composed-pages#plantilles-de-pàgina)). A més, **Duplicar** clona una plantilla existent per partir d'una base ja feta, i **Desar la maqueta com a plantilla** converteix qualsevol pàgina composta en una plantilla reutilitzable.
 
 ## 3. Omple la pàgina des del Markdown
 
-1. Passa a **Contingut**, obre el tauler **Text** i prem **Ctrl+End** (**Cmd+↓** en un Mac) per anar al final del capítol.
-2. Prem **Pàgina composta** a la barra d'eines del tauler Text. S'obre un selector amb les plantilles de pàgina del llibre, cadascuna dibuixada amb els marcs buits. Tria *Pàgina de repàs*.
-3. El Sandbox t'escriu la pàgina, amb un marc buit per a cada ranura, i selecciona la paraula `title` de l'encapçalament. Escriu-hi el títol al damunt.
+Ara donarem vida a la plantilla amb contingut real:
+
+1. Torna al mode **Contingut**, obre el tauler **Text** i prem **Ctrl+End** (**Cmd+↓** al Mac) per saltar al final del capítol.
+2. Prem **Pàgina composta** a la barra d'eines del tauler Text. S'obrirà un selector visual amb les plantilles disponibles: tria *Pàgina de repàs*.
+3. El Sandbox insereix l'esquelet de la pàgina amb un bloc buit per a cada ranura i selecciona automàticament `title` a l'encapçalament perquè puguis escriure-hi el títol a sobre.
+
+Completa el bloc amb aquest text:
 
 ```md
 ::::page{template="review"}
@@ -69,15 +77,15 @@ Dibuixa un riu des de la font fins al mar. Escriu al dibuix els noms dels tres c
 ::::
 ```
 
-L'encapçalament va al marc que rep el nivell 1; el paràgraf següent, al marc que rep el text solt, i cada `:::frame`, al marc que indica el seu `slot`. El `label` és el text de la solapa de la caixa. La pàgina apareix al canvas com a pàgina 10, després de les nou de la unitat: una pàgina composta sempre comença en una pàgina nova.
+L'encapçalament `#` encaixa tot sol al marc de nivell 1; el paràgraf introductori entra al marc de text solt, i cada bloc `:::frame` va a la ranura indicada pel seu `slot`, amb `label` com a títol de la solapa. La pàgina nova apareix immediatament al canvas com a pàgina 10, darrere les nou pàgines originals: tota pàgina composta arrenca sempre en pàgina nova.
 
 <Screenshot src="/docs-shots/ca/fill.webp" alt="El tauler Text amb el Markdown de la pàgina nova, i al costat la pàgina acabada amb un títol blau, un paràgraf i dues caixes amb solapa." caption="La pàgina al Markdown i al canvas." />
 
-Fixa't en el que el Markdown no diu: ni posicions, ni mides, ni colors. Tot això depèn de la plantilla, i el mateix Markdown maquetat amb una altra plantilla tindria un altre aspecte.
+Observa què falta deliberadament al Markdown: ni coordenades, ni amplades, ni colors. Tota la presentació viu a la plantilla, de manera que pots canviar el disseny sencer sense tocar una sola coma del contingut.
 
 ## 4. Retola el mapa
 
-Les pàgines 6 i 7 tenen un mapa pintat que ocupa tota la doble pàgina. Els noms del mapa no formen part de la imatge: cadascun és una línia del Markdown, dins del `:::figure` del mapa:
+Les pàgines 6 i 7 contenen un mapa pintat que creua tota la doble pàgina. Els topònims que hi veus no estan incrustats dins la imatge: són línies de text al Markdown, dins del bloc `:::figure` del mapa:
 
 ```md
 :::figure{resource="mapa" slot="mapa"}
@@ -87,41 +95,43 @@ Les pàgines 6 i 7 tenen un mapa pintat que ocupa tota la doble pàgina. Els nom
 :::
 ```
 
-`at` indica una **àncora**: un punt de la imatge que es defineix una sola vegada, al recurs de la imatge, i que comparteixen totes les llengües. Per afegir el pont de pedra del Molinar:
+L'atribut `at` apunta a una **àncora**: un punt exacte de la imatge definit una sola vegada al recurs i compartit per totes les llengües de l'obra. Vegem com afegir el rètol del pont de pedra del Molinar:
 
-1. Al tauler Text ves a la figura del mapa (busca `at="bajo"`) i afegeix una línia sota l'últim rètol: `::label[Pont de pedra]{at="bridge"}`.
-2. Obre **Revisió**. La llista té una entrada *Rètol en una àncora que no existeix* per a la pàgina 6: la imatge no té cap àncora que es digui `bridge`. Prem el botó de la xinxeta de l'entrada, *Col·loca l’àncora bridge a la imatge*.
-3. Un diàleg mostra el mapa amb les àncores que té. El nom `bridge` ja està seleccionat a *Rètols sense àncora (1)*. Fes clic a la imatge, al lloc on hi ha el pont.
-4. Posa a l'àncora nova l'**Estil de rètol** `pueblo`, l'estil dels pobles, i prem **Desar**.
+1. Al tauler **Text**, localitza la figura del mapa (cerca `at="bajo"`) i afegeix-hi una línia nova sota l'últim rètol: `::label[Pont de pedra]{at="bridge"}`.
+2. Obre el tauler **Revisió**. Hi apareixerà l'avís *Rètol en una àncora que no existeix* a la pàgina 6, perquè la imatge encara no té cap àncora `bridge`. Prem el botó de la xinxeta (*Col·loca l’àncora bridge a la imatge*).
+3. S'obrirà el diàleg d'àncores amb el mapa i els seus punts actuals, amb `bridge` ja seleccionat dins *Rètols sense àncora (1)*. Fes clic damunt del pont a la il·lustració.
+4. Assigna a la nova àncora l'**Estil de rètol** `pueblo` (el mateix estil dels noms de poble) i prem **Desar**.
 
 <Screenshot src="/docs-shots/ca/anchor.webp" alt="El diàleg Àncores: el mapa amb els punts, l'àncora nova, bridge, seleccionada, i el camp d'estil de rètol." caption="L'àncora nova es crea amb un clic sobre la imatge; l'estil de rètol fa que s'assembli als noms dels pobles." />
 
 <Screenshot src="/docs-shots/ca/map.webp" alt="El mapa a les pàgines 6 i 7 amb el rètol nou Pont de pedra sobre el pont, al costat dels rètols dels pobles." caption="El rètol es col·loca al punt on has fet clic, amb les fonts del mateix llibre." />
 
-Les paraules *Pont de pedra* són Markdown; el punt forma part de la imatge. Quan tradueixes la pàgina, la mateixa àncora rep unes altres paraules.
+El text *Pont de pedra* viu al Markdown, mentre que les coordenades pertanyen a la imatge. Quan tradueixis el llibre, la mateixa àncora rebrà automàticament el nom en cada idioma, sempre amb la tipografia del llibre.
 
 ## 5. Tradueix la pàgina
 
-Una traducció és la mateixa plantilla amb altres paraules. El Sandbox la desa com una altra edició del mateix llibre: una barra d'eines a la vora esquerra del canvas passa d'una edició a l'altra, i el tauler Revisió les llegeix totes (vegeu [Edicions d'un llibre](/ca/docs/sandbox-previews#edicions-dun-llibre)). Aquesta barra apareix quan el punter arriba a la vora, i el seu botó de fixar la manté oberta. Per crear-la:
+Com que disseny i text van separats, traduir una obra és tan senzill com omplir les mateixes plantilles amb una altra llengua. El Sandbox gestiona cada idioma com una edició del mateix llibre: una barra lateral a la vora esquerra del canvas (que apareix en acostar-hi el punter i es pot fixar) et permet saltar d'una edició a l'altra, i el tauler **Revisió** les comprova totes alhora (consulta [Edicions d'un llibre](/ca/docs/sandbox-previews#edicions-dun-llibre)).
 
-1. Obre **Llibres**, prem **⋯** al teu llibre i tria **Afegir una llengua…**. Tria la llengua i prem **Afegir i obrir**. El Sandbox copia l'edició que tens en pantalla en una de nova, en posa la **Llengua del document** a la llengua triada i l'obre. La partició de mots, les cometes i les paraules que el motor escriu pel seu compte (com *Continúa* al tall d'una caixa) segueixen aquesta llengua. El text, però, continua sent el de l'original.
-2. Al tauler **Text** tradueix les paraules i deixa la resta.
+Per crear una nova edició lingüística:
+
+1. Obre **Llibres**, prem **⋯** al teu llibre i tria **Afegir una llengua…**. Selecciona l'idioma i prem **Afegir i obrir**. El Sandbox clona l'edició actual, n'ajusta la **Llengua del document** —de manera que la partició de mots, les cometes i textos automàtics com *Continúa* en un salt de caixa s'adapten tot sols— i l'obre conservant el text original com a punt de partida.
+2. Al tauler **Text**, tradueix només el text visible i deixa intacta l'estructura:
 
 <table>
   <thead>
     <tr>
-      <th style={{ width: '50%' }}>Tradueixes</th>
-      <th>Ho deixes tal com és</th>
+      <th style={{ width: '50%' }}>Què tradueixes</th>
+      <th>Què deixes intacte</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>El text dels encapçalaments, dels paràgrafs i de les llistes</td>
-      <td>Els quatre signes de dos punts, la paraula <code>page</code> i el <code>template="…"</code> de la línia d'obertura</td>
+      <td>El text dels encapçalaments, paràgrafs i llistes</td>
+      <td>Els quatre dos punts, la paraula <code>page</code> i el <code>template="…"</code> de la línia d'obertura</td>
     </tr>
     <tr>
-      <td>El <code>label="…"</code> d'un marc</td>
-      <td>El <code>slot="…"</code> d'un marc</td>
+      <td>L'atribut <code>label="…"</code> d'un marc</td>
+      <td>L'atribut <code>slot="…"</code> d'un marc</td>
     </tr>
     <tr>
       <td>El text entre claudàtors de <code>::label[…]</code>, <code>::alt[…]</code> i <code>::caption[…]</code></td>
@@ -130,7 +140,7 @@ Una traducció és la mateixa plantilla amb altres paraules. El Sandbox la desa 
   </tbody>
 </table>
 
-Les imatges, les àncores, les caixes i els colors passen a la còpia i no cal tocar-los. Una còpia de la pàgina de repàs en castellà queda així:
+Les il·lustracions, les àncores, les caixes i la paleta de colors es comparteixen automàticament. Així queda la nostra pàgina de repàs traduïda al castellà:
 
 ```md
 ::::page{template="review"}
@@ -152,19 +162,19 @@ Dibuja un río desde su manantial hasta el mar. Escribe en tu dibujo el nombre d
 
 ## 6. Revisa el que no hi cap
 
-Les paraules no fan la mateixa llargada en totes les llengües, i en una caixa on cabia el text anglès potser no hi cap el castellà. El tauler Revisió troba aquests marcs. Per veure'n un, enganxa tres o quatre paràgrafs més de qualsevol text al marc `remember` de la pàgina traduïda, de manera que hi hagi més text del que hi cap a la pàgina.
+No totes les llengües ocupen el mateix espai: un text que encaixa folgat en anglès pot desbordar fàcilment una caixa en català o en castellà. El tauler **Revisió** detecta aquests conflictes automàticament. Per provar-ho, enganxa tres o quatre paràgrafs extra dins del marc `remember` de la pàgina traduïda fins que superi l'altura disponible.
 
-Ara la pàgina mostra el marc amb un contorn vermell i, a sota, una banda que indica quant espai falta (*falten 26 mm*). A **Revisió**, sota *Pàgines compostes*, l'entrada *El text no cap al seu marc* explica què ha provat la maquetació abans de donar-s'hi per vençuda (agafar espai dels marcs del voltant i, després, reduir el text) i ofereix les solucions en forma de botons:
+De seguida, la pàgina marcarà el marc amb un contorn vermell i una franja inferior que quantifica el dèficit (*falten 26 mm*). A **Revisió**, sota *Pàgines compostes*, l'entrada *El text no cap al seu marc* detalla què ha intentat la maquetació abans de rendir-se (guanyar espai als marcs veïns i reduir lleugerament el cos) i et presenta les sortides directes en botons:
 
-- *deixa que el text baixi al 82,5 % (fit.minScale)* permet que el text d'aquest marc es redueixi fins a aquesta mida. Va bé quan sobren unes poques línies.
-- *fes que continuï a la pàgina següent (overflow.continueIn)* envia el que no hi cap a una pàgina que s'afegeix després d'aquesta. Va bé quan el text és més llarg.
-- *retalla uns 495 caràcters* no canvia res: selecciona el text del marc i t'indica quant n'has de treure.
+- *deixa que el text baixi al 82,5 % (fit.minScale)*: autoritza una reducció tipogràfica més àmplia en aquest marc. Ideal quan només sobren un parell de línies.
+- *fes que continuï a la pàgina següent (overflow.continueIn)*: aboca l'excedent en una pàgina addicional inserida tot seguit. La millor opció quan el text és substancialment més llarg.
+- *retalla uns 495 caràcters*: no modifica el disseny; selecciona el text del marc i t'indica aproximadament quant convé escurçar-lo.
 
-Un botó que canvia la plantilla (i, per tant, totes les pàgines que la fan servir) primer et demana confirmació i t'indica quin paràmetre canviarà. Prem **Canviar-ho**. La pàgina es torna a maquetar, la caixa acaba amb la paraula que marca el tall (*Continúa*) i la resta continua al capdamunt d'una pàgina afegida. **Cmd/Ctrl+Z** desfà el canvi. **Reajustament**, a la mateixa barra de la vora del canvas, obre *Què s'ha mogut i per què*: els marcs als quals la maquetació ha canviat la mida o la posició perquè hi càpiga el contingut, amb el motiu explicat.
+Si prems un botó que modifica la plantilla (i, per tant, afecta totes les pàgines que la comparteixen), el Sandbox et demana confirmació indicant el paràmetre exacte que canviarà. En confirmar amb **Canviar-ho**, la pàgina es remaqueta a l'instant: la caixa es talla amb la indicació *Continúa* i la resta del text continua a dalt d'una pàgina afegida. Pots desfer-ho en qualsevol moment amb **Cmd/Ctrl+Z**. A més, **Reajustament** (a la barra lateral del canvas) obre *Què s'ha mogut i per què*, on veuràs cada marc que el motor ha ajustat automàticament i el motiu.
 
 <Screenshot src="/docs-shots/ca/checks.webp" alt="El tauler Revisió amb l'entrada El text no cap al seu marc i tres botons amb solucions, i la pàgina amb la primera caixa amb un contorn vermell i una banda que diu falten 26 mm." caption="Un marc on no hi cap el text, i les solucions que la maquetació hi ha preparat." />
 
-No totes les marques del canvas són errors. Un marc el text o les imatges del qual la maquetació ha reduït, dins del que permet la plantilla, porta un contorn ambre discontinu i un distintiu com *text al 90 %*: és informació. Els problemes es dibuixen en vermell (un marc on no hi cap el contingut) i en violeta (un aspecte que el disseny no té). **Marques d’ajust**, a la mateixa barra que **Reajustament**, passa per tres opcions:
+No tots els avisos del canvas indiquen un error. Quan la maquetació ha reduït el text o una imatge dins dels límits permesos per la plantilla, el marc mostra un contorn ambre discontinu amb un distintiu informatiu com *text al 90 %*. Els problemes reals apareixen en vermell (desbordament) o en violeta (estil inexistent). Amb **Marques d’ajust**, a la mateixa barra que **Reajustament**, tries què vols veure:
 
 <table>
   <thead>
@@ -176,44 +186,44 @@ No totes les marques del canvas són errors. Un marc el text o les imatges del q
   <tbody>
     <tr>
       <td>Totes</td>
-      <td>Totes les marques: marcs que no hi caben, aspectes desconeguts, text i imatges reduïts</td>
+      <td>Totes les marques: marcs desbordats, estils desconeguts i textos o imatges reduïts</td>
     </tr>
     <tr>
       <td>Només problemes</td>
-      <td>Els marcs que no hi caben i els aspectes desconeguts</td>
+      <td>Únicament marcs que no hi caben i estils desconeguts</td>
     </tr>
     <tr>
       <td>Cap</td>
-      <td>Cap marca d’ajust</td>
+      <td>Oculta totes les marques d’ajust</td>
     </tr>
   </tbody>
 </table>
 
-Un llibre que no fixa res comença en **Només problemes**: els distintius d’escala apareixen quan tries **Totes**. El Sandbox recorda la teva tria en aquest navegador. El llibre la pot fixar per a qui no hagi triat: `debug.fitMarks` (`"all"`, `"problems"` o `"none"`) i `debug.fitMarksMinScale`, que treu el distintiu a un marc compost a aquesta escala o més gran (amb `0.95` només es marca el que queda per sota del 95 %). Aquestes marques són del canvas: el PDF, el visor HTML, l’EPUB i el Folio no les dibuixen mai. Des de postext 1.52.
+Per defecte, un llibre comença en **Només problemes** (els distintius d'escala només es mostren si selecciones **Totes**), i el Sandbox recorda la teva preferència al navegador. Des de postext 1.52, també pots definir un comportament inicial per al llibre amb `debug.fitMarks` (`"all"`, `"problems"` o `"none"`) i `debug.fitMarksMinScale` per silenciar reduccions mínimes (amb `0.95` només s'assenyalen els marcs que baixen del 95 %). Aquestes guies són exclusives del canvas: no s'imprimeixen mai al PDF, al visor HTML, a l'EPUB ni al Folio.
 
-Una caixa amb fotos i els seus peus (marcs ancorats a dins, un peu `below` cada foto) no creix sola quan una traducció allarga els peus: surten de la caixa i cauen sobre el que hi ha a sota. Obre el marc de la caixa a l’editor de plantilles i posa **Creix amb els marcs de dins** a *Els marcs ancorats a dins* (`growWith: "children"` a la plantilla). La caixa arriba llavors fins al peu del peu de foto més baix més el seu farciment inferior, el fons, la vora i la pestanya la segueixen, i els marcs de sota baixen. *Els marcs triats* pren en canvi una llista de noms. Compten els marcs ancorats a un punt del costat superior de la caixa i els ancorats a aquests; un marc ancorat al peu o al centre de la caixa no, i una caixa girada no creix. Des de postext 1.52.
+**Caixes que creixen amb els seus marcs interiors.** Si una caixa conté fotos amb peus ancorats a dins (un peu `below` cada foto) i una traducció allarga els peus, aquests podrien sortir fora de la caixa i trepitjar els elements de sota. Per evitar-ho (des de postext 1.52), obre el marc contenidor a l'editor de plantilles i fixa **Creix amb els marcs de dins** a *Els marcs ancorats a dins* (`growWith: "children"`). Així la caixa s'allarga automàticament fins a la base del peu de foto més baix més el seu farciment inferior, arrossegant el fons, la vora, la solapa i tots els marcs inferiors. Si prefereixes limitar-ho a uns marcs concrets, tria *Els marcs triats* i indica'n els noms. Només compten els marcs ancorats a la vora superior de la caixa (i els que en pengen); els ancorats al peu o al centre no hi intervenen, i una caixa girada no creix.
 
 ## 7. Selecciona a la pàgina i al text
 
-La pàgina i el Markdown se segueixen l'un a l'altre.
+La previsualització i el Markdown treballen sempre sincronitzats en totes dues direccions:
 
-- **De la pàgina al text.** Fes clic en les paraules d'un marc: el cursor salta a aquell paràgraf al tauler Text, i una ruta sota la previsualització indica on ets (*Pàgina 10 › column › try › paràgraf 1*). En mode Disseny, el mateix clic selecciona el marc per a l'editor de plantilles.
-- **Del text a la pàgina.** Posa el cursor en un paràgraf: el paràgraf i el marc que el conté apareixen remarcats a la pàgina, i la mateixa ruta indica on són.
-- **Des d'una revisió.** Fes clic en una entrada del tauler Revisió i el Sandbox et porta a la pàgina, selecciona el marc i posa el cursor al text. En un llibre amb diverses edicions, passa a l'edició que té el problema.
+- **De la pàgina al text.** Fes clic en qualsevol frase d'un marc: el cursor salta a aquell paràgraf al tauler **Text**, i una barra de ruta sota la pàgina t'indica on ets (*Pàgina 10 › column › try › paràgraf 1*). En mode **Disseny**, el mateix clic selecciona el marc directament a l'editor de plantilles.
+- **Del text a la pàgina.** Col·loca el cursor en un paràgraf del Markdown: tant el paràgraf com el seu marc queden ressaltats a la pàgina, amb la ruta completa a sota.
+- **Des de Revisió.** Fes clic en qualsevol avís del tauler **Revisió** per saltar directament a la pàgina afectada, seleccionar el marc i situar el cursor al text (fins i tot canviant automàticament a l'edició lingüística on apareix el problema).
 
 <Screenshot src="/docs-shots/ca/select.webp" alt="La pàgina amb la segona caixa amb un contorn taronja, i el tauler Text amb el marc seleccionat al Markdown." caption="Un clic a la pàgina posa el cursor al punt corresponent del Markdown, i la ruta sota la previsualització indica de quin marc es tracta." />
 
 ## 8. Dibuixa un arbre amb connectors
 
-Un arbre d'idees, un organigrama i una línia del temps són caixes unides per línies. A Postext les caixes són marcs i les línies són **connectors**: línies de la decoració de la plantilla que uneixen marcs. Un connector es dibuixa quan els marcs ja tenen la caixa definitiva, de manera que segueix una caixa que creix amb un text més llarg o amb les paraules d'una altra llengua, i la plantilla no necessita cap imatge de les línies. L'arbre es dibuixa una sola vegada, com a **mòdul** (un bloc de marcs que pot contenir qualsevol pàgina composta), i el Markdown diu quantes branques té.
+Un mapa conceptual, un organigrama o una línia del temps no són més que caixes relligades per línies. A Postext, les caixes són marcs i les línies són **connectors** declarats a la decoració de la plantilla. Com que els connectors es calculen un cop els marcs tenen la mida final, s'adapten automàticament quan un text s'allarga o canvia d'idioma, sense haver de refer mai cap gràfic extern. Construirem l'arbre una sola vegada com a **mòdul** —un bloc reutilitzable dins de qualsevol pàgina composta— perquè el Markdown en decideixi lliurement el nombre de branques.
 
-1. A **Disseny**, obre **Pàgina i columnes › Mòduls** i prem **Mòdul nou**. A la llista apareix un mòdul anomenat *Mòdul* amb un marc, `text`. Prem-ne el llapis (*Editar el mòdul Mòdul*): l'editor de plantilles s'obre allà mateix, amb l'interruptor **Mòdul** activat.
-2. Dona-li l'**ID** `tree` i el **Nom** `Arbre d'idees`. Tria el marc `text` i converteix-lo en el capdamunt de l'arbre: **Nom (ranura)** `root`, **Estil de caixa** `dato`, **Amplada** *Fins a la vora*, **Alçada** *El contingut*, i desactiva **Rep el text solt de la pàgina**.
-3. Prem **Afegir un marc**. **Nom (ranura)**: `branch`; **Estil de caixa**: `dato`; **Alçada mínima**: 20 mm.
-4. A **Grups** prem **Afegir un grup**. Posa-li de nom `branches` i tria **Graella**: **Columnes** 3, **Espai entre columnes** i **Espai entre files** 6 mm. A **Repetir un conjunt de marcs** tria `branch` com a **Marc principal**: la graella col·loca un `branch` per cada element que li dona la pàgina. Posa **Caixa pròpia** a *Marc root*, **Posició relativa** a *A sota de* i **Desplaçament Y** a 12 mm, perquè la graella comenci sota l'arrel tingui l'alçada que tingui.
-5. A **Decoració** prem **Afegeix un connector**. A la fitxa del connector posa **Comença a** a *Marc root* i, a **Va a**, prem *Cada branch* (els extrems de la línia són els botons premuts). Posa **Traçat** a *Arbre*, **Radi dels colzes** a 2 mm, **Gruix de la línia** a 1,5 pt i **Marca final** a *Fletxa*. **Tria a la pàgina** fa el mateix amb el ratolí, en mode Disseny: fes clic al marc d'on surt la línia i després a cada marc on va; un segon clic treu un extrem, i Escapada acaba la tria.
+1. En mode **Disseny**, entra a **Pàgina i columnes › Mòduls** i prem **Mòdul nou**. Apareixerà un mòdul anomenat *Mòdul* amb un marc `text`. Prem la icona del llapis (*Editar el mòdul Mòdul*) per obrir-lo a l'editor de plantilles, ja amb l'interruptor **Mòdul** activat.
+2. Posa-li l'**ID** `tree` i el **Nom** `Arbre d'idees`. Selecciona el marc `text` i transforma'l en el node superior: **Nom (ranura)** `root`, **Estil de caixa** `dato`, **Amplada** *Fins a la vora*, **Alçada** *El contingut*, i desactiva **Rep el text solt de la pàgina**.
+3. Prem **Afegir un marc** per crear la plantilla de branca: **Nom (ranura)** `branch`, **Estil de caixa** `dato` i **Alçada mínima** de `20 mm`.
+4. A **Grups**, prem **Afegir un grup**, posa-li de nom `branches` i tria **Graella** amb **Columnes** `3` i **Espai entre columnes** i **Espai entre files** de `6 mm`. Dins **Repetir un conjunt de marcs**, selecciona `branch` com a **Marc principal**: així la graella generarà una caixa per cada branca escrita al Markdown. Finalment, configura **Caixa pròpia** a *Marc root*, **Posició relativa** a *A sota de* i **Desplaçament Y** a `12 mm`, perquè les branques arrenquin sempre sota l'arrel, sigui quina sigui la seva altura.
+5. A **Decoració**, prem **Afegeix un connector**. Configura **Comença a** com a *Marc root* i a **Va a** activa *Cada branch* (els botons premuts defineixen els extrems). Tria **Traçat** *Arbre*, **Radi dels colzes** `2 mm`, **Gruix de la línia** `1,5 pt` i **Marca final** *Fletxa*. Si prefereixes fer-ho visualment, prem **Tria a la pàgina** en mode Disseny, fes clic al marc d'origen i després a cada marc de destí (un segon clic el desmarca, i la tecla **Esc** tanca la selecció).
 
-Ara, les paraules. Passa a **Contingut** i posa el cursor a la pàgina de repàs de la secció 3, al tauler **Text**. De tornada a **Mòduls**, la llista **Pàgina on inserir-lo** indica aquesta pàgina; prem el botó d'inserir d'*Arbre d'idees*. El Sandbox escriu un bloc `:::module{template="tree"}` abans de la línia que tanca la pàgina, amb un marc buit per a cada ranura, i com que la plantilla `review` no tenia cap grup que rebés mòduls, n'hi afegeix un sota l'últim marc. Escriu les paraules als marcs buits:
+Ara inserim-lo a la nostra pàgina de repàs. Passa al mode **Contingut** i situa el cursor dins la pàgina de la secció 3 al tauler **Text**. Torna a **Mòduls**, comprova que **Pàgina on inserir-lo** assenyala aquesta pàgina i prem el botó d'inserir d'*Arbre d'idees*. El Sandbox afegirà el bloc `:::module{template="tree"}` abans del tancament `::::` i, com que la plantilla `review` encara no tenia cap grup receptor de mòduls, n'hi afegirà un automàticament al final. Omple les ranures així:
 
 ```md
 :::module{template="tree"}
@@ -232,20 +242,20 @@ Un lloc per jugar i remar
 :::
 ```
 
-Cada `:::frame{slot="branch"}` és una branca. Si en copies una, la pàgina té quatre caixes i quatre línies; si en treus una, en té dues. El connector indica `branch[*]`, totes les branques que tingui la pàgina, així que les línies segueixen el Markdown sense que calgui tocar el mòdul.
+Cada bloc `:::frame{slot="branch"}` crea una branca nova. Si en dupliques un, apareixeran quatre caixes i quatre fletxes; si n'elimines un, en quedaran dues. Com que el connector apunta a `branch[*]`, les línies s'actualitzen soles seguint el Markdown, sense tornar a tocar el mòdul.
 
 <Screenshot src="/docs-shots/ca/tree.webp" alt="El tauler Disseny amb el mòdul Arbre d'idees obert a la fitxa del connector, i la pàgina de repàs amb una caixa a dalt unida amb línies i fletxes a tres caixes de sota." caption="L'arbre: una arrel, una graella que repeteix la branca i un connector a cada branca." />
 
-Un organigrama és el mateix mòdul amb altres marcs: una targeta per a la persona que dirigeix l'equip, una graella que repeteix una foto i un nom, i un connector en arbre fins a cada targeta. Una línia del temps posa **Posició de la barra** a 0: sense barra, una baixada des de la franja de les dates fins a cada targeta.
+Amb aquest mateix patró pots muntar un organigrama (canviant les caixes per targetes amb foto i nom) o una línia del temps posant **Posició de la barra** a `0`, perquè cada baixada surti directament de la franja de dates cap a la seva targeta.
 
 ## 9. Notes sobre un mapa, amb assenyaladors i una llegenda
 
-Una pàgina de notes al voltant d'un mapa: cada nota té una línia fins al lloc de què parla, el mapa té una llegenda dels seus signes i un nom queda apartat del seu punt, amb una línia que hi torna. Cap d'aquestes línies forma part de la pintura.
+En aquesta secció muntarem una pàgina explicativa al voltant d'un mapa: tres notes inferiors connectades per línies amb punts concrets de la il·lustració, una llegenda amb icones pròpies i un rètol apartat del seu punt amb una línia guia. De nou, cap d'aquests elements no forma part del fitxer d'imatge.
 
-El llibre té la pintura dues vegades: `mapa`, amb els noms de les pàgines 6 i 7, i `rio`, la mateixa imatge sense àncores, en petit a la pàgina de l'índex. Aquesta pàgina fa servir `rio`, de manera que els punts que hi afegeixis no mouen cap nom de la doble pàgina.
+El llibre inclou la il·lustració sota dos recursos diferents: `mapa` (el de les pàgines 6 i 7, amb les seves àncores) i `rio` (la mateixa imatge sense àncores, usada en petit a l'índex). Farem servir `rio` perquè els nous punts no interfereixin amb la doble pàgina.
 
-1. Fes una plantilla de pàgina com a la secció 2. **ID** `map-notes`, **Nom** `Mapa amb notes`. Els marcs: `title` (**Estil de caixa** `portada`, **Rep** *Nivell 1*), `text` (**Rep el text solt de la pàgina**), `map` (**Amplada** *Fins a la vora*) i `note-1`, `note-2` i `note-3` (**Estil de caixa** `dato`, **Amplada** 56 mm, **Alçada mínima** 26 mm). Apila `title`, `text` i `map` en un grup `column` amb 6 mm entre marcs, i posa les notes en un grup `notes` *En filera* amb 8 mm entre l'una i l'altra. Penja `note-1` de *Marc map*, *A sota de*, 14 mm més avall.
-2. Escriu la pàgina al final del capítol:
+1. Crea una plantilla de pàgina nova amb **ID** `map-notes` i **Nom** `Mapa amb notes`. Afegeix-hi aquests marcs: `title` (**Estil de caixa** `portada`, **Rep** *Nivell 1*), `text` (**Rep el text solt de la pàgina**), `map` (**Amplada** *Fins a la vora*) i tres marcs de nota `note-1`, `note-2` i `note-3` (**Estil de caixa** `dato`, **Amplada** `56 mm`, **Alçada mínima** `26 mm`). Apila `title`, `text` i `map` dins un grup `column` amb `6 mm` de separació, i agrupa les tres notes en un grup `notes` *En filera* amb `8 mm` d'espai. Ancora `note-1` a *Marc map*, *A sota de*, amb `14 mm` de desplaçament.
+2. Afegeix la pàgina al final del capítol:
 
 ```md
 ::::page{template="map-notes"}
@@ -276,24 +286,25 @@ A Aldamar el riu arriba al mar. Les barques de pesca surten del port cada matí.
 ::::
 ```
 
-`:::label{at="key" style="key"}` és un rètol de diverses línies: cada línia és una fila de la llegenda. `:icon[…]{…}` és un símbol de la línia: un glif, una mostra de línia o una imatge del llibre. El botó **Símbol per a un rètol** de la barra d'eines del tauler Text n'escriu un al cursor, amb el color i la mida; entre els claudàtors va el que en diu un lector de pantalla, i uns claudàtors buits volen dir que les paraules del costat ja ho diuen tot.
-3. Dona aspecte a la llegenda. A **Disseny › Figures i taules › Estils de rètol** prem **Afegir un estil de rètol**, posa-li l'id `key`, la font Fredoka a 10,5 pt, un **Fons** blanc amb un **Marge interior del fons** de 2,5 mm, un **Contorn** i un **Radi de les cantonades** d'1,5 mm, i a **Línies i llegenda** activa **Llegenda**. Així els símbols queden en una columna pròpia i les paraules de cada fila comencen a la mateixa vora.
-4. Col·loca els punts. **Revisió** mostra *Rètol en una àncora que no existeix* per a `spring` i `key`. Prem el botó de la xinxeta d'una de les dues: s'obre el diàleg Àncores de `rio`, amb els dos noms a *Rètols sense àncora*. Fes clic a la cascada de la part superior esquerra de la pintura per a `spring`, i al cantó inferior esquerre per a `key`; posa l'**Alineació** de la llegenda a *Inici* i l'**Alineació vertical** a *A baix*, perquè creixi cap amunt i cap a la dreta del seu punt. Després fes clic a la presa, al molí i al port, i posa a les tres àncores noves els noms `dam`, `mill` i `harbour`, a les seves files.
-5. Aparta el nom de la font del seu punt. Tria `spring` i, a **Rètol i línia guia**, activa **Lluny del seu punt**. Arrossega la nansa del rètol cap amunt, fins al cel, i posa **Línia guia** a *Sí*: la línia del rètol a la cascada es dibuixa mentre arrossegues. Prem **Desar**.
-6. Dibuixa els assenyaladors. En mode **Disseny**, tria `note-1` a la pàgina: apareix una nansa rodona al costat del centre del seu costat dret. Arrossega-la fins a la presa; mentre arrossegues es veuen les àncores del mapa, i en deixar-la anar s'escriu un connector de la nota a l'àncora `dam`, amb un punt a l'extrem. Fes el mateix de `note-2` a `mill` i de `note-3` a `harbour`. El grup **Assenyaladors** del marc els llista, i és el camí per afegir-ne o canviar-ne un amb el teclat.
+El bloc `:::label{at="key" style="key"}` crea un rètol multilínia on cada línia esdevé una fila de la llegenda, i `:icon[…]{…}` hi insereix un símbol (un glif, una mostra de línia o una imatge). El botó **Símbol per a un rètol** de la barra del tauler Text t'ajuda a inserir-lo amb color i mida; entre claudàtors s'hi escriu la descripció per a lectors de pantalla (deixar-los buits indica que el text del costat ja és prou explícit).
+
+3. **Dissenya la llegenda.** Ves a **Disseny › Figures i taules › Estils de rètol**, prem **Afegir un estil de rètol** i posa-li l'id `key`. Tria la font Fredoka a `10,5 pt`, un **Fons** blanc amb **Marge interior del fons** de `2,5 mm`, un **Contorn** i un **Radi de les cantonades** d'`1,5 mm`. A **Línies i llegenda**, activa **Llegenda**: així els símbols s'alineen en una columna pròpia i tots els textos comencen al mateix eix vertical.
+4. **Situa les àncores.** El tauler **Revisió** mostrarà *Rètol en una àncora que no existeix* per a `spring` i `key`. Prem la xinxeta d'un dels dos per obrir el diàleg Àncores de `rio`. Fes clic a la cascada superior esquerra per a `spring` i al cantó inferior esquerre per a `key`; en aquesta darrera, fixa **Alineació** a *Inici* i **Alineació vertical** a *A baix* perquè la caixa de la llegenda creixi cap amunt i cap a la dreta des del seu punt. Tot seguit, fes clic sobre la presa, el molí i el port i anomena aquestes tres àncores `dam`, `mill` i `harbour`.
+5. **Separa un rètol amb línia guia.** Selecciona `spring`, activa **Lluny del seu punt** dins **Rètol i línia guia**, arrossega la nansa del rètol cap amunt fins a la zona del cel i posa **Línia guia** a *Sí* (veuràs aparèixer la línia en directe mentre l'arrossegues). Prem **Desar**.
+6. **Connecta els assenyaladors.** En mode **Disseny**, selecciona `note-1` damunt la pàgina: apareixerà una nansa rodona al centre de la seva vora dreta. Arrossega-la cap al mapa (es mostraran les àncores disponibles) i deixa-la anar sobre `dam` per crear un connector rematat amb un punt. Repeteix l'operació de `note-2` a `mill` i de `note-3` a `harbour`. També pots consultar o editar aquestes connexions amb el teclat des del grup **Assenyaladors** del marc.
 
 <Screenshot src="/docs-shots/ca/map-notes.webp" alt="La pàgina Al llarg del riu en mode Disseny: el mapa amb una llegenda al cantó inferior esquerre, tres notes a sota amb una línia de cadascuna a un lloc del mapa, i el grup Assenyaladors de la segona nota al tauler Disseny." caption="Cada nota assenyala una àncora de la imatge; la llegenda i els noms són línies del Markdown." />
 
-Un assenyalador acaba al punt de l'àncora a la imatge, tenint en compte el retall i l'escala, de manera que continua trobant el molí quan el mapa es posa més petit o es retalla a la zona segura. Es pinta sobre els marcs, així que es veu per damunt de la imatge. Si en canvi poses una nota a sobre del mapa, sense espai propi, Revisió la mostra com a *Marc tapat per un altre marc*, amb les solucions (vegeu [Sandbox: les pàgines compostes](/ca/docs/sandbox-composed-pages#superposicions-i-glifs-a-la-pestanya)).
+Com que cada assenyalador apunta a l'àncora de la imatge tenint en compte l'escala i el retall, continua encertant el molí encara que el mapa s'encongeixi o s'ajusti a la zona segura. A més, es pinta sempre per damunt dels marcs per garantir-ne la visibilitat. En canvi, si col·loques una caixa directament a sobre del mapa sense reservar-li espai, **Revisió** t'avisarà amb *Marc tapat per un altre marc* i t'oferirà solucions (consulta [Sandbox: les pàgines compostes](/ca/docs/sandbox-composed-pages#superposicions-i-glifs-a-la-pestanya)).
 
 ## 10. Una pàgina de targetes de fotos
 
-Una pàgina de targetes (fotos amb un peu sota cadascuna, retrats amb un nom) és una sola targeta dibuixada moltes vegades. Una **graella que repeteix un conjunt de marcs** dibuixa la targeta una vegada, i la pàgina té tantes targetes com n'escriu el Markdown.
+Una galeria de targetes —fotografies amb peu o retrats amb nom— parteix d'una única targeta que es repeteix tantes vegades com calgui. Amb una **graella que repeteix un conjunt de marcs**, dissenyes la targeta una sola vegada i el Markdown decideix quantes n'apareixen a la pàgina.
 
-1. Fes una plantilla `photos` (**Nom** `Targetes de fotos`) amb `title` (`portada`, *Nivell 1*) i `text` (el text solt) apilats en un grup `column`, a 6 mm l'un de l'altre.
-2. Afegeix un marc `photo`: **Estil de caixa** `foto`, penjat de *Marc text*, *A sota de*, 6 mm més avall. Afegeix un marc `caption`: **Estil de caixa** `dato`, **Amplada** *El contingut*, penjat de *Marc photo*, *A sota de*, 2 mm més avall.
-3. Afegeix un grup `cards`: **Graella**, **Columnes** 3, **Espai entre columnes** 6 mm, **Espai entre files** 12 mm. A **Repetir un conjunt de marcs**, **Marc principal** `photo`, i marca `caption` a **Marcs que l'acompanyen**. El marc principal agafa l'amplada d'una cel·la; el peu en penja tal com el dibuixa la plantilla.
-4. Escriu la pàgina:
+1. Crea la plantilla `photos` (**Nom** `Targetes de fotos`) amb `title` (`portada`, *Nivell 1*) i `text` (text solt) apilats dins un grup `column` amb `6 mm` de separació.
+2. Afegeix un marc `photo` (**Estil de caixa** `foto`, ancorat a *Marc text*, *A sota de*, a `6 mm`) i un marc `caption` (**Estil de caixa** `dato`, **Amplada** *El contingut*, ancorat a *Marc photo*, *A sota de*, a `2 mm`).
+3. Crea un grup `cards` de tipus **Graella** amb **Columnes** `3`, **Espai entre columnes** `6 mm` i **Espai entre files** `12 mm`. A **Repetir un conjunt de marcs**, tria `photo` com a **Marc principal** i marca `caption` a **Marcs que l'acompanyen**. El marc principal adopta l'amplada de cada cel·la i el peu el segueix automàticament segons el seu ancoratge.
+4. Escriu la pàgina al Markdown:
 
 ```md
 ::::page{template="photos"}
@@ -335,26 +346,26 @@ Netejar les ribes
 ::::
 ```
 
-Cada `:::frame{slot="photo"}` és una targeta, i el `:::frame{slot="caption"}` que conté va al peu d'aquella targeta. Les targetes omplen les files des del costat on comença una línia, de manera que la quarta obre una segona fila. En mode Disseny, els marcs porten el número de la seva targeta: `photo[2]` i `caption[2]` són la segona.
+Cada bloc `:::frame{slot="photo"}` genera una targeta, i el `:::frame{slot="caption"}` imbricat n'omple el peu. Les targetes van omplint les files seguint la direcció de lectura, de manera que la quarta inaugura la segona fila. En mode **Disseny**, veuràs cada còpia numerada: `photo[2]` i `caption[2]` identifiquen la segona targeta.
 
 <Screenshot src="/docs-shots/ca/grid.webp" alt="La pàgina La gent i el riu amb quatre fotos en una graella de tres columnes i un peu sota cadascuna, i el tauler Disseny amb el grup cards a Graella, tres columnes i Repetir un conjunt de marcs." caption="La targeta es dibuixa una vegada; el Markdown en dona quatre, i la graella en col·loca quatre." />
 
-Una cinquena foto ocupa la cel·la següent; una setena comença una tercera fila. Una edició en una altra llengua pot tenir més targetes o menys amb la mateixa plantilla. **Màxim d'elements** posa un límit a la graella (el que passa del límit va al text solt, i Revisió mostra *Més elements dels que caben a la graella*), i amb **El contingut que no hi cap va a** *Una pàgina afegida després d'aquesta* al marc principal, les files que no hi caben passen senceres a una pàgina afegida.
+Si hi afegeixes una cinquena foto, omplirà la cel·la següent; una setena obrirà una tercera fila. Fins i tot una edició traduïda pot tenir més o menys targetes sense modificar la plantilla. Si vols acotar la graella, **Màxim d'elements** fixa un sostre (l'excedent passa al text solt i **Revisió** avisa amb *Més elements dels que caben a la graella*); i si actives **El contingut que no hi cap va a** *Una pàgina afegida després d'aquesta* al marc principal, les files sobrants passen senceres a una pàgina nova.
 
 ## 11. Una biblioteca de mòduls per a una col·lecció
 
-**Pàgina i columnes › Mòduls** és la biblioteca de mòduls del llibre. Cada mòdul hi apareix dibuixat amb els seus marcs i amb el seu id, amb quants blocs del Markdown el fan servir i en quantes pàgines (*1 bloc a 1 pàgina* per a l'arbre), un llapis que l'obre a l'editor de plantilles i el botó que l'insereix a la pàgina triada a **Pàgina on inserir-lo**. **Mòdul nou** en comença un altre. Si canvies el nom d'un mòdul, es reescriuen tots els blocs `:::module` que l'anomenen.
+La pantalla **Pàgina i columnes › Mòduls** centralitza tots els mòduls del llibre. Cadascun mostra la seva miniatura, l'`id`, on s'utilitza (*1 bloc a 1 pàgina* en el cas del nostre arbre), un botó de llapis per editar-lo i un botó per inserir-lo directament a la pàgina triada a **Pàgina on inserir-lo**. Si canvies l'identificador d'un mòdul, el Sandbox actualitza automàticament tots els blocs `:::module` del llibre que hi fan referència.
 
 <Screenshot src="/docs-shots/ca/modules.webp" alt="La secció Mòduls del tauler Disseny: la llista Pàgina on inserir-lo, el mòdul Arbre d'idees amb les paraules 1 bloc a 1 pàgina, i el botó Mòdul nou." caption="La biblioteca: cada mòdul, on el fa servir el llibre i com s'insereix en una pàgina." />
 
-Una pàgina rep els mòduls en un grup que té activat **Rep els mòduls de la pàgina**, l'un sota l'altre en l'ordre del Markdown. Així, la pàgina següent pot tenir un arbre sota una caixa, o dos arbres, sense cap plantilla nova: el Markdown diu quins blocs hi van i en quin ordre, i els mòduls els dibuixen.
+Qualsevol plantilla que inclogui un grup amb **Rep els mòduls de la pàgina** activat col·loca els mòduls l'un sota l'altre en l'ordre exacte en què apareixen al Markdown. Així pots combinar un arbre sota una caixa o dos arbres seguits en pàgines diferents sense crear plantilles addicionals.
 
-Els mòduls també poden anar l'un al costat de l'altre. Poseu **Marcs** del grup de mòduls a **En filera** o a **Graella**, o afegiu un segon grup amb **Rep els mòduls de la pàgina** activat, trieu el primer a **Dins del grup** i marqueu els seus **Mòduls que rep**: cada tanda seguida d'aquests mòduls al Markdown forma una filera de la pila. L'**Amplada al seu grup** d'un mòdul, que es posa al seu editor, surt sota el seu nom a la biblioteca.
+També pots disposar mòduls de costat. Posa **Marcs** del grup de mòduls en **En filera** o **Graella**, o bé afegeix un segon grup amb **Rep els mòduls de la pàgina** activat, vincula'l al primer a **Dins del grup** i selecciona'n els **Mòduls que rep**: cada seqüència consecutiva d'aquests mòduls al Markdown es compondrà com una filera dins la pila. L'**Amplada al seu grup** configurada a l'editor de cada mòdul es mostra directament sota el seu nom a la biblioteca.
 
-Els llibres d'una col·lecció (*El nostre riu* per a 3r, *La nostra costa* per a 4t) comparteixen els mòduls compartint el disseny:
+Quan publiques una col·lecció sencera (*El nostre riu* per a 3r, *La nostra costa* per a 4t), pots compartir els mòduls entre tots els títols:
 
-- **Al Sandbox.** Comença el llibre següent com una còpia d'aquest (**Llibres**, **⋯** al llibre, **Duplicar**) i escriu-ne els capítols; les plantilles, els mòduls i els estils passen a la còpia. Per a un llibre que ja existeix, **Exportar**, a la capçalera del tauler Disseny, desa el disseny, i **Importar**, a l'altre llibre, el posa en lloc del disseny d'aquell llibre.
-- **Des del codi.** Desa les plantilles dels mòduls en un fitxer i afegeix-les als `pageTemplates` de cada llibre de la col·lecció:
+- **Al Sandbox.** Per a un llibre nou, parteix d'una còpia de l'anterior (**Llibres › ⋯ › Duplicar**) i substitueix-ne els capítols: conservaràs totes les plantilles, mòduls i estils. Per a un llibre ja existent, prem **Exportar** a la capçalera del tauler **Disseny** per desar-ne el disseny i importa'l amb **Importar** a l'altre títol.
+- **En codi.** Extreu les definicions dels mòduls a un fitxer compartit i afegeix-les als `pageTemplates` de cada llibre de la col·lecció:
 
 ```ts
 // series/modules.js: the tree and the other modules of the series
@@ -368,15 +379,15 @@ import { seriesModules } from '../series/modules.js';
 export const config = { /* … */ pageTemplates: [...seriesModules, ...pagesOfThisBook] };
 ```
 
-Aleshores, un canvi en un mòdul (una línia més gruixuda, un altre estil de caixa) arriba a totes les pàgines de tots els llibres que el fan servir la propera vegada que es maqueta el llibre, i les paraules continuen al Markdown de cada llibre.
+D'aquesta manera, qualsevol millora en un mòdul —un filet més gruixut o un nou estil de caixa— es propaga automàticament a totes les pàgines de tota la col·lecció la propera vegada que es maquetin, sense tocar el Markdown de cap llibre.
 
 ## Què diu el Markdown i què dibuixa el disseny
 
-Les pàgines de les seccions 8 a 11 segueixen una sola regla. El Markdown diu **què** va a la pàgina i **quantes vegades**: les paraules de cada caixa, quantes branques, notes, targetes i files de la llegenda hi ha, quin mòdul va primer. El disseny dibuixa cada cosa **una vegada**: les caixes, el seu lloc, les línies entre elles, l'aspecte de la llegenda, la mida d'una cel·la. Per això una traducció no necessita una plantilla pròpia, una pàgina amb cinc fotos fa servir la plantilla d'una pàgina amb quatre i una col·lecció pot compartir els mòduls. Una plantilla no conté mai les paraules d'una pàgina, i el Markdown no conté mai una posició ni un color.
+Tot el que has construït entre les seccions 8 i 11 respon a un mateix principi editorial. El Markdown diu **què** apareix a la pàgina i **quantes vegades**: els textos, el nombre de branques, notes, targetes o files de llegenda i l'ordre dels mòduls. El disseny defineix cada peça **una sola vegada**: les caixes, els ancoratges, els connectors, l'estil de la llegenda i la retícula de targetes. Gràcies a aquesta separació, una traducció no exigeix mai una plantilla nova, una pàgina de cinc fotos reutilitza la d'una de quatre i una col·lecció sencera pot compartir biblioteca. Una plantilla no guarda mai paraules; el Markdown no guarda mai posicions ni colors.
 
 ## On anar després
 
-- [Passar un llibre a pàgines compostes](/ca/docs/migrating-to-composed-pages): si un llibre té el text de les pàgines guardat als estils, el pots traslladar al Markdown.
-- [Pàgines compostes](/ca/docs/composed-pages): tots els atributs del bloc de pàgina (el bloc delimitat per quatre signes de dos punts), de la figura i de les línies de rètol; com es compon una pàgina, i cada avís amb la seva solució.
-- [Configuració › Pàgines compostes](/ca/docs/configuration-composed-pages): tots els camps d'una plantilla, un marc i un grup, l'herència i les dobles pàgines.
-- [Sandbox: les pàgines compostes](/ca/docs/sandbox-composed-pages): les pantalles de plantilles, d'estils de marc, de revisions a totes les edicions i de solucions.
+- [Passar un llibre a pàgines compostes](/ca/docs/migrating-to-composed-pages): si tens un llibre antic amb textos incrustats dins dels estils, aprèn a traslladar-los ordenadament al Markdown.
+- [Pàgines compostes](/ca/docs/composed-pages): referència completa dels blocs de pàgina (delimitats per quatre dos punts), figures i rètols, del procés de composició i de cada avís amb la seva solució.
+- [Configuració › Pàgines compostes](/ca/docs/configuration-composed-pages): tots els camps de plantilles, marcs, grups, herència i dobles pàgines.
+- [Sandbox: les pàgines compostes](/ca/docs/sandbox-composed-pages): guia visual de l'editor de plantilles, els estils de marc, les revisions multilingües i les correccions ràpides.

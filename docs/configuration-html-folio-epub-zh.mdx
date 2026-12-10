@@ -3,40 +3,41 @@
 export const metadata = {
   title: '以编程方式使用：HTML、3D书本、EPUB与SCORM',
   sidebarTitle: 'HTML、3D书本、EPUB、SCORM',
-  description: '把排好的书放进网页，用postext-folio做成3D书本，用postext-epub做成固定版式或流式版式的EPUB 3，用postext-scorm做成供LMS使用的SCORM包',
+  description: '将排好的书籍嵌入网页，通过 postext-folio 渲染交互式 3D 翻页书，借助 postext-epub 导出固定版式或流式版式 EPUB 3，以及用 postext-scorm 构建面向 LMS 的 SCORM 课件包',
   lang: 'zh',
   lastUpdated: '2026-10-26',
   readingTime: '12分钟',
   order: 23,
   parent: 'configuration',
-  plainSummary: "本页写给写代码、想在屏幕上展示一本书的人。第一节把页面放进网页，并说明这种视图和Canvas、PDF有什么不同。第二节把书以3D形式摊开在桌面上，读者可以翻页。第三节制作EPUB电子书，页面可以固定，也可以让文字随屏幕重新排列，并检查这个文件。最后一节制作SCORM包：学校或公司的学习平台（如Moodle这样的LMS）作为课程安装的一种文件，其中的练习会把得分发送给平台。",
+  plainSummary: "本页面向希望通过代码在屏幕上呈现或分发电子书的开发者。第一节介绍如何将排版结果作为语义化 HTML 嵌入网页，并对比 HTML 视图与 Canvas、PDF 输出的差异。第二节讲解使用 postext-folio 在桌面上呈现可真实翻页的 3D 书本。第三节说明如何借助 postext-epub 制作固定版式或流式版式的 EPUB 3 电子书，并进行图片瘦身、传输费估算与合规检查。最后一节介绍用 postext-scorm 打包可导入 Moodle 等学习管理系统（LMS）的 SCORM 课件包，自动向平台上报练习得分与完成状态。",
 };
 
 # 以编程方式使用：HTML、3D书本、EPUB与SCORM
 
+<Illustration name="OutputTargetsMatrix" data='{"title":"从同一次排版生成多种数字出版输出","desc":"同一份Postext排版结果可直接输出语义化HTML、3D书本查看器，以及固定或流式EPUB 3电子书。","caption":"无需重新排版，即可同时发布网页版、3D翻页书和电子书。","vdtTitle":"VDT几何树","vdtSub":"单一数据源","targets":[{"name":"HTML","sub":"语义化DOM、链接与可选中文字","tag":"网页"},{"name":"Folio 3D","sub":"带真实翻页动效的交互书本","tag":"3D"},{"name":"固定EPUB","sub":"逐页保留精确版面网格","tag":"EPUB 3"},{"name":"流式EPUB","sub":"自适应各类电子书阅读器","tag":"流式"},{"name":"PDF","sub":"同一版面随时下载或印刷","tag":"印刷"}]}' />
 
 ## 集成HTML阅读器
 
-HTML阅读器是Postext面向屏幕的渲染器。它不把页面栅格化成位图，而是输出绝对定位的DOM节点，节点的几何位置来自生成印刷输出的同一条流水线。如果你想在浏览器里呈现可读、可选中、能随窗口尺寸变化的排版，又不想引入PDF阅读器，比如做一个阅读应用、产品内预览或嵌入式文档界面，它就是合适的选择。
+HTML 阅读器是 Postext 面向网页屏幕的原生渲染器。它不把版面光栅化为位图，而是直接输出绝对定位的 DOM 节点，每个节点的几何坐标均取自生成印刷品的同一条排版流水线。如果你需要在浏览器中呈现清晰锐利、文字可选中且能随窗口宽度重新排版的阅读体验，又不想引入笨重的 PDF 阅读器——无论是构建阅读应用、产品内文稿预览还是嵌入式文档界面——HTML 阅读器都是理想之选。
 
-公共API中的关键部分：
+公共 API 中最核心的几个入口如下：
 
-- **`buildDocument(content, config, cache?)`**：运行完整的排版流水线，返回一个`VDTDocument`。
-- **`renderToHtmlIndexed(doc, options)`**：把VDT转成一个HTML字符串，外加按页、按块的拆分结果。两次渲染之间只有少数块变化时，可以借助这份拆分廉价地修补DOM。
-- **`resolveHtmlViewerConfig(partial)`**：补齐HTML阅读器的默认值（`maxCharsPerLine`、`columnGap`、`optimalLineBreaking`）。
-- **`buildFontString` + `measureGlyphWidth` + `dimensionToPx`**：测量原语，用来根据目标字符数算出实际的栏宽像素值。
-- **`createMeasurementCache` / `clearMeasurementCache`**：可插拔的缓存，让多次重新排版复用测量结果。
-- **`prepareFonts` / `buildDocumentWithFonts` / `watchFonts` / `onFontsChanged`**：在排版前加载文档的字体，并在字体到达时重新排版（见[排版前加载字体](/zh/docs/configuration-programmatic-usage#排版前加载字体)）。
+- **`buildDocument(content, config, cache?)`**：运行完整的排版流水线，输出一份 `VDTDocument`。
+- **`renderToHtmlIndexed(doc, options)`**：将 VDT 转换为 HTML 字符串，并同时返回按页、按块建立的索引切片。当两次编辑之间仅少数内容块发生变化时，可借助这份索引低成本地局部修补 DOM。
+- **`resolveHtmlViewerConfig(partial)`**：补全 HTML 阅读器的默认配置项（`maxCharsPerLine`、`columnGap`、`optimalLineBreaking`）。
+- **`buildFontString` + `measureGlyphWidth` + `dimensionToPx`**：字体测量原语，用于根据目标单行字符数精确测算出实际的栏宽像素值。
+- **`createMeasurementCache` / `clearMeasurementCache`**：可插拔的文本测量缓存，让容器尺寸调整或样式微调后的重排直接复用既有的测量结果。
+- **`prepareFonts` / `buildDocumentWithFonts` / `watchFonts` / `onFontsChanged`**：在启动排版前确保文档字体加载就绪，并在新字体到达后自动触发重排（见[排版前加载字体](/zh/docs/configuration-programmatic-usage#排版前加载字体)）。
 
 ### 在线示例：HTML字符串
 
-在进入下面的React集成之前，先用纯JavaScript走一遍完整流程：构建文档，把`VDTDocument`交给`renderToHtml`，再把字符串放进一个容器。`mode: 'single'`把页面竖向堆叠；页面默认透明，所以用`background`给它们一个颜色。这个pen还会打印生成的标记，你可以看到渲染器输出的绝对定位的行：浏览器绘制它们，但从不重排它们。
+在进入下方的 React 集成之前，不妨先用纯 JavaScript 走一遍最直观的流程：构建文档，把 `VDTDocument` 交给 `renderToHtml`，然后将得到的 HTML 字符串塞进容器。传入 `mode: 'single'` 会将各页竖向堆叠；由于页面背景默认透明，这里通过 `background` 显式赋予底色。下方在线示例还会打印出生成的 HTML 标记，你可以直观看到渲染器输出的一行行绝对定位元素——浏览器只管绘制它们，绝不再次重排。
 
 <CodePenExample name="render-html" title="Postext · 把文档渲染为HTML" description="用postext排版一篇Markdown文档，并渲染为HTML字符串。" height={600} />
 
 ### 最简集成
 
-下面的代码是最短的实用集成：按当前视口尺寸构建文档，渲染进一个容器，尺寸变化时重新运行。
+下面这段 React 组件展示了一个完整而精简的生产起步集成：根据当前视口宽度测算栏宽、构建文档并渲染进容器，同时在容器尺寸变化或字体加载完成时自动重排。
 
 ```tsx
 import { useEffect, useRef } from 'react';
@@ -53,12 +54,12 @@ import {
 } from 'postext';
 import type { PostextConfig, MeasurementCache } from 'postext';
 
-// 适合屏幕的DPI：在144 DPI下，8pt的正文字号换算为16 px。
+// 适合屏幕阅读的 DPI：在 144 DPI 下，8 pt 的正文字号恰好换算为 16 px。
 const HTML_DPI = 144;
 const PADDING_PX = 24;
 
-// 用来测量目标栏宽的正文样本。比例字体下“N × 平均宽度”并不可靠，
-// 所以测量一段有代表性的字符串。
+// 用于测量目标栏宽的样本正文。由于比例字体下“N × 平均字符宽”并不准确，
+// 因此直接测量一段有代表性的文本宽度。
 const SAMPLE =
   'The quick brown fox jumps over the lazy dog. Sphinx of black quartz, judge my vow.';
 
@@ -94,7 +95,7 @@ export function PostextHtmlViewer({
       const fontSize = config.bodyText?.fontSize ?? { value: 8, unit: 'pt' as const };
       const fontSizePx = dimensionToPx(fontSize, HTML_DPI);
 
-      // 测量N个正文字符的*实际*栏宽。
+      // 测量 N 个正文字符在当前字体下的*实际*栏宽。
       const targetColumnPx = measureGlyphWidth(
         sampleForChars(viewer.maxCharsPerLine),
         buildFontString(fontFamily, fontSizePx, String(fontWeight), 'normal'),
@@ -105,7 +106,7 @@ export function PostextHtmlViewer({
       if (mode === 'single') {
         columnWidthPx = Math.min(targetColumnPx, inner);
       } else {
-        // 按目标栏宽尽量多放几栏。
+        // 按目标栏宽在可用视口内尽量排布多栏。
         const count = Math.max(
           1,
           Math.floor((inner + viewer.columnGap) / (targetColumnPx + viewer.columnGap)),
@@ -114,8 +115,8 @@ export function PostextHtmlViewer({
       }
       columnWidthPx = Math.max(Math.floor(columnWidthPx), 80);
 
-      // single模式用一个很高的页面；multi模式用视口高度，
-      // 这样每个VDT“页面”就成为一栏。
+      // single 模式使用一个极高的连续页面；multi 模式则取视口高度，
+      // 让每一个 VDT“页面”恰好充当屏幕上的一栏。
       const pageHeightPx =
         mode === 'single' ? Math.max(rect.height * 20, 200_000) : Math.max(rect.height - PADDING_PX * 2, 400);
 
@@ -156,7 +157,7 @@ export function PostextHtmlViewer({
     const ro = new ResizeObserver(() => relayout());
     ro.observe(host);
 
-    // Web字体加载完成后重新测量，避免字形宽度取自后备字体。
+    // Web 字体就绪后触发重排，避免版面停留在后备字体的测量宽度上。
     const stopWatching = watchFonts();
     const off = onFontsChanged(() => relayout());
 
@@ -171,30 +172,30 @@ export function PostextHtmlViewer({
 }
 ```
 
-关于这个示例做了什么，有几点说明：
+理解这段示例背后的几个设计要点非常重要：
 
-- **测量栏宽，而不是估算。**`maxCharsPerLine`是以字符数表示的*目标*，实际的像素宽度取决于正文字体。`measureGlyphWidth`针对所选字体给出真实的测量值，换字体后行长也保持一致。
-- **改写页面**。HTML阅读器把每个VDT“页面”当作屏幕上的一栏。示例用测得的栏宽覆盖`page.width`，把页边距设为0（内边距放在页面外，由外层的`.pt-doc` div提供），并使用`HTML_DPI = 144`，使`8pt`的正文换算为`16px`。
-- **感知字体加载**。`watchFonts`监听`document.fonts`，每帧最多一次，丢弃在有字体到达的字体族中测得的结果；随后`onFontsChanged`重新排出这一栏。如果不重新排版，首次渲染用的是后备字体的度量，真正的字体到达后版面会跳动。
-- **复用测量缓存**。每个组件只创建一次缓存，调整尺寸或改变字体缩放时就能复用上一次渲染的测量结果，不必重新测量每个段落。
+- **实测栏宽，而非盲目估算**：`maxCharsPerLine` 只是以字数为单位的*目标行长*，实际对应的像素宽度高度依赖所选正文字体。通过 `measureGlyphWidth` 直接量取样本字符串，即使更换字体也能维持恰当的每行字数。
+- **将页面映射为屏幕分栏**：HTML 阅读器将每个 VDT“页面”视作屏幕中的一栏。示例用测得的栏宽覆盖 `page.width`，将页边距清零（外围留白改由外层 `.pt-doc` 容器承担），并将 `HTML_DPI` 设为 `144`，使 `8 pt` 正文在屏幕上舒适地显示为 `16 px`。
+- **感知字体加载**：`watchFonts` 会监听 `document.fonts`（每帧最多触发一次），一旦某个字体家族有新字面就绪，便清除该家族的旧测量缓存，随后 `onFontsChanged` 立即触发重排——从而避免首屏先用后备字体排版、真字体到达后出现文字溢出的窘境。
+- **跨渲染复用测量缓存**：将缓存保存在组件生命周期内，用户在拖拽窗口或微调字号时，引擎可直接复用未受影响的段落测量结果，重排瞬间完成。
 
 ### 用于生产的集成
 
-上面的示例刻意保持简单。用于生产的集成通常还会加上：
+上面的基础示例刻意保持精简。在实际生产应用中，通常还会叠加以下能力：
 
-- **Shadow DOM隔离**：渲染到`host.attachShadow({ mode: 'open' })`里，外层页面的CSS就不会渗入查看器。
-- **增量修补**：`renderToHtmlIndexed`返回`pages[i].blocks`，每个块都有稳定的`id`和该块的外层HTML。两次渲染之间只有少数块不同时，可以原地替换这些块的包装元素，而不必重建`innerHTML`。
-- **叠加层**：在每个`.pt-page`上叠一个绝对定位的SVG，用来显示光标、选区或基线网格。
-- **链接**：Markdown链接中的词被包在`<a href="…" rel="noopener noreferrer">`里，沿用文字颜色，没有下划线；见[文档格式 › 链接](/zh/docs/document-format-inline#链接)。在类似编辑器的查看器中，拦截对不以`#`开头的`a[href]`的点击，在新标签页中打开（`:ref`锚点链接到文档内部）。
-- **可作答的练习**：含有`:::exercise`块的文档，其HTML把练习的记录放在`<script type="application/json" class="pt-exercises">`里，但不带作答用的代码：控件由显示它的页面加上。标记放好之后，对容纳它的元素（或shadow root）调用`postext`中的`attachExercises(root, options?)`，并在替换这些标记之前调用它返回的函数。`attachExercises`在页面上叠加输入框、可切换的选项，以及“检查”“查看答案”“重做”按钮栏，并加入自己的样式表。`storageKey`指定答案保存在哪本书、哪一章名下；`store`把答案存到`localStorage`以外的地方（任何带有`getItem`、`setItem`和`removeItem`的对象都可以）；每次检查、重做和显示答案时都会调用`onResult(result)`，传入得分（共`total`项，答对`right`项）和每个评过分的答案。从`renderToHtmlIndexed`修补块的宿主，把索引中的`exercises`作为`data`传入。`EXERCISE_SCRIPT`是同一段代码的独立脚本版本，用于没有宿主页面来调用它的HTML文件。见[HTML与EPUB中的练习](/zh/docs/exercises#html与epub中的练习)。
-- **单色图片**：打开`diagramStyle.singleInk`后，SVG的`<img>`会加上CSS滤镜；对于已经重新着色的URL，传入`singleInk: false`即可跳过；见[Canvas与HTML中的单色模式](/zh/docs/configuration-resources#canvas与html中的单色模式)。
-- **在印刷版面上排组版页和漫画页**：页面与屏幕同宽、与滚动同高时，固定在组版页（`::::page{template}`）页脚的框会落到滚动区域的底部。在排版所用的配置中传入`composedViewerLeaf: { width, height, margins? }`（印刷页的尺寸和页边距），每个组版页就按该尺寸、以印刷时的几何关系排版，再由你缩放到屏幕上（自postext 1.47起）；`comics.viewerLeaf`对漫画页做同样的事，缩放到`fitWidth`像素（参见[漫画](/zh/docs/configuration-comics)）。两者都供宿主使用：由Sandbox的HTML查看器设置，从不随文档保存。
+- **Shadow DOM 样式隔离**：将内容渲染进 `host.attachShadow({ mode: 'open' })`，彻底阻断宿主页面的全局 CSS 样式污染阅读器内部版面。
+- **增量修补 DOM**：`renderToHtmlIndexed` 返回 `pages[i].blocks`，每个块都带有稳定的 `id` 与外层 HTML 字符串。若两次编辑间仅有少数块发生变化，只需原地替换变更块的包装节点，不必整页重写 `innerHTML`。
+- **交互叠加层**：在每个 `.pt-page` 容器之上叠加一层绝对定位的 `<svg>`，即可轻松绘制编辑器光标、文本选区或基线参考网格。
+- **超链接交互**：Markdown 链接中的词会包裹在 `<a href="…" rel="noopener noreferrer">` 标签中，继承文字颜色且默认无下划线（见[文档格式 › 链接](/zh/docs/document-format-inline#链接)）。在编辑器风格的查看器中，可拦截不以 `#` 开头的 `a[href]` 点击事件并改为新标签页打开（以 `#` 开头的 `:ref` 锚点则负责文档内跳转）。
+- **可作答的交互式练习**：当文档包含 `:::exercise` 块时，导出的 HTML 会把练习数据内嵌在 `<script type="application/json" class="pt-exercises">` 中，本身不含交互脚本。宿主将 HTML 挂载到页面后，只需对容器元素（或 shadow root）调用 `postext` 导出的 `attachExercises(root, options?)`（并在替换这批 DOM 之前执行它返回的清理函数），即可在版面上叠加入口输入框、可切换选项以及“检查”“查看答案”“重做”按钮栏并注入专属样式。常用选项包括：`storageKey`（指定答案保存在哪本书哪一章下）、`store`（替换默认的 `localStorage`，传入任意实现 `getItem`、`setItem` 与 `removeItem` 的存储对象即可），以及在每次检查、重做或显示答案时触发的 `onResult(result)` 回调（返回总分 `right / total` 与各题评分明细）。采用 `renderToHtmlIndexed` 局部修补块的宿主，可直接把索引返回的 `exercises` 作为 `data` 传入；对于没有宿主脚本接管的独立 HTML 文件，则可直接内联独立脚本版本 `EXERCISE_SCRIPT`。详见[HTML与EPUB中的练习](/zh/docs/exercises#html与epub中的练习)。
+- **单色图片优化**：开启 `diagramStyle.singleInk` 时，引擎会给 SVG 的 `<img>` 元素加上 CSS 着色滤镜；若你传入的 URL 本身已经是预先重着色后的版本，请传入 `singleInk: false` 跳过滤镜（见[Canvas与HTML中的单色模式](/zh/docs/configuration-resources#canvas与html中的单色模式)）。
+- **在印刷版面上排组版页与漫画页**：在随屏幕同宽、随滚动同高的流式视图中，固定在组版页（`::::page{template}`）底部的元素会被推到整个滚动区域的末尾。自 postext 1.47 起，只需在排版配置中传入印刷页尺寸与页边距 `composedViewerLeaf: { width, height, margins? }`，引擎就会按印刷纸面的真实几何关系排出每一页组版页，再交由宿主按视口缩放呈现；`comics.viewerLeaf` 则对漫画页执行同样的处理，并缩放到 `fitWidth` 像素（参见[漫画](/zh/docs/configuration-comics)）。这两项配置专供宿主查看器（如沙盒的 HTML 查看器）使用，绝不会随文档配置保存。
 
-沙盒的`HtmlPreview`组件（`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`）在这里展示的同一套API之上实现了以上全部功能，可以作为参考。它还把每次构建都交给一个共享的排版工作线程（见[在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)），所以实时编辑和调整尺寸都不会阻塞主线程。准备把排版移出主线程时，把上面代码中直接调用的`buildDocument(...)`换成`layoutWorker.build(...)`即可。
+沙盒的 `HtmlPreview` 组件（源码见 `packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`）正是在这套 API 之上完整实现了上述所有特性，可作为一线参考实现。它还将所有排版构建移交给了共享的排版工作线程（见[在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)），使实时编辑和窗口缩放全程不阻塞主线程——只需将上例中的 `buildDocument(...)` 替换为 `layoutWorker.build(...)` 即可平滑升级。
 
 ### HTML输出与Canvas和PDF的区别
 
-`renderToHtml`把每一行、每个图和每个设计元素放在与Canvas和PDF完全相同的位置，但在它们周围画的东西更少：
+`renderToHtml` 将每一行文字、每一幅插图与每一个设计元素都安放在与 Canvas 和 PDF 分毫不差的坐标上，但在周围辅助装饰的绘制上有所取舍：
 
 <table>
   <thead>
@@ -208,9 +209,9 @@ export function PostextHtmlViewer({
   <tbody>
     <tr>
       <td>页面背景</td>
-      <td>白色，<code>page.backgroundColor</code>铺满成品区域和出血。</td>
-      <td><strong>透明</strong>，除非传入<code>background</code>或设置<code>page.backgroundColor</code>（此时填满整个页面框，包括裁切线外的区域）。</td>
-      <td>白色，<code>page.backgroundColor</code>铺满成品区域和出血。</td>
+      <td>白色，<code>page.backgroundColor</code> 铺满成品区域与出血区。</td>
+      <td><strong>透明</strong>，除非传入 <code>background</code> 或设置 <code>page.backgroundColor</code>（此时填满整个页面框，含裁切线外围）。</td>
+      <td>白色，<code>page.backgroundColor</code> 铺满成品区域与出血区。</td>
     </tr>
     <tr>
       <td>基线网格（<code>page.baselineGrid</code>）</td>
@@ -227,62 +228,62 @@ export function PostextHtmlViewer({
     <tr>
       <td>裁切线（<code>page.cutLines</code>）</td>
       <td>绘制</td>
-      <td>不绘制；页面框仍包含成品尺寸外围的区域。</td>
+      <td>不绘制；页面框仍保留成品尺寸外围的延伸区域。</td>
       <td>绘制</td>
     </tr>
     <tr>
       <td>页面反色</td>
-      <td><code>pageNegative</code>选项</td>
+      <td><code>pageNegative</code> 选项</td>
       <td>不支持</td>
-      <td><code>pageNegative</code>选项</td>
+      <td><code>pageNegative</code> 选项</td>
     </tr>
     <tr>
       <td>文字</td>
-      <td>像素</td>
-      <td>绝对定位元素中的可选中文字，使用CSS字体族排版：页面必须加载相同的字体。</td>
-      <td>来自<code>fontProvider</code>的嵌入字体；可选中、可搜索、带标签。</td>
+      <td>像素位图</td>
+      <td>绝对定位元素中的可选中文本，按 CSS 字体族渲染（宿主页面必须已加载对应字体）。</td>
+      <td>由 <code>fontProvider</code> 提供并嵌入真实字体；可选中、可搜索且带无障碍结构标签。</td>
     </tr>
     <tr>
       <td>竖排文字（<code>layout.writingMode: 'vertical-rl'</code>）</td>
-      <td>逐个字格绘制字符并转回直立；竖排字形取自一个孪生字体（<code>loadVerticalAlternates</code>）。</td>
-      <td>一个框中的文字流整体旋转四分之一圈；每一行再转回直立，并以<code>writing-mode: vertical-rl</code>排版，由浏览器选用竖排字形并让字符直立；短数字用<code>text-combine-upright: all</code>；破折号、省略号、间隔号或波浪线放在所在字格的一个框里（否则浏览器会按它的横排宽度推进），破折号按<code>flow.dashAdvances</code>拉长以填满字格。</td>
-      <td>通过每种字体的<code>Identity-V</code>孪生字体排出直立字符；见<a href="/zh/docs/configuration-pdf-output#pdf中的竖排文字">PDF中的竖排文字</a>。</td>
+      <td>逐字格绘制并转回直立；竖排字形取自孪生字体（<code>loadVerticalAlternates</code>）。</td>
+      <td>文字流整体顺时针旋转四分之一圈；单行内再转回直立并以 <code>writing-mode: vertical-rl</code> 排版，由浏览器选用竖排字形并保持字符直立；短数字使用 <code>text-combine-upright: all</code>；破折号、省略号、间隔号与波浪线置于各自字格的独立容器内（避免浏览器按横排字宽推进），破折号按 <code>flow.dashAdvances</code> 拉长填满字格。</td>
+      <td>借助每种字体的 <code>Identity-V</code> 孪生字体排出直立字符；见<a href="/zh/docs/configuration-pdf-output#pdf中的竖排文字">PDF中的竖排文字</a>。</td>
     </tr>
     <tr>
       <td>图像</td>
       <td><code>registerResourceImage</code></td>
-      <td><code>resourceImageUrl(fileId)</code>选项；未提供时显示灰色占位框。</td>
-      <td><code>resourceBytes(fileId)</code>选项。</td>
+      <td><code>resourceImageUrl(fileId)</code> 选项；未提供时显示灰色占位框。</td>
+      <td><code>resourceBytes(fileId)</code> 选项。</td>
     </tr>
     <tr>
       <td>公式</td>
       <td>矢量路径</td>
-      <td>内联<code>&lt;svg&gt;</code></td>
+      <td>内联 <code>&lt;svg&gt;</code></td>
       <td>矢量路径</td>
     </tr>
     <tr>
       <td>链接</td>
       <td>无</td>
-      <td><code>:ref</code>引用链接到对应资源；目录行不带链接。</td>
-      <td><code>:ref</code>引用和目录行，外加文档大纲（书签）。</td>
+      <td><code>:ref</code> 引用链接至对应资源；目录行不带链接。</td>
+      <td><code>:ref</code> 引用、目录行与文档大纲（书签）。</td>
     </tr>
     <tr>
       <td>模板页（<code>::::page</code>）</td>
-      <td>各框按图层顺序绘制，带旋转和裁切</td>
-      <td>同样的方框，按阅读顺序写出，用<code>z-index</code>按图层顺序绘制；插图的标注接在其<code>alt</code>之后</td>
-      <td>绘制方式相同；结构树按Markdown顺序读各框</td>
+      <td>各框按图层顺序绘制，支持旋转与裁切。</td>
+      <td>同样绘制各框，DOM 按阅读顺序输出并用 <code>z-index</code> 控制图层堆叠；插图标注紧接在 <code>alt</code> 文本之后。</td>
+      <td>绘制效果一致；无障碍结构树按 Markdown 顺序读取各框。</td>
     </tr>
   </tbody>
 </table>
 
-在深色网站上，透明页面会带来问题：不传`background`的预览会在网站的深色背景上显示黑色文字。可以传入`renderToHtml(doc, { background: '#ffffff' })`，或给文档设置`page.backgroundColor`。
+**注意深色模式下的透明页面**：由于 HTML 输出默认背景透明，若直接嵌在深色主题网站中而不传入 `background`，黑色正文就会直接印在深色底色上。此时可传入 `renderToHtml(doc, { background: '#ffffff' })`，或在书籍配置中设置 `page.backgroundColor`。
 
-**宿主页面的文字样式不会进入输出**。每一行都按引擎测得的宽度排版，如果输出从周围页面继承了`letter-spacing`、`word-spacing`、`text-transform`或`font-variant`，字形串就会变宽，行与行相互叠印。因此`.pt-doc`根元素在自己的排版声明之前，先重置所有可继承的文字属性：字距和词间距、大小写、缩进、空白处理、字体样式、变体、字重、宽度、特性与字偶间距、行高、对齐、文字阴影与着重号、断词、方向、书写模式、文字描边与填充，以及移动端的文字放大。这样无论放在shadow root里还是带样式的元素下，输出看起来都一样。这份列表以`HTML_TEXT_RESET`导出，是一串CSS声明：如果宿主把各页的`innerHtml`（来自`renderToHtmlIndexed`）挂载到自己的容器中，就在这些容器的根元素上设置它。postext 1.4及以前，根元素不做任何重置，变通办法是加一个`all: initial`的包装元素。
+**彻底隔离宿主页面的文字样式**：由于每一行都在排版阶段按精确宽度锁定了字距和行宽，一旦输出容器从外层页面继承了 `letter-spacing`、`word-spacing`、`text-transform` 或 `font-variant` 等样式，字形串便会被撑宽，导致文本相互重叠。为此，`.pt-doc` 根元素在应用自身排版规则前，会主动重置所有可继承的文本属性（包括字距、词距、大小写转换、缩进、空白处理、字体样式与变体、字重、字宽、OpenType 特性与字偶间距、行高、对齐、文字阴影与着重号、断词、方向、书写模式、文字描边与填充以及移动端字号自动放大）。无论置入 Shadow DOM 还是普通样式容器，版面都能纹丝不动。该重置声明列表已作为 `HTML_TEXT_RESET` 字符串常量导出——如果宿主直接将 `renderToHtmlIndexed` 返回的各页 `innerHtml` 挂载到自定义容器中，务必将该样式字符串应用到容器根元素上（postext 1.4 及更早版本未内置此重置，当时需在外层手动包裹 `all: initial`）。
 
 
 ## 3D书本（`postext-folio`）
 
-`postext-folio`把排好的文档呈现为一本印好的书，摊开放在桌面上：跨页遵循奇数页在右的规则，读者可以用‹ ›按钮、方向键、滑动、点击页面，或抓住页边拖过去来翻页。每一页都在three.js中按其纸张卷曲，并在下方页面上投下真实的阴影。WebGL画布在静止和翻页时都绘制书本，所以页面落下时外观不会变化。它是食谱页面和沙盒**书页**标签页使用的查看器。
+`postext-folio` 能将排版好的文档渲染为一册摊开在桌面上的实体书：跨页严格遵循“奇数页在右”的书版规则，读者既可以点击左右翻页按钮（‹ ›）、按方向键，也可以直接滑动、点击页面，或抓住书页边缘拖拽翻页。每一页都在 `three.js` 中按真实纸张物理特性发生卷曲，并向下方书页投下实时阴影。由于 WebGL 画布全程统一负责静止与翻页渲染，书页落定前后质感始终连贯统一。Postext 的排版食谱展示页与沙盒中的**书页**标签页均内置了这套查看器。
 
 ```bash
 npm install postext postext-folio three
@@ -297,27 +298,29 @@ const book = createFolioFromDocument(document.getElementById('book')!, doc, {
   onChange: ({ pages }) => console.log('当前页面', pages),
 });
 
-// 编辑之后：同一个查看器，停留在同一页。
+// 正文编辑后原地刷新：保持同一查看器实例，停留在当前阅读页码。
 book.setDocument(buildDocument({ markdown: edited }, config));
 ```
 
-- **页面按需绘制。** `createFolioFromDocument`用`renderPageToCanvas`按页面所在位置的设备像素精确绘制每一页（WebGL因此逐像素显示，与画布预览一样清晰），而且只绘制当前跨页前后的几个跨页（`window`，默认前后各三个）。移出这个范围的页面会被释放，所以一千页的书也只占几页的内存。跳到很远的页面时，先绘制那个跨页。十页以内，书页一张一张地翻；更远时，中间的整叠书页作为一块整体抬起，厚度就是这些书页的厚度（各张厚度之和），落到另一侧。`setDocument`会保留新版面中内容不变的每一页的绘制结果（图片载入之后，用`{ repaint: true }`全部重新绘制）。
-- **书本由文档决定。** 第一页是右页（`pageIndexOffset`为偶数）时单独显示在右侧；右侧装订的书（`page.binding: 'right'`，或竖排文档）呈镜像，向左翻页；空白页使用页面的背景色；页面的成品宽度（`pageWidthMm`）决定纸张厚度和封面纸板的比例。用`continuation`排出的一章，会把书中其余的页（它之前的`pageIndexOffset`页，之后到`bookPageCount`为止的页）计入两侧书芯的厚度，但不绘制它们（`extraPages`）。
-- **外观由文档决定。** 纸张、装订、桌面和光照来自文档的[`folio`设置](/zh/docs/configuration-fonts-colors-viewers#书页视图配置)（`doc.config.folio`）。排在`:::paper`块中的页面带有自己的纸张（`VDTPage.paper`），这一叶按该纸张的颜色、表面、厚度和挺度绘制。设置`binding.cover: 'pages'`时，第一页是封面纸板，最后一页（落在左页时）是封底纸板（`covers`）。报纸开本（`'broadsheet'`、`'berliner'`、`'tabloid'`、`'compact'`）的设置若没有指定纸种和装订方式，就显示为对折的新闻纸，宿主传入自己的`folio`时也是如此。
-- **印刷版本的装订。** 有印刷版本（`production.versions`）的书，`folio`设置没有指定装订方式时，在Folio中按第一个版本装订：`postext/production`中的`folioOfBook(config)`给出这些设置，无线胶装或锁线平装显示为平装，书壳显示为精装。沙盒还会把印刷封面的书脊画在书的书脊上。见[印刷封面](/zh/docs/print-covers#folio与epub)。
-- **特种油墨与孔。** 印有特种油墨的页面带有工艺蒙版，因此金色、银色油墨和烫金像金属一样映出房间，荧光油墨比纸张更亮，不透明白遮住纸张本身的色调，纸页翻动时上光油抓住或压暗高光。模切的孔里显示下面的页面，孔对齐多深就显示多深，并带有切口的纸壁；圆角和异形纸页切在每张纸页上。见[特种油墨与模切](/zh/docs/special-inks-die-cuts#在folio中)。
-- **尺寸由容器决定。** 书本占满容器，按钮和页码位于四周的留白中，所以要给容器设定高度；尺寸改变时会按新尺寸重新绘制页面。宽度小于560像素时一次显示一页（`mode: 'auto'`；`'single'`和`'double'`可强制其中一种）：书脊沿页面内侧边缘，书页绕着它翻动；朝书脊方向拖动向前翻，背离书脊滑动向后翻，轻点则翻页。
-- **指针做什么。** `interaction`（以及之后的`setInteraction`）决定鼠标左键、一根手指或一支笔在书上做什么：`'hand'`（默认）拿起书页翻动，`'orbit'`像右键拖动那样转动视角（适合触控板和平板），`'select'`把指针交给宿主程序，例如用来选择文字。`pageAt(event)`给出指针下的页面以及页面上的位置（`{ page, x, y }`，从页面左上角算起的宽高比例），按书本被看到的样子计算，倾斜或转动后也一样；`pointOnScreen(point)`反过来换算，用来在页面上画出光标或选区。`refreshPage(src)`重新显示宿主在原处重绘的页面画布。沙盒用这些接口在3D书页上选择文字并跟随编辑器的光标。
-- **看小字的放大镜。** `interaction: 'magnify'`在指针所在处的书上放一块带黑色边框的圆形镜片（手指触屏时，镜片停在手指上方）。它显示读者眼中的书：光照和弯曲照旧，中心放大最多，向边框处弯曲收拢。滚轮、`+`和`−`调整放大倍数（`setMagnification(zoom)`，1.5到10；默认让页面约为每毫米5.5个CSS像素），Esc收起；`magnifier: { zoom, diameter }`从一开始设定两者。`createFolioFromDocument`会把镜片下的页面按中心所需的清晰度重新绘制，报纸正文也能读清；`createFolio`从`detail: { paint(index, deviceWidth), release() }`取得这些绘制。沙盒把它放在**放大镜**按钮上（M）。放大镜也能选取文字：指针在页面上时显示为文本光标，`pageAt`返回镜片中心下方的点（触摸屏上在手指上方）；在沙盒中，在那里单击会放置光标，拖动则选取文字。
-- **读者可以绕着书看。** 按住右键拖动可让视角绕书旋转（最低到偏离正上方70°），翻页过程中也可以；`resetView()`把视角平缓地恢复到设置中的`tilt`和`yaw`；`getView()`返回当前看到的视角（`{ tilt, yaw }`，单位为度），可以存为这两项设置。沙盒把它们做成了**重置视角**和**保存为默认视角**两个按钮。
-- **视频在页面上播放。** 无论处于哪种`interaction`模式，点击视频的封面，它就在页面上播放，翻动这一叶时也不停；再点击一次暂停，书停在不显示它的跨页上时停止。设置了`player.autoplay`的视频在它的跨页第一次出现时自动开始播放；如果它还与其他视频同时播放（`player.exclusive: false`），则每次都静音开始，翻走时停止，几段可以同时播放。相关的选项是`videos`、`videoUrl`和`onVideo`，查看器上还有`stopVideo()`；见[文档格式 › Folio视图中的视频](/zh/docs/document-format-videos#folio视图中的视频)。
-- **先加载字体和图片。** 与`renderPage`一样，绘制页面之前，文档用到的字体必须已在`document.fonts`中加载，资源图片必须已通过`registerResourceImage`注册。
-- **无障碍。** 查看器是可获得焦点的组，响应←/→（右侧装订的书方向相反）、Page Up/Down、Home和End；按钮和页码都有标签（用`labels`翻译），每个页面画布都带有`alt`替代文字（`alt: (index) => …`）。
-- **没有WebGL2**，或读者要求减少动画时，跨页直接切换。WebGL书本对手机来说负担很重（每个页面的每一面都要一张纹理）：沙盒只在支持WebGL2、且屏幕短边至少600像素的地方提供书页标签页。`canFlip()`表明此处书页能否以3D方式翻动：需要WebGL2，且没有要求减少动画。
+核心机制与能力：
+
+- **页面按需绘制**：`createFolioFromDocument` 调用 `renderPageToCanvas` 按设备像素精度光栅化当前可见页（确保 WebGL 纹理与画布预览同等清晰），并仅维护当前跨页前后一定窗口内的书页（`window`，默认前后各 3 个跨页）。超出窗口的页面纹理会被及时释放，因此即使是一千页的鸿篇巨制也仅占用数页内存。长距离跳转时，引擎先绘制目标跨页；跨度在十页以内逐张翻过，超过十页则将中间整叠书页按实际纸张总厚度抬起后翻向另一侧。调用 `setDocument` 更新文档时，版面未发生变化的页会自动保留已绘缓存（若图片随后才异步加载就绪，可传入 `{ repaint: true }` 强制全部重绘）。
+- **书本结构跟随文档**：当首叶为右页（`pageIndexOffset` 为偶数）时，第一页单独置于右侧起排；右侧装订的书籍（`page.binding: 'right'` 或竖排文档）自动镜像呈右翻书，向左翻页；空白页填充页面背景色；页面成品宽度（`pageWidthMm`）则作为标尺缩放纸张厚度与封面纸板比例。借助 `continuation` 续排单章时，引擎会把全书其余页面（之前的 `pageIndexOffset` 页，以及之后至 `bookPageCount` 为止的页）计入两侧书芯厚度，但不实际绘制它们（`extraPages`）。
+- **外观质感跟随文档**：纸张类型、装订工艺、桌面材质与环境光照直接读取文档的 [`folio` 设置](/zh/docs/configuration-fonts-colors-viewers#书页视图配置)（`doc.config.folio`）。置于 `:::paper` 块中的页面会保留其专属纸张属性（`VDTPage.paper`），该叶按独立纸色、纹理、克重厚度与挺度呈现在书芯中。启用 `binding.cover: 'pages'` 时，第一页与（落在左页时的）最后一页会化作封面与封底硬纸板（`covers`）。对于报纸开本（`'broadsheet'`、`'berliner'`、`'tabloid'`、`'compact'`），若未显式指定纸种与装订方式，默认呈现为对折新闻纸（即便宿主覆盖传入了自定义 `folio` 亦然）。
+- **同步印刷版本装订**：当书籍配置了印刷版本（`production.versions`）且 `folio` 未另行指定装订时，Folio 会自动沿用第一个版本的装订形态——`postext/production` 导出的 `folioOfBook(config)` 会生成对应配置，将无线胶装与锁线平装渲染为平装书，将硬壳精装渲染为精装书壳；沙盒还会将印刷封面的书脊图直接贴合到 3D 书脊上（详见[印刷封面](/zh/docs/print-covers#folio与epub)）。
+- **特种油墨与模切孔洞**：印有特种油墨的页面附带工艺蒙版，因此金色、银色油墨与烫金会随视角反射环境光，荧光油墨比纸白更耀眼，不透明白墨能遮盖纸张底色，翻页时局部光油也会精准捕捉或柔化高光。带有模切的页面，透过孔洞能直接看到下方压叠的内页与细腻的纸张切壁厚度，圆角与异形裁切同样逐张落实到每叶纸张（见[特种油墨与模切](/zh/docs/special-inks-die-cuts#在folio中)）。
+- **自适应容器尺寸**：书本会自动填满挂载容器，并在四周留白处排布按钮与页码（请务必为容器设定明确高度）；窗口尺寸变化时会自动重绘页面。在 `mode: 'auto'`（默认）下，容器宽度小于 560 像素时切换为单页视图（也可设 `'single'` 或 `'double'` 强制指定）：此时书脊固定在页面内侧，朝书脊方向拖动向前翻页，背离书脊拖动向后翻页，轻点也可直接翻页。
+- **灵活的指针交互**：通过 `interaction`（以及后续的 `setInteraction`）设定左键、单指或触控笔的操作语义：`'hand'`（默认）抓页翻动；`'orbit'` 旋转观察视角（适合触控板与平板）；`'select'` 将指针交还给宿主应用以支持框选文字等操作。调用 `pageAt(event)` 可将屏幕指针坐标反算至命中的页码与页内归一化坐标（`{ page, x, y }`，以页面左上角为原点），无论书本处于倾斜还是旋转视角都精准无误；`pointOnScreen(point)` 则执行逆向投影，便于你在 3D 书页上叠加绘出光标或文本选区；局部重绘后调用 `refreshPage(src)` 即可同步更新纹理。沙盒正是借助这一组接口实现了 3D 书页上的直接划词与编辑器光标追踪。
+- **阅读小字的放大镜**：启用 `interaction: 'magnify'` 后，指针处会浮现一枚黑框圆形放大镜片（触屏设备上则悬停于指尖上方），完整保留纸面弯曲与光照效果，中心倍率最高并向边缘自然收拢。读者可用鼠标滚轮或 `+` / `−` 调整倍率（`setMagnification(zoom)`，范围 1.5 至 10，默认约使页面达到每毫米 5.5 个 CSS 像素），按 `Esc` 收起；`magnifier: { zoom, diameter }` 可在初始化时指定默认倍率与镜片直径。`createFolioFromDocument` 会按镜片中心所需清晰度重新绘制局部页面，哪怕是密排报纸小字也能清晰辨认；底层 `createFolio` 则通过 `detail: { paint(index, deviceWidth), release() }` 回调按需获取高清画布。沙盒将其绑定在**放大镜**按钮（快捷键 `M`）上。更妙的是，放大镜模式下依然支持选取文字：指针悬停书页即切换为文本光标，`pageAt` 返回镜片中心对应坐标（触屏上对应指尖上方），在沙盒中单击即可落笔定位，拖动即可选取文本。
+- **自由环绕观察视角**：按住鼠标右键拖动即可围绕书本自由旋转视角（最低可俯仰至偏离正上方 70°），翻页过程中同样可以转动；`resetView()` 可平缓复位至配置的 `tilt` 与 `yaw`；`getView()` 则返回当前角度（`{ tilt, yaw }`，单位为度），方便保存为预设视角。沙盒已将其封装为**重置视角**与**保存为默认视角**两个操作按钮。
+- **书页内嵌视频播放**：无论当前处于何种 `interaction` 模式，点击视频封面即可直接在 3D 书页上播放视频，即使把这一叶翻起来也不会中断；再次点击暂停，翻离当前跨页后自动停止。标记了 `player.autoplay` 的视频会在所属跨页首次显现时自动起播；若同时设置了允许并行播放（`player.exclusive: false`），则会每次自动静音播放并在翻走时停止，支持多段视频同屏播放。相关配置项包括 `videos`、`videoUrl`、`onVideo` 以及查看器实例方法 `stopVideo()`（详见[文档格式 › Folio视图中的视频](/zh/docs/document-format-videos#folio视图中的视频)）。
+- **字体与图片预加载**：与 `renderPage` 一样，绘制任何书页之前，文档所用字体必须已在 `document.fonts` 中加载就绪，所有图像资源必须已通过 `registerResourceImage` 注册完毕。
+- **完善的无障碍支持**：查看器作为可聚焦的交互组件组，原生响应 `←` / `→`（右翻书自动反向）、`Page Up` / `Page Down`、`Home` 与 `End` 键；控制按钮与页码指示支持通过 `labels` 本地化，每个页面画布均带有 `alt` 替代文本回调（`alt: (index) => …`）。
+- **优雅降级**：若运行环境不支持 WebGL2，或读者在系统中开启了“减弱动态效果”，书本会改为直接切换跨页而不做 3D 卷页。由于 WebGL 书本的每面书页都需分配独立纹理，对低端手机负担较重，沙盒仅在支持 WebGL2 且屏幕短边不小于 600 像素的设备上启用“书页”标签页。你可以随时调用 `canFlip()` 检测当前环境是否满足 3D 翻页条件（要求 WebGL2 可用且未请求减少动画）。
 
 ### 外观
 
-`appearance`选项，以及之后调用的`setAppearance`，会覆盖文档中的设置。没有给出的部分沿用文档的设置：
+初始化时的 `appearance` 选项以及随后调用的 `setAppearance`，均可在不改动文档配置的前提下覆写书本外观（未指定的属性自动沿用文档配置）：
 
 ```ts
 const book = createFolioFromDocument(container, doc, {
@@ -329,16 +332,15 @@ const book = createFolioFromDocument(container, doc, {
       surface: { type: 'walnut' },
       lighting: { environment: 'lamp' },
     },
-    // 实拍桌面：目录结构与postext.dev的/folio/textures/相同
-    //（manifest.json，每种桌面一个文件夹）。不设置时使用程序生成的贴图。
+    // 实拍桌面贴图路径：目录结构与 postext.dev 的 /folio/textures/ 一致
+    // （包含 manifest.json，每种桌面材质一个子文件夹）；省略时使用程序生成贴图。
     textureBaseUrl: '/folio/textures',
-    // `folio.binding.spineImage`所指的图片：资源的URL，
-    // 或已绘制的画布或图片。
+    // `folio.binding.spineImage` 指向的图片：资源 URL，或已绘好的 canvas / image 元素。
     spineImage: spineUrl,
   },
 });
 
-// 设置面板：书本就地重绘，页面不重新绘制。
+// 响应外观设置面板调节：仅重绘书本材质与光照，不重新光栅化内页。
 book.setAppearance({ folio: { ...folio, lighting: { environment: 'daylight' } } });
 book.resetView();
 ```
@@ -351,44 +353,44 @@ book.resetView();
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>folio</code></td><td><a href="/zh/docs/configuration-fonts-colors-viewers#书页视图配置"><code>folio</code>设置</a>：倾斜角、纸张、装订、桌面、光照。给出时取代文档的设置。</td></tr>
-    <tr><td><code>pageWidthMm</code></td><td>页面的成品宽度（毫米），纸张厚度和封面纸板按它缩放。取自文档时，是按其dpi换算的裁切后页面宽度。<code>createFolio</code>默认为150。</td></tr>
-    <tr><td><code>extraPages</code></td><td><code>{'{ before, after }'}</code>：给定页面之外的书页数，计入书芯的厚度，从不绘制。</td></tr>
-    <tr><td><code>covers</code></td><td><code>{'{ front, back }'}</code>：给定的第一页是封面，最后一页（落在左页时）是封底。它们像纸板一样翻动，不绘制书壳。取自文档时：书从第一页开始、到最后一页结束，且设置了<code>binding.cover: 'pages'</code>。</td></tr>
-    <tr><td><code>spineImage</code></td><td>印在书脊上的图片，可以是URL、画布或图片。<code>createFolioFromDocument</code>不查找资源：请传入<code>folio.binding.spineImage</code>所指资源的图片。骑马钉时忽略。</td></tr>
-    <tr><td><code>coverFaces</code></td><td>印刷封面的外侧，<code>{'{ front, back, frontAlt, backAlt }'}</code>，各为一块封面板成品尺寸的图片。书本身没有封面页、也不是骑马钉或折页时，<code>createFolioFromDocument</code>把它们作为两块封面板装在书页外面，书合上时露出封面；页码索引、跨页和点位仍按文档本身计算，<code>state.cover</code>说明有哪几块封面板、书合在哪一块上。Sandbox从印刷封面绘制它们。</td></tr>
-    <tr><td><code>textureBaseUrl</code></td><td>实拍桌面纹理的提供位置。纹理载入之前，或不设置时，桌面用程序生成的贴图绘制。</td></tr>
+    <tr><td><code>folio</code></td><td><a href="/zh/docs/configuration-fonts-colors-viewers#书页视图配置"><code>folio</code> 设置</a>：包含倾角、纸张、装订、桌面材质与光照；传入后将覆盖文档自带设置。</td></tr>
+    <tr><td><code>pageWidthMm</code></td><td>页面成品宽度（毫米），用于按比例缩放纸张厚度与封面纸板厚度。从文档构造时依据文档 DPI 自动由裁切宽度换算；直接调用 <code>createFolio</code> 时默认为 150。</td></tr>
+    <tr><td><code>extraPages</code></td><td><code>{'{ before, after }'}</code>：额外计入前后书芯厚度的虚拟页数，用于体现章节在整本书中的厚度感，但不实际绘制。</td></tr>
+    <tr><td><code>covers</code></td><td><code>{'{ front, back }'}</code>：将传入的第一页作为封面、最后一页（落在左页时）作为封底，按硬纸板效果翻动而不额外包裹书壳。由文档自动推导时，要求书从第 1 页起至最后一页止，且设了 <code>binding.cover: 'pages'</code>。</td></tr>
+    <tr><td><code>spineImage</code></td><td>贴合在书脊上的图像（支持 URL、canvas 或图片元素）。<code>createFolioFromDocument</code> 不会自动查找资源，需显式传入 <code>folio.binding.spineImage</code> 对应的图像；骑马钉装订下自动忽略。</td></tr>
+    <tr><td><code>coverFaces</code></td><td>印刷封面外表面图片 <code>{'{ front, back, frontAlt, backAlt }'}</code>，分别对应前后封面板的成品尺寸图像。当书籍本身不含封面页、且装订并非骑马钉或折页时，<code>createFolioFromDocument</code> 会自动将它们装作书芯外侧的两块硬封面板，合上书本时即展示完整封面；内页索引、跨页配对与坐标映射仍按正文计算，<code>state.cover</code> 会报告当前合上的是哪一块封面板。沙盒会自动从印刷封面生成这些图像。</td></tr>
+    <tr><td><code>textureBaseUrl</code></td><td>实拍桌面贴图的加载基址。在纹理加载完成前或未设置该项时，桌面使用程序生成的纹理渲染。</td></tr>
   </tbody>
 </table>
 
-`createFolio(container, { pages })`是同一个查看器，可用于任意页面：图片URL、`<img>`或`<canvas>`元素，以及表示空白页的`""`；页面也可以写成`{ src, alt, paper }`，其中`paper`是这一叶所用的纸张，写法同`:::paper`。`PageFlipper`是单独的three.js引擎，供自己排布跨页DOM的宿主使用；`FlatPageFlipper`是3D书本出现之前的平面翻页效果，保留给食谱页面的看片台使用。完整的选项列表见[软件包README](https://www.npmjs.com/package/postext-folio)。
+如果你需要脱离 `VDTDocument` 直接用现成的图片集合展示 3D 翻页书，可以调用底层入口 `createFolio(container, { pages })`：它支持图片 URL、`<img>` 或 `<canvas>` 元素以及代表空白页的 `""`；每项也可写成 `{ src, alt, paper }`，其中 `paper` 的语法与 `:::paper` 完全相同。此外，包内还导出了 `PageFlipper`（供宿主自行布局跨页 DOM 的独立 `three.js` 翻页引擎）与 `FlatPageFlipper`（早期平面翻页效果，现保留用于排版食谱的看片台）。完整 API 与选项列表请参阅 [软件包 README](https://www.npmjs.com/package/postext-folio)。
 
 ### 在线示例：3D书本
 
-这个pen从CDN导入`postext`和`postext-folio`，排一篇短文档并以书本形式打开。抓住右页的边缘拖过去。
+下面的在线示例从 CDN 引入 `postext` 与 `postext-folio`，即时排版一篇短文并以 3D 书本摊开呈现——试着用鼠标抓住右页边缘拖动翻页。
 
 <CodePenExample name="render-folio" title="Postext · 把文档变成3D书本" description="用postext排版一篇Markdown文档，并用postext-folio以3D方式翻页。" height={640} />
 
 ### 在线示例：页面图片
 
-用`createFolio`显示画布上绘制的页面、最后一页空白页和纸张颜色。
+这个示例演示了如何用 `createFolio` 直接呈现任意来源的页面画布、末尾补齐的空白页以及不同的纸张着色。
 
 <CodePenExample name="folio-images" title="Postext · 图片组成的3D书本" description="用postext-folio以3D方式翻动任意页面：图片URL、img或canvas元素。" height={600} />
 
 
 ## EPUB电子书（`postext-epub`）
 
-`postext-epub`把排好的书写成EPUB 3.3文件，在浏览器或Node中运行，无需服务器。它读取的逐章文档与`renderToPdf`为整本书接收的相同，所以页码、注释、引用、交叉引用、目录和索引都已解析好；结果以字节返回。沙盒的**EPUB 3**标签页用的就是它。
+`postext-epub` 能够在浏览器或 Node.js 中纯离线将排版好的书籍打包为标准的 EPUB 3.3 电子书。它直接接收与 `renderToPdf` 完全相同的逐章 `VDTDocument` 数组——因此全书页码、脚注尾注、文献引文、交叉引用、目录与索引均已结算完毕——最终输出压缩后的二进制字节。沙盒中的 **EPUB 3** 标签页正是由它驱动。
 
 ```bash
 npm install postext postext-epub
 ```
 
-与`postext-pdf`一样，`postext`是对等依赖：两者要一起升级，从CDN引用时固定为同一版本。
+与 `postext-pdf` 一样，`postext` 是它的对等依赖：升级时请保持版本同步，通过 CDN 加载时也应锁定相同的版本号。
 
 ### 固定版式与流式版式
 
-EPUB 3定义了两种版式，由包文件的`rendition:layout`属性声明；`layout`选择其中一种：
+EPUB 3 规范通过包文件中的 `rendition:layout` 属性区分两种截然不同的阅读形态，可通过 `layout` 选项择一导出：
 
 <table>
   <thead>
@@ -399,18 +401,18 @@ EPUB 3定义了两种版式，由包文件的`rendition:layout`属性声明；`l
     </tr>
   </thead>
   <tbody>
-    <tr><td>EPUB中的名称</td><td><code>pre-paginated</code>（固定版式，英文称fixed layout或FXL）</td><td><code>reflowable</code>（流式版式），EPUB的默认版式</td></tr>
-    <tr><td>内容文档</td><td>每个印刷页一个XHTML文档，尺寸为成品页面的CSS像素</td><td>每章一个XHTML文档（篇另起一个文档）</td></tr>
-    <tr><td>保留什么</td><td>页面：分栏、浮动体、书眉、章首页、断行和位置，使用嵌入的字体。文字仍是真正的文字：可以选择、搜索和朗读</td><td>文字及其结构：标题、由行重新拼合的段落、列表、作为旁注的标注框、跟在引用文字之后的图和表、注释、链接、印刷页的分页标记。还有一份由配置导出的样式表</td></tr>
-    <tr><td>放弃什么</td><td>读者对字体、字号和页边距的选择；在小屏幕上页面会缩小显示</td><td>分栏、书眉、页面设计和确切的断行</td></tr>
-    <tr><td>跨页与方向</td><td>按奇偶页和装订方式标记<code>page-spread-left</code> / <code>page-spread-right</code>；右翻的书从右向左阅读</td><td>阅读方向取自装订方式；竖排中文保持<code>vertical-rl</code>，阿拉伯文带<code>dir="rtl"</code></td></tr>
-    <tr><td>适合</td><td>以页面为设计单位的书：图文书、教材、产品目录、杂志；大屏幕</td><td>连续的正文：小说、随笔、报告；手机和电子墨水阅读器</td></tr>
+    <tr><td>EPUB 规范名称</td><td><code>pre-paginated</code>（固定版式，英文常称 Fixed Layout / FXL）</td><td><code>reflowable</code>（流式版式），EPUB 的默认形态</td></tr>
+    <tr><td>内容文档组织</td><td>每个印刷页对应一个独立 XHTML 文档，尺寸精确锁定为成品页面的 CSS 像素。</td><td>每一章对应一个 XHTML 文档（“篇”会单独拆分文档）。</td></tr>
+    <tr><td>保留了什么</td><td>完整的印刷版面：分栏、浮动插图、书眉页脚、章首页设计、精确断行与坐标定位，且内嵌真实字体；文字依然是可选中、可搜索、可朗读的原生文本。</td><td>文本与语义结构：各级标题、由排版行重新拼接的段落、列表、作旁注呈现的标注框、紧随引用位置排列的图表、注释、超链接及印刷页分页标记，并附带由配置生成的样式表。</td></tr>
+    <tr><td>舍弃了什么</td><td>读者无法自行调整字体、字号或页边距；在小屏设备上整页等比缩小显示。</td><td>多栏布局、书眉页脚、固定页面设计以及精确的断行位置。</td></tr>
+    <tr><td>跨页与阅读方向</td><td>依据奇偶页与装订方向自动标记 <code>page-spread-left</code> / <code>page-spread-right</code>；右翻书默认从右向左阅读。</td><td>阅读方向继承自装订设置；竖排中文保留 <code>vertical-rl</code>，阿拉伯文自动带有 <code>dir="rtl"</code>。</td></tr>
+    <tr><td>适用场景</td><td>以版面构图为核心的图书：画册、图文教材、产品目录、杂志；适合大屏平板阅读。</td><td>以连续阅读为主的作品：小说、随笔、技术报告；适配手机与电子墨水屏阅读器。</td></tr>
   </tbody>
 </table>
 
-模板页（`::::page{template="…"}`）在固定版式中保留其模板。在流式版式的书中，它变成一个节，各框按Markdown顺序排列，每个框是一个带标注框样式的块，不含装饰，插图的标注列在图片之后：参见[印刷之外](/zh/docs/composed-pages#印刷之外htmlepub与带标签的pdf)。
+对于模板页（`::::page{template="…"}`）：固定版式会完整保留模板几何；在流式版式中，模板页会退化为一个语义化章节，所有框按 Markdown 源码顺序依次排列，每个框转为剥离装饰的标注框块，插图标注紧接在图片之后。详见[印刷之外](/zh/docs/composed-pages#印刷之外htmlepub与带标签的pdf)。
 
-两种版式的导航相同：由标题和篇名页生成的目录、带印刷页码的页码列表、地标（封面、印刷目录、正文开始处），以及供旧式阅读系统使用的NCX。
+无论选择哪种版式，生成的导航体系完全一致：依据章节标题与篇名页生成的导航目录、映射印刷页码的页码列表（page-list）、地标索引（封面、印刷目录、正文起点），以及兼容旧式阅读器的 NCX 导航文件。
 
 ### 写出一本书
 
@@ -419,7 +421,7 @@ import { openBundle, buildBundle } from 'postext';
 import { renderToEpub } from 'postext-epub';
 
 const bundle = await openBundle(fileBytes);
-const docs = buildBundle(bundle); // 每章一个VDTDocument，按书中顺序
+const docs = buildBundle(bundle); // 按全书顺序生成每章对应的 VDTDocument
 
 const bytes = await renderToEpub(docs, {
   layout: 'reflowable',
@@ -433,65 +435,67 @@ const bytes = await renderToEpub(docs, {
 });
 ```
 
-单个文档就是只有一章的书：`renderToEpub([doc], options)`。
+单篇文档可视为只有一章的书籍，直接传入单元素数组 `renderToEpub([doc], options)` 即可。
 
-- <strong>`renderToEpub(docs, options): Promise<Uint8Array>`</strong>写出文件。`options`为`{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`。
-- **`metadata`**：`title`和`language`（BCP 47语言标签）必填；`subtitle`、`creators`、`identifier`、`date`、`publisher`、`rights`、`description`和`modified`可选。不带前缀的ISBN会写成`urn:isbn:…`。没有`identifier`时，书会得到一个由书名、作者和语言派生的`urn:uuid:`，这样同一本书的新版本在读者书库中保持原位。再传入`modified`即可得到逐字节相同的输出。
-- **`fonts`**：要嵌入的字面（字体文件），`{ family, weight, style, bytes, format, unicodeRange? }`，`format`为`woff2`、`woff`、`ttf`、`otf`之一。每个字面成为一个文件和一条`@font-face`规则；带各自`unicodeRange`的多个文件合成一个字面（Google Fonts的分片）。页面用到却没有嵌入字面的字体族、字重或样式会以`missingFont`报告，阅读系统会改用自己的字体。只嵌入许可证允许嵌入的字体：`redistributable: false`的字面绝不写入文件（书可以用它排版，但它的文件不会放进去，SVG图片中也不会）。宿主也可以改为以授权字体的名称提供开放字体的字面（它们是普通字面），沙盒和`postext`对指定了`fallback`的字体就是这样做的（自postext 1.43起）。
-- **`resourceBytes(fileId)`**：页面放置的图片，同步或异步返回`{ bytes, mediaType }`；`mediaType`为空时从字节判断类型。位图按存储时的样子给出，SVG给出源代码，而不是PDF印刷母版（`svg.pdfFileId`）。每张图片只存一次。单色书（`diagramStyle.singleInk`）的SVG会在文件中重新着色。SVG会嵌入其文字指定的字面，因为阅读系统把它作为图像显示，而图像看不到书的字体（见[SVG文字中的字体](/zh/docs/configuration-resources#svg文字中的字体)）：先取自`fonts`（包含其字符的分片），书的正文没有用到的字体族再取自<strong>`svgFonts.provider`</strong>。标记为`redistributable: false`的字面所属的字体族，以及`svgFonts.withhold(family)`指定的字体族，不放进SVG，每个以`fontWithheld`报告一次；没有字面的字体族以`svgFontUnavailable`报告，超出`svgFonts.maxBytes`（2 MiB）的字面以`svgFontsTooLarge`报告。`svgFonts.inline: false`、`diagramStyle.inlineFonts: false`和资源的`svg.inlineFonts: false`都让字节保持原样。没有字节的图片以`missingImage`报告，原处留下空框。`svgFonts.standIn(family)`（自postext 1.43起）为其中一种字体指定一个开放字体：向`svgFonts.provider`索取这种开放字体中字重和倾斜方式都相同的字面，以被保留字体的名称放进图片；如果取不到，被保留的字体仍不收入，并给出报告。
-- **`cover`**：`{ bytes, mediaType, alt?, showsFirstPage? }`，JPEG、PNG、WebP或SVG图片。书会以包含它的封面文档开头，它也是包文件的`cover-image`（书库中的缩略图）。没有封面时，固定版式把第一页标为封面，流式版式的书没有封面图片。`showsFirstPage: true`表示这张图片是印刷版第一页的截图：此时固定版式只把它用作`cover-image`，并从那一页开始，否则这一页会显示两次；流式版式的书仍从封面文档开始。
-- **`kindlePanelView`**：用于含漫画页的固定版式，加上Kindle Panel View：每个分格上有一个点按区域，点按后放大显示该分格，并写入Kindle要求的元数据。每个点按区域都带有所在页面漫画的一份副本，所以每页每多一个分格就多一份副本；只在面向Kindle的书中开启。默认为`false`。任何阅读系统都能使用的基于区域的导航，无论开不开都会写入（见[漫画的输出](/zh/docs/comics#漫画的输出)）。
-- **`onProgress({ phase, done, total })`**：依次为`resources`（字体和图片）、`documents`（固定版式为页，流式版式为章）、`package`。<strong>`signal`</strong>可在步骤之间中止。
-- <strong>`readEpub(bytes)`</strong>为查看器读回文件，不需要`DOMParser`：版式、元数据、阅读方向、按路径列出的所有文件、清单、spine、目录、页码列表、固定版式的视口和封面。沙盒的阅读器就建立在它之上。
+主要参数与辅助函数说明：
 
-两种版式都带有EPUB Accessibility 1.1元数据（访问模式、目录和印刷页码等功能、危险性和摘要），默认不声明符合WCAG。完整的选项列表和局限见[软件包的README](https://www.npmjs.com/package/postext-epub)。
+- **`renderToEpub(docs, options): Promise<Uint8Array>`**：生成 EPUB 压缩包字节。`options` 支持 `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`。
+- **`metadata`**：其中 `title` 与 `language`（BCP 47 语言标签）为必填项；`subtitle`、`creators`、`identifier`、`date`、`publisher`、`rights`、`description` 与 `modified` 为可选项。传入裸 ISBN 时会自动规范化为 `urn:isbn:…`。若省略 `identifier`，Postext 会依据书名、作者与语言确定性地派生出一个 `urn:uuid:`，保证同一本书后续更新版本能无缝覆盖读者书库中的旧版；再显式传入 `modified` 时间戳即可实现逐字节完全相同的可复现构建。
+- **`fonts`**：声明需嵌入的字面数组，每项为 `{ family, weight, style, bytes, format, unicodeRange? }`（`format` 支持 `woff2`、`woff`、`ttf`、`otf`）。每个字面都会生成独立字体文件与 `@font-face` 规则；带有各自 `unicodeRange` 的多个分片会自动合并为同一字面（兼容 Google Fonts 分片）。若页面用到某字体却未提供嵌入字面，引擎会报出 `missingFont` 警告，阅读系统将改用自带字体。请始终严格遵守字体授权：标有 `redistributable: false` 的字面即使参与了排版，也绝不会写入 EPUB（SVG 内亦然）；自 postext 1.43 起，宿主可以改用开源字体文件顶替受限字体的家族名称——只要在字体家族上声明 `fallback`，沙盒与 `postext` 便会自动完成替换。
+- **`resourceBytes(fileId)`**：同步或异步返回页面引用的图像 `{ bytes, mediaType }`（`mediaType` 留空时自动从文件头嗅探）。注意：此处应返回原始位图与 SVG 源码，而非 PDF 印刷母版（`svg.pdfFileId`）。所有图像均自动去重并只存一份；单色书籍（`diagramStyle.singleInk`）中的 SVG 会在打包时自动重着色。由于电子书阅读器将 SVG 视作隔离图像渲染、无法继承书籍正文的 CSS 字体，引擎会将 SVG 文本引用的字体直接内嵌进 SVG 内部（见[SVG文字中的字体](/zh/docs/configuration-resources#svg文字中的字体)）：优先从 `fonts` 中提取覆盖所需字符的分片，正文未用到的字体族则向 **`svgFonts.provider`** 请求。标记为 `redistributable: false` 或被 `svgFonts.withhold(family)` 排除的字体族不会写入 SVG（每个字体族报告一次 `fontWithheld`）；缺失字面报 `svgFontUnavailable`，超出 `svgFonts.maxBytes`（默认 2 MiB）报 `svgFontsTooLarge`。设置 `svgFonts.inline: false`、`diagramStyle.inlineFonts: false` 或资源的 `svg.inlineFonts: false` 可原样保留 SVG 源码；缺失字节的图片报 `missingImage` 并留下空框。自 postext 1.43 起，还可通过 `svgFonts.standIn(family)` 为受限字体指定一个开源替身：引擎会向 `svgFonts.provider` 请求同字重、同倾斜度的替身字面，并以原受限家族名称内嵌进 SVG；若未找到对应字面则依然排除并报告。
+- **`cover`**：接受 `{ bytes, mediaType, alt?, showsFirstPage? }`，支持 JPEG、PNG、WebP 或 SVG。传入封面后会在书首生成封面页并将其设为书库缩略图 `cover-image`；若省略封面，固定版式默认将第 1 页标为封面，流式版式则不带封面图片。如果传入的图片恰好是印刷版第 1 页的截图，请设置 `showsFirstPage: true`——这样固定版式仅将其用作书库 `cover-image` 缩略图并直接从正文第 1 页打开（避免封面重复出现两次），而流式版式仍保留独立的封面页。
+- **`kindlePanelView`**：专为包含漫画页的固定版式电子书启用 Kindle Panel View：为每个漫画分格生成点击放大的交互热区，并写入 Kindle 专属元数据。由于每个热区都需要携带该页漫画图层的独立副本，开启后页面体积会随每页分格数成倍增加——因此默认关闭（`false`），建议仅在制作分发给 Kindle 的版本时开启。无论是否开启此项，通用于各类阅读系统的标准区域导航都会始终写入（见[漫画的输出](/zh/docs/comics#漫画的输出)）。
+- **`onProgress({ phase, done, total })`**：按 `resources`（字体与图片）、`documents`（固定版式按页计，流式版式按章计）与 `package` 三个阶段汇报进度；传入 **`signal`**（`AbortSignal`）可在步骤间随时中止导出。
+- **`readEpub(bytes)`**：面向阅读器查看器的轻量解析函数，无需依赖浏览器 `DOMParser` 即可直接读出整本 EPUB 的版式类型、元数据、阅读方向、路径索引、清单、spine、目录、页码列表、固定版式视口及封面。沙盒内置的 EPUB 阅读器即构建于此。
 
-命令行的`epub`和沙盒的EPUB导出，在书有印刷版本且没有给出其他封面图片时，用书的印刷封面的封面部分作为EPUB的封面（见[印刷封面](/zh/docs/print-covers#folio与epub)）。
+两种版式均默认嵌入 EPUB Accessibility 1.1 元数据（涵盖访问模式、目录与印刷页码等无障碍特性、危害声明与摘要，默认不声明完全符合 WCAG）。全部选项与注意事项请参阅[软件包 README](https://www.npmjs.com/package/postext-epub)。
+
+此外，当书籍配置了印刷版本且未另行提供封面时，命令行 `epub` 与沙盒的 EPUB 导出会自动截取印刷封面的前封面部分作为 EPUB 封面（见[印刷封面](/zh/docs/print-covers#folio与epub)）。
 
 ### 减轻图片与传输费
 
-从 postext 1.115 起，书的设置在 `epubGeneration` 中规定 EPUB 如何携带图片，生成器也会报告文件的体积。电子书商店按体积收费：在 Kindle Direct Publishing 的 70% 版税选项下，每次销售都要按文件的 MB 数支付传输费（amazon.com 为每 MB 0.15 美元），一张 4 MB 的照片每卖出一本就要约 0.60 美元。PDF 不受影响。
+自 postext 1.115 起，书籍配置中的 `epubGeneration` 可用于控制 EPUB 的图片压缩策略，生成器还会在打包后自动汇报体积与平台传输成本。许多电子书分发商店会按文件大小扣费：以 Kindle Direct Publishing（KDP）70% 版税档位为例，每售出一本都要按 MB 扣除传输费（`amazon.com` 为每 MB 0.15 美元）——这意味着一张未经压缩的 4 MB 插图，每卖出一本书就会吞掉约 0.60 美元版税。PDF 输出不受该配置影响。
 
 ```jsonc
 "epubGeneration": {
   "images": {
-    "optimize": true,      // 缩小并重新编码（默认 false）
-    "maxLongSide": 2048,   // 长边像素；0 保留尺寸
-    "quality": 82,         // JPEG 质量，1–100
-    "convertWebp": true    // WebP 转为 JPEG，有透明时转为 PNG（默认 false）
+    "optimize": true,      // 缩小尺寸并重新编码（默认 false）
+    "maxLongSide": 2048,   // 限制长边像素；设为 0 则保留原始尺寸
+    "quality": 82,         // JPEG 压缩质量，范围 1–100
+    "convertWebp": true    // 将 WebP 转为 JPEG，含透明通道时转为 PNG（默认 false）
   },
   "delivery": {
-    "report": true,                          // 体积报告（默认 true）
+    "report": true,                          // 输出体积报告（默认 true）
     "marketplace": "com",                    // com, ca, com.br, com.mx, co.uk, de, fr, es, it, nl, in, co.jp, com.au
-    "ratePerMb": 0.15,                       // 自定费率，取代商店费率
+    "ratePerMb": 0.15,                       // 自定义每 MB 费率，覆盖对应商店默认费率
     "royaltyRate": 0.7,
-    "vatRate": 0,                            // 定价中包含的增值税
+    "vatRate": 0,                            // 定价中已包含的增值税率
     "listPrices": [2.99, 4.99, 9.99, 12.99],
-    "warnAboveMb": 0,                        // 超过此体积时提醒；0 不提醒
-    "heaviest": 10                           // 报告列出的文件数
+    "warnAboveMb": 0,                        // 超出该体积（MB）时触发提醒；0 表示不提醒
+    "heaviest": 10                           // 体积排行榜最多列出的文件数
   }
 }
 ```
 
-- **`images.optimize`** 把每张 JPEG、PNG 和 WebP 图片缩小到 `maxLongSide` 并重新编码（JPEG 按 `quality`；PNG 仍为 PNG）。新数据更大时，图片保留原始字节；GIF 和 SVG 图片保持原样。封面的长边始终不小于 2560 px，这是 KDP 要求的尺寸。**`images.convertWebp`** 把 WebP 图片写为 JPEG，有透明部分时写为 PNG，供不接受 WebP 的商店和阅读器使用。编码需要画布：默认使用浏览器的 `OffscreenCanvas`，或者通过 `imageEncoder` 选项提供（命令行传入 Skia 的编码器）。没有编码器时，图片原样放入，并给出警告 `imagesNotOptimized`。
-- **`delivery`** 设定文件写成后 `onReport` 收到的报告：总体积、按压缩后体积排列的文件（最大的在前）、按类别统计的字节（图片、字体、文字）、减轻的图片和节省的字节，以及商店的传输费和每个定价留下的版税，即 `royaltyRate ×（定价 − 增值税 − 传输费）`，其中定价视为包含 `vatRate`。各商店的费率取自 KDP 的 Digital Book Pricing 页面：KDP 把体积向上取整到 KB，至少收取商店币种的 0.01，amazon.co.jp 对 10 MB 及以上的文件不收费。费率变动时可用 `ratePerMb` 取代商店费率。该数字是估算，因为商店计量的是它把 EPUB 转换后的文件，多数书的体积与 EPUB 相近。超过 `warnAboveMb` 时，生成器给出 `epubWeight`。
-- `postext-epub` 的 `epubWeightReport(bytes, delivery?)` 可从任意 EPUB 的字节读出同样的报告，`postext` 的 `estimateEpubDelivery(bytes, delivery?)` 只计算传输费，商店费率表为 `KDP_DELIVERY_RATES`。
+- **`images.optimize`**：将每张 JPEG、PNG 与 WebP 图片等比缩放到 `maxLongSide` 以内并重新编码（JPEG 采用 `quality` 质量，PNG 维持 PNG 格式）；若重编码后反而变大，则自动保留原始字节；GIF 与 SVG 保持原样不变。封面图的长边下限始终保持在至少 2560 px，以满足 KDP 商店的硬性要求。**`images.convertWebp`** 则将不透明 WebP 转为 JPEG、含透明像素的 WebP 转为 PNG，方便兼容尚不支持 WebP 的商店与老式阅读器。图像重编码依赖画布能力：在浏览器中默认使用 `OffscreenCanvas`，服务端可通过 `imageEncoder` 传入编码器（CLI 默认接入 Skia 编码器）；若运行环境未提供编码器，图片将原样写入并触发 `imagesNotOptimized` 警告。
+- **`delivery`**：控制打包完成后传给 `onReport` 回调的体积与成本报告，包括：文件总体积、按压缩后体积降序排列的文件清单、分类字节统计（图片、字体、文本）、完成优化的图片数量与节省字节数，以及针对各定价档位估算的商店传输费与实得版税——计算公式为 `royaltyRate ×（定价 − 增值税 − 传输费）`（其中定价按含 `vatRate` 税率折算）。各站点费率引自 KDP 的 Digital Book Pricing 公开页面：KDP 会将体积向上取整到整 KB，最低收取商店币种 0.01，且 `amazon.co.jp` 对 10 MB 及以上的文件免收传输费；若平台费率调整，可通过 `ratePerMb` 随时覆盖。由于商店实际按其内部转换后的格式计费，此处数字为贴近多数书籍真实体积的估算值。当文件总体积超出 `warnAboveMb` 时，生成器还会发出 `epubWeight` 警告。
+- **`postext-epub`** 导出的 `epubWeightReport(bytes, delivery?)` 可直接从任意现成 EPUB 字节中解析出同款报告；`postext` 导出的 `estimateEpubDelivery(bytes, delivery?)` 则专注于传输费估算，公开的商店费率表导出为 `KDP_DELIVERY_RATES`。
 
-在 Sandbox 中，这些设置位于 **导出 › EPUB**；文件写成后，EPUB 标签页工具栏上的天平按钮会显示报告。排版不读取 `epubGeneration`，修改它不会重新排版全书。
+在沙盒中，上述选项位于**导出 › EPUB** 面板；生成文件后，点击 EPUB 标签页工具栏上的天平图标即可查看详细体积与版税报告。由于排版阶段不读取 `epubGeneration`，修改这些设置不会触发全书重排。
 
 ### 用EPUBCheck检查文件
 
-[W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/)是EPUB的参考验证工具；电子书商店用它检查收到的文件。安装后（`brew install epubcheck`，或Java版本），`epubcheck book.epub`会列出错误、警告和用法提示；Postext输出留下的用法提示（`CSS-028`、`OBS-001`、`HTM_062`）仅供参考。在Postext仓库中，`pnpm --filter postext-epub epubcheck`检查测试套件的示例书，`node packages/postext-epub/scripts/epubcheck.mjs book.postext --layout both`对一个`.postext`文件或预设文件夹排版并检查两种版式，`pnpm --filter postext-epub validate`跑完整套书目（指南、示例预设，以及中文、阿拉伯文和排版食谱中的书），全部没有错误或警告。
+[W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/) 是业界标准的 EPUB 验证器，几乎所有电子书商店在收稿时都会用它核验文件合规性。安装后（`brew install epubcheck` 或下载 Java 版），运行 `epubcheck book.epub` 即可查出全部错误、警告与用法提示；Postext 生成文件中可能出现的少量用法提示（`CSS-028`、`OBS-001`、`HTM_062`）均属无害的参考信息。在 Postext 仓库内，`pnpm --filter postext-epub epubcheck` 会校验测试集示例书，`node packages/postext-epub/scripts/epubcheck.mjs book.postext --layout both` 可对单个 `.postext` 文件或预设目录一键完成双版式排版与检验，`pnpm --filter postext-epub validate` 则会运行覆盖用户指南、示例预设以及中文、阿拉伯文和排版食谱全书目的回归验证，全部做到零错误、零警告。
 
 ## SCORM包（`postext-scorm`）
 
-`postext-scorm`把一本书，或从书中挑选的章和节，写成SCORM包：学习管理系统（LMS，如Moodle、Canvas、Blackboard、SCORM Cloud和其他大多数系统）作为课程导入的zip文件。内容来自EPUB写出器，即固定页面或流式文字，做成HTML5页面；LMS跟踪的每个部分外面有一个小播放器，其中的练习把得分、完成情况和是否通过发送给LMS。沙盒的**SCORM**标签页用的就是它。
+`postext-scorm` 能将一整本书或从中挑选的指定章节打包为 SCORM 课件包——即一种可直接导入 Moodle、Canvas、Blackboard、SCORM Cloud 等主流学习管理系统（LMS）的 zip 课程包。课件内容直接复用 EPUB 写出器生成固定页面或流式 HTML5 页面；在 LMS 独立跟踪的每个学习单元（SCO）外层包裹了一套轻量播放器，当读者完成页面内的交互式练习时，播放器会自动将得分、完成状态及通过结果实时回传给 LMS。沙盒的 **SCORM** 标签页正是由它驱动。
 
 ```bash
 npm install postext postext-epub postext-scorm
 ```
 
-`postext`和`postext-epub`是对等依赖：三者要一起升级。
+`postext` 与 `postext-epub` 均是它的对等依赖，升级时请保持三者版本同步。
 
 ### 写出一个包
 
@@ -502,9 +506,9 @@ import { renderToScorm, scormTree, scormOrganization, treeLeaves } from 'postext
 const bundle = await openBundle(fileBytes);
 const docs = buildBundle(bundle);
 
-// 书的骨架：各章及其直到第三级的标题。
+// 提取书籍骨架：各章及直至第三级的标题结构。
 const tree = scormTree(bundle.chapters.map((c) => ({ markdown: c.markdown, title: c.title })));
-// 第1章整章，以及第2章的两节。
+// 选取第 1 章整章，以及第 2 章中的两个小节。
 const picked = new Set([tree[0]!, tree[1]!.children[0]!, tree[1]!.children[2]!].flatMap(treeLeaves).map((n) => n.id));
 
 const zip = await renderToScorm(docs, {
@@ -512,16 +516,18 @@ const zip = await renderToScorm(docs, {
   layout: 'fixed',
   items: scormOrganization(tree, picked),
   metadata: { title: '灯笼', language: 'zh-Hans' },
-  fonts, resourceBytes, // 与renderToEpub相同
+  fonts, resourceBytes, // 参数格式与 renderToEpub 完全相同
 });
 ```
 
-- <strong>`renderToScorm(docs, options): Promise<Uint8Array>`</strong>写出zip文件。`docs`是`renderToEpub`接收的逐章文档。`options`为`{ version, layout, items?, metadata, fonts?, svgFonts?, resourceBytes?, cover?, passingScore?, onProgress?, onWarning?, signal? }`；其中`metadata`、`fonts`、`svgFonts`、`resourceBytes`和`cover`与EPUB写出器的相同。
-- **`version`**：`'1.2'`或`'2004'`（SCORM 2004第4版）。所有LMS都支持SCORM 1.2。SCORM 2004把完成状态与成绩状态分开，提供比例分数，保存的答案最多可达64,000个字符，而SCORM 1.2只能保存4,096个；如果LMS支持SCORM 2004，而这几点又很重要，就选它。
-- **`layout`**：`'fixed'`，每个印刷页缩放到窗口大小；或`'reflowable'`，文字按窗口重新排版，与[固定版式与流式版式](#固定版式与流式版式)中相同。
-- **`items`**：LMS显示的组织结构，是一棵由`{ title, doc?, range?, children? }`组成的树。带`children`的项把子项归为一组；不带的项是一个SCO，即由LMS单独启动、跟踪和评分的部分：整章`doc`，或其中的`range`（`{ start, end? }`，按章的Markdown原文计算的偏移量，包括前置元数据）。没有`items`时，每章是一个SCO。
-- <strong>`scormTree(chapters, config?)`</strong>列出各章及其第1到第3级的标题，每项带有它所代表的范围：从它所在的行到下一个同级或更高级的标题。一章或一个标题下的第一个标题还包括它前面的文字，所以一章的标题和开头的段落归入它的第一节。<strong>`scormOrganization(tree, picked)`</strong>把一组选中的叶节点id转换为`items`：整体选中的节点是一个SCO，部分选中的节点把其子节点的项归为一组。`treeLeaves(node)`和`pickState(node, picked)`（`'all'`、`'some'`、`'none'`）用于带复选框的树。
-- **`passingScore`**：及格所需的正确率，即答对的计分答案占全部计分答案的百分比，优先于文档的`exercises.digital.passingScore`。`0`或不设：不判定通过与否。
+核心接口与选项说明：
+
+- **`renderToScorm(docs, options): Promise<Uint8Array>`**：生成 SCORM 压缩包字节。`docs` 与 `renderToEpub` 一致为逐章文档数组；`options` 支持 `{ version, layout, items?, metadata, fonts?, svgFonts?, resourceBytes?, cover?, passingScore?, onProgress?, onWarning?, signal? }`，其中 `metadata`、`fonts`、`svgFonts`、`resourceBytes` 与 `cover` 的语义与 EPUB 写出器完全相同。
+- **`version`**：支持 `'1.2'` 或 `'2004'`（SCORM 2004 第 4 版）。几乎所有 LMS 都兼容 SCORM 1.2；而 SCORM 2004 将“完成状态”与“成绩/通过状态”拆开独立记录，支持按比例传回小数得分，且允许保存的作答数据上限高达 64,000 个字符（SCORM 1.2 上限仅 4,096 个字符）。如果目标 LMS 支持 SCORM 2004 且课程包含大量需持久化的练习作答，建议优先选用 `'2004'`。
+- **`layout`**：设为 `'fixed'` 时，每个印刷页等比缩放以适应窗口；设为 `'reflowable'` 时，文字随窗口宽度流式重排，行为与[固定版式与流式版式](#固定版式与流式版式)一致。
+- **`items`**：定义呈现给 LMS 的课程组织树，每个节点结构为 `{ title, doc?, range?, children? }`。带有 `children` 的节点作为目录分组；叶节点则对应一个 SCO——即由 LMS 独立启动、跟踪进度与计分的单元，可指向整章 `doc` 或其中的部分范围 `range`（`{ start, end? }`，按包含前置元数据在内的章 Markdown 源码字符偏移量计算）。若省略 `items`，默认每一整章作为一个 SCO。
+- **`scormTree(chapters, config?)`** 与 **`scormOrganization(tree, picked)`**：`scormTree` 会梳理出全书各章及其 1 至 3 级标题并附带对应源码范围（从当前标题行起至下一个同级或更高级标题止；章或上级标题下的首个子标题会自动囊括其前方的引文或导语段落，使章标题与开头段落自然归入第一节）。`scormOrganization` 则把选中的叶节点 ID 集合转换为 `items` 树：全选中的父节点直接合并为一个 SCO，部分选中的节点保留分组层级。配套提供的 `treeLeaves(node)` 与 `pickState(node, picked)`（返回 `'all'`、`'some'` 或 `'none'`）方便你在前端渲染三态复选树控件。
+- **`passingScore`**：及格线百分比（答对的计分题项占全部计分题项的百分比），优先级高于文档自身的 `exercises.digital.passingScore`；设为 `0` 或省略则不判定通过与否。
 
 ### 包里有什么
 
@@ -533,29 +539,29 @@ const zip = await renderToScorm(docs, {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>imsmanifest.xml</code></td><td>清单：组织结构、每个SCO一个资源，以及所有SCO都依赖的一个共享资源（样式、字体、图片、脚本）。</td></tr>
-    <tr><td><code>sco-1.html</code>、<code>sco-2.html</code>…</td><td>每个SCO一个启动页面：播放器和LMS适配器，以及它的文档列表。没有脚本时，它是一个链接列表。</td></tr>
-    <tr><td><code>content/</code></td><td>EPUB写出器生成的内容文档、样式、字体和图片。</td></tr>
-    <tr><td><code>player/</code></td><td>播放器的脚本和样式表。</td></tr>
-    <tr><td><code>*.xsd</code></td><td>清单引用的IMS和ADL模式文件。</td></tr>
+    <tr><td><code>imsmanifest.xml</code></td><td>课程清单文件：记录组织结构、每个 SCO 的独立资源入口，以及所有 SCO 共同依赖的共享资源包（样式、字体、图片、脚本）。</td></tr>
+    <tr><td><code>sco-1.html</code>、<code>sco-2.html</code>…</td><td>每个 SCO 对应的独立启动页面，内置播放器、LMS 运行时适配器与该单元的文档清单（在禁用脚本时退化为纯链接列表）。</td></tr>
+    <tr><td><code>content/</code></td><td>由 EPUB 写出器生成的内容文档、样式表、字体与图片资源。</td></tr>
+    <tr><td><code>player/</code></td><td>课程播放器的客户端脚本与样式表。</td></tr>
+    <tr><td><code>*.xsd</code></td><td>清单文件所引用的 IMS 与 ADL 官方模式校验文件。</td></tr>
   </tbody>
 </table>
 
-固定版式的SCO包含它的部分所涉及的每个印刷页，所以两个部分共用的一页在两个SCO中都会出现。流式版式的SCO只包含这个部分的文字，在标题处切开。从一个SCO的页面指向另一个SCO的链接会被去掉，因为LMS按SCO打开的内容来跟踪它。播放器一次显示一个文档，用←和→（固定页面还可以用Page Up和Page Down）移动，并显示这个SCO的目录和当前位置；右侧装订的书向左翻页。
+在内容切分上：固定版式的 SCO 会包含所属范围跨越的每一个印刷页（若两节恰好共用同一跨页中的一页，该页会同时出现在两个 SCO 中）；流式版式的 SCO 则直接在标题处精准切分，仅保留属于本单元的文本。由于 LMS 按当前打开的 SCO 隔离跟踪进度，从一个 SCO 指向另一个 SCO 内部页面的链接会自动移除。播放器每次显示一个文档，支持使用 `←` 与 `→`（固定版式还支持 `Page Up` / `Page Down`）翻页，并在界面中展示本 SCO 的目录与当前位置；右翻书则自动切换为向左翻页。
 
 ### 向LMS报告什么
 
-播放器按SCORM规定的方式查找LMS的API（SCORM 1.2为`API`，SCORM 2004为`API_1484_11`，先沿父窗口链向上找，再找打开它的窗口），然后报告：
+播放器严格按照 SCORM 规范逐级向上查找 LMS 运行时 API（SCORM 1.2 查找 `API`，SCORM 2004 查找 `API_1484_11`，先沿父窗口链回溯，再查找 `opener` 窗口），并实时上报以下学习数据：
 
-- **得分。** 一道练习按它最后一次检查计分：答对的计分项除以计分项总数，也就是它的按钮栏上显示的得分。一个SCO的得分是它的各道练习答对的计分项之和除以计分项之和，所以有二十个格子的填字游戏比一道判断题分量重；从未检查过的练习不计任何答对。SCORM 1.2以百分数接收得分（`cmi.core.score.raw`，从0到100）；SCORM 2004以小数接收（`cmi.score.scaled`），计分项分别作为`raw`和`max`。一道练习属于它的练习块所在的部分：只有那个SCO计算它，即使它所在的页面也出现在相邻的SCO中。
-- **完成。** 一个SCO的所有页面或文档都显示过，并且它计入的每道练习都检查过（或已没有检查次数）时，就算完成。在此之前它是未完成状态，LMS会记住读者的位置，供下次访问。
-- **通过与否。** 设了及格分数时，完成的SCO按它判定为通过或未通过。清单中带有这个分数（SCORM 1.2中为`adlcp:masteryscore`，SCORM 2004中为带`minNormalizedMeasure`的主要目标），播放器采用LMS返回的值，所以LMS自己设定的分数优先。
-- **交互。** 每次检查都把这道练习写成一条交互记录：取自锚点或题号的id、取自题型的类型（`true-false`、`choice`、`fill-in`、`other`）、读者的回答、正确答案、结果，以及按计分项数目计算的权重；SCORM 2004还加上描述，并且每道练习只保留一条交互记录，SCORM 1.2则每次检查增加一条。
-- **汇总。** SCORM 2004在清单中按各SCO的计分项数目为它的成绩加权，所以课程的得分是全部答对的计分项除以全部计分项。SCORM 1.2自身没有汇总：由LMS的评分方法决定（Moodle提供各SCO得分的最高值、平均值或总和）。
-- **答案。** 答案连同已用的检查次数和重做次数写入`cmi.suspend_data`，所以作答限制（[测评](/zh/docs/configuration-exercises#测评)）在多次访问和不同设备之间都有效。超过SCORM 1.2的4,096个字符时，次数仍然发送给LMS，答案则留在读者的浏览器中。
+- **得分**：每道练习以最后一次点击“检查”时的表现为准（答对计分项除以该题计分项总数，即按钮栏上显示的得分）。整个 SCO 的总分则是该单元内所有练习答对计分项之和除以全部计分项之和——因此包含二十个空的填字游戏比单道判断题权重更高；从未检查过的练习记为零分。SCORM 1.2 以 0–100 百分制写入 `cmi.core.score.raw`；SCORM 2004 则以小数写入 `cmi.score.scaled`，并分别将实得与满分项数写入 `raw` 与 `max`。每道练习严格归属到其 Markdown 块所在的 SCO，即便固定版式中同一页落入相邻 SCO，也不会重复计分。
+- **完成状态**：当一个 SCO 内的所有页面或文档均已浏览过，且其包含的每道练习都至少检查过一次（或已用尽检查次数上限）时，状态即标记为完成；在此之前保持未完成状态，且 LMS 会记录当前阅读位置以便下次续学。
+- **通过与否**：设定及格分数后，已完成状态的 SCO 会按得分判定为“通过”或“未通过”。导出时会将及格分写入清单（SCORM 1.2 为 `adlcp:masteryscore`，SCORM 2004 为主目标 `minNormalizedMeasure`），同时播放器尊重 LMS 运行时返回的值，使平台管理员在 LMS 中覆写的及格线始终拥有最高优先级。
+- **交互明细**：每次提交检查，播放器都会记录一条详细的交互日志，包括源自锚点或题号的题目 ID、对应题型（`true-false`、`choice`、`fill-in`、`other`）、读者作答内容、正确答案、正误结果以及按计分项数分配的权重；SCORM 2004 还会附带题目描述，且每题只保留最新一条交互记录（SCORM 1.2 则每次检查追加一条）。
+- **课程汇总**：SCORM 2004 会在清单中按各 SCO 的计分项数目自动设置权重，使整门课程的总成绩恰好等于所有答对计分项除以总计分项；SCORM 1.2 协议本身不包含汇总权重，具体总分计算方式取决于 LMS 的评分策略（例如 Moodle 支持按各 SCO 的最高分、平均分或总和计算）。
+- **作答存档**：读者的作答内容连同已用检查次数与重做次数会同步写入 `cmi.suspend_data`，从而保证作答次数限制（见[测评](/zh/docs/configuration-exercises#测评)）在跨会话、跨设备登录时依然严格有效。若作答数据超出 SCORM 1.2 的 4,096 字符上限，已用次数仍会优先同步给 LMS，作答详情则保存在当前浏览器本地。
 
-在LMS之外打开（单独打开启动页面，或把包放在网页服务器上）时，播放器找不到API：书照样可以阅读，练习的答案保存在浏览器中，与HTML或EPUB书相同。
+如果在 LMS 之外直接打开课件（例如双击本地启动页面或直接托管在静态网页服务器上），播放器在未检测到 LMS API 时会自动降级为普通在线阅读模式：全书内容依然可正常阅读，练习答案则像普通 HTML 或 EPUB 电子书一样保存在浏览器本地。
 
 ### 检查包
 
-测试套件用`xmllint`按IMS和ADL模式验证两个版本的清单。要试用一个包，可以把zip导入LMS（Moodle的SCORM活动两个版本都支持）或[SCORM Cloud](https://cloud.scorm.com/)。也可以在本地模拟：[scorm-again](https://github.com/jcputney/scorm-again)在一个用框架嵌入启动页面的网页中提供SCORM 1.2和2004的API，并拒绝数据模型不允许的值。
+Postext 测试套件使用 `xmllint` 依据官方 IMS 与 ADL 模式文件对两个版本的清单执行严格校验。想要亲自验证导出的课件包，既可以将 zip 直接导入任意支持 SCORM 的平台（Moodle 的 SCORM 活动原生支持 1.2 与 2004）或上传至 [SCORM Cloud](https://cloud.scorm.com/) 测试；也可以在本地借助 [scorm-again](https://github.com/jcputney/scorm-again) 搭建模拟宿主网页——它能在 iframe 中向启动页注入完整的 SCORM 1.2 与 2004 API，并严格校验所有拒绝非法数据模型写入的边界情况。

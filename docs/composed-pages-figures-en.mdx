@@ -3,18 +3,20 @@
 export const metadata = {
   title: 'Composed pages: figures with labels',
   sidebarTitle: 'Figures with labels',
-  description: "Figures that set words on a picture: labels at the anchors of a resource, a figure's own alternative text, caption and note, how a label is set, labels away from their point with leaders, legends and inline symbols, and the warnings of labels",
+  description: 'Typeset live, translatable text labels directly over figures and maps: anchor positioning, per-figure captions and alt text, leader lines, map legends, inline symbols, and layout checks',
   lang: 'en',
   lastUpdated: '2026-10-20',
   readingTime: '8 min',
   order: 40,
   parent: 'composed-pages',
-  plainSummary: "A map or a diagram in a book often has words on it: the names of seas and towns, the parts of a machine. Postext sets those words as text on the picture, so each language can have its own. This page shows how to write them in the Markdown, how each one is placed and drawn, and how a name can stand away from its place with a line pointing to it. It also covers keys with symbols, and the warnings for labels that do not fit or run into each other.",
+  plainSummary: "Maps and diagrams in books often carry text right on the artwork, such as city names or labels for parts of a machine. Postext sets those labels as live text over the image, so every translated edition can supply its own words without redrawing the art. This page shows how to write labels in Markdown, control their placement and typography, and connect offset labels with leader lines. It also covers multi-line legends, inline symbols, and the warnings that catch overflowing or colliding labels.",
 };
 
 # Composed pages: figures with labels
 
-This page covers the figures of a composed page, or of the running text, that set words on their picture. How a composed page is written is on [Composed pages](/en/docs/composed-pages); the label styles and the label fields of an anchor are on [Configuration › Composed pages](/en/docs/configuration-composed-pages#label-styles).
+Maps, anatomical diagrams, and technical illustrations rarely stand alone—they need text right on the artwork. Keeping those labels as live Postext text rather than flattened pixels means crisp typography at every resolution and effortless localization: one piece of artwork serves every language edition.
+
+This page covers figures with live text labels, whether placed on a composed page or in running text. For the basics of composed-page syntax, see [Composed pages](/en/docs/composed-pages); for label styling and anchor properties, see [Configuration › Composed pages](/en/docs/configuration-composed-pages#label-styles).
 
 
 <YouTubeVideo film="labelledImages" />
@@ -29,19 +31,18 @@ This page covers the figures of a composed page, or of the running text, that se
 :::
 ```
 
-`:::figure{resource="…"}` places one resource, with its caption and number, as `::resource` does, and lists the labels to set on the picture, one `::label[TEXT]{…}` line per label, with blank lines allowed between them.
+A `:::figure{resource="…"}` container places an image resource with its caption and numbering—just like `::resource`—and overlays one or more `::label[TEXT]{…}` entries on top of the artwork. Write one label per line; blank lines between them are fine.
 
-- `at` names an anchor of the resource (a point defined once on the picture, shared by every language), or gives a point in percentages of the picture, `at="x% y%"`, for a label with no anchor.
-- `style` names a label style and overrides the anchor's.
-- `leader` draws a line from the label to its anchor's point, and `leader="none"` takes it away (see [Leaders, legends and symbols](#leaders-legends-and-symbols)).
-- The text in brackets is inline Markdown: bold, italic, chips, and symbols written `:icon`.
+- `at` references a named anchor defined once on the resource (so every translation shares the exact same coordinates), or specifies a direct percentage coordinate (`at="x% y%"`) for a one-off label without an anchor.
+- `style` applies a named label style, overriding any style set on the anchor.
+- `leader` draws a connecting line from an offset label back to its anchor point, while `leader="none"` suppresses it (see [Leaders, legends and symbols](#leaders-legends-and-symbols)).
+- The text inside brackets supports inline Markdown: bold, italic, chips, and inline symbols written with `:icon`.
 
-
-A figure works in the running text as well as in a frame. Its labels are drawn on the picture as text and go wherever the figure goes: a column, a float, a frame turned or scaled by the reflow ladder (the steps that make content fit), a spread. When a figure's closing `:::` is missing, the first line that is neither a label nor blank ends it, and the figure is reported as an unclosed container.
+`:::figure` works both inside composed-page frames and in standard running text. Because labels are live text tied to the image, they travel seamlessly wherever the figure lands—a text column, a float, a frame scaled or rotated by the reflow ladder (the progressive adjustments Postext uses to fit content cleanly), or across a spread. If you forget the closing `:::`, the first non-blank line that is not a label ends the figure, and Postext reports an unclosed container.
 
 ### A figure's own words
 
-A resource holds one picture, its anchors and one set of words, but each edition of a book needs its own. A figure can set its own `alt`, `caption` and `note`, in the fence or on lines of their own, and they replace the resource's on the pages of that file:
+An image resource stores a single artwork file, its anchor points, and one default set of strings—yet localized or adapted chapters often need their own captions, notes, or alt text. A `:::figure` block can override `alt`, `caption`, and `note` either in the opening fence or on child lines, replacing the resource's defaults on that file's pages:
 
 ```md
 :::figure{resource="relieve" alt="Mapa de relieve de Varenia"}
@@ -51,26 +52,26 @@ A resource holds one picture, its anchors and one set of words, but each edition
 :::
 ```
 
-- As fence attributes, `alt`, `caption` and `note` take a short quoted text. The `::alt[…]`, `::caption[…]` and `::note[…]` lines take the text in brackets, which may hold inline Markdown and `\\` for a line break, as a resource's caption and note do. A line overrides an attribute of the same name; lines go among the labels, with blank lines allowed.
-- Whatever the figure does not set stays the resource's. An empty value says nothing: `caption=""` drops the caption, `alt=""` marks the picture as decorative.
-- The words replace the resource's in the chapter where they are written: the layout, the alternative text of every output and the tagged PDF use them, while the resource itself is unchanged. In a chapter a resource has one set of words, those of its first figure: a later figure of the same resource with different words does not show them, and `figureWordsShared` reports it. A reduced copy that needs its own caption takes a second resource pointing at the same picture file. Unlike a label, a caption is not mapped character by character to the Markdown; `sourceAt` answers a click on it as it does for a resource's caption.
+- As fence attributes, `alt`, `caption`, and `note` accept short quoted strings. Their child-line counterparts—`::alt[…]`, `::caption[…]`, and `::note[…]`—accept inline Markdown and `\\` line breaks, just like resource captions and notes. A child line overrides any fence attribute of the same name and can sit anywhere among the labels, with blank lines allowed.
+- Any field you omit falls back to the resource's own value. An explicit empty string clears it: `caption=""` suppresses the caption, and `alt=""` marks the image as decorative.
+- Overrides apply throughout the chapter where they appear—updating the laid-out page, alternative text across every output, and tagged PDF structure—while leaving the shared resource unchanged. Within a chapter, each resource uses one set of words, taken from its first figure: if a later figure references the same resource with different overrides, those later words are ignored and `figureWordsShared` is reported. When a smaller repeat needs its own caption, register a second resource pointing at the same image file. Unlike labels, captions are not character-mapped back to Markdown; `sourceAt` resolves clicks on them just as it does for a resource's default caption.
 
 ### How a label is set
 
-- **Where.** A label stands at its anchor's point, given as a fraction of the whole picture, so when the picture is cropped to its safe area or set smaller, the label moves with the art. The anchor's `align` says which side of the label stands at the point, and `verticalAlign` which edge stands at its height. `start` and `end` follow the label's own direction: in Arabic, `start` is the label's right edge. `rotate` turns the label about the point, clockwise, at any angle: a river along its course, hills on a slant.
-- **Look.** The label's own `style`, or else its anchor's, names a label style (see Configuration › Composed pages); without one the label is set in the body text's type. A halo outlines the letters beneath their fill; a plate (`background`) fills the box round the text, widened by `padding`.
-- **Fit.** With a `width` on its anchor, the label breaks between words within that measure, never inside a word. When a word is wider than the measure, the whole label is set smaller, down to its style's `minScale`; a label still too wide at that size is drawn with its widest word cut. Without a `width` the label keeps to one line, except where it breaks with `\\`, as in a caption.
-- **Text.** The text in brackets is inline Markdown, set as a caption is: bold, italic, chips, highlight marks, references, inline formulas. A name of several words is one label, whatever the order of its words in each language: `::label[ATLANTIC OCEAN]` and `::label[OCÉANO ATLÁNTICO]` stand at the same anchor. Right-to-left labels are set right to left; Chinese and Japanese labels break between characters.
-- **Outputs.** The canvas, the PDF, the HTML viewer, the fixed-layout EPUB and Folio draw the labels. On a right-to-left page a label stays where the picture shows it.
-- **Vertical.** With `writingMode: 'vertical-rl'` on the anchor (or on its label style) the label is set as a vertical page is: its characters upright in cells one under another, the columns going from right to left, Latin words and long numbers turned sideways, short numbers in one cell. `width` is then a fraction of the picture's height (the length of a column), and a Chinese or Japanese label wraps into more columns. `align` runs along the column (`start` is its top), `verticalAlign` across the columns (`top` is the first, right-hand one), and `rotate` turns the label further. On the mirrored page of a right-to-left book it reads the same way, down its columns and upright, at the same place on the picture (since postext 1.40).
-- **Checks.** A label still wider than its measure at its style's `minScale` raises `labelOverflow`; two labels whose lines meet raise `labelOverlap` on the later one. Both are checked in each edition, so a translation with longer words shows where it needs room. A part's palette (`:::part{palette="…"}`) recolours the labels on its pages as it does captions. The contrast check measures a label against its plate, or else its halo; a label set directly on the picture is skipped, since its background is the picture. The print preflight also checks labels: small type in process colours, inks, and distance from the trim.
-- **On a spread.** A figure that crosses the spine of a spread (a frame with `crossGutter: true`) paints one half on each page, so a label reaching into the gutter band would be cut by the fold and readable on neither page. Such a label slides sideways to the edge of the band, on the side where its anchor's point lies, and keeps its height; a point exactly on the spine goes to the first page, as a frame does. An anchor with `gutter: 'cross'` keeps its place, for a title set across both pages. The outer edges of the sheet are left alone: a label that runs past the trim is cut as the picture is. Since postext 1.43.
+- **Where.** Each label is anchored at coordinates expressed as fractions of the full artwork, so cropping to a safe area or scaling the image keeps every label locked to its target feature. The anchor's `align` picks which horizontal edge sits on the point, and `verticalAlign` picks the vertical edge. `start` and `end` follow the label's writing direction—in Arabic, `start` is the right edge. `rotate` turns the label clockwise around its anchor by any angle, letting a river name follow its channel or a ridge label sit on a slope.
+- **Look.** Styling comes from the label's own `style` attribute, falling back to the anchor's style (see Configuration › Composed pages), and finally to body typography if neither is specified. A halo strokes behind the glyphs for legibility over busy artwork; a plate (`background`) fills a box behind the text, expanded by `padding`.
+- **Fit.** When an anchor defines a `width`, the label wraps cleanly between words within that measure without breaking mid-word. If a single word is wider than the measure, the entire label scales down—stopping at its style's `minScale`—and clips the widest word only if it still overflows at that floor. Without a `width`, the label stays on a single line unless explicitly broken with `\\`, just like a caption.
+- **Text.** Bracketed text accepts the same inline Markdown as captions: bold, italic, chips, highlight marks, cross-references, and inline formulas. A multi-word name remains a single logical label regardless of word order across languages—`::label[ATLANTIC OCEAN]` and `::label[OCÉANO ATLÁNTICO]` sit cleanly on the same anchor. Right-to-left labels flow right to left, while Chinese and Japanese labels wrap naturally between characters.
+- **Outputs.** Labels render identically across Canvas, PDF, the HTML viewer, fixed-layout EPUB, and Folio. On right-to-left pages, labels stay anchored to their visual position on the artwork.
+- **Vertical.** Setting `writingMode: 'vertical-rl'` on an anchor or its label style sets the label like a vertical page: upright characters stacked top to bottom, columns progressing right to left, Latin words and long numbers turned sideways, and short numbers set upright in a single cell. In vertical mode, `width` is a fraction of the artwork's height (the column length), so Chinese and Japanese labels wrap into additional columns. `align` runs along the column (`start` is the top), `verticalAlign` runs across columns (`top` is the first, rightmost column), and `rotate` applies any further rotation. On the mirrored page of a right-to-left book, the label still reads upright down its columns at the exact same spot on the artwork (since postext 1.40).
+- **Checks.** Any label still wider than its measure at `minScale` raises `labelOverflow`, and any two labels whose lines collide raise `labelOverlap` on the later one. Because both checks run per edition, translations with longer words immediately flag tight spots. A part's palette (`:::part{palette="…"}`) recolours labels on its pages just as it does captions. Contrast checks test each label against its plate or halo, skipping bare labels drawn directly over artwork. Print preflight inspects labels too—checking small type in process colours, ink usage, and proximity to trim.
+- **On a spread.** When a figure spans a spread's spine (a frame with `crossGutter: true`), each page paints its own half, so a label straddling the gutter band would vanish into the fold. Postext slides such labels sideways to the edge of the gutter band on whichever side their anchor point sits, keeping their vertical position intact; a point directly on the spine goes to the first page, matching frame behaviour. Set `gutter: 'cross'` on an anchor when you intentionally want a title to cross both pages. Outer sheet edges are left untouched, so a label extending past trim clips alongside the artwork. Since postext 1.43.
 
 ### Leaders, legends and symbols
 
-Since postext 1.48 a label can stand away from what it names, a label can be a map's key, and a label, a caption or a table cell can hold symbols.
+Since postext 1.48, labels can sit offset from the point they name with a connecting line, multi-line blocks can form aligned map legends, and labels, captions, and table cells can include inline symbols.
 
-**Leaders.** An anchor's `labelAt` sets its label away from its point (a name in the sea, a note in the margin of a diagram), and a leader draws the line from the label back to the point. The look is the label style's `leader` (see [Configuration › Label styles](/en/docs/configuration-composed-pages#label-styles)); the Markdown only turns it on or off for one label:
+**Leaders.** Setting `labelAt` on an anchor places the label away from its target point—a name out in open sea, or a callout tucked in a diagram's margin—while a leader draws a line back to that point. Styling lives in the label style's `leader` definition (see [Configuration › Label styles](/en/docs/configuration-composed-pages#label-styles)); in Markdown you simply turn it on or off per label:
 
 ```md
 :::figure{resource="relieve" slot="mapa"}
@@ -79,11 +80,11 @@ Since postext 1.48 a label can stand away from what it names, a label can be a m
 :::
 ```
 
-`leader` with any value but `none`, `false` or `off` turns it on; without the attribute, the anchor's `leader` decides, and with neither a label set away from its point gets one when its style has a `leader`. A frame's note can point at a place of the picture as well: a [connector](/en/docs/configuration-composed-pages#connectors) whose end names a picture anchor (`anchor: 'lake'`). The look decides the marks and the ink: a ring at the point (`endCap: 'ring'`) leaves the place it names visible, and a translucent colour or an `opacity` lets the picture show through the line (since postext 1.49).
+Any `leader` value other than `none`, `false`, or `off` enables the line. When omitted, the anchor's `leader` setting decides; if neither is set, an offset label automatically draws a leader whenever its label style defines one. A separate frame note can also point directly into artwork via a [connector](/en/docs/configuration-composed-pages#connectors) targeting a picture anchor (`anchor: 'lake'`). Leader styling controls endpoint marks and ink: a hollow ring (`endCap: 'ring'`) keeps the named feature visible underneath, and a translucent colour or `opacity` lets background artwork show through the line (since postext 1.49).
 
-**Labels of several lines.** `:::label{at="…" style="…"}` … `:::`, inside a `:::figure`, writes a label line by line: every line of the source that is not blank is a line of the label, so a key or an address needs no `\\` at the end of each line. The first `:::` closes the label, the next one the figure. `::label[…]` stays a label of one line, broken only where it says `\\`.
+**Multi-line labels.** Inside a `:::figure`, a `:::label{at="…" style="…"}` … `:::` block builds a label line by line: every non-blank source line renders as its own line, so legends and postal addresses need no trailing `\\`. The first `:::` closes the label, and the next closes the figure. Inline `::label[…]` remains single-line unless explicitly broken with `\\`.
 
-**Legends.** A label in a style with `kind: 'legend'` is a map's key: each line is a row, and the symbol that opens a row stands in a column as wide as the widest symbol, so the words of the rows start on one edge. Write the symbol first on each line:
+**Legends.** Pairing a multi-line label with a style that sets `kind: 'legend'` creates a map key. Each line becomes a row whose leading symbol occupies a shared column as wide as the widest symbol, aligning every row's text along a clean vertical edge. Place the symbol first on each line:
 
 ```md
 :::figure{resource="mapa-politico" slot="mapa"}
@@ -97,7 +98,7 @@ Since postext 1.48 a label can stand away from what it names, a label can be a m
 :::
 ```
 
-**Symbols.** `:icon[alt]{…}` sets a small symbol on the line, standing on the baseline:
+**Symbols.** `:icon[alt]{…}` places a small inline symbol directly on the text baseline:
 
 <table>
   <thead>
@@ -107,36 +108,38 @@ Since postext 1.48 a label can stand away from what it names, a label can be a m
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>resource="…"</code></td><td>A bitmap or SVG resource, kept in proportion.</td></tr>
-    <tr><td><code>glyph="…"</code></td><td>A character, in the text's face or in the face <code>font="…"</code> names.</td></tr>
-    <tr><td><code>line="solid|dashed|dotted"</code></td><td>A sample of a line, twice as long as it is high: a border or a road in a key.</td></tr>
-    <tr><td><code>color="…"</code></td><td>A hex colour or a palette entry: the tint of a glyph, a line or a picture.</td></tr>
-    <tr><td><code>size="…"</code></td><td>The symbol's height in ems of the text. Default <code>0.75</code>, the height of a capital.</td></tr>
+    <tr><td><code>resource="…"</code></td><td>A bitmap or SVG resource, scaled proportionally.</td></tr>
+    <tr><td><code>glyph="…"</code></td><td>A character rendered in the surrounding typeface or in the face named by <code>font="…"</code>.</td></tr>
+    <tr><td><code>line="solid|dashed|dotted"</code></td><td>A line swatch twice as wide as it is tall—useful for borders or roads in a map legend.</td></tr>
+    <tr><td><code>color="…"</code></td><td>A hex colour or named palette entry tinting a glyph, line, or image.</td></tr>
+    <tr><td><code>size="…"</code></td><td>Symbol height in ems relative to the surrounding text. Defaults to <code>0.75</code> (roughly cap height).</td></tr>
   </tbody>
 </table>
 
-The first of `resource`, `glyph` and `line` written decides the kind; with none of them the directive stays text. The text in brackets is the symbol's alternative text: screen readers, the tagged PDF and the alternative text of the picture read it in place of the symbol, and a symbol with empty brackets is decoration. Symbols are read in figure labels and in every snippet of a resource: captions, notes and table cells. They are not read in body text, headings or design texts in this release.
+The first of `resource`, `glyph`, or `line` determines the symbol kind; if none is supplied, the directive stays literal text. The bracketed text serves as alternative text for screen readers, tagged PDFs, and the figure's combined alt text; empty brackets mark the symbol as decorative. Inline symbols are parsed in figure labels and in all resource text snippets (captions, notes, and table cells), but not in body prose, headings, or design text in this release.
 
 ### labelAnchorUnknown
 
-The `at` of a `::label` names an anchor that the figure's resource does not have. The label is not drawn; the reflowable EPUB still lists it and the picture's alternative text names it. The warning carries the resource, the anchor, the anchors the resource has (`known`), the locale, the page and the source range of the label's text. Correct the anchor id, add the anchor to the resource, or place the label with `at="x% y%"`.
+A `::label`'s `at` attribute references an anchor name that does not exist on the figure's resource. The label is omitted from visual rendering, though reflowable EPUB still lists it and the image's alt text still includes it. The warning reports the resource, the unknown anchor name, the anchors defined on the resource (`known`), the locale, the page, and the label's source range. Fix the anchor ID, define the missing anchor on the resource, or place the label with direct percentage coordinates (`at="x% y%"`).
 
-In the Sandbox's Checks panel the warning leads to the label in the Text panel, and its pin button opens the picture's anchors with that name ready to place: one click on the picture adds the anchor.
+In the Sandbox **Checks** panel, clicking this warning jumps straight to the label in the Text panel, and its pin button opens the image's anchor editor preloaded with that name—one click on the artwork creates the anchor.
 
 ### anchorUnlabelled
 
-An anchor of the figure's resource has a label style, but no `::label` of the figure stands at it in this locale: the map has room for a word that this edition leaves out. It is a note; `postext check` lists it as `info`. Anchors with no style, such as a comic speaker's, are not reported. The warning carries the resource, the anchor, its style, the locale, the page and the figure's source range. Write the label in this language's Markdown, or take the style off the anchor.
+An anchor on the figure's resource carries a label style, yet no `::label` in this locale occupies it—meaning the artwork expects a label that this edition omitted. Because this is advisory, `postext check` reports it as `info`. Unstyled anchors (such as comic speaker points) never trigger it. The warning includes the resource, the anchor, its style, the locale, the page, and the figure's source range. Either add the missing label in this language's Markdown or remove the label style from the anchor.
 
-In the Checks panel it leads to the figure in the Text panel, and its pin button opens the picture's anchors on that anchor.
+In the Sandbox **Checks** panel, clicking the entry jumps to the figure in the Text panel, and its pin button opens the anchor editor directly on that anchor.
 
 ### labelOverflow
 
-A label is still wider than its anchor's `width` at the smallest scale its label style allows (`minScale`): it is drawn at that scale and runs past its measure. The warning carries the resource, the label's text, its anchor (none for a label placed by percentages), the width it was given, the scale reached, the locale, the page and the source range of the label's text. It is checked in each edition, so a language with longer words overflows where another does not. Widen the anchor's `width`, shorten the word in this edition's Markdown, or lower the label style's `minScale`. A Chinese or Japanese label breaks between characters and does not overflow this way. Since postext 1.39.
+A label still exceeds its anchor's `width` even after shrinking to the smallest scale allowed by its label style (`minScale`); Postext draws it at that minimum scale and lets it overrun its measure. The warning reports the resource, the label text, its anchor (empty for percentage-placed labels), the allotted width, the scale reached, the locale, the page, and the label's source range. Because this check runs per edition, a language with longer words may overflow where another fits comfortably. Resolve it by widening the anchor's `width`, tightening the phrasing in that edition's Markdown, or lowering the style's `minScale`. Chinese and Japanese labels wrap between characters and do not overflow this way. Since postext 1.39.
 
 ### labelOverlap
 
-Two labels of the same figure touch; for a label with a plate, the plate counts. The later label, in the order written, carries the warning, with the text of the first earlier label it meets and how many earlier labels it meets in all. The test uses the box of each line, turned with the label, so the space beside a short line stays free; it lets two lines overlap by up to an eighth of a line's height. It is checked in each edition. Move one of the anchors, narrow a label's `width` so that it breaks, or shorten the words in this edition's Markdown. In the Sandbox's Checks panel the pin button opens the picture's anchors at the label's anchor. Since postext 1.39. With `overlap: 'allow'` on an anchor or in its label style, a label that the original prints touching its neighbours (a dense map) is left out of the check, and no pair that includes it is reported. Since postext 1.42. A picture's `avoid` zones stand for the symbols of a map: rectangles, in fractions of the picture, drawn over its dots and icons in the **Avoid zones** mode of the picture's marks. A label that runs onto one is reported the same way, naming `symbol 2` instead of a label (`withSymbol` in the data), and `overlap: 'allow'` leaves a label out of both checks. Since postext 1.42.
+Two labels on the same figure collide; when a label has a plate, the plate's bounds count too. The later label in source order receives the warning, naming the first earlier label it intersects and the total count of colliding earlier labels. The check tests each individual text line's rotated bounding box—leaving open space beside shorter lines free—and tolerates overlap up to one-eighth of a line height. Because it runs per edition, move one of the anchors, narrow a label's `width` so it wraps, or shorten the wording in that language's Markdown. In the Sandbox **Checks** panel, the pin button opens the anchor editor at the colliding label's anchor. Since postext 1.39.
+
+To silence intentional overlaps on dense maps, set `overlap: 'allow'` on an anchor or its label style; that label is then excluded from every overlap pair. Since postext 1.42. You can also mark map symbols with rectangular `avoid` zones (stored as artwork fractions and drawn in the **Avoid zones** mode of the image marks editor). A label intruding on an avoid zone triggers the same warning—reporting `symbol 2` instead of another label (`withSymbol` in the warning payload)—and `overlap: 'allow'` exempts a label from both checks. Since postext 1.42.
 
 ### figureWordsShared
 
-A `:::figure` sets words (`alt`, `caption` or `note`) for a resource whose words an earlier figure in the same chapter has already set, and they differ. The pages show the first figure's words and leave these out. The warning carries the resource, the words left out and the source range of the first of them; a later figure that gives no words of its own is no problem. Give the figure a resource of its own: a second resource that points at the same picture file, with its own caption, number and anchors. In the Sandbox's Checks panel it is filed under Figures. Since postext 1.42.
+A `:::figure` sets `alt`, `caption`, or `note` overrides for a resource whose text was already overridden differently by an earlier figure in the same chapter. The laid-out pages keep the first figure's words and ignore the later ones. The warning reports the resource, the ignored overrides, and the source range of the first of them; a later figure with no overrides of its own triggers no warning. To give the second occurrence its own wording, define a second resource pointing to the same image file with its own caption, numbering, and anchors. In the Sandbox **Checks** panel, this warning appears under Figures. Since postext 1.42.

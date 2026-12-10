@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuration: body text',
   sidebarTitle: 'Body text',
-  description: 'The typography of the running text: font, size and leading, colours, indents, blockquotes, verse, tab stops and drop caps',
+  description: 'Typography and composition settings for running text: fonts, sizing, leading, color, indents, justification, blockquotes, verse, tab stops, and drop caps',
   lang: 'en',
   lastUpdated: '2026-11-10',
   readingTime: '26 min',
   order: 7,
   parent: 'configuration',
-  plainSummary: "This page covers the settings for the main text of a book. You choose its font, its size and the space between its lines, and the colours of bold and italic words. You set the first-line indent and the space between paragraphs. The page also covers quotations set apart from the text, poems, tab stops for text in columns, and the large first letter some chapters open with. Hyphenation, headings and lists have pages of their own.",
+  plainSummary: "This page covers every setting that controls the main running text of a publication. You can choose the typeface, type size, line spacing, and colors for bold, italic, and reference text. It also explains how to configure paragraph indents, spacing, justification, and fine composition rules such as avoiding stacked words or awkward breaks. Separate sections walk through blockquotes, line-by-line poetry, tab stops for aligned columns, and decorative drop caps. Hyphenation, headings, and lists are documented on their own pages.",
 };
 
 # Configuration: body text
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Body text
 
-The `bodyText` property controls the typography of all paragraph text.
+The `bodyText` section defines the typographic foundation of your publication — everything from typeface, size, and leading to paragraph indents, justification limits, and micro-typographic break rules.
 
 <Illustration name="TypographyScale" data='{"title": "Type scale", "desc": "The type hierarchy from H1 down to small text, with the relative sizes of headings, body text and captions.", "caption": "A consistent scale makes the hierarchy clear at a glance.", "rows": [{"role": "H1", "sample": "Heading 1", "size": "32px"}, {"role": "H2", "sample": "Heading 2", "size": "24px"}, {"role": "H3", "sample": "Heading 3", "size": "20px"}, {"role": "Body", "sample": "Body text", "size": "16px"}, {"role": "Small", "sample": "Caption / note", "size": "13px"}]}' />
 
@@ -37,320 +37,320 @@ The `bodyText` property controls the typography of all paragraph text.
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'EB Garamond'</code></td>
-      <td>Font family for body text. Any Google Font, system font, or custom family declared in [`customFonts`](/en/docs/configuration-fonts-colors-viewers#custom-fonts). One family, not a CSS font stack (see below).</td>
+      <td>Typeface for body text: any Google Font, local system font, or custom family registered in [`customFonts`](/en/docs/configuration-fonts-colors-viewers#custom-fonts). Name a single family rather than a CSS font stack (see below).</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>the font's own</td>
-      <td>The figures of the running text: <code>'oldstyle'</code> for a book's prose. Paragraph styles, tables, captions, lists and box bodies that take the body's family take them too. See [Figure styles](/en/docs/configuration-fonts-colors-viewers#figure-styles).</td>
+      <td>Numeral style for running prose — for example, <code>'oldstyle'</code> for traditional book text. Paragraph styles, tables, captions, lists, and callout bodies that inherit the body typeface inherit this setting as well. See [Figure styles](/en/docs/configuration-fonts-colors-viewers#figure-styles).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>8 pt</code></td>
-      <td>Base font size for body text.</td>
+      <td>Base type size for body text.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>Vertical spacing between lines. Relative units (em, rem) scale with font size.</td>
+      <td>Vertical spacing between baselines (leading). Relative units (<code>em</code>, <code>rem</code>) scale with the font size.</td>
     </tr>
     <tr>
       <td><code>paragraphSpacing</code></td>
       <td><code>boolean | Dimension</code></td>
       <td><code>false</code></td>
-      <td>The space between two paragraphs. <code>true</code> inserts a blank line (equal to <code>lineHeight</code>), as some publishers separate paragraphs; a length such as <code>&#123; value: 2, unit: 'mm' &#125;</code> or <code>0.33em</code> of the text size sets exactly that much, in the running text, in boxes and in composed frames. A length that is not a whole number of lines takes the paragraphs off the baseline grid; the next block that snaps to it (a heading, the last item of a list, display maths) brings the text back. It is the same space as <code>paragraphStyles[].spaceBetween</code>, which takes its place inside a <code>:::paragraphs</code> container. A box sets its own in <code>calloutStyles[].body.paragraphSpacing</code>.</td>
+      <td>Extra vertical space inserted between consecutive paragraphs. Set <code>true</code> for a full blank line equal to <code>lineHeight</code>, or pass an explicit length such as <code>&#123; value: 2, unit: 'mm' &#125;</code> or <code>0.33em</code> (relative to text size) across running text, boxes, and composed frames. Any length that is not a whole multiple of the line height steps off the baseline grid until the next snapping block (a heading, the end of a list, or display math) restores alignment. Inside a <code>:::paragraphs</code> group, <code>paragraphStyles[].spaceBetween</code> takes precedence; callout boxes configure their own via <code>calloutStyles[].body.paragraphSpacing</code>.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Open each body paragraph and blockquote on a grid line: the space above it is rounded up to the next one, however the block before it ended (a heading off the grid, a box or a figure with exact margins). <code>false</code> leaves the paragraph where the block before left it. A paragraph in a <code>:::paragraphs</code> container follows its style's <code>snapTopToGrid</code> instead, and verse its paragraph style's, or this one when it has none. To regain the grid only under a heading off the grid, use the heading's <code>regainGrid</code>. In the Sandbox: <strong>Open paragraphs on a grid line</strong>.</td>
+      <td>Start every body paragraph and blockquote on a baseline-grid line by rounding the space above it up to the next grid step, regardless of where the preceding block ended (such as an unsnapped heading, box, or figure). When <code>false</code>, the paragraph starts directly where the previous block ended. Paragraphs inside <code>:::paragraphs</code> follow their own style's <code>snapTopToGrid</code>; verse follows its paragraph style's setting or falls back here when none is set. To restore the grid only beneath an unsnapped heading, use the heading's <code>regainGrid</code> instead. In the Sandbox: <strong>Open paragraphs on a grid line</strong>.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#000000</code></td>
-      <td>Text color.</td>
+      <td>Primary text color.</td>
     </tr>
     <tr>
       <td><code>boldColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Main Color (<code>#295AA3</code>)</td>
-      <td>Color applied to bold/strong spans. Resolved against the default palette's <code>main-color</code> entry, so changing the palette colour retints all bold runs across the document.</td>
+      <td>Color applied to bold/strong runs. Linked by default to the palette's <code>main-color</code> entry, so updating your main palette color automatically retints bold text across the document.</td>
     </tr>
     <tr>
       <td><code>italicColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Main Color (<code>#295AA3</code>)</td>
-      <td>Color applied to italic/emphasis spans. Same palette-linked default as <code>boldColor</code>.</td>
+      <td>Color applied to italic/emphasized runs. Uses the same palette-linked default as <code>boldColor</code>.</td>
     </tr>
     <tr>
       <td><code>referenceColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Main Color (<code>#295AA3</code>)</td>
-      <td>Color applied to inline <code>:ref</code> labels (resource references). Same palette-linked default as <code>boldColor</code>. It follows the palette since postext 1.5; up to 1.4 it stayed <code>#295AA3</code> whatever the Main Color was.</td>
+      <td>Color applied to inline <code>:ref</code> resource references. Uses the same palette-linked default as <code>boldColor</code> since postext 1.5 (up to 1.4, it stayed fixed at <code>#295AA3</code> regardless of Main Color).</td>
     </tr>
     <tr>
       <td><code>referenceBold</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Render inline <code>:ref</code> labels with the bold font. A reference keeps the emphasis of the text around it (inside <code>***…***</code> it stays bold italic with either value); this option only adds bold on top.</td>
+      <td>Sets inline <code>:ref</code> labels in bold. References always preserve surrounding emphasis — inside <code>***…***</code> a reference remains bold italic regardless of this setting — so this option only adds bold when it is not already active.</td>
     </tr>
     <tr>
       <td><code>referenceItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Render inline <code>:ref</code> labels in italics. A reference inside italic text stays italic with either value.</td>
+      <td>Sets inline <code>:ref</code> labels in italics. A reference inside already-italicized text stays italic either way.</td>
     </tr>
     <tr>
       <td><code>emphasis</code></td>
       <td><code>'auto' | 'italic' | 'bold' | 'color' | 'overline'</code></td>
       <td><code>'auto'</code></td>
-      <td>How <code>*…*</code> is set: in italics, in the bold face and <code>boldColor</code>, upright in <code>italicColor</code>, or upright with a rule over the words. <code>'auto'</code> is <code>'bold'</code> in a document written in Arabic script and <code>'italic'</code> in any other. See <a href="/en/docs/configuration-language#arabic-text">Arabic text</a>.</td>
+      <td>How <code>*…*</code> emphasis renders: italic, bold (using <code>boldColor</code>), upright in <code>italicColor</code>, or upright with an overline rule. <code>'auto'</code> resolves to <code>'bold'</code> in Arabic-script documents and <code>'italic'</code> in all others. See <a href="/en/docs/configuration-language#arabic-text">Arabic text</a>.</td>
     </tr>
     <tr>
       <td><code>tashkil</code></td>
       <td><code>'keep' | 'strip' | 'strip-vowels'</code></td>
       <td><code>'keep'</code></td>
-      <td>Arabic vowel marks: set as written, all taken out, or taken out except the shadda. See <a href="/en/docs/configuration-language#arabic-text">Arabic text</a>.</td>
+      <td>Controls Arabic diacritical vowel marks: preserve them as written, remove all marks, or strip vowels while keeping the shadda. See <a href="/en/docs/configuration-language#arabic-text">Arabic text</a>.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td><code>'justify'</code></td>
-      <td>Text alignment. <code>'left'</code> (or <code>'start'</code>) is the side a line starts on: the right of a right-to-left paragraph (see <a href="/en/docs/configuration-language#text-direction">Text direction</a>). <code>'right'</code> (or <code>'end'</code>) is the side it ends on, and <code>'center'</code> centres each line. Justified text distributes spacing across each line for even edges. Last lines of justified paragraphs render ragged at their natural width — except when Knuth-Plass accepted an overfull final line relying on glue shrink, in which case the inter-word spaces compress so the line fits the measure exactly (TeX glue-setting semantics, applied identically in the canvas, HTML, and PDF backends).</td>
+      <td>Horizontal alignment. <code>'left'</code> and <code>'start'</code> align to the reading-start edge (the right edge in right-to-left paragraphs; see <a href="/en/docs/configuration-language#text-direction">Text direction</a>), <code>'right'</code> and <code>'end'</code> align to the reading-end edge, and <code>'center'</code> centers each line. <code>'justify'</code> distributes inter-word spacing across each line for flush margins; final lines remain ragged at their natural width unless Knuth-Plass accepted an overfull final line relying on glue shrink, in which case its spaces compress to fit the measure exactly (TeX glue-setting semantics, rendered identically across canvas, HTML, and PDF).</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>400</code></td>
-      <td>Weight for normal text (100–900).</td>
+      <td>Numeric weight for regular body text (100–900).</td>
     </tr>
     <tr>
       <td><code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>Weight for bold/strong text (100–900).</td>
+      <td>Numeric weight for bold/strong text (100–900).</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>HyphenationConfig</code></td>
       <td>enabled, <code>'en-us'</code></td>
-      <td>Automatic hyphenation settings. See below.</td>
+      <td>Automatic hyphenation configuration. See the Hyphenation page for all options.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5em</code></td>
-      <td>Indent applied to the first line of each paragraph (or to all lines except the first when hanging indent is enabled).</td>
+      <td>Indentation applied to the first line of each paragraph (or to every line <em>except</em> the first when <code>hangingIndent</code> is enabled).</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>When enabled, the indent is applied to all lines except the first (French/hanging indent).</td>
+      <td>Inverts <code>firstLineIndent</code> so the first line sits flush and every subsequent line is indented (hanging / French indent).</td>
     </tr>
     <tr>
       <td><code>indentAfterHeading</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>When set to <code>false</code>, the first paragraph immediately following a heading is rendered without first-line indent — a typographic convention common in scientific publications and many book styles. The same applies to a paragraph right after a <a href="/en/docs/document-format-directives#space"><code>:::space</code></a> line. A box set outside the text between them — in the side column (<code>span: 'side'</code>), floated to the head or foot of a page, or fixed — and a floated figure are looked past: in its column the paragraph still follows the heading, and is set flush. A box set in the text (<code>placement: 'here'</code>) counts, and the paragraph after it is indented. Has no effect when <code>hangingIndent</code> is enabled.</td>
+      <td>Set to <code>false</code> to suppress the first-line indent on the opening paragraph immediately after a heading — a classic convention in books and scientific journals. The same rule applies right after a <a href="/en/docs/document-format-directives#space"><code>:::space</code></a> directive. Out-of-flow elements sitting between the heading and paragraph — side-column boxes (<code>span: 'side'</code>), floated or fixed boxes, and floated figures — are skipped over, so the paragraph still sets flush. An inline box (<code>placement: 'here'</code>) breaks that adjacency, so the paragraph after it indents normally. Has no effect when <code>hangingIndent</code> is enabled.</td>
     </tr>
     <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Upper bound for word spacing in justified text, expressed as a multiplier of the normal space width. Knuth-Plass keeps within it every line that the paragraph allows, first by hyphenating a word or spreading the slack over the neighbouring lines; a line that no set of breaks can keep within it stretches past it, and one past 3× the normal space is set ragged. Lines exceeding this ratio are considered "loose": see <a href="/en/docs/justification#lines-the-breaker-cannot-fill">Lines the breaker cannot fill</a>, and <code>maxJustifyTracking</code> to let them take a little tracking instead.</td>
+      <td>Maximum inter-word space width in justified text, as a multiple of a normal space. Knuth-Plass stays within this bound whenever the paragraph permits — hyphenating words or rebalancing adjacent lines first. If no break choice can avoid stretching past it, the line exceeds the bound (and any line past 3× normal space falls back to ragged). Lines past this ratio count as "loose": see <a href="/en/docs/justification#lines-the-breaker-cannot-fill">Lines the breaker cannot fill</a>, or set <code>maxJustifyTracking</code> to absorb some of the excess into letter-spacing.</td>
     </tr>
     <tr>
       <td><code>minWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>0.6</code></td>
-      <td>Lower bound for word spacing in justified text, as a multiplier of the normal space width. Both limits bound the change of each space from its own width, counted in spaces of the regular face: a line that holds an italic or a bold space, narrower or wider than the regular one, is painted a few hundredths of a space under or over the limit it was broken within. <code>lineWordSpacing(line)</code> gives the number the limits bound; see <a href="/en/docs/justification#postexts-implementation">Justification</a>.</td>
+      <td>Minimum inter-word space width in justified text, as a multiple of a normal space. Both word-spacing bounds measure each space's deviation relative to the regular face's space width, so a line containing narrower or wider italic/bold spaces may paint a few hundredths of a space above or below the nominal bound. Use <code>lineWordSpacing(line)</code> to inspect the bounded ratio; see <a href="/en/docs/justification#postexts-implementation">Justification</a>.</td>
     </tr>
     <tr>
       <td><code>maxJustifyTracking</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>The most tracking a justified line may take, in thousandths of an em either way (the InDesign unit: 10 = 0.01 em per character), when its word spaces alone would stretch past <code>maxWordSpacing</code> or shrink past <code>minWordSpacing</code>. The part of the adjustment beyond the limit goes into the letters, so a loose line's spaces come back to <code>maxWordSpacing</code> and a tight one fits at <code>minWordSpacing</code>. Knuth-Plass weighs it when it chooses the breaks, and only for the lines that word spacing alone would take past the limits; the other lines, a paragraph's last line (unless it runs over), a one-word line and a line holding a chip take none. The line records it as <code>letterSpacing</code>, and the canvas, HTML and PDF paint it. Needs <code>optimalLineBreaking</code>. <code>0</code> turns it off. See <a href="/en/docs/justification#tracking-as-a-last-resort">Tracking as a last resort</a>.</td>
+      <td>Maximum tracking (letter-spacing) a justified line may borrow, in thousandths of an em in either direction (matching InDesign: <code>10</code> equals <code>0.01em</code> per character), when word spacing alone would stretch past <code>maxWordSpacing</code> or compress below <code>minWordSpacing</code>. Only the excess beyond those bounds is distributed across letters, bringing loose lines back to <code>maxWordSpacing</code> and tight lines up to <code>minWordSpacing</code>. Knuth-Plass factors this tracking into break selection, applying it solely to lines that need relief — never to comfortable lines, normal final lines, single-word lines, or lines containing a chip. The resulting value is stored on the line as <code>letterSpacing</code> and honored across canvas, HTML, and PDF. Requires <code>optimalLineBreaking</code>; <code>0</code> disables it. See <a href="/en/docs/justification#tracking-as-a-last-resort">Tracking as a last resort</a>.</td>
     </tr>
     <tr>
       <td><code>kashida</code></td>
       <td><code>'auto' | 'none'</code></td>
       <td><code>'auto'</code> in an Arabic-script document, else <code>'none'</code></td>
-      <td>Kashida justification: a justified line of Arabic-script text takes its slack in its word spaces (up to a quarter of their width) and then in kashidas (whole tatweels, U+0640, inserted between two joined letters), never as letter-spacing. Knuth-Plass counts each word's elongation as stretch. Never in Latin words, digits, headings, ragged lines or a paragraph's last line. The tatweels are painted but left out of plain and copied text. See <a href="/en/docs/justification#kashida-in-arabic-text">Kashida in Arabic text</a>.</td>
+      <td>Enables kashida justification for Arabic-script text: a justified line first absorbs slack in its word spaces (up to 25% of their width) and then stretches joins with whole tatweels (U+0640) between connected letters, never using letter-spacing. Knuth-Plass accounts for each word's available elongation during line breaking. Kashidas are never inserted into Latin words, digits, headings, ragged lines, or final paragraph lines, and while painted visually, they are omitted from plain text and clipboard copy. See <a href="/en/docs/justification#kashida-in-arabic-text">Kashida in Arabic text</a>.</td>
     </tr>
     <tr>
       <td><code>kashidaPatterns</code></td>
       <td><code>'auto' | 'naskh' | 'simple' | 'nastaliq'</code></td>
       <td><code>'auto'</code></td>
-      <td>Which joins take a kashida, and in what order: the classical Naskh rules, the Microsoft priorities, or the Naskh rules tailored for Nastaʿlīq (after raqim-kashida). <code>'auto'</code> reads the body font: none in a Ruqʿa or Dīwānī face (Aref Ruqaa), Nastaʿlīq rules in a Nastaʿlīq face, Naskh otherwise.</td>
+      <td>Selects which letter joins accept a kashida and in what priority order: classical Naskh rules, Microsoft's <code>'simple'</code> priorities, or Naskh rules adapted for Nastaʿlīq (following raqim-kashida). <code>'auto'</code> inspects the body typeface: disabled for Ruqʿa or Dīwānī faces (such as Aref Ruqaa), Nastaʿlīq rules for Nastaʿlīq faces, and Naskh for everything else.</td>
     </tr>
     <tr>
       <td><code>kashidaPerWord</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Most elongations in one word.</td>
+      <td>Maximum number of kashida elongations permitted inside a single word.</td>
     </tr>
     <tr>
       <td><code>kashidaMaxLength</code></td>
       <td><code>number</code></td>
       <td><code>0.6</code></td>
-      <td>Longest elongation at one join, in ems; it takes as many whole tatweels as fit.</td>
+      <td>Maximum elongation length at any single letter join, in ems; filled with as many whole tatweels as fit.</td>
     </tr>
     <tr>
       <td><code>optimalLineBreaking</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Use Knuth-Plass optimal line breaking instead of greedy first-fit. Produces more even word spacing across the paragraph. A Chinese, Japanese or Korean paragraph (see <a href="/en/docs/configuration-east-asian#east-asian-typography">East Asian typography</a>), or one with a word wider than the column, is still set line by line; a Latin paragraph that quotes a few CJK words keeps it. Ragged text takes it too with <code>optimalRagged</code>. See <a href="/en/docs/justification">Hyphenation &amp; Justification</a>.</td>
+      <td>Uses Knuth-Plass optimal paragraph breaking instead of greedy line-by-line first-fit, creating noticeably more even word spacing throughout the paragraph. Chinese, Japanese, and Korean paragraphs (see <a href="/en/docs/configuration-east-asian#east-asian-typography">East Asian typography</a>) and paragraphs containing a word wider than the column still break line by line; Latin paragraphs quoting a few CJK words keep optimal breaking. Ragged text participates too when <code>optimalRagged</code> is enabled. See <a href="/en/docs/justification">Hyphenation &amp; Justification</a>.</td>
     </tr>
     <tr>
       <td><code>optimalRagged</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Break ragged running text with Knuth-Plass too: body text, blockquotes and list items set left, right or centred, and ragged paragraph styles, box bodies and the bodies of parts and section styles. Word spaces keep their width. The breaker weighs how far each line falls short of the measure (a line 3 em short costs what a justified line at <code>maxWordSpacing</code> does), so it evens out the edge instead of filling each line before the next, and the runt rules (<code>avoidRunts</code>, <code>tightenRunts</code>) and <code>hyphenateAcrossColumns</code> work on ragged text as on justified text. With <code>hyphenation.ragged</code> the zone still decides which syllables may end a line (see <a href="/en/docs/configuration-language#ragged-text">Ragged text</a>). Ragged headings, captions, notes, table cells and the contents are still set line by line. Needs <code>optimalLineBreaking</code>. <code>false</code> sets ragged text line by line, as up to postext 1.4; configurations stored earlier that set some running text ragged read with it (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>).</td>
+      <td>Extends Knuth-Plass breaking to ragged running text — left-, right-, or center-aligned body paragraphs, blockquotes, list items, paragraph styles, callout bodies, and part/section bodies. Word spaces keep their natural width while the breaker penalizes how far each line falls short of the measure (a line 3 em short costs as much as a justified line at <code>maxWordSpacing</code>), producing a balanced, gentle rag rather than a sawtooth edge. Runt rules (<code>avoidRunts</code>, <code>tightenRunts</code>) and <code>hyphenateAcrossColumns</code> also apply to ragged text; with <code>hyphenation.ragged</code>, the hyphenation zone still governs eligible syllable breaks (see <a href="/en/docs/configuration-language#ragged-text">Ragged text</a>). Ragged headings, captions, footnotes, table cells, and tables of contents still break line by line. Requires <code>optimalLineBreaking</code>. Set <code>false</code> for legacy line-by-line ragged breaking (up to postext 1.4; older saved configs with ragged running text load with it pinned to <code>false</code> — see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>).</td>
     </tr>
     <tr>
       <td><code>breakAfterDashes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Let a line end after an em or en dash set closed up (with no spaces) between words: <code>say—that’s</code>, <code>riddles.—I</code>, <code>Hamburg–Berlin</code>, also where the word after the dash is set in another style (<code>see—*and*</code>). Knuth-Plass takes it like a word space, and the line ends on the dash with nothing added. Never after a dash that opens an aside or a line of dialogue (<code>—dijo</code>, <code>said "—Hola</code>, <code>sagte »—Ich</code>: a space, or a space and a quotation mark, before the dash; after a quote that closes a word, as in <code>"no"—and</code>, German <code>„nein“—und</code> or French <code>« non »—et</code>, the line may end), before punctuation (<code>él—,</code>), before a quotation mark or a bracket (<code>thinking—" and</code>, <code>says—“no”</code>, <code>says—(no)</code>: a quote after a dash often closes the speech the dash broke off), inside a run of dashes, or inside a range of numbers set with an en dash (<code>1914–1918</code>). <code>false</code> keeps the 1.4 breaks: Knuth-Plass never breaks after a dash, and the line-by-line breaker of formatted or hyphenated ragged text only between two letters; configurations stored earlier whose text sets such a dash read with it (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). It applies to the running text, headings, lists, blockquotes and boxes. Captions, notes, table cells and the contents keep the 1.4 breaks, and a plain ragged paragraph set line by line follows pretext's own rules either way.</td>
+      <td>Allows a line break after a closed em or en dash (no surrounding spaces) between words — such as <code>say—that’s</code>, <code>riddles.—I</code>, <code>Hamburg–Berlin</code>, or across style changes like <code>see—*and*</code>. Knuth-Plass treats the position like a word space, ending the line cleanly on the dash with nothing added. Never breaks after a dash that opens an aside or dialogue line (<code>—dijo</code>, <code>said "—Hola</code>, <code>sagte »—Ich</code>, where a space or space-plus-quote precedes the dash; breaking <em>is</em> allowed after a closing quote as in <code>"no"—and</code>, German <code>„nein“—und</code>, or French <code>« non »—et</code>), before punctuation (<code>él—,</code>), before a quote or bracket (<code>thinking—" and</code>, <code>says—“no”</code>, <code>says—(no)</code>, since a quote after a dash often closes interrupted speech), inside a run of dashes, or inside a numeric en-dash range (<code>1914–1918</code>). Setting <code>false</code> preserves postext 1.4 behavior (Knuth-Plass never breaks after dashes, and line-by-line formatted/hyphenated ragged text breaks only between two letters; older configs containing such dashes load with it pinned — see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). Applies to running text, headings, lists, blockquotes, and boxes; captions, notes, table cells, and contents keep 1.4 behavior, and unformatted line-by-line ragged text follows Pretext's own rules either way.</td>
     </tr>
     <tr>
       <td><code>breakAfterHyphens</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Let a line end after the hyphen of a compound, a hyphen between two letters (<code>well-</code> · <code>known</code>, <code>vencer-</code> · <code>se</code>), in every paragraph Knuth-Plass breaks. The line ends on the hyphen and nothing is added; the break is priced like a syllable. Never after a hyphen next to a digit or a sign (<code>COVID-19</code>, <code>-5 °C</code>). A justified paragraph without inline formatting breaks there only with two letters on each side of the hyphen, so no line ends on the <code>e-</code> of <code>e-mail</code>. <code>false</code> keeps the 1.4 breaks: a justified paragraph without inline formatting never breaks there, while the same paragraph with one italic word anywhere, a ragged paragraph and a paragraph set line by line do; configurations stored earlier whose text sets a compound read with it (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). It applies to the running text, headings, lists, blockquotes and boxes. See <a href="/en/docs/justification#compound-words">Compound words</a>.</td>
+      <td>Allows a line break after the hyphen of a compound word between two letters (<code>well-</code> · <code>known</code>, <code>vencer-</code> · <code>se</code>) in every paragraph broken by Knuth-Plass. The line ends on the existing hyphen with nothing added, priced like a hyphenated syllable. Never breaks next to a digit or symbol (<code>COVID-19</code>, <code>-5 °C</code>). Unformatted justified paragraphs require at least two letters on each side so lines never strand a single letter like <code>e-</code> in <code>e-mail</code>. Setting <code>false</code> preserves postext 1.4 behavior (where unformatted justified paragraphs never break at compound hyphens, while formatted, ragged, or line-by-line paragraphs do; older configs containing compounds load with it pinned — see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). Applies to running text, headings, lists, blockquotes, and boxes. See <a href="/en/docs/justification#compound-words">Compound words</a>.</td>
     </tr>
     <tr>
       <td><code>breakAfterSlashes</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Let a line of formatted text end after a slash between two words (<code>entrada/</code> · <code>salida</code>, <code>ACC/</code> · <code>AHA</code>): each side a run of at least three letters or digits, not two digits, so <code>km/h</code>, <code>kg/m³</code>, <code>and/or</code>, <code>1/2</code> and <code>10/03/2026</code> stay whole. The line ends on the slash and nothing is added. A word wider than its line is divided after a slash first. It applies wherever formatted text is set: the running text, captions, table cells, notes and bibliographies; a paragraph without inline formatting breaks after any slash either way. <code>false</code> keeps the breaks of postext 1.51, after a slash only inside a web address; configurations stored before <code>configVersion</code> 19 read with it (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). See <a href="/en/docs/justification#how-hyphenation-integrates-with-knuth-plass">How Hyphenation Integrates with Knuth-Plass</a>.</td>
+      <td>Allows formatted text to break after a slash between two words (<code>entrada/</code> · <code>salida</code>, <code>ACC/</code> · <code>AHA</code>) when each side has at least three letters or digits and is not a pure digit pair — keeping <code>km/h</code>, <code>kg/m³</code>, <code>and/or</code>, <code>1/2</code>, and <code>10/03/2026</code> intact. The line ends on the slash with nothing added, and an overlong token splits at a slash before anywhere else. Applies everywhere formatted text is set (running text, captions, table cells, notes, and bibliographies); unformatted paragraphs already break after any slash. Setting <code>false</code> restores postext 1.51 behavior (breaking after slashes only inside URLs; configs saved before <code>configVersion</code> 19 load with it pinned — see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). See <a href="/en/docs/justification#how-hyphenation-integrates-with-knuth-plass">How Hyphenation Integrates with Knuth-Plass</a>.</td>
     </tr>
     <tr>
       <td><code>repeatHyphen</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Start the line after a break at a compound's hyphen with a hyphen too: <code>vencer-</code> · <code>-se</code>, as Portuguese spelling asks, and <code>léxico-</code> · <code>-semántico</code>, as the Spanish Academy's rules ask since 2010. The repeated hyphen is measured and painted with its line, which records it as <code>repeatedHyphen</code>; its <code>plainStart</code> and <code>sourceStart</code> point past it, so links, running heads and the Sandbox read the word as written. The PDF paints it under an <code>/ActualText</code> that leaves it out, so text copied or extracted from the PDF reads the word once. A web address never gets one. It applies to the running text, headings, lists, blockquotes and boxes; a paragraph without formatting that holds a compound is then broken by the breaker that sets formatted text.</td>
+      <td>Repeats the hyphen at the start of the following line when a compound breaks at its hyphen: <code>vencer-</code> · <code>-se</code> (Portuguese convention) or <code>léxico-</code> · <code>-semántico</code> (Spanish Academy orthographic rule since 2010). The repeated hyphen is measured and painted with the line (flagged as <code>repeatedHyphen</code>), while <code>plainStart</code> and <code>sourceStart</code> point past it so links, running heads, and the Sandbox still read the original word cleanly. PDF output wraps it in <code>/ActualText</code> so copying or text extraction never duplicates the hyphen. URLs never repeat hyphens. Applies to running text, headings, lists, blockquotes, and boxes (an unformatted paragraph containing a compound switches to the formatted-text breaker when enabled).</td>
     </tr>
     <tr>
       <td><code>stacks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>Stacks: two lines in a row of a paragraph, in one column, that end on the same word, or on the same last <code>stackMinCharacters</code> characters, spaces included (<code>-ment</code> / <code>-ment</code>, <code>in the</code> / <code>of the</code>), or that start on the same word or the same first ones (<code>of the</code> / <code>of a</code>). <code>'allow'</code> sets the lines as the breaker finds them and reports nothing. <code>'warn'</code> sets them the same and reports each stack as a <code>stack</code> content warning, which the Sandbox lists in Review and marks on the page. <code>'avoid'</code> adds <code>stackPenalty</code> to the demerits of each stack, so the breaker sets the paragraph otherwise where the word spacing allows, and reports the stacks it keeps. Accents and case do not count (“sól” is “sol”). Words are compared only in scripts that separate them with spaces: Chinese, Japanese, Thai, Lao, Khmer, Myanmar and Tibetan text has no stacks. A formula, a chip or a swatch at a line's edge is never compared. Under <code>'avoid'</code> captions, notes and table cells, justified or ragged, are set by the Knuth–Plass breaker so they follow the rule too; a composed page's frame sets its story without it. The rule also holds in verse lines that turn over and in contents and index entries that wrap, which are set the same way, and in ragged running text without <code>optimalRagged</code>. A paragraph the Knuth–Plass breaker cannot set within its measure (a word wider than the column), and any text with <code>optimalLineBreaking</code> off, is set line by line: that breaker ends a line at an earlier word space when the break would end it on the word or the characters the line above ends on, as long as the shorter line keeps its word spacing within <code>maxWordSpacing</code> (ragged, half the measure at least). <code>'warn'</code> and <code>'avoid'</code> also report the stacks of captions, notes and table cells, naming the resource and the part. When porting a book, leave it at <code>'allow'</code> or use <code>'warn'</code> for proofs: the port reproduces the original's breaks.</td>
+      <td>Controls <em>stacks</em>: two consecutive lines within the same paragraph and column that either end with the same word or trailing <code>stackMinCharacters</code> characters including spaces (<code>-ment</code> / <code>-ment</code>, <code>in the</code> / <code>of the</code>), or begin with the same word or leading characters (<code>of the</code> / <code>of a</code>). <code>'allow'</code> ignores stacks. <code>'warn'</code> keeps the layout unchanged and emits a <code>stack</code> content warning (listed in Sandbox Review and highlighted on the page). <code>'avoid'</code> adds <code>stackPenalty</code> to the breaker's demerits so Knuth-Plass reshapes the paragraph whenever word spacing allows, reporting any stacks that remain. Comparisons ignore case and accents (“sól” matches “sol”), apply only to space-delimited scripts (not Chinese, Japanese, Thai, Lao, Khmer, Myanmar, or Tibetan), and skip formulas, chips, and swatches at line edges. Under <code>'avoid'</code>, captions, notes, table cells, wrapped verse turnovers, wrapped contents/index entries, and ragged text without <code>optimalRagged</code> are promoted to Knuth-Plass so they obey the rule as well (composed-page frames remain exempt). Any paragraph that must fall back to line-by-line breaking (an unbreakable overlong word, or <code>optimalLineBreaking: false</code>) steps back to an earlier word space to dodge an end-edge stack whenever the shorter line stays within <code>maxWordSpacing</code> (or at least half the measure when ragged). Both <code>'warn'</code> and <code>'avoid'</code> report stacks in captions, notes, and table cells by resource and part. When porting an existing printed book, keep <code>'allow'</code> or use <code>'warn'</code> during proofing so line breaks stay faithful to the original.</td>
     </tr>
     <tr>
       <td><code>stackMinCharacters</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Characters, spaces included, the same edge of two lines in a row must share to stack (<code>stacks</code>). The punctuation at the very edge is not counted, and the same word always stacks.</td>
+      <td>Minimum number of matching edge characters (spaces included) on two consecutive lines to count as a stack under <code>stacks</code>. Outer edge punctuation is ignored, and an identical repeated word always counts as a stack regardless of length.</td>
     </tr>
     <tr>
       <td><code>stackPenalty</code></td>
       <td><code>number</code></td>
       <td><code>3000</code></td>
-      <td>What a stack costs the line breaker under <code>stacks: 'avoid'</code>, in demerits added to the paragraph's, on the scale of <code>consecutiveHyphenDemerit</code> (two hyphenated lines in a row cost 3000). A repeated monosyllable (“a”, “and”, “of”, with the vowels of the Latin, Greek and Cyrillic scripts) costs twice as much. A higher value avoids more stacks at the price of looser lines; 0 keeps every one.</td>
+      <td>Demerit penalty added for each stack when <code>stacks: 'avoid'</code> is active, on the same scale as <code>consecutiveHyphenDemerit</code> (where two consecutive hyphenated lines cost 3000). A repeated monosyllable (“a”, “and”, “of”, counted across Latin, Greek, and Cyrillic vowels) carries double the penalty. Raising this value eliminates more stacks at the cost of looser word spacing; <code>0</code> disables avoidance.</td>
     </tr>
     <tr>
       <td><code>citationBreaks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>A line that starts with a numbered citation in square brackets or parentheses after a word, or with a piece of one: <code>authors [12]</code>, <code>[14, 16]</code>, <code>(12–15)</code>, and the marker a numbered style sets for <code>[@key]</code> (<code>[3, p. 12]</code>). Never after a number: <code>2016 (3)</code> is a year and an issue. <code>'allow'</code> sets the lines as the breaker finds them and reports nothing. <code>'warn'</code> sets them the same and reports each such break as a <code>citationBreak</code> content warning, which the Sandbox lists in Review. <code>'avoid'</code> adds <code>citationBreakPenalty</code> to the demerits of a break at the space before a citation or inside it, so the breaker sets the paragraph otherwise where the word spacing allows, and reports the breaks it keeps. The space stays a word space and stretches with the others; nothing in the text changes. Paragraphs, lists, quotations, boxes, notes, captions and table cells set horizontally; each citation is read in the script around it, and right-to-left and CJK text is left as it is. Under <code>'avoid'</code> ragged text, captions, notes and cells are set by the Knuth–Plass breaker so they follow the rule too; a composed page's frame sets its story without it. The rule also holds in verse lines that turn over and in contents and index entries that wrap, which are set the same way. A paragraph the Knuth–Plass breaker cannot set within its measure (a word wider than the column), and any text with <code>optimalLineBreaking</code> off, is set line by line: that breaker ends a line at an earlier word space when the break would leave a citation or a lone operator at a line edge, as long as the shorter line keeps its word spacing within <code>maxWordSpacing</code> (ragged, half the measure at least). <code>'warn'</code> and <code>'avoid'</code> also report these breaks in captions, notes and table cells, naming the resource and the part. To keep one particular pair together whatever the rule, type a no-break space.</td>
+      <td>Prevents a line from opening with a bracketed or parenthesized numeric citation after a word — or splitting inside one — such as <code>authors [12]</code>, <code>[14, 16]</code>, <code>(12–15)</code>, or numbered markers generated from <code>[@key]</code> (<code>[3, p. 12]</code>). Citations following a number are excluded so sequences like <code>2016 (3)</code> (year and issue) can still break naturally. <code>'allow'</code> leaves breaks untouched; <code>'warn'</code> reports each break as a <code>citationBreak</code> content warning in Sandbox Review; <code>'avoid'</code> adds <code>citationBreakPenalty</code> at spaces before and inside citations so Knuth-Plass keeps them attached whenever spacing permits, reporting any breaks that remain. The space itself remains a normal stretchable word space and the source text is untouched. Applies to horizontal paragraphs, lists, blockquotes, boxes, notes, captions, table cells, wrapped verse turnovers, and wrapped contents/index entries (RTL and CJK text are unaffected). Under <code>'avoid'</code>, ragged text, captions, notes, and table cells run through Knuth-Plass to honor the rule (composed-page frames remain exempt), while line-by-line fallback backs up to an earlier space when spacing permits (within <code>maxWordSpacing</code>, or at least half the measure when ragged). Both <code>'warn'</code> and <code>'avoid'</code> name the resource and part for captions, notes, and cells. To bind one specific pair unconditionally, insert a no-break space in the source.</td>
     </tr>
     <tr>
       <td><code>citationBreakPenalty</code></td>
       <td><code>number</code></td>
       <td><code>10000</code></td>
-      <td>What a break before or inside a citation costs the line breaker under <code>citationBreaks: 'avoid'</code>, in demerits added to the paragraph's. At the default as much as a line stretched to the word-spacing limit, so the breaker never sets a line past that limit to keep a citation with its word. A higher value keeps more citations at the price of looser lines; 0 lets every break through.</td>
+      <td>Demerit penalty for breaking before or inside a citation under <code>citationBreaks: 'avoid'</code>. At the default of 10000 — equal to stretching a line to <code>maxWordSpacing</code> — the breaker keeps citations attached without pushing any line past its word-spacing limit. Higher values bind more citations at the cost of looser lines; <code>0</code> allows all breaks.</td>
     </tr>
     <tr>
       <td><code>operatorBreaks</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'allow'</code></td>
-      <td>A line that ends or starts on a relation or operator set between spaces (<code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>≤</code>, <code>≥</code>, <code>±</code>, <code>×</code>, <code>≈</code>, <code>≠</code>, <code>÷</code>, <code>−</code>, <code>+</code>, <code>·</code>, <code>→</code>): <code>LR+ = 18.29</code>, <code>p &lt; 0.05</code>. The levels are those of <code>citationBreaks</code>, the warning an <code>operatorBreak</code> one (with the edge, end or start), and <code>'avoid'</code> prices the spaces on either side of the sign, in the same blocks. A configuration from postext 1.78 with <code>bindCitations: true</code> or <code>bindOperators: true</code> reads as <code>'avoid'</code> in the matching rule.</td>
+      <td>Flags or avoids lines ending or starting with a spaced mathematical or logical operator (<code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>≤</code>, <code>≥</code>, <code>±</code>, <code>×</code>, <code>≈</code>, <code>≠</code>, <code>÷</code>, <code>−</code>, <code>+</code>, <code>·</code>, <code>→</code>), such as <code>LR+ = 18.29</code> or <code>p &lt; 0.05</code>. Supports the same three levels as <code>citationBreaks</code>, emits <code>operatorBreak</code> warnings (indicating the start or end edge), and under <code>'avoid'</code> penalizes spaces on both sides of the operator across the same block types. Legacy configs from postext 1.78 using <code>bindCitations: true</code> or <code>bindOperators: true</code> map automatically to <code>'avoid'</code>.</td>
     </tr>
     <tr>
       <td><code>operatorBreakPenalty</code></td>
       <td><code>number</code></td>
       <td><code>10000</code></td>
-      <td>What a break beside a lone operator costs the line breaker under <code>operatorBreaks: 'avoid'</code>, in demerits added to the paragraph's, on the scale of <code>citationBreakPenalty</code>.</td>
+      <td>Demerit penalty for breaking beside a lone operator under <code>operatorBreaks: 'avoid'</code>, on the same scale as <code>citationBreakPenalty</code>.</td>
     </tr>
     <tr>
       <td><code>wordTies</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
       <td><code>'avoid'</code> in a document whose <code>locale</code> is written in Cyrillic, else <code>'allow'</code></td>
-      <td>The words such a language keeps together: a short preposition, conjunction or particle with the next word (<code>в лесу</code>), an enclitic with the one before (<code>сказал бы</code>), initials with the surname, a number with its unit, <code>№</code>, <code>§</code> and an abbreviation with what they announce, the parts of <code>и т. д.</code>, the groups of a large number, and a dash with the word before it. The levels are those of <code>citationBreaks</code>, the warning a <code>wordTie</code> one (under <code>'avoid'</code> a short word left at a line end is not reported). Headings, captions, notes and cells too. Under <code>'avoid'</code> the dash that opens a line of dialogue keeps its space at its own width. No effect in the other languages. See <a href="/en/docs/cyrillic-layout#words-kept-together">Words kept together</a>. Since postext 1.100.</td>
+      <td>Enforces traditional non-breaking word pairs in Cyrillic typography: short prepositions, conjunctions, and particles with the following word (<code>в лесу</code>), enclitics with the preceding word (<code>сказал бы</code>), initials with surnames, numbers with units, <code>№</code>, <code>§</code>, and abbreviations with what follows, parts of <code>и т. д.</code>, digit groups in large numbers, and em dashes with the preceding word. Uses the same levels as <code>citationBreaks</code> and emits <code>wordTie</code> warnings (under <code>'avoid'</code>, a short word still left at a line end is not warned). Applies to headings, captions, notes, and table cells as well; under <code>'avoid'</code>, an opening dialogue dash keeps its space at fixed natural width. Has no effect in non-Cyrillic languages. See <a href="/en/docs/cyrillic-layout#words-kept-together">Words kept together</a>. Since postext 1.100.</td>
     </tr>
     <tr>
       <td><code>wordTiePenalty</code></td>
       <td><code>number</code></td>
       <td><code>50000</code></td>
-      <td>What a break between two such words costs the line breaker under <code>wordTies: 'avoid'</code>, in demerits added to the paragraph's, on the scale of <code>citationBreakPenalty</code>; a short word costs half of it.</td>
+      <td>Demerit penalty for splitting a bound pair under <code>wordTies: 'avoid'</code>, on the same scale as <code>citationBreakPenalty</code> (short prepositions/conjunctions carry half this penalty).</td>
     </tr>
     <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Read a backslash that ends a source line, and <code>{'\\\\'}</code> before a space, as a forced line break inside a paragraph, a quotation or a list item (CommonMark's hard break): the next words start a new line of the same paragraph, and the line before is set at its natural width, as a last line is. A backslash ending the paragraph prints, and two spaces at the end of a line are not a break (see <a href="/en/docs/document-format-directives#line-breaks">Document format › Line breaks</a>). <code>false</code> keeps the 1.22 reading: the backslashes print and the lines join with a space; configurations stored earlier whose text has such a backslash read with it (see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). Titles, captions, notes and table cells break at <code>{'\\\\'}</code> either way.</td>
+      <td>Treats a trailing backslash at the end of a source line — or <code>{'\\\\'}</code> before a space — as a forced line break inside paragraphs, blockquotes, and list items (CommonMark hard break). The following text starts a new line inside the same paragraph, and the line before the break renders at its natural width like a final line. A backslash at the very end of a paragraph prints literally, and two trailing spaces do not force a break (see <a href="/en/docs/document-format-directives#line-breaks">Document format › Line breaks</a>). Setting <code>false</code> restores postext 1.22 behavior (backslashes print literally and lines join with a space; older saved configs containing trailing backslashes load with it pinned — see <a href="/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier">Bundles written by postext 1.4 or earlier</a>). Titles, captions, notes, and table cells always break at <code>{'\\\\'}</code>.</td>
     </tr>
     <tr>
       <td><code>justifyHardBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>In justified text, justify the line before a forced line break, as page-layout programs do: it is set to the measure like the lines the breaker ends, and only the paragraph's last line at its natural width. A book whose lines were decided elsewhere (an import that keeps its source's line breaks, a port that follows a printed edition line for line) reads right with it. A line too short for its word spaces is set ragged and reported, as any justified line the breaker could not fill; a line with a tab stop keeps its widths. Ragged text, and text justified between characters (Chinese, Japanese), are set as without it. Since postext 1.74.</td>
+      <td>In justified paragraphs, stretches the line preceding a forced line break to the full column measure — matching traditional page-layout software — leaving only the paragraph's actual final line ragged. Essential when importing pre-broken lines or porting a printed edition line for line. A forced-break line too short to justify within limits falls back to ragged and triggers a warning like any other underfull line; lines containing tab stops keep their explicit widths. Has no effect on ragged text or character-justified CJK text. Since postext 1.74.</td>
     </tr>
     <tr>
       <td><code>plusUnderline</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Read <code>++text++</code> as underlined text, beside <code>:underline[text]</code>, which is always read. Every pair of two plus signs on each side underlines, <code>use ++i rather than i++</code> included; <code>{'\\+\\+'}</code> sets a literal pair, a letter or digit glued to the signs keeps them as text (<code>C++</code>, <code>g++</code>), and inline code and code blocks never underline. It applies wherever inline marks are read: the running text, headings, lists, captions, table cells, notes and chips. <code>false</code>: the plus signs print. See <a href="/en/docs/document-format-inline#underline">Document format › Underline</a>.</td>
+      <td>Enables <code>++text++</code> syntax for underlining alongside <code>:underline[text]</code> (which is always active). Any paired double plus signs underline the text between them — including cases like <code>use ++i rather than i++</code> — so write <code>{'\\+\\+'}</code> for literal double plus signs. Plus signs attached to a letter or digit stay literal (<code>C++</code>, <code>g++</code>), and inline code and code blocks are never underlined. Works everywhere inline markup is parsed (body text, headings, lists, captions, table cells, notes, and chips). When <code>false</code>, <code>++</code> prints literally. See <a href="/en/docs/document-format-inline#underline">Document format › Underline</a>.</td>
     </tr>
     <tr>
       <td><code>scriptContext</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Shape a word with no letter (<code>46.</code>, <code>1367)</code>, <code>».</code>: digits, punctuation or symbols alone) in the script of the text around it. A face may draw such marks by script (Amiri sets a Latin full stop and brackets in Latin text and Arabic ones otherwise, of other widths), and a shaper handed the word alone picks a script by a rule of its own, which differs between browser versions and the PDF. With this on, the word takes the script of the nearest letter before it in its isolate (else after it), of the nearest right-to-left letter when it is painted right to left, and of the document's language when no letter is near; the layout measures it in that script, and the canvas, the HTML, the fixed-layout EPUB and the PDF paint those forms at that width. It acts in Latin, Greek, Cyrillic, Arabic and Hebrew contexts, and only in a face whose punctuation or digits change with the script; a word shaped in the Arabic script takes no letter-spacing. A letterless piece of a word that has letters (<code>10.1006/</code> and <code>.2001</code> of a DOI that ends a line at its joints) takes the script it has inside the word. In a Chinese or Japanese document a doubled ellipsis or dash (<code>……</code>, <code>——</code>) cited in a sentence of another script keeps the forms of Han text. List markers, the labels of cross-references, design text, comic lettering and paragraphs set by the CJK composer are not touched. <code>false</code> shapes such a word alone, as up to postext 1.27; a configuration stored before <code>configVersion</code> 12 is read with it (<code>pinLegacyScriptContext</code>). See <a href="/en/docs/arabic-layout#words-with-no-letter">Words with no letter</a>.</td>
+      <td>Shapes letterless tokens — standalone digits, punctuation, or symbols such as <code>46.</code>, <code>1367)</code>, or <code>».</code> — using the script of the surrounding text. Some fonts vary glyph shapes and widths by script (Amiri, for instance, draws Latin periods and parentheses in Latin prose and Arabic ones in Arabic prose), and shaping a token in isolation leaves script selection to browser- or PDF-specific heuristics. When enabled, a letterless token inherits the script of the nearest preceding letter in its bidi isolate (or the nearest following letter, the nearest RTL letter when painted RTL, or the document language when no letter is nearby), ensuring canvas, HTML, fixed-layout EPUB, and PDF all measure and paint identical forms at identical widths. Active across Latin, Greek, Cyrillic, Arabic, and Hebrew contexts whenever the font varies punctuation or digits by script; tokens shaped in Arabic script never receive letter-spacing. Letterless fragments of a broken word (such as <code>10.1006/</code> or <code>.2001</code> in a wrapped DOI) retain the parent word's script. In Chinese and Japanese documents, doubled ellipses and dashes (<code>……</code>, <code>——</code>) embedded inside another script preserve Han forms. List markers, cross-reference labels, design text, comic lettering, and CJK-composed paragraphs are unaffected. Setting <code>false</code> restores postext 1.27 isolated shaping (configs saved before <code>configVersion</code> 12 load with it pinned via <code>pinLegacyScriptContext</code>). See <a href="/en/docs/arabic-layout#words-with-no-letter">Words with no letter</a>.</td>
     </tr>
     <tr>
       <td><code>shapingLanguage</code></td>
       <td><code>'document' | 'host'</code></td>
       <td><code>'document'</code></td>
-      <td>The language the text is shaped in: measured, painted and embedded. A font answers with other glyphs under a language (OpenType <code>locl</code>): Noto Serif SC sets its digits differently in Chinese, a face with a Catalan form draws <code>l·l</code> differently, and one with the Turkish rule keeps <code>fi</code> apart. <code>'document'</code> (the default since postext 1.30): the document's own (<code>locale</code>, else the hyphenation language; a document that names none is English, <code>en-US</code>, and one whose <code>locale</code> is not a language tag is shaped in no language), and a run's own where it names one (<code>:ltr[…]&#123;lang=en&#125;</code>). The layout sets it on every context it measures with, so a document breaks its lines the same on a page in any language and in a layout worker; the canvas paints in it, the HTML viewer and the EPUB declare it on the document and on each page, and the PDF shapes with the OpenType language system of the language. Since postext 1.30 the text is measured under it as it is painted. A string has one width whatever was measured before it: Chrome keeps the words it has shaped, and Noto Serif SC sets <code>2026</code> 2.20 em wide in a string with no character past U+00FF and 2.23 em in a string that has one, so the two kinds of string are measured on separate contexts. A right-to-left word is measured right to left in any face. A word the line breaker may cut (at a syllable or a hyphen) is measured whole and set whole where it stays on one line, on the canvas, in the HTML viewer and in the PDF, in any paragraph (since postext 1.31: up to 1.30.1 a paragraph without formatting measured each piece of such a word by itself, so what a face draws across a hyphenation point, the <code>ff</code> of <code>of·fice</code> in EB Garamond or the wide Catalan dot of Crimson Pro in <code>l·l</code>, showed in a word of a paragraph with an italic in it and not in the same word of a plain paragraph). Under <code>'host'</code> a paragraph without formatting still measures each piece of such a word by itself. When a word is broken at a line end, each part is measured as it is painted: the part that opens the next line as a text of its own, and the first part of a Catalan <code>col·lecció</code> as <code>col-</code>. A design text (a running head, an opener, a heading design) is measured run by run, each run in the direction it is painted in. The PDF shapes word by word as the browser's canvas does (a word ends at a space, a tab, U+3000 or U+200B, and before a Han character), sets one at a time the Chinese and Japanese characters that the layout measured one at a time, and takes each character from the font file the browser took it from when the font provider says which (see <a href="/en/docs/configuration-pdf-output#chinese-japanese-and-korean-fonts">Chinese, Japanese and Korean fonts</a>). <code>'host'</code>: as up to postext 1.28, the layout measures in the language of the page that hosts it (none in a worker) and the canvas paints in that same language; the HTML viewer declares the language of a Chinese, Japanese, Korean or right-to-left document. A document with <code>'host'</code> keeps the widths and the PDF it had; in a paragraph with formatting its canvas and its HTML viewer also set whole a word that stays on one line (up to postext 1.29.2 they painted it piece by piece). Under <code>'host'</code>, the part of a broken word that opens the next line is measured as the whole word minus its first part, so a face whose form for the language needs the letters on both sides of the break (the Catalan <code>l·l</code> of Crimson Pro, a wide dot set only between two <code>l</code>) leaves a gap after the rest of the word, a third of an em in that face, on a page in that language. The default was <code>'document'</code> in postext 1.29.0 alone, whose canvas and PDF did not follow the measure, <code>'host'</code> in 1.29.1 and 1.29.2, and <code>'document'</code> again from 1.30.0. A configuration stored before <code>configVersion</code> 14 that does not name the setting has <code>'host'</code> written out (<code>pinLegacyShapingLanguage</code>), so a stored document keeps its lines; one that names a value keeps it. A browser whose canvas has no <code>lang</code> (Chrome before 136, and Firefox and Safari where it is missing) is given no language and keeps the forms it always measured, and the command line always lays out with <code>'host'</code> (see <a href="/en/docs/command-line#differences-from-the-sandbox">Differences from the Sandbox</a>).</td>
+      <td>Sets the OpenType language context used when measuring, painting, and embedding text. Many typefaces substitute localized glyphs via OpenType <code>locl</code> (Noto Serif SC adapts digits for Chinese, Catalan-aware faces refine <code>l·l</code>, and Turkish rules prevent <code>fi</code> ligatures). With <code>'document'</code> (default since postext 1.30), Postext shapes using the document's <code>locale</code> (falling back to the hyphenation language, or <code>en-US</code> if neither is set; non-language locale tags shape with no language) and respects per-run tags like <code>:ltr[…]&#123;lang=en&#125;</code>. Applying the language to every measurement context ensures identical line breaks across any host browser locale and inside Web Workers, while canvas paints in that language, HTML and EPUB declare it on the document and pages, and PDF embeds the matching OpenType language system. Measurement matches rendering faithfully: strings with and without characters above U+00FF are measured on separate contexts so Chrome's word cache cannot skew widths (Noto Serif SC sets <code>2026</code> at 2.20 em in pure Latin strings vs. 2.23 em alongside non-Latin characters); RTL words always measure RTL; hyphenatable words measure and paint whole whenever they stay unbroken on one line across canvas, HTML, and PDF (since postext 1.31 — through 1.30.1, unformatted paragraphs measured syllable pieces separately, hiding cross-syllable ligatures like <code>ff</code> in <code>of·fice</code> or Crimson Pro's wide Catalan geminate dot in <code>l·l</code>); broken words measure each half as painted (for example, Catalan <code>col·lecció</code> starts as <code>col-</code> and continues cleanly as a standalone run); design text measures run by run in its painted direction; and PDF shapes word by word to match canvas (breaking at spaces, tabs, U+3000, U+200B, and before Han characters), draws CJK characters individually where layout measured them individually, and matches the browser's fallback font file when provided (see <a href="/en/docs/configuration-pdf-output#chinese-japanese-and-korean-fonts">Chinese, Japanese and Korean fonts</a>). With <code>'host'</code> (legacy behavior through postext 1.28), layout and canvas inherit the hosting page's language (none in a worker), HTML declares language only for CJK/RTL documents, unformatted paragraphs measure hyphenation pieces separately, and wrapped word halves are measured by subtracting the first half from the whole word — which can leave a gap (about a third of an em in Crimson Pro) when contextual forms like Catalan <code>l·l</code> depend on both sides of the break (formatted paragraphs under <code>'host'</code> still paint unbroken words whole on canvas and HTML, unlike postext 1.29.2 and earlier). Version note: <code>'document'</code> briefly shipped in 1.29.0 (before canvas and PDF matched measurement), reverted to <code>'host'</code> in 1.29.1–1.29.2, and became the full default in 1.30.0. Configs saved before <code>configVersion</code> 14 without an explicit value pin <code>'host'</code> (<code>pinLegacyShapingLanguage</code>) to preserve existing pagination. Browsers lacking canvas <code>lang</code> support (Chrome before 136, and Firefox/Safari where unavailable) shape with no language, and the CLI always uses <code>'host'</code> (see <a href="/en/docs/command-line#differences-from-the-sandbox">Differences from the Sandbox</a>).</td>
     </tr>
     <tr>
       <td><code>tabStops</code></td>
       <td><code>TabStop[]</code></td>
       <td>unset</td>
-      <td>Tab stops of every paragraph, list item and quotation: where a tab (<code>:tab</code>, or a tab character in the text) sends the words after it. A paragraph style or a callout body that sets its own replaces them. Unset, a tab character is a word space, as it was before, and a <code>:tab</code> with no stop to go to is one too. See <a href="#tab-stops">Tab stops</a>. Since postext 1.23.</td>
+      <td>Document-wide tab stops for paragraphs, list items, and blockquotes, controlling where <code>:tab</code> markers (and literal tab characters) align following text. Overridden by <code>tabStops</code> on a paragraph style or callout body. When unset, literal tabs and unmatched <code>:tab</code> markers behave as ordinary word spaces. See <a href="#tab-stops">Tab stops</a>. Since postext 1.23.</td>
     </tr>
     <tr>
       <td><code>tabInterval</code></td>
       <td><code>Dimension</code></td>
       <td>unset</td>
-      <td>Default stops every interval from the start of the measure, past the last of <code>tabStops</code>. Unset, a tab past the last stop is a word space. Since postext 1.23.</td>
+      <td>Repeating tab stops placed at fixed intervals from the start of the measure beyond the last explicit entry in <code>tabStops</code>. When unset, tabs past the last explicit stop collapse to a word space. Since postext 1.23.</td>
     </tr>
     <tr>
       <td><code>blockquote</code></td>
       <td><code>BlockquoteConfig</code></td>
       <td>see below</td>
-      <td>How Markdown blockquotes (<code>&gt; …</code>) are set: colour, italics and indents. See <a href="#blockquotes">Blockquotes</a>.</td>
+      <td>Styling for Markdown blockquotes (<code>&gt; …</code>): text color, italics, and indents. See <a href="#blockquotes">Blockquotes</a>.</td>
     </tr>
     <tr>
       <td><code>verse</code></td>
       <td><code>VerseConfig</code></td>
       <td>see below</td>
-      <td>How <code>:::verse</code> poems set line by line are laid out: indents, turnovers, stanza space and stanzas kept whole. See <a href="#verse">Verse</a>.</td>
+      <td>Layout defaults for line-by-line <code>:::verse</code> poems: indentation, turnovers, stanza spacing, and keeping short stanzas together. See <a href="#verse">Verse</a>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Composition conventions
 
-The composition rules of `bodyText` (the hyphenation rules, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` and their limits and penalties) are off by default, `wordTies` excepted in a language written in Cyrillic. A book set in one typesetting tradition can take them together: the engine ships the rules of six traditions as composition conventions (since postext 1.80), designs that hold only the `composition` part (see [Design bundles](/en/docs/configuration-bundles#design-bundles)). Each sets a rule only where the tradition states it; the others stay at their defaults, and the penalties are the engine's.
+By default, Postext's finer composition rules in `bodyText` — hyphenation ladders and last-word breaks, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, and `hyphenateAcrossColumns` — remain off, with the sole exception of `wordTies` in Cyrillic locales. Rather than configuring each rule by hand, you can apply a curated **composition convention** (available since postext 1.80) that packages the traditional rules of a specific national typesetting craft into a `composition`-only design bundle (see [Design bundles](/en/docs/configuration-bundles#design-bundles)). Each convention sets only the rules its tradition prescribes, leaving all other rules and penalties at the engine defaults:
 
 <table>
   <thead>
@@ -366,11 +366,11 @@ The composition rules of `bodyText` (the hyphenation rules, `stacks`, `citationB
   </tbody>
 </table>
 
-A convention changes nothing by itself. In the Sandbox the six are in the designs gallery, and the Composition group offers the one of the book's language (see [Design panel](/en/docs/sandbox-design-checks)); the command line sets one with `--composition` (see [Command line](/en/docs/command-line#design)); in code, `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Applying one sets its rules and puts the other composition rules back to their defaults, and leaves the type, the hyphenation language and the word exceptions as they are. Catalan, Italian and Portuguese have none yet.
+Conventions are opt-in and never activate automatically. In the Sandbox, all six appear in the designs gallery, and the Composition group suggests the convention matching your book's language (see [Design panel](/en/docs/sandbox-design-checks)). On the CLI, pass `--composition` (see [Command line](/en/docs/command-line#design)); in code, call `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Applying a convention sets its rules and resets the remaining composition rules to their defaults, while preserving your typography, hyphenation language, and word exceptions. Dedicated conventions for Catalan, Italian, and Portuguese are not yet bundled.
 
 ### Blockquotes
 
-A blockquote (lines that start with `>`) takes the body's family, size, leading, weights, alignment and hyphenation. `bodyText.blockquote` sets the rest; left unset, a blockquote looks as it did up to postext 1.4: grey, italic, with the body's first-line indent and no side indent.
+Markdown blockquotes (lines beginning with `>`) automatically inherit the body's font family, size, leading, weights, alignment, and hyphenation. Configure the visual distinctions under `bodyText.blockquote`. When left unset, blockquotes retain their classic postext 1.4 appearance: muted grey, italic, with the body's first-line indent and no side indent.
 
 <table>
   <thead>
@@ -386,25 +386,25 @@ A blockquote (lines that start with `>`) takes the body's family, size, leading,
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#666666</code></td>
-      <td>Text colour. A colour linked to a palette entry (<code>paletteId</code>) follows that entry, as everywhere; the body's bold, italic and reference colours do not apply inside a blockquote.</td>
+      <td>Text color for quoted prose. Palette-linked colors (<code>paletteId</code>) update with the active palette as usual; body <code>boldColor</code>, <code>italicColor</code>, and <code>referenceColor</code> do not override blockquote color.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Set the text in italics. A <code>*…*</code> run inside turns back to upright; with <code>false</code> it is italic as in a paragraph.</td>
+      <td>Sets blockquote prose in italics. Inside an italic blockquote, <code>*…*</code> switches back to upright roman; when <code>false</code>, <code>*…*</code> italicizes as in regular paragraphs.</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Indent of every line from the left edge of the column or box. The measure narrows by it, so justified lines end at the right edge. <code>em</code> is the body's size.</td>
+      <td>Left-edge indent (or start-edge indent) applied to every line of the quote, narrowing the measure so justified lines remain flush on the far edge. <code>em</code> scales with the body font size.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td>the body's</td>
-      <td>Indent of the first line of each quoted paragraph, counted from <code>indent</code> (with the body's <code>hangingIndent</code>, the indent of every line but the first). Unset: <code>bodyText.firstLineIndent</code>.</td>
+      <td>First-line indent for each paragraph inside the quote, measured inward from <code>indent</code> (or applied to every line after the first when body <code>hangingIndent</code> is enabled). Defaults to <code>bodyText.firstLineIndent</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -412,16 +412,16 @@ A blockquote (lines that start with `>`) takes the body's family, size, leading,
 ```ts
 bodyText: {
   firstLineIndent: { value: 1.5, unit: 'em' },
-  // Upright verse in the body colour, set in by 2 em, no first-line indent.
+  // Upright blockquote in body color, indented 2em with no first-line indent.
   blockquote: { color: { hex: '#241f26', model: 'hex' }, italic: false, indent: { value: 2, unit: 'em' }, firstLineIndent: { value: 0, unit: 'em' } },
 }
 ```
 
-In the Sandbox these are the **Blockquotes** group of the Body text section.
+In the Sandbox, these controls live in the **Blockquotes** group of the Body text section.
 
 ### Verse
 
-A `:::verse` poem whose lines carry no hemistich separator is set line by line (see [Document format › `:::verse`](/en/docs/document-format-directives#verse)). `bodyText.verse` gives the defaults of such poems; an attribute of the same name on a poem's fence sets it for that poem.
+When a `:::verse` block contains no hemistich separator (`||`), Postext sets it line by line (see [Document format › `:::verse`](/en/docs/document-format-directives#verse)). `bodyText.verse` defines the document-wide defaults for line-by-line poetry; any property can also be overridden per poem as an attribute on the opening fence.
 
 <table>
   <thead>
@@ -437,68 +437,68 @@ A `:::verse` poem whose lines carry no hemistich separator is set line by line (
       <td><code>layout</code></td>
       <td><code>'auto' | 'bayt'</code></td>
       <td><code>'auto'</code></td>
-      <td>How a poem whose fence names no layout is set. <code>'auto'</code>: as bayts (lines of two hemistichs) when a line carries a separator (<code>||</code>), line by line otherwise. <code>'bayt'</code>: always as bayts, with a poem that has no separator set as centred single hemistichs, as up to postext 1.22.</td>
+      <td>Default layout when a poem's fence does not specify one. <code>'auto'</code> sets two-hemistich bayts if any line contains <code>||</code>, and line-by-line verse otherwise. <code>'bayt'</code> always uses bayt layout, centering separator-free lines as single hemistichs (matching postext 1.22 and earlier).</td>
     </tr>
     <tr>
       <td><code>indentStep</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Width of each leading space in a line of verse (a tab counts four, an ideographic space two); <code>em</code> is the poem's size.</td>
+      <td>Indentation width per leading space in a line of verse (tabs count as four spaces, ideographic spaces as two). <code>em</code> scales with the poem's font size.</td>
     </tr>
     <tr>
       <td><code>turnover</code></td>
       <td><code>'hang' | 'right'</code></td>
       <td><code>'hang'</code></td>
-      <td>How a line wider than the measure turns over: hanging on the next line, or flush with the end of the measure behind <code>turnoverMark</code>.</td>
+      <td>Controls how an overlong verse line wraps: <code>'hang'</code> indents the continuation below the line's start, while <code>'right'</code> sets it flush right behind <code>turnoverMark</code>.</td>
     </tr>
     <tr>
       <td><code>hang</code></td>
       <td><code>Dimension</code></td>
       <td><code>2em</code></td>
-      <td>Indent of a hanging turnover from its line's start, when the poem's paragraph style sets no <code>hangingIndent</code>.</td>
+      <td>Indentation of a hanging turnover relative to its line's start when the poem's paragraph style defines no <code>hangingIndent</code>.</td>
     </tr>
     <tr>
       <td><code>turnoverMark</code></td>
       <td><code>string</code></td>
       <td><code>'['</code></td>
-      <td>The mark before a turnover set flush right.</td>
+      <td>Opening marker placed before a flush-right turnover.</td>
     </tr>
     <tr>
       <td><code>stanzaSpace</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Space between stanzas, in lines of the poem's leading. On the baseline grid it comes out whole grid lines; a paragraph style with <code>snapToGrid: false</code> keeps it exact.</td>
+      <td>Blank space between stanzas, measured in lines of the poem's leading. On the baseline grid this rounds to whole grid lines; a paragraph style with <code>snapToGrid: false</code> keeps the exact value.</td>
     </tr>
     <tr>
       <td><code>keepStanzas</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Keep any stanza of this many lines of verse or fewer whole in one column. <code>0</code> is off.</td>
+      <td>Keeps any stanza with this many verse lines or fewer unbroken inside a single column. <code>0</code> disables stanza keeping.</td>
     </tr>
     <tr>
       <td><code>tighten</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Tighten the word spaces of a line a little wider than the measure, down to <code>bodyText.minWordSpacing</code> of their natural width, and keep it on one line; only a line still too wide turns over. Letters are never tracked for it. <code>false</code> turns every line wider than the measure over, as postext 1.23 did. The reflowable EPUB, whose lines the reading system breaks, does not tighten.</td>
+      <td>Gently tightens word spaces — down to <code>bodyText.minWordSpacing</code> — on a verse line that slightly exceeds the measure so it stays on one line; only lines that still overflow turn over. Letter-spacing is never adjusted. Set <code>false</code> to turn over every line past the measure (postext 1.23 behavior). Reflowable EPUB does not tighten because the reading system controls line breaks.</td>
     </tr>
   </tbody>
 </table>
 
 ```ts
 bodyText: {
-  // Turnovers flush right behind a bracket; tankas kept whole.
+  // Flush-right turnovers behind a bracket; keep five-line tankas unbroken.
   verse: { turnover: 'right', keepStanzas: 5 },
 }
 ```
 
-A configuration stored before these settings (`configVersion` 8 or older) that lays out a poem with no separator is read with `layout: 'bayt'`, so the poem keeps the centred lines postext 1.22 gave it. One stored by postext 1.23 (`configVersion` 9) that lays out a poem line by line is read with `tighten: false`, so its lines turn over where 1.23 turned them.
+Backward compatibility is automatic: configs saved before these options (`configVersion` 8 or earlier) that contain a separator-free poem load with `layout: 'bayt'` to preserve postext 1.22 centering, and configs saved by postext 1.23 (`configVersion` 9) with line-by-line poems load with `tighten: false` to keep identical turnovers.
 
-In the Sandbox these are the **Verse** group of the Body text section.
+In the Sandbox, these controls live in the **Verse** group of the Body text section.
 
 
 ### Tab stops
 
-`bodyText.tabStops` lists the stops a tab goes to: `:tab`, or a tab character in a paragraph that has stops (see [Document format › Tabs and tab stops](/en/docs/document-format-inline#tabs-and-tab-stops) for the markup and how a line is set). A paragraph style's `tabStops` replace them for its paragraphs and a callout style's `body.tabStops` inside its boxes; an empty list sets none. Each stop is a `TabStop`:
+Use `bodyText.tabStops` to define column-aligned positions for `:tab` markers — and literal tab characters — inside paragraphs, list items, and blockquotes (see [Document format › Tabs and tab stops](/en/docs/document-format-inline#tabs-and-tab-stops) for authoring details). A paragraph style's `tabStops` or a callout style's `body.tabStops` replaces the body stops within its scope; passing an empty array disables tabs there. Each stop is a `TabStop` object:
 
 ```ts
 bodyText: {
@@ -524,46 +524,46 @@ bodyText: {
       <td><code>position</code></td>
       <td><code>{"Dimension | 'end' | `${number}%`"}</code></td>
       <td>required</td>
-      <td>Where the stop stands, from the start edge of the paragraph's measure (after a paragraph style's <code>indent</code>; <code>em</code> is the paragraph's own size): a length, <code>'end'</code> for the end edge of the measure, or a share of the measure (<code>'50%'</code>). In right-to-left text the start edge is the right one.</td>
+      <td>Horizontal stop position measured from the start edge of the paragraph's measure (after any paragraph-style <code>indent</code>; <code>em</code> scales with the paragraph's font size). Accepts an explicit length, <code>'end'</code> for the far edge, or a percentage of the measure (<code>'50%'</code>). In right-to-left text, the start edge is on the right.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'end' | 'center' | 'decimal'</code></td>
       <td><code>'start'</code></td>
-      <td>How the text after the tab sits at the stop: it starts there, ends there (the text up to the next tab or the end of the paragraph), is centred on it, or has its decimal separator on it (a run with none ends there).</td>
+      <td>How text following the tab aligns to the stop: starts at it, ends at it (up to the next tab or paragraph end), centers on it, or aligns its decimal separator on it (values without a decimal separator end at the stop).</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>string</code></td>
       <td>none</td>
-      <td>Repeated over the room before the stop: <code>'.'</code>, <code>'. '</code>, <code>'·'</code>, <code>'_'</code>, <code>'-'</code> or any short text, in the paragraph's face and colour; <code>'rule'</code> draws a line a little under the baseline. The leader ends flush with the end of its room, so the leaders of several lines line up. It is measured as a whole run, as a contents row's is.</td>
+      <td>Repeating fill drawn across the gap before the stop — such as <code>'.'</code>, <code>'. '</code>, <code>'·'</code>, <code>'_'</code>, <code>'-'</code>, or any short string — rendered in the paragraph's typeface and color; <code>'rule'</code> draws a continuous line slightly below the baseline. Leaders end flush with their available space so dots align vertically across stacked rows, measured as a single run just like table-of-contents leaders.</td>
     </tr>
     <tr>
       <td><code>leaderGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Room kept between the leader and the text on either side, as the contents' <code>leader.gap</code>. None before the leader when the tab opens its line, none after it when nothing follows.</td>
+      <td>Clearance preserved between the leader and the text on each side, matching table-of-contents <code>leader.gap</code>. Omitted before the leader when a tab begins the line, and omitted after it when nothing follows.</td>
     </tr>
     <tr>
       <td><code>decimalChar</code></td>
       <td><code>string</code></td>
       <td>the document language's</td>
-      <td>The separator a <code>'decimal'</code> stop aligns on: <code>.</code> in English, Chinese, Japanese and Arabic, <code>,</code> in Spanish, Catalan, Portuguese, French, German and others.</td>
+      <td>Decimal separator used by <code>'decimal'</code> stops: <code>.</code> in English, Chinese, Japanese, and Arabic; <code>,</code> in Spanish, Catalan, Portuguese, French, German, and related locales.</td>
     </tr>
   </tbody>
 </table>
 
-`tabInterval` adds stops every interval from the start of the measure, past the last stop of the list; without it a tab past the last stop is a word space. A tab character typed in the text is a tab only in a paragraph whose style has stops or an interval, its own or the body's; everywhere else it stays the word space it always was, so a stored document lays out as before and needs no pin.
+`tabInterval` generates repeating default stops past the final entry in `tabStops`; without it, any tab beyond the last stop collapses to a regular word space. Literal tab characters in source Markdown act as tabs *only* inside paragraphs whose effective style defines `tabStops` or `tabInterval`; everywhere else they stay word spaces so existing documents never shift unexpectedly.
 
-The stops are checked with the rest of the configuration (see [Configuration warnings](/en/docs/configuration-fonts-colors-viewers#configuration-warnings)): an unknown key in a stop (`leaders`) is reported as `unknownConfigKey` with the key it is closest to; an `align` that is none of the four as `unknownConfigValue`, and the stop is set as `'start'`; a `position` that is not a length, `'end'` or a percentage as `unknownConfigValue` with `used: 'none'`, and the stop is left out.
+Tab stops are validated alongside the rest of your configuration (see [Configuration warnings](/en/docs/configuration-fonts-colors-viewers#configuration-warnings)): an unrecognized key (such as `leaders`) emits `unknownConfigKey` with the nearest valid name; an invalid `align` emits `unknownConfigValue` and falls back to `'start'`; and an invalid `position` emits `unknownConfigValue` with `used: 'none'` and drops the stop.
 
-The leader colour and face are the paragraph's; there is no setting of their own yet.
+Leaders currently inherit the paragraph's color and font; dedicated leader styling is not yet configurable.
 
 ### Drop caps
 
-A body paragraph can open with a drop cap: its first letter set large beside its first lines, which are shortened by the letter's width and a gap and set like any other lines (broken by Knuth–Plass, justified, hyphenated). A paragraph style gives one to the first paragraph of each `:::paragraphs` group in the style (every paragraph with `each: true`, for a catalogue of entries); a heading level or a heading style gives one to the first body paragraph after the heading (see the `dropCap` field of [Per-level overrides](/en/docs/configuration-headings#per-level-overrides), [Paragraph styles](/en/docs/configuration-styles#paragraph-styles) and [Heading styles](/en/docs/configuration-styles#heading-styles)). The paragraph after the heading is found by looking past container fences, directives, boxes taken out of the flow and floated figures, as `indentAfterHeading` does; a paragraph inside a box, a list item, a quotation, a poem or a note never takes one. In the text, `{dropcap}`, `{dropcap=false}` and `{dropcap=N}` on a heading line or a `:::paragraphs` fence turn it on, off, or set its lines for that chapter or group (see [Document format › Drop caps](/en/docs/document-format#drop-caps)). Since postext 1.23.
+A drop cap sets the opening letter of a paragraph large beside its first few lines, which shorten by the initial's width plus a small gap and compose just like any other lines — with full Knuth–Plass breaking, justification, and hyphenation. You can attach a `dropCap` configuration to a heading level, a heading style (targeting the first body paragraph after that heading), or a paragraph style (targeting the opening paragraph of a `:::paragraphs` group, or every paragraph in the group with `each: true` for catalogues and dictionaries); see [Per-level overrides](/en/docs/configuration-headings#per-level-overrides), [Paragraph styles](/en/docs/configuration-styles#paragraph-styles), and [Heading styles](/en/docs/configuration-styles#heading-styles). Just like `indentAfterHeading`, finding the first paragraph after a heading looks past container fences, directives, out-of-flow boxes, and floated figures; paragraphs inside callout boxes, list items, blockquotes, poems, and footnotes never receive drop caps. Authors can also enable, disable, or resize a drop cap directly in Markdown with `{dropcap}`, `{dropcap=false}`, or `{dropcap=N}` on a heading or `:::paragraphs` fence (see [Document format › Drop caps](/en/docs/document-format#drop-caps)). Since postext 1.23.
 
-A frame of a composed page is not a box: it is running text, and its paragraphs take drop caps as the flow's do, from a `:::paragraphs` group, a paragraph style, or a heading level after a heading in the same frame (a heading the template sends to a frame of its own, `takes: 'h1'`, gives its level's drop cap to the paragraph that follows it in the Markdown when that paragraph opens the flow frame's text, since postext 1.39). A group that asks for a drop cap inside a `:::callout` box is set without one and raises a `dropCap` warning (`inBox`). Since postext 1.38. A paragraph that opens with a drop cap is never cut before the initial's last line, in a chain of frames (`next`) or in a frame that goes on to another page, just as in the flow: it moves on whole, and is cut there only when it opens a frame too short for those lines, with a `dropCap` warning (`split`). Since postext 1.39.
+Composed-page frames behave as normal running text rather than boxes, so their paragraphs accept drop caps from `:::paragraphs` groups, paragraph styles, or preceding headings in the same frame — and since postext 1.39, even from a heading routed to its own frame (`takes: 'h1'`) when the immediately following paragraph opens the flow frame. Requesting a drop cap inside a `:::callout` box omits the initial and raises a `dropCap` warning (`inBox`, since postext 1.38). Across chained frames (`next`) or page continuations, just as in normal columns, a drop-cap paragraph never splits before the initial's final line: it moves whole to the next frame unless it already starts at the top of a frame too short to fit those lines, in which case it splits and emits a `dropCap` warning (`split`, since postext 1.39).
 
 ```ts
 headings: {
@@ -587,89 +587,89 @@ headings: {
       <td><code>lines</code></td>
       <td><code>number</code></td>
       <td><code>3</code></td>
-      <td>Lines the initial spans, from the top of its capitals to its baseline. <code>1</code> with a larger <code>fontSize</code> is a raised initial standing on the first baseline.</td>
+      <td>Height of the initial in body lines, measured from its cap top to its baseline. Setting <code>1</code> alongside a larger <code>fontSize</code> produces a raised (stick-up) initial resting on the first baseline.</td>
     </tr>
     <tr>
       <td><code>sink</code></td>
       <td><code>number</code></td>
       <td><code>lines</code></td>
-      <td>Lines the initial drops into the text: it stands on the baseline of line <code>sink</code>, and those lines are shortened. Fewer than <code>lines</code> raises it above the first line.</td>
+      <td>Number of lines the initial drops into the paragraph (it sits on the baseline of line <code>sink</code>, and those lines shorten around it). A value smaller than <code>lines</code> lifts part of the initial above the first line.</td>
     </tr>
     <tr>
       <td><code>characters</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Grapheme clusters set large: <em>É</em>, a letter with a combining mark or a character outside the Basic Multilingual Plane counts as one. No further than the first word.</td>
+      <td>Number of grapheme clusters enlarged: accented letters like <em>É</em>, combining sequences, and non-BMP characters each count as one. Never extends past the end of the first word.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontWeight</code>, <code>italic</code></td>
       <td><code>string</code>, <code>number</code>, <code>boolean</code></td>
       <td>the paragraph's; <code>false</code></td>
-      <td>Face of the initial. It is loaded and embedded with the document's other faces.</td>
+      <td>Typeface styling for the initial. Loaded and embedded automatically alongside the document's other faces.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>see below</td>
-      <td>Size of the initial. Unset: the size that sets the top of its capitals level with the capitals of the first line while it stands <code>lines</code> lines down.</td>
+      <td>Explicit size for the initial. When omitted, Postext computes the exact size that aligns the initial's cap height with the first line's capitals while its baseline rests <code>lines</code> lines down.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>the paragraph's</td>
-      <td>A palette-linked colour follows part and section palettes.</td>
+      <td>Initial color. Palette-linked colors automatically follow part and section palettes.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.15em</code></td>
-      <td>Space between the initial and the shortened lines, <code>em</code> being the text size.</td>
+      <td>Horizontal clearance between the initial and the shortened lines (<code>em</code> scales with the body text size).</td>
     </tr>
     <tr>
       <td><code>punctuation</code></td>
       <td><code>'with-cap' | 'hang' | 'text'</code></td>
       <td><code>'with-cap'</code></td>
-      <td>An opening quote, <code>¿</code>, <code>¡</code> or bracket before the letter: set large as part of the initial, hung at text size outside the measure before it, or set at text size at the start of the first line, after the initial.</td>
+      <td>How opening punctuation before the first letter (quotes, <code>¿</code>, <code>¡</code>, or brackets) is handled: enlarged alongside the initial (<code>'with-cap'</code>), hung in the margin at body size before it (<code>'hang'</code>), or kept at body size at the start of line 1 after the initial (<code>'text'</code>).</td>
     </tr>
     <tr>
       <td><code>leadIn</code></td>
       <td><code>&#123; words, smallCaps, uppercase &#125;</code></td>
       <td>none</td>
-      <td>The first <code>words</code> words after the initial in small capitals (the default) or in capitals (<code>uppercase: true</code>); <code>words: 'line'</code> takes the words of the first line. A lead-in of the first line is counted in a first pass and set in a second: in small capitals the line may then hold a word more, set as written.</td>
+      <td>Sets the first <code>words</code> words after the initial in small caps (default) or uppercase (<code>uppercase: true</code>). Setting <code>words: 'line'</code> styles the entire opening line (counted on a first pass and set on a second; if small caps allow an extra word to fit on that line, the extra word stays in normal case).</td>
     </tr>
     <tr>
       <td><code>shortParagraph</code></td>
       <td><code>'reserve' | 'shrink' | 'skip'</code></td>
       <td><code>'reserve'</code></td>
-      <td>A paragraph of fewer lines than <code>sink</code>: keep the block <code>sink</code> lines tall so the next block clears the initial, set the initial over the paragraph's own lines, or set the paragraph without one. Each case raises a <code>dropCap</code> content warning.</td>
+      <td>Fallback when a paragraph has fewer lines than <code>sink</code>: keep the block <code>sink</code> lines tall so the next block clears the initial (<code>'reserve'</code>), shrink the initial to match the paragraph's line count (<code>'shrink'</code>), or omit the initial altogether (<code>'skip'</code>). All three emit a <code>dropCap</code> content warning.</td>
     </tr>
     <tr>
       <td><code>each</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Paragraph styles only: every paragraph of the group opens with the drop cap, not the first only.</td>
+      <td>Paragraph styles only: applies the drop cap to every paragraph in the <code>:::paragraphs</code> group rather than only the first.</td>
     </tr>
   </tbody>
 </table>
 
-How the letter is set:
+How Postext sets drop caps under the hood:
 
-- **Size.** Both cap heights, the text's and the initial's, are measured from their faces (the ink of an `H`; of the initial itself in Chinese or Japanese text), and a face that gives no ink metrics counts its capitals as 0.72 of its size. The default size suits any pair of faces, so a per-face correction is not needed. A design text's `dropCap` keeps its fixed 0.72 (see [Text elements](/en/docs/configuration-headers-footers#text-elements)).
-- **The letter and its word.** The initial takes whole grapheme clusters. The rest of the first word goes on after it with no space; a one-letter word (*A*, *Y*) keeps its word space at the start of the first line. The paragraph's own first-line indent is dropped. Copying, search, the source map and the Sandbox's caret read the paragraph as written: the block's plain text includes the letter, the first line's `plainStart` counts past it, and `VDTBlock.dropCap` holds its range and geometry on the fragment with the first line.
-- **A raised initial** (`lines: 1` with a larger `fontSize`, or `sink` under `lines`) rises above the first line, and the paragraph keeps that rise clear above it, in whole grid lines, so it does not overprint the text above.
-- **Breaking.** The paragraph never breaks before line `sink`: it moves on whole to the next column or page instead, unless it is alone in an empty column that cannot hold those lines, where it breaks all the same and raises a `dropCap` warning. A heading kept with its text keeps those lines under it. The part that goes on in the next column carries no initial and full-width lines; broken again for a column of another width, the first lines keep their indent. Column balancing may set the paragraph loose or tight like any other, and never adds space between the shortened lines.
-- **Scripts.** The lines are shortened on the start side: the left in Latin text, the right in Arabic and Hebrew. A letter that joins the next one (Arabic, Syriac, N'Ko) is not set apart, and the paragraph raises a `dropCap` warning; horizontal Chinese and Japanese take a one-character initial (首字下沉). Vertical text takes none (warning). A paragraph that opens with no letter or digit (a reference, a formula, a note mark) takes none either (warning).
-- **Outputs.** The canvas, the HTML viewer and fixed EPUB paint the initial beside the lines; the HTML writes it right before the first line's text with nothing between, so a screen reader reads the word whole. In a tagged PDF the initial is part of the paragraph's `P`, and with the rest of its word a `Span` whose `/ActualText` is the word: text extraction reads *Long before*, never *L ong before*. A reflowable EPUB sets it as a CSS `initial-letter` (lines, sink), floated where the reading system does not support it.
+- **Automatic sizing.** Cap heights for both the body face and the initial face are measured from real glyph ink (using `H` in alphabetic scripts, or the initial glyph itself in Chinese and Japanese). If a font provides no ink metrics, Postext falls back to `0.72` of the font size. Because real ink is measured, mismatched body and display faces align cleanly without manual tweaking. (Design-slot `dropCap` elements keep the fixed `0.72` ratio; see [Text elements](/en/docs/configuration-headers-footers#text-elements).)
+- **Word continuity and selection.** The initial consumes whole grapheme clusters. The remainder of the opening word follows immediately with no extra space, while a one-letter opening word (*A*, *Y*) preserves its word space at the start of line 1. The paragraph's own first-line indent is suppressed. Copy/paste, search, source maps, and the Sandbox caret all see the unbroken text: the block's plain text includes the initial, the first line's `plainStart` begins right after it, and `VDTBlock.dropCap` stores the initial's range and geometry on the opening fragment.
+- **Raised initials.** When an initial rises above the first line (`lines: 1` with a larger `fontSize`, or `sink` smaller than `lines`), Postext reserves enough headroom above the paragraph — rounded to whole baseline-grid lines — so the letter never collides with preceding text.
+- **Column and page breaks.** A drop-cap paragraph never breaks before line `sink`; instead, it moves intact to the next column or page unless it already opens an empty column too short for `sink` lines, in which case it breaks and raises a `dropCap` warning. Headings kept with their following paragraph keep all `sink` lines attached. Continuation fragments in the next column carry no initial and resume full width; if re-broken for a different column width, the initial lines retain their indentation. Column balancing may loosen or tighten the paragraph normally, without inserting vertical space between the shortened lines.
+- **Multilingual scripts.** Lines shorten on the reading-start edge — left in Latin, Greek, and Cyrillic; right in Arabic and Hebrew. Connected opening letters in cursive scripts (Arabic, Syriac, N'Ko) are never detached and emit a `dropCap` warning instead. Horizontal Chinese and Japanese support single-character drop caps (首字下沉), while vertical text omits them with a warning. Paragraphs starting with non-alphanumeric content (references, formulas, or footnote markers) also skip drop caps with a warning.
+- **Output backends.** Canvas, HTML, and fixed-layout EPUB paint the initial beside the shortened lines; HTML places the initial directly adjacent to the opening text with no intervening space so screen readers announce the full word seamlessly. Tagged PDF places the initial inside the paragraph's `P` structure and wraps it with the rest of its word in a `Span` carrying `/ActualText`, so text extraction reads *Long before* rather than *L ong before*. Reflowable EPUB outputs CSS `initial-letter` (`lines`, `sink`), falling back to a CSS float on older readers.
 
-The settings are checked with the rest of the configuration (see [Configuration warnings](/en/docs/configuration-fonts-colors-viewers#configuration-warnings)): an unknown key in a drop cap or its lead-in is reported as `unknownConfigKey`, a `punctuation` or `shortParagraph` that is not one of its values, or a `lines`, `sink` or `characters` that is not a whole number of 1 or more, as `unknownConfigValue`, and the default is used. Drop caps are off by default, so no stored document changes.
+Drop-cap options are validated with the rest of the config (see [Configuration warnings](/en/docs/configuration-fonts-colors-viewers#configuration-warnings)): unrecognized keys inside `dropCap` or `leadIn` raise `unknownConfigKey`, and invalid `punctuation`, `shortParagraph`, or non-positive/fractional `lines`, `sink`, or `characters` values raise `unknownConfigValue` and revert to defaults. Drop caps are off by default, so existing documents are unaffected.
 
 ### One family per `fontFamily`
 
-`fontFamily` — here and in every other font-family field (`headings.fontFamily`, `tableStyle.bodyFontFamily`, `separatorFontFamily`, a chip style's or a design element's `fontFamily`…) — names **one** family. The canvas, the HTML output and the PDF must set the same face, and the PDF embeds one font per family with no fallback chain, so there is nothing for a CSS font stack to fall back to. A stack is set in its first family and reported as a [configuration warning](/en/docs/configuration-fonts-colors-viewers#configuration-warnings):
+Every `fontFamily` field in Postext — including `bodyText.fontFamily`, `headings.fontFamily`, `tableStyle.bodyFontFamily`, `separatorFontFamily`, chip styles, and design elements — accepts **exactly one** font family name. Canvas, HTML, and PDF must render identical glyph metrics, and PDF embeds one font file per family with no fallback chain, leaving no place for a CSS font stack to cascade. If you pass a comma-separated stack, Postext uses only the first family and emits a [configuration warning](/en/docs/configuration-fonts-colors-viewers#configuration-warnings):
 
 ```ts
-bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
+bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // uses EB Garamond only
 ```
 
-Load that family before laying out (see [Custom fonts](/en/docs/configuration-fonts-colors-viewers#custom-fonts) and the font provider under [Generating PDFs](/en/docs/configuration-pdf-output#generating-pdfs)); if it is missing, the browser measures with its default font, whatever the rest of the stack says. A comma inside quotes is part of a name (`'"Foo, Bar"'` is one family).
+Make sure that family is loaded before layout runs (see [Custom fonts](/en/docs/configuration-fonts-colors-viewers#custom-fonts) and the font provider in [Generating PDFs](/en/docs/configuration-pdf-output#generating-pdfs)). If the named font is not loaded, the browser falls back to its system default regardless of any other families listed in a stack. Commas inside quotes are preserved as part of a single name (`'"Foo, Bar"'` counts as one family).
 

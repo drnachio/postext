@@ -50,17 +50,17 @@ export async function HowItWorksSection() {
         lead={t("lead")}
       />
       <div className="mx-auto max-w-6xl px-6 py-14 md:py-20 2xl:max-w-7xl 2xl:px-8 4xl:max-w-[96rem] 4xl:px-12">
-        <ol className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-10" aria-label={t("title")}>
+        <ol className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-7" aria-label={t("title")}>
           {steps.map((step, i) => (
-            <li key={step.number} className="reveal relative">
-              <div className="flex items-baseline gap-4 border-t-[3px] border-red pt-5">
+            <li key={step.number} className="reveal relative flex flex-col rounded-lg border border-rule bg-surface/60 p-6 shadow-[0_14px_30px_-24px_rgba(14,16,20,0.35)]">
+              <div className="flex items-baseline justify-between gap-4">
                 <span className="display text-5xl text-vermilion" aria-hidden="true">
                   {i + 1}
                 </span>
                 <span className="kicker text-slate">{step.number}</span>
               </div>
-              <h3 className="mt-4 font-head text-lg font-bold tracking-[-0.01em] md:text-xl">{step.title}</h3>
-              <p className="mt-2 font-body leading-[1.7] text-foreground/75">{step.description}</p>
+              <h3 className="mt-4 font-head text-lg font-bold tracking-[-0.01em] text-foreground md:text-xl">{step.title}</h3>
+              <p className="mt-2.5 font-body leading-[1.7] text-foreground/85">{step.description}</p>
             </li>
           ))}
         </ol>

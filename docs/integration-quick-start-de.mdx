@@ -3,32 +3,26 @@
 export const metadata = {
   title: 'Integration: Schnellstart',
   sidebarTitle: 'Schnellstart',
-  description: 'Von einem leeren Projekt zu gesetzten Seiten in postext-viewer: Installation von npm, JSR oder esm.sh, Schriften und Bilder vor dem Malen laden, eine Auswahl in eine Hervorhebung verwandeln, sie mit textAnchor als Anker speichern und mit resolveAnchor wiederfinden, in reinem JavaScript, in React und in anderen Frameworks, mit den Stilen und einer Content Security Policy',
+  description: 'Vom leeren Projekt zu gesetzten Seiten in postext-viewer: Installation über npm, JSR oder esm.sh, Schriften und Bilder vor dem Zeichnen laden, Textauswahlen mit textAnchor als dauerhafte Anker speichern und über resolveAnchor wiederauflösen – in reinem JavaScript, React, Vue und strengen Content Security Policies',
   lang: 'de',
   lastUpdated: '2026-12-07',
   readingTime: '13 min',
   order: 57,
   parent: 'integration',
-  plainSummary: "Diese Seite richtet sich an Entwickler. Sie baut ein kleines Beispiel von Anfang an auf. Ein Kapitel wird zu Seiten gesetzt und in einer Webseite gezeigt. Jemand wählt ein paar Wörter aus und drückt einen Knopf, und die Wörter bekommen eine farbige Markierung. Das Beispiel speichert die Markierung so, dass sie ihre Wörter auch nach einer Korrektur des Textes wiederfindet. Am Ende steht dasselbe Beispiel in React und in anderen Web-Frameworks.",
+  plainSummary: "Dieser Schnellstart führt Entwicklerinnen und Entwickler Schritt für Schritt zu einer vollständigen Seitenintegration. Sie brechen ein Markdown-Kapitel in gesetzte Buchseiten um und zeigen sie direkt im Browser an. Markiert ein Leser Textstellen und klickt auf eine Schaltfläche, speichert Ihre Anwendung die Hervorhebung als robusten Textanker, der auch nach späteren Überarbeitungen am Manuskript erhalten bleibt. Abschließend sehen Sie dieselbe Integration in React, Vue und anderen Web-Frameworks samt Styling und Content-Security-Policy-Regeln.",
 };
 
 # Schnellstart
 
-**Ein Kapitel Markdown, gesetzt und als Seiten gezeigt, mit einer Hervorhebung, die jemand auf der Seite anlegt und die der Host in seiner eigenen Datenbank aufbewahrt.**
+**Vom Markdown-Kapitel zur interaktiven Buchseite – inklusive Lesermarkierungen, die spätere Textänderungen überstehen und in Ihrer eigenen Datenbank landen.**
 
-Das Beispiel auf dieser Seite tut vier Dinge, der Reihe nach: Es setzt ein
-Kapitel, zeigt die Seiten in `postext-viewer`, verwandelt eine Auswahl in
-eine Hervorhebung und speichert die Hervorhebung so, dass sie ihre Wörter in
-einer späteren Fassung des Textes wiederfindet. Jeden Namen, den es
-verwendet, gibt es in `postext` 1.112.0 und `postext-viewer` 0.10.0.
+In diesem Durchgang bauen Sie eine komplette Integration in vier Schritten auf: Sie brechen ein Kapitel um, stellen die gesetzten Seiten in `postext-viewer` dar, verwandeln eine Textauswahl in eine farbige Markierung und speichern diese als belastbaren Anker, der selbst nach Überarbeitungen am Manuskript wieder exakt auf seine Stelle zeigt. Alle hier gezeigten Schnittstellen sind in `postext` 1.112.0 und `postext-viewer` 0.10.0 enthalten.
+
+<Illustration name="IntegrationOverview" data='{"title":"Zentrale Bausteine für die Integration von Postext im Code","desc":"Beginnen Sie mit buildDocument() für den Seitenumbruch und ergänzen Sie je nach Bedarf Betrachter, Editor oder PDF-Export.","caption":"Starten Sie mit dem Kern und ergänzen Sie nur die Pakete, die Ihr Produkt benötigt.","appTitle":"Ihr Projekt","appSub":"Web oder Server","coreTitle":"Layout-Engine","coreSub":"postext","surfaces":[{"title":"Auf Bildschirm zeichnen","pkg":"canvas / HTML","desc":"Sofortiges Rendering Seite für Seite"},{"title":"Voller Betrachter","pkg":"postext-viewer","desc":"Buchsteuerung, Zoom und Verzeichnisse"},{"title":"Finaler Export","pkg":"postext-pdf","desc":"Druck-PDF und barrierefreies PDF/UA"}]}' />
 
 ## Installation
 
-Die beiden Pakete liegen auf npm und auf JSR, mit demselben Code und
-denselben Versionsnummern. `postext` setzt den Text und beantwortet Fragen zu
-den Seiten; `postext-viewer` zeigt die Seiten und meldet, was jemand auf
-ihnen tut. Der Betrachter führt `postext` als Peer-Abhängigkeit, installieren
-Sie also beide.
+Beide Pakete stehen mit identischem Code und übereinstimmenden Versionsnummern auf npm und JSR bereit. `postext` berechnet den Satzspiegel samt Seiten- und Zeilenumbruch und beantwortet geometrische Abfragen dazu; `postext-viewer` zeichnet die Seiten auf dem Bildschirm und meldet Nutzeraktionen zurück. Da der Betrachter `postext` als Peer-Abhängigkeit verlangt, installieren Sie beide Pakete gemeinsam:
 
 ```sh
 npm install postext postext-viewer
@@ -61,24 +55,11 @@ deno add jsr:@postext/postext jsr:@postext/viewer   # Deno
 pnpm add jsr:@postext/postext jsr:@postext/viewer   # pnpm 10.9 oder neuer
 ```
 
-Von JSR importiert man unter den JSR-Namen: Aus `postext/annotate` wird
-`@postext/postext/annotate`, aus `postext-viewer/react` wird
-`@postext/viewer/react`. Die Beispiele dieser Seiten verwenden die
-npm-Namen. Die Stylesheet-Datei `postext-viewer/styles.css` gibt es nur auf
-npm; der Betrachter fügt dieselben Stile selbst hinzu (siehe [Stile und eine
-Content Security Policy](#stile-und-eine-content-security-policy)).
+Bei einer Installation über JSR importieren Sie die Module unter ihren JSR-Paketnamen: Aus `postext/annotate` wird `@postext/postext/annotate`, aus `postext-viewer/react` wird `@postext/viewer/react`. Sämtliche Beispiele dieser Dokumentation nutzen die npm-Schreibweise. Das separate Stylesheet `postext-viewer/styles.css` erscheint ausschließlich auf npm – standardmäßig fügt der Betrachter jedoch exakt dasselbe CSS automatisch in die Seite ein (siehe [Stile und eine Content Security Policy](#stile-und-eine-content-security-policy)).
 
-Die Engine hält einen Teil ihres Zustands pro Kopie des Moduls: die zum
-Malen registrierten Bilder, die Schriften, die sie gesehen hat, ihre
-Mess-Caches. Host und Betrachter müssen dieselbe Kopie verwenden. `npx jsr add`
-und `bunx jsr add` installieren `@postext/postext` unter einem zweiten
-Namen (`@jsr/postext__postext`), den der Betrachter importiert, und das ergibt
-zwei Kopien. Mit npm und Bun installieren Sie die npm-Pakete; Deno und pnpm
-installieren von JSR eine einzige Kopie.
+**Nur eine Instanz der Engine laden.** `postext` verwaltet einen Teil seines Zustands auf Modulebene – darunter registrierte Bildressourcen, geladene Schriftmetadaten und Mess-Caches. Host-Anwendung und `postext-viewer` müssen deshalb zwingend auf dieselbe Modulkopie zugreifen. Vermeiden Sie `npx jsr add` und `bunx jsr add`: Beide installieren `@postext/postext` unter einem zweiten Alias (`@jsr/postext__postext`), den der Betrachter eigenständig importiert, sodass zwei getrennte Instanzen entstehen. Nutzen Sie mit npm und Bun die regulären npm-Pakete; Deno und pnpm lösen JSR-Pakete sauber zu einer einzigen Kopie auf.
 
-Ohne Bundler importieren Sie die Module von esm.sh. Legen Sie beide
-Versionen fest und binden Sie die Kopie der Engine, die der Betrachter
-verwendet, mit `?deps=` an dieselbe, damit die Seite nur eine Kopie lädt:
+Wenn Sie ohne Bundler arbeiten, binden Sie die Module direkt über esm.sh ein. Pinnen Sie beide Versionen und verknüpfen Sie die Engine-Abhängigkeit des Betrachters über `?deps=`, damit der Browser nur eine gemeinsame Kopie lädt:
 
 ```js
 import { buildDocument } from 'https://esm.sh/postext@1.112.0';
@@ -88,10 +69,7 @@ import { createViewer } from 'https://esm.sh/postext-viewer@0.10.0?deps=postext@
 
 ## Die Seiten zeigen
 
-Die Seite braucht einen Container mit einer Höhe und die Schriften, die die
-Gestaltung nennt. Dieses Beispiel setzt den Grundtext in EB Garamond und
-lässt die Überschriften in der Standardfamilie der Engine für Überschriften,
-Open Sans; beide kommen von Google Fonts.
+Für die Darstellung gesetzter Seiten genügen ein Container-Element mit festgelegter Höhe sowie die im Entwurf vorgesehenen Schriften. Das folgende Beispiel setzt den Grundtext in EB Garamond und nutzt für die Überschriften die voreingestellte Standardfamilie Open Sans; beide Webfonts stammen von Google Fonts:
 
 ```html
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@600;700&display=swap">
@@ -122,32 +100,15 @@ const doc = buildDocument({ markdown }, config);
 const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
 ```
 
-`buildDocument` setzt den Text und gibt das Dokument zurück: seine Seiten,
-jede Zeile darauf und für jede Zeile die Offsets des Markdowns, aus dem sie
-stammt. `createViewer` zeigt die Seiten in einer scrollenden Spalte,
-eingepasst in die Breite des Containers (`zoom: 'fit-width'`). Er malt nur
-die sichtbaren Seiten und zwei auf jeder Seite davon, sodass ein langes Buch
-nur ein paar Seiten Canvas kostet.
+`buildDocument` bricht das Kapitel um und liefert das vollständige Layoutmodell zurück: jede einzelne Seite, alle darauf platzierten Zeilen sowie die exakten Zeichen-Offsets im Quell-Markdown. `createViewer` stellt diese Seiten in einer scrollenden Spalte dar, passend zur Containerbreite skaliert (`zoom: 'fit-width'`). Dank Virtualisierung rendert der Betrachter immer nur die sichtbaren Seiten samt einem Puffer von je zwei Seiten davor und dahinter – selbst ein ganzes Buch belegt dadurch nur wenige Canvas-Elemente.
 
-Übergeben Sie dem Betrachter neben dem Dokument auch `markdown`. Der
-Betrachter liest daraus den ausgewählten Text, findet darin das Wort unter
-einem Doppelklick und legt den Text in die Zwischenablage, wenn jemand
-kopiert.
+Übergeben Sie dem Betrachter neben `document` stets auch das ursprüngliche `markdown`. Aus diesem Quelltext liest `postext-viewer` markierte Passagen aus, erkennt Wortgrenzen beim Doppelklick und kopiert sauberen Text in die Zwischenablage.
 
 ### Schriften und Bilder vor dem Malen
 
-Das Layout misst jedes Wort mit den Schnitten, die der Browser geladen hat,
-wenn es läuft. Ein Schnitt, der noch lädt, wird als Ersatzschrift gemessen,
-und die Seiten brechen ihre Zeilen für diese Schrift um. Laden Sie die
-Schnitte zuerst.
+Postext vermisst jedes einzelne Wort anhand der Schriften, die im Browser zum Zeitpunkt des Umbruchs tatsächlich geladen sind. Befindet sich ein Webfont noch im Download, greift die Messung auf eine System-Ersatzschrift zurück – und der Zeilenumbruch stimmt anschließend nicht mehr. Laden Sie Ihre Schriftschnitte daher immer zuerst.
 
-Das Beispiel oben nennt jeden Schnitt mit `document.fonts.load`, wie es die
-Pens dieser Seiten tun. `prepareFonts({ markdown }, config)` aus `postext`
-tut dasselbe für jeden Schnitt, den die Einstellungen und der Text verlangen
-(Grundtext, Überschriften, Listen, Kolumnentitel, in jeder Stärke und
-Neigung), und `buildDocumentWithFonts(content, config, options)` bereitet
-die Schnitte vor, setzt den Text und setzt ihn noch einmal, wenn sich zeigt,
-dass die Seiten einen Schnitt verwenden, der nicht da war:
+Das obige Beispiel lädt jeden benötigten Schnitt gezielt über `document.fonts.load`, genau wie die interaktiven CodePen-Beispiele dieser Dokumentation. In produktiven Anwendungen müssen Sie nicht jede Kombination aus Schnitt, Stärke und Neigung von Hand auflisten: `prepareFonts({ markdown }, config)` aus `postext` lädt automatisch sämtliche von Text und Konfiguration benötigten Schriftschnitte (Grundtext, Überschriften, Listen, Kolumnentitel). Noch bequemer arbeitet `buildDocumentWithFonts(content, config, options)`: Die Funktion bereitet alle Schriften vor, führt den Satz aus und wiederholt den Umbruch automatisch, falls während des Layouts eine weitere Schrift angefordert wurde:
 
 ```js
 import { buildDocumentWithFonts } from 'postext';
@@ -155,36 +116,22 @@ import { buildDocumentWithFonts } from 'postext';
 const doc = await buildDocumentWithFonts({ markdown }, config);
 ```
 
-Bilder werden aus Bildern gemalt, die der Host unter der `fileId`
-registriert, die seine Ressourcen nennen. Das Layout liest die Größe eines
-Bilds aus seiner Ressource und braucht kein Bild; das Malen braucht es und
-malt ohne es an seiner Stelle einen grauen Kasten mit der Aufschrift
-„Image“. Registrieren Sie jedes Bild, bevor der Betrachter malt:
+Bilder verarbeitet Postext in zwei getrennten Schritten. Für den Seitenumbruch genügt dem Layout die Bildgröße aus den Ressourcen-Metadaten – `buildDocument` kommt daher ohne geladene Bilddaten aus. Erst beim Zeichnen auf dem Canvas benötigt der Betrachter die echte Bitmap, registriert unter ihrer `fileId`. Fehlt sie zu diesem Zeitpunkt, erscheint an ihrer Stelle ein grauer Platzhalter mit der Aufschrift „Image“. Registrieren Sie jedes Bild deshalb vor dem ersten Zeichnen:
 
 ```js
 import { registerResourceImage } from 'postext';
 
 const bytes = await (await fetch('/media/hive.jpg')).blob();
-registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // bitmap.fileId der Ressource
+registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // entspricht bitmap.fileId der Ressource
 ```
 
-Ein Bild oder ein Schnitt, der ankommt, nachdem die Seiten gemalt wurden,
-braucht `viewer.repaint()`. Ein Schnitt, der nach dem Layout ankommt,
-braucht ein neues Layout und `viewer.setDocument(doc, { markdown })`.
-[Bücher laden](/de/docs/integration-books#schriften-und-bilder) erzählt das
-Ganze: Schriftdateien, die die Seite nicht deklariert, Bundles, die ihre
-eigenen Schriften und Bilder mitbringen, und Schriften in einem
-Layout-Worker.
+Trifft eine Bild- oder Schriftdatei erst nach dem Zeichnen im Browser ein, genügt ein `viewer.repaint()`. Wurde ein Schriftschnitt jedoch erst nach dem *Layoutlauf* geladen, müssen Sie den Text neu umbrechen und das frische Ergebnis per `viewer.setDocument(doc, { markdown })` übergeben. Alles Weitere – eigene Schriftdateien außerhalb von CSS, eigenständige `.ptx`-Bundles sowie das Laden von Schriften in einem Layout-Worker – finden Sie unter [Bücher laden](/de/docs/integration-books#schriften-und-bilder).
 
 <CodePenExample name="viewer-basics" title="Postext · ein einbettbarer Seitenbetrachter" description="Text auf den Seiten auswählen, eine Hervorhebung oder Notiz hinzufügen und sie auflisten, mit postext-viewer." height={640} />
 
 ## Von einer Auswahl zu einem Zeichen
 
-Der Betrachter meldet die Auswahl als Bereich des Markdowns,
-`{ start, end }`. Die Offsets zählen UTF-16-Codeeinheiten in dem String, aus
-dem das Dokument gesetzt wurde, das Frontmatter eingeschlossen. Ein Bereich,
-den der Betrachter liefert, lässt sich mit `markdown.slice(start, end)` aus
-dem Markdown schneiden.
+Sobald jemand Text auf der Seite markiert, meldet der Betrachter den ausgewählten Bereich als `{ start, end }` im Quell-Markdown – gezählt in UTF-16-Codeeinheiten ab Index 0, einschließlich eines etwaigen Frontmatters. Mit `markdown.slice(start, end)` schneiden Sie die markierte Textstelle exakt aus dem Quelltext aus.
 
 ```js
 let selected = null;
@@ -205,35 +152,21 @@ button.addEventListener('click', () => {
 });
 ```
 
-`selectionchange` feuert, während jemand zieht, und noch einmal, wenn die
-Auswahl aufgehoben wird. `select` feuert einmal, wenn eine Auswahl getroffen
-ist: Der Zeiger wird losgelassen, ein Wort wird doppelt angeklickt, Umschalt
-und eine Pfeiltaste verschieben ihr Ende. Ein Host, der für jede Auswahl ein
-Formular öffnet, hört auf `select`.
+Wählen Sie das Ereignis passend zu Ihrer Oberfläche: `selectionchange` feuert fortlaufend während des Ziehens mit dem Zeiger sowie beim Aufheben der Auswahl; `select` löst hingegen genau einmal aus, sobald die Auswahl abgeschlossen ist (Loslassen der Maustaste, Doppelklick auf ein Wort oder `Umschalt` + Pfeiltaste). Möchten Sie direkt nach dem Markieren eine schwebende Aktionsleiste oder ein Kommentar-Popover öffnen, hören Sie auf `select`.
 
-Ein Zeichen ist `{ id, kind, range }`, optional mit `color`, `label` (der
-Text im Fähnchen einer Notiz) oder `text` (die neuen Wörter eines `replace`
-oder eines `insert`). Die Zeichenarten sind `highlight`, `underline`,
-`strike`, `replace`, `insert`, `note` und `box`. `setAnnotations` ersetzt
-die ganze Liste. Die `id` gehört dem Host: Der Betrachter gibt sie zurück,
-wenn jemand das Zeichen betätigt.
+Ein Anmerkungszeichen besitzt die Form `{ id, kind, range }`, ergänzt um optionale Felder wie `color`, `label` (Beschriftung am Fähnchen einer Notiz) oder `text` (der Ersatz- bzw. Einfügetext bei `replace` und `insert`). Unterstützte Zeichenarten sind `highlight`, `underline`, `strike`, `replace`, `insert`, `note` und `box`. Ein Aufruf von `setAnnotations` ersetzt die gesamte Liste der Markierungen. Die `id` stammt aus Ihrem eigenen Datenmodell – klickt jemand auf das Zeichen, liefert der Betrachter genau diese ID zurück:
 
 ```js
 viewer.on('annotationclick', ({ id }) => {
-  openRecord(id); // eigener Code des Hosts
+  openRecord(id); // eigener Handler Ihrer Anwendung
 });
 ```
 
-Jedes Zeichen ist außerdem eine Schaltfläche in der Tab-Reihenfolge der
-Tastatur, benannt nach seiner Art und seinen Wörtern, und Eingabe oder
-Leertaste darauf lösen ebenfalls `annotationclick` aus.
+Zugleich erscheint jedes Zeichen als barrierefreie Schaltfläche in der Tab-Reihenfolge der Tastatur, benannt nach Art und abgedecktem Wortlaut; ein Druck auf `Eingabe` oder `Leertaste` löst ebenfalls `annotationclick` aus.
 
 ## Das Zeichen behalten
 
-Ein Bereich stimmt nur für den Text, aus dem er gelesen wurde. Ändert der
-Autor einen Satz davor, zeigen seine Offsets auf andere Wörter. Speichern
-Sie stattdessen einen Anker: den Bereich, die Wörter, die er abdeckte, und
-bis zu 32 Zeichen auf jeder Seite.
+Reine `{ start, end }`-Offsets gelten immer nur exakt für den unveränderten Ausgangstext. Fügt der Autor weiter oben einen einzigen Satz ein, zeigen alle nachfolgenden Offsets sofort auf falsche Wörter. Speichern Sie stattdessen einen **Textanker**: Er sichert neben dem ursprünglichen Bereich auch den markierten Wortlaut sowie jeweils bis zu 32 Zeichen Kontext davor und dahinter.
 
 ```js
 import { textAnchor } from 'postext/annotate';
@@ -249,8 +182,7 @@ button.addEventListener('click', async () => {
 });
 ```
 
-Wird das Kapitel wieder geöffnet, womöglich in einer späteren Fassung, wird
-jeder Anker im Markdown gesucht, wie es jetzt ist:
+Öffnen Sie das Kapitel zu einem späteren Zeitpunkt erneut – möglicherweise nach mehreren Textkorrekturen –, lösen Sie jeden gespeicherten Anker gegen das aktuelle Markdown auf:
 
 ```js
 import { resolveAnchor } from 'postext/annotate';
@@ -273,48 +205,39 @@ viewer.setAnnotations(marks);
   <thead>
     <tr>
       <th>Status</th>
-      <th>Bedeutet</th>
-      <th>Der Host</th>
+      <th>Bedeutung</th>
+      <th>Empfohlene Reaktion</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>exact</code></td>
-      <td>Die Wörter stehen, wo sie standen.</td>
-      <td>Zeigt das Zeichen.</td>
+      <td>Die Textstelle steht noch an denselben Offsets.</td>
+      <td>Zeichen unverändert rendern.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>Die Wörter stehen woanders, an der einzigen Stelle, an der sie mit ihrem Kontext passen.</td>
-      <td>Zeigt das Zeichen und darf die neuen Offsets speichern.</td>
+      <td>Die Wörter wurden verschoben, lassen sich über ihren Kontext jedoch eindeutig neu verorten.</td>
+      <td>Zeichen am neuen Bereich rendern und den aktualisierten Anker bei Gelegenheit sichern.</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td>Die Wörter passen an mehreren Stellen, und der Kontext unterscheidet sie nicht. <code>candidates</code> listet sie auf.</td>
-      <td>Fragt die Person oder zeigt den Datensatz ohne Zeichen.</td>
+      <td>Der Wortlaut kommt mehrfach vor und der Kontext unterscheidet die Treffer nicht eindeutig; <code>candidates</code> listet alle Fundstellen auf.</td>
+      <td>Nutzer zur Auswahl auffordern oder den Eintrag ohne Seitenmarkierung anzeigen.</td>
     </tr>
     <tr>
       <td><code>orphaned</code></td>
-      <td>Die Wörter stehen nicht mehr im Text.</td>
-      <td>Zeigt den Datensatz ohne Zeichen.</td>
+      <td>Die verankerten Wörter existieren im aktuellen Text nicht mehr.</td>
+      <td>Datensatz in einer Seitenleiste oder Kommentaransicht ohne Seitenmarkierung führen.</td>
     </tr>
   </tbody>
 </table>
 
-Ein Buch hat eine Markdown-Datei pro Kapitel, und die Offsets zählen in einer
-davon, deshalb speichert der Host das Kapitel neben jedem Anker. Ändert der
-Host den Text selbst, schreibt `applyEdits` die Änderung und verschiebt jeden
-anderen Anker mit. [Anker und Änderungen](/de/docs/integration-anchors)
-beschreibt beides, dazu ein Speicherschema.
+Da mehrkapitelige Bücher pro Kapitel eine eigene Markdown-Datei führen und Offsets immer innerhalb eines Kapitels zählen, speichern Sie neben jedem Anker stets auch die Kapitel-ID. Wendet Ihre Anwendung Textbearbeitungen direkt selbst an, schreibt `applyEdits` die Änderungen in das Markdown und verschiebt sämtliche Anker im selben Durchgang mit. Das vollständige Datenmodell samt Datenbankschema finden Sie unter [Anker und Änderungen](/de/docs/integration-anchors).
 
 ## React
 
-`postext-viewer/react` enthält den Betrachter als Komponente. Ihre Props
-sind die Optionen des Betrachters, und ihre Ereignisse sind Props namens
-`onSelect`, `onSelectionChange`, `onAnnotationClick` und so weiter.
-`document`, `markdown`, `annotations` und `selection` werden auf den
-laufenden Betrachter angewendet, wenn sie sich ändern; die Handler dürfen
-bei jedem Render neue Funktionen sein.
+`postext-viewer/react` stellt den Betrachter als fertige React-Komponente bereit. Optionen des Betrachters übergeben Sie direkt als Props; Ereignisse binden Sie über Callback-Props wie `onSelect`, `onSelectionChange` oder `onAnnotationClick`. Änderungen an `document`, `markdown`, `annotations` und `selection` werden automatisch mit der aktiven Instanz synchronisiert, und Event-Handler müssen nicht per `useCallback` stabilisiert werden.
 
 ```jsx
 import { useEffect, useState } from 'react';
@@ -372,25 +295,13 @@ export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
 }
 ```
 
-Die Komponente erzeugt den Betrachter einmal, wenn sie montiert wird, und
-zerstört ihn, wenn sie abgebaut wird. Halten Sie `config` zwischen zwei
-Renders als dasselbe Objekt (eine Konstante, ein State, ein `useMemo`): Ein
-neues Objekt bei jedem Render setzt das Kapitel erneut. Eine `ref` auf der
-Komponente ist der Betrachter selbst, mit jeder Methode des Ergebnisses von
-`createViewer` (`goToPage`, `revealAnnotation`, `pageToClient`…).
+`PostextViewer` legt beim Einhängen (`mount`) eine einzige Betrachter-Instanz an und räumt sie beim Aushängen (`unmount`) wieder auf. Achten Sie darauf, `config` über Renders hinweg referenziell stabil zu halten – etwa als Modulkonstante, im State oder über `useMemo` –, denn ein bei jedem Render neu erzeugtes Objekt löst unnötig einen kompletten Neuumbruch aus. Über eine `ref` auf die Komponente greifen Sie direkt auf alle imperativen Methoden von `createViewer` zu (`goToPage`, `revealAnnotation`, `pageToClient` und weitere).
 
-`buildDocumentWithFonts` läuft im Hauptthread der Seite. Ein langes Kapitel
-oder eines, das sich beim Tippen ändert, setzen Sie in einem Worker (siehe
-[Layout in einem Worker](/de/docs/integration-books#layout-in-einem-worker)).
+Beachten Sie, dass `buildDocumentWithFonts` auf dem Hauptthread des Browsers läuft. Für umfangreiche Manuskripte oder Live-Vorschauen während des Tippens verlagern Sie den Satz in einen Web Worker (siehe [Layout in einem Worker](/de/docs/integration-books#layout-in-einem-worker)).
 
 ## Andere Frameworks
 
-Der Betrachter ist reines JavaScript und braucht nur ein Element. In Vue,
-Svelte, Angular oder jedem anderen Framework erzeugen Sie ihn in dem Hook,
-der läuft, sobald das Element im Dokument steht, reichen Änderungen über
-seine Methoden an ihn weiter und zerstören ihn in dem Hook, der läuft, wenn
-die Komponente verschwindet. `viewer.destroy()` entfernt seine Elemente,
-seine Listener und seine Canvas-Elemente.
+Da `postext-viewer` reines, frameworkunabhängiges JavaScript ist und lediglich ein Host-DOM-Element benötigt, folgt die Einbindung in Vue, Svelte, Angular oder Web Components demselben dreiteiligen Lebenszyklus: Instanz anlegen, sobald der Container im DOM hängt, Änderungen über Methoden weiterreichen und beim Abbau `viewer.destroy()` aufrufen, um DOM-Knoten, Event-Listener und Canvas-Elemente sauber freizugeben.
 
 ```vue
 <script setup>
@@ -428,14 +339,14 @@ onBeforeUnmount(() => {
 </template>
 ```
 
-Dieselben drei Schritte, nach Framework:
+Dieselben drei Lebenszyklus-Hooks im Überblick:
 
 <table>
   <thead>
     <tr>
       <th>Framework</th>
-      <th>Den Betrachter erzeugen in</th>
-      <th>Ihn zerstören in</th>
+      <th>Betrachter anlegen in</th>
+      <th>Betrachter abbauen in</th>
     </tr>
   </thead>
   <tbody>
@@ -447,7 +358,7 @@ Dieselben drei Schritte, nach Framework:
     <tr>
       <td>Svelte</td>
       <td><code>onMount</code></td>
-      <td>der Funktion, die <code>onMount</code> zurückgibt</td>
+      <td>der von <code>onMount</code> zurückgegebenen Aufräumfunktion</td>
     </tr>
     <tr>
       <td>Angular</td>
@@ -462,84 +373,76 @@ Dieselben drei Schritte, nach Framework:
   </tbody>
 </table>
 
-Halten Sie den Betrachter aus dem reaktiven Zustand des Frameworks heraus.
-Der Betrachter meldet seine Änderungen über seine Ereignisse, nicht über
-seine Eigenschaften, ein Proxy um ihn herum bringt also nichts.
+Halten Sie die Betrachter-Instanz stets außerhalb des Reaktivitätssystems Ihres Frameworks. Da der Betrachter Zustandsänderungen über Ereignisse statt über mutierte Objekteigenschaften meldet, bringt ein reaktiver Proxy keinen Nutzen und erzeugt nur unnötigen Overhead.
 
 ## Stile und eine Content Security Policy
 
-Der Betrachter fügt dem Dokument ein kleines Stylesheet in einem
-`<style>`-Element hinzu, wenn zum ersten Mal ein Betrachter erzeugt wird. Das
-Aussehen wird mit Custom Properties auf dem Container oder einem seiner
-Vorfahren eingestellt:
+Beim ersten Initialisieren fügt der Betrachter ein kompaktes `<style>`-Element in das Dokument ein. Das Erscheinungsbild passen Sie bequem über CSS Custom Properties auf dem Container oder einem übergeordneten Element an:
 
 ```css
 #pages {
-  --pv-background: #ecebe6;      /* hinter den Seiten */
+  --pv-background: #ecebe6;      /* Hintergrund hinter den Seiten */
   --pv-selection: rgb(47 111 214 / .3);
-  --pv-focus: #2f6fd6;           /* der Fokusring des Betrachters und jedes Zeichens */
+  --pv-focus: #2f6fd6;           /* Fokusring für Betrachter und einzelne Zeichen */
 }
 ```
 
-Die vollständige Liste der Eigenschaften und Klassen steht in der [Referenz
-des Betrachters](/de/docs/integration-viewer-reference#stile).
+Alle verfügbaren CSS-Variablen und Klassennamen führt die [Referenz des Betrachters](/de/docs/integration-viewer-reference#stile) auf.
 
-Eine Seite, deren Content Security Policy Inline-Stile ablehnt, hat zwei
-Wege:
+Untersagt Ihre Content Security Policy (CSP) Inline-`<style>`-Elemente, stehen Ihnen zwei saubere Wege offen:
 
-- dem Betrachter die Nonce der Policy geben: `createViewer(el, { document: doc, markdown, nonce })`, und das `<style>`-Element trägt sie;
-- oder das Stylesheet als Datei laden und dem Betrachter sagen, dass er es nicht hinzufügen soll: `import 'postext-viewer/styles.css'` (oder ein `<link>` darauf), mit `injectStyles: false`. Derselbe Text ist der Export `viewerStyles`, für einen Host, der sein eigenes Stylesheet schreibt.
+- **CSP-Nonce übergeben:** Rufen Sie `createViewer(el, { document: doc, markdown, nonce })` auf; der Betrachter versieht sein eingefügtes `<style>`-Element dann automatisch mit dem Attribut `nonce`.
+- **Stylesheet extern laden:** Binden Sie `import 'postext-viewer/styles.css'` (oder ein `<link>`-Tag) ein und deaktivieren Sie das automatische Einfügen über `injectStyles: false`. Falls Sie Stylesheets programmatisch zusammenbauen, steht derselbe CSS-Text auch als Export `viewerStyles` bereit.
 
-Der Rest der Policy richtet sich nach dem, was die Seite lädt:
+Welche weiteren CSP-Direktiven Ihre Anwendung benötigt, richtet sich nach Ihrer Einbindungsart:
 
 <table>
   <thead>
     <tr>
-      <th>Was</th>
-      <th>Direktive</th>
-      <th>Warum</th>
+      <th>Bestandteil</th>
+      <th>CSP-Direktive</th>
+      <th>Begründung</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Module von esm.sh</td>
+      <td>Module über esm.sh</td>
       <td><code>script-src https://esm.sh</code></td>
-      <td>Engine und Betrachter werden von dort importiert.</td>
+      <td>Erlaubt den direkten Import von Engine und Betrachter über esm.sh.</td>
     </tr>
     <tr>
-      <td>Ein Layout-Worker, gestartet von esm.sh oder einem anderen Origin</td>
+      <td>Origin-übergreifender Layout-Worker (etwa über esm.sh)</td>
       <td><code>worker-src blob:</code></td>
-      <td><code>createLayoutWorker</code> startet einen Worker auf einem anderen Origin über ein einzeiliges Modul in einer <code>blob:</code>-URL, das ihn importiert.</td>
+      <td><code>createLayoutWorker</code> startet Worker auf fremden Origins über ein einzeiliges Wrapper-Modul in einer <code>blob:</code>-URL.</td>
     </tr>
     <tr>
-      <td>Der Zeilenumbruch</td>
+      <td>WebAssembly-Zeilenumbruch</td>
       <td><code>script-src 'wasm-unsafe-eval'</code></td>
-      <td>Absätze werden von einem WebAssembly-Modul umbrochen. Ohne es antwortet der Umbruch in TypeScript, mit denselben Umbrüchen.</td>
+      <td>Aktiviert den schnellen Knuth-Plass-Umbruch in WebAssembly. Fehlt diese Direktive, weicht Postext automatisch auf die TypeScript-Implementierung mit identischem Umbruch aus.</td>
     </tr>
     <tr>
       <td>Webfonts</td>
       <td><code>font-src</code>, <code>style-src</code></td>
-      <td>Die Schriftdateien und das Stylesheet, das sie deklariert, von wo auch immer der Host sie ausliefert.</td>
+      <td>Erlaubt das Laden von Schriftdateien und Stylesheets von Ihrem jeweiligen Font-Host.</td>
     </tr>
   </tbody>
 </table>
 
-Die Seiten werden auf Canvas-Elemente gemalt; kein Text des Markdowns wird
-je als HTML in die Seite geschrieben.
+Da alle Seiten ausschließlich auf `<canvas>`-Elemente gezeichnet werden, gelangt unverarbeitetes Markdown zu keinem Zeitpunkt als HTML in das DOM.
 
 ## Nächste Schritte
 
-- Um ein ganzes Buch zu setzen, es gesetzt zu halten, während geschrieben wird, und das Layout aus dem Hauptthread der Seite zu nehmen: [Bücher laden](/de/docs/integration-books).
-- Um ohne den Betrachter zu lesen, wo ein Bereich auf einer Seite liegt oder was unter einem Punkt liegt: [Text auf der Seite](/de/docs/integration-geometry).
-- Um die Tabellen zu entwerfen, die Kommentare aufbewahren, und angenommene Änderungen in den Text zu schreiben: [Anker und Änderungen](/de/docs/integration-anchors).
-- Für jede Zeichenart, als Canvas oder SVG: [Anmerkungszeichen](/de/docs/integration-marks).
-- Für Zoom, Doppelseiten, Ebenen des Hosts, Tastatur und Beschriftungen des Betrachters: [Der Seitenbetrachter](/de/docs/integration-viewer), und jede Option und jedes Ereignis in der [Referenz des Betrachters](/de/docs/integration-viewer-reference).
-- Für den Textmarker und das Notizheft einer Lese-App: [Lese-Apps und andere Betrachter](/de/docs/integration-readers).
-- Um Menschen auf den Seiten schreiben zu lassen: [Bearbeiten auf der Seite](/de/docs/integration-editing) und [Der Seiteneditor](/de/docs/integration-page-editor).
-- Für Seitenbilder, PDFs und Prüfungen auf einem Server: [Server und Pipelines](/de/docs/integration-server).
-- Vor dem Livegang: [Produktion](/de/docs/integration-production).
+- Ganze mehrkapitelige Bücher setzen, beim Live-Schreiben aktuell halten und den Umbruch in einen Worker auslagern: [Bücher laden](/de/docs/integration-books).
+- Seitenkoordinaten, Begrenzungsrechtecke und Treffertests direkt ohne Betrachter abfragen: [Text auf der Seite](/de/docs/integration-geometry).
+- Datenbanktabellen für Kommentare entwerfen und angenommene Änderungen sauber ins Markdown zurückschreiben: [Anker und Änderungen](/de/docs/integration-anchors).
+- Alle sieben Zeichenarten in Canvas- und SVG-Darstellung kennenlernen: [Anmerkungszeichen](/de/docs/integration-marks).
+- Zoom-Modi, Doppelseiten, eigene Host-Ebenen, Tastenkürzel und Beschriftungen einrichten: [Der Seitenbetrachter](/de/docs/integration-viewer) sowie alle Optionen und Ereignisse in der [Referenz des Betrachters](/de/docs/integration-viewer-reference).
+- Eine vollwertige Lese-App mit Textmarker und Notizheft bauen: [Lese-Apps und andere Betrachter](/de/docs/integration-readers).
+- Schreibende direkt auf den gesetzten Buchseiten arbeiten lassen: [Bearbeiten auf der Seite](/de/docs/integration-editing) und [Der Seiteneditor](/de/docs/integration-page-editor).
+- Seitenbilder, druckfertige PDFs und automatisierte Prüfungen serverseitig erzeugen: [Server und Pipelines](/de/docs/integration-server).
+- Checklisten für Deployment, Caching und Performance vor dem Produktivstart durchgehen: [Produktion](/de/docs/integration-production).
 
-Die Rezepte haben für jeden Schritt eine lauffähige Fassung, jede mit eigenem
-CodePen: [ein Buch in einem Seitenbetrachter](/de/cookbook/book-in-a-page-viewer),
+Möchten Sie direkt lauffähigen Code ausprobieren? Im Kochbuch warten eigenständige CodePen-Rezepte für jeden dieser Schritte:
+[ein Buch in einem Seitenbetrachter](/de/cookbook/book-in-a-page-viewer),
 [eine Auswahl, gelesen als Markdown-Bereich](/de/cookbook/selection-as-markdown-range)
 und [Hervorhebungen aus einer Liste von Bereichen](/de/cookbook/highlights-from-ranges).

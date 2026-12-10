@@ -3,21 +3,24 @@
 export const metadata = {
   title: 'Configuración: páginas compuestas',
   sidebarTitle: 'Ajustes de páginas compuestas',
-  description: 'Cómo se define una plantilla de página: sus marcos, grupos, rejillas que repiten un juego de marcos, módulos, decoración y conectores, la herencia entre plantillas y las variantes para páginas pares e impares; los estilos de los rótulos que se ponen sobre una imagen, y los avisos que puede dar una plantilla',
+  description: 'Referencia completa para diseñar plantillas de página en Postext: marcos, grupos, rejillas repetibles, módulos reutilizables, decoración, conectores, herencia, variantes recto/verso, aspectos de marco, estilos de rótulo sobre imágenes y catálogo de avisos.',
   lang: 'es',
   lastUpdated: '2026-10-21',
   readingTime: '10 min',
   order: 19,
   parent: 'configuration',
-  plainSummary: "Esta página trata de las plantillas de página. Una plantilla es una página dibujada en los ajustes: unas cajas con nombre, llamadas marcos, con su sitio, el tamaño hasta el que pueden crecer y su aspecto. El Markdown de una página compuesta llena después esos marcos por su nombre, así que el texto nunca guarda posiciones y los ajustes nunca guardan texto. Una plantilla puede partir de otra y cambiar solo unos pocos marcos, y puede ser distinta en las páginas pares y en las impares. La página recoge también los estilos de rótulo para las palabras que se ponen sobre una imagen, y cada aviso que puede dar una plantilla con la manera de corregirlo.",
+  plainSummary: "Esta guía explica cómo definir plantillas de página en la configuración para maquetar libros ilustrados, libros de texto o revistas con diseños precisos. Una plantilla describe cajas con nombre —llamadas marcos— junto con su posición, sus reglas de crecimiento y su aspecto visual. Después, cada página en Markdown simplemente vuelca su contenido en esas ranuras sin mezclar coordenadas con texto. También puedes heredar plantillas, crear variantes para páginas pares e impares, configurar rótulos sobre mapas o esquemas y consultar qué significa cada aviso de validación.",
 };
 
 # Configuración: páginas compuestas
 
+En libros de texto, revistas, catálogos o fichas ilustradas, el texto no corre simplemente de arriba abajo: convive con tarjetas, fotografías ancladas, diagramas y cajas que reaccionan cuando una traducción se alarga o se acorta. Postext resuelve esto separando por completo la arquitectura visual del contenido: diseñas la página una sola vez en `pageTemplates` y dejas que el Markdown se concentre únicamente en las palabras y las imágenes.
+
+<Illustration name="ComposedPageAnatomy" data='{"title":"Separación entre plantilla de configuración y contenido en Markdown","desc":"pageTemplates describe marcos y estilos; el Markdown solo indica qué texto va en cada ranura.","caption":"Diseña la plantilla una sola vez en pageTemplates y reutilízala en tantos capítulos o idiomas como quieras.","templateTitle":"Plantilla en JSON","templateSub":"pageTemplates","markdownTitle":"Capítulo en Markdown","markdownSub":"::::page{template}","outputTitle":"Página lista","outputSub":"Canvas, HTML y PDF","slotHeader":"cabecera","slotMain":"marco flow","slotCard":"destacado","slotPhoto":"recurso","plus":"+","equals":"genera"}' />
 
 ## Plantillas de página
 
-Una página compuesta es una página que toma su forma de una **plantilla de página** de la configuración, y su contenido, del Markdown de un bloque de página: el bloque `::::page{template="…"}`, que se abre con cuatro signos de dos puntos. La plantilla da nombre a unos rectángulos, llamados **marcos**; el Markdown envía cada pieza de contenido a un marco por su nombre (su ranura). La geometría nunca aparece en el Markdown, y el texto del contenido nunca aparece en la plantilla. La propiedad `pageTemplates` guarda las plantillas del libro:
+Una página compuesta combina una **plantilla de página** definida en la configuración con el contenido de un bloque `::::page{template="…"}` en el Markdown. La plantilla declara rectángulos con nombre —los **marcos**—, y el manuscrito envía cada texto o imagen a su marco indicando el nombre de esa ranura. De este modo, el Markdown queda libre de coordenadas y la configuración nunca contiene texto editorial. Todas las plantillas del libro se guardan en `pageTemplates`:
 
 ```ts
 const config: PostextConfig = {
@@ -46,7 +49,7 @@ const config: PostextConfig = {
 };
 ```
 
-Una plantilla que solo fija su `id` y un marco es una página entera con ese marco ocupando toda el área de contenido. Todos los demás campos son opcionales:
+Si una plantilla solo define su `id` y un único marco, genera una página en la que ese marco ocupa toda el área de contenido. El resto de propiedades son opcionales:
 
 <table>
   <thead>
@@ -62,124 +65,124 @@ Una plantilla que solo fija su `id` y un marco es una página entera con ese mar
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatorio</td>
-      <td>El nombre que pide un bloque de página (<code>template="tema-cajas"</code>). Único entre las plantillas: una segunda con el mismo id se ignora.</td>
+      <td>Identificador que invoca el bloque de página (<code>template="tema-cajas"</code>). Debe ser único: si repites un id, la segunda definición se ignora.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>el id</td>
-      <td>El nombre que muestra el Sandbox. La composición nunca lo lee.</td>
+      <td>Nombre legible que muestra el Sandbox; el motor de maquetación no lo utiliza.</td>
     </tr>
     <tr>
       <td><code>extends</code></td>
       <td><code>string</code></td>
       <td>ninguno</td>
-      <td>El id de la plantilla de la que parte esta. Véase <a href="#herencia-y-variantes">Herencia y variantes</a>.</td>
+      <td>Identificador de otra plantilla de la que heredar estructura y ajustes. Véase <a href="#herencia-y-variantes">Herencia y variantes</a>.</td>
     </tr>
     <tr>
       <td><code>area</code></td>
       <td><code>'content' | 'trim' | 'bleed'</code></td>
       <td><code>'content'</code></td>
-      <td>El rectángulo al que se refieren las posiciones de los marcos. <code>'content'</code> es el área de contenido de la página, reflejada en las páginas pares e impares como el texto corrido; <code>'trim'</code> es la página al corte; <code>'bleed'</code>, la página con su sangrado.</td>
+      <td>Rectángulo de referencia para posicionar los marcos: <code>'content'</code> es el área útil dentro de los márgenes (reflejada en páginas pares e impares igual que el texto corrido); <code>'trim'</code> es la página al tamaño de corte; y <code>'bleed'</code> incluye el sangrado.</td>
     </tr>
     <tr>
       <td><code>grid</code></td>
       <td><code>&#123; columns, rows, columnGap?, rowGap? &#125;</code></td>
       <td>ninguna</td>
-      <td>Divide el área en celdas, de modo que un marco o un grupo se puede colocar por celda (<code>grid: &#123; col: 2, row: 1, cols: 2 &#125;</code>, contando desde 1) en lugar de por <code>placement</code>. Los espacios valen <code>0</code> por defecto.</td>
+      <td>Divide el área en una retícula de celdas para colocar marcos o grupos por coordenadas de celda (<code>grid: &#123; col: 2, row: 1, cols: 2 &#125;</code>, empezando en 1) en lugar de usar <code>placement</code>. Las separaciones valen <code>0</code> por defecto.</td>
     </tr>
     <tr>
       <td><code>frames</code></td>
       <td><code>FrameConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Los marcos, en el orden de la plantilla: el orden en que se miden y el que deshace los empates. Véase <a href="#marcos">Marcos</a>.</td>
+      <td>Lista de marcos en el orden de la plantilla, que determina tanto el orden de medición como el desempate de apilado. Véase <a href="#marcos">Marcos</a>.</td>
     </tr>
     <tr>
       <td><code>groups</code></td>
       <td><code>FrameGroupConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Pilas y filas de marcos que se reparten el espacio. Véase <a href="#grupos">Grupos</a>.</td>
+      <td>Pilas, filas y rejillas que coordinan cómo se reparten el espacio varios marcos. Véase <a href="#grupos">Grupos</a>.</td>
     </tr>
     <tr>
       <td><code>decoration</code></td>
       <td><code>DesignSlot</code></td>
       <td>ninguna</td>
-      <td>Imágenes, filetes y cajas que se pintan con la página, en el lenguaje de elementos de los <a href="/es/docs/configuration-headers-footers#cabeceras-y-pies">encabezados y pies</a>. Los elementos de texto solo admiten marcadores de posición (<code>&#123;pageNumber&#125;</code>, <code>&#123;chapterTitle&#125;</code>, <code>&#123;attr.x&#125;</code> para un atributo del bloque de página). Un elemento se puede anclar a un marco o a un grupo (<code>'#dinero'</code>) y entonces se mueve con él. La decoración se coloca después de los marcos y nunca empuja el texto. Desde postext 1.42, <code>&#123;headingNumber&#125;</code> escribe el contador del primer encabezado numerado que contienen los marcos de la página (un marco con <code>takes</code>), y <code>&#123;headingNumber.titulo&#125;</code>, el del marco <code>titulo</code>, con las cifras del documento; así, una insignia con el número de un tema lo toma del encabezado y el bloque de página no tiene que repetirlo. La decoración se pinta bajo los marcos; un clic en un elemento de texto que está sobre un marco, en un punto donde el marco no tiene texto propio, llega al elemento y no al marco. Un marco con <code>layer</code> negativo se pinta bajo la decoración. Desde postext 1.48 la decoración admite también <a href="/es/docs/configuration-headers-footers#elementos-de-trazado">elementos de trazado</a> (barras, cintas, galones), <a href="#conectores">conectores</a>, las líneas que unen marcos, y <a href="/es/docs/special-inks-die-cuts#elementos-de-corte-en-una-plantilla-de-página">elementos de corte</a>, los huecos de un troquel.</td>
+      <td>Elementos gráficos (imágenes, filetes, cajas y textos con marcadores) que se dibujan con la página usando el mismo lenguaje que <a href="/es/docs/configuration-headers-footers#cabeceras-y-pies">cabeceras y pies</a>. Los textos admiten marcadores dinámicos (<code>&#123;pageNumber&#125;</code>, <code>&#123;chapterTitle&#125;</code> o <code>&#123;attr.x&#125;</code> para atributos del bloque de página). Cualquier elemento puede anclarse a un marco o grupo (<code>'#dinero'</code>) para moverse con él; la decoración se calcula tras resolver los marcos y nunca empuja al texto. Desde postext 1.42, <code>&#123;headingNumber&#125;</code> inserta el número del primer encabezado capturado en la página (un marco con <code>takes</code>) y <code>&#123;headingNumber.titulo&#125;</code> el del marco concreto <code>titulo</code>, usando la numeración del documento para que una insignia no tenga que repetir el número en el Markdown. La decoración se dibuja en la capa 0 (bajo los marcos, aunque los marcos con <code>layer</code> negativo quedan debajo de ella; hacer clic en un texto decorativo visible donde el marco no tiene texto selecciona el elemento). Desde postext 1.48 admite además <a href="/es/docs/configuration-headers-footers#elementos-de-trazado">elementos de trazado</a> (barras, cintas, galones), <a href="#conectores">conectores</a> entre marcos y <a href="/es/docs/special-inks-die-cuts#elementos-de-corte-en-una-plantilla-de-página">elementos de corte</a> para troqueles.</td>
     </tr>
     <tr>
       <td><code>header</code>, <code>footer</code></td>
       <td><code>DesignSlot | false</code></td>
       <td>heredados</td>
-      <td>El titulillo y el folio de la página. Sin fijar, la página conserva los de su capítulo; <code>false</code> los oculta.</td>
+      <td>Titulillo y folio específicos de la plantilla. Si los omites se conservan los del capítulo; con <code>false</code> se suprimen en esta página.</td>
     </tr>
     <tr>
       <td><code>spread</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>La plantilla describe dos páginas enfrentadas compuestas como una sola hoja (consulta <a href="/es/docs/composed-pages#dobles-páginas">Páginas compuestas › Dobles páginas</a>). Una doble página empieza en una página par, la izquierda en un libro de izquierda a derecha y la derecha en uno de derecha a izquierda, con una página en blanco delante cuando hace falta. Su bloque de página lleva también la marca <code>spread</code>; si no coinciden, manda la plantilla (<code>spreadMismatch</code>).</td>
+      <td>Define la plantilla como una doble página compuesta sobre un único pliego (consulta <a href="/es/docs/composed-pages#dobles-páginas">Páginas compuestas › Dobles páginas</a>). Empieza siempre en página par (izquierda en libros LTR, derecha en RTL), insertando una página en blanco antes si hace falta. El bloque en Markdown debe incluir también la marca <code>spread</code>; si discrepan, prevalece la plantilla con el aviso <code>spreadMismatch</code>.</td>
     </tr>
     <tr>
       <td><code>gutter</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>En una doble página, una banda de este ancho, centrada en el lomo, de la que se apartan los marcos salvo que pongan <code>crossGutter: true</code>: un marco que la atraviesa se corta en su borde, del lado de su centro, y uno que empieza dentro sale de ella. Con <code>0</code> la banda es el propio lomo.</td>
+      <td>En una doble página, define una franja de seguridad centrada en el lomo que los marcos evitan salvo que activen <code>crossGutter: true</code>: un marco que la invada se recorta en su borde (del lado donde cae su centro) y uno que nazca dentro se desplaza fuera. Con <code>0</code> la barrera es la línea exacta del lomo.</td>
     </tr>
     <tr>
       <td><code>variants</code></td>
       <td><code>&#123; recto?, verso? &#125;</code></td>
       <td>ninguna</td>
-      <td>Cambios para una página impar (<code>recto</code>) o una par (<code>verso</code>), escritos como la propia plantilla. El lado es el físico, así que funcionan tanto los libros de izquierda a derecha como los de derecha a izquierda.</td>
+      <td>Sobrescrituras específicas para página impar (<code>recto</code>) o par (<code>verso</code>), con la misma estructura que una plantilla. Al referirse al lado físico del pliego, funciona igual en libros de izquierda a derecha y de derecha a izquierda.</td>
     </tr>
     <tr>
       <td><code>overflowTemplate</code></td>
       <td><code>string</code></td>
       <td>esta plantilla</td>
-      <td>La plantilla de las páginas que se añaden cuando un marco continúa en la página siguiente (<code>overflow.continueIn: 'next-page'</code>). Sin fijar, la página añadida es esta plantilla compuesta de nuevo, con contenido solo en los marcos que continúan; los demás no ocupan sitio. Una doble página aquí hace que la continuación sea una doble página. Consulta <a href="/es/docs/composed-pages#cuando-el-texto-sigue">Páginas compuestas › Cuando el texto sigue</a>.</td>
+      <td>Plantilla usada al generar páginas adicionales cuando un marco continúa en otra página (<code>overflow.continueIn: 'next-page'</code>). Si no se indica, se repite la propia plantilla mostrando únicamente los marcos que continúan (los demás no reservan espacio). Si apunta a una plantilla con <code>spread: true</code>, la continuación será también una doble página. Consulta <a href="/es/docs/composed-pages#cuando-el-texto-sigue">Páginas compuestas › Cuando el texto sigue</a>.</td>
     </tr>
     <tr>
       <td><code>bodyStyle</code></td>
       <td><code>string</code></td>
       <td>ninguno</td>
-      <td>Un estilo de párrafo para el texto de la página, como el que tienen los estilos de encabezado. La maquetación todavía no lo aplica.</td>
+      <td>Estilo de párrafo para el texto de la página, análogo al de los estilos de encabezado (se valida pero el motor aún no lo aplica).</td>
     </tr>
     <tr>
       <td><code>palette</code></td>
       <td><code>string</code></td>
       <td>ninguna</td>
-      <td>Una paleta propia para la página, como la que tienen los estilos de encabezado y las partes: pares <code>entrada=#hex</code> separados por comas (<code>tinte=#f6c3d0</code>). Todo color de los marcos y la decoración de la página vinculado a esa entrada de la paleta (o igual a su valor) la toma, y el atributo <code>palette</code> del bloque de página va por encima. Desde postext 1.42 el valor se aplica; antes se leía y se ignoraba.</td>
+      <td>Paleta cromática local para la página, expresada como pares <code>entrada=#hex</code> separados por comas (<code>tinte=#f6c3d0</code>), igual que en partes y encabezados. Recolorea cualquier color vinculado en marcos y decoración, y el atributo <code>palette</code> del bloque de página tiene prioridad sobre ella. Activa desde postext 1.42 (antes se leía pero no se aplicaba).</td>
     </tr>
     <tr>
       <td><code>role</code></td>
       <td><code>string</code></td>
       <td><code>'composed'</code></td>
-      <td>El tipo de página que ven los elementos de diseño con un filtro <code>pages</code>. <code>'module'</code> convierte la plantilla en un módulo: una caja de marcos que las páginas apilan en un grupo, en lugar de una página propia (véase <a href="#módulos">Módulos</a>). Desde postext 1.48.</td>
+      <td>Tipo de página visible para los filtros <code>pages</code> de los elementos de diseño. Usar <code>'module'</code> convierte la plantilla en un módulo reutilizable que otras páginas apilan dentro de un grupo en lugar de generar una página independiente (véase <a href="#módulos">Módulos</a>). Desde postext 1.48.</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension | &#123; percent &#125; | 'fill'</code></td>
       <td><code>'fill'</code></td>
-      <td>Un módulo: su ancho en una fila o una pila de módulos, como una longitud, un porcentaje del ancho del grupo o <code>'fill'</code>, una parte igual de lo que dejan los demás módulos de la fila. En una rejilla el módulo ocupa su columna. Desde postext 1.50.</td>
+      <td>Solo para módulos: anchura del módulo dentro de una fila o pila (medida fija, porcentaje del ancho del grupo o <code>'fill'</code> para repartir el espacio libre a partes iguales). Dentro de una rejilla ocupa siempre su columna. Desde postext 1.50.</td>
     </tr>
     <tr>
       <td><code>grow</code></td>
       <td><code>number</code></td>
       <td><code>0</code> · <code>'fill'</code>: <code>1</code></td>
-      <td>Un módulo: su parte del espacio que deja una fila de módulos además de los anchos de sus módulos; un módulo <code>'fill'</code> toma 1 como mínimo. Desde postext 1.51.</td>
+      <td>Solo para módulos: proporción del espacio sobrante que absorbe el módulo dentro de una fila (un módulo con <code>'fill'</code> tiene al menos <code>1</code>). Desde postext 1.51.</td>
     </tr>
     <tr>
       <td><code>shrink</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Un módulo con <code>width</code>: cuánto ancho cede, según su ancho, cuando una fila de módulos pasa del final del grupo. Desde postext 1.51.</td>
+      <td>Solo para módulos con <code>width</code> explícito: proporción de ancho que cede el módulo si la fila supera la anchura del grupo. Desde postext 1.51.</td>
     </tr>
   </tbody>
 </table>
 
 ### Marcos
 
-Un marco es un rectángulo con nombre que recibe contenido compuesto. Su `name` es la ranura que pide el Markdown, y es único en su plantilla (un grupo tampoco puede llamarse como un marco, porque los anclajes se refieren a los dos de la misma manera).
+Cada marco es un rectángulo con nombre preparado para recibir un bloque de contenido. Su `name` identifica la ranura que usarás en el Markdown y debe ser único dentro de la plantilla —tampoco puede coincidir con el nombre de un grupo, ya que los anclajes `#nombre` referencian indistintamente a ambos—.
 
-Un marco se coloca por su celda de `grid` cuando la plantilla tiene rejilla y, si no, por su `placement`, que funciona como el de un elemento de diseño: un anclaje (`'container'` es el área, `'page'`, `'bleed'`, o `'#name'` para otro marco o grupo), un borde, un desplazamiento y un tamaño. Un marco anclado a otro se mueve con él. Sin ninguno de los dos, el marco empieza en la esquina superior izquierda del área, con todo el ancho del área y tan alto como diga su regla de altura. Cómo se vierte el contenido en los marcos, cómo se encadenan y cómo se recortan se explica en [Páginas compuestas › Cómo se compone la página](/es/docs/composed-pages#cómo-se-compone-la-página).
+Para ubicar un marco tienes dos caminos: asignarle una celda con `grid` si la plantilla define retícula, o usar `placement` igual que en los elementos de diseño (anclaje a `'container'`, `'page'`, `'bleed'` o `'#nombre'`, borde, desplazamiento y tamaño). Un marco anclado a otro se desplaza con él cuando el primero crece. Si omites tanto `grid` como `placement`, el marco nace en la esquina superior izquierda del área, ocupa todo el ancho y adopta la altura de su contenido. Para ver en detalle cómo fluye el texto, cómo se encadenan marcos y cómo actúan los recortes, consulta [Páginas compuestas › Cómo se compone la página](/es/docs/composed-pages#cómo-se-compone-la-página).
 
 <table>
   <thead>
@@ -195,204 +198,204 @@ Un marco se coloca por su celda de `grid` cuando la plantilla tiene rejilla y, s
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>obligatorio</td>
-      <td>El nombre de la ranura.</td>
+      <td>Nombre único de la ranura.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>toda el área</td>
-      <td>Anclaje, borde, desplazamiento y tamaño, como en el <a href="/es/docs/configuration-headers-footers#colocación-de-elementos">posicionamiento de elementos</a>. Se ignora cuando una celda de la rejilla coloca el marco.</td>
+      <td>Anclaje, punto de referencia, desplazamiento y dimensiones, con las mismas reglas que el <a href="/es/docs/configuration-headers-footers#colocación-de-elementos">posicionamiento de elementos</a>. Se ignora si el marco usa <code>grid</code>.</td>
     </tr>
     <tr>
       <td><code>grid</code></td>
       <td><code>&#123; col, row, cols?, rows? &#125;</code></td>
       <td>ninguna</td>
-      <td>Una celda de la rejilla de la plantilla, contando desde 1, que abarca <code>cols</code> × <code>rows</code> celdas (1 por defecto). Una celda que se sale de la rejilla vuelve a meterse en ella. Se ignora cuando la plantilla no tiene rejilla.</td>
+      <td>Ubicación por celda dentro de la retícula de la plantilla (empezando en 1), abarcando <code>cols</code> × <code>rows</code> celdas (<code>1</code> por defecto). Si las coordenadas exceden la retícula, se reajustan dentro de ella. Se ignora si la plantilla no define <code>grid</code>.</td>
     </tr>
     <tr>
       <td><code>width</code>, <code>height</code></td>
       <td><code>Dimension | &#123; percent &#125; | 'auto' | 'fill'</code></td>
       <td><code>'fill'</code>, <code>'auto'</code></td>
-      <td>Una longitud fija, un porcentaje del área (de 0 a 100), <code>'auto'</code> (el tamaño propio del contenido) o <code>'fill'</code> (lo que queda hasta el borde al que está anclado el marco). Sin fijar, el marco lee <code>placement.size</code> y después el valor por defecto: todo el ancho y tan alto como su contenido. Desde postext 1.42, un ancho <code>'auto'</code> hace el marco tan ancho como su línea más larga más el relleno, sin pasar del espacio que deja el anclaje ni de <code>maxWidth</code> (el texto que no cabe se parte ahí) y sin bajar de <code>minWidth</code>. El texto se mide compuesto a la izquierda, así que un título centrado ocupa lo que sus palabras. El marco arranca en el borde que indica su anclaje, y los marcos anclados a él lo siguen. Sirve para una pestaña o una caja que debe ajustarse a su título en todos los idiomas. Un valor que el motor no puede usar (una longitud negativa, una unidad desconocida) se lee como el valor por defecto.</td>
+      <td>Tamaño del marco: medida fija, porcentaje del área (0–100), <code>'auto'</code> (se ciñe al contenido) o <code>'fill'</code> (cubre hasta el borde opuesto según su anclaje). Si no se declaran, hereda <code>placement.size</code> o recurre al comportamiento por defecto (todo el ancho y altura automática). Desde postext 1.42, <code>width: 'auto'</code> ajusta la caja a su línea más larga más el relleno, respetando el espacio disponible, <code>maxWidth</code> (partiendo texto si hace falta) y <code>minWidth</code>; el texto se mide alineado a la izquierda para que un título centrado ocupe exactamente sus palabras, el marco nace en el borde indicado por su anclaje y los marcos anclados a él lo acompañan —ideal para pestañas o etiquetas que se adaptan a cualquier idioma—. Cualquier valor inválido (negativo o unidad desconocida) revierte al valor por defecto.</td>
     </tr>
     <tr>
       <td><code>minWidth</code>, <code>maxWidth</code>, <code>minHeight</code>, <code>maxHeight</code></td>
       <td><code>Dimension</code></td>
       <td>ninguno</td>
-      <td>Límites para un tamaño <code>'auto'</code> o <code>'fill'</code> y para el espacio que un grupo da o quita. El mínimo se impone al máximo, y un tamaño fijo fuera de ellos se lleva dentro (<code>frameMinMax</code> avisa de los dos casos).</td>
+      <td>Límites mínimos y máximos para dimensiones <code>'auto'</code> o <code>'fill'</code> y para el reparto de espacio en grupos. Si el mínimo supera al máximo prevalece el mínimo, y un tamaño fijo fuera del rango se ajusta dentro de él (en ambos casos se emite el aviso <code>frameMinMax</code>).</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td>sin recuadro</td>
-      <td>El id de un <a href="/es/docs/configuration-callouts#estilos-de-recuadro">estilo de recuadro</a>: los marcos se dibujan con estilos de recuadro (fondo, borde, relleno, banda, icono, pestaña de rótulo, título). Las palabras de una pestaña vienen del Markdown (<code>:::frame&#123;slot="dinero" label="El dinero"&#125;</code>). Los ajustes de los recuadros que indican dónde va un recuadro en el texto corrido (<code>placement</code>, <code>span</code>, <code>columns</code>, <code>width</code>, <code>fixed</code>…) no se aplican a un marco.</td>
+      <td>Identificador de un <a href="/es/docs/configuration-callouts#estilos-de-recuadro">estilo de recuadro</a> que aporta el aspecto gráfico del marco: fondo, borde, relleno, franja, icono, pestaña y tipografía. El texto de la pestaña se indica en el Markdown (<code>:::frame&#123;slot="dinero" label="El dinero"&#125;</code>). Las propiedades de flujo propias de recuadros sueltos (<code>placement</code>, <code>span</code>, <code>columns</code>, <code>width</code>, <code>fixed</code>…) se ignoran aquí.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top?, right?, bottom?, left? &#125;</code></td>
       <td>el del estilo</td>
-      <td>Sustituye el relleno del estilo, lado por lado; por ejemplo, para dejar sitio a las fotos que van encima de un recuadro.</td>
+      <td>Sobrescribe lado por lado el relleno interior del estilo (por ejemplo, para abrir hueco a unas fotografías superpuestas a la derecha del marco).</td>
     </tr>
     <tr>
       <td><code>layer</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Orden de pintado. La decoración es la capa 0; una capa negativa se pinta debajo de ella.</td>
+      <td>Orden de apilado visual. La decoración ocupa la capa 0; un valor negativo dibuja el marco detrás de ella.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Grados, en el sentido de las agujas del reloj. El marco y su contenido giran juntos.</td>
+      <td>Giro en grados en sentido horario; gira el marco junto con todo su contenido.</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom' | 'justify'</code></td>
       <td><code>'top'</code></td>
-      <td>Dónde se sitúa el contenido en un marco más alto que él.</td>
+      <td>Alineación vertical del contenido cuando el marco es más alto que su texto.</td>
     </tr>
     <tr>
       <td><code>columns</code>, <code>columnGap</code></td>
       <td><code>number</code>, <code>Dimension</code></td>
       <td><code>1</code>, el del estilo</td>
-      <td>Columnas dentro del marco. Un encabezado nunca cierra una de ellas: pasa a la columna siguiente con el texto que encabeza (con <code>headings.keepWithNext</code>, desde postext 1.46).</td>
+      <td>Divide el interior del marco en varias columnas. Desde postext 1.46, si <code>headings.keepWithNext</code> está activo, ningún encabezado queda solo al pie de una columna y pasa a la siguiente con su párrafo.</td>
     </tr>
     <tr>
       <td><code>exclude</code></td>
       <td><code>'none' | 'push'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'push'</code>: el texto de los demás marcos rodea el rectángulo de este.</td>
+      <td>Con <code>'push'</code>, el texto de los demás marcos rodea la caja de este marco en lugar de pasar por debajo.</td>
     </tr>
     <tr>
       <td><code>wrap</code></td>
       <td><code>'box' | 'contour'</code></td>
       <td><code>'box'</code></td>
-      <td>Con <code>exclude: 'push'</code>: lo que rodea el texto de los demás marcos. <code>'contour'</code> es la forma de las imágenes que contiene el marco (su polígono o su canal alfa, véase <a href="/es/docs/document-format-resources#ajuste-al-contorno">Ajuste al contorno</a>); un marco girado, o uno cuyas imágenes no tienen una forma conocida, aparta el texto con su rectángulo.</td>
+      <td>Junto con <code>exclude: 'push'</code>, define la silueta que rodea el texto: <code>'box'</code> usa el rectángulo del marco y <code>'contour'</code> sigue la silueta de las imágenes interiores (polígono o canal alfa; véase <a href="/es/docs/document-format-resources#ajuste-al-contorno">Ajuste al contorno</a>). Si el marco está girado o las imágenes carecen de silueta definida, se usa su rectángulo.</td>
     </tr>
     <tr>
       <td><code>flow</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>El marco recibe el contenido que no indica ninguna ranura.</td>
+      <td>Marca este marco como receptor principal de todo el contenido de la página que no indique una ranura concreta.</td>
     </tr>
     <tr>
       <td><code>takes</code></td>
       <td><code>'h1'</code> … <code>'h6'</code>, <code>'toc'</code></td>
       <td>ninguno</td>
-      <td>El marco recibe el primer encabezado de ese nivel que no indica ninguna ranura, así que el título de una página es solo un <code># Título</code> al principio del bloque. Con <code>'toc'</code> recibe el <code>:::toc</code> de la página que no indica ranura y lo compone con las reglas del índice (desde postext 1.42; véase <a href="/es/docs/composed-pages">Páginas compuestas</a>).</td>
+      <td>Captura automáticamente el primer encabezado de ese nivel sin ranura explícita, permitiendo escribir simplemente <code># Título</code> al inicio de la página. Con <code>'toc'</code> (desde postext 1.42) captura el bloque <code>:::toc</code> sin ranura y lo maqueta con las reglas del índice (véase <a href="/es/docs/composed-pages">Páginas compuestas</a>).</td>
     </tr>
     <tr>
       <td><code>next</code></td>
       <td><code>string</code></td>
       <td>ninguno</td>
-      <td>Una cadena: el contenido que no cabe sigue en el marco de ese nombre, en la misma página.</td>
+      <td>Encadena el desbordamiento de texto hacia otro marco con ese nombre dentro de la misma página.</td>
     </tr>
     <tr>
       <td><code>overflow.continueIn</code></td>
       <td><code>string</code></td>
       <td>ninguno</td>
-      <td>Dónde sigue el contenido que no cabe: <code>'#frame'</code> (otro marco de la página, como <code>next</code>), <code>'next-page'</code> (el mismo marco en una página que se añade detrás de esta, a partir de <code>overflowTemplate</code>), <code>'template:&lt;id&gt;'</code> (una página de esa plantilla: su marco del mismo nombre o, si no lo tiene, su marco de flujo) o <code>'page:&lt;id&gt;'</code> (un marco del bloque de página posterior <code>::::page&#123;id=…&#125;</code>: el que indica <code>'page:&lt;id&gt;#&lt;frame&gt;'</code> o, si no, uno que su propio contenido deja vacío; <code>&lt;id&gt;</code> puede ser <code>&#123;attr.name&#125;</code>, leído del bloque de página; véase <a href="/es/docs/composed-pages#saltar-a-una-página-posterior">Páginas compuestas › Saltar a una página posterior</a>). Un marco de una página añadida sin regla propia sigue con la regla que trajo el contenido (después de un salto, <code>'next-page'</code>), hasta 16 páginas añadidas. La página puede estar en un archivo de capítulo posterior del libro (desde postext 1.41).</td>
+      <td>Destino del contenido que no cabe en el marco: <code>'#frame'</code> (otro marco en la misma página, equivalente a <code>next</code>), <code>'next-page'</code> (el mismo marco en una página nueva creada con <code>overflowTemplate</code>), <code>'template:&lt;id&gt;'</code> (una página nueva de esa plantilla, usando el marco homónimo o su marco <code>flow</code>) o <code>'page:&lt;id&gt;'</code> (un marco de un bloque posterior <code>::::page&#123;id=…&#125;</code>, bien el indicado con <code>'page:&lt;id&gt;#&lt;frame&gt;'</code> o el primero que quede vacío; <code>&lt;id&gt;</code> acepta <code>&#123;attr.name&#125;</code> y desde postext 1.41 puede estar en un capítulo posterior; véase <a href="/es/docs/composed-pages#saltar-a-una-página-posterior">Páginas compuestas › Saltar a una página posterior</a>). Las páginas añadidas heredan la regla (o usan <code>'next-page'</code> tras un salto) hasta un límite de 16 páginas continuadas.</td>
     </tr>
     <tr>
       <td><code>overflow.mark</code></td>
       <td><code>string | false</code></td>
       <td>la del idioma</td>
-      <td>La marca al final de un trozo cortado para otra página. Sin fijar, el <code>continuesMarker</code> del estilo del marco, que sigue el idioma del documento («Continued», «Continúa», «À suivre»…, las palabras que usan las tablas partidas); una cadena pone esas palabras, donde <code>&#123;page&#125;</code> es el número de la página en la que sigue el resto; <code>false</code> no pone ninguna. Un marco encadenado con <code>next</code> en la misma página no lleva marca.</td>
+      <td>Aviso de continuación al pie del fragmento cuando el texto salta a otra página. Por defecto usa el <code>continuesMarker</code> del estilo según el idioma («Continúa», «Continued», «À suivre»…); si escribes una cadena personalizada, <code>&#123;page&#125;</code> se sustituye por el folio de destino; con <code>false</code> no se imprime nada. Los enlaces <code>next</code> dentro de la misma página no llevan marca.</td>
     </tr>
     <tr>
       <td><code>overflow.fromMark</code></td>
       <td><code>string</code></td>
       <td>ninguno</td>
-      <td>Palabras que se ponen en la cabeza del trozo en la página en la que sigue el contenido, donde <code>&#123;page&#125;</code> es el número de la página de la que viene (<code>"Viene de la página &#123;page&#125;"</code>). El del marco que recibe tiene prioridad sobre el del marco que envía.</td>
+      <td>Cabecera de enlace en la página donde retoma el texto, donde <code>&#123;page&#125;</code> inserta el folio de origen (por ejemplo, <code>"Viene de la página &#123;page&#125;"</code>). Si ambos marcos la definen, prevalece la del marco receptor.</td>
     </tr>
     <tr>
       <td><code>fit.shrinkText</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Cuando nada más consigue que el contenido quepa, su texto se puede componer más pequeño, en pasos del 2,5 % (véase <a href="#cuando-el-contenido-no-cabe">Cuando el contenido no cabe</a>).</td>
+      <td>Permite reducir ligeramente el tamaño del texto en incrementos del 2,5 % como penúltimo recurso antes de desbordar (véase <a href="#cuando-el-contenido-no-cabe">Cuando el contenido no cabe</a>).</td>
     </tr>
     <tr>
       <td><code>fit.minScale</code></td>
       <td><code>number</code></td>
       <td><code>0.9</code></td>
-      <td>La escala de texto más pequeña, mayor que 0 y como mucho 1 (un valor mayor se lee como 1). El cuerpo, el interlineado y los espacios se escalan a la vez.</td>
+      <td>Escala mínima permitida al reducir texto, entre 0 (excluido) y 1 (valores mayores se interpretan como 1). Cuerpo, interlineado y espacios se escalan proporcionalmente.</td>
     </tr>
     <tr>
       <td><code>fit.scaleImages</code>, <code>fit.imageMinScale</code></td>
       <td><code>boolean</code>, <code>number</code></td>
       <td><code>true</code>, <code>0.8</code></td>
-      <td>Si las imágenes del marco y de los demás marcos de su grupo se pueden componer más pequeñas cuando el contenido de este marco no cabe, y hasta qué escala.</td>
+      <td>Autoriza a reducir ligeramente las imágenes del marco y de su grupo cuando falta sitio, y marca la escala mínima aceptable.</td>
     </tr>
     <tr>
       <td><code>fit.preferContinue</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Un marco cuyo <code>overflow.continueIn</code> envía el contenido a otra página sigue allí antes de que sus imágenes y su texto se compongan más pequeños, de modo que una historia conserva el mismo tamaño de una página a otra. <code>false</code>: primero se reducen, y el marco solo sigue en otra página cuando eso no basta.</td>
+      <td>Si el marco tiene configurado <code>overflow.continueIn</code> hacia otra página, prefiere continuar allí a tamaño real antes de encoger texto o imágenes para conservar coherencia tipográfica. Con <code>false</code> intenta primero ajustar escalando y solo salta de página si no basta.</td>
     </tr>
     <tr>
       <td><code>pin</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>El marco nunca se mueve ni cambia de tamaño; sirve para un recuadro que debe quedar alineado con la ilustración. Un grupo se reparte a su alrededor.</td>
+      <td>Fija la posición y el tamaño declarados en la plantilla aunque otros marcos crezcan —imprescindible para cajas alineadas con una ilustración de fondo—. Los grupos se redistribuyen rodeándolo.</td>
     </tr>
     <tr>
       <td><code>grow</code>, <code>shrink</code>, <code>priority</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Cómo comparte el marco el espacio de su grupo: <code>grow</code> toma una parte del espacio sobrante, <code>shrink</code> deja que el marco devuelva espacio, y los marcos con una <code>priority</code> más baja lo ceden primero.</td>
+      <td>Controlan la flexibilidad dentro de un grupo: <code>grow</code> absorbe espacio libre, <code>shrink</code> permite ceder altura o anchura, y los marcos con menor <code>priority</code> son los primeros en ceder.</td>
     </tr>
     <tr>
       <td><code>growWith</code></td>
       <td><code>'children' | string[]</code></td>
       <td>—</td>
-      <td>Crece con los marcos de dentro (véase <a href="/es/docs/composed-page-books">Libros de páginas compuestas</a>, paso 6).</td>
+      <td>Hace que el marco se expanda automáticamente para envolver los marcos interiores (véase <a href="/es/docs/composed-page-books">Libros de páginas compuestas</a>, paso 6).</td>
     </tr>
     <tr>
       <td><code>optional</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Ningún aviso cuando el Markdown no manda nada al marco.</td>
+      <td>Suprime los avisos cuando una página en Markdown no envía contenido a esta ranura.</td>
     </tr>
     <tr>
       <td><code>crossGutter</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>En una doble página, el marco puede cruzar la banda del lomo. Su texto se lee en la página que contiene su centro; la página de enfrente pinta su mitad.</td>
+      <td>Autoriza al marco a cruzar la banda del lomo en una doble página. El texto pertenece a la página donde cae su centro, pero se renderiza de forma continua sobre ambas páginas.</td>
     </tr>
     <tr>
       <td><code>rules</code></td>
       <td><code>&#123; every?, color?, width?, inset? &#125;</code></td>
       <td>—</td>
-      <td>Líneas pautadas a lo ancho de la caja de contenido del marco: una al pie de cada línea, tantas como quepan en su altura. <code>every</code> es el paso, <code>'line'</code> (por defecto: el interlineado del texto del marco) o una medida; <code>color</code> es un gris medio por defecto, <code>width</code> el grosor (0,5 pt), <code>inset</code> el margen que queda en cada extremo de la línea, o <code>&#123; left, right &#125;</code>. Véase Marcos pautados, más abajo. Desde postext 1.38.</td>
+      <td>Traza renglones pautados a lo ancho del área interior del marco, uno al pie de cada línea mientras quepan en su altura. <code>every</code> fija el paso (<code>'line'</code> usa el interlineado del marco, o una medida explícita), <code>color</code> un gris medio por defecto, <code>width</code> el grosor (0,5 pt) e <code>inset</code> el margen en los extremos (o <code>&#123; left, right &#125;</code>). Consulta «Marcos pautados» más abajo. Desde postext 1.38.</td>
     </tr>
     <tr>
       <td><code>look</code></td>
       <td><code>&#123; background?, border?, stripe?, icon?, marker?, titleStyle?, body?, label? &#125;</code></td>
       <td>—</td>
-      <td>Lo que este marco cambia del aspecto de su estilo de recuadro, con los nombres y el anidamiento del propio estilo: colores (<code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code> y <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>label.color</code>, <code>label.background</code>, <code>label.rule.color</code>) y el espaciado entre letras del texto (<code>body.letterSpacing</code>). Un <code>background</code> activa además el relleno del estilo; el color de una pestaña solo cuenta si el estilo tiene pestaña. En una plantilla hija se combina clave a clave con el marco al que sustituye. Un libro que usa una misma forma de recuadro en varios tonos conserva un solo estilo y escribe aquí el tono, o deja que <code>palette</code> recoloree un relleno vinculado a la paleta. Un trozo de la página puede poner encima un aspecto con nombre (véase <a href="#aspectos-de-marco">Aspectos de marco</a>). Desde postext 1.42.</td>
+      <td>Retoques puntuales sobre el estilo de recuadro del marco usando la misma estructura de claves: colores (<code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code>, <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>label.color</code>, <code>label.background</code>, <code>label.rule.color</code>) y espaciado entre letras (<code>body.letterSpacing</code>). Definir <code>background</code> activa además el fondo; los colores de <code>label</code> solo tienen efecto si el estilo posee pestaña. Al extender plantillas se combina clave a clave con el marco padre. Permite mantener un solo estilo geométrico y variar tonos por marco (o mediante <code>palette</code> o <a href="#aspectos-de-marco">Aspectos de marco</a> desde el Markdown). Desde postext 1.42.</td>
     </tr>
     <tr>
       <td><code>writingMode</code>, <code>direction</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code>, <code>'ltr' | 'rtl'</code></td>
       <td>los de la página</td>
-      <td>Un marco con su propio modo de escritura o dirección: una caja vertical en una página horizontal, una ficha horizontal en una vertical, una cita de derecha a izquierda en un libro de izquierda a derecha. Un marco del otro modo de escritura se compone en su caja girada un cuarto de vuelta: sus líneas recorren la altura de la caja y se suceden a lo ancho, y una altura <code>'auto'</code> es la menor que las contiene en esa anchura. Su texto se pinta como una página de ese modo pinta el suyo. <code>direction</code> compone la historia del marco en esa dirección, como una caja con <code>&#123;dir=…&#125;</code>; un bloque o una caja que escribe su propio <code>dir</code> lo conserva. Desde postext 1.39. Desde postext 1.40 un marco vertical también funciona en una página de derecha a izquierda: se compone como en una de izquierda a derecha y se coloca donde el flujo reflejado lo pone, con su texto pintado sin reflejar; una imagen en un marco vertical de una página horizontal queda derecha, con su pie, y ocupa el sitio que le deja la caja a lo ancho de la página; el EPUB de maquetación fluida escribe un marco de otro modo de escritura como una caja con ese modo y la longitud a lo largo de la cual corren sus líneas (en em del texto base). Desde postext 1.42 una imagen en un marco de una página vertical que sigue el modo de la propia página también queda derecha, con su pie.</td>
+      <td>Cambia el modo de escritura o la dirección solo dentro de este marco: una caja vertical en página horizontal, una ficha horizontal en página vertical o una cita árabe en un libro latino (desde postext 1.39). Un marco con modo de escritura distinto gira un cuarto de vuelta su sistema interno de líneas y calcula <code>height: 'auto'</code> como el mínimo necesario para contenerlas; <code>direction</code> aplica esa dirección a todo su contenido salvo bloques que declaren su propio <code>dir</code>. Desde postext 1.40 los marcos verticales funcionan también en páginas RTL (respetando la posición reflejada sin invertir los caracteres), las imágenes en un marco vertical sobre página horizontal se mantienen derechas con su pie, y el EPUB fluido exporta el modo de escritura y la longitud de línea en <code>em</code>. Desde postext 1.42 también las imágenes en marcos de páginas verticales permanecen derechas.</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code> deja el marco fuera de las comprobaciones de solapamiento: no se da <code>frameCovered</code> para una pareja de la que forme parte, tanto si se pinta encima del otro marco como debajo, ni <code>frameOutsideArea</code> para él. Para un dibujo que debe quedar sobre el texto, o una insignia que cuelga a propósito medio fuera de su tarjeta. Véase <a href="#avisos-de-solapamiento-repetición-y-módulos">Avisos de solapamiento, repetición y módulos</a>. Desde postext 1.48.</td>
+      <td>Con <code>'allow'</code> excluye al marco de las comprobaciones de solapamiento (ni <code>frameCovered</code> en parejas donde participe ni <code>frameOutsideArea</code> sobre él). Úsalo cuando el solapamiento es intencionado, como un gráfico sobre texto o una insignia que asoma fuera de su tarjeta. Véase <a href="#avisos-de-solapamiento-repetición-y-módulos">Avisos de solapamiento, repetición y módulos</a>. Desde postext 1.48.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>En una plantilla que extiende otra, o en una variante: quita el marco heredado con ese nombre.</td>
+      <td>En plantillas derivadas con <code>extends</code> o en variantes <code>recto</code>/<code>verso</code>, elimina el marco heredado con este nombre.</td>
     </tr>
   </tbody>
 </table>
 
-**Marcos pautados.** Un espacio de respuesta de un cuaderno de actividades es un marco con `rules`: sus líneas siguen su altura, así que es el Markdown el que decide cuántas hay. Un marco vacío de altura fija recibe las líneas que le caben; un marco `'auto'` que recibe `:::space{lines=4}` recibe cuatro, y un marco que crece con su texto recibe más. Las líneas se dibujan sobre el fondo del marco y bajo su texto, en el canvas, en el HTML, en el PDF y en el EPUB de maquetación fija; el inspector de marcos del Sandbox las activa en Aspecto.
+**Marcos pautados.** Para diseñar zonas de respuesta manuscrita en un cuaderno de actividades, añade `rules` al marco: los renglones se adaptan automáticamente a su altura real, de modo que es el Markdown quien controla cuántas líneas aparecen. Un marco vacío de altura fija recibe tantas rayas como quepan; un marco con altura `'auto'` que contenga `:::space{lines=4}` dibuja cuatro renglones exactos, y si crece con texto añade más. Los renglones se pintan entre el fondo del marco y el texto en canvas, HTML, PDF y EPUB de maquetación fija (en el Sandbox se activan desde el inspector de marcos, en **Aspecto**).
 
 ```ts
 frames: [
@@ -412,7 +415,7 @@ groups: [{ name: 'actividad', kind: 'stack', gap: { value: 3, unit: 'mm' }, fram
 
 ### Grupos
 
-Un grupo es una pila (de arriba abajo) o una fila (del principio al final) de marcos que se reparten el espacio y se mueven juntos. Dentro de un grupo se ignora la posición propia de los marcos en la dirección del grupo: el grupo los coloca en orden, con `gap` entre ellos. Cuando crece el texto de un marco, los marcos que van detrás se desplazan. Un grupo es una caja a la que pueden anclarse marcos y decoración (`'#pagina'`).
+Un grupo reúne varios marcos en una pila vertical (`'stack'`), una fila horizontal (`'row'`) o una rejilla (`'grid'`) para que se repartan el espacio y se desplacen juntos. Dentro del grupo, la posición individual de cada marco en el eje principal se ignora: el grupo los coloca en orden, separados por `gap`, y cuando el texto de uno crece, empuja automáticamente a los siguientes. Además, el grupo actúa como caja de referencia a la que puedes anclar otros marcos o elementos decorativos (`'#pagina'`).
 
 <table>
   <thead>
@@ -428,111 +431,111 @@ Un grupo es una pila (de arriba abajo) o una fila (del principio al final) de ma
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>obligatorio</td>
-      <td>Único entre los marcos y grupos de la plantilla.</td>
+      <td>Nombre único entre todos los marcos y grupos de la plantilla.</td>
     </tr>
     <tr>
       <td><code>kind</code></td>
       <td><code>'stack' | 'row' | 'grid'</code></td>
       <td><code>'stack'</code></td>
-      <td>De arriba abajo, del principio al final, o celdas en filas (<code>'grid'</code>, desde postext 1.48; véase <a href="#rejillas-que-repiten-un-juego-de-marcos">Rejillas que repiten un juego de marcos</a>).</td>
+      <td>Disposición de sus elementos: pila vertical, fila horizontal o rejilla de celdas (<code>'grid'</code>, desde postext 1.48; véase <a href="#rejillas-que-repiten-un-juego-de-marcos">Rejillas que repiten un juego de marcos</a>).</td>
     </tr>
     <tr>
       <td><code>frames</code></td>
       <td><code>string[]</code></td>
       <td><code>[]</code></td>
-      <td>Los marcos del grupo, en su orden en la página. Un marco pertenece como mucho a un grupo; un nombre que no es ningún marco de la plantilla, o un marco ya listado, se salta. Una rejilla que se repite toma en su lugar los marcos de <code>repeat.frames</code>.</td>
+      <td>Lista ordenada de marcos pertenecientes al grupo. Cada marco puede pertenecer como máximo a un grupo; los nombres desconocidos o repetidos se ignoran. Una rejilla repetible usa <code>repeat.frames</code> en su lugar.</td>
     </tr>
     <tr>
       <td><code>columns</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>En una rejilla: el número de columnas, todas del mismo ancho.</td>
+      <td>Número de columnas de igual anchura en un grupo <code>'grid'</code>.</td>
     </tr>
     <tr>
       <td><code>columnGap</code>, <code>rowGap</code></td>
       <td><code>Dimension</code></td>
       <td>el <code>gap</code> del grupo</td>
-      <td>En una rejilla: el espacio entre dos columnas y entre dos filas.</td>
+      <td>Separación entre columnas y entre filas en una rejilla.</td>
     </tr>
     <tr>
       <td><code>rowAlign</code></td>
       <td><code>'start' | 'center' | 'end' | 'stretch'</code></td>
       <td><code>'stretch'</code></td>
-      <td>En una rejilla: dónde se sitúa una celda más baja que su fila. <code>'stretch'</code> hace que su marco principal sea tan alto como la fila (hasta su <code>maxHeight</code>) cuando la altura de ese marco es <code>'auto'</code> o <code>'fill'</code>. En una fila o rejilla de módulos: dónde se sitúa un módulo más bajo que su fila; <code>'stretch'</code> lo coloca en una caja tan alta como la fila, así que su fondo y sus marcos <code>'fill'</code> llegan al pie de la fila. Desde postext 1.51 también sus marcos <code>'auto'</code> que acaban en su pie llegan al pie de la fila, pero no uno tan ancho como su contenido.</td>
+      <td>Alineación vertical de las celdas o módulos más bajos que su fila. Con <code>'stretch'</code>, en una rejilla el marco principal iguala la altura de la fila (hasta su <code>maxHeight</code>) si es <code>'auto'</code> o <code>'fill'</code>; en una fila o rejilla de módulos, la caja del módulo se estira al alto de la fila para que su fondo y sus marcos <code>'fill'</code> lleguen hasta el pie (desde postext 1.51 también sus marcos <code>'auto'</code> que terminen al pie, salvo los de ancho automático ajustado al texto).</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>&#123; frames, max? &#125;</code></td>
       <td>ninguno</td>
-      <td>En una rejilla: el juego de marcos que se coloca una vez por cada elemento del contenido de la página. El primer marco de <code>frames</code> es el marco principal de la celda; <code>max</code> limita los elementos, y el resto va al marco de flujo (<code>repeatOverflow</code>).</td>
+      <td>En una rejilla, declara el conjunto de marcos que se clona una vez por cada elemento del Markdown. El primer nombre de <code>frames</code> es el marco principal de la celda; <code>max</code> limita el total de instancias y desvía el exceso al marco de flujo con el aviso <code>repeatOverflow</code>.</td>
     </tr>
     <tr>
       <td><code>modules</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>El grupo recibe los bloques <code>:::module</code> de la página en el orden del Markdown, con <code>gap</code> entre ellos: uno debajo de otro (<code>'stack'</code>), uno al lado de otro (<code>'row'</code>) o en <code>columns</code> (<code>'grid'</code>, desde postext 1.50). Sus <code>frames</code> no se leen. Consulta <a href="#módulos">Módulos</a>. Desde postext 1.48.</td>
+      <td>Convierte el grupo en receptor de bloques <code>:::module</code> en el orden del Markdown, separados por <code>gap</code>, ya sea en pila (<code>'stack'</code>), en fila (<code>'row'</code>) o en <code>columns</code> columnas (<code>'grid'</code>, desde postext 1.50). En este modo se ignora <code>frames</code>. Consulta <a href="#módulos">Módulos</a>. Desde postext 1.48.</td>
     </tr>
     <tr>
       <td><code>overflow.continueIn</code></td>
       <td><code>'next-page' | 'template:&lt;id&gt;'</code></td>
       <td>ninguno</td>
-      <td>En un grupo de módulos: dónde continúa, entero, un módulo que no cabe. Sin fijar, el módulo se corta al pie del grupo y sus marcos suben por la escalera de reajuste.</td>
+      <td>En un grupo de módulos, define adónde salta entero un módulo que ya no cabe en la página. Sin este ajuste, el módulo se recorta al pie del grupo y sus marcos activan la escalera de reajuste.</td>
     </tr>
     <tr>
       <td><code>within</code></td>
       <td><code>string</code></td>
       <td>ninguno</td>
-      <td>Un grupo de módulos dentro del grupo de módulos de este nombre: cada tanda seguida de los módulos de la página que recibe se coloca donde va su primer módulo, como filas de una pila o como una celda de una fila o de una rejilla. Desde postext 1.50; cualquier grupo de módulos, a cualquier profundidad, desde postext 1.51.</td>
+      <td>Anida un grupo de módulos dentro de otro grupo de módulos con ese nombre: cada secuencia consecutiva de los módulos que captura se agrupa en bloque en la posición del primero (como fila en una pila o como celda en una fila/rejilla). Disponible desde postext 1.50 y con anidamiento a cualquier profundidad desde postext 1.51.</td>
     </tr>
     <tr>
       <td><code>templates</code></td>
       <td><code>string[]</code></td>
       <td>ninguno</td>
-      <td>Un grupo de módulos <code>within</code> otro: las plantillas de módulo que recibe. Sin indicar, todos los módulos, o solo los de sus grupos interiores si los tiene. Un módulo va al primer grupo que lo recibe; si no, al grupo de módulos de la página.</td>
+      <td>En un subgrupo con <code>within</code>, enumera qué plantillas de módulo acepta. Si se omite, acepta cualquiera (o solo las de sus subgrupos interiores si tiene). Cada módulo entra en el primer grupo compatible o, si no coincide ninguno, en el grupo principal de módulos de la página.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>El espacio entre dos marcos del grupo.</td>
+      <td>Espacio entre dos elementos consecutivos del grupo.</td>
     </tr>
     <tr>
       <td><code>placement</code>, <code>grid</code></td>
       <td>como en los marcos</td>
       <td>la caja de sus marcos</td>
-      <td>La caja propia del grupo. Sin fijar, el grupo empieza donde está colocado su primer marco y llega hasta donde lo necesiten sus marcos.</td>
+      <td>Delimitación explícita de la caja del grupo. Si se omite, el grupo nace en su primer marco y crece hasta cubrir todos sus miembros.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'center' | 'end' | 'space-between'</code></td>
       <td><code>'start'</code></td>
-      <td>Adónde va el espacio sobrante cuando ningún marco del grupo crece.</td>
+      <td>Cómo se distribuye el espacio sobrante dentro de la caja del grupo cuando ningún miembro tiene <code>grow</code>.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>En una plantilla que extiende otra, o en una variante: quita el grupo heredado.</td>
+      <td>En plantillas que usan <code>extends</code> o en variantes, elimina el grupo heredado con este nombre.</td>
     </tr>
   </tbody>
 </table>
 
 ### Cómo se reparten el espacio los grupos
 
-Un marco declara su tamaño: una `height` fija, o `'auto'`, la altura de lo que contiene, entre `minHeight` y `maxHeight`. En una plantilla sacada de una página impresa, da a cada caja como `minHeight` la altura que tiene en esa página: con un texto corto la caja conserva su dibujo, y con uno más largo se alarga. La página se compone dos veces en la misma pasada, una como la declara la plantilla y otra como la pide su contenido, y lo que cambia de una a otra es el [registro de recomposición](/es/docs/composed-pages#registro-de-recomposición).
+Cada marco declara su altura deseada: una `height` fija o `'auto'` (la altura natural de su contenido), siempre acotada entre `minHeight` y `maxHeight`. Cuando adaptas un diseño impreso existente, un buen truco es dar a cada caja como `minHeight` la altura de la página original: si el texto es breve conserva las proporciones del diseño, y si una traducción ocupa más, la caja se estira con naturalidad. En cada pasada el motor calcula primero la página ideal de la plantilla y después la ajustada al contenido real; cualquier diferencia queda documentada en el [registro de recomposición](/es/docs/composed-pages#registro-de-recomposición).
 
-**Pila.** Los marcos de una pila van uno debajo de otro, cada uno con su altura y con `gap` entre ellos. Cada marco conserva su posición horizontal y su anchura; su posición vertical propia se ignora.
+**Pilas (`kind: 'stack'`).** Los marcos se apilan de arriba abajo separados por `gap`, manteniendo cada uno su posición horizontal y anchura mientras se ignora su coordenada vertical individual:
 
-- Un grupo sin `placement` ni `grid` propios empieza donde se coloca su primer marco (su `placement`, o su celda `grid` en una plantilla con retícula) y baja todo lo que necesiten sus marcos, hasta el pie del área de la plantilla. Cuando un marco crece, los que van detrás bajan lo mismo.
-- Un grupo con caja propia coloca sus marcos dentro de ella. Si necesitan más de lo que cabe, los marcos con `shrink` mayor que 0 devuelven espacio, primero los de `priority` más baja; los de la misma prioridad ceden en proporción a su `shrink`, y ninguno baja de su `minHeight`. El espacio sobrante va a los marcos con `grow` mayor que 0, en proporción, hasta su `maxHeight`; si no hay ninguno, `align` coloca los marcos (`'end'` al pie, `'center'`, `'space-between'`). Un marco del grupo sin colocación propia toma la caja del grupo como área.
-- Cuando ya no puede ceder nadie, ceden primero los marcos más cercanos al pie del grupo, cada uno hasta su `minHeight`; un marco de altura fija la conserva, así que un espacio de respuesta vacío o el espacio reservado para una imagen bajo una caja que crece se quedan en la página y es el texto de la caja el que cede. Ningún marco pasa del pie del grupo: el marco cuyo contenido no cabe recorre la escalera de reajuste (véase [Cuando el contenido no cabe](#cuando-el-contenido-no-cabe)), y lo que aun así no cabe se corta ahí y se avisa con `frameOverflow`. Un marco recortado por debajo de su `minHeight` o de su altura fija también se avisa, tenga contenido o no.
-- Un marco con `height: 'fill'` pide su `minHeight` y toma espacio sobrante como si tuviera `grow: 1`.
+- **Sin caja propia** (sin `placement` ni `grid`): la pila arranca en la posición del primer marco y se extiende hacia abajo hasta el límite inferior del área de la plantilla. Si un marco crece, empuja hacia abajo a todos los siguientes.
+- **Con caja propia:** todos los marcos conviven dentro de ese rectángulo. Si el conjunto excede el alto disponible, ceden espacio primero los marcos con `shrink > 0` ordenados de menor a mayor `priority` (repartiéndose el recorte en proporción a `shrink` dentro de cada prioridad y respetando siempre `minHeight`). Si sobra espacio, se reparte proporcionalmente entre los marcos con `grow > 0` hasta su `maxHeight`; si ninguno crece, `align` distribuye el hueco (`'end'`, `'center'` o `'space-between'`). Un marco miembro sin colocación explícita toma la caja del grupo como área.
+- **Límite inferior:** si todos los marcos flexibles ya tocaron su mínimo y sigue faltando altura, empiezan a ceder los marcos más cercanos al pie del grupo hasta su `minHeight`. Los marcos con altura fija la preservan —así un espacio pautado o un hueco de fotografía no desaparece bajo un texto largo, obligando a encogerse al bloque de texto—. Ningún marco sobrepasa el borde inferior del grupo: el que desborda recorre la escalera de reajuste (véase [Cuando el contenido no cabe](#cuando-el-contenido-no-cabe)) y, si aun así no cabe, se recorta emitiendo `frameOverflow`. También se avisa cuando un marco queda recortado por debajo de su `minHeight` o altura fija, tenga o no contenido.
+- **Marcos con `height: 'fill'`:** parten de su `minHeight` y absorben espacio sobrante igual que si llevaran `grow: 1`.
 
-**Fila.** Los marcos de una fila van uno al lado de otro con su anchura declarada y todos con la altura de la fila: la de la caja del grupo o, si el grupo no tiene caja propia, la mayor altura que escriben sus marcos: una `height` fija o, si no, su `minHeight` (un marco `'auto'` no declara más), o, si no escriben ninguna, la del contenido más alto (un marco de altura fija conserva la suya). Cuando el texto de un marco pasa de la altura de la fila, el marco gana anchura: primero la que sobra en la fila y después la de los hermanos con `shrink` mayor que 0, primero los de `priority` más baja, sin dejar a ninguno más estrecho que la anchura en la que todavía cabe su propio texto. Toma los milímetros enteros justos para que el texto quepa; si ni con todo el espacio disponible cabría, no toma nada, y una fila sin caja propia crece en altura. Así, unas tarjetas con `height: 'auto'` y un `minHeight` se reparten la anchura a esa altura, y la fila solo crece cuando ninguna tiene anchura que dar. La anchura sobrante va a los marcos con `grow` mayor que 0 y después a `align`. Las filas se colocan de izquierda a derecha.
+**Filas (`kind: 'row'`).** Los marcos se disponen de izquierda a derecha con su anchura declarada compartiendo la altura de la fila (la altura de la caja del grupo, o si no tiene caja propia, la mayor altura fija o `minHeight` de sus marcos, o la del contenido más alto; los marcos con altura fija conservan la suya). Si el texto de un marco desborda verticalmente la fila, intenta ensancharse tomando los milímetros enteros mínimos necesarios —primero del espacio sobrante de la fila y luego de hermanos con `shrink > 0` ordenados por `priority`, sin estrechar nunca a un hermano por debajo de lo que necesita su propio texto—. Si ni usando todo el espacio horizontal cabe, no roba anchura y, si la fila no tiene altura fija, crece en alto. Este mecanismo permite que tarjetas con `height: 'auto'` y `minHeight` se equilibren en horizontal antes de alargar la fila. El ancho sobrante se distribuye con `grow` y después con `align`.
 
-**Fijados.** Un marco con `pin: true` conserva la caja que le declara la plantilla aunque crezca o se mueva el marco al que está anclado: una caja dibujada sobre la ilustración sigue encima de ella. Dentro de un grupo, un marco fijado mantiene su sitio y los demás pasan de largo, con `gap` a cada lado; un marco fijado fuera del grupo hace lo mismo con los marcos del grupo que pisaría.
+**Marcos fijados (`pin: true`).** Un marco con `pin: true` permanece inamovible en las coordenadas exactas de la plantilla aunque cambie el marco al que estaba anclado —ideal para cuadros que deben coincidir con una ilustración de fondo—. Tanto si está dentro como fuera del grupo, los demás marcos del grupo lo sortean respetando `gap` a ambos lados.
 
-**Decoración.** Un elemento de la decoración anclado a un marco (`anchor: { to: '#dinero' }`) se mueve con él cuando el marco crece o se desplaza. Un elemento con `pin: true` se queda donde la plantilla dibuja ese marco.
+**Decoración anclada.** Todo elemento de `decoration` anclado a un marco (`anchor: { to: '#dinero' }`) se desplaza con él cuando el marco crece o baja, a menos que lleve `pin: true` para mantenerse en la posición nominal de la plantilla.
 
 <table>
   <thead>
@@ -548,12 +551,12 @@ Un marco declara su tamaño: una `height` fija, o `'auto'`, la altura de lo que 
       <td><code>pin</code> (elemento de decoración)</td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>En la decoración de una página compuesta: un elemento anclado a un marco se queda donde la plantilla pone ese marco, haga lo que haga su contenido o su grupo. No tiene efecto en cabeceras, pies ni diseños de encabezado.</td>
+      <td>En la decoración de una página compuesta, ancla el elemento a la posición nominal del marco en la plantilla sin seguir su crecimiento ni desplazamientos. No tiene efecto en cabeceras, pies ni diseños de encabezado.</td>
     </tr>
   </tbody>
 </table>
 
-Las tres cajas de una página de libro de texto, cada una con la altura con que está dibujada y creciendo con su texto:
+Veamos un ejemplo habitual de libro de texto con tres cajas apiladas, cada una con una altura mínima de diseño capaz de crecer si el contenido lo exige:
 
 ```ts
 frames: [
@@ -567,9 +570,9 @@ frames: [
 groups: [{ name: 'cajas', kind: 'stack', frames: ['dinero', 'gasto', 'ahorro'], gap: { value: 12, unit: 'mm' } }],
 ```
 
-El resultado depende solo del contenido de la página, de la plantilla y de la tipografía: la misma entrada da la misma página, medida en el mismo orden y con los mismos pasos. El reparto nunca lee otra página, así que un cambio en una página compuesta deja todas las demás como estaban, mientras su contenido no salga de ella.
+El cálculo es completamente determinista y local: depende únicamente del contenido de esa página, su plantilla y su tipografía, sin consultar jamás otras páginas. Por eso, editar una página compuesta nunca altera las demás mientras no se desborde hacia fuera.
 
-**Mantener marcos al pie de una tarjeta (desde postext 1.42).** Un marco anclado debajo del texto que tiene encima sigue a ese texto: en una edición donde el texto es una línea más corto o más largo, los marcos de debajo suben o bajan, mientras que lo que dibuja la plantilla (una tarjeta, una franja, el pie) se queda donde está. Para que los marcos se mantengan al pie de una tarjeta, donde la plantilla los pone, reúne los marcos de la tarjeta en una pila con una caja de la altura de la tarjeta. Los marcos que van encima de los retenidos toman el espacio sobrante (`grow: 1`) y lo devuelven (`shrink: 1`); los retenidos escriben un `minHeight`. Un texto más corto deja los marcos retenidos donde estaban. Uno más largo se aprieta por encima de ellos: conservan su `minHeight`, el texto de arriba se reduce y, si aun así no cabe, la maquetación avisa con `frameOverflow` y el registro de recomposición anota `textScaled` y `overflow` para el marco de arriba. Un marco anclado al pie del contenedor (`bottom-left`) también conserva su sitio, pero nada lo une a los marcos de encima: un texto más largo pasa por encima, nada se aprieta por él y el solapamiento no se avisa.
+**Mantener marcos anclados al pie de una tarjeta (desde postext 1.42).** Si anclas un mapa o un pie debajo de un marco de texto, cualquier línea de más o de menos desplazará el bloque inferior respecto al dibujo de la tarjeta. Para mantener el bloque inferior clavado al pie de la tarjeta y que el texto superior se ajuste a él, mete ambos marcos en una pila con una caja del tamaño exacto de la tarjeta: da `grow: 1` y `shrink: 1` al bloque superior y `minHeight` al bloque inferior. Si el texto es breve, el bloque superior absorbe el espacio y el mapa no se mueve; si el texto es largo, el mapa conserva su `minHeight`, el texto de arriba se reduce y, si aun así desborda, se registra `frameOverflow` (con `textScaled` y `overflow` en el registro de recomposición). Anclar simplemente el mapa al borde `bottom-left` del contenedor no bastaría, porque nada impediría que un texto largo le pasara por encima sin previo aviso.
 
 ```json
 {
@@ -587,11 +590,11 @@ El resultado depende solo del contenido de la página, de la plantilla y de la t
 }
 ```
 
-El marco que crece mide lo que mide el espacio libre, contenga lo que contenga, así que un estilo con fondo visible lo pintaría entero: pinta la tarjeta en la decoración de la plantilla y deja el marco de texto sin estilo.
+Recuerda que un marco con `grow: 1` se estira para ocupar todo el hueco disponible aunque tenga poco texto; por tanto, conviene pintar el fondo de la tarjeta en `decoration` y dejar sin fondo el marco de texto.
 
 ### Rejillas que repiten un juego de marcos
 
-Una página de tarjetas con fotos, una de fichas de actividades o una de retratos con un nombre debajo de cada uno es la misma tarjeta dibujada muchas veces. Un grupo de rejilla con `repeat` la dibuja una sola vez en la plantilla: los marcos de una tarjeta, llamados el juego de marcos, que la rejilla coloca una vez por cada elemento que le da el Markdown de la página. Cuántas tarjetas tiene una página lo decide entonces el Markdown, y una traducción que añade una tarjeta no necesita una plantilla nueva. Desde postext 1.48.
+En catálogos de fotos, galerías de retratos o páginas de fichas repetitivas, diseñar a mano doce copias de la misma tarjeta vuelve rígida la plantilla. Desde postext 1.48, un grupo `kind: 'grid'` con `repeat` te permite definir una única tarjeta —el **juego de marcos**— que la rejilla multiplica automáticamente tantas veces como elementos envíe el Markdown. Así puedes añadir o quitar tarjetas en una nueva edición sin tocar la plantilla.
 
 ```ts
 frames: [
@@ -607,18 +610,18 @@ groups: [{
 }],
 ```
 
-- **El juego.** El primer marco de `repeat.frames` es el marco **principal** de la celda: toma el ancho de la celda y conserva su propia regla de altura (`'auto'` es la altura de su contenido, entre `minHeight` y `maxHeight`). Los demás marcos del juego se colocan como los dibuja la plantilla, anclados al marco principal o entre sí: aquí la pastilla del pie cuelga del pie de la foto. Un marco del juego anclado a un marco de fuera se queda donde lo pone ese anclaje.
-- **Elementos.** Cada trozo `:::frame{slot="foto"}` de la página es un elemento: los trozos de una ranura repetida no se unen. Dentro del trozo, un bloque que indica un miembro del juego (`:::frame{slot="pie"}`, `::resource{… slot="pie"}`) va a ese miembro de la misma tarjeta; el resto va al marco principal. Véase [Páginas compuestas › Ranuras repetidas](/es/docs/composed-pages#ranuras-repetidas).
-- **Instancias.** Los marcos de cada tarjeta se llaman `<frame>[n]`, contando desde 1: `foto[2]` y `pie[2]` son la segunda tarjeta. Los avisos, el registro de recomposición, el mapa de origen y el Sandbox usan estos nombres, los ids de los marcos son `cp<n>:foto[2]`, y un elemento de decoración o un conector pueden anclarse a `'#foto[2]'`. El `to: '#foto[*]'` de un conector llega a todas las tarjetas que tiene la página. Un elemento anclado a `'#foto'` lee la caja de la rejilla.
-- **Celdas.** Las celdas llenan las filas desde el lado de inicio, así que en una página de derecha a izquierda la primera tarjeta queda a la derecha. Una fila mide lo que su celda más alta, contando lo que cuelga por encima del marco principal (una pestaña) y por debajo (una pastilla); `rowAlign` sitúa las más bajas. La caja de la rejilla es su propio `placement` o su celda `grid`; si no tiene ninguno, empieza donde la plantilla dibuja el marco principal y llega hasta el borde derecho y el pie del área.
-- **Cuando las tarjetas no caben.** Una fila que pasa del pie de la rejilla se corta ahí, cada tarjeta sube por la escalera de reajuste por su cuenta, y la última tarjeta cortada da el aviso `frameOverflow`. Con `overflow.continueIn` en el marco principal (`'next-page'`, `'template:<id>'`), la rejilla continúa **por filas enteras**: la primera fila que no cabe, y todas las que la siguen, se colocan en la página añadida, en la rejilla de una plantilla que repite el mismo juego de marcos. Una celda más alta que toda la rejilla da un aviso en lugar de continuar sin fin.
-- **`max`.** Los elementos que pasan de `repeat.max` van al marco de flujo, o detrás de la página si la plantilla no lo tiene, y cada uno da el aviso `repeatOverflow`.
+- **Juego de marcos:** el primer marco de `repeat.frames` es el marco **principal** de cada celda: adopta el ancho de la columna y conserva su regla de altura (`'auto'` entre `minHeight` y `maxHeight`). El resto de marcos del juego conservan sus anclajes relativos al principal o entre sí (como la pastilla del pie colgando bajo la foto); si alguno apunta a un marco externo al juego, mantiene ese anclaje fijo.
+- **Relleno desde el Markdown:** cada bloque `:::frame{slot="foto"}` crea una tarjeta nueva (las ranuras repetidas no se concatenan). Dentro de cada bloque, cualquier subbloque dirigido a otro miembro del juego (`:::frame{slot="pie"}`, `::resource{… slot="pie"}`) alimenta ese miembro de la misma tarjeta, mientras el resto va al marco principal. Consulta [Páginas compuestas › Ranuras repetidas](/es/docs/composed-pages#ranuras-repetidas).
+- **Nombres de instancia:** las copias generadas se identifican como `<frame>[n]` empezando por 1 (`foto[2]` y `pie[2]` para la segunda tarjeta). Ese nombre se usa en avisos, el registro de recomposición, el mapa de origen, el Sandbox y los ids internos (`cp<n>:foto[2]`). Además, la decoración o un conector pueden anclarse a una tarjeta concreta (`'#foto[2]'`), a todas las tarjetas (`to: '#foto[*]'` en un conector) o a la caja global de la rejilla (`'#foto'`).
+- **Distribución en celdas:** las filas se llenan siguiendo la dirección de lectura (de derecha a izquierda en páginas RTL). La altura de cada fila equivale a su celda más alta, incluyendo elementos que sobresalgan arriba o abajo (pestañas o pastillas), y `rowAlign` alinea las más bajas. Si la rejilla carece de `placement` o `grid` propios, arranca en la posición del marco principal y se extiende hasta el borde derecho e inferior del área.
+- **Desbordamiento:** si una fila sobrepasa el pie de la rejilla, se recorta ahí, cada tarjeta aplica individualmente su escalera de reajuste y la última tarjeta recortada emite `frameOverflow`. Si defines `overflow.continueIn` en el marco principal (`'next-page'` o `'template:<id>'`), la rejilla salta **por filas completas** a la página siguiente (siempre que la plantilla destino repita el mismo juego de marcos). Una celda más alta que toda la rejilla avisa en lugar de entrar en bucle.
+- **Límite `max`:** cualquier elemento que exceda `repeat.max` pasa al marco de flujo (o detrás de la página si no hay) y registra `repeatOverflow`.
 
-Una rejilla sin `repeat` coloca los marcos que enumera, uno por celda, en el orden en que se escriben. Un marco de un juego repetido que aparece en otro grupo se salta allí (`groupFrameTwice`), y un nombre que la plantilla no tiene es `groupFrameUnknown`. `grow` y `shrink` no se aplican a las filas de una rejilla, ni `redistribute` a sus tarjetas.
+Una rejilla sin `repeat` simplemente distribuye los marcos listados en `frames`, uno por celda y en orden. Incluir un marco repetido en otro grupo dispara `groupFrameTwice`, y nombrar un marco inexistente dispara `groupFrameUnknown`. Las filas de una rejilla no aplican `grow`, `shrink` ni `redistribute`.
 
 ### Módulos
 
-Una página de libro de texto suele apilar bloques que se repiten por el libro en otro orden: una caja con una foto al lado, un árbol de tres ideas, una rejilla de cuatro fotos bajo un encabezado. Dibujar una plantilla para cada orden multiplica las plantillas. Un **módulo** es uno de esos bloques dibujado una sola vez: una plantilla con `role: 'module'`, con marcos, grupos y decoración (conectores incluidos), y sin página propia. Una plantilla de página recibe módulos en un grupo con `modules: true`; el Markdown de la página dice qué módulos tiene y en qué orden (véase [Páginas compuestas › Módulos en una página](/es/docs/composed-pages#módulos-en-una-página)). Desde postext 1.48.
+En libros de texto y manuales visuales suele repetirse el mismo repertorio de bloques —una ficha ilustrada, un esquema en árbol, una cuadrícula de ejemplos— pero combinados en distinto orden en cada página. Crear una plantilla por cada permutación sería inmanejable. Desde postext 1.48, un **módulo** resuelve este problema: es una plantilla con `role: 'module'` que encapsula un conjunto de marcos, grupos y decoración (incluidos conectores) sin ser una página independiente. Luego, cualquier plantilla de página incluye un grupo con `modules: true` y el Markdown decide qué módulos insertar y en qué orden (véase [Páginas compuestas › Módulos en una página](/es/docs/composed-pages#módulos-en-una-página)).
 
 ```ts
 pageTemplates: [
@@ -640,15 +643,14 @@ pageTemplates: [
 ],
 ```
 
-- **Qué tiene un módulo.** Marcos, grupos (incluida una rejilla que se repite), decoración y conectores. No tiene `area`, `header`, `footer`, `variants`, `spread`, `gutter` ni `overflowTemplate`: cada uno de ellos se notifica como `unknownConfigValue` y se ignora. `extends` funciona entre módulos (una plantilla que extiende un módulo es un módulo).
-- **Su caja.** Un módulo es tan ancho como su grupo y tan alto como llegan sus marcos; el grupo apila los módulos desde arriba, con `gap` entre ellos. Dentro de un módulo, `'container'` es la caja del módulo, para sus marcos (también `'fill'` y los porcentajes) y para su decoración: un fondo con el tamaño `{ to: 'container', edge: 'bottom' }` cubre el módulo sea cual sea la altura que le den sus palabras.
-- **Nombres.** Los marcos, grupos y elementos de un módulo llevan delante el nombre de su instancia: `<name>.<frame>`, con el nombre que da el Markdown (`name="ramas"`) o, si no, `<template>[n]`, el número del módulo entre los módulos de esa plantilla en la página (`arbol[2].raiz`). Los anclajes, `next`, `continueIn: '#x'` y los conectores de dentro de un módulo se reescriben hacia sus propios marcos, así que dos árboles de una misma página nunca se unen entre sí. El id de un marco es `cp0:arbol[2].raiz`.
-- **Cuando los módulos no caben.** Un módulo que pasa del pie del grupo se corta ahí y sus marcos suben por la escalera de reajuste; `frameOverflow` se da una sola vez para el grupo. Con `overflow.continueIn` en el grupo de módulos (`'next-page'` o `'template:<id>'`), el primer módulo que no cabe y todos los que lo siguen continúan **enteros** en la página añadida, con los mismos nombres, al principio del grupo de módulos de esa página. En una fila o una rejilla de módulos, la fila sigue entera: sus módulos nunca se reparten entre dos páginas.
-- **Uno al lado de otro.** Un grupo de módulos con `kind: 'row'` coloca sus módulos de inicio a fin, cada uno con el `width` de su plantilla (una longitud, `{ percent: 48 }` o `'fill'`, una parte igual de lo que queda), y la fila tan alta como su módulo más alto; `kind: 'grid'` los coloca en `columns` columnas iguales, fila tras fila. `rowAlign` sitúa un módulo más bajo que su fila. Las filas empiezan por el lado de inicio de la línea, así que una página de derecha a izquierda pone el primer módulo a la derecha. Desde postext 1.50.
-- **Grupos dentro de la pila.** Un grupo de módulos con `within: '<pila>'` queda dentro de la pila de módulos de la página, y `templates` dice qué módulos recibe: cada tanda seguida de ellos en el Markdown forma una fila o una rejilla de la pila, donde va su primer módulo. Con los grupos de abajo, dos bloques `aviso` seguidos de cuatro bloques `tarjeta` forman una fila de dos recuadros sobre una rejilla de 2 × 2 tarjetas, y el Markdown solo lleva bloques `:::module`.
-- **Grupos dentro de grupos.** Desde postext 1.51 `within` puede nombrar cualquier grupo de módulos, también una fila o una rejilla, a cualquier profundidad. Con `banda` una fila dentro de `cuerpo` y `columna` una pila dentro de `banda`, un recuadro seguido de dos tarjetas se coloca al lado de una columna con las dos tarjetas. Un marco de la página anclado a `#banda` se coloca después de los módulos.
-- **Repartir una fila.** Desde postext 1.51 el espacio que deja una fila de módulos se reparte según el `grow` de cada módulo, y una fila más ancha que su grupo cede ancho según `shrink`.
-- **Todavía no.** Un módulo dentro de otro módulo (`moduleNested`) y celdas `grid` de plantilla dentro de un módulo.
+- **Contenido válido de un módulo:** admite marcos, grupos (incluidas rejillas repetibles), decoración y conectores. No acepta propiedades propias de página completa (`area`, `header`, `footer`, `variants`, `spread`, `gutter`, `overflowTemplate`), que generan `unknownConfigValue` y se ignoran. Sí puedes usar `extends` entre módulos (extender un módulo produce otro módulo).
+- **Geometría local:** cada módulo ocupa el ancho asignado por su grupo y la altura que necesiten sus marcos, apilados con `gap`. Dentro del módulo, `'container'` representa su propia caja —tanto para medidas `'fill'` o porcentuales como para la decoración—, de modo que un fondo anclado a `{ to: 'container', edge: 'bottom' }` crece siempre al ritmo del texto.
+- **Aislamiento de nombres:** todos los marcos, grupos y elementos internos reciben como prefijo el nombre de la instancia: `<name>.<frame>` si el Markdown indica `name="ramas"`, o `<template>[n]` según el orden en esa página (`arbol[2].raiz`, con id `cp0:arbol[2].raiz`). Anclajes, `next`, `continueIn: '#x'` y conectores internos se reescriben automáticamente dentro de la instancia, evitando cruces entre dos módulos iguales en la misma página.
+- **Saltos de página y desbordamiento:** si un módulo rebasa el pie del grupo sin continuación configurada, se recorta ahí, sus marcos suben por la escalera de reajuste y el grupo emite un único `frameOverflow`. Con `overflow.continueIn` en el grupo (`'next-page'` o `'template:<id>'`), el primer módulo que no cabe y todos los posteriores pasan **enteros** a la página nueva conservando sus nombres; en filas o rejillas de módulos, salta la fila completa para no partir módulos emparejados.
+- **Módulos en fila o rejilla (desde postext 1.50):** un grupo de módulos con `kind: 'row'` coloca los módulos en horizontal respetando el `width` de cada plantilla de módulo (longitud, `{ percent: 48 }` o `'fill'`), igualando la fila a la altura del módulo más alto; `kind: 'grid'` los ordena en `columns` columnas iguales. `rowAlign` posiciona los más bajos y la dirección de fila respeta el sentido de lectura (RTL empieza a la derecha).
+- **Subgrupos dentro de la pila (desde postext 1.50):** un grupo de módulos con `within: '<pila>'` y `templates: […]` agrupa automáticamente cada racha consecutiva de módulos coincidentes del Markdown dentro de esa fila o rejilla en el punto donde aparece el primero. En el ejemplo inferior, dos bloques `aviso` seguidos de cuatro `tarjeta` componen una fila de dos avisos sobre una rejilla de 2 × 2 tarjetas usando solo bloques `:::module`.
+- **Anidamiento arbitrario y reparto flexible (desde postext 1.51):** `within` puede apuntar a cualquier grupo de módulos (incluso filas o rejillas) a cualquier profundidad —por ejemplo, una fila `banda` dentro de `cuerpo` que contiene una columna `columna` apilando dos tarjetas junto a un recuadro—. Los marcos de página anclados a `#banda` se colocan tras resolver los módulos. Además, en las filas de módulos el espacio libre se reparte según `grow` y el exceso de anchura se recorta según `shrink`.
+- **Limitaciones actuales:** todavía no se admiten módulos anidados dentro de otros módulos (`moduleNested`) ni celdas `grid` de plantilla dentro de un módulo.
 
 ```ts
 groups: [
@@ -660,34 +662,34 @@ groups: [
 
 ### Cuando el contenido no cabe
 
-Cuando el contenido de un marco es más alto que el sitio que le da su grupo, la maquetación prueba por orden los pasos de la [escalera de reajuste](/es/docs/composed-pages#cuando-aun-así-no-cabe) y se detiene en el primero que consigue que quepa: espacio libre hasta `maxHeight`, el grupo que empuja y cede, imágenes más pequeñas, los demás marcos del grupo hasta su mínimo, texto más pequeño y continuación en otra página. Estos ajustes del marco deciden hasta dónde puede llegar cada paso:
+Cuando un marco recibe más contenido del que cabe en el espacio asignado por su grupo, el motor recorre ordenadamente los peldaños de la [escalera de reajuste](/es/docs/composed-pages#cuando-aun-así-no-cabe) y se detiene en el primero que resuelve el problema: aprovechar espacio libre hasta `maxHeight`, redistribuir espacio en el grupo, reducir ligeramente las imágenes, comprimir hermanos hasta su mínimo, escalar ligeramente el texto y, por último, continuar en otra página. Con estos ajustes del marco regulas cuánto margen concedes a cada paso:
 
-- `maxHeight` en un marco con una `height` fija: el marco puede crecer hasta ahí antes de que se reduzca nada.
-- `minHeight` en los demás marcos del grupo: hasta dónde devuelven espacio; un marco nunca baja de lo que necesita su propio contenido.
-- `fit.scaleImages` y `fit.imageMinScale`: si las imágenes del marco y de su grupo se pueden componer más pequeñas, y hasta qué escala (80 % por defecto).
-- `fit.shrinkText` y `fit.minScale`: si el texto del marco se puede componer más pequeño, y hasta qué escala (90 % por defecto). La escala es la misma para el cuerpo, el interlineado y los espacios; el marco conserva su tamaño.
-- `overflow.continueIn`: dónde sigue el contenido cuando nada de esto basta: en otro marco o en otra página (`'next-page'`, `'template:<id>'`, `'page:<id>'`), donde el texto sigue a tamaño completo después de la `overflow.mark` del trozo. Un marco que puede seguir en otra página lo hace antes de que sus imágenes y su texto se compongan más pequeños, salvo que su `fit.preferContinue` sea `false`.
+- **`maxHeight`** en un marco de altura fija: tope hasta el que puede crecer antes de tocar ningún tamaño interior.
+- **`minHeight`** en los demás marcos del grupo: límite inferior hasta el que pueden ceder altura (un marco jamás se encoge por debajo de lo que exige su propio contenido).
+- **`fit.scaleImages` y `fit.imageMinScale`:** permiten reducir proporcionalmente las imágenes del marco y de su grupo hasta la escala mínima indicada (80 % por defecto).
+- **`fit.shrinkText` y `fit.minScale`:** autorizan a encoger el texto del marco hasta ese porcentaje (90 % por defecto), escalando al unísono cuerpo, interlineado y espacios mientras el marco mantiene su tamaño exterior.
+- **`overflow.continueIn`:** indica adónde enviar el sobrante cuando nada de lo anterior basta (`'#frame'`, `'next-page'`, `'template:<id>'` o `'page:<id>'`), manteniendo el texto a cuerpo completo tras la marca `overflow.mark`. Si el marco tiene destino en otra página, salta allí *antes* de encoger imágenes o texto, salvo que indiques `fit.preferContinue: false`.
 
-Las escalas van en pasos del 2,5 % y la maquetación toma la mayor con la que cabe, así que un texto al que le sobra una línea se compone al 97,5 %, no al mínimo. Una caja que debe conservar su cuerpo lleva `fit: { shrinkText: false }`; en una página cuyas imágenes deben conservar su tamaño, los marcos de su grupo llevan `fit: { scaleImages: false }`:
+El escalado avanza en pasos suaves del 2,5 % y se queda con el valor más alto en el que encaja el contenido: si solo sobraba una línea, el texto se compone al 97,5 %, nunca al mínimo de golpe. Si un recuadro debe mantener siempre su cuerpo exacto, fija `fit: { shrinkText: false }`; si las fotografías de un grupo no deben reducirse, pon `fit: { scaleImages: false }`:
 
 ```ts
 { name: 'recuadro', style: 'recuadro', height: { value: 63, unit: 'mm' }, maxHeight: { value: 75, unit: 'mm' },
   fit: { minScale: 0.85, imageMinScale: 0.9 } }
 ```
 
-Lo que aun así no cabe se avisa con `frameOverflow`, con los pasos probados y propuestas que traen su valor: véase [El aviso y sus propuestas](/es/docs/composed-pages#el-aviso-y-sus-propuestas).
+Si después de agotar todos los peldaños sigue sobrando contenido, la maquetación emite `frameOverflow` con el detalle de los pasos intentados y propuestas concretas con valores calculados: véase [El aviso y sus propuestas](/es/docs/composed-pages#el-aviso-y-sus-propuestas).
 
 ### Herencia y variantes
 
-Una plantilla con `extends` parte de la plantilla que indica (que a su vez puede extender otra) y cambia solo lo que escribe:
+En una publicación real, rara vez diseñarás cada plantilla desde cero. Con `extends`, una plantilla parte de otra (encadenable a varios niveles) y declara únicamente lo que cambia:
 
-- Un campo como `area`, `header` u `overflowTemplate` sustituye al del padre. `grid` se combina clave a clave. `spread`, `gutter` y `role` también se heredan; `id`, `name` y `extends` son propios de la plantilla.
-- `frames` y `groups` se combinan **por nombre**: una entrada con el nombre de una heredada cambia los campos que escribe y conserva el resto (`fit`, `overflow` y `padding` se combinan clave a clave; `placement` se sustituye entero); `remove: true` la quita; un nombre nuevo se añade detrás de los heredados.
-- Los elementos de decoración se combinan por `id` de la misma manera; un elemento con un id nuevo, o sin id, se añade. Desde postext 1.42, `{ id: 'cabecera-par', remove: true }` en `decoration.elements` de una plantilla hija o de una variante quita el elemento heredado con ese `id`, como `remove: true` hace con un marco; un `id` que la plantilla no hereda no cambia nada. Un elemento nuevo con el mismo `id` puede seguir a la eliminación en la misma lista.
+- **Propiedades de nivel superior:** campos como `area`, `header` u `overflowTemplate` sustituyen a los del padre; `grid` se fusiona clave a clave; `spread`, `gutter` y `role` también se heredan; solo `id`, `name` y `extends` son exclusivos de la plantilla actual.
+- **Marcos y grupos:** se combinan **por nombre**. Si repites el nombre de un marco o grupo heredado, solo se actualizan los campos indicados (`fit`, `overflow` y `padding` se combinan clave a clave, mientras que `placement` se reemplaza entero); incluir `remove: true` elimina el elemento heredado, y cualquier nombre nuevo se añade al final.
+- **Decoración:** los elementos se combinan por `id` siguiendo la misma lógica (un elemento sin `id` o con `id` nuevo se agrega). Desde postext 1.42, `{ id: 'cabecera-par', remove: true }` dentro de `decoration.elements` elimina el elemento heredado con ese identificador (sin efecto si no existía), y puedes declarar un elemento nuevo con el mismo `id` a continuación en la misma lista.
 
-`variants.recto` y `variants.verso` se escriben como una plantilla y se combinan igual, en una página impar o en una par. Se aplican después de toda la cadena de `extends`, primero la variante de la raíz. Una doble página tiene los dos lados, así que no se le aplica ninguna variante.
+Las variantes `variants.recto` (página impar) y `variants.verso` (página par) usan exactamente la misma sintaxis de fusión. Se aplican una vez resuelta toda la cadena `extends`, empezando por la variante de la plantilla raíz. Como una doble página abarca ambos lados a la vez, nunca aplica variantes.
 
-Un elemento de `variants.recto` con `parity: 'even'`, o de `variants.verso` con `'odd'`, no se dibuja nunca: `unknownConfigValue`.
+Ten cuidado con no poner `parity: 'even'` dentro de `variants.recto` ni `'odd'` en `variants.verso`: ese elemento nunca podría dibujarse y generaría el aviso `unknownConfigValue`.
 
 ```ts
 pageTemplates: [
@@ -698,13 +700,18 @@ pageTemplates: [
 ]
 ```
 
-Cuando el Sandbox guarda una plantilla, nunca descarta un valor igual al valor por defecto: en una plantilla que extiende otra, o en una variante, ese valor sustituye al del padre.
+Al guardar desde el Sandbox, nunca se descartan propiedades cuyo valor coincida con el valor por defecto, para garantizar que en una plantilla hija o variante puedan sobrescribir limpiamente un ajuste heredado.
 
-Desde código, `resolvePageTemplate(config, id, { parity })` devuelve una plantilla con su cadena combinada, la variante del lado aplicada, todos los valores por defecto rellenos y cada referencia resuelta como describen los avisos de abajo; `validatePageTemplates(config)` devuelve los avisos.
+Si trabajas desde la API programática, `resolvePageTemplate(config, id, { parity })` devuelve la plantilla completamente resuelta (cadena de herencia, variante de paridad, valores por defecto y referencias saneadas), y `validatePageTemplates(config)` devuelve la lista completa de avisos.
 
 ### Se dibuja si la página lo dice
 
-Un elemento de la decoración, y uno del `header` o el `footer` de la plantilla, puede llevar `when` o `unless`, cada uno con el nombre de un atributo de la línea de apertura de la página. `when: 'folio'` dibuja el elemento solo en las páginas cuya línea fija `folio`; `unless: 'frontmatter'` lo quita de las páginas cuya línea fija `frontmatter`. Una línea fija un atributo cuando lo escribe solo (`::::page{template="pagina" frontmatter}`) o con cualquier valor salvo `false`. Así una sola plantilla sirve para los preliminares, que no llevan folio ni banda, y para las páginas del cuerpo, que llevan las dos cosas: el Markdown dice qué es la página y la plantilla guarda el dibujo. Desde postext 1.50.
+A menudo una misma plantilla sirve tanto para páginas de cuerpo con banda superior y folio como para páginas preliminares limpias. Desde postext 1.50, cualquier elemento de `decoration`, `header` o `footer` admite `when` o `unless`, referidos a atributos de la línea de apertura `::::page{…}`:
+
+- **`when: 'folio'`** muestra el elemento únicamente en las páginas cuya apertura active `folio`.
+- **`unless: 'frontmatter'`** oculta el elemento en las páginas cuya apertura incluya `frontmatter`.
+
+Un atributo se considera activo si aparece como bandera (`::::page{template="pagina" frontmatter}`) o con cualquier valor distinto de `false`. Así, el Markdown declara el papel de cada página y la plantilla conserva intacto todo el diseño:
 
 ```ts
 decoration: { elements: [
@@ -716,20 +723,26 @@ decoration: { elements: [
 ] }
 ```
 
-- Un elemento anclado a otro que queda fuera, o con el tamaño medido hasta él, queda fuera también.
-- Con las dos claves, el elemento se dibuja donde la línea fija el atributo de `when` y no el de `unless`.
-- Los encabezados del documento y los de una sección también las leen. Una página que no es compuesta no tiene línea de apertura y no fija nada. Los diseños de título, de parte y de caja no las tienen en cuenta.
-- Un valor que no es un texto no vacío, o uno escrito en un diseño de título, de parte o de caja, se avisa como `unknownConfigValue` y el elemento se dibuja como si no lo tuviera. `postext check` añade una nota, `conditionNeverMet`, por cada `when` o `unless` con un atributo que ninguna página del libro fija: ese elemento no se dibuja nunca, o siempre. También un `{attr.x}` que nada define: queda vacío.
-- Con el libro maquetado, una página que no dibuja nada de un folio o un titulillo (un texto de `header` o `footer`, un texto de la decoración que lee `{pageNumber}`, un nombre corrido o `{attr.x}`) que sí dibujan la mayoría de las páginas de su plantilla y de su lado se avisa como `folioMissing`, con la página, la plantilla y el elemento. No cuenta una página cuya línea de apertura apaga el elemento, ni una cuya plantilla no lo tiene. Desde postext 1.53.
-- En el Sandbox, cada tarjeta de elemento de un encabezado y de la decoración de una plantilla tiene los campos **Se dibuja si la página lo dice** y **No se dibuja si la página lo dice**, que ofrecen los atributos que usan las páginas del libro.
+Detalles importantes sobre estas condiciones:
+
+- Si un elemento queda oculto por `when`/`unless`, cualquier otro elemento anclado a él o dimensionado respecto a él queda oculto también.
+- Puedes combinar ambas claves: el elemento solo se dibuja cuando está activo el atributo de `when` y ausente el de `unless`.
+- También funcionan en los encabezados del documento y de sección (en páginas normales de flujo corrido nunca hay atributos activos, y los diseños de título, parte o caja no evalúan estas claves).
+- Un valor vacío o no textual —o usar estas claves en un diseño de título, parte o caja— emite `unknownConfigValue` y dibuja el elemento incondicionalmente. Además, `postext check` informa con `conditionNeverMet` cuando ningún bloque de página del libro activa el atributo de un `when` o `unless` (y cuando un `{attr.x}` no está definido en ninguna página).
+- Desde postext 1.53, una vez maquetado el libro, si una página omite un folio o titulillo (de `header`, `footer` o decoración con `{pageNumber}`, título corrido o `{attr.x}`) que sí aparece en la mayoría de páginas de su misma plantilla y paridad, se lanza `folioMissing` indicando página, plantilla y elemento —salvo si la propia apertura de la página apagó el elemento o su plantilla no lo incluye—.
+- En el Sandbox, las tarjetas de elementos de encabezado y decoración ofrecen los campos **Se dibuja si la página lo dice** y **No se dibuja si la página lo dice**, autocompletando los atributos presentes en tu libro.
 
 ### Lo que aplica la maquetación
 
-La maquetación aplica la colocación y los tamaños de cada marco (rejilla, anclajes, `min`/`max`, `verticalAlign`), su estilo y su `padding`, `columns`, `rules`, `layer`, `rotate`, `exclude` (y su `wrap`), `flow`, `takes`, `next`, `overflow.continueIn` (`"#frame"`, `"next-page"`, `"template:<id>"`, `"page:<id>"`) con `overflow.mark` y `overflow.fromMark`, y su `fit` (la reducción del texto y de las imágenes en la escalera de reajuste, véase [Cuando el contenido no cabe](#cuando-el-contenido-no-cabe)); el reparto del espacio de un grupo (`grow`, `shrink`, `priority`, `pin`, y el `gap` y el `align` del grupo, véase [Cómo se reparten el espacio los grupos](#cómo-se-reparten-el-espacio-los-grupos)); y el `area`, la `grid`, la `decoration`, el `header`, el `footer`, las `variants`, `spread` y el `overflowTemplate` de la plantilla. Desde postext 1.42 aplica también la `palette` de la plantilla, el `look` de un marco y el ancho `'auto'` (el de la línea más larga del marco). El `writingMode` y la `direction` de un marco se aplican desde postext 1.39. Desde postext 1.48 aplica los grupos de rejilla y su `repeat`, los grupos de módulos y las plantillas de módulo, los conectores y los elementos de trazado de la decoración, y el `overlap` de un marco. Se lee y se comprueba, pero todavía no se aplica: el `bodyStyle` de la plantilla.
+Para tener clara la cobertura real del motor de maquetación:
+
+- **En marcos:** se aplican colocación y tamaños (rejilla, anclajes, `min`/`max`, `verticalAlign`), estilos y `padding`, `columns`, `rules`, `layer`, `rotate`, `exclude` (con `wrap`), `flow`, `takes`, `next`, `overflow.continueIn` (`"#frame"`, `"next-page"`, `"template:<id>"`, `"page:<id>"`) con `overflow.mark` y `overflow.fromMark`, y `fit` (escalado de texto e imágenes en la escalera de reajuste; véase [Cuando el contenido no cabe](#cuando-el-contenido-no-cabe)). Desde postext 1.39 se aplican `writingMode` y `direction`; desde postext 1.42, `look` y `width: 'auto'`; desde postext 1.48, `overlap`.
+- **En grupos y plantillas:** se aplican el reparto de espacio (`grow`, `shrink`, `priority`, `pin`, `gap` y `align`; véase [Cómo se reparten el espacio los grupos](#cómo-se-reparten-el-espacio-los-grupos)), así como `area`, `grid`, `decoration`, `header`, `footer`, `variants`, `spread` y `overflowTemplate`. Desde postext 1.42 se aplica la `palette` de la plantilla, y desde postext 1.48 los grupos de rejilla con `repeat`, los grupos y plantillas de módulo, los conectores y los elementos de trazado de decoración.
+- **Pendiente de aplicación:** `bodyStyle` en la plantilla se lee y valida, pero el motor de maquetación todavía no lo aplica.
 
 ### Dobles páginas
 
-En una plantilla de doble página todas las coordenadas van sobre la hoja de sus dos páginas, con el lomo en el centro: `area`, `grid`, los anclajes a `container`, `page` y `bleed` y los tamaños `fill` leen el ancho doble. `bleed` llega a la cabeza, al pie y a los dos bordes exteriores, nunca al lomo. La línea del tiempo a doble página de un libro de texto es una sola plantilla:
+En una plantilla con `spread: true`, el sistema de coordenadas cubre el pliego completo de las dos páginas enfrentadas con el lomo en el centro: `area`, `grid`, los anclajes a `container`, `page` y `bleed`, y las medidas `'fill'` trabajan sobre esa anchura doble. El sangrado (`bleed`) alcanza cabeza, pie y bordes exteriores, nunca el lomo. Así puedes maquetar, por ejemplo, una línea del tiempo a doble página con una sola plantilla:
 
 ```ts
 pageTemplates: [{
@@ -752,13 +765,13 @@ pageTemplates: [{
 }]
 ```
 
-Un espacio entre columnas más ancho que el `gutter` mantiene las fichas de una rejilla simétrica lejos del lomo, así que ninguna se mueve. La segunda banda y la tira de dibujos ponen `crossGutter` para cruzarlo: cada una se lee en la página que contiene su centro y se pinta en las dos. Todas las palabras de la página, también los nombres de las edades de las pestañas, se quedan en el Markdown.
+Usar un `columnGap` mayor que `gutter` mantiene automáticamente las columnas de una rejilla simétrica a salvo del lomo sin desplazar ninguna ficha. La segunda banda y la tira ilustrada llevan `crossGutter: true` para atravesar el pliegue: su contenido se asigna a la página donde cae su centro y se dibuja continuo en las dos caras. Como siempre, todos los textos —incluidos los títulos de cada etapa— permanecen en el Markdown.
 
-En un libro vertical (`vertical-rl`) la doble página se compone en el marco del flujo de las páginas, como sus páginas compuestas sueltas: lo alto de la página es el borde derecho de la hoja y las líneas bajan, así que la `x` de la plantilla baja por la hoja y su `y` va del borde derecho de la hoja al izquierdo. La hoja es la página derecha seguida de la izquierda a lo largo de `y`, el lomo es una línea que cruza la plantilla, y `gutter`, `crossGutter` y el corte entre las páginas leen ese eje; la decoración se sigue componiendo sobre la hoja física y se corta en el lomo. Una línea del tiempo horizontal dibujada para un libro horizontal sale girada en uno vertical: escribe la plantilla de un libro vertical en el marco de su flujo. Desde postext 1.38. Una ficha que deba leerse a lo ancho de la hoja lleva `writingMode: 'horizontal-tb'`: se compone en horizontal y queda derecha en la página vertical (desde postext 1.39).
+En libros con escritura vertical (`vertical-rl`, desde postext 1.38), la doble página trabaja en el marco de coordenadas del flujo vertical: la `x` avanza hacia abajo por la hoja y la `y` corre desde el borde derecho hacia el izquierdo, encadenando página derecha e izquierda a lo largo de `y`, con el lomo cortando ese eje para `gutter` y `crossGutter` (mientras la decoración se compone sobre la hoja física y se divide en el lomo). Por eso conviene diseñar las plantillas verticales en su propio eje en lugar de girar una horizontal. Si necesitas una ficha legible en horizontal dentro de una página vertical, añade `writingMode: 'horizontal-tb'` a ese marco (desde postext 1.39).
 
 ### Conectores
 
-Un conector es una línea de la decoración que une marcos: las ramas de un diagrama en árbol, un organigrama, las bajadas de una línea del tiempo, las flechas de un diagrama de flujo, la línea que lleva de una nota a un lugar de un mapa. Se coloca cuando los marcos ya tienen su caja definitiva, así que sigue a un texto que crece, a una edición con palabras más largas o a un grupo que mueve sus marcos, y se dibuja como línea vectorial en todas las salidas, de modo que la plantilla no necesita una imagen de las líneas. Los conectores son elementos de la `decoration` de una plantilla de página o de un módulo; los titulillos y los diseños de encabezado no tienen marcos que unir, y un conector puesto ahí se notifica (`unknownConfigValue`) y no se dibuja. Desde postext 1.48.
+Los conectores son líneas vectoriales declaradas dentro de `decoration` que enlazan marcos entre sí o unen una nota con un punto concreto de un mapa o esquema: ramas de árboles, organigramas, flechas de diagramas de flujo o líneas de llamada (desde postext 1.48). Al calcularse después de resolver el tamaño final de todos los marcos, los conectores se adaptan automáticamente si el texto crece, si cambias de idioma o si un grupo desplaza sus cajas —sin tener que rehacer jamás líneas dibujadas en una imagen—. Solo existen en la `decoration` de plantillas de página y módulos; colocarlos en titulillos o diseños de encabezado emite `unknownConfigValue` y los omite.
 
 ```ts
 decoration: {
@@ -783,90 +796,90 @@ decoration: {
       <td><code>kind</code>, <code>id</code></td>
       <td><code>'connector'</code>, <code>string</code></td>
       <td>obligatorio</td>
-      <td>El elemento y su id, como en los demás elementos de la decoración.</td>
+      <td>Tipo de elemento y su identificador único dentro de la decoración.</td>
     </tr>
     <tr>
       <td><code>from</code></td>
       <td><code>ConnectorEnd</code></td>
       <td>obligatorio</td>
-      <td>Un extremo de la línea; el padre de un árbol.</td>
+      <td>Origen del trazo (o nodo padre en un trazado <code>'tree'</code>).</td>
     </tr>
     <tr>
       <td><code>to</code></td>
       <td><code>ConnectorEnd | ConnectorEnd[]</code></td>
       <td>obligatorio</td>
-      <td>El otro extremo, o varios: una línea a cada uno, o los hijos de un árbol. <code>'#card[*]'</code> equivale a todas las tarjetas de una <a href="#rejillas-que-repiten-un-juego-de-marcos">rejilla que se repite</a> que tiene la página.</td>
+      <td>Destino único o lista de destinos (una línea hacia cada uno, o los nodos hijos de un árbol). El comodín <code>'#card[*]'</code> conecta automáticamente con todas las tarjetas presentes de una <a href="#rejillas-que-repiten-un-juego-de-marcos">rejilla que se repite</a>.</td>
     </tr>
     <tr>
       <td><code>routing</code></td>
       <td><code>'straight' | 'elbow' | 'tree'</code></td>
       <td><code>'elbow'</code></td>
-      <td><code>'straight'</code>: un solo segmento. <code>'elbow'</code>: de través, a lo largo y otra vez de través entre lados enfrentados, y una L entre lados en ángulo recto. <code>'tree'</code>: un tronco desde <code>from</code> hasta una barra, la barra a lo largo de los puntos de los hijos y una bajada a cada hijo.</td>
+      <td>Geometría del recorrido: <code>'straight'</code> traza una recta directa; <code>'elbow'</code> forma un codo ortogonal (en Z entre lados enfrentados o en L entre lados perpendiculares); <code>'tree'</code> saca un tronco desde <code>from</code> hasta una barra distribuidora de la que bajan las ramas a cada hijo.</td>
     </tr>
     <tr>
       <td><code>trunk</code></td>
       <td><code>number</code></td>
       <td><code>0.5</code></td>
-      <td>Dónde queda, entre los extremos, el tramo central de un codo o la barra de un árbol: <code>0</code> en <code>from</code>, <code>1</code> en el <code>to</code> más cercano. Un árbol con <code>trunk: 0</code> no dibuja barra: una bajada desde el borde del padre hasta cada hijo, como las marcas de una línea del tiempo.</td>
+      <td>Posición relativa del segmento intermedio de un codo o de la barra de un árbol, entre <code>0</code> (en <code>from</code>) y <code>1</code> (en el <code>to</code> más cercano). En un árbol, <code>trunk: 0</code> elimina la barra y tira bajadas directas desde el borde del padre hasta cada hijo, como en una línea del tiempo.</td>
     </tr>
     <tr>
       <td><code>radius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Redondea las curvas de un codo o de un árbol.</td>
+      <td>Radio de redondeo para las esquinas de codos y árboles.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el color principal</td>
-      <td>Un color vinculado a la paleta sigue la <code>palette</code> de la plantilla, la del bloque de página y la de una parte, como los filetes. Un color con canal alfa (<code>#rrggbbaa</code>) pinta la línea y sus marcas translúcidas, y deja ver la imagen que hay debajo (desde postext 1.49).</td>
+      <td>Color del trazo. Si está vinculado a la paleta, responde a la <code>palette</code> de la plantilla, de la página o de la parte. Desde postext 1.49 admite canal alfa (<code>#rrggbbaa</code>) para líneas y remates translúcidos que dejan ver la imagen inferior.</td>
     </tr>
     <tr>
       <td><code>opacity</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Lo opacas que son la línea y sus marcas, de <code>0</code> a <code>1</code>, multiplicado por el alfa del propio color. Va aparte del color, así que un color vinculado a la paleta sigue vinculado. Una línea con orla son dos conectores: uno ancho y pálido con <code>opacity: 0.6</code> debajo de otro discontinuo. Desde postext 1.49.</td>
+      <td>Opacidad global de la línea y sus remates (de <code>0</code> a <code>1</code>, combinada con el alfa del color) sin perder el vínculo con la paleta. Permite efectos como una línea con halo apilando un conector ancho semitransparente (<code>opacity: 0.6</code>) bajo otro discontinuo. Desde postext 1.49.</td>
     </tr>
     <tr>
       <td><code>width</code>, <code>dash</code></td>
       <td><code>Dimension</code>, <code>Dimension[]</code></td>
       <td><code>0.75pt</code>, continuo</td>
-      <td>El grosor de la línea y un patrón de trazos (trazo, hueco, …).</td>
+      <td>Grosor del trazo y patrón opcional de rayas y huecos.</td>
     </tr>
     <tr>
       <td><code>startCap</code>, <code>endCap</code></td>
       <td><code>'none' | 'dot' | 'arrow' | 'ring' | 'bar'</code></td>
       <td><code>'none'</code></td>
-      <td>Una marca en <code>from</code> y en cada <code>to</code>: un punto relleno centrado en el extremo, o una punta de flecha cuyo vértice es el extremo. <code>'ring'</code>: un punto hueco centrado en el extremo, trazado con el grosor de la línea, que llega hasta su borde; <code>'bar'</code>: un trazo atravesado en el extremo, del grosor de la línea (los dos desde postext 1.49).</td>
+      <td>Remate en <code>from</code> y en cada <code>to</code>: punto sólido (<code>'dot'</code>), flecha (<code>'arrow'</code>), círculo hueco del grosor de la línea (<code>'ring'</code>) o segmento perpendicular (<code>'bar'</code>; estos dos últimos desde postext 1.49).</td>
     </tr>
     <tr>
       <td><code>capSize</code></td>
       <td><code>Dimension</code></td>
       <td>3 × <code>width</code></td>
-      <td>El ancho de un punto o de un anillo, la longitud de una punta de flecha o de una barra.</td>
+      <td>Diámetro del punto/anillo o longitud de la punta de flecha o barra.</td>
     </tr>
     <tr>
       <td><code>over</code></td>
       <td><code>boolean</code></td>
-      <td>un conector con un extremo <code>anchor</code> se pinta sobre los marcos, los demás bajo ellos</td>
-      <td>Pinta la línea después de todos los marcos de la página (<code>true</code>) o con la decoración, bajo los marcos (<code>false</code>). Sin valor, un conector con un extremo <code>anchor</code> se pinta encima, de modo que una línea que apunta dentro de una imagen se ve sobre el marco de la imagen; una línea entre marcos queda debajo.</td>
+      <td>encima si tiene extremo <code>anchor</code>; debajo en el resto</td>
+      <td>Controla si el conector se pinta por encima de todos los marcos (<code>true</code>) o con la decoración por debajo (<code>false</code>). Por defecto, los conectores que señalan un <code>anchor</code> dentro de una imagen se pintan encima para no quedar tapados por el marco de la fotografía.</td>
     </tr>
     <tr>
       <td><code>pin</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Une las cajas que declara la plantilla, no las que el contenido dio a los marcos.</td>
+      <td>Enlaza las posiciones nominales declaradas en la plantilla en lugar de las cajas finales tras el ajuste de contenido.</td>
     </tr>
     <tr>
       <td><code>parity</code>, <code>pages</code>, <code>when</code>, <code>unless</code></td>
       <td>como en los demás elementos</td>
       <td><code>'all'</code></td>
-      <td>En qué páginas se dibuja.</td>
+      <td>Filtros condicionales de visibilidad por página.</td>
     </tr>
   </tbody>
 </table>
 
-Cada extremo (`ConnectorEnd`) indica una caja y un punto de uno de sus lados:
+Cada extremo (`ConnectorEnd`) indica a qué caja apunta y por qué punto exacto entra o sale la línea:
 
 <table>
   <thead>
@@ -882,38 +895,38 @@ Cada extremo (`ConnectorEnd`) indica una caja y un punto de uno de sus lados:
       <td><code>to</code></td>
       <td><code>'#name'</code></td>
       <td>obligatorio</td>
-      <td>Un marco, un grupo, una tarjeta de una rejilla que se repite (<code>'#foto[2]'</code>) u otro elemento de la decoración.</td>
+      <td>Referencia a un marco, grupo, instancia de rejilla repetida (<code>'#foto[2]'</code>) u otro elemento de decoración.</td>
     </tr>
     <tr>
       <td><code>side</code></td>
       <td><code>'top' | 'bottom' | 'left' | 'right' | 'start' | 'end'</code></td>
       <td>el lado que mira al otro extremo</td>
-      <td>El lado por el que la línea sale de la caja o llega a ella. <code>start</code> y <code>end</code> siguen la dirección de las líneas de la página. Sin fijar, el lado que mira a la otra caja a través del hueco más ancho entre las dos; los hijos de un árbol miran al padre.</td>
+      <td>Lado de la caja por donde conecta la línea (<code>start</code> y <code>end</code> siguen la dirección de lectura). Si se omite, se elige automáticamente el lado enfrentado a través de la mayor separación; en un árbol, los hijos siempre miran hacia el padre.</td>
     </tr>
     <tr>
       <td><code>at</code></td>
       <td><code>'start' | 'center' | 'end' | number</code></td>
       <td><code>'center'</code></td>
-      <td>El punto a lo largo de ese lado, o una fracción del lado desde su inicio (de 0 a 1). Un lado horizontal empieza donde empiezan las líneas de la página, y uno vertical, arriba.</td>
+      <td>Punto de enganche sobre ese lado, o fracción entre 0 y 1 desde su origen (en lados horizontales, el inicio de línea; en verticales, el extremo superior).</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espacio entre el borde de la caja (o el punto del ancla) y el final de la línea.</td>
+      <td>Pequeño respiro entre el borde de la caja (o el ancla) y el inicio o final del trazo.</td>
     </tr>
     <tr>
       <td><code>anchor</code></td>
       <td><code>string</code></td>
       <td>ninguno</td>
-      <td>Un ancla de la imagen que contiene el marco: el extremo es ese punto de la imagen, a través de su recorte, su zona segura y su escala, como el de un rótulo, en lugar de un punto del lado del marco. <code>at</code> no se lee; <code>side</code> indica por dónde llega la línea (por defecto, desde el otro extremo).</td>
+      <td>Nombre de un ancla definida en la imagen de ese marco: la línea aterriza en ese punto exacto respetando recorte, zona segura y escala, igual que los rótulos. Ignora <code>at</code> y usa <code>side</code> para decidir el ángulo de aproximación.</td>
     </tr>
   </tbody>
 </table>
 
-**Extremos que no están.** Un extremo en un marco que la página no muestra (plegado, opcional y vacío, una tarjeta más allá de los elementos de la página, un punto de la imagen que su marco recorta) se deja fuera: un árbol conserva sus demás hijos, y el registro de recomposición de la página lo anota (`connectorDropped`). Si no queda ningún `from` o ningún `to`, no se dibuja nada.
+**Extremos ausentes.** Si un extremo apunta a un marco que no aparece en esa página (por ser opcional y estar vacío, haberse plegado, superar el número de tarjetas o caer fuera del recorte de la imagen), ese extremo se omite suavemente —en un árbol se conservan las ramas restantes— y queda constancia en el registro de recomposición como `connectorDropped`. Si no queda ningún `from` o `to` válido, el conector no se traza.
 
-**Pintado.** Los conectores se pintan como trazados vectoriales: en el canvas, en el PDF, en el visor HTML y en el EPUB de maquetación fija, y como artefacto de maquetación en un PDF etiquetado; el EPUB de maquetación fluida los deja fuera con el resto de la decoración. Un conector con un extremo `anchor` se pinta sobre todos los marcos de la página, así que una línea que apunta dentro de una imagen se ve sobre el marco de la imagen sin ponerle `layer`; los demás conectores quedan con la decoración, bajo los marcos. `over: true` sube una línea entre marcos, `over: false` mantiene una línea que apunta bajo ellos. En una doble página, un conector entre marcos de las dos páginas cruza el lomo y se corta allí como el resto de la decoración; en una página de derecha a izquierda, `start` y `end` siguen el flujo en espejo.
+**Renderizado.** Los conectores se generan como vectores puros en canvas, PDF, visor HTML y EPUB de maquetación fija (salen como artefacto en PDF etiquetado y se omiten en EPUB fluido junto con el resto de la decoración). Los conectores con extremo `anchor` se pintan automáticamente por encima de los marcos; los demás quedan debajo salvo que fuerces `over: true` u `over: false`. En dobles páginas atraviesan el lomo dividiéndose en la bisectriz igual que la decoración, y en páginas RTL `start`/`end` reflejan el sentido de lectura.
 
 ```ts
 frames: [
@@ -926,11 +939,11 @@ decoration: { elements: [
 ] },
 ```
 
-**Comprobaciones.** Un extremo cuyo `to` no corresponde a nada es `frameAnchorUnknown` (en `…/from/to` o en `…/to/<k>/to`) y se deja fuera; `[*]` solo es válido en `to` y sobre un marco repetido. Un `anchor` que no tiene ninguna imagen del marco es `labelAnchorUnknown`, con el id del conector. Una palabra que no está entre las opciones de `routing`, `startCap`, `endCap` o `side`, y un `at` fuera de 0 a 1, son `unknownConfigValue`. Un `opacity` que no es un número de 0 a 1 también es `unknownConfigValue` (un número fuera del intervalo se ajusta a él).
+**Validación.** Un `to` inexistente emite `frameAnchorUnknown` (señalando `…/from/to` o `…/to/<k>/to`) y descarta ese extremo; `[*]` solo es válido en `to` sobre un marco de rejilla repetida. Un `anchor` ausente en las imágenes del marco lanza `labelAnchorUnknown` con el id del conector. Cualquier palabra desconocida en `routing`, `startCap`, `endCap` o `side`, un `at` fuera de 0–1 o un `opacity` fuera de 0–1 (que se ajusta al rango) producen `unknownConfigValue`.
 
 ## Aspectos de marco
 
-Una rejilla de tarjetas con foto cuyas pastillas solo cambian de color, o una página de recuadros en una docena de tonos, conserva un solo estilo de recuadro y una sola plantilla: los colores van en `frameLooks`, una lista de aspectos con nombre, y el Markdown indica uno en cada trozo que lo lleva. Desde postext 1.50.
+Cuando una rejilla de tarjetas solo cambia el color de su pastilla o una página usa una docena de tonos distintos sobre la misma forma de caja, no hace falta duplicar estilos ni plantillas. Desde postext 1.50, `frameLooks` guarda una colección de variaciones cromáticas con nombre que luego aplicas en el Markdown bloque a bloque:
 
 ```ts
 frameLooks: [
@@ -950,29 +963,29 @@ frameLooks: [
   <tbody>
     <tr>
       <td><code>id</code></td>
-      <td>Obligatorio. La palabra que un trozo escribe en <code>look="…"</code>. Si dos aspectos comparten id, se usa el primero.</td>
+      <td>Obligatorio. Identificador que escribes en el atributo <code>look="…"</code> del bloque. Si dos entradas repiten <code>id</code>, prevalece la primera.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
-      <td>Solo se muestra en el Sandbox.</td>
+      <td>Nombre legible que solo se muestra en el Sandbox.</td>
     </tr>
     <tr>
       <td>Los campos del <code>look</code> de un marco</td>
-      <td><code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code>, <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>body.letterSpacing</code>, <code>label.color</code>, <code>label.background</code>, <code>label.rule.color</code>, con los nombres y el anidamiento del <code>look</code> del marco (véase <a href="#marcos">Marcos</a>). Un <code>background</code> activa además el relleno del estilo; el color de una pestaña solo cuenta si el estilo tiene pestaña.</td>
+      <td>Admite las mismas claves y anidamiento que el <code>look</code> de un marco (véase <a href="#marcos">Marcos</a>): <code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code>, <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>body.letterSpacing</code>, <code>label.color</code>, <code>label.background</code> y <code>label.rule.color</code>. Definir <code>background</code> activa el fondo del estilo; los colores de <code>label</code> solo tienen efecto si el estilo posee pestaña.</td>
     </tr>
   </tbody>
 </table>
 
-- **Dónde se aplica.** Un trozo `:::frame{slot="…" look="<id>"}` lleva el aspecto. En una rejilla, el trozo principal del elemento y el `:::frame` anidado de un miembro indican cada uno el suyo (véase [Páginas compuestas › Aspectos de marco](/es/docs/composed-pages#aspectos-de-marco)).
-- **Orden.** El aspecto se pone sobre el estilo de recuadro del marco y sobre el `look` propio del marco de la plantilla, clave a clave: un aspecto que solo fija el relleno conserva el color de texto de la plantilla. Solo afecta a ese trozo. Los marcos en los que sigue su texto (una cadena, una página añadida por continuación) también lo llevan.
-- **Paletas.** Un color vinculado a una entrada de la paleta sigue a la paleta como cualquier color de la configuración, así que una paleta de parte o el `palette` de una página lo recolorean.
-- **Comprobaciones.** Una entrada sin `id` se ignora (`unknownConfigValue`), y una clave que un aspecto no tiene es un `unknownConfigKey` a cualquier profundidad, con el nombre más parecido. Un trozo que indica un id que ninguna entrada tiene conserva los colores de su marco y da el aviso `lookUnknown`.
+- **Cómo se aplica:** añade `look="<id>"` a cualquier `:::frame{slot="…" look="<id>"}`. En una rejilla repetida, tanto la tarjeta principal como cualquier `:::frame` anidado pueden elegir su propio aspecto (véase [Páginas compuestas › Aspectos de marco](/es/docs/composed-pages#aspectos-de-marco)).
+- **Precedencia:** se fusiona clave a clave encima del estilo de recuadro y del `look` definido en la plantilla: si un aspecto solo cambia el fondo, el texto conserva el color de la plantilla. Afecta únicamente a ese bloque y se mantiene en los marcos o páginas por los que continúe su texto.
+- **Paletas:** cualquier color vinculado a `colorPalette` responde normalmente a las paletas de parte o de página.
+- **Validación:** una entrada sin `id` se ignora con `unknownConfigValue`, y cualquier clave desconocida en cualquier nivel emite `unknownConfigKey` con sugerencia. Si un bloque pide un `id` inexistente, conserva los colores del marco y avisa con `lookUnknown`.
 
-En el Sandbox los aspectos se editan en **Diseño › Recuadros › Aspectos de marco**, que además cuenta los trozos que indican cada uno, y el botón **Aspecto de marco** del editor escribe `look="…"` en el trozo donde está el cursor.
+En el Sandbox puedes gestionar estos aspectos desde **Diseño › Recuadros › Aspectos de marco** (donde también ves cuántos bloques usan cada uno), y el botón **Aspecto de marco** del editor inserta directamente `look="…"` en el bloque activo.
 
 ## Estilos de rótulo
 
-La propiedad `labelStyles` define, cada uno con su nombre, los aspectos de los rótulos que se ponen sobre una imagen: los mares y las ciudades de un mapa, las partes de un esquema. Un rótulo se sitúa en un ancla de la imagen (un punto con nombre guardado con el recurso, como los personajes de un cómic) y toma el estilo que indica el ancla o el propio rótulo. En el Sandbox se editan en **Diseño › Figuras y tablas › Estilos de rótulo** (desde postext 1.42). Al renombrar ahí un estilo se reescriben las anclas y las líneas `::label` que lo nombran (desde postext 1.43).
+La propiedad `labelStyles` define estilos tipográficos con nombre para los rótulos que se superponen sobre imágenes: mares y ciudades en un mapa, piezas en un diagrama técnico o leyendas gráficas. Cada rótulo se posiciona sobre un ancla guardada con el recurso (igual que las anclas de personajes en cómics) y adopta el estilo indicado en el ancla o en el propio rótulo. En el Sandbox se editan desde **Diseño › Figuras y tablas › Estilos de rótulo** (desde postext 1.42), y renombrar uno allí actualiza automáticamente las anclas y las directivas `::label` que lo usen (desde postext 1.43).
 
 ```ts
 labelStyles: [
@@ -996,25 +1009,25 @@ labelStyles: [
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatorio</td>
-      <td>El nombre que usan las anclas y los rótulos.</td>
+      <td>Identificador referenciado por las anclas y las líneas <code>::label</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>el id</td>
-      <td>El nombre que muestra el Sandbox.</td>
+      <td>Nombre legible que muestra el Sandbox.</td>
     </tr>
     <tr>
       <td><code>paragraphStyle</code></td>
       <td><code>string</code></td>
       <td>ninguno</td>
-      <td>Un estilo de párrafo del que el rótulo toma la letra; los campos de abajo lo sustituyen.</td>
+      <td>Estilo de párrafo base del que heredar tipografía; los campos explícitos siguientes lo sobrescriben.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
       <td><code>string</code>, <code>Dimension</code>, <code>number</code></td>
       <td>los del texto base</td>
-      <td>La letra del rótulo.</td>
+      <td>Familia, tamaño y peso del rótulo.</td>
     </tr>
     <tr>
       <td><code>fontStyle</code></td>
@@ -1026,82 +1039,82 @@ labelStyles: [
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el del texto base</td>
-      <td>El color de las letras.</td>
+      <td>Color del texto.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Mayúsculas, como las que ponen los mapas a mares y países.</td>
+      <td>Transformación a mayúsculas, habitual en cartografía para mares o países.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Espacio añadido entre letras, en ems.</td>
+      <td>Espaciado adicional entre letras, expresado en unidades <code>em</code>.</td>
     </tr>
     <tr>
       <td><code>halo</code></td>
       <td><code>&#123; color, width &#125;</code></td>
       <td>ninguno</td>
-      <td>Un contorno detrás de las letras, para que se lean sobre una imagen cargada.</td>
+      <td>Contorno exterior detrás de las letras para mantener el contraste sobre fondos detallados.</td>
     </tr>
     <tr>
       <td><code>background</code>, <code>padding</code></td>
       <td><code>ColorValue</code>, <code>Dimension</code></td>
       <td>ninguno</td>
-      <td>Una placa detrás del rótulo, y el espacio alrededor de su texto.</td>
+      <td>Fondo de placa detrás del rótulo y relleno alrededor del texto.</td>
     </tr>
     <tr>
       <td><code>minScale</code></td>
       <td><code>number</code></td>
       <td><code>0.85</code></td>
-      <td>Hasta qué tamaño se puede reducir un rótulo cuando no cabe en su ancho.</td>
+      <td>Escala mínima permitida si el rótulo necesita encogerse para encajar en su ancho asignado.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td>Escritura vertical para los rótulos de este estilo: caracteres de pie en celdas, uno bajo otro, columnas de derecha a izquierda, como se rotula un mapa chino o japonés. El <code>writingMode</code> propio de un ancla manda.</td>
+      <td>Con <code>'vertical-rl'</code> compone los rótulos en columnas verticales de derecha a izquierda, como en mapas chinos o japoneses. Si el ancla define su propio <code>writingMode</code>, prevalece el del ancla.</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code> deja los rótulos de este estilo fuera de la comprobación <code>labelOverlap</code>, para un mapa cuyos nombres se tocan en el original. El <code>overlap</code> propio de un ancla prevalece. Desde postext 1.42.</td>
+      <td>Con <code>'allow'</code> desactiva el aviso <code>labelOverlap</code> para este estilo (útil en mapas densos cuyos nombres se rozan deliberadamente). Prevalece el <code>overlap</code> del ancla. Desde postext 1.42.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'center' | 'end'</code></td>
       <td>según coloca la caja el ancla</td>
-      <td>Cómo se alinean dentro de su caja las líneas de un rótulo de varias líneas; <code>start</code> y <code>end</code> en la dirección del rótulo. Sin fijar, siguen el <code>align</code> del ancla (centradas por defecto); en una leyenda, <code>start</code>. Desde postext 1.48.</td>
+      <td>Alineación interna de las líneas en rótulos multilínea (<code>start</code> y <code>end</code> respetan la dirección de escritura). Sin valor, hereda la alineación del ancla (centrada por defecto, o <code>start</code> en leyendas). Desde postext 1.48.</td>
     </tr>
     <tr>
       <td><code>border</code>, <code>radius</code></td>
       <td><code>&#123; color, width &#125;</code>, <code>Dimension</code></td>
       <td>ninguno</td>
-      <td>Una línea alrededor de la placa del rótulo (su caja ampliada con <code>padding</code>), con <code>background</code> o sin él, y las esquinas redondeadas de la placa: la leyenda enmarcada de un mapa. Desde postext 1.48.</td>
+      <td>Traza un borde (con esquinas redondeadas opcionales) alrededor de la placa del rótulo (su caja más <code>padding</code>), con o sin <code>background</code>: ideal para recuadros de leyenda en mapas. Desde postext 1.48.</td>
     </tr>
     <tr>
       <td><code>kind</code></td>
       <td><code>'legend'</code></td>
       <td>ninguno</td>
-      <td>La leyenda de un mapa: cada línea del rótulo es una fila, y el símbolo (<code>:icon</code>) que abre la fila cuelga en una columna tan ancha como el más ancho de ellos, de modo que las palabras de todas las filas empiezan en el mismo borde. Una fila sin símbolo se deja como está. No se aplica a los rótulos verticales. Desde postext 1.48.</td>
+      <td>Modo leyenda de mapa: cada línea funciona como una fila donde el símbolo inicial (<code>:icon</code>) se alinea en una columna del ancho del símbolo mayor, dejando todas las etiquetas alineadas por el mismo borde izquierdo (las filas sin icono se dejan tal cual; no aplica a rótulos verticales). Desde postext 1.48.</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>&#123; color?, opacity?, width?, dash?, startCap?, endCap?, capSize?, routing? &#125;</code></td>
       <td>ninguno</td>
-      <td>El aspecto de las líneas de referencia de los rótulos de este estilo: la línea que va de la caja de un rótulo al punto de su ancla. Por defecto, el color del rótulo, un grosor de <code>0.75pt</code>, <code>endCap: 'dot'</code> en el punto, sin <code>startCap</code>, un <code>capSize</code> de tres veces el grosor y <code>routing</code> <code>'straight'</code> (o <code>'elbow'</code>: sale de la caja en ángulo recto y gira una vez hacia el punto). Un rótulo apartado de su punto (<code>labelAt</code>) con un estilo que tiene <code>leader</code> lleva una. Desde postext 1.48. <code>startCap</code> y <code>endCap</code> admiten las marcas del conector, <code>'ring'</code> y <code>'bar'</code> incluidas, y <code>opacity</code> (de 0 a 1) o un color con canal alfa vuelven translúcida la línea (desde postext 1.49).</td>
+      <td>Configura las líneas de llamada que unen un rótulo desplazado (<code>labelAt</code>) con el punto de su ancla (desde postext 1.48). Por defecto usa el color del rótulo, grosor <code>0.75pt</code>, <code>endCap: 'dot'</code> en el punto, sin <code>startCap</code>, <code>capSize</code> de 3 × grosor y <code>routing: 'straight'</code> (también admite <code>'elbow'</code>, que sale perpendicular de la caja y gira hacia el punto). Desde postext 1.49, <code>startCap</code> y <code>endCap</code> aceptan también <code>'ring'</code> y <code>'bar'</code>, y <code>opacity</code> (0–1) o un color con canal alfa permiten líneas semitransparentes.</td>
     </tr>
   </tbody>
 </table>
 
-Un rótulo sin estilo, o con un estilo que no fija la letra, toma la familia, el cuerpo, el grosor y el color del texto base. Las líneas de un rótulo de varias líneas van a 1,15 veces su cuerpo, o al interlineado del estilo de párrafo que toma prestado. Con `paragraphStyle`, el rótulo toma también la cursiva y las mayúsculas de ese estilo; `fontStyle: 'italic'` y `textTransform: 'uppercase'` las añaden a un estilo que no toma ninguno. Un estilo de rótulo que escribe `fontStyle: 'normal'` o `textTransform: 'none'` apaga la cursiva o las mayúsculas del estilo de párrafo que toma prestado (desde postext 1.40); si no lo escribe, valen las del estilo de párrafo. Un rótulo reducido para caber conserva su halo en proporción.
+Un rótulo sin estilo —o cuyo estilo omita datos de fuente— toma familia, cuerpo, grosor y color del texto base. En rótulos de varias líneas, el interlineado es 1,15 veces su tamaño (o el interlineado del `paragraphStyle` referenciado). Con `paragraphStyle`, el rótulo hereda también su cursiva y mayúsculas, aunque desde postext 1.40 puedes desactivarlas explícitamente escribiendo `fontStyle: 'normal'` o `textTransform: 'none'`. Cuando un rótulo se escala para caber, su `halo` se reduce en la misma proporción.
 
 ### Campos de rótulo de un anclaje
 
-Las anclas de una imagen (`Resource.anchors`, los puntos que usan los cómics para los personajes) admiten unos pocos campos opcionales para rótulos. Son fracciones de la imagen, así que valen en todos los idiomas y con cualquier recorte de la imagen. Los cómics los ignoran.
+Las anclas de un recurso (`Resource.anchors`, compartidas con los personajes de cómics) admiten propiedades opcionales pensadas específicamente para rótulos. Al expresarse como fracciones de la imagen (de 0 a 1), funcionan en cualquier idioma y bajo cualquier recorte. Los cómics simplemente ignoran estos campos.
 
 <table>
   <thead>
@@ -1117,68 +1130,68 @@ Las anclas de una imagen (`Resource.anchors`, los puntos que usan los cómics pa
       <td><code>width</code></td>
       <td><code>number</code></td>
       <td>el propio del rótulo</td>
-      <td>La medida del rótulo, como fracción del ancho de la imagen: un nombre largo se parte en dos líneas dentro de ella.</td>
+      <td>Anchura máxima del rótulo expresada como fracción del ancho de la imagen, para que los nombres largos se partan en varias líneas.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'start' | 'center' | 'end'</code></td>
       <td><code>'center'</code></td>
-      <td>Qué lado del rótulo queda en el punto del ancla.</td>
+      <td>Punto horizontal del rótulo que coincide con la coordenada del ancla.</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom'</code></td>
       <td><code>'middle'</code></td>
-      <td>Qué borde del rótulo queda a la altura del ancla.</td>
+      <td>Punto vertical del rótulo que coincide con la coordenada del ancla.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Grados, en el sentido de las agujas del reloj, alrededor del punto del ancla: el nombre de un río a lo largo de su curso.</td>
+      <td>Ángulo de rotación en grados (sentido horario) alrededor del ancla, útil para acompañar el cauce de un río o una cordillera.</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td>ninguno</td>
-      <td>Un id de <code>labelStyles</code>. Un rótulo que indica su propio estilo lo sustituye.</td>
+      <td>Identificador de <code>labelStyles</code> aplicado por defecto en esta ancla (un rótulo que indique su propio estilo tiene prioridad).</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td><code>'vertical-rl'</code> compone el rótulo en vertical, como se rotula un mapa chino o japonés o un lomo. Entonces su <code>width</code> es una fracción de la altura de la imagen, <code>align</code> corre a lo largo de la columna (<code>start</code> es el extremo superior) y <code>verticalAlign</code> a lo ancho de las columnas (<code>top</code> es la primera, la de la derecha).</td>
+      <td>Con <code>'vertical-rl'</code> compone el rótulo en vertical (mapas chinos o japoneses, lomos). En ese modo, <code>width</code> es una fracción de la altura de la imagen, <code>align</code> corre a lo largo de la columna (<code>start</code> arriba) y <code>verticalAlign</code> cruza las columnas (<code>top</code> es la primera, a la derecha).</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code> indica que el rótulo puesto en esta ancla puede tocar a sus vecinos, como lo imprime el original: no se avisa con <code>labelOverlap</code> de una pareja en la que esté. Prevalece sobre el <code>overlap</code> del estilo. Desde postext 1.42.</td>
+      <td>Con <code>'allow'</code> autoriza que este rótulo toque a sus vecinos sin disparar <code>labelOverlap</code>. Prevalece sobre el <code>overlap</code> del estilo. Desde postext 1.42.</td>
     </tr>
     <tr>
       <td><code>gutter</code></td>
       <td><code>'keep' | 'cross'</code></td>
       <td><code>'keep'</code></td>
-      <td>En una figura que cruza el lomo de una doble página, <code>'keep'</code> aparta el rótulo de la banda del lomo, hacia el lado donde está su punto; <code>'cross'</code> lo deja donde lo pone el punto, como pide un título a lo ancho de las dos páginas. Desde postext 1.43.</td>
+      <td>En figuras que cruzan el lomo de una doble página, <code>'keep'</code> aparta el rótulo de la zona del pliegue hacia el lado de su punto; <code>'cross'</code> lo deja tal cual (por ejemplo, un título sobre todo el mapa). Desde postext 1.43.</td>
     </tr>
     <tr>
       <td><code>labelAt</code></td>
       <td><code>&#123; x: number; y: number &#125;</code></td>
       <td>en el punto</td>
-      <td>Dónde queda el rótulo puesto en esta ancla, apartado de su punto, en fracciones de la imagen entera: un nombre en el mar con una línea hasta la isla que nombra. <code>align</code>, <code>verticalAlign</code> y <code>rotate</code> colocan el rótulo respecto a este punto; el punto propio del ancla sigue siendo donde terminan las líneas de referencia y los conectores. Desde postext 1.48.</td>
+      <td>Coordenadas alternativas donde dibujar el texto apartado de su punto exacto, en fracciones de la imagen (por ejemplo, el nombre sobre el mar con una línea señalando una isla). <code>align</code>, <code>verticalAlign</code> y <code>rotate</code> se aplican respecto a <code>labelAt</code>, mientras el punto original del ancla sigue siendo el destino de líneas de llamada y conectores. Desde postext 1.48.</td>
     </tr>
     <tr>
       <td><code>leader</code></td>
       <td><code>boolean | LeaderStyle</code></td>
       <td>véase abajo</td>
-      <td>Una línea desde la caja del rótulo hasta el punto del ancla. <code>true</code> la dibuja con el aspecto <code>leader</code> del estilo de rótulo, un objeto cambia ese aspecto campo a campo, y <code>false</code> no dibuja ninguna. Sin fijar, un rótulo apartado de su punto lleva una cuando su estilo tiene <code>leader</code>. Prevalece el atributo <code>leader</code> de un <code>::label</code>. Desde postext 1.48.</td>
+      <td>Controla la línea de llamada entre la caja del rótulo y el punto del ancla: <code>true</code> usa el estilo <code>leader</code> del estilo de rótulo, un objeto lo sobrescribe campo a campo y <code>false</code> la desactiva. Si se omite, aparece automáticamente en rótulos con <code>labelAt</code> cuyo estilo defina <code>leader</code>. El atributo <code>leader</code> de <code>::label</code> tiene prioridad. Desde postext 1.48.</td>
     </tr>
   </tbody>
 </table>
 
-`start` y `end` siguen la dirección del rótulo: en un rótulo árabe, `start` es su borde derecho. Un ancla que comparten las ediciones de izquierda a derecha y de derecha a izquierda de un mismo mapa funciona mejor con el rótulo centrado encima o debajo del punto. Un rótulo con `width` se corta entre palabras; una palabra más ancha que la medida reduce todo el rótulo, hasta el `minScale` de su estilo. Cómo se dibujan los rótulos se explica en [Páginas compuestas](/es/docs/composed-pages).
+Recuerda que `start` y `end` respetan siempre la dirección del texto del rótulo (en árabe, `start` es el borde derecho). Si compartes el mismo mapa entre ediciones LTR y RTL, lo más limpio es centrar el rótulo encima o debajo del punto. Cuando defines `width`, los saltos se producen entre palabras; si una sola palabra supera ese ancho, todo el rótulo se encoge hasta `minScale`. Para la sintaxis de uso, consulta [Páginas compuestas](/es/docs/composed-pages).
 
-Una línea de referencia sale del rótulo por el lado de su caja (su placa o, si no, sus líneas) que mira al punto a través del hueco más ancho, desde la mitad de ese lado, así que la línea nunca atraviesa las palabras del rótulo, tampoco en un rótulo girado. Un punto bajo la caja del rótulo, o una línea más corta que su marca final, no dibuja nada. Las líneas de referencia se pintan bajo los rótulos, con la imagen, en todas las salidas que dibujan rótulos, y siguen a la imagen cuando se recorta, se escala, se refleja o se compone a doble página.
+Las líneas de llamada parten siempre del punto medio del lado de la caja del rótulo (o de su placa) que ofrece el hueco más despejado hacia el ancla, evitando atravesar nunca el texto incluso en rótulos rotados. Si el punto queda oculto bajo la propia caja o demasiado cerca del remate final, la línea se omite. Se dibujan bajo los rótulos junto con la imagen en todas las salidas compatibles y acompañan cualquier recorte, escala, reflejo o salto de doble página:
 
 ```ts
 anchors: [
@@ -1189,9 +1202,9 @@ anchors: [
 
 ## Avisos de las plantillas de página
 
-En el resto de la configuración, el motor ignora una clave que no conoce. Las plantillas de página y los estilos de rótulo, en cambio, se comprueban, y cada problema es un aviso de configuración en `postext check` y en el panel Revisión del Sandbox. El campo `path` de estos avisos es un puntero JSON al campo que falla: `/pageTemplates/3/frames/2/style`, `/pageTemplates/0/variants/recto/frames/1/next`, `/resources/4/anchors/0/style`. Cuando el campo es heredado, el puntero indica la plantilla que lo escribió. Un aviso sobre un id o un nombre que no existe propone además el más parecido de los que sí existen.
+Mientras que otras secciones de la configuración simplemente ignoran claves desconocidas, `pageTemplates`, `frameLooks` y `labelStyles` pasan una validación estricta cuyos avisos aparecen en `postext check` y en el panel **Revisión** del Sandbox. Cada aviso incluye un puntero JSON en `path` que señala el campo exacto (como `/pageTemplates/3/frames/2/style`, `/pageTemplates/0/variants/recto/frames/1/next` o `/resources/4/anchors/0/style`) —si el error proviene de una plantilla heredada, apunta a la plantilla origen— y propone el identificador más parecido cuando detecta una errata.
 
-Una clave mal escrita de una plantilla, un marco, un grupo, una rejilla, `fit`, `overflow`, una variante o un estilo de rótulo es un `unknownConfigKey`; una palabra fuera de las opciones de un ajuste (`area`, `verticalAlign`, `exclude`, `wrap`, `takes`, `kind`, `align`, `writingMode`, `direction`, `fontStyle`, `textTransform`, `overlap`, `rowAlign`, el `routing`, las marcas y el `side` de un conector, y las marcas y el `routing` de una línea de referencia) es un `unknownConfigValue`, y el ajuste conserva su valor por defecto. Una plantilla sin `id`, o un marco o un grupo sin `name`, se ignora con un `unknownConfigValue` en ese campo. Los aspectos de marco (`frameLooks`) se comprueban igual: un aspecto sin `id` se ignora, y una clave que el `look` de un marco no tiene es un `unknownConfigKey`.
+A nivel general, cualquier clave desconocida en una plantilla, marco, grupo, rejilla, `fit`, `overflow`, variante, `frameLooks` o `labelStyles` genera `unknownConfigKey`. Cualquier valor fuera del catálogo admitido (`area`, `verticalAlign`, `exclude`, `wrap`, `takes`, `kind`, `align`, `writingMode`, `direction`, `fontStyle`, `textTransform`, `overlap`, `rowAlign`, o el `routing`, remates y `side` de conectores y líneas de llamada) genera `unknownConfigValue` y revierte al valor por defecto. Asimismo, una plantilla o aspecto sin `id`, o un marco o grupo sin `name`, se descartan con `unknownConfigValue`.
 
 <table>
   <thead>
@@ -1204,72 +1217,72 @@ Una clave mal escrita de una plantilla, un marco, un grupo, una rejilla, `fit`, 
   <tbody>
     <tr>
       <td><code>templateDuplicate</code></td>
-      <td>Dos plantillas tienen el mismo <code>id</code>. Se usa la primera y la posterior se ignora.</td>
-      <td>Cambia el nombre de una de ellas, o borra la copia.</td>
+      <td>Dos plantillas comparten el mismo <code>id</code>; se usa la primera y se ignora la repetida.</td>
+      <td>Renombra una de las dos o elimina el duplicado.</td>
     </tr>
     <tr>
       <td><code>templateExtendsCycle</code></td>
-      <td>Siguiendo <code>extends</code> se vuelve a la misma plantilla (<code>a → b → a</code>). Todas las plantillas del ciclo, y todas las que extienden alguna de ellas, se descartan: ninguna página puede usarlas.</td>
-      <td>Quita el <code>extends</code> de una plantilla del ciclo.</td>
+      <td>La cadena de <code>extends</code> forma un bucle (<code>a → b → a</code>). Todas las plantillas del ciclo y las que hereden de ellas se descartan.</td>
+      <td>Elimina el <code>extends</code> en una de las plantillas para romper el ciclo.</td>
     </tr>
     <tr>
       <td><code>templateExtendsUnknown</code></td>
-      <td><code>extends</code> remite a un id que no tiene ninguna plantilla. La plantilla se usa sola, sin heredar nada.</td>
-      <td>Corrige el id (el aviso propone el más parecido), o añade la plantilla padre.</td>
+      <td><code>extends</code> apunta a un <code>id</code> inexistente; la plantilla se compila aislada sin herencia.</td>
+      <td>Corrige el <code>id</code> (el aviso sugiere el más cercano) o crea la plantilla padre.</td>
     </tr>
     <tr>
       <td><code>frameDuplicate</code></td>
-      <td>Dos marcos, o dos grupos, de una misma lista tienen el mismo <code>name</code>, o un grupo tiene el nombre de un marco. La entrada posterior se ignora; un anclaje a ese nombre usa el marco.</td>
-      <td>Da a cada marco y a cada grupo un nombre propio. Para cambiar un marco heredado, escribe una sola entrada con su nombre.</td>
+      <td>Hay dos marcos o dos grupos con el mismo <code>name</code> en una lista, o un grupo comparte nombre con un marco. Se ignora la segunda aparición (un anclaje a ese nombre apunta al marco).</td>
+      <td>Asigna un nombre único a cada marco y grupo. Para modificar un marco heredado basta una única entrada con su nombre.</td>
     </tr>
     <tr>
       <td><code>frameStyleUnknown</code></td>
-      <td>El <code>style</code> de un marco no corresponde a ningún estilo de recuadro. El marco se dibuja sin recuadro.</td>
-      <td>Corrige el id, o añade el estilo a <code>calloutStyles</code>.</td>
+      <td>El <code>style</code> de un marco no existe en <code>calloutStyles</code>; el marco se dibuja sin recuadro.</td>
+      <td>Corrige el identificador o declara ese estilo en <code>calloutStyles</code>.</td>
     </tr>
     <tr>
       <td><code>frameAnchorUnknown</code></td>
-      <td>Un marco, un grupo o un elemento de decoración está anclado a <code>'#name'</code> y la plantilla no tiene ningún marco, grupo ni elemento con ese nombre; o hay marcos y grupos anclados entre sí en un ciclo (también a través de un grupo sin anclaje propio, cuya caja es la de sus marcos). El anclaje se lee como <code>'container'</code>, el área. Un extremo de un conector que no corresponde a nada se notifica igual, y ese extremo se deja fuera.</td>
-      <td>Ancla a un marco o a un grupo que exista, o rompe el ciclo anclando uno de ellos al área.</td>
+      <td>Un marco, grupo o elemento de decoración se ancla a <code>'#name'</code> inexistente, o existe un ciclo de anclajes (incluso pasando por un grupo sin anclaje propio). El anclaje revierte a <code>'container'</code>. También se emite cuando falla un extremo de conector, que queda omitido.</td>
+      <td>Ancla a un marco o grupo existente, o rompe el ciclo anclando uno de ellos al área.</td>
     </tr>
     <tr>
       <td><code>frameMinMax</code></td>
-      <td>Un mínimo es mayor que su máximo (<code>minHeight 40mm &gt; maxHeight 30mm</code>), o un <code>width</code> o un <code>height</code> fijo queda fuera de ellos. Se impone el mínimo, un tamaño fijo se lleva dentro de los límites y <code>used</code> dice qué ocupa el marco. Las longitudes en unidades distintas se comparan a la resolución de la página, y los ems al cuerpo del texto base.</td>
-      <td>Haz que el mínimo no supere al máximo, o quita el límite que contradice el tamaño fijo.</td>
+      <td>Un mínimo supera a su máximo (<code>minHeight 40mm &gt; maxHeight 30mm</code>), o un <code>width</code>/<code>height</code> fijo queda fuera de esos límites. Prevalece el mínimo, el valor fijo se ajusta al intervalo y <code>used</code> indica la medida aplicada (las unidades se comparan a la resolución de página y los <code>em</code> sobre el cuerpo base).</td>
+      <td>Asegúrate de que el mínimo no supere al máximo o elimina el límite incompatible con el tamaño fijo.</td>
     </tr>
     <tr>
       <td><code>groupFrameUnknown</code></td>
-      <td>Los <code>frames</code> de un grupo incluyen un nombre que no es ningún marco de la plantilla (quizá lo quitó una plantilla hija o una variante). El grupo se lo salta.</td>
-      <td>Corrige el nombre, o quítalo de la lista.</td>
+      <td>Un grupo lista un nombre que no existe entre los marcos de la plantilla (por ejemplo, eliminado por una hija o variante). El grupo lo salta.</td>
+      <td>Corrige el nombre o elimínalo de <code>frames</code>.</td>
     </tr>
     <tr>
       <td><code>groupFrameTwice</code></td>
-      <td>Un marco figura en dos grupos, o dos veces en uno. Un marco pertenece a un solo grupo: la aparición posterior se salta.</td>
-      <td>Deja el marco en el grupo con el que se mueve.</td>
+      <td>Un mismo marco aparece en dos grupos o dos veces en el mismo. Como cada marco solo pertenece a un grupo, la segunda aparición se omite.</td>
+      <td>Deja el marco únicamente en el grupo que deba gobernar su posición.</td>
     </tr>
     <tr>
       <td><code>frameChainLoop</code></td>
-      <td>Unos marcos continúan unos en otros en un ciclo a través de <code>next</code> o de <code>overflow.continueIn: '#frame'</code> (<code>a → b → a</code>). El enlace que cierra el ciclo se descarta, así que la cadena termina en el marco anterior a él.</td>
-      <td>Termina la cadena en su último marco: quítale el <code>next</code>, o haz que continúe en la página siguiente.</td>
+      <td>Varios marcos se encadenan en bucle mediante <code>next</code> o <code>overflow.continueIn: '#frame'</code> (<code>a → b → a</code>). Se descarta el enlace que cierra el bucle.</td>
+      <td>Cierra la cadena en el último marco quitando su <code>next</code> o enviándolo a la página siguiente.</td>
     </tr>
     <tr>
       <td><code>overflowTargetUnknown</code></td>
-      <td>Un <code>next</code> no remite a ningún marco de la plantilla; un <code>overflow.continueIn</code> no remite a ningún marco (<code>'#x'</code>) ni a ninguna plantilla (<code>'template:x'</code>), o no tiene ninguna de las formas <code>'#frame'</code>, <code>'next-page'</code>, <code>'template:&lt;id&gt;'</code> y <code>'page:&lt;id&gt;'</code>; o <code>overflowTemplate</code> no remite a ninguna plantilla. El contenido que no cabe no continúa allí.</td>
-      <td>Corrige el nombre o el id, o escribe una de las cuatro formas.</td>
+      <td>Un <code>next</code> apunta a un marco inexistente, <code>overflow.continueIn</code> no corresponde a ningún marco/plantilla ni sigue una de las cuatro formas válidas (<code>'#frame'</code>, <code>'next-page'</code>, <code>'template:&lt;id&gt;'</code>, <code>'page:&lt;id&gt;'</code>), o <code>overflowTemplate</code> no existe. El texto sobrante no continúa.</td>
+      <td>Corrige el identificador o usa una de las cuatro sintaxis admitidas.</td>
     </tr>
     <tr>
       <td><code>labelStyleUnknown</code></td>
-      <td>Un ancla de una imagen remite a un <code>style</code> que no existe en <code>labelStyles</code>. El aviso indica el recurso. Los rótulos de esa ancla toman el aspecto por defecto.</td>
-      <td>Corrige el id del estilo en el ancla, o añade el estilo a <code>labelStyles</code>.</td>
+      <td>El campo <code>style</code> de un ancla apunta a un identificador ausente en <code>labelStyles</code> (el aviso indica el recurso). El rótulo usa el aspecto predeterminado.</td>
+      <td>Corrige el <code>id</code> en el ancla o añade ese estilo a <code>labelStyles</code>.</td>
     </tr>
   </tbody>
 </table>
 
-La versión de la configuración es la 16 desde que existen los conectores (postext 1.48); las plantillas de página la habían llevado a la 15. Los paquetes escritos antes se siguen cargando sin cambios: nada de lo que dice una configuración anterior cambia de significado, y un lector anterior a los conectores deja fuera los elementos de decoración que no conoce, con un `unknownConfigValue`.
+El esquema de configuración alcanzó la versión 16 con la llegada de los conectores en postext 1.48 (las plantillas de página lo habían subido antes a la 15). La retrocompatibilidad es total: los proyectos antiguos cargan sin cambios, y un lector anterior a los conectores simplemente omite los elementos nuevos que desconoce emitiendo `unknownConfigValue`.
 
 ### Avisos de solapamiento, repetición y módulos
 
-Estos avisos vienen de la maquetación o del Markdown de la página, no solo de la plantilla, así que indican una página. Aparecen en `postext check` (`--json` incluye sus campos como `data`), en el panel Revisión del Sandbox y en los `contentWarnings` del documento. Desde postext 1.48, y `lookUnknown` desde postext 1.50.
+A diferencia de los anteriores, estos avisos nacen al cruzar la plantilla con el Markdown real durante la maquetación, por lo que señalan la página concreta afectada. Se muestran en `postext check` (en formato `--json` sus detalles viajan en `data`), en el panel **Revisión** del Sandbox y en `contentWarnings` del documento (desde postext 1.48, y `lookUnknown` desde postext 1.50).
 
 <table>
   <thead>
@@ -1282,45 +1295,45 @@ Estos avisos vienen de la maquetación o del Markdown de la página, no solo de 
   <tbody>
     <tr>
       <td><code>frameCovered</code></td>
-      <td>Tinta de un marco (sus líneas, su pestaña o su título, sus imágenes) queda debajo de otro marco pintado encima: una <code>layer</code> más alta, o la misma capa pero más adelante en el orden de la plantilla. Un marco tapa donde es opaco: su fondo, su pestaña, sus imágenes, sus líneas; un contorno solo no tapa nada, y las palabras sobre una imagen no se notifican. Un aviso por pareja, con el marco que tapa (<code>coveredBy</code>), la superficie oculta (<code>overlapMm2</code>) y las primeras palabras o la imagen tapadas. Véase <a href="/es/docs/composed-pages#framecovered">Páginas compuestas › frameCovered</a>.</td>
-      <td>Aplica una propuesta: la <code>layer</code> del marco que tapa por debajo de la del tapado, <code>exclude: 'push'</code> en él para que el texto lo rodee, o un <code>move</code> calculado sobre la página. Cuando el solapamiento es buscado (un dibujo sobre el texto), pon <code>overlap: 'allow'</code> en cualquiera de los dos marcos.</td>
+      <td>Contenido visible de un marco (texto, título, pestaña o imágenes) queda tapado por otro marco en una <code>layer</code> superior o posterior en el orden de plantilla. Solo cuentan las zonas opacas (fondo, pestaña, imágenes o líneas; un borde vacío no tapa y el texto sobre una imagen no avisa). Se emite un aviso por pareja con el marco causante (<code>coveredBy</code>), la superficie cubierta (<code>overlapMm2</code>) y un extracto del contenido tapado. Véase <a href="/es/docs/composed-pages#framecovered">Páginas compuestas › frameCovered</a>.</td>
+      <td>Aplica una de las propuestas: bajar la <code>layer</code> del marco superior, activar <code>exclude: 'push'</code> para que el texto lo rodee o moverlo con <code>move</code>. Si la superposición es deliberada, añade <code>overlap: 'allow'</code> a cualquiera de los dos marcos.</td>
     </tr>
     <tr>
       <td><code>frameOutsideArea</code></td>
-      <td>Un marco se sale de lo que lo contiene: su texto pasa del corte, su fondo o sus imágenes pasan del sangrado, o cualquier parte de él pasa del marco o del grupo dentro del que está anclado (un anclaje de nueve puntos sobre <code>'#name'</code> cuyo punto cae dentro de esa caja). <code>past</code> dice de cuál, y <code>excessMm</code>, cuánto. Véase <a href="/es/docs/composed-pages#frameoutsidearea">Páginas compuestas › frameOutsideArea</a>.</td>
-      <td>Aplica una propuesta: un <code>maxHeight</code> para el marco, un <code>minHeight</code> para el marco dentro del que está anclado, <code>overflow.continueIn: 'next-page'</code> con una altura menor, o un <code>move</code>. Una insignia que cuelga a propósito de su tarjeta lleva <code>overlap: 'allow'</code>.</td>
+      <td>Un marco rebasa sus límites: su texto pasa del corte, su fondo o imágenes superan el sangrado, o alguna parte se sale del marco o grupo donde está anclado interiormente. Informa del límite rebasado (<code>past</code>) y la medida sobrante (<code>excessMm</code>). Véase <a href="/es/docs/composed-pages#frameoutsidearea">Páginas compuestas › frameOutsideArea</a>.</td>
+      <td>Usa una de las propuestas: definir <code>maxHeight</code> en el marco, subir <code>minHeight</code> del contenedor, continuar con <code>overflow.continueIn: 'next-page'</code> o recolocarlo con <code>move</code>. Si una insignia sobresale a propósito, marca <code>overlap: 'allow'</code>.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>Una rejilla que repite un juego de marcos admite <code>repeat.max</code> elementos y la página le da más. Uno por cada elemento de más, en su <code>slot="…"</code>: el elemento va al marco de flujo (<code>flowFrame</code>), o detrás de la página.</td>
-      <td>Sube <code>max</code>, quítalo o pasa los elementos sobrantes a otra página.</td>
+      <td>Una rejilla repetible tiene límite <code>repeat.max</code> y la página envía más elementos. Cada elemento sobrante genera un aviso en su <code>slot="…"</code> y se desvía al marco de flujo (<code>flowFrame</code>) o detrás de la página.</td>
+      <td>Amplía o elimina <code>max</code>, o reparte los elementos extra en otra página.</td>
     </tr>
     <tr>
       <td><code>lookUnknown</code></td>
-      <td>Un trozo <code>:::frame</code> escribe <code>look="…"</code> con un id que ninguna entrada de <code>frameLooks</code> tiene (véase <a href="#aspectos-de-marco">Aspectos de marco</a>). El marco conserva su estilo y los colores de su plantilla. Señala el valor del atributo e indica el id más parecido (<code>suggestion</code>).</td>
-      <td>Corrige el id en el trozo, o añade a <code>frameLooks</code> un aspecto con ese id.</td>
+      <td>Un bloque <code>:::frame</code> usa <code>look="…"</code> con un identificador inexistente en <code>frameLooks</code> (véase <a href="#aspectos-de-marco">Aspectos de marco</a>). Se mantienen los colores de la plantilla y el aviso sugiere el id más cercano (<code>suggestion</code>).</td>
+      <td>Corrige el identificador en el bloque o créalo en <code>frameLooks</code>.</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td>Un <code>:::module&#123;template="…"&#125;</code> que la página no coloca: el id no corresponde a ninguna plantilla (<code>reason: 'unknown'</code>), corresponde a una plantilla que no es un módulo (<code>'notModule'</code>), o la plantilla de la página no tiene grupo de módulos (<code>'noGroup'</code>). Su contenido va al marco de flujo.</td>
-      <td>Corrige el id, da a la plantilla <code>role: 'module'</code> o añade a la plantilla de la página un grupo con <code>modules: true</code>.</td>
+      <td>Un bloque <code>:::module&#123;template="…"&#125;</code> no pudo ubicarse porque el id no existe (<code>reason: 'unknown'</code>), apunta a una plantilla normal en vez de a un módulo (<code>'notModule'</code>) o la plantilla de página carece de grupo de módulos (<code>'noGroup'</code>). Su contenido cae al marco de flujo.</td>
+      <td>Corrige el id, añade <code>role: 'module'</code> a la plantilla o agrega un grupo con <code>modules: true</code> a la página.</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>Un bloque de página indica una plantilla de módulo. Un módulo se coloca en el grupo de módulos de una página, nunca como página: el contenido del bloque se compone en el flujo, como con una plantilla desconocida.</td>
-      <td>Indica una plantilla de página en el bloque, y pon el módulo dentro de él como <code>:::module</code>.</td>
+      <td>Un bloque <code>::::page</code> intenta usar directamente una plantilla de módulo. Los módulos solo viven dentro de un grupo de módulos, así que el contenido se vierte al flujo general.</td>
+      <td>Indica una plantilla de página en <code>::::page</code> e inserta el módulo dentro mediante <code>:::module</code>.</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td>Un <code>:::module</code> dentro de otro módulo. No está admitido: sus bloques pasan a ser del módulo exterior.</td>
-      <td>Cierra antes el módulo exterior, o dibuja el bloque interior como marcos del módulo exterior.</td>
+      <td>Se escribió un <code>:::module</code> dentro de otro módulo. Al no estar admitido, sus bloques se incorporan al módulo exterior.</td>
+      <td>Cierra antes el módulo exterior o diseña el bloque interno como marcos propios del módulo exterior.</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>El <code>name="…"</code> de un módulo ya lo usa otro módulo de la página (<code>reason: 'taken'</code>) o contiene un espacio, <code>.</code>, <code>#</code>, <code>[</code> o <code>]</code> (<code>'invalid'</code>). El módulo se llama en su lugar <code>used</code> (<code>&lt;template&gt;[n]</code>), y sus marcos se nombran con ese nombre.</td>
-      <td>Da a cada módulo de la página un nombre propio, hecho de letras, cifras y guiones.</td>
+      <td>El atributo <code>name="…"</code> de un módulo está repetido en la página (<code>reason: 'taken'</code>) o contiene caracteres prohibidos como espacios, <code>.</code>, <code>#</code>, <code>[</code> o <code>]</code> (<code>'invalid'</code>). Se renombra automáticamente al valor indicado en <code>used</code> (<code>&lt;template&gt;[n]</code>).</td>
+      <td>Elige un nombre único por página usando solo letras, cifras y guiones.</td>
     </tr>
   </tbody>
 </table>
 
-**`connectorDropped` (registro de recomposición).** Un conector cuyo extremo está en un marco que la página no muestra (plegado, opcional y vacío, una tarjeta más allá de los elementos de la página, un punto de la imagen que su marco recorta) deja ese extremo fuera. No es un aviso: el [registro de recomposición](/es/docs/composed-pages#registro-de-recomposición) de la página lo anota, «connector ramas left out izq (not on the page)», de modo que una página a la que le falta una rama se distingue de una dibujada como estaba previsto. Para conservar el extremo, da contenido a ese marco, o haz que el conector vaya a los marcos que tiene la página.
+**`connectorDropped` (registro de recomposición).** Cuando un conector omite un extremo porque su marco no existe en la página actual (opcional y vacío, plegado, tarjeta sobrante o ancla recortada), no se lanza un aviso formal, sino que queda anotado en el [registro de recomposición](/es/docs/composed-pages#registro-de-recomposición) —por ejemplo, «connector ramas left out izq (not on the page)»— para que distingas fácilmente una rama omitida de una página completa. Si deseas conservar esa línea, aporta contenido al marco faltante o apunta el conector a marcos presentes en la página.

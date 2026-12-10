@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configurazione: intestazioni e piè di pagina',
   sidebarTitle: 'Intestazioni e piè di pagina',
-  description: 'Che cosa si stampa in cima e in fondo a ogni pagina: testi con segnaposto, filetti, riquadri, immagini e tracciati vettoriali, diversi per le pagine pari e dispari; e dove si colloca ogni elemento',
+  description: 'Cosa stampare in testa e in coda a ogni pagina: testi con segnaposto, filetti, riquadri, immagini e tracciati vettoriali, differenziati tra pagine pari e dispari e posizionati con il modello unificato di ancoraggio.',
   lang: 'it',
   lastUpdated: '2026-11-10',
   readingTime: '32 min',
   order: 6,
   parent: 'configuration',
-  plainSummary: "Questa pagina riguarda ciò che viene stampato in alto e in basso su ogni pagina. Un’intestazione o un piè di pagina può contenere il numero di pagina, il titolo del libro o del capitolo, una linea, un riquadro o una piccola immagine. Le pagine di sinistra e di destra possono mostrare cose diverse. Ogni elemento può stare a sinistra, al centro o a destra, oppure nel margine accanto al testo. Intestazione e piè di pagina stanno dentro i margini, quindi non rimpiccioliscono mai l’area del testo.",
+  plainSummary: "Questa pagina spiega tutto ciò che compare in testa e in coda a ogni pagina: testi con segnaposto dinamici, filetti, riquadri, immagini e tracciati vettoriali. Puoi differenziare le pagine pari da quelle dispari e controllare dove ogni elemento si colloca, a sinistra, al centro, a destra o lungo il margine esterno. Intestazioni e piè di pagina vivono dentro i margini esistenti della pagina, senza mai rubare spazio alla gabbia del testo. Scoprirai anche come sfruttare gli stessi mattoni grafici per testatine verticali, capilettera, testi puntinati da ripassare e aperture di capitolo. Infine, il modello di collocazione unificato ti permette di ancorare gli elementi al foglio, all’abbondanza o l’uno rispetto all’altro senza calcolare coordinate a mano.",
 };
 
 # Configurazione: intestazioni e piè di pagina
@@ -17,20 +17,26 @@ export const metadata = {
 
 ## Intestazioni e piè di pagina
 
-Le proprietà `header` e `footer` controllano gli spazi di intestazione e piè di pagina di ogni pagina. Intestazioni e piè di pagina si disegnano **dentro i margini esistenti della pagina**: non riservano spazio aggiuntivo e non riducono l’area del contenuto.
+Le proprietà `header` e `footer` governano le fasce di intestazione e piè di pagina di tutto il documento. A differenza del testo corrente, questi elementi si disegnano **all’interno dei margini esistenti**: non riservano spazio aggiuntivo e non restringono mai la gabbia del testo.
 
-**Area del contenitore.** Un elemento ancorato a `'container'` si colloca nella fascia di margine tra il testo e il bordo di rifilo, per tutta la larghezza dell’area del contenuto. Il contenitore dell’intestazione va dal **bordo superiore di rifilo** fino alla sommità del testo; quello del piè di pagina dalla base del testo fino al **bordo inferiore di rifilo**. Quindi le ancore `top-*` dell’intestazione e `bottom-*` del piè di pagina misurano dal bordo di rifilo, mentre le ancore `bottom-*` dell’intestazione e `top-*` del piè di pagina misurano dal bordo del testo. Il contenitore non comprende mai l’abbondanza né la fascia dei segni di taglio, quindi un’intestazione o un piè di pagina cade nella stessa posizione sulla pagina rifilata sia con `page.cutLines` attivo sia disattivato. Per andare oltre la larghezza dell’area del contenuto, o nell’abbondanza, ancora l’elemento a `'page'` (il formato rifilato) o a `'bleed'`.
+<Illustration name="HeadersFootersZones" data='{"title":"Zone di intestazione e piè di pagina su pagine pari e dispari","desc":"Le pagine pari mostrano il numero a sinistra e il titolo del libro; le dispari mostrano il capitolo e il numero sul bordo esterno.","caption":"Intestazioni e piè di pagina si adattano automaticamente a pagine pari, dispari e aperture di capitolo.","evenPage":"Pagina pari (sinistra)","oddPage":"Pagina dispari (destra)","headerZone":"Piè di pagina · {section}","footerZone":"Piè di pagina · {date}","bookTitle":"Titolo del libro","chapterTitle":"{chapter}","leftFolio":"{page}","rightFolio":"{page}","bodyArea":"Gabbia di testo principale"}' />
 
-Gli spazi usano il modello unificato degli **spazi della grafica**: ogni elemento ha un `placement` con un `anchor` (al contenitore o a un altro elemento tramite `#id`), un `offset` facoltativo e una `size` facoltativa. I vecchi campi piatti `align`, `marginFromBody`, `marginFromEdge` e `width: 'full'` sono ancora accettati in ingresso e vengono convertiti automaticamente nella nuova forma; la descrizione equivalente nella nuova forma è documentata più sotto.
+**Come funziona l’area del contenitore.** Ogni elemento ancorato a `'container'` si muove nella fascia di margine compresa tra il blocco del testo e il bordo di rifilo, estesa per l’intera larghezza della gabbia:
+- nell’intestazione, il contenitore va dal **bordo superiore di rifilo** fino alla testa del testo;
+- nel piè di pagina, va dal piede del testo fino al **bordo inferiore di rifilo**.
 
-Ogni spazio contiene un elenco di elementi **text**, **rule**, **box**, **image** e **path** (la decorazione di una pagina composta accetta anche i **connettori**, vedi [Configurazione › Pagine composte](/it/docs/configuration-composed-pages#connettori)). L’ordine dell’array è l’ordine di disegno (il primo elemento si disegna per primo, l’ultimo sopra tutti). Questo vale indipendentemente dagli ancoraggi: un elemento può ancorarsi a uno elencato dopo di lui (`anchor.to: '#ttl'`), così un riquadro di sfondo può venire per primo ed essere comunque posizionato rispetto al testo che gli sta davanti.
+Di conseguenza, le ancore `top-*` dell’intestazione e `bottom-*` del piè di pagina misurano la distanza dal bordo di rifilo, mentre le ancore `bottom-*` dell’intestazione e `top-*` del piè di pagina partono dal bordo della gabbia del testo. Poiché il contenitore esclude sempre sia l’abbondanza sia la fascia dei segni di taglio, testatine e numeri di pagina cadono nello stesso punto del foglio rifilato sia con `page.cutLines` attivo sia disattivato. Quando vuoi spingerti oltre la giustezza del testo o fino al vivo, ti basta ancorare l’elemento a `'page'` (il formato rifilato) oppure a `'bleed'`.
 
-**Valori predefiniti incorporati.** Quando `header` o `footer` è `undefined`, postext applica un valore predefinito incorporato ragionevole invece di uno spazio vuoto:
+Tutti questi spazi condividono il modello unificato degli **spazi della grafica**: ogni elemento dichiara un `placement` composto da un `anchor` (riferito al contenitore o a un altro elemento tramite `#id`), un `offset` facoltativo e una `size` facoltativa. I vecchi campi piatti `align`, `marginFromBody`, `marginFromEdge` e `width: 'full'` restano comunque supportati in ingresso e vengono convertiti automaticamente nella nuova sintassi (trovi i dettagli più avanti).
 
-- **Intestazione predefinita:** `{title}` allineato a destra sulle pagine dispari, `{chapterTitle}` allineato a sinistra sulle pagine pari e un filetto a tutta larghezza, tutto nel colore principale della tavolozza, Open Sans 8pt/600, `marginFromBody` `16pt` (testo) / `13pt` (filetto).
-- **Piè di pagina predefinito:** `{pageNumber}` centrato su ogni pagina nel colore principale della tavolozza, Open Sans 8pt/600, `marginFromBody` `16pt`.
+All’interno di ciascuno spazio puoi combinare cinque tipi di elementi — **text**, **rule**, **box**, **image** e **path** (mentre la decorazione delle pagine composte accetta anche i **connettori**: vedi [Configurazione › Pagine composte](/it/docs/configuration-composed-pages#connettori)). L’ordine dell’array determina la sequenza di disegno: il primo elemento si stampa sul fondo e l’ultimo sopra tutti gli altri. Questa pila è del tutto indipendente dagli ancoraggi: puoi tranquillamente posizionare un elemento rispetto a uno che compare dopo di lui (`anchor.to: '#ttl'`), così da tenere per esempio un riquadro di sfondo sotto il testo a cui si aggancia.
 
-Per rinunciare ai valori predefiniti incorporati, imposta `header: { elements: [] }` (o `footer: { elements: [] }`). Un array `elements` vuoto ed esplicito viene conservato come «nessun elemento»: solo `undefined` attiva i valori predefiniti.
+**Valori predefiniti incorporati.** Se lasci `header` o `footer` su `undefined`, Postext applica un’impostazione predefinita pronta per la stampa anziché lasciare le fasce vuote:
+
+- **Intestazione predefinita:** `{title}` allineato a destra sulle pagine dispari, `{chapterTitle}` allineato a sinistra sulle pagine pari e un filetto a tutta giustezza, tutti nel colore principale della tavolozza, Open Sans 8 pt peso 600, `marginFromBody` `16 pt` per il testo e `13 pt` per il filetto.
+- **Piè di pagina predefinito:** `{pageNumber}` centrato su ogni pagina nel colore principale della tavolozza, Open Sans 8 pt peso 600, `marginFromBody` `16 pt`.
+
+Se vuoi rinunciare a questi elementi automatici e ottenere fasce vuote, imposta `header: { elements: [] }` (o `footer: { elements: [] }`). Un array `elements` esplicitamente vuoto indica infatti «nessun elemento», mentre solo `undefined` attiva i valori predefiniti.
 
 <table>
   <thead>
@@ -53,9 +59,9 @@ Per rinunciare ai valori predefiniti incorporati, imposta `header: { elements: [
 
 ### Elementi di testo
 
-Gli elementi di testo disegnano una stringa modello sostituendo i segnaposto. I segnaposto usano la sintassi `{name}`; `{{` e `}}` producono parentesi graffe letterali.
+Gli elementi di testo compongono una stringa modello risolvendo i segnaposto racchiusi tra parentesi graffe (`{name}`); per stampare una parentesi graffa letterale scrivi `{{` o `}}`.
 
-I valori predefiniti della tabella qui sotto sono quelli di un elemento di testo che aggiungi tu. L’intestazione e il piè di pagina incorporati descritti più sopra in **Valori predefiniti incorporati** sono elementi già pronti con valori propri (Open Sans 8pt/600 nel colore principale della tavolozza), non i valori predefiniti dell’elemento.
+Fai attenzione a una distinzione importante: i valori predefiniti nella tabella qui sotto si applicano agli elementi di testo che crei tu. L’intestazione e il piè di pagina automatici descritti in **Valori predefiniti incorporati** sono invece elementi preconfigurati con un proprio stile (Open Sans 8 pt/600 nel colore principale della tavolozza), non i valori di base del tipo `text`.
 
 <table>
   <thead>
@@ -71,61 +77,61 @@ I valori predefiniti della tabella qui sotto sono quelli di un elemento di testo
       <td><code>kind</code></td>
       <td><code>'text'</code></td>
       <td>—</td>
-      <td>Discriminante.</td>
+      <td>Discriminante del tipo di elemento.</td>
     </tr>
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Id stabile, unico all’interno dello spazio. Gli altri elementi vi si ancorano con <code>anchor.to: '#id'</code>. La Sandbox ne assegna uno alla creazione.</td>
+      <td>Identificativo stabile, univoco nello spazio, a cui altri elementi possono ancorarsi con <code>anchor.to: '#id'</code>. La Sandbox ne genera uno automaticamente alla creazione.</td>
     </tr>
     <tr>
       <td><code>content</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Stringa modello. Supporta i segnaposto elencati più sotto, più <code>{'{attr.<key>}'}</code>, un attributo scritto sulla riga del titolo H1 del capitolo corrente (<code># Title {'{author="I. Zango"}'}</code>). Un attributo mancante si risolve in una stringa vuota senza avviso. Un a capo, o i due caratteri <code>\n</code> scritti nel modello o nel valore di un attributo, inizia sempre una nuova riga, qualunque sia l’<code>overflow</code>. Il testo che un segnaposto copia dal documento (un titolo, un campo del front matter) si stampa come è scritto: lì solo un vero a capo, come un’interruzione nel titolo, inizia una nuova riga.</td>
+      <td>Stringa modello. Accetta i segnaposto elencati più sotto e <code>{'{attr.<key>}'}</code>, che legge un attributo dichiarato sulla riga H1 del capitolo corrente (<code># Title {'{author="I. Zango"}'}</code>); un attributo assente diventa una stringa vuota senza avvisi. Un a capo reale o la sequenza <code>\n</code> nel modello (o nel valore dell’attributo) inizia sempre una nuova riga, qualunque sia <code>overflow</code>. Il testo prelevato dal documento tramite segnaposto (un titolo o un campo del front matter) mantiene invece la propria scrittura: lì soltanto una vera interruzione di riga manda a capo.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'left' | 'center' | 'right' | 'justify' | 'start' | 'end'</code></td>
       <td><code>'center'</code></td>
-      <td>Allineamento orizzontale delle righe dentro il riquadro dell’elemento. <code>'justify'</code> allarga gli spazi tra parole di ogni riga spezzata tranne l’ultima di ciascun paragrafo, così la riga riempie il riquadro; le righe accanto a un capolettera riempiono lo spazio accanto a esso. Con <code>hyphenate</code>, anche una parola che non entra nel resto di una riga giustificata viene divisa in sillabe per riempirla. L’ultima riga di un paragrafo, una riga senza spazi da allargare e un testo che non va a capo si compongono allineati a sinistra. Il testo giustificato si impagina paragrafo per paragrafo, quindi le righe vuote tra i paragrafi contano come una. Il canvas e il PDF collocano ogni parola dove l’ha messa l’impaginazione; l’HTML allarga gli spazi con <code>word-spacing</code>. <code>'start'</code> e <code>'end'</code> seguono la <code>direction</code> del testo: la destra e la sinistra di un testo da destra a sinistra. <code>'left'</code> e <code>'right'</code> sono i lati del riquadro stesso; in una grafica impaginata nel flusso di una pagina da destra a sinistra (una fascia di apertura, la grafica di un titolo) il flusso è speculare, quindi sono il suo inizio e la sua fine, come nel testo.</td>
+      <td>Allineamento orizzontale delle righe nel riquadro dell’elemento. <code>'justify'</code> distribuisce gli spazi tra le parole di ogni riga spezzata (esclusa l’ultima di ciascun paragrafo) per riempire la giustezza, adattandosi anche allo spazio accanto a un capolettera; se <code>hyphenate</code> è attivo, sillaba anche le parole che non entrano nella riga giustificata. L’ultima riga di un paragrafo, una riga priva di spazi e un testo che non va a capo restano allineati a sinistra. La giustificazione lavora paragrafo per paragrafo, quindi eventuali righe vuote intermedie fanno capo a sé; canvas e PDF collocano ogni parola alle coordinate calcolate dall’impaginatore, mentre l’HTML regola <code>word-spacing</code>. <code>'start'</code> ed <code>'end'</code> seguono la <code>direction</code> del testo (destra e sinistra nei testi da destra a sinistra). <code>'left'</code> e <code>'right'</code> indicano i lati fisici del riquadro, ma in una grafica inserita nel flusso di una pagina da destra a sinistra (come un’apertura o il disegno di un titolo) il flusso è speculare e coincidono quindi con inizio e fine.</td>
     </tr>
     <tr>
       <td><code>direction</code></td>
       <td><code>'ltr' | 'rtl' | 'auto'</code></td>
       <td>quella del documento</td>
-      <td>Direzione di base del testo: dove vanno i suoi caratteri neutri, l’ordine delle sue sequenze in una riga e i lati che <code>'start'</code> e <code>'end'</code> indicano. <code>'auto'</code> legge la prima lettera forte del testo risolto e ricade sulla <a href="/it/docs/configuration-language#direzione-del-testo"><code>direction</code></a> del documento. Le sequenze arabe ed ebraiche si leggono da destra a sinistra qualunque sia la base. Un testo che contiene una lettera araba non riceve mai spaziatura tra lettere (<code>letterSpacing</code> viene ignorato per tutto il testo) e le sue parole non vengono mai divise quando va a capo o viene troncato; una parola più larga del riquadro deborda e viene segnalata come <code>unbreakableWordOverflow</code>.</td>
+      <td>Direzione di base del testo: governa i caratteri neutri, l’ordine delle sequenze sulla riga e il significato di <code>'start'</code> ed <code>'end'</code>. Con <code>'auto'</code>, il motore rileva la prima lettera con direzionalità forte e, in assenza, ripiega sulla <a href="/it/docs/configuration-language#direzione-del-testo"><code>direction</code></a> del documento. Le sequenze arabe ed ebraiche restano comunque da destra a sinistra indipendentemente dalla base. Se un testo contiene almeno una lettera araba, <code>letterSpacing</code> viene ignorato sull’intero elemento e le parole non vengono mai spezzate nell’a capo o nel troncamento: una parola più larga del riquadro deborda generando l’avviso <code>unbreakableWordOverflow</code>.</td>
     </tr>
     <tr>
       <td><code>parity</code></td>
       <td><code>'all' | 'odd' | 'even'</code></td>
       <td><code>'all'</code></td>
-      <td>Su quali pagine compare l’elemento (parità del numero di pagina: la pagina 1 è dispari).</td>
+      <td>Filtra la comparsa dell’elemento in base alla parità del numero di pagina (la pagina 1 è dispari).</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td><code>'all' | 'body' | 'opener' | 'part' | 'blank' | 'comic' | 'composed' | 'plate'</code></td>
       <td><code>'all'</code></td>
-      <td>Su quali <em>ruoli</em> di pagina compare l’elemento, in combinazione con <code>parity</code>. Dopo la collocazione ogni pagina viene classificata come <code>'blank'</code> (riempimento di parità o di separazione, o nessun contenuto), <code>'part'</code> (una pagina di parte), <code>'opener'</code> (il suo primo blocco è un titolo il cui livello occupa tutta la pagina o forza un’interruzione di pagina prima di sé: la prima pagina di un capitolo), <code>'comic'</code> (una pagina di fumetto, <code>:::page</code>), <code>'composed'</code> (una pagina composta, o il <code>role</code> indicato dal suo modello) o <code>'body'</code> (tutto il resto). <code>pages: 'body'</code> nasconde una testatina sulle aperture di capitolo; <code>pages: 'opener'</code> mostra un numero di pagina solo lì. Una pagina che una tavola copre fino al taglio o all'abbondanza (<code>placement.plate: 'trim' | 'bleed'</code>) è <code>'plate'</code>: vi si disegna solo un elemento il cui <code>pages</code> nomina quel ruolo, non quelli con <code>'all'</code>.</td>
+      <td>Filtra l’elemento per <em>ruolo</em> di pagina, combinandosi con <code>parity</code>. A impaginazione avvenuta, ogni pagina riceve uno di questi ruoli: <code>'blank'</code> (bianco di parità, separatore o pagina priva di contenuto), <code>'part'</code> (pagina di parte), <code>'opener'</code> (pagina il cui primo blocco è un titolo che occupa l’intera pagina o forza un’interruzione prima di sé, come l’apertura di un capitolo), <code>'comic'</code> (tavola a fumetti, <code>:::page</code>), <code>'composed'</code> (pagina composta, oppure il <code>role</code> dichiarato dal suo modello) o <code>'body'</code> (tutte le altre). Con <code>pages: 'body'</code> nascondi la testatina sulle aperture di capitolo; con <code>pages: 'opener'</code> mostri il folio solo lì. Le pagine occupate al vivo da una tavola (<code>placement.plate: 'trim' | 'bleed'</code>) assumono il ruolo <code>'plate'</code>: vi si disegnano soltanto gli elementi che nominano esplicitamente <code>'plate'</code>, escludendo persino quelli con <code>'all'</code>.</td>
     </tr>
     <tr>
       <td><code>when</code>, <code>unless</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Testatine e decorazione di un modello di pagina: disegna l’elemento solo in una pagina composta il cui blocco imposta quell’attributo (<code>when</code>), o lo toglie da quella pagina (<code>unless</code>). Li accettano tutti i tipi di elemento. Vedi <a href="/it/docs/configuration-composed-pages#disegnato-quando-la-pagina-lo-dice">Disegnato quando la pagina lo dice</a>. Da postext 1.50.</td>
+      <td>Controlla testatine e decorazioni di un modello di pagina composta: <code>when</code> mostra l’elemento solo quando il blocco di pagina imposta quell’attributo, mentre <code>unless</code> lo sopprime su quella pagina. Valido per tutti i tipi di elemento. Vedi <a href="/it/docs/configuration-composed-pages#disegnato-quando-la-pagina-lo-dice">Disegnato quando la pagina lo dice</a>. Da postext 1.50.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'EB Garamond'</code></td>
-      <td>Famiglia di caratteri.</td>
+      <td>Famiglia tipografica dell’elemento.</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>quelle del font</td>
-      <td>Le cifre dell’elemento: numeri di pagina in <code>'oldstyle'</code> accanto a un testo in cifre elzeviriane. L’elemento nomina una propria famiglia, quindi le cifre del corpo del testo non gli arrivano. Vedi [Stili delle cifre](/it/docs/configuration-fonts-colors-viewers#stili-delle-cifre).</td>
+      <td>Stile delle cifre per l’elemento, ad esempio numeri di pagina in <code>'oldstyle'</code> per armonizzarli con un testo in cifre elzeviriane. Poiché l’elemento dichiara un proprio font, non eredita lo stile delle cifre del corpo del testo. Vedi [Stili delle cifre](/it/docs/configuration-fonts-colors-viewers#stili-delle-cifre).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -143,7 +149,7 @@ I valori predefiniti della tabella qui sotto sono quelli di un elemento di testo
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Disegna il testo in corsivo.</td>
+      <td>Compone il testo in corsivo.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -154,110 +160,110 @@ I valori predefiniti della tabella qui sotto sono quelli di un elemento di testo
     <tr>
       <td><code>overflow</code></td>
       <td><code>'wrap' | 'ellipsis-start' | 'ellipsis-middle' | 'ellipsis-end' | 'clip'</code></td>
-      <td><code>'wrap'</code> nella grafica dei titoli, delle parti e dei riquadri, altrimenti <code>'ellipsis-end'</code></td>
-      <td>Come il motore tratta il testo che supera la larghezza disponibile dell’elemento. <code>'wrap'</code> divide la riga in più righe; le varianti con puntini di sospensione tengono ogni riga su una sola riga e la troncano con <code>…</code> all’inizio, al centro o alla fine; <code>'clip'</code> taglia di netto sul riquadro di delimitazione dell’elemento senza inserire alcun carattere. Gli a capo del contenuto valgono in ogni modalità: le modalità con puntini e con taglio troncano o tagliano ogni riga per conto suo. Un elemento che omette <code>overflow</code> prende il valore predefinito del suo spazio: nella grafica di un titolo (<code>advancedDesign.slot</code>), in una pagina di parte (<code>parts.design</code>, <code>parts.versoDesign</code>) o nel <a href="/it/docs/configuration-callouts#progetti-grafici-nei-riquadri">progetto grafico di un riquadro</a> (<code>calloutStyles[].design</code>) va a capo; in una testatina, in un numero di pagina o in una riga di parte dell’indice (<code>toc.parts.design</code>, una riga di altezza fissa) termina con <code>…</code>. Imposta <code>'wrap'</code> su una testatina che può occupare più righe (un indirizzo), o i puntini su un occhiello che deve restare su una riga in un’apertura. Una riga troncata dai puntini, o tagliata con inchiostro oltre il riquadro, viene segnalata come avviso di contenuto <code>designTextTruncated</code>, una volta per elemento e pagina (una testatina o un numero di pagina, una volta per elemento e capitolo). Una configurazione salvata prima di postext 1.24 (<code>configVersion</code> 9 o precedente) viene letta con <code>'ellipsis-end'</code> su ogni testo di titolo e di parte che non ne imposta uno, così le sue pagine non si spostano. Un testo con un <code>dropCap</code> va a capo qualunque sia il valore di questo campo; con <code>'clip'</code> le sue righe vengono comunque tagliate al bordo di un riquadro di altezza fissa. <code>'ellipsis-end'</code> e <code>'ellipsis-start'</code> tagliano al confine di una parola (<em>The history of…</em>, non <em>The history of th…</em>) e nessuno spazio o punteggiatura di collegamento (virgola, due punti, trattino, barra, parentesi di apertura) tocca i puntini. Una parola viene tagliata dove serve solo quando il confine, tolta quella punteggiatura, conserverebbe meno della metà di ciò che entra: una sola parola lunga, o un URL (<em>http://exampl…</em>, non <em>http…</em>). Uno spazio non separabile o un trattino non separabile (U+2011, come in <em>MS‑DOS</em>) non è un confine di parola; <code>'ellipsis-middle'</code> taglia ovunque ma elimina gli spazi accanto ai puntini. Fino a postext 1.4 ogni modalità tagliava all’ultimo carattere che entrava, spazi compresi.</td>
+      <td><code>'wrap'</code> nella grafica di titoli, parti e riquadri; altrove <code>'ellipsis-end'</code></td>
+      <td>Gestione del testo che supera la larghezza disponibile. <code>'wrap'</code> manda a capo su più righe; le tre opzioni con puntini mantengono una sola riga troncando con <code>…</code> all’inizio, al centro o alla fine; <code>'clip'</code> rifila di netto sul bordo del riquadro senza inserire ellissi. Eventuali a capo espliciti nel contenuto restano validi in ogni modalità: troncamento e taglio operano allora riga per riga. Se ometti <code>overflow</code>, erediti il comportamento tipico dello spazio: i titoli (<code>advancedDesign.slot</code>), le pagine di parte (<code>parts.design</code>, <code>parts.versoDesign</code>) e la <a href="/it/docs/configuration-callouts#progetti-grafici-nei-riquadri">grafica dei riquadri</a> (<code>calloutStyles[].design</code>) vanno a capo, mentre testatine, numeri di pagina e righe di parte nell’indice (<code>toc.parts.design</code>, a riga fissa) troncano con <code>…</code>. Imposta <code>'wrap'</code> su una testatina destinata a più righe (come un indirizzo) o i puntini su un occhiello che deve restare compatto. Ogni riga troncata o tagliata con perdita di testo genera l’avviso <code>designTextTruncated</code> (una volta per elemento e pagina, o una volta per capitolo per testatine e numeri di pagina). I file salvati prima di postext 1.24 (<code>configVersion</code> 9 o inferiore) usano <code>'ellipsis-end'</code> sui testi di titoli e parti privi di valore esplicito per non alterarne l’impaginazione. La presenza di un <code>dropCap</code> forza sempre l’a capo, sebbene <code>'clip'</code> continui a tagliare al bordo di un riquadro ad altezza fissa. <code>'ellipsis-end'</code> ed <code>'ellipsis-start'</code> tagliano al confine di parola (<em>The history of…</em> anziché <em>The history of th…</em>) evitando spazi o punteggiatura attaccati ai puntini (virgole, due punti, trattini, barre, parentesi aperte), e spezzano una parola solo quando il taglio pulito lascerebbe meno della metà dello spazio occupato, come per un URL (<em>http://exampl…</em>). Spazi e trattini non separabili (U+2011, come in <em>MS‑DOS</em>) non valgono come stacco di parola; <code>'ellipsis-middle'</code> taglia in qualunque punto eliminando gli spazi vicini ai puntini. Fino a postext 1.4 ogni modalità tagliava all’ultimo carattere utile, spazi compresi.</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom'</code></td>
       <td><code>'middle'</code></td>
-      <td>Dove sta il testo dentro un riquadro più alto delle sue righe: un <code>placement.size.height</code> fisso, o un riquadro allungato da un vicino ancorato. Quando le righe sono più alte del riquadro (un grande numerale in un riquadro di altezza fissa, un <code>lineHeight</code> stretto), debordano dal lato che l’allineamento lascia libero, come fa l’allineamento flex dei CSS: <code>'bottom'</code> tiene il piede dell’ultimo riquadro di riga sul piede del riquadro e deborda in alto, <code>'middle'</code> deborda in misura uguale alle due estremità, <code>'top'</code> al piede. Fino a postext 1.4 queste righe pendevano sempre dall’alto, qualunque fosse l’allineamento. Un <code>dropCap</code> si sposta con le sue righe (fino a postext 1.4 restava in cima a un riquadro in cui <code>'middle'</code> o <code>'bottom'</code> le spostavano in basso).</td>
+      <td>Allineamento verticale quando il riquadro è più alto delle righe (per un <code>placement.size.height</code> fisso o per l’estensione dovuta a un elemento ancorato). Se invece le righe superano l’altezza del riquadro — ad esempio un numero gigante in un box fisso o con <code>lineHeight</code> molto stretto — debordano dal lato opposto all’allineamento, come nel flexbox CSS: <code>'bottom'</code> ancora il piede dell’ultima riga al fondo e lascia debordare in alto, <code>'middle'</code> ripartisce l’eccedenza sopra e sotto e <code>'top'</code> deborda in basso. Fino a postext 1.4 il testo pendeva sempre dall’alto a prescindere dall’allineamento, e un <code>dropCap</code> rimaneva inchiodato in cima anche quando <code>'middle'</code> o <code>'bottom'</code> spostavano le righe verso il basso.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number | Dimension</code></td>
       <td><code>1.2</code></td>
-      <td>Interlinea delle righe dell’elemento. Un numero è un multiplo di <code>fontSize</code>. È accettata anche una <code>Dimension</code>, come si scrive ogni altra interlinea della configurazione: <code>em</code> / <code>rem</code> è lo stesso multiplo, e una lunghezza assoluta (<code>pt</code>, <code>mm</code>, <code>px</code>…) è la distanza tra le linee di base: <code>{"{ value: 15.5, unit: 'pt' }"}</code> imposta un’interlinea di 15,5 pt qualunque sia il corpo. Qualsiasi altro valore (zero, un numero negativo, una dimensione malformata) prende il valore predefinito. Fino a postext 1.4 una <code>Dimension</code> qui rendeva impossibile misurare l’altezza della grafica: un’apertura allora non riservava alcuno spazio, nemmeno il suo <code>minHeight</code>, e il testo scorreva sotto il titolo.</td>
+      <td>Interlinea dell’elemento. Un numero semplice funge da multiplo di <code>fontSize</code>, ma puoi usare anche una <code>Dimension</code>: <code>em</code> e <code>rem</code> equivalgono al multiplo, mentre le unità assolute (<code>pt</code>, <code>mm</code>, <code>px</code>…) fissano la distanza esatta tra le linee di base, ad esempio <code>{"{ value: 15.5, unit: 'pt' }"}</code> per 15,5 pt indipendentemente dal corpo. Valori nulli, negativi o malformati ricadono sul valore predefinito. Fino a postext 1.4 una <code>Dimension</code> impediva il calcolo dell’altezza della grafica, facendo scorrere il corpo del testo sopra l’apertura senza rispettare nemmeno <code>minHeight</code>.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Spaziatura tra le lettere (tracking): spazio aggiuntivo avanzato dopo ogni carattere, spazi compresi, esattamente come fa il <code>letter-spacing</code> dei CSS. Le larghezze misurate crescono di conseguenza, così un riquadro a larghezza automatica resta aderente. Non cambia mai i glifi: le legature del carattere restano nel canvas, nell’HTML, nell’EPUB e nel PDF (fino a postext 1.27 canvas e HTML le eliminavano dal testo grafico spaziato, che risultava più largo di quanto misurato). Una sequenza ebraica riceve la spaziatura come il testo latino; solo un testo con lettere arabe no. La spaziatura dopo l’ultimo carattere di una riga è esclusa dal suo allineamento e da un riquadro a larghezza automatica, così un titolo spaziato e centrato è centrato sulle sue lettere, uno allineato a destra termina sul bordo e l’ultima lettera di una riga giustificata raggiunge il bordo (fino a postext 1.4 stavano mezza unità di spaziatura, o una intera, più a sinistra, e un elemento ancorato alla destra di uno spaziato stava un’unità di spaziatura più lontano). Un valore negativo stringe le lettere (un titolo da display a 36 pt prende spesso <code>&#123; value: -0.3, unit: 'pt' &#125;</code>) e le larghezze si riducono allo stesso modo; canvas, HTML e PDF lo disegnano allo stesso modo (fino a postext 1.4 un valore negativo veniva impostato a <code>0</code>, senza avviso).</td>
+      <td>Spaziatura tra i caratteri (tracking): aggiunge spazio dopo ogni glifo, spazi inclusi, esattamente come il <code>letter-spacing</code> CSS. Poiché le larghezze misurate tengono conto della spaziatura, un riquadro a larghezza automatica aderisce sempre al testo senza spezzare le legature del font in canvas, HTML, EPUB e PDF (fino a postext 1.27 canvas e HTML disattivavano le legature nei testi spaziati falsando la misura). Funziona anche sull’ebraico, mentre è ignorata nei testi con lettere arabe. Lo spazio dopo l’ultimo carattere della riga viene escluso dall’allineamento e dal calcolo di larghezza automatica: così un titolo spaziato centrato risulta perfettamente in asse, uno allineato a destra tocca il margine e una riga giustificata arriva al bordo senza scarti (fino a postext 1.4 rimaneva uno sfasamento verso sinistra e gli elementi ancorati a destra si staccavano). I valori negativi avvicinano le lettere — frequenti nei grandi titoli display, ad esempio <code>&#123; value: -0.3, unit: 'pt' &#125;</code> — riducendo la larghezza su tutti i backend (fino a postext 1.4 venivano azzerati silenziosamente).</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Trasformazione di maiuscole e minuscole applicata al testo risolto, segnaposto compresi: il titolo di una parte composto in maiuscole nell’indice.</td>
+      <td>Trasforma il testo risolto, segnaposto inclusi: utile ad esempio per comporre in tutto maiuscolo il titolo di una parte nell’indice.</td>
     </tr>
     <tr>
       <td><code>box</code></td>
       <td><code>ElementBoxStyle</code></td>
       <td>—</td>
-      <td>Sfondo e bordo facoltativi disegnati dietro il testo: <code>backgroundColor</code>, <code>borderColor</code>, <code>borderWidth</code>, <code>borderRadius</code> e un <code>padding</code> per lato che allarga il riquadro oltre il testo (vedi <a href="#elementi-riquadro">Elementi riquadro</a> per i campi).</td>
+      <td>Sfondo e bordo opzionali dietro il testo: <code>backgroundColor</code>, <code>borderColor</code>, <code>borderWidth</code>, <code>borderRadius</code> e un <code>padding</code> per lato che amplia il riquadro attorno alle righe (vedi <a href="#elementi-riquadro">Elementi riquadro</a> per i dettagli).</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>&#123; lines, fontFamily, fontWeight, fontSize, color, gap &#125;</code></td>
       <td>—</td>
-      <td>Capolettera: la prima lettera composta in grande accanto alle prime <code>lines</code> righe (2 per impostazione predefinita), con carattere, peso e colore propri, a <code>gap</code> dal testo. La lettera poggia sulla linea di base dell’ultima riga che occupa, e <code>fontSize</code> vale per impostazione predefinita il corpo che porta la sua sommità al livello delle maiuscole della prima riga: il corpo del testo più <code>lines</code> − 1 interlinee, considerando le maiuscole pari a 0,72 del corpo di una lettera (un carattere le cui maiuscole sono molto più alte o più basse richiede un <code>fontSize</code> proprio). Un testo con capolettera va a capo qualunque sia il suo <code>overflow</code>; con <code>'clip'</code> le sue righe vengono comunque tagliate al bordo di un riquadro di altezza fissa. Un <code>color</code> collegato alla tavolozza segue le tavolozze delle parti e delle sezioni come il resto della grafica. Nella grafica di un titolo la lettera non riserva spazio sotto il testo: la parte del suo riquadro di riga sotto la linea di base non spinge in basso il testo. Una lettera che scende sotto la linea di base (una Q o una J in molti caratteri) può allora arrivare nello spazio sotto la grafica: dai al titolo un <code>marginBottom</code> per questo. Fino a postext 1.4 il corpo predefinito rendeva la lettera alta quanto tutti i riquadri di riga che occupa, quindi la sua sommità stava sopra la prima riga; un <code>overflow</code> diverso da <code>'wrap'</code> eliminava la lettera senza avviso; la tavolozza di una sezione o di una parte lasciava il suo colore invariato; e una lettera profonda quanto il testo accanto poteva spingere il testo una riga di griglia più in basso. Le configurazioni salvate in precedenza mantengono il corpo della 1.4, scritto come <code>fontSize</code> (vedi <a href="/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti">Pacchetti scritti da postext 1.4 o precedenti</a>). Un capolettera nel testo corrente si imposta invece dagli stili di paragrafo e di titolo (vedi <a href="/it/docs/configuration-text#capilettera">Capilettera</a>), con le altezze delle maiuscole misurate dai caratteri.</td>
+      <td>Capolettera: ingrandisce la prima lettera affiancandola alle prime <code>lines</code> righe (2 di base), con proprio font, peso, colore e distanza <code>gap</code> dal testo. La lettera poggia sulla linea di base dell’ultima riga coperta; per impostazione predefinita <code>fontSize</code> viene calcolato affinché la testa della lettera allinei con le maiuscole della prima riga (corpo del testo più <code>lines</code> − 1 interlinee, assumendo un’altezza delle maiuscole pari a 0,72 del corpo; font con maiuscole molto alte o basse possono richiedere un <code>fontSize</code> esplicito). Un testo con capolettera va sempre a capo a prescindere da <code>overflow</code> (anche se <code>'clip'</code> rifila comunque su un’altezza fissa), e un <code>color</code> legato alla tavolozza segue i cambi di parte e sezione. Nella grafica dei titoli, il capolettera non riserva spazio sotto l’ultima riga di testo: per lettere con tratti discendenti pronunciati (come Q o J) imposta un <code>marginBottom</code> adeguato. Fino a postext 1.4 il calcolo di base faceva sporgere il capolettera sopra la prima riga, un <code>overflow</code> diverso da <code>'wrap'</code> lo sopprimeva silenziosamente, i colori di tavolozza non si aggiornavano e i tratti discendenti potevano spingere il testo di una riga di griglia; i pacchetti salvati in precedenza conservano la resa 1.4 come <code>fontSize</code> esplicito (vedi <a href="/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti">Pacchetti scritti da postext 1.4 o precedenti</a>). Per i capilettera nel testo corrente vedi invece <a href="/it/docs/configuration-text#capilettera">Capilettera</a>.</td>
     </tr>
     <tr>
       <td><code>paragraphIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Rientro della prima riga di ogni paragrafo dopo il primo. Un a capo nel contenuto, o i due caratteri <code>\n</code> per il testo che viene dal valore di un attributo, separa i paragrafi; più a capo consecutivi contano come uno.</td>
+      <td>Rientro di prima riga applicato a tutti i paragrafi successivi al primo. Un a capo nel modello (o <code>\n</code> nel valore di un attributo) separa i paragrafi; più interruzioni consecutive equivalgono a una sola.</td>
     </tr>
     <tr>
       <td><code>hyphenate</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Quando è <code>true</code> e il testo va a capo (<code>overflow: 'wrap'</code>, o un <code>dropCap</code>, che va sempre a capo), le parole lunghe che deborderebbero ancora dopo un normale a capo vengono divise in sillabe (con la lingua di sillabazione attiva del documento) con un trattino morbido nel punto di divisione. In un testo giustificato (<code>align: 'justify'</code>) anche una parola che non entra nel resto di una riga viene divisa all’ultima sillaba che entra, per riempire la riga.</td>
+      <td>Se <code>true</code> e il testo va a capo (<code>overflow: 'wrap'</code> o presenza di <code>dropCap</code>), sillaba le parole lunghe che altrimenti deborderebbero usando la lingua di sillabazione del documento e inserendo un trattino morbido. Nei testi giustificati (<code>align: 'justify'</code>) divide anche le parole a fine riga all’ultima sillaba utile per ottenere una giustezza uniforme.</td>
     </tr>
     <tr>
       <td><code>inlineMarks</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Legge il testo risolto, valori dei segnaposto compresi, come Markdown in linea: <code>**bold**</code>, <code>*italic*</code>, <code>^superscript^</code>, <code>~subscript~</code>. Se disattivato, i marcatori si stampano come sono scritti. Nella grafica di un titolo, <code>{'{titleText}'}</code> mantiene allora le sequenze in grassetto, corsivo, apice e pedice del titolo stesso (<code>*Pneumocystis*</code>, <code>CO~2~</code>), con gli altri caratteri protetti in modo che si stampino come sono scritti (da postext 1.19). Vedi <a href="#segni-in-linea-e-contorni">Segni in linea e contorni</a>.</td>
+      <td>Interpreta il testo risultante — compresi i valori dei segnaposto — come Markdown in linea: <code>**bold**</code>, <code>*italic*</code>, <code>^superscript^</code>, <code>~subscript~</code>; se disattivato, i marcatori restano letterali. Nella grafica dei titoli, <code>{'{titleText}'}</code> conserva così grassetti, corsivi, apici e pedici originali del titolo (<code>*Pneumocystis*</code>, <code>CO~2~</code>) proteggendo gli altri simboli (da postext 1.19). Vedi <a href="#segni-in-linea-e-contorni">Segni in linea e contorni</a>.</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
       <td><code>&#123; width, color?, hollow? &#125;</code></td>
       <td>—</td>
-      <td>Contorno tracciato intorno alle lettere: <code>width</code> (una <code>Dimension</code>, centrata sui bordi dei glifi), <code>color</code> (predefinito: il colore del testo; un capolettera prende il proprio colore) e <code>hollow</code> (<code>true</code> disegna solo il contorno). Vedi <a href="#segni-in-linea-e-contorni">Segni in linea e contorni</a>.</td>
+      <td>Traccia un contorno attorno ai glifi: <code>width</code> (una <code>Dimension</code> centrata sul profilo della lettera), <code>color</code> (predefinito: il colore del testo; il capolettera mantiene il proprio) e <code>hollow</code> (<code>true</code> disegna solo il contorno vuoto). Vedi <a href="#segni-in-linea-e-contorni">Segni in linea e contorni</a>.</td>
     </tr>
     <tr>
       <td><code>dotted</code></td>
       <td><code>&#123; spacing?, size? &#125;</code></td>
       <td>—</td>
-      <td>Disegna le lettere come file di puntini lungo il centro dei loro tratti, perché un bambino le ripassi: <code>spacing</code> tra due puntini (predefinito <code>0.1em</code>) e <code>size</code> di un puntino (predefinito <code>0.05em</code>), entrambi relativi al corpo del testo. L’impaginazione non cambia. Non vale per un testo verticale. Vedi <a href="#segni-in-linea-e-contorni">Segni in linea e contorni</a>.</td>
+      <td>Trasforma le lettere in tracciati di puntini lungo l’asse centrale dei tratti, pensati per esercizi di pregrafismo: <code>spacing</code> regola il passo tra i punti (predefinito <code>0.1em</code>) e <code>size</code> il diametro (predefinito <code>0.05em</code>), entrambi proporzionali al corpo. Non altera l’ingombro né si applica ai testi verticali. Vedi <a href="#segni-in-linea-e-contorni">Segni in linea e contorni</a>.</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>&#123; gap?, count? &#125;</code></td>
       <td>—</td>
-      <td>Compone di nuovo un testo di una riga dopo sé stesso, a distanza <code>gap</code> (predefinito <code>1em</code>), tante volte intere quante ne entrano nel suo spazio, o al massimo <code>count</code> volte: una fila di copie di una parola da ripassare. Le copie formano una sola riga, allineata in blocco e iniziata dal lato da cui parte la direzione del testo. Un testo che va a capo, uno verticale o uno con capolettera si compone una volta sola.</td>
+      <td>Ripete un testo su una sola riga lungo il riquadro a distanza <code>gap</code> (predefinito <code>1em</code>), inserendo tante copie intere quante ne entrano nello spazio o fino a un massimo di <code>count</code>: perfetto per righe di esercizi di scrittura. Le copie scorrono come un unico blocco allineato al lato d’inizio del testo; testi su più righe, verticali o con capolettera ignorano la ripetizione.</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td><code>'vertical-rl'</code> compone il testo dall’alto in basso, le righe da destra a sinistra, i caratteri diritti: una testatina lungo il margine esterno, un titolo verticale accanto a un capitolo orizzontale. Vedi <a href="#elementi-di-testo-verticale">Elementi di testo verticale</a>.</td>
+      <td>Con <code>'vertical-rl'</code> compone il testo dall’alto in basso con colonne da destra verso sinistra e ideogrammi diritti: ideale per testatine lungo il taglio esterno o titoli verticali accanto a testo orizzontale. Vedi <a href="#elementi-di-testo-verticale">Elementi di testo verticale</a>.</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Solo per la grafica dei titoli e i progetti grafici dei riquadri: se l’elemento conta nell’altezza che il titolo riserva nel flusso del testo, o nell’altezza della banda del progetto grafico di un riquadro (<code>calloutStyles[].design</code>). <code>false</code> per le decorazioni che possono stare sotto il testo (un sigillo al piede della pagina, una cornice, una fascia laterale). Vedi <a href="/it/docs/configuration-headings#altezza-riservata">Altezza riservata</a>. La grafica di intestazioni, piè di pagina e parti lo ignora.</td>
+      <td>Valido solo per la grafica dei titoli e i progetti grafici dei riquadri (<code>calloutStyles[].design</code>): stabilisce se l’elemento entra nel calcolo dell’altezza riservata nel flusso del testo. Impostalo su <code>false</code> per elementi puramente decorativi che possono scorrere sotto il testo, come un sigillo al piede, una cornice o una fascia laterale (vedi <a href="/it/docs/configuration-headings#altezza-riservata">Altezza riservata</a>). Ignorato in intestazioni, piè di pagina e pagine di parte.</td>
     </tr>
     <tr>
       <td><code>marginFromBody</code></td>
       <td><code>Dimension</code></td>
       <td><code>6 pt</code></td>
-      <td>Distanza assoluta tra il bordo dell’elemento rivolto verso il testo e il bordo del testo. Indipendente dagli altri elementi. Convertito in <code>placement.offset.y</code>.</td>
+      <td>Distanza assoluta dal bordo del testo, indipendente dagli altri elementi. Viene convertita in <code>placement.offset.y</code>.</td>
     </tr>
     <tr>
       <td><code>marginFromEdge</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 pt</code></td>
-      <td>Rientro orizzontale dal bordo del contenuto a cui è allineato. Si applica solo quando <code>align</code> è <code>'left'</code> o <code>'right'</code>. Convertito in <code>placement.offset.x</code>.</td>
+      <td>Rientro orizzontale dal bordo della gabbia quando <code>align</code> è <code>'left'</code> o <code>'right'</code>. Viene convertito in <code>placement.offset.x</code>.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>derivato da <code>align</code> + <code>marginFromBody</code> + <code>marginFromEdge</code></td>
-      <td>Collocazione avanzata (vedi più sotto). Quando è impostato, ha la precedenza sui vecchi campi piatti.</td>
+      <td>Modello di collocazione completo (vedi più sotto). Quando è definito, prevale sui campi piatti tradizionali.</td>
     </tr>
   </tbody>
 </table>
@@ -265,23 +271,23 @@ I valori predefiniti della tabella qui sotto sono quelli di un elemento di testo
 Segnaposto disponibili:
 
 - `{pageNumber}`: numero della pagina corrente, a partire da 1.
-- `{totalPages}`: numero totale di pagine del documento. In un libro impaginato capitolo per capitolo (la Sandbox, `buildBundle`) ogni capitolo è un documento, quindi questo è il conteggio del capitolo stesso.
-- `{bookTotalPages}`: numero totale di pagine dell’intero libro: tutti i capitoli, pagine bianche comprese. Per un documento impaginato da solo è uguale a `{totalPages}`. Vedi [Numero di pagine del libro](#numero-di-pagine-del-libro) più sotto.
-- `{title}`, `{subtitle}`, `{author}`, `{publishDate}`: valori letti da `content.metadata`. I metadati sconosciuti o vuoti producono una stringa vuota (e generano un avviso nella Sandbox).
-- `{chapterTitle}`: testo dell’H1 più recente sulla pagina corrente o prima di essa. Un H1 il cui [stile di titolo](/it/docs/configuration-styles#stili-dei-titoli) imposta `runningChapter: false` (una tavola, una mappa) viene saltato.
-- `{chapterNumber}`: il numero di quel capitolo, cioè quello del suo H1 quando il livello o il suo stile di titolo ha un `numberingTemplate`, altrimenti il suo ordinale (`1`, `2`…). Vuoto per un capitolo senza numero.
-- `{chapterTitleAtTop}`, `{chapterNumberAtTop}`: titolo e numero del capitolo in vigore in cima alla pagina, che differiscono da `{chapterTitle}` e `{chapterNumber}` su una pagina dove un nuovo capitolo inizia sotto altro testo. Vedi [Il capitolo in cima alla pagina](#il-capitolo-in-cima-alla-pagina) più sotto.
-- `{partTitle}`, `{partNumber}`: titolo e numero della parte corrente (la pagina `:::part` più recente sulla pagina corrente o prima di essa; le pagine bianche di parità appena prima di una pagina di parte le appartengono già). Vuoti prima della prima parte.
-- `{firstMark.<key>}`, `{lastMark.<key>}`: la prima e l’ultima parola guida della pagina: un titolo di un livello (`h1`–`h6`) o una voce di uno stile di paragrafo. Vedi [Parole guida](#parole-guida-primo-e-ultimo-segno) più sotto.
+- `{totalPages}`: numero totale di pagine del documento. Nei libri impaginati un capitolo alla volta (come nella Sandbox o con `buildBundle`), ogni capitolo forma un documento a sé e questo segnaposto ne riporta le pagine.
+- `{bookTotalPages}`: numero totale di pagine dell’intero volume, sommando tutti i capitoli e le eventuali pagine bianche. In un documento singolo coincide con `{totalPages}`. Vedi [Numero di pagine del libro](#numero-di-pagine-del-libro) più sotto.
+- `{title}`, `{subtitle}`, `{author}`, `{publishDate}`: valori letti da `content.metadata`. Campi assenti o vuoti producono una stringa vuota (e un avviso nella Sandbox).
+- `{chapterTitle}`: testo del titolo H1 più recente incontrato sulla pagina corrente o prima di essa. I titoli H1 associati a uno [stile di titolo](/it/docs/configuration-styles#stili-dei-titoli) con `runningChapter: false` (come una tavola o una mappa) vengono ignorati.
+- `{chapterNumber}`: numero del capitolo corrente, formattato secondo il `numberingTemplate` del livello o dello stile di titolo, oppure come semplice ordinale (`1`, `2`…). Resta vuoto per i capitoli privi di numerazione.
+- `{chapterTitleAtTop}`, `{chapterNumberAtTop}`: titolo e numero del capitolo attivo all’inizio della pagina; si distinguono da `{chapterTitle}` e `{chapterNumber}` quando un nuovo capitolo comincia a metà o verso il piede di una pagina già occupata dal capitolo precedente. Vedi [Il capitolo in cima alla pagina](#il-capitolo-in-cima-alla-pagina) più sotto.
+- `{partTitle}`, `{partNumber}`: titolo e numero della parte corrente (l’ultima pagina `:::part` incontrata fin lì; le pagine bianche di parità che precedono immediatamente una pagina di parte appartengono già a quella parte). Vuoti prima della prima parte.
+- `{firstMark.<key>}`, `{lastMark.<key>}`: prima e ultima parola guida della pagina, estratta da un livello di titolo (`h1`–`h6`) o da uno stile di paragrafo. Vedi [Parole guida](#parole-guida-primo-e-ultimo-segno) più sotto.
 
 #### Numero di pagine del libro
 
-`{bookTotalPages}` stampa il numero di pagine dell’intero libro, il conteggio che un lettore vede in «pagina 12 di 348». Conta le pagine fisiche, bianche comprese, come `{totalPages}`, ma su tutti i capitoli:
+`{bookTotalPages}` restituisce il conteggio complessivo delle pagine del libro, quello che il lettore legge in diciture come «pagina 12 di 348». Include tutte le pagine fisiche, bianche comprese, esattamente come `{totalPages}`, ma esteso all’intero volume:
 
-- **Un documento impaginato da solo** (`buildDocument` senza `continuation`) è l’intero libro: `{bookTotalPages}` è uguale a `{totalPages}`.
-- **`buildBundle`** impagina il libro, somma le pagine di tutti i capitoli e lo impagina ancora una volta con quel totale, così ogni capitolo stampa lo stesso numero. Il conteggio non sposta mai un’interruzione di pagina, quindi basta un giro in più; una configurazione che non stampa `{bookTotalPages}` non costa nulla.
-- **La Sandbox** passa il totale a ogni capitolo quando le pagine di tutti i capitoli sono note. Fino ad allora, un capitolo stampa le pagine fino alla propria fine. L’esportazione dell’intero libro della scheda PDF conta le pagine che impagina: quando un capitolo ha stampato un altro conteggio, perché le sue pagine non erano ancora note, impagina il libro ancora una volta con il conteggio a cui sono arrivati i capitoli.
-- **Un host che impagina i capitoli da sé** passa il totale come `continuation.bookPageCount` (anche al primo capitolo). Senza di esso, `{bookTotalPages}` conta le pagine fino alla fine del documento (`continuation.pageIndexOffset` più le sue pagine), il che è corretto solo per l’ultimo capitolo.
+- **Documento singolo** (`buildDocument` senza `continuation`): l’intero libro coincide con il documento, quindi `{bookTotalPages}` equivale a `{totalPages}`.
+- **`buildBundle`**: impagina prima tutti i capitoli per sommarne le pagine, poi esegue un secondo passaggio fornendo il totale definitivo in modo che ogni capitolo stampi lo stesso numero. Poiché questo segnaposto non altera mai le interruzioni di pagina, basta una sola passata extra (e se la configurazione non usa `{bookTotalPages}`, non c’è alcun costo aggiuntivo).
+- **Nella Sandbox**: non appena sono noti i conteggi di tutti i capitoli, il totale viene propagato a ciascuno di essi (fino a quel momento ogni capitolo mostra le pagine fino alla propria fine). Quando esporti l’intero libro dalla scheda PDF, se un capitolo aveva stampato un totale provvisorio il libro viene ricomposto un’altra volta con il totale definitivo.
+- **Host personalizzato**: se impagini i capitoli autonomamente, passa il totale in `continuation.bookPageCount` (incluso il primo capitolo); in assenza, `{bookTotalPages}` somma `continuation.pageIndexOffset` alle pagine del capitolo corrente, risultando esatto soltanto sull’ultimo capitolo.
 
 ```ts
 footer: {
@@ -293,16 +299,16 @@ footer: {
 }
 ```
 
-`configUsesPlaceholder(config, 'bookTotalPages')` dice a un host se vale la pena calcolare il conteggio.
+Un host può verificare con `configUsesPlaceholder(config, 'bookTotalPages')` se occorre precalcolare il totale complessivo.
 
 #### Parole guida: primo e ultimo segno
 
-Un dizionario stampa nella testatina la prima e l’ultima voce di ogni pagina («Aback – Anchor»); un’opera di consultazione stampa la prima e l’ultima sezione. `{firstMark.<key>}` e `{lastMark.<key>}` le stampano. La chiave indica che cosa marca una pagina:
+Nei dizionari e nelle enciclopedie la testatina riporta spesso il primo e l’ultimo lemma della pagina («Aback – Anchor»), mentre un’opera di consultazione segnala la prima e l’ultima sezione. È esattamente ciò che fanno `{firstMark.<key>}` e `{lastMark.<key>}`, dove la chiave specifica l’elemento da tracciare:
 
-- **Da `h1` a `h6`**: un titolo di quel livello. Il segno è il suo testo, senza il numero.
-- **L’id di uno stile di paragrafo** (`entry`): un paragrafo di un contenitore `:::paragraphs{style="entry"}`. Il segno è la sequenza in grassetto con cui si apre il paragrafo, il lemma, senza la punteggiatura finale: `**Aback.** Said of…` marca `Aback`. Un paragrafo che non si apre con testo in grassetto non imposta alcun segno.
+- **Da `h1` a `h6`**: intercetta i titoli di quel livello, estraendone il testo senza il numero.
+- **L’ID di uno stile di paragrafo** (`entry`): intercetta i paragrafi dentro un contenitore `:::paragraphs{style="entry"}`. Il segno corrisponde alla porzione iniziale in grassetto — il lemma — spogliata dalla punteggiatura finale: `**Aback.** Said of…` registra `Aback`. I paragrafi che non iniziano in grassetto non aggiornano il segno.
 
-`{firstMark.<key>}` è il primo segno che inizia sulla pagina e `{lastMark.<key>}` l’ultimo. Una pagina su cui non inizia alcun segno (una voce lunga che continua) stampa per entrambi il segno in vigore, l’ultimo prima di essa. Le pagine prima del primo segno non stampano nulla; in un libro impaginato capitolo per capitolo si tratta del primo segno del capitolo, perché i segni non passano da un capitolo al successivo. Un titolo o un paragrafo diviso tra più pagine marca solo la pagina in cui inizia. La chiave si scrive dopo il punto con lettere, cifre, `_` e `-`, cominciando con una lettera o con `_`; una chiave sconosciuta non stampa nulla.
+`{firstMark.<key>}` restituisce il primo segno che si apre sulla pagina, `{lastMark.<key>}` l’ultimo. Se su una pagina non inizia alcun nuovo lemma (perché continua una voce lunga dalla pagina precedente), entrambi i segnaposto ripetono l’ultimo segno attivo. Le pagine anteriori al primo segno restano vuote; nei libri impaginati capitolo per capitolo i segni non attraversano i confini di capitolo. Se un titolo o una voce si spezza tra due pagine, marca soltanto la pagina su cui inizia. Dopo il punto la chiave accetta lettere, cifre, `_` e `-` iniziando con una lettera o `_`; una chiave inesistente produce una stringa vuota.
 
 ```md
 :::paragraphs{style="entry"}
@@ -322,16 +328,16 @@ header: {
 }
 ```
 
-Le parole guida sono testatine: si risolvono negli spazi di intestazione e piè di pagina (compresi `header` e `footer` di uno stile di titolo) e non stampano nulla nella grafica dei titoli, delle parti e dell’indice; nella grafica dei titoli e delle parti il pannello **Verifiche** le segnala come segnaposto sconosciuti. Per mostrare il primo lemma sui verso e l’ultimo sui recto, crea due elementi con `parity: 'even'` e `parity: 'odd'`. Un H1 il cui stile di titolo imposta `runningChapter: false` non imposta alcun segno `h1`.
+Le parole guida sono pensate esclusivamente per le testatine: funzionano in intestazioni e piè di pagina (inclusi `header` e `footer` di uno stile di titolo), ma non producono nulla nella grafica di titoli, parti e indici (dove il pannello **Verifiche** le segnala anzi come segnaposto sconosciuti). Per stampare il primo lemma sul verso e l’ultimo sul recto, crea due elementi distinti con `parity: 'even'` e `parity: 'odd'`. Ricorda infine che un H1 con `runningChapter: false` non registra alcun segno `h1`.
 
 #### Il capitolo in cima alla pagina
 
-`{chapterTitle}` e `{chapterNumber}` indicano l’ultimo capitolo iniziato sulla pagina o prima di essa. In un libro i cui capitoli si susseguono senza interruzione di pagina, una pagina che chiude un capitolo e inizia il successivo vicino al piede mostra allora il titolo del nuovo capitolo sopra un testo che appartiene ancora al vecchio. `{chapterTitleAtTop}` e `{chapterNumberAtTop}` indicano invece il capitolo in vigore in cima alla pagina, come fanno i romanzi con capitoli consecutivi e molte opere di consultazione:
+Mentre `{chapterTitle}` e `{chapterNumber}` riportano l’ultimo capitolo iniziato sulla pagina o prima di essa, in un libro con capitoli consecutivi senza salto pagina può capitare che una pagina termini il capitolo precedente e inizi quello nuovo solo vicino al piede: mostrare in testa il titolo del capitolo nuovo sopra righe che appartengono ancora al vecchio confonderebbe il lettore. `{chapterTitleAtTop}` e `{chapterNumberAtTop}` risolvono il problema seguendo la convenzione tipografica classica dei romanzi e delle opere di consultazione:
 
-- una pagina il cui primo blocco è l’H1 di un capitolo indica quel capitolo;
-- qualsiasi altra pagina indica il capitolo da cui prosegue, anche quando un nuovo capitolo inizia più in basso;
-- una pagina bianca aggiunta per la parità va con la pagina che la segue, e il separatore delle modalità `always-*` con la pagina che lo precede (vedi [A chi appartengono le pagine bianche](/it/docs/configuration-headings#a-chi-appartengono-le-pagine-bianche)); quando la pagina dopo una bianca di parità si apre con la fine di un capitolo e non con il suo H1, anche la bianca resta a quel capitolo;
-- un H1 con `runningChapter: false` viene saltato.
+- se il primo blocco della pagina è l’H1 di un capitolo, la testatina prende quel capitolo;
+- su qualsiasi altra pagina mantiene il capitolo che era già in corso all’inizio del foglio, anche se più in basso se ne apre uno nuovo;
+- una pagina bianca di parità si associa al capitolo della pagina che segue, mentre il separatore delle modalità `always-*` resta legato a quella che precede (vedi [A chi appartengono le pagine bianche](/it/docs/configuration-headings#a-chi-appartengono-le-pagine-bianche)); se dopo una bianca di parità scorrono ancora le righe finali del capitolo precedente prima del nuovo H1, anche la bianca conserva quel capitolo;
+- gli H1 con `runningChapter: false` vengono saltati.
 
 ```ts
 header: {
@@ -343,26 +349,26 @@ header: {
 }
 ```
 
-Come le parole guida, entrambi sono testatine: si risolvono negli spazi di intestazione e piè di pagina e non stampano nulla nella grafica dei titoli, delle parti e dell’indice. `{attr.<key>}` legge sempre l’ultimo capitolo iniziato.
+Come le parole guida, anche questi due segnaposto vivono solo in intestazioni e piè di pagina e restano vuoti nella grafica di titoli, parti e indici. `{attr.<key>}` continua invece a leggere sempre l’ultimo capitolo iniziato.
 
 #### Allineamento implicito dal bordo
 
-Quando il `placement.anchor.to` di un elemento di testo fa riferimento a un altro elemento tramite `#id`, il bordo di ancoraggio implica un allineamento predefinito del testo per le righe spezzate:
+Quando ancori un elemento di testo a un altro tramite `#id` in `placement.anchor.to`, il bordo scelto suggerisce automaticamente l’allineamento predefinito per eventuali righe spezzate:
 
-- `right-of` e `align-left` implicano un testo `align: 'left'`: le righe spezzate scorrono verso destra a partire dall’ancora.
-- `left-of` e `align-right` implicano `align: 'right'`: le righe spezzate aderiscono al lato più vicino all’elemento di riferimento.
+- `right-of` e `align-left` implicano `align: 'left'`, facendo scorrere il testo verso destra a partire dall’ancora;
+- `left-of` e `align-right` implicano `align: 'right'`, tenendo le righe aderenti al lato vicino all’elemento di riferimento.
 
-L’editor dei titoli della Sandbox applica automaticamente questi allineamenti impliciti quando cambi il bordo o l’elemento di ancoraggio. Così il testo su più righe resta visivamente ancorato all’elemento a cui si riferisce (così, per esempio, la «P» di un «Postext» spezzato si allinea verticalmente sotto la «I» di «Introduction»).
+Nella Sandbox l’editor dei titoli imposta subito questi valori quando cambi bordo o ancora. In questo modo i blocchi su più righe restano visivamente agganciati al proprio riferimento: per esempio, la «P» di una seconda riga di «Postext» si allinea automaticamente sotto la «I» di «Introduction».
 
 #### Segni in linea e contorni
 
-Un elemento di testo compone il suo testo in un solo carattere per impostazione predefinita: `**`, `^` e gli altri marcatori Markdown si stampano come sono scritti. Con `inlineMarks: true` il testo risolto viene letto come Markdown in linea, con gli stessi segni che accetta il testo (vedi **Formato del documento → Formattazione in linea**):
+Di base un elemento di testo tratta il proprio contenuto come testo semplice: marcatori come `**` o `^` vengono stampati così come sono scritti. Impostando `inlineMarks: true`, invece, il testo risolto viene interpretato come Markdown in linea secondo le stesse regole del corpo del documento (vedi **Formato del documento → Formattazione in linea**):
 
-- `**bold**` imposta il peso 700 (o il `fontWeight` dell’elemento stesso quando è più pesante); `*italic*` inverte l’inclinazione dell’elemento, così l’enfasi dentro un elemento in corsivo risulta in tondo; `***both***` fa entrambe le cose. Funzionano anche le forme con il trattino basso (`__bold__`, `_italic_`).
-- `^superscript^` e `~subscript~` si compongono al 58% del corpo, l’apice alzato di un terzo del corpo e il pedice abbassato di 0,15; un pedice e un apice che si toccano (`T~0~^2^`) vengono impilati, come nel testo.
-- Una barra rovesciata compone il carattere marcatore stesso (`\*`, `\_`, `\^`, `\~`). Un link conserva il suo testo; gli apici inversi del codice vengono eliminati.
+- `**bold**` applica peso 700 (o mantiene il `fontWeight` dell’elemento se già superiore); `*italic*` inverte lo stile corrente, così l’enfasi dentro un elemento in corsivo torna in tondo; `***both***` combina entrambi. Sono supportate anche le varianti con trattino basso (`__bold__`, `_italic_`).
+- `^superscript^` e `~subscript~` scalano i caratteri al 58% del corpo, alzando l’apice di un terzo del corpo e abbassando il pedice di 0,15; apici e pedici adiacenti (`T~0~^2^`) vengono impilati verticalmente come nel testo corrente.
+- La barra rovesciata protegge il carattere letterale (`\*`, `\_`, `\^`, `\~`), i link mostrano il solo testo visibile e gli apici inversi del codice vengono rimossi.
 
-I segni si leggono dopo che i segnaposto sono stati riempiti, quindi un valore può contenerli: una riga di autori in un attributo del titolo riceve i numeri di affiliazione come apici. L’a capo, la giustificazione, le modalità con puntini, `dropCap` e `paragraphIndent` funzionano tutti sul testo marcato; ogni sequenza conserva il colore dell’elemento.
+Poiché il parsing avviene *dopo* la risoluzione dei segnaposto, anche gli attributi di capitolo possono contenere formattazione — ad esempio i numeri di affiliazione in apice accanto ai nomi degli autori. A capo, giustificazione, ellissi, `dropCap` e `paragraphIndent` funzionano normalmente sul testo formattato, conservando il colore dell’elemento.
 
 ```json
 { "kind": "text", "id": "authors", "content": "{attr.authors}", "inlineMarks": true, "overflow": "wrap",
@@ -374,7 +380,7 @@ I segni si leggono dopo che i segnaposto sono stati riempiti, quindi un valore p
 # Snow cover and river flow {authors="Ana Ruiz^1^, Luis Gil^2^ and Marta Sanz^1,3^"}
 ```
 
-`stroke` traccia un contorno intorno alle lettere: `width` è lo spessore della linea, centrata sui bordi dei glifi (metà cade dentro le lettere, metà fuori; la larghezza misurata del testo non cambia), `color` vale per impostazione predefinita il colore del testo, e `hollow: true` lascia le lettere senza riempimento così che si veda solo il contorno: un numero da display a contorno, un titolo che si stacca da una fotografia. Il contorno si dipinge sopra il riempimento, allo stesso modo nel canvas, nell’HTML (`-webkit-text-stroke`) e nel PDF (modalità di rendering del testo 2, o 1 quando è vuoto).
+Con `stroke` aggiungi un filetto di contorno attorno alle lettere: `width` fissa lo spessore centrato sul profilo dei glifi (metà all’interno, metà all’esterno, senza variare la larghezza misurata), `color` eredita per difetto il colore del testo, e `hollow: true` sopprime il riempimento lasciando visibile il solo contorno — perfetto per grandi numerali display o titoli sopra una fotografia. Il contorno si sovrappone al riempimento in modo identico su canvas, HTML (`-webkit-text-stroke`) e PDF (modalità di rendering 2, oppure 1 quando `hollow` è attivo).
 
 ```json
 { "kind": "text", "id": "year", "content": "1863", "fontFamily": "Bitter", "fontSize": { "value": 120, "unit": "pt" }, "fontWeight": 700,
@@ -383,9 +389,9 @@ I segni si leggono dopo che i segnaposto sono stati riempiti, quindi un valore p
   "placement": { "anchor": { "to": "page", "edge": "bottom-right" }, "offset": { "x": { "value": -15, "unit": "mm" }, "y": { "value": -20, "unit": "mm" } } } }
 ```
 
-`dotted` disegna le lettere come file di puntini che un bambino ripassa, l’esercizio di un quaderno di scrittura. Il testo si misura e si colloca come se fosse pieno; il browser lo disegna su un piccolo canvas e i puntini si dispongono lungo il centro di ogni tratto, a distanza `spacing`, così un corsivo scolastico legato conserva i suoi legamenti e una parola araba le sue forme. Un segno troppo piccolo per una fila (il puntino della i, un accento, un segno vocalico) diventa un solo puntino. Va bene qualunque peso, e il più sottile di una famiglia dà le file più regolari. I puntini prendono il colore del testo e sostituiscono il riempimento e lo `stroke`. Il canvas, l’HTML (un SVG sopra il testo, lasciato trasparente) e il PDF disegnano gli stessi puntini; il PDF mantiene sotto il testo, invisibile (modalità di rendering del testo 3), così lo si può ancora cercare, copiare e taggare.
+`dotted` trasforma invece le lettere in file di puntini da ripassare, pensate per i quaderni di pregrafismo. Il testo conserva l’ingombro pieno: il motore traccia i glifi e distribuisce i puntini lungo l’asse centrale di ogni tratto a passo `spacing`, preservando così sia i legamenti di un corsivo scolastico sia le forme dell’arabo (mentre segni minuscoli come il puntino della «i», gli accenti o le vocali si riducono a un punto singolo). Funziona con qualsiasi peso, ma i tagli più sottili della famiglia producono tracce più pulite. I puntini adottano il colore del testo sostituendo riempimento e `stroke`, e nel PDF il testo originale resta nascosto sotto il tracciato (modalità di rendering 3) così da rimanere ricercabile, copiabile e accessibile.
 
-`repeat` compone di nuovo un testo di una riga dopo sé stesso finché il suo spazio è pieno: con `{boxText}` come contenuto e una larghezza `fill`, uno stile di riquadro stampa una fila di copie della parola che il riquadro contiene nel Markdown, e cambiando la parola cambiano tutte le copie e i loro puntini.
+Abbinando `repeat` puoi infine ripetere un testo su una sola riga lungo tutta la larghezza disponibile: usando `content: "{boxText}"` e `width: "fill"`, lo stile di un riquadro può generare automaticamente una fila di copie tratteggiate della parola scritta nel Markdown.
 
 ```json
 { "kind": "text", "id": "copies", "content": "{boxText}", "fontFamily": "Playwrite ES", "fontWeight": 100,
@@ -395,49 +401,52 @@ I segni si leggono dopo che i segnaposto sono stati riempiti, quindi un valore p
   "placement": { "anchor": { "to": "container", "edge": "top-left" }, "size": { "width": "fill" } } }
 ```
 
-Nel PDF le sequenze in grassetto e in corsivo incorporano i caratteri corrispondenti della famiglia dell’elemento, quindi il provider di font deve fornirli.
+Ricorda che nel PDF eventuali sequenze in grassetto o corsivo incorporano i relativi tagli tipografici della famiglia dell’elemento: assicurati quindi che il tuo provider di font li renda disponibili.
 
 #### Valori predefiniti del testo e trappole dell’ancoraggio
 
-Un elemento di testo che scrivi tu parte da questi valori, alcuni dei quali sorprendono:
+Quando aggiungi a mano un elemento `text`, parte con alcuni valori di base a cui conviene fare attenzione:
 
-- **`overflow` dipende dallo spazio.** Nella grafica di un titolo, in una pagina di parte o nel progetto grafico di un riquadro un titolo lungo va a capo su più righe; in una testatina, in un numero di pagina o in una riga di parte dell’indice un testo troppo largo per il suo spazio viene tagliato a una riga con `…`. Imposta `overflow: 'wrap'` su una testatina che può allungarsi (un indirizzo, una firma) e controlla gli avvisi `designTextTruncated` per i testi tagliati. Un a capo nel contenuto (un fine riga, o `\n` nel modello o nel valore di un attributo) inizia una nuova riga in ogni modalità; le modalità con puntini tagliano ogni riga per conto suo.
-- **`align` è `'center'` e `verticalAlign` è `'middle'`.** Un elemento a larghezza automatica si adatta alla sua riga più lunga, quindi le sue righe sono centrate l’una rispetto all’altra; imposta `align: 'left'` per un blocco allineato a sinistra (un elemento a larghezza automatica ancorato a un altro elemento allinea da sé le righe sul lato della sua ancora, vedi sopra).
-- **Il carattere è EB Garamond 8 pt, nero, `lineHeight` 1.2**, qualunque carattere usi il testo corrente. A differenza delle altre interlinee della configurazione, il `lineHeight` di un testo grafico è di solito un semplice multiplo (`1.2`); funziona anche una `Dimension` (vedi sopra).
+- **`overflow` cambia a seconda dello spazio.** Nella grafica di titoli, parti e riquadri il testo lungo va a capo automaticamente; in testatine, numeri di pagina e righe di parte dell’indice viene invece troncato su una riga con `…`. Se una testatina può allungarsi (come un indirizzo o una firma), imposta `overflow: 'wrap'` e tieni d’occhio gli avvisi `designTextTruncated`. Gli a capo espliciti nel modello o in `\n` generano sempre una nuova riga, su cui il troncamento opera separatamente.
+- **`align` parte da `'center'` e `verticalAlign` da `'middle'`.** Un elemento a larghezza automatica si stringe intorno alla sua riga più lunga, centrando le altre rispetto a quella; imposta esplicitamente `align: 'left'` se vuoi un allineamento a bandiera a sinistra (ricordando che l’ancoraggio a un altro elemento `#id` applica già l’allineamento implicito descritto sopra).
+- **Font predefinito EB Garamond 8 pt nero, `lineHeight` 1.2.** A prescindere dal carattere del corpo del testo, gli elementi grafici partono da qui; il `lineHeight` usa di norma un multiplo semplice (`1.2`), ma accetta anche una `Dimension`.
 
-Un elemento senza `placement.size.width` (o con `'auto'`) si dimensiona sul suo testo, ma solo entro lo spazio tra il suo punto di ancoraggio e il bordo del contenitore verso cui cresce: per un’ancora `top` o `bottom`, il doppio della distanza dal bordo più vicino. Il suo `offset` conta. Uno scostamento in direzione opposta a quel bordo non costa nulla: una testatina ancorata `top-left` con una `x` negativa (che sporge nel margine sinistro) non perde spazio, perché cresce verso destra. Uno scostamento verso quel bordo riduce lo spazio della stessa misura (il doppio per un’ancora `top` o `bottom`), e uno che spinge l’ancora oltre il bordo non ne lascia: un’ancora `top-right` la cui `x` è inferiore a meno la larghezza del contenitore, o un’ancora `top` spostata di lato di più di metà di quella larghezza. Senza spazio, una modalità con puntini non stampa nulla e `'wrap'` impila un carattere per riga. Tre vie d’uscita:
+Un altro punto delicato riguarda le **larghezze automatiche** (`size.width` omesso oppure `'auto'`): l’elemento si adatta al testo, ma non può superare lo spazio disponibile tra il suo punto di ancoraggio e il bordo del contenitore verso cui cresce (per le ancore centrali `top` o `bottom`, conta il doppio della distanza dal bordo più vicino). Anche `offset` influisce su questo margine:
+- uno spostamento che si allontana dal bordo opposto non sottrae spazio (una testatina `top-left` con `offset.x` negativo sporge nel margine sinistro ma cresce liberamente verso destra);
+- uno spostamento verso il bordo opposto restringe lo spazio disponibile (del doppio se l’ancora è `top` o `bottom`), e se spinge l’ancora oltre il bordo lo azzera del tutto: in quel caso l’ellissi non stampa nulla e `'wrap'` impila un carattere per riga.
 
-- dai all’elemento una `size.width` fissa: le larghezze fisse non vengono mai limitate;
-- ancoralo a `'page'` o a `'bleed'`, così lo spazio è delimitato dalla pagina (o dall’abbondanza);
-- ancoralo al bordo opposto del contenitore.
+Quando resti a corto di spazio hai tre soluzioni rapide:
+- assegna una `size.width` fissa, che non viene mai limitata dai bordi del contenitore;
+- ancora l’elemento a `'page'` o a `'bleed'`, allargando l’area di riferimento al formato rifilato o all’abbondanza;
+- ancora l’elemento al bordo opposto del contenitore.
 
-Il contenitore di un’intestazione va dal bordo superiore di rifilo fino al testo, e quello di un piè di pagina dal testo fino al bordo inferiore di rifilo: in un’intestazione le ancore `top-*` misurano dal bordo di rifilo e le ancore `bottom-*` dal testo, e viceversa in un piè di pagina (vedi **Area del contenitore** più sopra). Un’intestazione o un piè di pagina non sposta mai il testo e si dipinge sopra di esso, quindi un elemento spinto nell’area del testo copre il testo. Una fascia di apertura, invece, si dipinge sotto il testo; quanto spazio occupa nel flusso è descritto in [Altezza riservata](/it/docs/configuration-headings#altezza-riservata).
+Tieni infine presente la geometria verticale delle fasce: nell’intestazione le ancore `top-*` misurano dal bordo di rifilo superiore e `bottom-*` dalla testa della gabbia, mentre nel piè di pagina avviene il contrario (vedi **Area del contenitore** più sopra). Intestazioni e piè di pagina non spostano mai il corpo del testo e si disegnano sopra di esso — quindi uno scostamento eccessivo verso l’interno finirà per coprirlo. Una fascia di apertura si stampa invece sotto il testo, occupando spazio secondo le regole illustrate in [Altezza riservata](/it/docs/configuration-headings#altezza-riservata).
 
 ### Elementi di testo verticale
 
-Un elemento di testo con `writingMode: 'vertical-rl'` si compone in verticale in uno spazio il cui testo è orizzontale: le testatine e i numeri di pagina di qualsiasi libro, che restano sul foglio, e tutta la grafica di una pagina orizzontale. Si impagina come un testo orizzontale in un proprio sistema di riferimento ruotato di un quarto di giro in senso orario, che poi viene riportato sulla pagina:
+Impostando `writingMode: 'vertical-rl'` puoi comporre un elemento di testo in verticale anche dentro uno spazio altrimenti orizzontale: vale per testatine e numeri di pagina di qualunque libro e per ogni elemento grafico di una pagina orizzontale. Il motore lo impagina come testo orizzontale in un sistema di riferimento ruotato di 90 gradi in senso orario, per poi riportarlo sul foglio:
 
-- Il suo riquadro resta dove lo mette la collocazione. La sua altezza è la lunghezza di una riga: la imposta `size.height` (o `'auto'`, la lunghezza del testo; `'fill'`, fino al bordo del contenitore), `size.width` imposta quante righe entrano in larghezza, e `size.maxWidth` limita la lunghezza di una riga.
-- `align` colloca le righe lungo il riquadro (`'left'` in alto), `verticalAlign` attraverso di esso (`'top'` a destra, dove sta la prima riga), e il padding di un riquadro resta sul lato per cui è scritto.
-- I caratteri si misurano e si dipingono come in una pagina verticale: gli Han diritti, un em ciascuno, la punteggiatura nella sua forma verticale, le parole latine di lato, i numeri brevi in una cella (`cjk.uprightDigits`). Il canvas, il PDF e l’HTML lo collocano nello stesso rettangolo.
-- Con `inlineMarks: true` i segni di orientamento distinguono una sequenza come nel testo: `第:tcy[3.0]回` compone 3.0 in una cella, `:upright[GDP]` mette le lettere diritte una sotto l’altra, `:sideways[…]` ruota una sequenza; una riga non va mai a capo al loro interno. Un elemento orizzontale li ignora.
-- Un capolettera non si compone su un elemento verticale.
-- Nel flusso di una pagina verticale (un’apertura, una pagina di parte, il titolo di un riquadro) il testo scorre già verso il basso, e lì `writingMode` non cambia nulla.
+- La posizione del riquadro rispetta normalmente `placement`. L’altezza (`size.height`) rappresenta la lunghezza della riga (`'auto'` segue il testo, `'fill'` raggiunge il bordo del contenitore), `size.width` governa quante colonne entrano in larghezza e `size.maxWidth` limita la lunghezza massima della riga.
+- `align` distribuisce le colonne lungo il riquadro (`'left'` equivale alla cima), `verticalAlign` le sposta trasversalmente (`'top'` corrisponde al bordo destro da cui parte la prima colonna), mentre il `padding` di un eventuale riquadro mantiene i lati dichiarati.
+- La metrica rispetta le regole della composizione verticale: ideogrammi diritti da 1 em ciascuno, punteggiatura in forma verticale, parole latine ruotate di fianco e numeri brevi raggruppati in cella (`cjk.uprightDigits`), con posizionamento identico su canvas, PDF e HTML.
+- Con `inlineMarks: true` puoi usare i marcatori di orientamento esattamente come nel corpo del testo: `第:tcy[3.0]回` compone «3.0» in orizzontale dentro una cella, `:upright[GDP]` impila le lettere dritte una sotto l’altra e `:sideways[…]` ruota una sequenza, impedendo qualsiasi a capo al loro interno. Gli elementi orizzontali ignorano questi marcatori.
+- I capilettera (`dropCap`) non si applicano agli elementi verticali.
+- Nelle grafiche già immerse in una pagina verticale (un’apertura, una pagina di parte o un riquadro verticale) il testo scorre già verso il basso, quindi `writingMode` non produce alcun effetto aggiuntivo.
 
-I libri cinesi verticali mettono testatine e numeri di pagina in uno di tre posti ([clreq §7.2](https://www.w3.org/TR/clreq/#x7-2-page-headers-footers-etc); [JLREQ §2.6](https://www.w3.org/TR/jlreq/#running_heads_and_page_numbers) per il giapponese):
+La tipografia cinese verticale colloca testatine e numeri di pagina in tre posizioni canoniche ([clreq §7.2](https://www.w3.org/TR/clreq/#x7-2-page-headers-footers-etc); vedi [JLREQ §2.6](https://www.w3.org/TR/jlreq/#running_heads_and_page_numbers) per il giapponese):
 
 <table>
   <thead>
-    <tr><th>Convenzione</th><th>Dove</th><th>Come impostarla</th></tr>
+    <tr><th>Convenzione</th><th>Posizione</th><th>Come configurarla</th></tr>
   </thead>
   <tbody>
-    <tr><td>Testa e piede orizzontali</td><td>Sopra e sotto la gabbia del testo, come nei libri orizzontali; la più comune.</td><td>L’intestazione e il piè di pagina così come sono.</td></tr>
-    <tr><td>Margine esterno (stile 中缝, a Taiwan 邊峰)</td><td>Lungo il margine esterno: il titolo del capitolo o del libro a partire da circa quattro caratteri sotto la testa della gabbia del testo, il numero di pagina che termina circa cinque caratteri sopra il suo piede, in numerali cinesi, a circa l’80% del corpo del testo.</td><td>Due elementi verticali ancorati a <code>'outer'</code>, più sotto.</td></tr>
-    <tr><td>Angolo esterno al piede</td><td>Il numero di pagina al piede della pagina, nell’angolo esterno (le regole di Taiwan per i libri 中式).</td><td>Un elemento orizzontale nel piè di pagina in <code>'bottom-left'</code> con <code>parity: 'odd'</code> e uno in <code>'bottom-right'</code> con <code>parity: 'even'</code> in un libro rilegato a destra (al contrario in uno rilegato a sinistra).</td></tr>
+    <tr><td>Testa e piede orizzontali</td><td>Sopra e sotto la gabbia del testo, come nei libri occidentali (è la soluzione più diffusa).</td><td>Intestazione e piè di pagina standard.</td></tr>
+    <tr><td>Margine esterno (stile 中缝, a Taiwan 邊峰)</td><td>Lungo il taglio esterno: titolo del capitolo o del libro circa 4 caratteri sotto la testa della gabbia; numero di pagina in numerali cinesi circa 5 caratteri sopra il piede, all’80% circa del corpo del testo.</td><td>Due elementi verticali ancorati a <code>'outer'</code> (esempio qui sotto).</td></tr>
+    <tr><td>Angolo esterno al piede</td><td>Numero di pagina al piede nell’angolo esterno (secondo le regole di Taiwan per i volumi 中式).</td><td>In un libro rilegato a destra, un elemento orizzontale nel piè di pagina a <code>'bottom-left'</code> con <code>parity: 'odd'</code> e uno a <code>'bottom-right'</code> con <code>parity: 'even'</code> (invertiti per rilegatura a sinistra).</td></tr>
   </tbody>
 </table>
 
-Le testatine sul margine esterno, come le aggiunge la Sandbox (**Intestazione › Testatine sul taglio (verticali)**), qui per un testo a 10 pt (la Sandbox le imposta all’80% del corpo del testo):
+Ecco come impostare le testatine sul margine esterno per un testo a 10 pt (la Sandbox le inserisce direttamente tramite **Intestazione › Testatine sul taglio (verticali)** all’80% del corpo):
 
 ```json
 {
@@ -453,13 +462,13 @@ Le testatine sul margine esterno, come le aggiunge la Sandbox (**Intestazione �
 }
 ```
 
-`anchor.to: 'outer'` (vedi [Collocazione degli elementi](#collocazione-degli-elementi)) è il margine esterno di ogni pagina, quindi in un libro rilegato a destra (`page.binding`) i due elementi scendono lungo il bordo sinistro di un recto e il bordo destro di un verso. `{pageNumber}` si stampa nel formato di numerazione delle pagine: `trad-chinese-informal` dà 一百零三 a pagina 103, `cjk-decimal` 一〇三. Le regole di ciascuno spazio valgono ancora: `pages: 'body'` tiene una testatina lontana dalle aperture di capitolo. Un piccolo ornamento tra testatina e numero di pagina (una coda di pesce ︻, un filetto) è un elemento ordinario ancorato allo stesso margine.
+L’ancora `anchor.to: 'outer'` (descritta in [Collocazione degli elementi](#collocazione-degli-elementi)) individua automaticamente il margine esterno di ogni foglio: in un volume rilegato a destra (`page.binding`) scende lungo il lato sinistro del recto e il lato destro del verso. `{pageNumber}` rispetta il formato di numerazione scelto (`trad-chinese-informal` produce 一百零三 per pagina 103, `cjk-decimal` produce 一〇三), e continuano a valere tutte le regole di filtro come `pages: 'body'` per evitare le aperture di capitolo. Eventuali ornamenti tra testatina e numero (come una coda di pesce ︻ o un filetto verticale) si aggiungono come normali elementi ancorati allo stesso bordo.
 
-Nel VDT un blocco verticale ha `vertical` (`VDTDesignTextBlock.vertical`: la regione, le cifre diritte e l’asse centrale di ogni famiglia); le sue righe sono nel sistema di riferimento ruotato del blocco stesso, `xOffset` verso il basso a partire dalla sommità del riquadro, `baselineY` verso sinistra a partire dal suo bordo destro. Una sequenza di una riga marcata ha `tcy` o `orientation`, come un segmento del testo corrente.
+Nel VDT, un blocco verticale espone `vertical` (`VDTDesignTextBlock.vertical`, con regione, cifre diritte e asse centrale di ogni famiglia); le righe sono espresse nel sistema ruotato del blocco (`xOffset` scende dalla cima del riquadro, `baselineY` avanza verso sinistra dal bordo destro), e le sequenze marcate riportano `tcy` o `orientation` proprio come nel testo corrente.
 
 ### Elementi filetto
 
-Gli elementi filetto disegnano una linea: orizzontale attraverso lo spazio, o verticale lungo di esso.
+Gli elementi `rule` tracciano un filetto orizzontale o verticale all’interno dello spazio grafico.
 
 <table>
   <thead>
@@ -475,86 +484,86 @@ Gli elementi filetto disegnano una linea: orizzontale attraverso lo spazio, o ve
       <td><code>kind</code></td>
       <td><code>'rule'</code></td>
       <td>—</td>
-      <td>Discriminante.</td>
+      <td>Discriminante del tipo di elemento.</td>
     </tr>
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Id stabile, unico all’interno dello spazio, per i riferimenti <code>anchor.to: '#id'</code>.</td>
+      <td>Identificativo stabile e univoco nello spazio per i riferimenti <code>anchor.to: '#id'</code>.</td>
     </tr>
     <tr>
       <td><code>direction</code></td>
       <td><code>'horizontal' | 'vertical'</code></td>
       <td><code>'horizontal'</code></td>
-      <td>Un filetto orizzontale corre lungo <code>placement.size.width</code> (<code>'fill'</code> = fino al bordo del contenitore) ed è alto <code>thickness</code>. Un filetto verticale scende lungo <code>placement.size.height</code> (<code>'fill'</code> o non impostato = fino al bordo del contenitore) ed è largo <code>thickness</code>: un divisorio tra una testatina e un numero di pagina.</td>
+      <td>Un filetto orizzontale si estende lungo <code>placement.size.width</code> (<code>'fill'</code> copre fino al bordo del contenitore) con spessore <code>thickness</code>; uno verticale scende lungo <code>placement.size.height</code> (<code>'fill'</code> o omesso copre fino al bordo del contenitore) con larghezza <code>thickness</code>, utile ad esempio come divisorio tra testatina e numero di pagina.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#000000</code></td>
-      <td>Colore del tratto.</td>
+      <td>Colore del filetto.</td>
     </tr>
     <tr>
       <td><code>thickness</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 pt</code></td>
-      <td>Spessore della linea. Un filetto che lo omette viene disegnato con il valore predefinito (fino a postext 1.4 non disegnava nulla).</td>
+      <td>Spessore della linea. Se omesso, usa il valore predefinito (fino a postext 1.4 un filetto privo di spessore non veniva disegnato).</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension | 'full'</code></td>
       <td><code>'full'</code></td>
-      <td><code>'full'</code> occupa tutta l’area del contenuto; una Dimension limita la linea a una lunghezza fissa posizionata da <code>align</code>.</td>
+      <td><code>'full'</code> abbraccia l’intera larghezza del contenuto; una <code>Dimension</code> fissa una lunghezza posizionata tramite <code>align</code>.</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
       <td><code>'center'</code></td>
-      <td>Allineamento quando <code>width</code> non è <code>'full'</code>.</td>
+      <td>Allineamento orizzontale quando <code>width</code> non è <code>'full'</code>.</td>
     </tr>
     <tr>
       <td><code>marginFromBody</code></td>
       <td><code>Dimension</code></td>
       <td><code>6 pt</code></td>
-      <td>Distanza assoluta tra il bordo del filetto rivolto verso il testo e il bordo del testo. Indipendente dagli altri elementi.</td>
+      <td>Distanza assoluta dal bordo della gabbia del testo, indipendente dagli altri elementi.</td>
     </tr>
     <tr>
       <td><code>marginFromEdge</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 pt</code></td>
-      <td>Rientro orizzontale dal bordo del contenuto a cui è allineato. Si applica solo quando <code>width</code> è una <code>Dimension</code> fissa e <code>align</code> è <code>'left'</code> o <code>'right'</code>.</td>
+      <td>Rientro orizzontale dal bordo del contenuto quando <code>width</code> è una <code>Dimension</code> fissa e <code>align</code> è <code>'left'</code> o <code>'right'</code>.</td>
     </tr>
     <tr>
       <td><code>parity</code></td>
       <td><code>'all' | 'odd' | 'even'</code></td>
       <td><code>'all'</code></td>
-      <td>Su quali pagine compare il filetto.</td>
+      <td>Parità delle pagine su cui compare il filetto.</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td><code>'all' | 'body' | 'opener' | 'part' | 'blank' | 'comic' | 'composed' | 'plate'</code></td>
       <td><code>'all'</code></td>
-      <td>Ruoli di pagina su cui compare il filetto (vedi il campo <code>pages</code> degli elementi di testo).</td>
+      <td>Ruoli di pagina su cui compare il filetto (vedi la proprietà <code>pages</code> degli elementi di testo).</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Solo per la grafica dei titoli: se il filetto conta nell’altezza che il titolo riserva nel flusso del testo (vedi <a href="/it/docs/configuration-headings#altezza-riservata">Altezza riservata</a>).</td>
+      <td>Solo nella grafica dei titoli: indica se il filetto contribuisce all’altezza riservata nel flusso (vedi <a href="/it/docs/configuration-headings#altezza-riservata">Altezza riservata</a>).</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>derivato da <code>align</code> + <code>marginFromBody</code> + <code>marginFromEdge</code></td>
-      <td>Collocazione avanzata (vedi <a href="#collocazione-degli-elementi">Collocazione degli elementi</a>). <code>size.width</code> / <code>size.height</code> impostano la lunghezza del filetto; <code>width: 'fill'</code> è il vecchio <code>'full'</code>.</td>
+      <td>Collocazione avanzata (vedi <a href="#collocazione-degli-elementi">Collocazione degli elementi</a>). La lunghezza si imposta con <code>size.width</code> o <code>size.height</code>, dove <code>'fill'</code> sostituisce il vecchio <code>'full'</code>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Elementi riquadro
 
-Gli elementi riquadro dipingono un rettangolo arrotondato dentro lo spazio: utile come fondale dietro il testo nelle aperture di capitolo, nelle colonne laterali o nei piè di pagina. Gli elementi riquadro si posizionano esclusivamente tramite il campo `placement`; non hanno la vecchia forma abbreviata piatta. Riempimento, tratto e raggio degli angoli stanno nell’oggetto annidato `style` (`ElementBoxStyle`), come nell’esempio JSON in «Collocazione degli elementi».
+Gli elementi `box` disegnano un rettangolo — con angoli vivi o arrotondati — ideale come campitura dietro un titolo di capitolo, come banda laterale o come fondo di un piè di pagina. A differenza di testi e filetti, i riquadri non supportano i vecchi campi piatti ma si posizionano sempre tramite `placement`, mentre riempimento, contorno e raggio degli angoli vanno raggruppati nell’oggetto `style` (`ElementBoxStyle`), come mostrato nell’esempio in «Collocazione degli elementi».
 
 <table>
   <thead>
@@ -570,43 +579,43 @@ Gli elementi riquadro dipingono un rettangolo arrotondato dentro lo spazio: util
       <td><code>kind</code></td>
       <td><code>'box'</code></td>
       <td>—</td>
-      <td>Discriminante.</td>
+      <td>Discriminante del tipo di elemento.</td>
     </tr>
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Id stabile, unico all’interno dello spazio. Gli elementi fratelli vi si ancorano con <code>anchor.to: '#id'</code>. La Sandbox ne assegna uno alla creazione.</td>
+      <td>Identificativo stabile e univoco nello spazio per gli ancoraggi <code>anchor.to: '#id'</code> degli altri elementi. La Sandbox ne assegna uno alla creazione.</td>
     </tr>
     <tr>
       <td><code>style.backgroundColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>transparent</code></td>
-      <td>Colore di riempimento. Imposta <code>transparent</code> per un riquadro con il solo contorno.</td>
+      <td>Colore di fondo. Lascialo su <code>transparent</code> per ottenere un riquadro con il solo contorno.</td>
     </tr>
     <tr>
       <td><code>style.borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>transparent</code></td>
-      <td>Colore del tratto.</td>
+      <td>Colore del bordo.</td>
     </tr>
     <tr>
       <td><code>style.borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 pt</code></td>
-      <td>Spessore del tratto. I tratti si dipingono all’interno del rettangolo di delimitazione del riquadro, così le dimensioni esterne restano costanti: il bordo esterno del tratto corre lungo il bordo del riquadro, e un riquadro arrotondato conserva il suo raggio esterno. Un tratto largo quanto il riquadro lo riempie. Canvas, HTML e PDF lo disegnano allo stesso modo (fino a postext 1.4 il canvas e il PDF centravano il tratto sul bordo, per metà fuori dal riquadro).</td>
+      <td>Spessore del bordo. Il tratto si sviluppa verso l’interno del rettangolo di delimitazione, mantenendo invariati gli ingombri esterni e il raggio degli angoli; un bordo spesso almeno quanto metà del lato minore riempie l’intero riquadro. La resa è identica in canvas, HTML e PDF (fino a postext 1.4 canvas e PDF centravano il tratto sul perimetro facendolo sbordare).</td>
     </tr>
     <tr>
       <td><code>style.borderRadius</code></td>
       <td><code>Dimension | &#123; topLeft?, topRight?, bottomRight?, bottomLeft? &#125;</code></td>
       <td><code>0 pt</code></td>
-      <td>Raggio degli angoli. Limitato alla metà del lato più corto al momento del rendering. Da postext 1.48 un oggetto dà a ogni angolo il proprio raggio, e un angolo assente resta vivo: una fascia arrotondata solo sugli angoli superiori.</td>
+      <td>Raggio di arrotondamento degli angoli (limitato al più alla metà del lato minore). Da postext 1.48 puoi passare un oggetto per differenziare i quattro angoli lasciando vivi quelli omessi — ad esempio una fascia arrotondata soltanto in cima.</td>
     </tr>
     <tr>
       <td><code>style.borderSides</code></td>
       <td><code>&#123; top?, right?, bottom?, left? &#125;</code></td>
       <td>tutti i lati</td>
-      <td>Il bordo lato per lato, ciascuno <code>&#123; enabled?, color?, width? &#125;</code> sopra <code>borderColor</code> e <code>borderWidth</code>. Un lato si disegna quando ha un colore e uno spessore, a meno che non dica <code>enabled: false</code>: una fascia con un filetto solo al piede è <code>borderSides: &#123; top: &#123; enabled: false &#125;, right: &#123; enabled: false &#125;, left: &#123; enabled: false &#125; &#125;</code>. Da postext 1.48.</td>
+      <td>Controllo individuale di ogni lato tramite <code>&#123; enabled?, color?, width? &#125;</code> in override rispetto a <code>borderColor</code> e <code>borderWidth</code>. Un lato viene tracciato se possiede colore e spessore non nullo, salvo disattivarlo con <code>enabled: false</code>: per ottenere una fascia con un filetto solo al piede scrivi <code>borderSides: &#123; top: &#123; enabled: false &#125;, right: &#123; enabled: false &#125;, left: &#123; enabled: false &#125; &#125;</code>. Da postext 1.48.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
@@ -618,26 +627,26 @@ Gli elementi riquadro dipingono un rettangolo arrotondato dentro lo spazio: util
       <td><code>parity</code></td>
       <td><code>'all' | 'odd' | 'even'</code></td>
       <td><code>'all'</code></td>
-      <td>Su quali pagine compare il riquadro.</td>
+      <td>Parità delle pagine su cui compare il riquadro.</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td><code>'all' | 'body' | 'opener' | 'part' | 'blank' | 'comic' | 'composed' | 'plate'</code></td>
       <td><code>'all'</code></td>
-      <td>Ruoli di pagina su cui compare il riquadro (vedi il campo <code>pages</code> degli elementi di testo).</td>
+      <td>Ruoli di pagina su cui compare il riquadro (vedi la proprietà <code>pages</code> degli elementi di testo).</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Solo per la grafica dei titoli: se il riquadro conta nell’altezza che il titolo riserva nel flusso del testo (vedi <a href="/it/docs/configuration-headings#altezza-riservata">Altezza riservata</a>).</td>
+      <td>Solo nella grafica dei titoli: indica se il riquadro contribuisce all’altezza riservata nel flusso del testo (vedi <a href="/it/docs/configuration-headings#altezza-riservata">Altezza riservata</a>).</td>
     </tr>
   </tbody>
 </table>
 
 ### Elementi immagine
 
-Un elemento `image` disegna una risorsa bitmap o SVG del documento: il logo di un editore su un frontespizio, un marchio in una testatina. Si dimensiona con il suo `placement.size`: con uno tra `width` / `height` lasciato su `'auto'` (il valore predefinito) l’altro lato segue le proporzioni dell’immagine; con entrambi impostati l’immagine viene adattata dentro il riquadro e centrata. Una risorsa mancante o che non è un’immagine non disegna nulla.
+Un elemento `image` inserisce una risorsa bitmap o SVG del documento — ad esempio il marchio editoriale sul frontespizio o un pittogramma nella testatina. Le proporzioni seguono `placement.size`: se lasci `width` o `height` su `'auto'` (il valore predefinito), la dimensione mancante viene calcolata in scala proporzionale; se le fissi entrambe, l’immagine viene adattata e centrata all’interno del riquadro. Se la risorsa non esiste o non è un’immagine, l’elemento non disegna nulla.
 
 ```ts
 {
@@ -646,7 +655,7 @@ Un elemento `image` disegna una risorsa bitmap o SVG del documento: il logo di u
 }
 ```
 
-`resourceId` accetta i segnaposto che accetta il `content` di un elemento di testo, così un’unica grafica può disegnare un’immagine diversa per ogni titolo. Con `resourceId: '{attr.vignette}'` in uno stile di titolo, `# Chapter I {style="opener" vignette="log"}` disegna la risorsa `log` e `# Chapter II {style="opener" vignette="wig"}` disegna `wig`: i capitoli condividono lo stile invece di avere un clone per ogni immagine. Un’intestazione o un piè di pagina legge gli attributi del capitolo della pagina, come fa `{attr.<key>}` in una testatina, e funzionano anche gli altri segnaposto (`'map-{chapterNumber}'`). Un id che risulta vuoto, come un titolo senza l’attributo, non disegna nulla. Da postext 1.8.
+Anche `resourceId` accetta i segnaposto disponibili per gli elementi di testo, consentendo a un unico stile di visualizzare un’immagine diversa per ciascun titolo o pagina. Impostando `resourceId: '{attr.vignette}'` in uno stile di titolo, `# Chapter I {style="opener" vignette="log"}` userà la risorsa `log` mentre `# Chapter II {style="opener" vignette="wig"}` mostrerà `wig`, senza bisogno di duplicare lo stile. In testatine e piè di pagina gli attributi vengono letti dal capitolo corrente, e funzionano allo stesso modo tutti gli altri segnaposto (come `'map-{chapterNumber}'`). Un ID risolto vuoto non disegna nulla. Funzionalità disponibile da postext 1.8.
 
 <table>
   <thead>
@@ -662,60 +671,60 @@ Un elemento `image` disegna una risorsa bitmap o SVG del documento: il logo di u
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Identificatore stabile; altri elementi possono ancorarvisi come <code>#id</code>.</td>
+      <td>Identificativo stabile a cui altri elementi possono ancorarsi con <code>#id</code>.</td>
     </tr>
     <tr>
       <td><code>resourceId</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Id di una <code>Resource</code> bitmap o SVG del documento. Può contenere segnaposto, tra cui <code>&#123;attr.&lt;key&gt;&#125;</code>, riempiti per ogni titolo, parte, riquadro o pagina.</td>
+      <td>ID di una <code>Resource</code> bitmap o SVG dichiarata nel documento. Supporta segnaposto come <code>&#123;attr.&lt;key&gt;&#125;</code> risolti dinamicamente per titolo, parte, riquadro o pagina.</td>
     </tr>
     <tr>
       <td><code>decorative</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>L’immagine è solo decorativa (un ornamento, una fascia): non fornisce testo alternativo all’output nemmeno quando la sua risorsa ne ha uno (vedi più sotto).</td>
+      <td>Marca l’immagine come puramente decorativa (un fregio, una fascia): sopprime il testo alternativo nell’output anche qualora la risorsa ne possieda uno (vedi sotto).</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'contain' | 'cover'</code></td>
       <td><code>'contain'</code></td>
-      <td>Con <code>width</code> e <code>height</code> impostate: <code>'contain'</code> fa entrare l’immagine intera nel riquadro, centrata; <code>'cover'</code> riempie il riquadro e ritaglia ciò che avanza, come una fotografia al vivo. Il ritaglio di <code>'cover'</code> tiene intera la zona sicura della risorsa (vedi <a href="/it/docs/document-format-resources">Risorse</a>); se la forma del riquadro non può contenerla, si mostra la finestra più piccola che la contiene e il riquadro resta non riempito in un senso. Ignorato se un lato è <code>'auto'</code>. Da postext 1.38. Un’immagine che resta dritta nel flusso di una pagina verticale (il disegno di un titolo in un libro verticale) viene ritagliata come la mostra il foglio, da postext 1.39; fino alla 1.38 veniva adattata intera.</td>
+      <td>Quando sia <code>width</code> sia <code>height</code> sono fissati: <code>'contain'</code> racchiude l’intera immagine centrandola nel riquadro; <code>'cover'</code> riempie tutto lo spazio ritagliando l’eccedenza, ideale per fotografie al vivo. Il ritaglio di <code>'cover'</code> protegge comunque la zona sicura della risorsa (vedi <a href="/it/docs/document-format-resources">Risorse</a>); se le proporzioni del riquadro impediscono di includerla tutta, viene mostrata la finestra minima che la contiene lasciando margine su un asse. Ignorato se almeno un lato è <code>'auto'</code>. Da postext 1.38. Nei flussi verticali, le immagini mantenute diritte (come un’illustrazione in un’apertura verticale) vengono ritagliate esattamente come appaiono sul foglio (da postext 1.39; fino alla 1.38 venivano scalate per intero).</td>
     </tr>
     <tr>
       <td><code>focus</code></td>
       <td><code>&#123; x: number; y: number &#125;</code></td>
       <td>—</td>
-      <td>Il punto dell’immagine che il ritaglio <code>'cover'</code> centra, in frazioni dell’immagine: <code>&#123; x: 0.5, y: 0.3 &#125;</code> per un volto nel terzo superiore. Il ritaglio lascia comunque in vista la zona sicura. Senza di esso i margini intorno alla zona sicura si ritagliano in proporzione alla loro misura, oppure l’immagine si centra. Nella Sandbox il <strong>Punto focale</strong> dell’editor dell’immagine mostra l’immagine con la parte che il ritaglio conserva riquadrata; un clic sull’immagine, o le frecce, fissano il punto (da postext 1.39).</td>
+      <td>Punto focale attorno al quale <code>'cover'</code> centra il ritaglio, espresso in frazioni da 0 a 1: ad esempio <code>&#123; x: 0.5, y: 0.3 &#125;</code> per inquadrare un volto nel terzo superiore, sempre salvaguardando la zona sicura. In assenza, i margini attorno alla zona sicura vengono rifilati in proporzione o l’immagine viene centrata. Nell’editor immagini della Sandbox, <strong>Punto focale</strong> evidenzia l’area effettivamente visibile e ti permette di spostare il punto con un clic o con le frecce (da postext 1.39).</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>—</td>
-      <td>Ancora, scostamento e dimensione (vedi <a href="#collocazione-degli-elementi">Collocazione degli elementi</a>). Un lato <code>'fill'</code> arriva fino al bordo del contenitore.</td>
+      <td>Ancora, scostamento e dimensioni (vedi <a href="#collocazione-degli-elementi">Collocazione degli elementi</a>). Un lato impostato su <code>'fill'</code> si estende fino al bordo del contenitore.</td>
     </tr>
     <tr>
       <td><code>parity</code>, <code>pages</code></td>
       <td>come sopra</td>
       <td><code>'all'</code></td>
-      <td>Su quali pagine compare l’immagine.</td>
+      <td>Pagine e ruoli su cui compare l’immagine.</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Solo per la grafica dei titoli: se l’immagine conta nell’altezza che il titolo riserva nel flusso del testo (vedi <a href="/it/docs/configuration-headings#altezza-riservata">Altezza riservata</a>).</td>
+      <td>Solo nella grafica dei titoli: indica se l’immagine entra nel calcolo dell’altezza riservata nel flusso del testo (vedi <a href="/it/docs/configuration-headings#altezza-riservata">Altezza riservata</a>).</td>
     </tr>
   </tbody>
 </table>
 
-Il backend PDF incorpora la risorsa come una figura (un SVG con un master di stampa usa quello); il visualizzatore HTML la risolve tramite <code>resourceImageUrl</code>.
+Il backend PDF incorpora l’immagine come figura (se un SVG dispone di un master di stampa, usa quest’ultimo), mentre il visualizzatore HTML la risolve tramite <code>resourceImageUrl</code>.
 
-Un’immagine disegnata dalla grafica conta come contenuto quando la sua risorsa la descrive: l’`altText` della risorsa, altrimenti la sua didascalia come testo semplice (un chip letto attraverso la sua etichetta, un `:ref` attraverso il suo `text` quando ne ha uno), entra nel VDT (`VDTDesignImageBlock.altText`), diventa l’`alt` del suo `<img>` nell’HTML e una `Figure` con `/Alt` in un PDF con tag, letta subito dopo il testo della sua grafica (la tavola di un capitolo dopo il titolo del capitolo). Un’immagine la cui risorsa non ha né l’uno né l’altra, e una marcata `decorative`, è decorazione: `alt=""` con `role="presentation"`, e un artefatto nel PDF. L’immagine di una testatina o di un piè di pagina si ripete su ogni pagina, quindi è un elemento d’arredo, qualunque cosa indichi la sua risorsa: nessun `altText` nel VDT, `alt=""` con `role="presentation"` nell’HTML, un artefatto della pagina nel PDF.
+Sul piano dell’accessibilità, un’immagine inserita nella grafica entra come contenuto vero e proprio se la sua risorsa è descritta: il testo di `altText` — o, in mancanza, la didascalia in testo semplice (con eventuali chip resi tramite etichetta e `:ref` tramite il proprio `text`) — confluisce in `VDTDesignImageBlock.altText`, diventa l’attributo `alt` del tag `<img>` in HTML e genera un nodo `Figure` con `/Alt` nei PDF taggati, subito dopo il testo della grafica (ad esempio l’illustrazione di capitolo subito dopo il titolo). Se la risorsa è priva di descrizione o l’elemento è marcato `decorative: true`, l’immagine è trattata come decorazione (`alt=""`, `role="presentation"` e artefatto nel PDF). Le immagini ripetute in testatine e piè di pagina sono sempre considerate arredo di pagina a prescindere dai metadati della risorsa.
 
 ### Elementi tracciato
 
-Un elemento `path` disegna una forma vettoriale che un riquadro non sa fare: una barra che arriva al dorso con l’estremità obliqua, un nastro con una tacca, le frecce a chevron accanto a una testatina, la coda di un fumetto su una scheda. Il contorno è un dato di tracciato SVG, scritto per impostazione predefinita in frazioni del riquadro dell’elemento stesso, così la forma si allunga con il riquadro e lo segue quando il riquadro si sposta: un nastro dimensionato a `{ to: '#title', edge: 'right' }` è lungo quanto il titolo in ogni lingua. Lo accetta ogni spazio della grafica: testatine, grafica dei titoli e delle parti, righe delle parti nell’indice, grafica dei riquadri e decorazione di una pagina composta. Da postext 1.48.
+Con l’elemento `path` puoi disegnare qualsiasi forma vettoriale al di là del semplice rettangolo: una barra che raggiunge il dorso con un taglio obliquo, un nastro con coda a rondine, frecce a chevron accanto a una testatina o la coda di un fumetto su una scheda. Il profilo si scrive con la sintassi dei tracciati SVG, espressa di base in frazioni del riquadro stesso: in questo modo la forma si adatta elasticamente se il riquadro cambia dimensione o posizione — per esempio un nastro con larghezza `{ to: '#title', edge: 'right' }` seguirà sempre la lunghezza effettiva del titolo in ogni traduzione. Puoi usare `path` in tutti gli spazi grafici (intestazioni, piè di pagina, titoli, parti, righe di parte dell’indice, progetti grafici di riquadri e decorazioni di pagine composte). Introdotto in postext 1.48.
 
 ```ts
 {
@@ -740,58 +749,58 @@ Un elemento `path` disegna una forma vettoriale che un riquadro non sa fare: una
       <td><code>kind</code>, <code>id</code></td>
       <td><code>'path'</code>, <code>string</code></td>
       <td>—</td>
-      <td>Discriminante, e un id stabile a cui possono ancorarsi altri elementi.</td>
+      <td>Discriminante e identificativo univoco a cui ancorare altri elementi.</td>
     </tr>
     <tr>
       <td><code>d</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Dati di tracciato SVG: <code>M L H V C S Q T A Z</code>, assoluti e relativi, nelle unità di <code>viewBox</code>. Dati che non si possono leggere (manca lo spostamento iniziale, una lettera che non è un comando, un comando senza tutti i suoi numeri) non disegnano nulla e vengono segnalati come <code>unknownConfigValue</code>; il riquadro dell’elemento resta comunque per gli elementi ancorati a esso.</td>
+      <td>Comandi del tracciato SVG (<code>M L H V C S Q T A Z</code>, assoluti e relativi) espressi nelle unità di <code>viewBox</code>. Un tracciato sintatticamente invalido (senza spostamento iniziale, con comandi sconosciuti o privi di argomenti sufficienti) non disegna nulla e viene segnalato con <code>unknownConfigValue</code>, pur conservando il proprio riquadro per eventuali ancoraggi dipendenti.</td>
     </tr>
     <tr>
       <td><code>viewBox</code></td>
       <td><code>[number, number]</code></td>
       <td><code>[1, 1]</code></td>
-      <td>La larghezza e l’altezza dello spazio in cui è scritto <code>d</code>. Con il valore predefinito, <code>1</code> è tutta la larghezza o tutta l’altezza del riquadro. Un tracciato copiato da un disegno conserva qui la dimensione del disegno (<code>[24, 24]</code>).</td>
+      <td>Larghezza e altezza dello spazio di coordinate in cui è scritto <code>d</code>. Con il valore predefinito <code>[1, 1]</code>, <code>1</code> equivale all’intera larghezza o altezza del riquadro; per importare un’icona vettoriale già disegnata puoi conservarne la griglia originale, ad esempio <code>[24, 24]</code>.</td>
     </tr>
     <tr>
       <td><code>preserveAspectRatio</code></td>
       <td><code>'none' | 'meet'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'none'</code> allunga il <code>viewBox</code> sul riquadro lungo ciascun asse; <code>'meet'</code> lo scala in modo uniforme perché entri, centrato: un’icona che non deve deformarsi.</td>
+      <td><code>'none'</code> stira il <code>viewBox</code> in modo indipendente lungo i due assi fino a riempire il riquadro; <code>'meet'</code> mantiene le proporzioni originali centrando il disegno (perfetto per icone e simboli che non vanno deformati).</td>
     </tr>
     <tr>
       <td><code>fill</code>, <code>stroke</code></td>
       <td><code>ColorValue</code></td>
       <td>riempimento nero</td>
-      <td>Il riempimento e il contorno. Senza nessuno dei due la forma si riempie di nero, come un tracciato SVG; con il solo <code>stroke</code> non ha riempimento. I colori legati alla tavolozza seguono le tavolozze della pagina e della parte.</td>
+      <td>Colori di riempimento e contorno. Omettendo entrambi, la forma si riempie di nero come in SVG; impostando solo <code>stroke</code>, resta senza riempimento. I colori di tavolozza reagiscono ai cambi di parte e di pagina.</td>
     </tr>
     <tr>
       <td><code>width</code>, <code>dash</code></td>
       <td><code>Dimension</code>, <code>Dimension[]</code></td>
       <td><code>0.5pt</code>, continuo</td>
-      <td>Lo spessore e lo schema di tratteggio del contorno, lunghezze della pagina che non si allungano con il riquadro, così una forma allungata mantiene una linea uniforme.</td>
+      <td>Spessore e schema di tratteggio del contorno, espressi in unità fisiche della pagina: anche se la forma si stira lungo il riquadro, il tratto mantiene uno spessore costante.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>—</td>
-      <td>Collocato e dimensionato come un elemento riquadro (vedi <a href="#collocazione-degli-elementi">Collocazione degli elementi</a>): un lato non indicato, o <code>'fill'</code>, arriva al bordo del contenitore.</td>
+      <td>Collocazione e dimensionamento analoghi agli elementi riquadro (vedi <a href="#collocazione-degli-elementi">Collocazione degli elementi</a>): qualsiasi lato omesso o impostato su <code>'fill'</code> arriva fino al bordo del contenitore.</td>
     </tr>
     <tr>
       <td><code>parity</code>, <code>pages</code>, <code>pin</code>, <code>reserve</code></td>
       <td>come gli elementi riquadro</td>
       <td><code>'all'</code>, <code>false</code>, <code>true</code></td>
-      <td>Su quali pagine compare, se resta dove il modello disegna la sua cornice (decorazione di una pagina composta), e se conta per l’altezza riservata di un titolo.</td>
+      <td>Filtra pagine e ruoli, blocca la posizione rispetto alla cornice (nella decorazione delle pagine composte) e decide se l’elemento entra nell’altezza riservata di un titolo.</td>
     </tr>
   </tbody>
 </table>
 
-Un tracciato si disegna come forma vettoriale nel canvas, nel PDF, nel visualizzatore HTML e nell’EPUB a layout fisso, come artefatto di impaginazione in un PDF con tag, e resta fuori dall’EPUB a layout fluido insieme al resto dell’arredo della pagina. Un clic risponde sul suo inchiostro, non sul suo riquadro vuoto. Una chiave che l’elemento non ha è `unknownConfigKey`. In questa versione i tracciati non si ruotano.
+Il tracciato viene reso in forma vettoriale pura su canvas, PDF, visualizzatore HTML ed EPUB a layout fisso (come artefatto nei PDF taggati), mentre viene escluso dagli EPUB a layout fluido insieme al resto dell’arredo grafico. Nella Sandbox i clic rispondono soltanto sull’inchiostro disegnato del tracciato e non sugli spazi vuoti del suo rettangolo di ingombro. Eventuali proprietà non riconosciute generano l’avviso `unknownConfigKey`. In questa versione i tracciati non supportano la rotazione.
 
 ### Collocazione degli elementi
 
-`ElementPlacement` è il modello di posizionamento unificato usato da ogni tipo di elemento (testo, filetto, riquadro, immagine, tracciato) dentro qualsiasi spazio della grafica: intestazione della pagina, piè di pagina, o spazio della **Grafica avanzata** di un livello di titolo. Tre informazioni descrivono una collocazione:
+`ElementPlacement` è il modello condiviso da tutti e cinque i tipi di elemento (testo, filetto, riquadro, immagine e tracciato) in ogni spazio grafico: intestazione, piè di pagina e **Grafica avanzata** dei titoli. Ogni collocazione si esprime attraverso tre componenti:
 
 ```ts
 interface ElementPlacement {
@@ -813,53 +822,53 @@ interface ElementPlacement {
 }
 ```
 
-`AnchorEdge` accetta:
+`AnchorEdge` accetta due famiglie di bordi:
 
-- **Bordi del contenitore** (quando `anchor.to` è `'container'`, `'page'`, `'bleed'` o `'outer'`): `top`, `top-left`, `top-right`, `bottom`, `bottom-left`, `bottom-right`, `left`, `right` e `center`, il centro della cornice.
-- **Bordi relativi a un elemento** (quando `anchor.to === '#someId'`): `right-of`, `left-of`, `below`, `above`, `align-top`, `align-bottom`, `align-left`, `align-right`.
+- **Bordi del contenitore** (quando `anchor.to` è `'container'`, `'page'`, `'bleed'` o `'outer'`): `top`, `top-left`, `top-right`, `bottom`, `bottom-left`, `bottom-right`, `left`, `right` e `center` (il centro geometrico dell’area).
+- **Bordi relativi a un altro elemento** (quando `anchor.to === '#someId'`): `right-of`, `left-of`, `below`, `above`, `align-top`, `align-bottom`, `align-left`, `align-right`.
 
-Ogni bordo relativo a un elemento mette un angolo dell’elemento su un angolo dell’elemento a cui si ancora, e `offset` lo sposta da lì:
+Ogni bordo relativo fa combaciare un preciso angolo dell’elemento con l’angolo corrispondente del bersaglio, prima di applicare l’eventuale `offset`:
 
-- `right-of`: il suo angolo in alto a sinistra sull’angolo in alto a destra dell’elemento di riferimento (accanto, con le sommità allineate); `left-of`: il suo angolo in alto a destra sull’angolo in alto a sinistra dell’elemento di riferimento;
-- `below`: il suo angolo in alto a sinistra sull’angolo in basso a sinistra dell’elemento di riferimento (sotto, con i bordi sinistri allineati); `above`: il suo angolo in basso a sinistra sull’angolo in alto a sinistra dell’elemento di riferimento;
-- `align-top` e `align-left`: il suo angolo in alto a sinistra sull’angolo in alto a sinistra dell’elemento di riferimento. I due nomi danno la stessa collocazione: si allineano sia i bordi superiori sia quelli sinistri;
-- `align-bottom`: il suo angolo in basso a sinistra sull’angolo in basso a sinistra dell’elemento di riferimento;
-- `align-right`: il suo angolo in alto a destra sull’angolo in alto a destra dell’elemento di riferimento.
+- `right-of`: l’angolo in alto a sinistra tocca l’angolo in alto a destra del bersaglio (affiancati a destra con sommità allineate); `left-of`: l’angolo in alto a destra tocca l’angolo in alto a sinistra del bersaglio;
+- `below`: l’angolo in alto a sinistra tocca l’angolo in basso a sinistra del bersaglio (sotto, allineati a sinistra); `above`: l’angolo in basso a sinistra tocca l’angolo in alto a sinistra del bersaglio;
+- `align-top` e `align-left`: entrambe le diciture fanno coincidere gli angoli in alto a sinistra, allineando sia i lati superiori sia quelli sinistri;
+- `align-bottom`: fa coincidere gli angoli in basso a sinistra;
+- `align-right`: fa coincidere gli angoli in alto a destra.
 
-Un bordo relativo a un elemento usato con `'container'`, `'page'` o `'bleed'`, e un bordo del contenitore usato con `'#id'`, vengono letti come l’angolo in alto a sinistra.
+Se abbini per errore un bordo relativo a `'container'`, `'page'` o `'bleed'`, oppure un bordo di contenitore a `'#id'`, il motore ripiega sull’angolo in alto a sinistra.
 
-**Un punto lungo un lato.** In un ancoraggio a `'#id'` (un altro elemento o, in una pagina composta, una cornice o un gruppo), `at` sceglie un punto lungo il lato indicato dal bordo: `'start'`, `'center'`, `'end'`, oppure una frazione del lato dal suo inizio, da `0` a `1`. Lungo il lato l’elemento si centra su quel punto; nell’altro senso il bordo mantiene il suo posto, quindi `below` con `at: 'center'` appende una tacca sotto il centro di una cornice e `right-of` con `at: 0.5` mette un segno a metà del suo lato. Un lato orizzontale (`top`, `bottom`, `below`, `above`, `align-top`, `align-bottom`, e gli angoli, letti come il loro lato) comincia dove cominciano le righe della pagina: a destra in una pagina da destra a sinistra. Un lato verticale (`left`, `right`, `right-of`, `left-of`, `align-left`, `align-right`, `start`, `end`) comincia in alto. Un numero fuori dall’intervallo da 0 a 1 viene portato all’estremo più vicino; una parola diversa dalle tre viene segnalata come `unknownConfigValue` e ignorata, come `at` su `'container'`, `'page'`, `'bleed'`, `'outer'` e su `center`. Da postext 1.48; senza `at` il bordo mantiene il suo punto, come prima.
+**Ancoraggio a un punto lungo il lato (`at`).** Quando ti ancori a un `#id` (un altro elemento oppure, nelle pagine composte, una cornice o un gruppo), la proprietà `at` sceglie un punto preciso lungo il lato selezionato: `'start'`, `'center'`, `'end'` o una frazione compresa tra `0` e `1` misurata dall’inizio del lato. L’elemento si centra lungo quel lato rispetto al punto scelto pur restando aderente sull’altro asse: ad esempio `below` con `at: 'center'` appende una tacca esattamente sotto il centro di una scheda, mentre `right-of` con `at: 0.5` colloca un segno a metà altezza sul fianco destro. I lati orizzontali (`top`, `bottom`, `below`, `above`, `align-top`, `align-bottom` e gli angoli intesi come appartenenti al proprio lato) partono dal margine iniziale delle righe (destra nelle pagine da destra a sinistra), mentre i lati verticali (`left`, `right`, `right-of`, `left-of`, `align-left`, `align-right`, `start`, `end`) partono dall’alto. I valori numerici fuori dall’intervallo 0–1 vengono ricondotti all’estremo più vicino; parole diverse dalle tre ammesse vengono segnalate con `unknownConfigValue` e ignorate (così come l’uso di `at` su `'container'`, `'page'`, `'bleed'`, `'outer'` o su `center`). Funzionalità disponibile da postext 1.48; omettendo `at`, vale l’allineamento classico descritto sopra.
 
 ```json
 { "kind": "rule", "id": "tick", "direction": "vertical", "placement": { "anchor": { "to": "#card", "edge": "below", "at": "center" }, "size": { "height": { "value": 4, "unit": "mm" } } } }
 ```
 
-**Bordi d’inizio e di fine.** `top-start`, `start`, `bottom-start`, `top-end`, `end` e `bottom-end` (con `'container'`, `'page'`, `'bleed'` o `'outer'`), e `align-start` e `align-end` (con `'#id'`), indicano il lato da cui partono le righe della pagina invece di un lato fisso. In una pagina da sinistra a destra `top-start` è `top-left`; in una pagina da destra a sinistra, e in una pagina verticale, le cui righe si susseguono da destra, è `top-right`. Con questi bordi la `x` dello spostamento va dal lato d’inizio al lato di fine: in una pagina da destra a sinistra una `x` positiva sposta l’elemento verso sinistra, e l’elemento è lo specchio di quello da sinistra a destra. La decorazione di un modello e le testatine stanno sul foglio, quindi un occhiello scritto `top-start` resta sopra la cornice del titolo in un’edizione araba come in una italiana. Una cornice sta nel flusso della pagina, già specchiato o ruotato, dove `start` è sempre la sua sinistra, come `left`. Nel disegno di un titolo, anch’esso nel flusso, `start` è `left`. Nella Sandbox l’elenco **Allineamento** dell’editor dello slot ha **Inizio** e **Fine**, e gli elenchi dei bordi hanno i lati d’inizio e di fine. Da postext 1.39; fino alla 1.38 queste parole valevano `top-left`.
+**Bordi logici d’inizio e fine.** Per impaginare edizioni multilingua che alternano scrittura da sinistra a destra e da destra a sinistra, puoi sostituire i lati fisici con i bordi logici `top-start`, `start`, `bottom-start`, `top-end`, `end` e `bottom-end` (sui contenitori `'container'`, `'page'`, `'bleed'` o `'outer'`) oppure `align-start` e `align-end` (su `'#id'`). Nei documenti da sinistra a destra `top-start` equivale a `top-left`, mentre nei documenti da destra a sinistra e nelle pagine verticali (dove le colonne procedono da destra) equivale a `top-right`. Anche `offset.x` segue il flusso: nelle pagine da destra a sinistra una `x` positiva spinge verso sinistra, rispecchiando esattamente il layout originale. Ricorda che decorazioni e testatine si collocano sul foglio (quindi un occhiello `top-start` resta sopra la testata anche in arabo), mentre le cornici e i disegni dei titoli vivono già nel flusso specchiato o ruotato dove `start` coincide con la loro sinistra locale. Nella Sandbox trovi **Inizio** e **Fine** sia nel selettore **Allineamento** sia negli elenchi dei bordi (da postext 1.39; fino alla 1.38 queste diciture equivalevano a `top-left`).
 
-`anchor.to: 'page'` ancora l’elemento al **formato rifilato** (la pagina fisica dopo il taglio) e `'bleed'` al formato rifilato allargato di `cutLines.bleed` su ogni lato (identico al formato rifilato finché i segni di taglio sono disattivati). Entrambi i riquadri diventano anche il riferimento per `size: 'fill'` e per il limite automatico della larghezza, così una fascia colorata può andare da bordo a bordo indipendentemente dai margini della pagina:
+Con `anchor.to: 'page'` ancori l’elemento al **formato rifilato** della pagina fisica; con `'bleed'` lo estendi all’area maggiorata di `cutLines.bleed` su tutti i lati (coincidente con `'page'` quando i segni di taglio sono spenti). Entrambi diventano anche il riferimento di `size: 'fill'` e del limite di larghezza automatica, permettendoti di tracciare fasce colorate al vivo da un bordo all’altro della carta indipendentemente dai margini:
 
 ```json
 { "kind": "box", "id": "band", "placement": { "anchor": { "to": "bleed", "edge": "top-left" }, "size": { "width": "fill", "height": { "value": 6, "unit": "cm" } } }, "style": { "backgroundColor": { "hex": "#1d3557", "model": "hex" } } }
 ```
 
-Una dimensione può anche arrivare fino a un bordo di un altro riquadro: `{ to, edge }`, dove `to` nomina il riquadro come fa un ancoraggio (`'container'`, `'page'`, `'bleed'`, `'outer'`, o `'#id'` di un altro elemento e, nella decorazione di una pagina composta, di una cornice o di un gruppo) e `edge` quale dei suoi bordi, `'top'` o `'bottom'` per un’altezza, `'left'` o `'right'` per una larghezza, oppure `'center'` per il suo centro su entrambi gli assi (da postext 1.48): una fascia dal bordo sinistro di una cornice fino al centro della cornice accanto, un filetto verticale da sotto una scheda fino al centro della riga sottostante. La lunghezza va dal punto di ancoraggio dell’elemento fino a quel bordo, nel verso in cui l’elemento cresce; un bordo dietro il punto di ancoraggio dà 0, e un bordo dell’altro asse, o un riquadro che non c’è, si legge come `'fill'`. Uno sfondo che va dal piede di una fascia fino all’abbondanza resta nel modello e segue la fascia quando questa si sposta. Da postext 1.38:
+**Dimensionamento fino a un altro bordo.** Al posto di una misura fissa o di `'fill'`, puoi estendere `width` o `height` fino a incontrare il lato di un altro bersaglio scrivendo `{ to, edge }`. Il campo `to` accetta `'container'`, `'page'`, `'bleed'`, `'outer'` o `#id` (inclusi cornici e gruppi nelle pagine composte), mentre `edge` indica `'top'` o `'bottom'` per le altezze, `'left'` o `'right'` per le larghezze, oppure `'center'` su entrambi gli assi (da postext 1.48). Puoi così far correre una fascia dal bordo sinistro di una cornice al centro di quella adiacente, o tirare un filetto fino al centro della riga sottostante. La misura viene calcolata dal punto di ancoraggio al bordo indicato lungo la direzione di crescita (se il bersaglio si trova alle spalle, vale `0`; assi incompatibili o target assenti ricadono su `'fill'`). Un fondo che parte sotto una fascia e arriva fino all’abbondanza inferiore seguirà sempre gli spostamenti della fascia superiore (da postext 1.38):
 
 ```json
 { "kind": "box", "id": "ground", "placement": { "anchor": { "to": "#band", "edge": "below" }, "size": { "width": "fill", "height": { "to": "bleed", "edge": "bottom" } } }, "style": { "backgroundColor": { "hex": "#f6efe0", "model": "hex" } } }
 ```
 
-`minHeight` (da postext 1.64) è un minimo per un'altezza fissa o per una che arriva fino a un bordo: l'elemento non è mai più basso di così e cresce quando il bordo a cui arriva scende. La fascia di un'apertura di capitolo che arriva a qualche millimetro sotto l'occhiello (una scatola vuota `leadPad` appesa sotto di esso) mantiene l'altezza del design finché il titolo è breve e cresce con un titolo che occupa più righe; ciò che pende sotto la fascia la segue. Non ha effetto su un'altezza `'auto'` o `'fill'`.
+Dalla versione 1.64 puoi aggiungere `minHeight` per garantire una soglia minima su un’altezza fissa o legata a `{ to, edge }`: l’elemento non scende mai sotto quel valore, ma si allunga se il bordo bersaglio scorre verso il basso. È utilissimo per la fascia di apertura di un capitolo: mantiene l’altezza di progetto con titoli brevi e si espande automaticamente quando un titolo occupa più righe (trascinando verso il basso qualsiasi elemento ancorato sotto di essa). Non influisce sulle altezze `'auto'` o `'fill'`.
 
 ```json
 { "kind": "box", "id": "band", "placement": { "anchor": { "to": "bleed", "edge": "top-left" }, "size": { "width": "fill", "height": { "to": "#leadPad", "edge": "bottom" }, "minHeight": { "value": 101, "unit": "mm" } } }, "style": { "backgroundColor": { "hex": "#2b4acb", "model": "hex" } } }
 ```
 
-Con i segni di taglio attivi, tutto ciò che un elemento dipinge oltre il riquadro dell’abbondanza viene tagliato (vedi [Segni di taglio](/it/docs/configuration-page-layout#segni-di-taglio)).
+Quando i segni di taglio sono attivi, tutto ciò che deborda oltre il rettangolo dell’abbondanza viene rifilato al taglio (vedi [Segni di taglio](/it/docs/configuration-page-layout#segni-di-taglio)).
 
-`anchor.to: 'outer'` (spazi di intestazione e piè di pagina) ancora l’elemento al **margine esterno** della pagina: dal bordo della gabbia del testo al bordo di rifilo sul lato opposto al dorso, e dalla testa della gabbia del testo al suo piede. Sta a destra di un recto e a sinistra di un verso in un libro rilegato a sinistra, e al contrario in uno rilegato a destra (`page.binding`), così un solo elemento serve entrambe le pagine di una doppia pagina: una testatina lungo il margine esterno (vedi [Elementi di testo verticale](#elementi-di-testo-verticale)). In qualsiasi altro spazio vale come `'container'`. L’`offset` di un elemento di testo si può scrivere in `em`, em del suo stesso `fontSize`: quattro caratteri sotto la testa della gabbia del testo è `{ "y": { "value": 4, "unit": "em" } }`.
+**Margine esterno (`anchor.to: 'outer'`).** Negli spazi di intestazione e piè di pagina, `'outer'` identifica la fascia verticale del **margine esterno**, compresa tra il bordo esterno della gabbia e il bordo di rifilo, per tutta l’altezza del corpo del testo. In un libro rilegato a sinistra corrisponde al fianco destro del recto e al fianco sinistro del verso (e viceversa nella rilegatura a destra tramite `page.binding`), così un unico elemento gestisce in automatico l’intera doppia pagina — ideale per le testatine verticali sul taglio (vedi [Elementi di testo verticale](#elementi-di-testo-verticale)). Negli altri spazi si comporta come `'container'`. Negli elementi di testo puoi esprimere l’`offset` in unità `em` relative al loro `fontSize`, ad esempio `{ "y": { "value": 4, "unit": "em" } }` per scendere di quattro caratteri dalla testa della gabbia.
 
-Nello spazio della **Grafica avanzata** di un titolo, gli elementi ancorati alla pagina e all’abbondanza non aumentano l’altezza riservata al titolo a meno che non si estendano sotto il bordo superiore del titolo (una fascia in cima alla pagina sta dietro l’apertura; una fascia che arriva sotto il titolo spinge in basso il testo). Usa `advancedDesign.minHeight` per riservare comunque un’altezza fissa all’apertura, e `reserve: false` su un elemento che non deve spingere affatto il testo. Le regole complete sono in [Altezza riservata](/it/docs/configuration-headings#altezza-riservata).
+Nella **Grafica avanzata** di un titolo, gli elementi ancorati a `'page'` o a `'bleed'` non aumentano lo spazio verticale riservato nel flusso a meno che non sporgano al di sotto del titolo stesso (così una fascia superiore fa da fondale dietro l’apertura senza spostare il testo, mentre una fascia più alta spinge il testo in basso). Per imporre un ingombro minimo usa `advancedDesign.minHeight`, oppure imposta `reserve: false` sugli elementi che non devono influenzare il flusso; trovi il quadro completo in [Altezza riservata](/it/docs/configuration-headings#altezza-riservata).
 
-Ogni elemento ha un `id` stabile (assegnato automaticamente dalla Sandbox; puoi anche impostarlo a mano). Gli elementi ancorati ad altri elementi formano un piccolo grafo di dipendenze che il motore risolve prima di misurare, così un elemento può concatenarsi a un altro senza coordinate manuali.
+Grazie all’`id` univoco di ogni elemento (assegnato automaticamente dalla Sandbox o scritto a mano), gli ancoraggi concatenati costruiscono un grafo di dipendenze che il motore risolve prima di effettuare le misure, evitando il calcolo manuale delle coordinate.
 
-La vecchia forma `align` + `marginFromBody` + `marginFromEdge` viene analizzata in ingresso e riscritta in una collocazione al momento della risoluzione della configurazione, così le configurazioni esistenti continuano a funzionare senza modifiche.
+La sintassi tradizionale con `align`, `marginFromBody` e `marginFromEdge` continua a essere letta e convertita internamente in `placement` durante il caricamento della configurazione, garantendo la piena compatibilità con tutti i progetti esistenti.

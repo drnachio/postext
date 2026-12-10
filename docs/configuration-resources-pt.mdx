@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Configuração: recursos e tabelas',
   sidebarTitle: 'Recursos e tabelas',
-  description: 'Os tipos de recurso e a numeração deles, os estilos de tabela e de legenda, os diagramas em uma só tinta e os vídeos impressos',
+  description: 'Como configurar tipos de recurso e sua numeração, estilizar tabelas e legendas, aplicar tinta única em diagramas SVG e definir a aparência de partituras e vídeos impressos',
   lang: 'pt',
   lastUpdated: '2026-11-12',
   readingTime: '45 min',
   order: 14,
   parent: 'configuration',
-  plainSummary: "Esta página reúne os ajustes de figuras, tabelas, diagramas e vídeos. O Postext os chama de recursos e numera cada tipo separadamente. Você define a aparência das tabelas: fios, fundos, tipografia e como elas se dividem entre páginas. Define como se escreve a legenda de uma figura ou de uma tabela. Também pode imprimir os diagramas em uma só tinta e escolher como um vídeo aparece no papel.",
+  plainSummary: "Nesta página, você configura como figuras, tabelas, diagramas, partituras e vídeos se comportam em todo o livro. O Postext trata cada um desses elementos como um recurso e controla a numeração, o posicionamento e a legenda por tipo. Você pode personalizar a aparência completa das tabelas — fios, fundos, tipografia, zebrado e quebra entre páginas — e ajustar legendas e notas em detalhes. Também é possível converter diagramas SVG para impressão em uma única tinta especial e definir como vídeos aparecem tanto no papel quanto nas versões digitais.",
 };
 
 # Configuração: recursos e tabelas
@@ -17,11 +17,13 @@ export const metadata = {
 
 ## Tipos de recurso
 
-Um **tipo de recurso** é uma categoria que você mesmo define (*Figura*, *Tabela*, *Diagrama*, *Listagem*…) e que determina como os recursos daquele tipo são numerados, legendados e referenciados. A lista fica em `config.resourceTypes`; no Sandbox, ela é editada em **Design → Figuras e tabelas → Numeração e posicionamento**.
+Um **tipo de recurso** é uma categoria configurável (*Figura*, *Tabela*, *Diagrama*, *Listagem*…) que define como os elementos daquele grupo são numerados, legendados e referenciados ao longo da obra. Você configura essa lista em `config.resourceTypes`; no Sandbox, os mesmos ajustes ficam em **Design → Figuras e tabelas → Numeração e posicionamento**.
 
-Quando `config.resourceTypes` não está definido, o Postext traz três tipos padrão embutidos: **Figura**, **Tabela** e **Vídeo**, cada um numerado separadamente como `{h1}.{n}` (`{h1}-{n}` em chinês, japonês e árabe), reiniciando a cada título de nível 1, com contadores decimais. Uma lista sem o tipo `video` (a de um livro salvo antes de existirem vídeos) continua numerando os recursos de vídeo com tipo `video`: o tipo embutido Vídeo é acrescentado para eles (`effectiveResourceTypes(config, resources)`), e `defaultVideoResourceType(locale)` devolve esse tipo isoladamente. Os nomes seguem o idioma do documento: `config.locale`, senão `bodyText.hyphenation.locale`, senão o inglês (veja [Idioma do documento](/pt/docs/configuration-language#idioma-do-documento)).
+Quando `config.resourceTypes` não é informado, o Postext oferece três tipos padrão embutidos — **Figura**, **Tabela** e **Vídeo** — cada um com contagem própria no formato `{h1}.{n}` (`{h1}-{n}` em chinês, japonês e árabe), reiniciando a cada título de nível 1 com algarismos decimais. Mesmo em projetos antigos salvos sem o tipo `video` na lista, os vídeos continuam sendo numerados corretamente: o motor acrescenta o tipo padrão Vídeo automaticamente (`effectiveResourceTypes(config, resources)`), e `defaultVideoResourceType(locale)` devolve esse tipo isolado.
 
-Os tipos padrão embutidos acompanham o idioma. A função exportada `defaultResourceTypes(locale = 'en')` traduz os nomes dos tipos, os rótulos curtos e os prefixos de legenda para o idioma do documento: o inglês gera *Figure*/*Fig.* e *Table*/*Tab.*; o espanhol gera *Figura*/*Fig.* e *Tabla*/*Tabla*; francês, alemão, italiano, português, catalão, holandês, grego, os doze idiomas escritos em cirílico, chinês (simplificado e tradicional), japonês e árabe também têm traduções próprias (a tabela em [Idioma do documento](/pt/docs/configuration-language#idioma-do-documento) traz todos). Etiquetas regionais como `es-ES` são resolvidas pelo idioma, e qualquer idioma sem tradução recai no inglês. Em todos os idiomas o contador reinicia em `h1` e conta em decimal. O modelo é `'{h1}.{n}'`, exceto em chinês, japonês e árabe, que ligam o número do capítulo e o contador com um hífen: `'{h1}-{n}'` (图1-1, 図1-1). Cada chamada devolve objetos novos; por isso, você pode modificar o resultado à vontade:
+Os rótulos dos tipos padrão acompanham o idioma do documento — definido por `config.locale`, depois por `bodyText.hyphenation.locale` e, na ausência de ambos, pelo inglês (veja [Idioma do documento](/pt/docs/configuration-language#idioma-do-documento)). A função exportada `defaultResourceTypes(locale = 'en')` devolve nomes, abreviações e prefixos de legenda já localizados: em inglês gera *Figure*/*Fig.* e *Table*/*Tab.*; em espanhol, *Figura*/*Fig.* e *Tabla*/*Tabla*; além de contar com traduções nativas para português, francês, alemão, italiano, catalão, holandês, grego, os doze idiomas escritos em cirílico, chinês (simplificado e tradicional), japonês e árabe (todos listados na tabela de [Idioma do documento](/pt/docs/configuration-language#idioma-do-documento)). Etiquetas regionais como `es-ES` usam o idioma-base, e qualquer idioma sem tradução recai no inglês.
+
+Em todos os idiomas, o contador reinicia em `h1` com numeração decimal. O modelo padrão é `'{h1}.{n}'`, com exceção do chinês, do japonês e do árabe, que separam capítulo e contador com hífen: `'{h1}-{n}'` (图1-1, 図1-1). Cada chamada a `defaultResourceTypes` devolve objetos novos, então você pode ajustar os campos diretamente:
 
 ```ts
 import { defaultResourceTypes } from 'postext';
@@ -46,45 +48,48 @@ type ResourceCounterFormat =
 type ResourceCounterReset = 'never' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 
 interface ResourcePlacement {
-  position?: 'auto' | 'top' | 'bottom' | 'here'; // que espaço livre um flutuante pode ocupar; 'here' = inserção em linha na diretiva ::resource
-  span?: 'column' | 'page' | 'side';             // uma coluna, a largura total do conteúdo ou a coluna lateral só de flutuantes
-  rotate?: 'ccw' | 'cw';                         // um quarto de volta: uma tabela em paisagem numa página só para ela
-  width?: number | Dimension;                    // fração (0 < width < 1) do espaço, ou uma medida em mm, cm, in ou pt; por padrão, toda a largura
-  align?: 'left' | 'center' | 'right' | 'start' | 'end'; // onde fica um flutuante mais estreito que a coluna; padrão 'left'
-  captionSide?: boolean | 'inside';              // legenda ao lado da figura, na coluna lateral de uma diagramação oneAndHalf (flutuantes de coluna e recursos postos no texto); 'inside': ao lado da imagem, dentro do próprio espaço
-  columns?: number;                              // um flutuante 'column' ocupando esse número de colunas vizinhas (desde 1.18)
-  wrap?: 'none' | 'left' | 'right' | 'start' | 'end' | 'contour'; // texto ao lado do recurso, naquele lado da coluna (desde 1.24); 'contour' acompanha a forma dele
-  wrapGap?: Dimension;                           // espaço entre o recurso contornado e o texto (desde 1.24)
-  shrink?: 'never' | 'page' | 'slot';            // reduz uma imagem flutuante ao espaço livre que a recebe
-  minScale?: number;                             // a menor escala a que shrink a reduz; padrão 0.7
-  captionMeasure?: 'slot' | 'body';              // legenda e nota da largura do espaço ou da imagem
-  citingPage?: boolean;                          // um flutuante top ou auto pode abrir a página ou coluna onde é citado
-  plate?: boolean | 'content' | 'trim' | 'bleed'; // prancha de página inteira: na mancha (true), até ao corte ou à sangria
+  position?: 'auto' | 'top' | 'bottom' | 'here'; // qual espaço um flutuante pode ocupar; 'here' = inserção em linha na diretiva ::resource
+  span?: 'column' | 'page' | 'side';             // largura de uma coluna, mancha total ou coluna lateral dedicada a flutuantes
+  rotate?: 'ccw' | 'cw';                         // rotação de 90°: útil para tabelas em paisagem em página própria
+  width?: number | Dimension;                    // fração (0 < width < 1) do espaço ou medida em mm, cm, in ou pt; padrão = largura total
+  align?: 'left' | 'center' | 'right' | 'start' | 'end'; // alinhamento de flutuante mais estreito que a coluna; padrão 'left'
+  captionSide?: boolean | 'inside';              // legenda na coluna lateral (diagramação oneAndHalf); 'inside': ao lado da imagem, dentro do próprio espaço
+  columns?: number;                              // estende um flutuante 'column' por N colunas vizinhas (desde 1.18)
+  wrap?: 'none' | 'left' | 'right' | 'start' | 'end' | 'contour'; // texto contornando o recurso na coluna (desde 1.24); 'contour' segue a silhueta
+  wrapGap?: Dimension;                           // respiro entre o recurso contornado e o texto (desde 1.24)
+  shrink?: 'never' | 'page' | 'slot';            // reduz uma imagem flutuante para caber no espaço disponível
+  minScale?: number;                             // escala mínima aplicada por shrink; padrão 0.7
+  captionMeasure?: 'slot' | 'body';              // largura da legenda e da nota: igual à do espaço ou à da imagem
+  citingPage?: boolean;                          // permite que um flutuante top ou auto abra a página ou coluna onde é citado
+  plate?: boolean | 'content' | 'trim' | 'bleed'; // prancha de página inteira: na mancha (true), até o corte ou até a sangria
 }
 
 interface ResourceType {
-  id: string;                          // id estável, referenciado por Resource.typeId
-  name: string;                        // nome de exibição no singular, ex. "Figure"
-  namePlural?: string;                 // plural opcional, ex. "Figures"
-  shortLabel: string;                  // rótulo compacto para referências no texto, ex. "Fig."
+  id: string;                          // id estável referenciado por Resource.typeId
+  name: string;                        // nome de exibição no singular, ex.: "Figure"
+  namePlural?: string;                 // plural opcional, ex.: "Figures"
+  shortLabel: string;                  // rótulo compacto para referências no texto, ex.: "Fig."
   numberingTemplate: string;           // "{h1}.{n}" ou "{n}"
   resetOn: ResourceCounterReset;       // quando o contador {n} reinicia
-  counterFormat: ResourceCounterFormat;// como {n} é formatado
-  captionPrefix: string;               // anteposto à legenda, ex. "Figure"
-  defaultPlacement?: ResourcePlacement;// posicionamento de reserva para os recursos deste tipo
-  captionStyle?: CaptionStyleConfig;   // estilo de legenda parcial para os recursos deste tipo
+  counterFormat: ResourceCounterFormat;// formato de exibição de {n}
+  captionPrefix: string;               // prefixo da legenda, ex.: "Figure"
+  defaultPlacement?: ResourcePlacement;// posicionamento padrão para os recursos deste tipo
+  captionStyle?: CaptionStyleConfig;   // sobrescrita parcial de estilo de legenda para este tipo
 }
 ```
 
-Um tipo pode omitir campos (desde o postext 1.38): o tipo integrado de mesmo id os completa (`figure`, `table`, `video`, no idioma do documento); sem ele, `name` assume o id, `shortLabel` e `captionPrefix` assumem `name`, `numberingTemplate` fica `{'{h1}.{n}'}` (`{'{h1}-{n}'}` em chinês, japonês e árabe), `resetOn` fica `'h1'` e `counterFormat` fica `'decimal'`. Um `resetOn` que não indica nenhum nível conta como `'h1'` e gera o aviso `unknownConfigValue`. Um tipo que dá o próprio `name` e nenhum `shortLabel` é citado por esse nome, como antes da 1.38, e não pelo rótulo curto do tipo integrado: em um documento em inglês, `{ id: 'table', name: 'Table' }` aparece como “Table 1”, não “Tab. 1”.
+Desde o postext 1.38, você pode omitir campos ao declarar um tipo. Se o `id` corresponder a um tipo padrão (`figure`, `table`, `video`), os campos ausentes são preenchidos no idioma do documento. Caso contrário, `name` assume o `id`, `shortLabel` e `captionPrefix` assumem `name`, `numberingTemplate` fica `{'{h1}.{n}'}` (`{'{h1}-{n}'}` em chinês, japonês e árabe), `resetOn` fica `'h1'` e `counterFormat` assume `'decimal'`. Um `resetOn` que não corresponde a nenhum nível funciona como `'h1'` e emite o aviso `unknownConfigValue`. Além disso, um tipo que define `name` sem `shortLabel` é citado por esse nome (comportamento anterior à 1.38), sem herdar a abreviação do tipo embutido: em inglês, `{ id: 'table', name: 'Table' }` gera “Table 1”, e não “Tab. 1”.
 
-`ResourcePlacement` tem a mesma forma que um recurso define no próprio `placement`. `position` escolhe o tipo de espaço livre que um flutuante pode ocupar: `auto` (o padrão) fica com o primeiro depois da primeira referência, `top` / `bottom` o restringem a esse tipo de faixa, `here` insere o recurso em linha. `span` define a extensão do flutuante: uma coluna, a largura total do conteúdo ou a coluna lateral só de flutuantes de uma diagramação de coluna e meia. `rotate` gira o recurso um quarto de volta e o transforma em flutuante de página inteira, numa página só para ele. `width` estreita o flutuante a uma fração da coluna (ou da página, num flutuante de página inteira), por exemplo uma tabela pequena numa coluna larga. `align` indica onde esse flutuante mais estreito fica (à esquerda por padrão, centralizado ou à direita) e também onde fica uma imagem mais estreita que o espaço disponível: um bitmap menor que a coluna, ou uma imagem que `layout.fitFiguresToPage` reduziu. A legenda e a nota mantêm a medida do espaço. (Até o postext 1.4, uma imagem assim sempre ficava alinhada à esquerda.) `left` e `right` são lados do fluxo do texto, invertidos nas páginas de um documento da direita para a esquerda; `start` e `end` nomeiam esses mesmos lados. `captionSide` põe a legenda ao lado da figura, na coluna lateral só de flutuantes de uma diagramação de coluna e meia (`layout.sideColumnRole: 'floats'`), alinhada com o topo da figura (com a base, num flutuante inferior); vale para flutuantes de coluna e, desde o postext 1.28, para um recurso posto no texto (`position: 'here'`, de uma coluna, sem texto ao redor), cuja legenda e cuja nota vão para a coluna lateral na altura do topo do corpo dele onde essa coluna está livre ao lado, e sob o corpo onde não está (`layout.inlineCaptionSide`, ativado por padrão; `false` deixa as legendas laterais só para os flutuantes de coluna); numa página sem essa coluna a legenda continua embaixo da figura. Quando nem o recurso nem o tipo dele definem um posicionamento, o padrão embutido é `auto` / `column`. `shrink` (`'never'`, `'page'`, `'slot'`) e `minScale` (0.7 quando não definido) reduzem uma imagem flutuante ao espaço da posição em vez de levá-la adiante, e `captionMeasure: 'body'` compõe a legenda e a nota de uma imagem mais estreita que o espaço disponível na largura da imagem (veja [Formato do documento › Posicionamento](/pt/docs/document-format-resources#posicionamento)); `layout.floatShrink` dá o padrão do documento para os dois primeiros. `wrap` põe uma inserção em linha ou um flutuante de uma coluna de um lado da coluna com o texto composto ao lado, a `wrapGap` de distância; `layout.wrap` guarda os padrões (veja [Formato do documento › Contorno de texto](/pt/docs/document-format-resources#contorno-de-texto)). `wrap: 'contour'` faz o texto contornar a forma da imagem, lida do `contour` do recurso (`points`, `alpha`, `threshold`, `margin` e o `traced` do hospedeiro; veja [Formato do documento › Contorno pela forma](/pt/docs/document-format-resources#contorno-pela-forma)). `citingPage` deixa um flutuante `top` ou `auto` encabeçar a página ou a coluna onde cai a linha que o cita em vez de ocupar o primeiro espaço livre depois dela; `layout.floatsAtCitingPage` dá o padrão do documento e `layout.maxTopFraction` a fração da coluna que ele pode ocupar (veja [Formato do documento › Posicionamento](/pt/docs/document-format-resources#posicionamento)).
+`ResourcePlacement` segue exatamente o mesmo formato do campo `placement` individual de cada recurso. Quando nem o recurso nem o tipo especificam um posicionamento, o padrão do motor é `auto` / `column`. Veja como cada grupo de propriedades atua na paginação:
 
-`width` também pode ser uma medida (`{ value: 80, unit: 'mm' }`, ou em `cm`, `in` ou `pt`), medida no espaço onde fica o recurso, e `plate` põe uma imagem sozinha numa página própria, na mancha ou sobre a página inteira; `plate: false` num recurso desativa a prancha do seu tipo. Veja [Formato do documento › Posicionamento](/pt/docs/document-format-resources#posicionamento).
+- **Posição, extensão e rotação (`position`, `span`, `rotate`, `citingPage`).** `position` define onde o flutuante pode pousar: `auto` (padrão) escolhe o primeiro espaço livre após a citação; `top` e `bottom` restringem ao topo ou ao pé da coluna/página; `here` insere o recurso diretamente no fluxo de leitura. `span` define a largura ocupada: uma coluna (`column`), toda a largura útil da página (`page`) ou a coluna lateral exclusiva de uma diagramação de coluna e meia (`side`). `rotate` gira o recurso um quarto de volta e o posiciona como flutuante de página inteira em uma página dedicada. Já `citingPage` permite que um flutuante `top` ou `auto` encabece a própria página ou coluna em que é citado, em vez de aguardar o espaço seguinte; `layout.floatsAtCitingPage` define o padrão global e `layout.maxTopFraction` limita a fração da coluna ocupada (veja [Formato do documento › Posicionamento](/pt/docs/document-format-resources#posicionamento)).
+- **Largura, alinhamento e pranchas (`width`, `align`, `plate`).** `width` aceita tanto uma fração da coluna (ou da página, em flutuantes largos) quanto uma medida absoluta (`{ value: 80, unit: 'mm' }`, ou em `cm`, `in` ou `pt`), ideal para tabelas estreitas em colunas largas. `align` posiciona flutuantes e imagens mais estreitos que o espaço disponível (como bitmaps pequenos ou figuras reduzidas por `layout.fitFiguresToPage`), mantendo legenda e nota na largura completa do espaço; até o postext 1.4, imagens assim ficavam sempre à esquerda. Os valores `left` e `right` seguem os lados do fluxo (invertidos em idiomas da direita para a esquerda), equivalentes a `start` e `end`. `plate` coloca uma imagem isolada em página própria — limitada à mancha (`true` / `'content'`), até o corte (`'trim'`) ou até a sangria (`'bleed'`); definir `plate: false` em um recurso específico desativa a prancha do tipo (veja [Formato do documento › Posicionamento](/pt/docs/document-format-resources#posicionamento)).
+- **Redução e contorno de texto (`shrink`, `minScale`, `captionMeasure`, `wrap`, `wrapGap`).** `shrink` (`'never'`, `'page'`, `'slot'`) e `minScale` (`0.7` por padrão) reduzem uma imagem flutuante para que ela caiba no espaço disponível em vez de empurrá-la para outra página, enquanto `captionMeasure: 'body'` ajusta a largura da legenda e da nota à largura efetiva da imagem reduzida (`layout.floatShrink` define os padrões globais; veja [Formato do documento › Posicionamento](/pt/docs/document-format-resources#posicionamento)). `wrap` posiciona um recurso em linha ou flutuante de uma coluna em um dos lados e faz o texto correr ao redor com a folga de `wrapGap` (`layout.wrap` guarda os padrões; veja [Formato do documento › Contorno de texto](/pt/docs/document-format-resources#contorno-de-texto)). Com `wrap: 'contour'`, o texto acompanha a silhueta da imagem conforme o `contour` do recurso (`points`, `alpha`, `threshold`, `margin` e o `traced` gerado pelo host; veja [Formato do documento › Contorno pela forma](/pt/docs/document-format-resources#contorno-pela-forma)).
+- **Legendas laterais (`captionSide`).** Coloca a legenda e a nota ao lado da figura na coluna lateral de uma diagramação de coluna e meia (`layout.sideColumnRole: 'floats'`), alinhadas pelo topo (ou pela base, em flutuantes inferiores). Esse recurso vale para flutuantes de coluna e, desde o postext 1.28, também para inserções no texto (`position: 'here'`, largura de uma coluna, sem contorno): a legenda e a nota vão para a coluna lateral quando ela está livre naquela altura, e recuam para baixo da figura caso já esteja ocupada (`layout.inlineCaptionSide`, ativo por padrão; defina `false` para restringir legendas laterais aos flutuantes). Em páginas sem coluna lateral, a legenda volta para baixo da figura.
 
-`columns` (desde o postext 1.18) estende um flutuante `span: 'column'` por esse número de colunas vizinhas numa página de várias colunas: uma foto ocupando duas das cinco colunas de um jornal. A medida dele são essas colunas mais as medianizes entre elas. Ele ocupa o topo de uma sequência de colunas vazias que começam na mesma altura, ou o pé da coluna que o cita e das colunas vazias seguintes; com tantas colunas quantas a página tem, ou mais, vira um flutuante de página inteira. É ignorado nos spans `'page'` e `'side'`, num recurso girado (`rotate`) e numa inserção em linha (`here`), e `captionSide` só vale para um flutuante de uma coluna de largura.
+`columns` (desde o postext 1.18) permite que um flutuante com `span: 'column'` ocupe várias colunas vizinhas em uma grade multicoluna — por exemplo, uma fotografia que abrange duas das cinco colunas de um jornal. A largura resultante soma essas colunas e as medianizes entre elas. O flutuante entra no topo de uma sequência de colunas vazias alinhadas na mesma altura, ou no pé da coluna que o cita avançando pelas colunas vazias seguintes; se pedir tantas colunas quanto a página possui (ou mais), promove-se a flutuante de página inteira. Essa opção é ignorada em spans `'page'` e `'side'`, em recursos girados (`rotate`) e em inserções em linha (`here`); além disso, `captionSide` se aplica apenas a flutuantes de uma coluna.
 
-`captionSide: 'inside'` (desde o postext 1.52) põe a legenda e a nota ao lado de uma imagem estreita, dentro do próprio espaço dela, em qualquer diagramação: a coluna de uma página de uma ou duas colunas, um flutuante na largura da página, um recurso posto no texto, um quadro ou a moldura de uma página composta. O espaço mantém toda a largura; a imagem ocupa `width` dele (metade, se `width` não for dado) no lado que `align` indica (`'center'` vale como `'left'`), e a legenda ocupa o resto depois de `layout.gutterWidth`, com a primeira linha na altura do topo da imagem. O bloco tem a altura do mais alto dos dois: uma legenda longa empurra para baixo o texto seguinte, e o bloco passa inteiro para a coluna seguinte quando o espaço que resta no pé da coluna não basta. Uma faixa de legenda mais estreita que um quinto do espaço volta para baixo da imagem. Vale para imagens (bitmap, SVG, vídeo); uma tabela, um recurso girado e um recurso numa página vertical mantêm a legenda acima ou abaixo, e nenhum texto contorna uma imagem assim.
+`captionSide: 'inside'` (desde o postext 1.52) posiciona a legenda e a nota ao lado de uma imagem estreita, dentro do próprio espaço reservado a ela, em qualquer diagramação: página de uma ou duas colunas, flutuante de largura total, inserção em linha, boxe ou moldura de página composta. O espaço mantém a largura inteira; a imagem ocupa a fração definida em `width` (ou metade, por padrão) no lado escolhido em `align` (`'center'` comporta-se como `'left'`), e a legenda preenche o restante após `layout.gutterWidth`, alinhando sua primeira linha ao topo da imagem. A altura total acompanha o elemento mais alto — se a legenda for longa, empurra o texto seguinte para baixo, e o conjunto passa inteiro para a coluna seguinte caso não caiba no pé da atual. Se a faixa da legenda ficar mais estreita que um quinto do espaço, ela volta automaticamente para baixo da imagem. Esse modo funciona para bitmaps, SVGs e vídeos; tabelas, recursos girados e páginas verticais mantêm a legenda acima ou abaixo, e não há contorno de texto ao redor de imagens configuradas assim.
 
 <table>
   <thead>
@@ -98,17 +103,17 @@ Um tipo pode omitir campos (desde o postext 1.38): o tipo integrado de mesmo id 
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
-      <td>Identificador estável referenciado pelo <code>typeId</code> de cada recurso. É definido uma única vez, quando o tipo é criado; excluir um tipo que ainda é referenciado por recursos gera um aviso de <strong>tipo órfão</strong>.</td>
+      <td>Identificador estável referenciado pelo <code>typeId</code> de cada recurso. Deve ser definido uma única vez na criação; excluir um tipo ainda usado por recursos gera um aviso de <strong>tipo órfão</strong>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
-      <td>Nome de exibição no singular. Usado pela referência no texto <code>style="full"</code> (ex.: <code>Figure 1.7</code>).</td>
+      <td>Nome de exibição no singular. Usado em referências no texto com <code>style="full"</code> (ex.: <code>Figure 1.7</code>).</td>
     </tr>
     <tr>
       <td><code>namePlural</code></td>
       <td><code>string</code> (opcional)</td>
-      <td>Nome de exibição no plural, para rótulos da interface e listas de recursos.</td>
+      <td>Nome de exibição no plural, empregado em rótulos da interface e listas de recursos.</td>
     </tr>
     <tr>
       <td><code>shortLabel</code></td>
@@ -118,57 +123,57 @@ Um tipo pode omitir campos (desde o postext 1.38): o tipo integrado de mesmo id 
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
-      <td>Modelo do número calculado. Veja <strong>Tokens do modelo</strong> abaixo. As formas comuns são <code>{'{h1}.{n}'}</code> (por capítulo, ex.: <code>2.3</code>) e <code>{'{n}'}</code> (uma contagem corrida única).</td>
+      <td>Modelo do número calculado (veja <strong>Tokens do modelo</strong> abaixo). Os formatos mais comuns são <code>{'{h1}.{n}'}</code> (por capítulo, ex.: <code>2.3</code>) e <code>{'{n}'}</code> (numeração contínua na obra inteira).</td>
     </tr>
     <tr>
       <td><code>resetOn</code></td>
       <td><code>ResourceCounterReset</code></td>
-      <td><code>'never'</code> dá uma contagem corrida no documento inteiro; <code>'h1'</code>..<code>'h6'</code> reiniciam o contador <code>{'{n}'}</code> sempre que aparece um título daquele nível (ou de um nível superior). Ajuste-o ao nível de título que aparece no modelo, ex.: <code>{'{h1}.{n}'}</code> com <code>resetOn: 'h1'</code>.</td>
+      <td><code>'never'</code> mantém uma contagem única em todo o documento; <code>'h1'</code>..<code>'h6'</code> reiniciam o contador <code>{'{n}'}</code> sempre que surge um título daquele nível ou superior. Combine-o com o nível de título usado no modelo (ex.: <code>{'{h1}.{n}'}</code> com <code>resetOn: 'h1'</code>).</td>
     </tr>
     <tr>
       <td><code>counterFormat</code></td>
       <td><code>ResourceCounterFormat</code></td>
-      <td>Como o contador <code>{'{n}'}</code> é impresso: decimal (<code>1, 2, 3</code>), romano minúsculo/maiúsculo (<code>i, ii</code> / <code>I, II</code>) ou alfabético minúsculo/maiúsculo (<code>a, b</code> / <code>A, B</code>). As grafias de páginas e listas também são aceitas (<code>'lower-roman'</code>, <code>'arabic'</code>…; veja <a href="/pt/docs/configuration-page-layout#grafias-dos-formatos-de-numeração">Grafias dos formatos de numeração</a>), assim como os estilos do Leste Asiático e árabes (<code>'simp-chinese-informal'</code> conta 一, 二, 三; <code>'arabic-indic'</code>, ١, ٢, ٣); um valor desconhecido conta em decimal e gera um aviso. Os tokens de título (<code>{'{h1}'}</code>…) sempre saem em decimal.</td>
+      <td>Sistema de numeração de <code>{'{n}'}</code>: decimal (<code>1, 2, 3</code>), romano minúsculo/maiúsculo (<code>i, ii</code> / <code>I, II</code>) ou alfabético minúsculo/maiúsculo (<code>a, b</code> / <code>A, B</code>). Também aceita as grafias de páginas e listas (<code>'lower-roman'</code>, <code>'arabic'</code>…; veja <a href="/pt/docs/configuration-page-layout#grafias-dos-formatos-de-numeração">Grafias dos formatos de numeração</a>) e estilos do Leste Asiático e árabes (<code>'simp-chinese-informal'</code> → 一, 二, 三; <code>'arabic-indic'</code> → ١, ٢, ٣). Valores desconhecidos recaem em decimal e emitem um aviso. Tokens de título (<code>{'{h1}'}</code>…) são sempre exibidos em decimal, salvo formatação no próprio token.</td>
     </tr>
     <tr>
       <td><code>captionPrefix</code></td>
       <td><code>string</code></td>
-      <td>Texto anteposto à legenda da figura ou da tabela. O número calculado vem depois do prefixo: uma legenda sai como <code>{'{captionPrefix}'} {'{number}'}. {'{caption text}'}</code>, ex.: <strong>Figura 1.7. A planta original.</strong> Um tipo com <code>numberingTemplate</code> vazio não tem número, e a legenda dele fica <code>{'{captionPrefix}'}. {'{caption text}'}</code>. Os espaços no fim do prefixo são descartados, e um prefixo que já termina em <code>.</code>, <code>:</code>, <code>!</code>, <code>?</code> ou <code>…</code> (ou na forma de largura total de um deles) não recebe um segundo ponto: <strong>Pr. Linhas a 0°</strong>.</td>
+      <td>Texto exibido antes do número na legenda. O resultado segue o padrão <code>{'{captionPrefix}'} {'{number}'}. {'{caption text}'}</code>, como <strong>Figura 1.7. A planta original.</strong> Se <code>numberingTemplate</code> estiver vazio, o número é omitido e a legenda sai como <code>{'{captionPrefix}'}. {'{caption text}'}</code>. Espaços à direita são removidos, e prefixos já terminados em <code>.</code>, <code>:</code>, <code>!</code>, <code>?</code> ou <code>…</code> (incluindo variantes de largura total) não ganham um segundo ponto: <strong>Pr. Linhas a 0°</strong>.</td>
     </tr>
     <tr>
       <td><code>defaultPlacement</code></td>
       <td><code>ResourcePlacement</code> (opcional)</td>
-      <td>Posicionamento usado pelos recursos deste tipo que não definem o próprio <code>placement</code>: todos os campos de <code>ResourcePlacement</code> (<code>position</code>, <code>span</code>, <code>rotate</code>, <code>width</code>, <code>align</code>, <code>captionSide</code>, <code>columns</code>, <code>shrink</code>, <code>minScale</code>, <code>captionMeasure</code>, <code>wrap</code>, <code>wrapGap</code>, <code>citingPage</code>, <code>plate</code>), cada um resolvido separadamente. Quando nem o recurso nem o tipo definem um campo, vale o padrão embutido: <code>auto</code> / <code>column</code>, sem giro, largura total, alinhado à esquerda, legenda embaixo da figura. Veja <a href="#numeração-e-referências">Numeração e referências</a> abaixo para a cadeia de resolução e <a href="/pt/docs/document-format-resources#recursos">Formato do documento › Recursos</a> para o que cada valor faz, inclusive nos recursos girados.</td>
+      <td>Posicionamento padrão para os recursos deste tipo que não definem um <code>placement</code> próprio. Todos os campos de <code>ResourcePlacement</code> (<code>position</code>, <code>span</code>, <code>rotate</code>, <code>width</code>, <code>align</code>, <code>captionSide</code>, <code>columns</code>, <code>shrink</code>, <code>minScale</code>, <code>captionMeasure</code>, <code>wrap</code>, <code>wrapGap</code>, <code>citingPage</code>, <code>plate</code>) são resolvidos individualmente; o que ficar indefinido assume o padrão embutido (<code>auto</code> / <code>column</code>, sem rotação, largura total, alinhado à esquerda, legenda abaixo). Veja <a href="#numeração-e-referências">Numeração e referências</a> e <a href="/pt/docs/document-format-resources#recursos">Formato do documento › Recursos</a>.</td>
     </tr>
     <tr>
       <td><code>captionStyle</code></td>
       <td><code>CaptionStyleConfig</code> (opcional)</td>
-      <td>Substituição parcial do <a href="#estilo-de-legenda">estilo de legenda</a> para os recursos deste tipo. Só as chaves que você define substituem o <code>captionStyle</code> global; todo o resto é herdado (uma <code>color</code> substituída também define as cores do rótulo e da nota, a menos que elas sejam definidas explicitamente). Uso típico: tabelas com legenda <em>em cima</em>, sobre uma barra colorida, enquanto as figuras mantêm a legenda embaixo. Referências à paleta são resolvidas como qualquer outra cor.</td>
+      <td>Sobrescrita parcial do <a href="#estilo-de-legenda">estilo de legenda</a> para este tipo. Apenas as chaves definidas substituem o <code>captionStyle</code> global, herdando todo o resto (trocar <code>color</code> atualiza também o rótulo e a nota, salvo definição explícita). Muito útil para compor tabelas com legenda <em>acima</em> sobre barra colorida enquanto figuras mantêm a legenda abaixo. Cores ligadas à paleta são resolvidas automaticamente.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code> (opcional)</td>
-      <td>Padrão <code>true</code>. Se uma figura ou tabela deste tipo colocada no texto assenta na grade de base: o fluxo volta a ela sob o recurso. <code>false</code> mantém o espaço exato que o recurso deixa. Não afeta os flutuantes no topo ou no pé de uma coluna.</td>
+      <td>Padrão <code>true</code>. Ajusta o retorno do texto corrido à grade de base logo abaixo de figuras ou tabelas inseridas no texto (<code>here</code>). Defina <code>false</code> para preservar o espaçamento vertical exato. Não afeta flutuantes de topo ou de pé de coluna.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code> (opcional)</td>
-      <td>Padrão <code>false</code>. Começa uma figura ou tabela deste tipo colocada no texto numa linha da grade, seja qual for o fim do bloco anterior. Não afeta os flutuantes no topo ou no pé de uma coluna, uma figura contornada pelo texto nem a que abre uma coluna. No Sandbox: <strong>Começar numa linha da grade</strong>.</td>
+      <td>Padrão <code>false</code>. Faz figuras ou tabelas inseridas no texto deste tipo começarem sempre em uma linha da grade de base, independentemente de onde terminou o bloco anterior. Não afeta flutuantes de topo/pé, figuras com contorno de texto nem blocos que já abrem a coluna. No Sandbox: <strong>Começar numa linha da grade</strong>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Tokens do modelo
 
-`numberingTemplate` é processado pelo mesmo mecanismo da numeração de títulos (veja [Títulos](/pt/docs/configuration-headings#títulos)). Ele reconhece dois tipos de token:
+`numberingTemplate` utiliza o mesmo mecanismo de modelos da numeração de títulos (veja [Títulos](/pt/docs/configuration-headings#títulos)) e reconhece os seguintes tokens:
 
-- `{n}`: o contador do tipo, formatado conforme `counterFormat`. É o valor que aumenta a cada recurso e reinicia de acordo com `resetOn`.
-- `{h1}` … `{h6}`: os números de título vigentes no ponto da primeira referência, em decimal, a menos que o token indique um estilo. `{h1}` é o número do título de nível 1 atual, `{h2}` o de nível 2, e assim por diante.
-- `{h1:A}`, `{h2:i}`, `{n:i}`: um token seguido de dois-pontos e um estilo é escrito nesse estilo, qualquer um dos que o modelo de um título aceita: `1`, `01`, `A`, `a`, `I`, `i`, o nome de um formato de numeração como `upper-roman`, um token de um caractere como `一` ou `①`, ou um estilo por extenso como `Words`. Em `{n}` o estilo prevalece sobre `counterFormat` para esse token. Um estilo desconhecido conta em decimal. Desde o postext 1.28.
+- `{n}`: o contador do tipo, formatado segundo `counterFormat`. Avança a cada primeira referência e reinicia conforme `resetOn`.
+- `{h1}` … `{h6}`: os contadores de título ativos no ponto da primeira referência, em decimal por padrão (`{h1}` para o nível 1, `{h2}` para o nível 2, e assim por diante).
+- `{h1:A}`, `{h2:i}`, `{n:i}` *(desde o postext 1.28)*: acrescentar dois-pontos e qualquer estilo aceito em títulos (`1`, `01`, `A`, `a`, `I`, `i`, nomes de formato como `upper-roman`, tokens de um caractere como `一` ou `①`, ou estilos por extenso como `Words`) formata aquele token específico. Em `{n}`, o sufixo prevalece sobre `counterFormat`. Estilos desconhecidos recaem em decimal.
 
-Qualquer outro texto é literal. Uma barra invertida escapa um `{`, `}` ou `\` literal. Quando um token de título não tem valor naquele ponto (ex.: `{h1}` antes de qualquer título de nível 1), ele desaparece junto com o separador vizinho; assim, `{h1}.{n}` se reduz ao contador sozinho.
+Qualquer outro caractere é tratado como texto literal (use barra invertida para escapar `{`, `}` ou `\`). Se um token de título ainda não tiver valor naquele ponto — por exemplo, `{h1}` antes do primeiro título de nível 1 —, ele desaparece junto com o separador vizinho, fazendo `{h1}.{n}` reduzir-se apenas ao contador.
 
-Um modelo vazio (`''`) não imprime número, embora o tipo continue contando os recursos: a legenda fica *Do. Linhas a 0°* e um `:ref` imprime só o rótulo (*Do*). Até o postext 1.4, essa legenda saía *Do .Linhas a 0°* e a referência terminava num espaço não separável.
+Um modelo vazio (`''`) suprime o número sem interromper a contagem interna: a legenda sai como *Do. Linhas a 0°* e um `:ref` exibe apenas o rótulo (*Do*). Até o postext 1.4, esse caso deixava um espaço sobrando (*Do .Linhas a 0°*) e um espaço não separável ao final da referência.
 
 <table>
   <thead>
@@ -182,39 +187,41 @@ Um modelo vazio (`''`) não imprime número, embora o tipo continue contando os 
     <tr>
       <td><code>{'{n}'}</code></td>
       <td><code>3</code></td>
-      <td>Uma contagem corrida única. Combine com <code>resetOn: 'never'</code>.</td>
+      <td>Numeração contínua única. Combine com <code>resetOn: 'never'</code>.</td>
     </tr>
     <tr>
       <td><code>{'{h1}.{n}'}</code></td>
       <td><code>2.3</code></td>
-      <td>Por capítulo. Combine com <code>resetOn: 'h1'</code>.</td>
+      <td>Numeração por capítulo. Combine com <code>resetOn: 'h1'</code>.</td>
     </tr>
     <tr>
       <td><code>{'{h1}.{h2}.{n}'}</code></td>
       <td><code>2.0.3</code></td>
-      <td>Por seção. Combine com <code>resetOn: 'h2'</code>.</td>
+      <td>Numeração por seção. Combine com <code>resetOn: 'h2'</code>.</td>
     </tr>
     <tr>
       <td><code>{'{h1:A}.{n}'}</code></td>
       <td><code>B.3</code></td>
-      <td>Com letra, para os apêndices. Combine com <code>resetOn: 'h1'</code>.</td>
+      <td>Com letras para apêndices. Combine com <code>resetOn: 'h1'</code>.</td>
     </tr>
   </tbody>
 </table>
 
-**Apêndices.** Um livro cujos apêndices recebem letra por um estilo de título (`numberingTemplate: 'Apêndice {1:A}'`, com `startAt=1` no primeiro) dá às figuras e tabelas dele um tipo próprio, `{ ...table, id: 'table-a', numberingTemplate: '{h1:A}.{n}', resetOn: 'h1' }`. Um só tipo serve a todos os apêndices: imprime *Tabela A.1*, *A.2* e *B.1*, na legenda e em `:ref`. Um `{h1}` sem estilo imprime ali o número do título em decimal (*Tabela 1.1*).
+**Apêndices.** Em livros cujos apêndices usam letras via estilo de título (`numberingTemplate: 'Apêndice {1:A}'`, com `startAt=1` no primeiro apêndice), basta criar um tipo derivado para suas figuras e tabelas: `{ ...table, id: 'table-a', numberingTemplate: '{h1:A}.{n}', resetOn: 'h1' }`. Esse único tipo atende todos os apêndices, gerando *Tabela A.1*, *A.2* e *B.1* tanto nas legendas quanto nas chamadas `:ref`. Sem `:A`, `{h1}` imprimiria o número em decimal (*Tabela 1.1*).
 
 ### Numeração e referências
 
-O número que um tipo de recurso produz é o que `:ref` imprime e o que vem depois do prefixo da legenda. `:ref{id}` é a forma principal: a primeira referência na ordem de leitura **incorpora** o recurso, que flutua para o primeiro espaço livre depois dela, seja o pé da coluna que o cita, o topo ou o pé da próxima coluna vazia, ou uma faixa da página seguinte (conforme o posicionamento resolvido: `position: 'auto' | 'top' | 'bottom' | 'here'` e `span: 'column' | 'page' | 'side'`, mais `rotate`, `width`, `align` e `captionSide`, resolvidos primeiro no recurso, depois no `defaultPlacement` do tipo e por fim no padrão embutido `auto` / `column`; `'top'` / `'bottom'` restringem a busca a esse tipo de espaço). A inserção em bloco `::resource{id}` é opcional e só é necessária para `placement.position: 'here'`, uma inserção em linha, sem flutuar, num ponto exato do fluxo. A gramática completa do lado do documento (as duas formas, mais as opções `style` e `text` de `:ref`) está documentada em [Formato do documento › Recursos](/pt/docs/document-format-resources#recursos), inclusive como a ordem das primeiras referências define a contagem.
+O número gerado por um tipo de recurso aparece tanto após o prefixo da legenda quanto nas chamadas `:ref{id}` no corpo do texto. A forma principal de invocar um recurso é `:ref{id}`: a primeira ocorrência na ordem de leitura **incorpora** o elemento, que flutua para o primeiro espaço compatível após a citação — seja o pé da coluna atual, o topo ou pé da próxima coluna livre, ou uma faixa na página seguinte.
 
-Isso espelha a numeração de títulos: assim como um nível de título tem um `numberingTemplate`, um tipo de recurso também tem, mas o contador do recurso (`{n}`) avança a cada primeira referência, e não a cada título, e `resetOn` o amarra de volta à hierarquia de títulos.
+Esse comportamento segue a cadeia de resolução do posicionamento (`position: 'auto' | 'top' | 'bottom' | 'here'`, `span: 'column' | 'page' | 'side'`, além de `rotate`, `width`, `align` e `captionSide`), verificada primeiro no próprio recurso, depois em `defaultPlacement` do tipo e, por último, no padrão embutido `auto` / `column` (`'top'` e `'bottom'` restringem a busca à respectiva faixa). A inserção em bloco `::resource{id}` é opcional e só se torna necessária quando você usa `placement.position: 'here'` para fixar o recurso exatamente naquele ponto do fluxo, sem flutuar. A sintaxe completa do Markdown — incluindo as opções `style` e `text` de `:ref` e a regra de contagem pela primeira referência — está detalhada em [Formato do documento › Recursos](/pt/docs/document-format-resources#recursos).
+
+Essa lógica espelha a numeração de títulos: ambos usam um `numberingTemplate`, com a diferença de que `{n}` avança a cada primeira referência a um recurso — em vez de a cada cabeçalho — e `resetOn` sincroniza o reinício com a hierarquia de títulos.
 
 ### O que é numerado
 
-Um recurso é numerado quando o texto o referencia (com `:ref` ou com uma inserção `::resource`), na ordem dessas primeiras referências, qualquer que seja o posicionamento: flutuante, em linha (`here`), na coluna lateral ou girado. Um recurso que só um design desenha (um elemento `image` de uma abertura de capítulo, de um cabeço ou de uma página de parte) ou que nada referencia não recebe número nem faz avançar o contador do tipo. Assim, num ensaio fotográfico cujas pranchas sangradas são imagens das aberturas e cuja única prancha menor é um flutuante citado, esse flutuante é a prancha **I**, por mais pranchas que as aberturas tenham mostrado antes; numere as pranchas das aberturas no próprio design delas (com um atributo como `{attr.plate}`) e deixe o contador para as pranchas que o texto cita.
+Um recurso só recebe número quando é citado no texto (via `:ref` ou `::resource`), seguindo exatamente a ordem dessas primeiras citações, independentemente de ser flutuante, em linha (`here`), lateral ou girado. Elementos desenhados apenas pelo design (como a imagem `image` de uma abertura de capítulo, cabeço ou página de parte) ou recursos sem nenhuma citação não recebem número nem avançam o contador. Assim, em um ensaio fotográfico onde as aberturas trazem pranchas sangradas sem citação e apenas uma prancha menor é referenciada no texto, essa prancha citada será a **I**; caso queira numerar as pranchas decorativas das aberturas, use um atributo no próprio design (como `{attr.plate}`) para não misturar com o contador editorial.
 
-Num livro diagramado capítulo a capítulo (o Sandbox, `buildBundle`, ou `buildDocument` com os contadores que `continuationAfter()` repassa), vale a primeira referência do livro inteiro: o recurso mantém o número que recebeu no capítulo que o cita primeiro, e só esse capítulo o posiciona. O `:ref` de um capítulo posterior imprime esse número e não posiciona nada, e ali uma inserção `::resource` de um recurso flutuante é só mais uma referência (uma inserção em linha `here` continua sendo composta onde está escrita). Essa referência vira link para a figura quando a figura está na mesma saída: um PDF do livro inteiro aponta para a página do capítulo anterior. Um capítulo renderizado sozinho, em HTML ou em PDF, a compõe como texto simples na cor dos links, já que a figura não está naquele documento. Um host que junta o HTML dos capítulos numa só página passa a `renderToHtml` os recursos que os capítulos ancoram, como `refTargets`, e essa referência volta a apontar para a figura do capítulo anterior:
+Em livros diagramados capítulo a capítulo (no Sandbox, via `buildBundle` ou chamando `buildDocument` com os contadores passados por `continuationAfter()`), vale a primeira referência no livro inteiro: o recurso recebe seu número no capítulo em que é citado primeiro e é posicionado somente ali. Uma chamada `:ref` em capítulos posteriores apenas imprime esse número sem duplicar o flutuante, e uma eventual diretiva `::resource` para um flutuante já posicionado atua como simples referência (apenas inserções `here` permanecem onde estão escritas). Quando a figura está na mesma saída (como no PDF completo do livro), a referência vira um link para a página correspondente; em um capítulo renderizado isoladamente em HTML ou PDF, ela é composta como texto comum na cor de link. Ao reunir capítulos em uma única página HTML, o host pode passar os IDs ancorados a `renderToHtml` via `refTargets` para restaurar os links entre capítulos:
 
 ```ts
 import { anchoredResourceIds, buildBundle, renderToHtml } from 'postext';
@@ -224,22 +231,22 @@ const refTargets = new Set(docs.flatMap((d) => [...anchoredResourceIds(d)]));
 const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 ```
 
-**Mudou no postext 1.5:** até a 1.4, cada capítulo que referenciava uma figura a fazia flutuar de novo, e o HTML de todo `:ref` era um link, estivesse a figura na página ou não.
+**Mudança no postext 1.5:** até a versão 1.4, cada capítulo que citava um recurso o fazia flutuar novamente, e todo `:ref` em HTML virava link mesmo quando a figura não fazia parte da página.
 
-`{h1}` é a contagem corrida dos títulos de nível 1: todo H1 a faz avançar, a menos que o estilo de título dele defina `numbered: false` (um `numberingTemplate` vazio esconde o número do título, mas não interrompe a contagem). Por isso, um artigo cujo único H1 é o título numera as figuras como `1.1`, `1.2`… com os tipos embutidos `{h1}.{n}`. Há duas maneiras de imprimir Figura 1, 2…:
+Como `{h1}` representa a contagem corrida dos títulos de nível 1, todo H1 faz esse contador avançar, a menos que seu estilo defina `numbered: false` (um `numberingTemplate` vazio oculta o número visualmente, mas continua incrementando o contador). É por isso que um artigo cujo título principal é um H1 numera suas figuras como `1.1`, `1.2`… ao usar `{h1}.{n}`. Se você quiser imprimir *Figura 1, 2…*, há dois caminhos:
 
-- um tipo numerado `{n}` com `resetOn: 'never'` (com `resetOn: 'h1'` a contagem recomeçaria a cada H1);
-- um [estilo de título](/pt/docs/configuration-styles#estilos-de-título) com `numbered: false` no título do artigo e em qualquer outro H1 que não deva contar: um título assim não faz `{h1}` avançar, mas o deixa como estava (vazio antes do primeiro H1 contado, onde `{h1}.{n}` se reduz ao contador sozinho) e nunca dispara `resetOn: 'h1'`, de modo que a contagem passa direto por ele. Depois de `# Introduction` e da Figura 1.1 dela, a primeira figura sob um `# Appendix` sem número é a 1.2, e não a 2.1.
+- Definir um tipo com modelo `{n}` e `resetOn: 'never'` (com `resetOn: 'h1'`, a contagem reiniciaria a cada H1).
+- Aplicar um [estilo de título](/pt/docs/configuration-styles#estilos-de-título) com `numbered: false` ao título do artigo e aos demais H1 que não devem contar. Esses títulos não avançam `{h1}` (antes do primeiro H1 contado, `{h1}.{n}` encolhe apenas para `{n}`) e nunca disparam `resetOn: 'h1'` — logo, após `# Introduction` e sua Figura 1.1, a primeira figura de um `# Appendix` não numerado recebe `1.2`, e não `2.1`.
 
 ```ts
-// Figura 1, 2, 3… num documento de um só artigo
+// Figura 1, 2, 3… em um documento de artigo único
 resourceTypes: defaultResourceTypes('en').map((t) => ({ ...t, numberingTemplate: '{n}', resetOn: 'never' })),
 ```
 
 
 ## Estilo de tabela
 
-A propriedade `tableStyle` controla a tipografia e a decoração dos recursos de tabela: de todas as tabelas, a menos que uma delas escolha um [estilo de tabela nomeado](#estilos-de-tabela-nomeados). As células do corpo e as de cabeçalho têm estilos independentes. Família, tamanho e cores herdam o texto corrido resolvido quando não são definidos; por isso, um documento sem `tableStyle` compõe as tabelas com a tipografia do texto corrido.
+A propriedade `tableStyle` controla a tipografia e a aparência de todas as tabelas do livro — a menos que uma tabela específica escolha um [estilo de tabela nomeado](#estilos-de-tabela-nomeados). Cabeçalho e corpo têm ajustes independentes; quando você não define família, tamanho ou cor, eles herdam automaticamente os valores resolvidos do texto corrido, garantindo que uma tabela sem configuração extra acompanhe a tipografia geral da obra.
 
 ```ts
 const config: PostextConfig = {
@@ -272,13 +279,13 @@ const config: PostextConfig = {
       <td><code>bodyFontSize</code></td>
       <td><code>Dimension</code></td>
       <td>tamanho do texto corrido</td>
-      <td>Tamanho da fonte das células do corpo.</td>
+      <td>Corpo da fonte nas células do corpo.</td>
     </tr>
     <tr>
       <td><code>bodyColor</code></td>
       <td><code>ColorValue</code></td>
       <td>cor do texto corrido</td>
-      <td>Cor do texto das células do corpo.</td>
+      <td>Cor do texto nas células do corpo.</td>
     </tr>
     <tr>
       <td><code>headerFontFamily</code></td>
@@ -289,203 +296,203 @@ const config: PostextConfig = {
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
-      <td>os da família das células</td>
-      <td>Os algarismos de todas as células, de cabeçalho e de corpo: <code>'lining-tabular'</code> alinha os dígitos de uma coluna. Sem definir, as células recebem os algarismos do corpo do texto junto com a família. Um estilo de tabela nomeado pode definir os seus. Veja [Estilos de algarismos](/pt/docs/configuration-fonts-colors-viewers#estilos-de-algarismos).</td>
+      <td>o da família das células</td>
+      <td>Estilo dos algarismos em todas as células (cabeçalho e corpo): <code>'lining-tabular'</code>, por exemplo, alinha colunas numéricas. Sem definição, herda os algarismos do texto corrido junto com a família. Estilos nomeados podem definir os próprios. Veja [Estilos de algarismos](/pt/docs/configuration-fonts-colors-viewers#estilos-de-algarismos).</td>
     </tr>
     <tr>
       <td><code>headerFontSize</code></td>
       <td><code>Dimension</code></td>
       <td>tamanho do texto corrido</td>
-      <td>Tamanho da fonte das células de cabeçalho.</td>
+      <td>Corpo da fonte nas células de cabeçalho.</td>
     </tr>
     <tr>
       <td><code>headerColor</code></td>
       <td><code>ColorValue</code></td>
       <td>cor do texto corrido</td>
-      <td>Cor do texto das células de cabeçalho.</td>
+      <td>Cor do texto nas células de cabeçalho.</td>
     </tr>
     <tr>
       <td><code>headerBold</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compor as células de cabeçalho em negrito.</td>
+      <td>Compõe as células de cabeçalho em negrito.</td>
     </tr>
     <tr>
       <td><code>headerItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compor as células de cabeçalho em itálico.</td>
+      <td>Compõe as células de cabeçalho em itálico.</td>
     </tr>
     <tr>
       <td><code>headerLetterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0pt</code></td>
-      <td>Espaçamento entre letras (tracking) depois de cada caractere de uma célula de cabeçalho, espaços incluídos, como o <code>letter-spacing</code> do CSS. Valores positivos afastam as letras (um cabeçalho em maiúsculas costuma pedir de <code>0.05em</code> a <code>0.1em</code>), valores negativos as aproximam. Um <code>em</code> é o tamanho do cabeçalho. As linhas do cabeçalho são medidas com esse valor; por isso, quebram, centralizam e alinham já com o tracking, e canvas, HTML e PDF o pintam igual. Vale para todas as células de cabeçalho: as linhas de cabeçalho e qualquer célula marcada como <code>isHeader</code>.</td>
+      <td>Espaçamento entre letras (tracking) após cada caractere de uma célula de cabeçalho — incluindo espaços —, equivalente ao <code>letter-spacing</code> do CSS. Valores positivos abrem o entreletras (cabeçalhos em caixa-alta costumam pedir de <code>0.05em</code> a <code>0.1em</code>); negativos o fecham. O <code>em</code> refere-se ao corpo do cabeçalho. A medição das linhas já considera esse ajuste, garantindo quebras e alinhamentos idênticos em canvas, HTML e PDF. Aplica-se a linhas de cabeçalho e a qualquer célula marcada como <code>isHeader</code>.</td>
     </tr>
     <tr>
       <td><code>headerTextTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Compõe as células de cabeçalho em maiúsculas. O texto mantém o comprimento, para que o Sandbox continue associando cada letra ao Markdown de origem: uma letra cuja maiúscula é mais longa (<code>ß</code>) fica como está. As referências a recursos mantêm o rótulo.</td>
+      <td>Converte o texto do cabeçalho para maiúsculas mantendo exatamente o mesmo comprimento de string, para que o Sandbox preserve o mapeamento caractere a caractere com o Markdown (letras que se expandem em maiúsculas, como <code>ß</code>, permanecem intactas). Referências a recursos mantêm seu rótulo.</td>
     </tr>
     <tr>
       <td><code>headerBackgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Pinta um fundo atrás da linha de cabeçalho.</td>
+      <td>Preenche o fundo da linha de cabeçalho.</td>
     </tr>
     <tr>
       <td><code>headerBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#f0f0f0</code></td>
-      <td>Cor de fundo da linha de cabeçalho.</td>
+      <td>Cor de preenchimento do cabeçalho.</td>
     </tr>
     <tr>
       <td><code>bodyBackgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Pinta um fundo atrás das linhas do corpo.</td>
+      <td>Preenche o fundo das linhas do corpo.</td>
     </tr>
     <tr>
       <td><code>bodyBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#ffffff</code></td>
-      <td>Cor de fundo das linhas do corpo (só é pintada quando ativada).</td>
+      <td>Cor de fundo das linhas do corpo (aplicada apenas quando <code>bodyBackgroundEnabled</code> está ativo).</td>
     </tr>
     <tr>
       <td><code>bodyAlternateBackgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Linhas zebradas: preenche uma a cada duas linhas do corpo com <code>bodyAlternateBackground</code>. Veja <a href="#linhas-zebradas">linhas zebradas</a>.</td>
+      <td>Ativa <a href="#linhas-zebradas">linhas zebradas</a>, preenchendo linhas alternadas do corpo com <code>bodyAlternateBackground</code>.</td>
     </tr>
     <tr>
       <td><code>bodyAlternateBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#f2f2f2</code></td>
-      <td>Fundo das linhas alternadas do corpo (só é pintado quando ativado).</td>
+      <td>Cor de fundo das linhas alternadas (aplicada apenas quando ativada).</td>
     </tr>
     <tr>
       <td><code>borders</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Desenha as bordas das células.</td>
+      <td>Exibe as bordas e os fios da tabela.</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>cor do texto corrido</td>
-      <td>Cor do traço das bordas.</td>
+      <td>Cor do traço de bordas e fios.</td>
     </tr>
     <tr>
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75pt</code></td>
-      <td>Espessura do traço das bordas (≈1 px a 96 DPI; acompanha o DPI da página). <code>'booktabs'</code> não o usa: tem espessuras próprias.</td>
+      <td>Espessura dos fios (≈ 1 px a 96 DPI; acompanha o DPI da página). Não se aplica ao modo <code>'booktabs'</code>, que usa espessuras próprias.</td>
     </tr>
     <tr>
       <td><code>cellPadding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.375em</code></td>
-      <td>Margem interna de todas as células.</td>
+      <td>Recuo interno em volta do conteúdo de todas as células.</td>
     </tr>
     <tr>
       <td><code>rules</code></td>
       <td><code>'grid' | 'horizontal' | 'outer' | 'none' | 'booktabs'</code></td>
       <td><code>'grid'</code></td>
-      <td>Quais fios traçar quando <code>borders</code> está ativado: a grade completa das células, só os fios horizontais (borda superior e inferior de cada linha, sem verticais), só a moldura externa, nenhum ou os três fios de uma tabela de revista (veja <a href="#fios-booktabs">fios booktabs</a>).</td>
+      <td>Define quais fios desenhar quando <code>borders</code> está ativo: grade completa, apenas fios horizontais entre linhas, somente a moldura externa, nenhum fio ou o conjunto editorial clássico de três espessuras (veja <a href="#fios-booktabs">fios booktabs</a>).</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Raio dos cantos da moldura externa da tabela. A moldura é traçada arredondada (com os fios <code>grid</code> ou <code>outer</code>), os fundos das células e o fundo do cabeçalho são recortados por ela (também com <code>rules: 'none'</code> ou com as bordas desativadas) e os fios horizontais são aparados no contorno externo; os fios internos continuam retos. Uma tabela dividida entre páginas arredonda os cantos superiores da primeira parte e os inferiores da última. Limitado à metade da largura e da altura da tabela. Os fios <code>'booktabs'</code> continuam retos (os preenchimentos são recortados).</td>
+      <td>Arredondamento dos cantos externos da tabela. A moldura acompanha o raio (nos modos <code>grid</code> e <code>outer</code>), os fundos de cabeçalho e células são recortados no contorno (mesmo em <code>rules: 'none'</code> ou com bordas desligadas) e os fios horizontais são aparados nas bordas externas; os fios internos permanecem retos. Quando a tabela se divide entre páginas, arredondam-se os cantos superiores da primeira parte e os inferiores da última. O valor é limitado à metade da largura e da altura. Fios <code>'booktabs'</code> continuam retos, mas os fundos seguem o recorte.</td>
     </tr>
     <tr>
       <td><code>heavyRuleWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.08em</code></td>
-      <td>Booktabs: os fios acima da tabela e abaixo da última linha. Um <code>em</code> é o corpo das células.</td>
+      <td>Booktabs: espessura dos fios externos (acima da tabela e abaixo da última linha). O <code>em</code> baseia-se no corpo das células.</td>
     </tr>
     <tr>
       <td><code>lightRuleWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.05em</code></td>
-      <td>Booktabs: o fio sob as linhas de cabeçalho e os fios de grupo.</td>
+      <td>Booktabs: espessura do fio sob o cabeçalho e dos fios de abertura de grupo.</td>
     </tr>
     <tr>
       <td><code>spanRuleWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.03em</code></td>
-      <td>Booktabs: os fios sob as células de cabeçalho que abrangem várias colunas.</td>
+      <td>Booktabs: espessura dos fios sob cabeçalhos que abrangem múltiplas colunas.</td>
     </tr>
     <tr>
       <td><code>spanRules</code></td>
       <td><code>'trimmed' | 'full' | 'none'</code></td>
       <td><code>'trimmed'</code></td>
-      <td>Booktabs: os fios sob as células de cabeçalho que abrangem várias colunas, acima da última linha de cabeçalho: encurtados nas duas pontas em <code>spanRuleTrim</code>, de ponta a ponta da célula ou nenhum.</td>
+      <td>Booktabs: controle dos fios sob cabeçalhos mesclados acima da última linha de cabeçalho — encurtados nas pontas em <code>spanRuleTrim</code>, estendidos por toda a célula ou suprimidos.</td>
     </tr>
     <tr>
       <td><code>spanRuleTrim</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>Booktabs: quanto um fio de agrupamento encurtado perde em cada ponta.</td>
+      <td>Booktabs: recuo aplicado a cada ponta de um fio de agrupamento encurtado.</td>
     </tr>
     <tr>
       <td><code>groupRules</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Booktabs: um fio fino acima de cada linha do corpo que abre um grupo.</td>
+      <td>Booktabs: traça um fio fino acima de cada linha do corpo que inicia um grupo.</td>
     </tr>
     <tr>
       <td><code>continuedFootRule</code></td>
       <td><code>'bottom' | 'light' | 'none'</code></td>
       <td><code>'light'</code></td>
-      <td>Booktabs: o que fecha a parte de uma tabela dividida que continua na página seguinte.</td>
+      <td>Booktabs: define o fio de fechamento ao pé de uma parte da tabela que continua na página seguinte.</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
       <td><code>'split' | 'clip' | 'hide'</code></td>
       <td><code>'split'</code></td>
-      <td>O que acontece com uma tabela mais alta que a página: continuar nas páginas seguintes, manter só as linhas que cabem ou deixá-la de fora. Com <code>splitInline</code>, também com uma tabela colocada no texto que não cabe no resto da coluna. Veja abaixo.</td>
+      <td>Comportamento quando a tabela excede a altura da página: dividir entre páginas, cortar as linhas excedentes ou omitir a tabela. Com <code>splitInline</code> ativo, rege também tabelas no texto que não cabem no restante da coluna. Veja abaixo.</td>
     </tr>
     <tr>
       <td><code>splitInline</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Aplica <code>overflow</code> também às tabelas posicionadas <code>here</code>: uma tabela em linha que não cabe no espaço que resta na coluna é cortada entre linhas e continua no alto da coluna seguinte. <code>false</code> leva essa tabela inteira para a coluna seguinte, como até o postext 1.24; as configurações guardadas por versões anteriores cujos capítulos incorporam um recurso são lidas com <code>false</code>. Veja <a href="#tabelas-mais-altas-que-a-página">Tabelas mais altas que a página</a>. Desde o postext 1.25.</td>
+      <td>Estende <code>overflow</code> às tabelas inseridas em linha (<code>here</code>): se não couberem na coluna atual, dividem-se entre linhas e continuam no alto da coluna seguinte. Defina <code>false</code> para empurrar a tabela inteira para a próxima coluna, como até o postext 1.24 (projetos antigos cujos capítulos incorporam recursos são carregados com <code>false</code>). Veja <a href="#tabelas-mais-altas-que-a-página">Tabelas mais altas que a página</a>. Desde o postext 1.25.</td>
     </tr>
     <tr>
       <td><code>continuedSuffix</code></td>
       <td><code>string</code></td>
       <td><code>'(cont.)'</code></td>
-      <td>Acrescentado em itálico, depois de um espaço, à legenda de cada parte que continua uma tabela dividida; um sufixo que começa com um caractere chinês ou de largura total (<code>'（续）'</code>) fica colado à legenda.</td>
+      <td>Sufixo em itálico acrescentado após um espaço à legenda de cada continuação de tabela dividida (quando começa com caractere chinês ou de largura total, como <code>'（续）'</code>, aparece sem espaço).</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Coloca um aviso embaixo de cada parte que continua na página seguinte.</td>
+      <td>Exibe um aviso de continuação abaixo de cada parte que prossegue na página seguinte.</td>
     </tr>
     <tr>
       <td><code>continuesMarker</code></td>
       <td><code>string</code></td>
       <td><code>'Continued'</code> / <code>'Continúa'</code></td>
-      <td>Texto desse aviso, alinhado à direita embaixo da parte, na tipografia das notas (veja <a href="#estilo-de-legenda">estilo de legenda</a>). O padrão acompanha o idioma do documento (veja <a href="/pt/docs/configuration-language#idioma-do-documento">Idioma do documento</a> para o de cada idioma).</td>
+      <td>Texto desse aviso, alinhado à direita sob a tabela com a tipografia das notas (veja <a href="#estilo-de-legenda">estilo de legenda</a>). O padrão acompanha o idioma do documento (veja <a href="/pt/docs/configuration-language#idioma-do-documento">Idioma do documento</a>).</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compõe as células como o texto geral, como <code>captionStyle.hyphenation</code> a legenda: cada célula é quebrada inteira pelo algoritmo ótimo. As células ficam em bandeira, então as palavras só são divididas com <code>bodyText.hyphenation.ragged</code> ativo. <code>false</code> quebra as células linha a linha, sem dividir palavras. Desde o postext 1.81.</td>
+      <td>Aplica às células o algoritmo ótimo de quebra de parágrafo (como <code>captionStyle.hyphenation</code> na legenda). Como as células são compostas em bandeira, palavras só são hifenizadas com <code>bodyText.hyphenation.ragged</code> ativo. Com <code>false</code>, as células quebram linha a linha sem hifenização. Desde o postext 1.81.</td>
     </tr>
   </tbody>
 </table>
 
-As espessuras das bordas mantêm as frações: um fio de `0.5pt` é traçado como filete no PDF e na tela, em vez de ser arredondado para um pixel inteiro (o mínimo é 0,25 px).
+As espessuras de borda preservam valores fracionários: um filete de `0.5pt` é desenhado exatamente como filete fino tanto no PDF quanto na tela, sem arredondamento forçado para um pixel inteiro (respeitado apenas o mínimo de 0,25 px).
 
 ### Linhas zebradas
 
-Tabelas longas de dados ficam mais fáceis de acompanhar na horizontal quando uma linha a cada duas é tingida. `bodyAlternateBackgroundEnabled` ativa as faixas e `bodyAlternateBackground` define a cor delas:
+Em tabelas extensas, alternar a tonalidade de fundo ajuda o leitor a percorrer os dados na horizontal sem perder a linha. `bodyAlternateBackgroundEnabled` ativa o efeito zebrado e `bodyAlternateBackground` define a cor das faixas:
 
 ```ts
 const config: PostextConfig = {
@@ -498,13 +505,13 @@ const config: PostextConfig = {
 };
 ```
 
-As linhas são contadas a partir da primeira linha depois das linhas de cabeçalho (`TableModel.headerRowCount`, ou as linhas iniciais formadas por células de cabeçalho): essa linha fica com `bodyBackground` (ou sem fundo, enquanto `bodyBackgroundEnabled` estiver desativado), a seguinte recebe o fundo alternado, e assim por diante. A contagem segue o modelo da tabela, não a página; assim, uma tabela dividida entre páginas mantém a faixa de cada linha em todas as páginas, e uma célula mesclada entre linhas recebe a faixa da primeira linha dela. As células de cabeçalho mantêm o fundo do cabeçalho, o `background` próprio de uma célula prevalece sobre os dois, e uma cor ligada à paleta acompanha a paleta. Um [estilo de tabela nomeado](#estilos-de-tabela-nomeados) define os dois campos como qualquer outro; por isso, um estilo pode ser zebrado sem que as outras tabelas do documento sejam. No Sandbox, eles são a chave *Linhas zebradas* e a cor dela, em **Células do corpo**.
+A alternância começa sempre na primeira linha após o cabeçalho (`TableModel.headerRowCount`, ou as linhas iniciais formadas por células de cabeçalho): a linha 1 do corpo usa `bodyBackground` (ou fica transparente se `bodyBackgroundEnabled` estiver desativado), a linha 2 recebe o fundo alternado, e assim sucessivamente. Como a contagem segue o modelo lógico da tabela — e não a quebra visual de página —, uma tabela dividida mantém a paridade original das faixas em todas as páginas, e células mescladas verticalmente recebem a cor de sua primeira linha. O cabeçalho mantém seu próprio fundo, o `background` individual de uma célula tem prioridade sobre ambos e cores ligadas à paleta acompanham trocas de paleta. Qualquer [estilo de tabela nomeado](#estilos-de-tabela-nomeados) também pode habilitar esses campos de forma independente; no Sandbox, o ajuste fica em **Células do corpo → Linhas zebradas**.
 
-Na VDT, as células das linhas alternadas levam `alternate: true`, e a diagramação da tabela leva `bodyAlternateBackground`. `tableCellFill(table, cell)` devolve o fundo com que uma célula é pintada (o próprio, o do cabeçalho, o alternado ou o do corpo), que é o que os renderizadores de canvas, HTML e PDF pintam. Fundos vizinhos se encontram sem emenda: um navegador com proporção de pixels fracionária ou um leitor de PDF suaviza cada fundo separadamente e deixaria a página aparecer num filete entre duas células, por isso os renderizadores de HTML e PDF pintam `tableCellFillRects(table)` (o fundo de cada célula com uma tira sobre cada borda que ela compartilha com uma célula pintada depois, que então a cobre), e o canvas ajusta os fundos aos pixels do dispositivo.
+Na VDT, as células de linhas alternadas carregam `alternate: true` e o layout da tabela informa `bodyAlternateBackground`. A função `tableCellFill(table, cell)` retorna a cor final aplicada a cada célula (própria, de cabeçalho, alternada ou de corpo) utilizada por canvas, HTML e PDF. Para evitar que a suavização de pixels fracionários deixe aparecer um filete branco entre células vizinhas, HTML e PDF pintam `tableCellFillRects(table)` — estendendo uma tira sobre a borda compartilhada com a célula seguinte, que a recobre logo em seguida —, enquanto o canvas alinha os preenchimentos à grade física de pixels.
 
 ### Fios booktabs
 
-As tabelas de revistas e livros didáticos costumam ser compostas com três fios e nenhuma linha vertical: um grosso acima da tabela, um fino sob o cabeçalho e outro grosso sob a última linha, com fios curtos sob os cabeçalhos que agrupam várias colunas (o pacote `booktabs` do LaTeX: `\toprule`, `\midrule`, `\cmidrule`, `\bottomrule`). `rules: 'booktabs'` traça esse padrão:
+Publicações acadêmicas, revistas técnicas e livros didáticos costumam dispensar grades completas e linhas verticais em favor de apenas três fios horizontais: um mais espesso no topo, um fino abaixo do cabeçalho e outro espesso no fechamento, somados a fios curtos sob cabeçalhos de agrupamento (o padrão clássico do pacote `booktabs` no LaTeX: `\toprule`, `\midrule`, `\cmidrule` e `\bottomrule`). Defina `rules: 'booktabs'` para reproduzir esse estilo editorial:
 
 ```ts
 const config: PostextConfig = {
@@ -516,18 +523,17 @@ const config: PostextConfig = {
 };
 ```
 
-- O fio acima da tabela e o fio sob a última linha têm a espessura `heavyRuleWidth` (`0.08em`); o fio sob as linhas de cabeçalho, `lightRuleWidth` (`0.05em`). Uma tabela sem linhas de cabeçalho não tem fio de cabeçalho.
-- Uma célula de cabeçalho que abrange várias colunas acima da última linha de cabeçalho recebe embaixo um fio de espessura `spanRuleWidth` (`0.03em`). Com `spanRules: 'trimmed'` (o padrão) o fio é encurtado em `spanRuleTrim` (`0.5em`) nas duas pontas, para que os fios de dois cabeçalhos vizinhos não se toquem; `'full'` o estende de ponta a ponta da célula e `'none'` o omite.
-- `groupRules: true` acrescenta um fio fino acima de cada linha do corpo que abre um grupo (uma única célula de ponta a ponta da tabela, ou uma linha de células de cabeçalho), exceto quando a linha abre a tabela ou uma página, onde já está o fio de cabeçalho.
-- As espessuras são calculadas sobre o corpo das células (`bodyFontSize`), de modo que um cabeçalho de corpo maior não engrossa o fio. Uma espessura `0` omite esse fio.
-- Os fios usam `borderColor` (uma cor ligada à paleta segue a paleta e `:::part palette`), e `borders: false` os desliga. `borderWidth` não se aplica, nem `borderRadius`: os fios continuam retos, enquanto os preenchimentos das células continuam recortados pela moldura arredondada. Os preenchimentos do cabeçalho, as linhas zebradas e o `background` próprio de uma célula funcionam como nos outros padrões, sob os fios.
-- Uma tabela dividida entre páginas repete as linhas de cabeçalho em cada parte; por isso, toda parte começa com o fio grosso e o fio de cabeçalho. O fio grosso sob a última linha fecha só a última parte; uma parte que continua na página seguinte termina com `continuedFootRule`: um fio fino (`'light'`, o padrão), o grosso (`'bottom'`) ou nenhum (`'none'`).
+- **Fios principais:** o fio superior e o fio final usam `heavyRuleWidth` (`0.08em`), enquanto o fio abaixo das linhas de cabeçalho usa `lightRuleWidth` (`0.05em`). Tabelas sem cabeçalho não recebem fio intermediário.
+- **Cabeçalhos de agrupamento:** células que abrangem múltiplas colunas acima da última linha de cabeçalho recebem abaixo um fio de espessura `spanRuleWidth` (`0.03em`). Com `spanRules: 'trimmed'` (padrão), esse fio recua `spanRuleTrim` (`0.5em`) em ambas as pontas para que cabeçalhos vizinhos não se encostem; `'full'` ocupa toda a largura da célula e `'none'` omite o fio.
+- **Divisões de grupo:** `groupRules: true` adiciona um fio fino acima de cada linha do corpo que inicia um novo grupo (seja uma célula única de largura total ou uma linha formada por células de cabeçalho), exceto quando ela abre a tabela ou uma nova página (onde já existe o fio de cabeçalho).
+- **Base de cálculo e cor:** todas as espessuras são relativas a `bodyFontSize` (evitando que um cabeçalho maior engrosse os fios), e qualquer valor `0` desliga o respectivo fio. Os traços usam `borderColor` (acompanhando a paleta e `:::part palette`) e desaparecem com `borders: false`. `borderWidth` e `borderRadius` não arredondam os fios — eles continuam retos, embora os preenchimentos de células sigam o recorte da moldura arredondada. Fundos de cabeçalho, linhas zebradas e cores individuais de célula continuam funcionando normalmente sob os fios.
+- **Quebra entre páginas:** cada continuação repete o cabeçalho com o fio grosso superior e o fio de cabeçalho. O fio grosso de fechamento aparece apenas na última página; as partes intermediárias encerram com `continuedFootRule` (`'light'` por padrão, `'bottom'` ou `'none'`).
 
-A diagramação calcula os fios uma única vez. A tabela do VDT os leva como `strokes` (`{ x1, y1, x2, y2, widthPx }`, relativos ao canto superior esquerdo do corpo da tabela), e a tela, o visualizador HTML, o PDF e o EPUB de layout fixo traçam exatamente esses; num PDF marcado são artefatos de layout. O EPUB refluível os escreve como bordas CSS da tabela e do cabeçalho, com os fios encurtados desenhados como linhas de fundo. No Sandbox, **Booktabs** no seletor *Fios* mostra esses campos e esconde *Espessura da borda* e *Raio dos cantos*.
+A diagramação calcula todos os traços uma única vez: a VDT armazena as coordenadas em `strokes` (`{ x1, y1, x2, y2, widthPx }`, relativas ao canto superior esquerdo do corpo da tabela), que são desenhadas com exatidão na tela, no visualizador HTML, no PDF (marcadas como artefatos de layout em PDFs acessíveis) e no EPUB de layout fixo. No EPUB refluível, os fios são convertidos em bordas CSS, com os fios encurtados representados como linhas de fundo. No Sandbox, escolher **Booktabs** no seletor *Fios* revela esses controles e oculta *Espessura da borda* e *Raio dos cantos*.
 
 ### Estilos de tabela nomeados
 
-Um documento raramente compõe todas as tabelas iguais: uma lista de verificação numa grade azul-marinho com moldura arredondada, uma linha de opções emoldurada só pela borda externa, uma tabela de dados com simples fios horizontais. `tableStyles` declara variantes nomeadas, e um recurso de tabela escolhe uma delas com `table.styleId`. Cada campo que um estilo deixa sem definir é lido primeiro de `tableStyle` e depois do texto corrido; por isso, um estilo declara só o que distingue as tabelas dele. Uma tabela sem `styleId`, ou com um id que nenhum estilo declara, mantém `tableStyle`; um documento sem `tableStyles` sai exatamente como antes.
+Livros complexos raramente usam apenas um visual de tabela: uma página pode combinar uma lista de verificação com cantos arredondados em azul-marinho, um quadro de opções apenas com moldura externa e uma tabela estatística só com fios horizontais. Com `tableStyles`, você cria variantes nomeadas e aplica cada uma pelo campo `table.styleId` do recurso. Tudo o que o estilo nomeado não redefinir é herdado primeiro de `tableStyle` e depois do texto corrido, de modo que cada variante declara apenas suas diferenças. Tabelas sem `styleId` (ou com um identificador inexistente) usam `tableStyle` normalmente.
 
 ```ts
 const config: PostextConfig = {
@@ -549,38 +555,47 @@ const config: PostextConfig = {
   ],
 };
 
-// Nos recursos: esta tabela é composta no estilo "option".
+// Nos recursos: esta tabela usa o estilo "option".
 const resource: Resource = {
   id: 'choices', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
   table: { model: { rows: [/* … */] }, styleId: 'option' },
 };
 ```
 
-Cada entrada aceita todos os campos de `tableStyle`, mais `id` (o que `table.styleId` referencia) e um `name` opcional para o editor (por padrão, o id). Tudo o que um estilo pode definir vale por tabela: tipografia, fundos, bordas, fios, raio dos cantos, margem interna e o comportamento de transbordamento com os textos de continuação. `resolveTableStylesConfig(styles, tableStyle, resolvedBodyText, locale?)` devolve a lista resolvida, `pickTableStyle(resolved, styleId)` devolve o estilo em que uma tabela é composta, e `stripTableStylesDefaults` descarta os campos não definidos (mantém um campo igual ao padrão embutido, que ainda substitui um valor diferente de `tableStyle`). Num EPUB refluível, um estilo nomeado é uma classe da tabela (`pt-table-<id>`), estilizada pela folha de estilos do livro.
+Cada entrada aceita todas as propriedades de `tableStyle` — tipografia, fundos, bordas, fios, raio dos cantos, margem interna, comportamento de quebra e textos de continuação — mais `id` e um `name` opcional para exibição no editor (que assume `id` se omitido). Na API programática, `resolveTableStylesConfig(styles, tableStyle, resolvedBodyText, locale?)` devolve a lista já resolvida, `pickTableStyle(resolved, styleId)` seleciona o estilo efetivo da tabela e `stripTableStylesDefaults` remove redundâncias preservando valores explícitos que sobrescrevam um `tableStyle` diferente do padrão. Em EPUBs refluíveis, cada estilo gera uma classe CSS própria (`pt-table-<id>`).
 
 ### Tabelas mais altas que a página
 
-Uma tabela flutuante que não cabe na página nova que lhe é oferecida não é espremida nem transborda: com `overflow: 'split'` (o padrão), o motor a corta entre linhas, na última borda que cabe na página, e a continua nas páginas seguintes, quantas forem necessárias. Cada parte de continuação repete as linhas de cabeçalho da tabela (`TableModel.headerRowCount`, ou as linhas iniciais formadas por células de cabeçalho quando ele não está definido) e traz a legenda de novo, com `continuedSuffix` depois da descrição: “Tabela 6-4. Título *(cont.)*”. Toda parte que continua recebe `continuesMarker` embaixo, alinhado à direita, na tipografia das notas; a nota da tabela fica para a última parte. Um corte nunca atravessa uma célula mesclada (uma célula com rowspan passa inteira para a parte seguinte), e uma linha que encabeça as linhas abaixo dela (uma única célula ocupando a tabela toda) é levada para a parte seguinte, em vez de ficar sozinha no pé de uma página. Uma tabela booktabs fecha cada parte que continua com `continuedFootRule` (veja [fios booktabs](#fios-booktabs)).
+Quando uma tabela flutuante é maior que uma página inteira, o Postext não a comprime nem a corta de qualquer jeito. No modo padrão (`overflow: 'split'`), o motor divide a tabela exatamente entre linhas e a distribui pelas páginas seguintes, quantas forem necessárias:
 
-**Onde termina a primeira parte.** Uma tabela à qual é oferecido o topo de uma coluna vazia depois da referência fica com as linhas que cabem ali e continua no espaço seguinte. Ela preenche a coluna até o pé quando tem a coluna só para si: uma parte que deixaria menos de três linhas de texto embaixo dela fica também com essas linhas, em vez de deixar um toco de texto. Quando a coluna já tem outra faixa de flutuantes (uma figura de página inteira no topo da página, por exemplo), a parte para pelo menos três linhas de texto antes do pé, o espaço para texto que qualquer flutuante deixa quando divide a coluna com outro, de modo que a coluna termina com algum texto embaixo da tabela e não só com flutuantes. Para que uma tabela longa vá até o pé da coluna, cite-a num ponto em que a página onde ela começa não tenha outro flutuante (depois da página de uma figura de página inteira, por exemplo), ou ajuste as linhas dela à coluna.
+- **Cabeçalhos e legendas repetidos:** cada continuação repete as linhas de cabeçalho (`TableModel.headerRowCount`, ou as linhas iniciais compostas por células de cabeçalho) e traz a legenda novamente com `continuedSuffix` em itálico — por exemplo, *Tabela 6-4. Título (cont.)*.
+- **Avisos e notas:** toda parte que continua exibe `continuesMarker` alinhado à direita abaixo da tabela, na tipografia das notas; a nota da tabela (`Resource.note`) aparece apenas sob a última parte.
+- **Integridade de grupos e mesclagens:** cortes nunca atravessam células mescladas verticalmente (uma célula com `rowSpan` passa inteira para a parte seguinte) nem deixam uma linha de título de grupo (célula única de ponta a ponta) isolada no pé da página.
+- **Fechamento booktabs:** tabelas no estilo `booktabs` fecham cada fragmento intermediário com `continuedFootRule` (veja [fios booktabs](#fios-booktabs)).
 
-`'clip'` mantém as linhas iniciais que cabem na página e descarta as outras sem aviso (a nota continua fechando a parte); `'hide'` deixa a tabela de fora por completo. Os dois só valem quando a tabela é mais alta que uma página: uma tabela que cabe é posicionada inteira em qualquer modo.
+<Illustration name="TablePaginationFlow" data='{"title":"Como uma tabela longa é dividida entre duas páginas","desc":"Quando uma tabela passa da altura disponível, o Postext adiciona o aviso de continuação, quebra a página e repete o cabeçalho automaticamente.","caption":"Tabelas longas nunca são cortadas a seco: repetem o cabeçalho e avisam o leitor na virada da página.","page1":"Página 14","page2":"Página 15","captionTitle":"Tabela 3.1 · Comparativo de formatos","headerRow":"Propriedade · Tipo · Padrão","repeatedHeader":"Propriedade · Tipo · Padrão (cont.)","continuedNotice":"Continua na próxima página →","rowsLabel":"Linha"}' />
 
-**Tabelas colocadas no texto.** Uma tabela posicionada `here` (incorporada com `::resource`) segue as mesmas regras desde o postext 1.25 (`splitInline`, ativado por padrão). Quando não cabe no espaço que resta na coluna, é cortada entre linhas: a primeira parte mantém o vão de flutuante acima dela e pelo menos as linhas de cabeçalho e duas linhas do corpo (com menos, a tabela inteira começa na coluna seguinte, como antes); cada parte seguinte abre a coluna seguinte sem vão acima dela, composta na largura dessa coluna (numa diagramação de coluna e meia, uma parte que cai na coluna estreita é composta na largura dela), e o texto depois da linha `::resource` vem depois da última parte. A repetição do cabeçalho, a legenda com o sufixo, o marcador, a nota na última parte, o mínimo de três linhas na parte final e os cortes que respeitam as células mescladas e as linhas que encabeçam um grupo são os de uma tabela flutuante. Uma tabela com menos de cinco linhas do corpo nunca é cortada. `'clip'` mantém as linhas iniciais de uma tabela em linha mais alta que uma coluna, posicionada no alto de uma coluna; `'hide'` deixa essa tabela de fora; uma mais baixa passa inteira para a coluna seguinte nos dois modos. Uma página que uma tabela em linha abre só reserva, livre dos flutuantes que recebe, o espaço da primeira parte, de modo que uma figura de página inteira que estava à espera encabeça essa página e a tabela continua embaixo dela. As tabelas em linha numa página vertical e as tabelas dentro de um boxe não são cortadas. `splitInline: false` leva uma tabela em linha inteira para a coluna seguinte, como até o postext 1.24.
+**Onde termina a primeira parte.** Ao iniciar no topo de uma coluna vazia após sua citação, a tabela recebe tantas linhas quantas couberem e continua no espaço seguinte. Se ela ocupar a coluna sozinha e a sobra final comportar menos de três linhas de texto corrido, a tabela absorve essas linhas até o pé da página para evitar um resto minúsculo de texto isolado. Já quando divide a página com outro flutuante (como uma figura de página inteira no topo), a tabela para ao menos três linhas de texto antes do pé, garantindo que a coluna termine com texto corrido e não apenas com flutuantes. Para fazer uma tabela longa descer até a margem inferior, cite-a em um trecho cuja página de abertura não receba outro flutuante ou ajuste o tamanho de suas linhas.
 
-Os textos de continuação têm padrão por idioma do documento (`locale`, senão o idioma de hifenização): inglês `(cont.)` / `Continued`, espanhol `(cont.)` / `Continúa`, e da mesma forma em francês, alemão, italiano, português, catalão, holandês, grego, nos doze idiomas escritos em cirílico, chinês, japonês e árabe (listados em [Idioma do documento](/pt/docs/configuration-language#idioma-do-documento)).
+Os outros dois modos entram em ação somente quando a tabela excede uma página inteira (tabelas que cabem são sempre posicionadas integralmente): `'clip'` mantém apenas as linhas iniciais que cabem na página e descarta o resto sem aviso (mantendo a nota no fechamento), enquanto `'hide'` omite a tabela por completo.
 
-O conteúdo das células é Markdown em linha, e uma quebra de linha dentro de uma célula (uma nova linha, ou `\\` como nas legendas e notas) começa um novo parágrafo. Um parágrafo que começa com um marcador ou travessão (`•`, `-`, `*`, `–`) ou com um número (`1.`, `1)`) seguido de espaço é composto como item de lista: o marcador é pintado como foi escrito, o texto se pendura nele com o `unorderedLists.gap` do documento, as linhas seguintes se alinham com o texto, e dois espaços iniciais aninham um nível. Assim, uma célula escrita como `• Ofrece elección\n• Acomoda a personas diestras y zurdas` sai como uma lista de dois itens. Uma linha só com espaços comuns não acrescenta nada; uma linha com um espaço não separável (U+00A0) é uma linha da célula, como no CommonMark; por isso, `1\n` seguido de um espaço não separável faz a linha da tabela ter duas linhas de altura. Um espaço não separável no fim do texto de uma célula mantém a largura: `760` e um espaço não separável, alinhados à direita sobre `(231)`, terminam um espaço antes da borda, o que aproxima o 0 do 1. Os algarismos só se alinham exatamente onde o espaço é tão largo quanto o parêntese, e na maioria das fontes ele é mais estreito. (Até o postext 1.4, ambos eram descartados.)
+**Tabelas colocadas no texto.** Desde o postext 1.25, tabelas com `position: 'here'` (inseridas com `::resource`) seguem as mesmas regras de divisão por padrão (`splitInline: true`). Se a tabela não couber na altura restante da coluna, o motor a divide entre linhas mantendo o espaço superior e ao menos o cabeçalho mais duas linhas do corpo (se nem isso couber, a tabela inteira passa para a próxima coluna). Cada parte seguinte abre o topo da coluna seguinte sem espaço acima, ajustando-se à largura daquela coluna (inclusive na coluna estreita de uma diagramação de coluna e meia), e o texto após `::resource` retoma logo abaixo da última parte.
 
-As larguras das colunas pertencem ao modelo da tabela, não ao estilo: `TableModel.columnWidths` é uma lista opcional de pesos relativos, um por coluna, normalizados no momento da diagramação; `[2, 1, 1]` dá à primeira coluna metade da largura. Uma lista ausente, de comprimento errado ou com um peso não positivo recai na divisão em partes iguais. O editor de tabelas mantém a lista alinhada quando colunas são adicionadas ou removidas.
+Tabelas em linha com menos de cinco linhas no corpo nunca são divididas; repetições de cabeçalho, legendas, marcadores, proteção de mesclagens/grupos e mínimo de três linhas funcionam exatamente como nos flutuantes. Com `'clip'` ou `'hide'`, uma tabela maior que uma coluna cheia é cortada no topo da coluna ou omitida, enquanto tabelas menores passam inteiras para a coluna seguinte. Páginas abertas por uma tabela em linha reservam livre apenas a altura da primeira parte — permitindo que uma figura de página inteira à espera encabece a página acima da continuação da tabela. Tabelas em linha em páginas verticais e tabelas dentro de boxes nunca são cortadas. Para restaurar o comportamento anterior à versão 1.25 (levar sempre a tabela em linha inteira para a coluna seguinte), defina `splitInline: false`.
+
+Os textos padrão de continuação adaptam-se ao idioma do documento (`locale`, ou o idioma de hifenização): inglês `(cont.)` / `Continued`, espanhol `(cont.)` / `Continúa`, além de equivalentes nativos para português, francês, alemão, italiano, catalão, holandês, grego, os doze idiomas em cirílico, chinês, japonês e árabe (veja a lista completa em [Idioma do documento](/pt/docs/configuration-language#idioma-do-documento)).
+
+O conteúdo das células aceita Markdown em linha, e quebras de linha dentro da célula (quebra real ou `\\`, como em legendas e notas) iniciam um novo parágrafo. Parágrafos iniciados por um marcador ou travessão (`•`, `-`, `*`, `–`) ou número (`1.`, `1)`) seguido de espaço são compostos como itens de lista, com o marcador preservado, recuo pendente definido por `unorderedLists.gap` e aninhamento a cada dois espaços iniciais — assim, `• Ofrece elección\n• Acomoda a personas diestras y zurdas` gera uma lista limpa de dois itens. Linhas contendo apenas espaços comuns são ignoradas, mas uma linha com espaço não separável (U+00A0) conta como linha em branco real (como no CommonMark), fazendo `1\n` seguido de espaço não separável ocupar duas linhas de altura. Da mesma forma, um espaço não separável ao final de uma célula preserva sua largura — útil para alinhar à direita números como `760` + U+00A0 acima de `(231)`, embora o alinhamento perfeito dependa de o espaço da fonte ter a mesma largura do parêntese (até o postext 1.4, ambos eram descartados).
+
+As larguras das colunas pertencem ao modelo da tabela, não ao estilo: `TableModel.columnWidths` aceita uma lista opcional de pesos relativos por coluna, normalizados na diagramação (`[2, 1, 1]` dá metade da tabela à primeira coluna). Se a lista faltar, tiver tamanho diferente ou contiver peso menor ou igual a zero, todas as colunas recebem larguras iguais. O editor de tabelas mantém esses pesos sincronizados ao adicionar ou remover colunas.
 
 ### Construção de modelos de tabela
 
-Um `TableModel` é uma grade organizada por linhas, e cada célula é diagramada pela posição nela: `rows[r][c]` fica na coluna `c`. Por isso, uma célula mesclada mantém na grade as células que cobre, cada uma marcada com `hiddenBy` apontando para a célula principal, ao contrário de uma tabela HTML, que as omite. As funções de modelo exportadas por `postext` preservam essa forma; são funções puras que devolvem um modelo novo: `mergeCells(model, { start, end })` e `unmergeCell(model, at)`, `addRow`, `addColumn`, `removeRow`, `removeColumn`, `setCellContent`, `setCellImage`, `setCellBackground` e `setAlignment`. As quatro funções de linhas e colunas mantêm as mesclagens inteiras: uma linha ou coluna adicionada dentro de um bloco mesclado o alarga, uma adicionada antes dele o desloca, uma removida dele o encolhe (um bloco que perde a primeira linha ou coluna mantém o conteúdo na nova célula superior esquerda), e todo `hiddenBy` continua apontando para a célula principal.
+Um `TableModel` organiza a tabela em uma grade de linhas e colunas na qual cada célula reside em `rows[r][c]`. Diferentemente do HTML — que omite células cobertas por uma mesclagem —, o Postext mantém todas as posições na matriz e marca as células ocultas com `hiddenBy` apontando para a célula principal. As funções puras exportadas por `postext` preservam essa estrutura intacta ao retornar um novo modelo: `mergeCells(model, { start, end })`, `unmergeCell(model, at)`, `addRow`, `addColumn`, `removeRow`, `removeColumn`, `setCellContent`, `setCellImage`, `setCellBackground` e `setAlignment`. Ao inserir ou remover linhas e colunas, blocos mesclados se ajustam automaticamente — alargando quando a inserção ocorre por dentro, deslocando-se quando ocorre antes e encolhendo quando ocorre dentro da mesclagem (caso a primeira linha ou coluna seja removida, o conteúdo migra para a nova célula superior esquerda), sempre mantendo `hiddenBy` consistente.
 
-`transposeTable(model)` troca linhas e colunas (o botão ⇄ do editor de tabelas do Sandbox): cada célula passa de `rows[r][c]` para `rows[c][r]` com o seu conteúdo, imagem, preenchimento e alinhamento; uma mesclagem mantém as suas células com as extensões trocadas; as linhas de cabeçalho viram colunas de cabeçalho, e as primeiras colunas feitas só de células de cabeçalho passam a `headerRowCount`; `columnWidths` é descartado. Uma linha contada por `headerRowCount` cujas células não trazem `isHeader` (como as deixa uma importação do Word) é linha de cabeçalho do mesmo jeito, e as suas células ficam marcadas `isHeader` na nova coluna. Transpor duas vezes devolve a tabela original, com as células das linhas de cabeçalho marcadas `isHeader`.
+`transposeTable(model)` inverte linhas e colunas (a mesma ação do botão ⇄ no editor do Sandbox): cada célula passa de `rows[r][c]` para `rows[c][r]` preservando conteúdo, imagem, fundo e alinhamento; mesclagens invertem suas extensões; linhas de cabeçalho viram colunas de cabeçalho (mesmo quando marcadas apenas via `headerRowCount`, como em importações do Word) e primeiras colunas formadas apenas por cabeçalho passam a definir `headerRowCount`; `columnWidths` é descartado. Transpor duas vezes restaura a tabela original com todas as células de cabeçalho marcadas como `isHeader`.
 
-`parseTSV(text, options?)` monta um modelo a partir de texto separado por tabulações (um intervalo colado de uma planilha): as linhas se dividem nas quebras de linha, as células nas tabulações, e as linhas curtas são completadas para que a grade fique retangular. `headerRows` transforma as linhas iniciais em linhas de cabeçalho: as células delas recebem `isHeader` e o modelo recebe `headerRowCount`; por isso, uma tabela dividida entre páginas as repete.
+`parseTSV(text, options?)` constrói um `TableModel` a partir de texto separado por tabulações (como um trecho copiado de planilha), dividindo linhas e colunas e preenchendo linhas curtas até fechar um retângulo perfeito. Passar `headerRows` marca as linhas iniciais com `isHeader` e define `headerRowCount`, garantindo que elas se repitam quando a tabela for dividida entre páginas:
 
 ```ts
 import { parseTSV, mergeCells } from 'postext';
@@ -588,10 +603,10 @@ import { parseTSV, mergeCells } from 'postext';
 let model = parseTSV('Part\tQty\tNote\nBolt\t4\tM6\nNut\t8\t', { headerRows: 1 });
 // model.headerRowCount === 1; model.rows[0][0] é { content: 'Part', isHeader: true }
 model = mergeCells(model, { start: { row: 2, col: 1 }, end: { row: 2, col: 2 } });
-// rows[2][1] recebe colSpan: 2; rows[2][2] continua na grade com hiddenBy: { row: 2, col: 1 }
+// rows[2][1] recebe colSpan: 2; rows[2][2] permanece na grade com hiddenBy: { row: 2, col: 1 }
 ```
 
-`tableGridIssues(model)` verifica a grade. Devolve uma lista vazia para um modelo correto e, caso contrário, todos os pontos onde a grade se quebra, na ordem das linhas: `spanOverlap`, uma célula visível sob o `colSpan` / `rowSpan` de outra célula (`coveredBy` indica essa célula), que é o que acontece quando se omite uma célula coberta à maneira do HTML, já que todas as células seguintes deslizam para cima da mesclagem; e `missingCells`, uma linha que termina antes da última coluna sem uma mesclagem cobrindo o resto, o que deixa um buraco.
+`tableGridIssues(model)` valida a consistência da matriz. Retorna uma lista vazia quando tudo está correto ou aponta, na ordem das linhas, os pontos problemáticos: `spanOverlap` indica uma célula visível invadindo o `colSpan` / `rowSpan` de outra (`coveredBy` aponta a origem, erro típico ao omitir células cobertas como no HTML), e `missingCells` aponta linhas curtas que terminam antes da última coluna sem cobertura por mesclagem.
 
 ```ts
 import { tableGridIssues } from 'postext';
@@ -606,12 +621,14 @@ tableGridIssues({
 //     { kind: 'missingCells', row: 0, col: 2 }]
 ```
 
-Uma tabela usada no documento cuja grade tenha esses problemas é reportada em `doc.contentWarnings` como `raggedTableGrid` (veja [Avisos no documento](/pt/docs/configuration-programmatic-usage#avisos-no-documento)).
+Sempre que uma tabela usada no documento apresenta falhas de grade, o motor registra `raggedTableGrid` em `doc.contentWarnings` (veja [Avisos no documento](/pt/docs/configuration-programmatic-usage#avisos-no-documento)).
 
 
 ## Estilo de legenda
 
-A propriedade `captionStyle` controla as legendas dos recursos (a linha `Figure 1 — …` embaixo, ou em cima, de imagens, SVGs e tabelas). O rótulo numerado e a descrição usam a mesma fonte e o mesmo tamanho (uma limitação do motor), mas o rótulo pode ter peso, itálico e cor próprios. Família, tamanho e cor herdam o texto corrido quando não são definidos. A legenda pode ficar **acima** do recurso (a convenção usual nas tabelas) e ser composta sobre uma **barra** colorida da largura do bloco; uma **nota** opcional, menor (a origem dos dados, os créditos: `Resource.note`), recebe estilo pelo subobjeto `note`. Um tipo de recurso pode definir valores próprios para qualquer um desses campos, para os recursos dele, com `ResourceType.captionStyle` (veja [Tipos de recurso](#tipos-de-recurso)). Desde o postext 1.82, o EPUB refluível também compõe as legendas e as notas de um tipo no estilo dele, por meio de uma classe na caixa da figura ou da tabela (`pt-type-<id>`), e a exportação para o Word mantém inteiras as palavras de uma legenda ou nota, a menos que o `hyphenation` dela esteja ativado, como na impressão.
+A propriedade `captionStyle` define a aparência das legendas de todos os recursos (linhas como *Figura 1 — …* abaixo ou acima de imagens, SVGs e tabelas). Embora o rótulo numerado e a descrição compartilhem a mesma família e o mesmo corpo tipográfico (uma regra do motor), você pode destacar o rótulo com peso, itálico e cor próprios. Quando família, tamanho ou cor não são especificados, herdam automaticamente o estilo do texto corrido.
+
+Você também pode posicionar a legenda **acima** do recurso — convenção clássica para tabelas —, aplicá-la sobre uma **barra** colorida que acompanha a largura do bloco e estilizar separadamente uma **nota** menor (para fontes, créditos ou observações em `Resource.note`) através do subobjeto `note`. Além disso, cada tipo de recurso pode sobrescrever qualquer uma dessas chaves em `ResourceType.captionStyle` (veja [Tipos de recurso](#tipos-de-recurso)). Desde o postext 1.82, o EPUB refluível também aplica as legendas e notas personalizadas de cada tipo via classe CSS na caixa da figura ou tabela (`pt-type-<id>`), e a exportação para Word mantém palavras inteiras sem hifenização, salvo quando `hyphenation` estiver ativo — espelhando a saída impressa.
 
 ```ts
 const config: PostextConfig = {
@@ -647,14 +664,14 @@ const config: PostextConfig = {
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
-      <td>os da sua família</td>
-      <td>Os algarismos do rótulo e da descrição. Sem definir, uma legenda na família do corpo do texto recebe os algarismos dele. O <code>captionStyle</code> de um tipo de recurso pode definir os seus. Veja [Estilos de algarismos](/pt/docs/configuration-fonts-colors-viewers#estilos-de-algarismos).</td>
+      <td>o da família</td>
+      <td>Estilo dos algarismos no rótulo e na descrição. Sem definição, legendas na mesma fonte do corpo do texto herdam seus algarismos. O <code>captionStyle</code> de um tipo de recurso pode definir seu próprio valor. Veja [Estilos de algarismos](/pt/docs/configuration-fonts-colors-viewers#estilos-de-algarismos).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>tamanho do texto corrido</td>
-      <td>Tamanho da fonte da legenda (rótulo e descrição).</td>
+      <td>Corpo da fonte da legenda (rótulo e descrição).</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -666,31 +683,31 @@ const config: PostextConfig = {
       <td><code>align</code></td>
       <td><code>'left' | 'center' | 'right' | 'justify' | 'start' | 'end'</code></td>
       <td><code>'left'</code></td>
-      <td>Alinhamento horizontal das linhas da legenda. <code>'justify'</code> estende todas as linhas, menos a última, à largura total. Numa barra de legenda, as linhas se alinham dentro da margem interna dela; uma legenda lateral se alinha dentro da própria largura.</td>
+      <td>Alinhamento horizontal das linhas da legenda. <code>'justify'</code> justifica todas as linhas, exceto a última. Quando há barra de fundo, o alinhamento respeita o recuo interno da barra; em legendas laterais, segue a própria largura da coluna lateral.</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Hifeniza a legenda como um estilo de parágrafo com <code>hyphenation: true</code>: justificada, e em bandeira se <code>bodyText.hyphenation.ragged</code> estiver ativo, com o dicionário e as regras de hifenização do texto geral, também com <code>bodyText.hyphenation.enabled</code> desativado. A legenda é então quebrada inteira pelo algoritmo ótimo (<code>bodyText.optimalLineBreaking</code>), dentro dos limites de espaçamento do texto geral ao justificar e com as suas regras de escadas e de bordas de linha (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>). O rótulo numerado nunca é dividido. <code>false</code> quebra a legenda linha a linha, sem dividir palavras. Desde o postext 1.81.</td>
+      <td>Ativa a hifenização da legenda nos moldes de um estilo de parágrafo com <code>hyphenation: true</code>: composta justificada (ou em bandeira se <code>bodyText.hyphenation.ragged</code> estiver ativo), usando o dicionário e as regras do texto geral mesmo quando <code>bodyText.hyphenation.enabled</code> está desligado. A legenda passa pelo algoritmo ótimo de quebra (<code>bodyText.optimalLineBreaking</code>), respeitando limites de espaçamento, escadas e quebras especiais (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>). O rótulo numerado nunca é partido. Com <code>false</code>, quebra linha a linha sem hifenizar palavras. Desde o postext 1.81.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
-      <td>a do texto geral, em proporção</td>
-      <td>A entrelinha da legenda. <code>em</code> é relativo ao corpo da própria legenda. Desde o postext 1.81.</td>
+      <td>proporcional à do texto geral</td>
+      <td>Entrelinha da legenda. O valor em <code>em</code> refere-se ao corpo da própria legenda. Desde o postext 1.81.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code></td>
-      <td>Espaço vertical entre o recurso e a legenda.</td>
+      <td>Distância vertical entre o recurso e a legenda.</td>
     </tr>
     <tr>
       <td><code>labelBold</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compõe o rótulo numerado (ex.: <code>Figure 1</code>) em negrito.</td>
+      <td>Destaca o rótulo numerado (ex.: <code>Figure 1</code>) em negrito.</td>
     </tr>
     <tr>
       <td><code>labelItalic</code></td>
@@ -702,72 +719,72 @@ const config: PostextConfig = {
       <td><code>labelColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>color</code> da legenda</td>
-      <td>Cor do rótulo numerado.</td>
+      <td>Cor aplicada especificamente ao rótulo numerado.</td>
     </tr>
     <tr>
       <td><code>descriptionItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compõe o texto da descrição em itálico.</td>
+      <td>Compõe o texto descritivo da legenda em itálico.</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'above' | 'below'</code></td>
       <td><code>'below'</code></td>
-      <td>Onde fica a legenda. Com <code>'above'</code>, a legenda (e a barra dela) vem primeiro, e o corpo do recurso desce a altura da legenda mais <code>gap</code>; a nota então vai embaixo do corpo.</td>
+      <td>Posição da legenda em relação ao recurso. Com <code>'above'</code>, a legenda (e sua barra) vem antes do recurso, afastado por <code>gap</code>, enquanto a nota continua abaixo do corpo.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Pinta uma barra atrás da legenda. A barra ocupa toda a largura do bloco e envolve as linhas da legenda mais <code>padding</code> de cada lado.</td>
+      <td>Preenche uma faixa colorida atrás da legenda, cobrindo toda a largura do bloco com margem interna dada por <code>padding</code>.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>cor principal da paleta</td>
-      <td>Cor de preenchimento da barra (só é pintada quando ativada).</td>
+      <td>Cor de preenchimento da faixa (usada somente quando ativada).</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.35em</code></td>
-      <td>Margem interna entre a borda da barra e o texto da legenda. Ignorada quando a barra está desativada.</td>
+      <td>Recuo interno entre a borda da faixa colorida e o texto da legenda (ignorado com a faixa desativada).</td>
     </tr>
     <tr>
       <td><code>note</code></td>
       <td><code>object</code></td>
       <td>—</td>
-      <td>Estilo da nota do recurso; veja a subtabela abaixo.</td>
+      <td>Configuração tipográfica da nota do recurso (veja a subtabela abaixo).</td>
     </tr>
     <tr>
       <td><code>labelNumberGap</code></td>
       <td><code>string</code></td>
-      <td>espaço não separável; <code>''</code> num documento em japonês</td>
-      <td>O que fica entre o rótulo e o número, na legenda e num <code>:ref</code> no texto: <em>Figura 1.7</em>, <em>Fig. 1.7</em>. O chinês e o japonês os compõem colados: <code>''</code> gera 图1-1 e é o padrão num documento em japonês (図1-1).</td>
+      <td>espaço não separável; <code>''</code> em japonês</td>
+      <td>Separador entre o prefixo do rótulo e o número, tanto na legenda quanto em chamadas <code>:ref</code> no texto (<em>Figura 1.7</em>, <em>Fig. 1.7</em>). Em chinês e japonês, vão colados: <code>''</code> produz 图1-1 e é o padrão em japonês (図1-1).</td>
     </tr>
     <tr>
       <td><code>labelSeparator</code></td>
       <td><code>string</code></td>
-      <td><code>'. '</code>; <code>'　'</code> num documento em japonês</td>
-      <td>O que vem depois do número, antes da descrição: <em>Figura 1.7. Uma legenda</em>. As legendas em chinês levam um espaço ideográfico, <code>'　'</code> (图1-1　标题), e as japonesas também, por padrão (図1-1　東京の地図, JLReq §4.3). Um rótulo sem número mantém a própria regra: um ponto, a menos que o prefixo já termine em um.</td>
+      <td><code>'. '</code>; <code>'　'</code> em japonês</td>
+      <td>Separador entre o número e a descrição da legenda (<em>Figura 1.7. Uma legenda</em>). Legendas em chinês usam espaço ideográfico <code>'　'</code> (图1-1　标题), assim como o japonês por padrão (図1-1　東京の地図, JLReq §4.3). Rótulos sem número mantêm a regra própria (ponto final, salvo se o prefixo já terminar em pontuação).</td>
     </tr>
     <tr>
       <td><code>labelLine</code></td>
       <td><code>'inline' | 'own'</code></td>
-      <td><code>'inline'</code>; <code>'own'</code> nas tabelas da maioria dos idiomas escritos em cirílico</td>
-      <td><code>'own'</code> compõe o rótulo numerado numa linha própria, acima da descrição e sem o separador: as tabelas russas levam <em>Таблица 1</em> à direita e o título centralizado embaixo. Desde o postext 1.100; veja <a href="/pt/docs/cyrillic-layout#legendas-e-títulos-de-tabela">Legendas e títulos de tabela</a>.</td>
+      <td><code>'inline'</code>; <code>'own'</code> em tabelas da maioria dos idiomas cirílicos</td>
+      <td>Com <code>'own'</code>, o rótulo numerado vai para uma linha própria acima da descrição, sem separador — padrão usado em tabelas russas, com <em>Таблица 1</em> alinhado à direita e o título centralizado abaixo. Desde o postext 1.100; veja <a href="/pt/docs/cyrillic-layout#legendas-e-títulos-de-tabela">Legendas e títulos de tabela</a>.</td>
     </tr>
     <tr>
       <td><code>labelAlign</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
-      <td>o <code>align</code> da legenda</td>
-      <td>Alinhamento de um rótulo numa linha própria.</td>
+      <td><code>align</code> da legenda</td>
+      <td>Alinhamento do rótulo quando exibido em linha própria.</td>
     </tr>
   </tbody>
 </table>
 
-O subobjeto `note` define o estilo de `Resource.note`, um trecho curto (a origem, os créditos, uma observação) composto embaixo do recurso num tamanho menor. Ele aceita a mesma formatação em linha e as mesmas marcas `:ref` da legenda e herda a fonte da legenda. Fica embaixo da legenda quando a legenda está embaixo, e embaixo do corpo do recurso quando a legenda está em cima; a altura dela conta para o bloco; por isso, um recurso com nota flutua como uma unidade.
+O subobjeto `note` formata `Resource.note` — aquele texto curto com fonte de dados, créditos ou ressalvas exibido em corpo menor na base do recurso. A nota aceita o mesmo Markdown em linha e as mesmas referências `:ref` da legenda, herdando a família da fonte dela. Posiciona-se logo abaixo da legenda (quando esta fica embaixo) ou logo abaixo do corpo do recurso (quando a legenda vai em cima), e sua altura é somada ao bloco flutuante para que tudo se mova junto na página.
 
 <table>
   <thead>
@@ -783,7 +800,7 @@ O subobjeto `note` define o estilo de `Resource.note`, um trecho curto (a origem
       <td><code>note.fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>0,85 × tamanho da legenda</td>
-      <td>Tamanho da fonte da nota.</td>
+      <td>Corpo da fonte da nota.</td>
     </tr>
     <tr>
       <td><code>note.color</code></td>
@@ -801,35 +818,35 @@ O subobjeto `note` define o estilo de `Resource.note`, um trecho curto (a origem
       <td><code>note.gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.35em</code></td>
-      <td>Espaço entre a nota e o que vem antes dela (legenda ou corpo).</td>
+      <td>Espaço vertical entre a nota e o elemento imediatamente acima dela (legenda ou corpo).</td>
     </tr>
     <tr>
       <td><code>note.align</code></td>
       <td><code>'left' | 'center' | 'right' | 'justify' | 'start' | 'end'</code></td>
       <td><code>'left'</code></td>
-      <td>Alinhamento horizontal das linhas da nota, como <code>align</code> na legenda.</td>
+      <td>Alinhamento horizontal das linhas da nota, equivalente a <code>align</code> na legenda.</td>
     </tr>
     <tr>
       <td><code>note.hyphenation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Hifeniza a nota, como <code>hyphenation</code> a legenda. Desde o postext 1.81.</td>
+      <td>Ativa a hifenização da nota, nos mesmos moldes de <code>hyphenation</code> na legenda. Desde o postext 1.81.</td>
     </tr>
     <tr>
       <td><code>note.lineHeight</code></td>
       <td><code>Dimension</code></td>
-      <td>a do texto geral, em proporção</td>
-      <td>A entrelinha da nota. <code>em</code> é relativo ao corpo da própria nota. Desde o postext 1.81.</td>
+      <td>proporcional à do texto geral</td>
+      <td>Entrelinha da nota (o valor em <code>em</code> refere-se ao corpo da própria nota). Desde o postext 1.81.</td>
     </tr>
   </tbody>
 </table>
 
-Os valores próprios de cada tipo são mesclados com `mergeCaptionStyle(resolvedCaptionStyle, override, palette?)`, exportada para os hosts que precisam da mesma resolução fora do pipeline.
+Para hosts que precisam resolver a mescla entre o estilo global e os ajustes por tipo fora do pipeline padrão, a função `mergeCaptionStyle(resolvedCaptionStyle, override, palette?)` está exportada diretamente.
 
 
 ## Estilo de diagramas
 
-A propriedade `diagramStyle` controla a cor dos diagramas SVG incorporados (recursos `kind: 'svg'`) e as fontes em que o texto deles é composto. O **modo de tinta única** é uma passada de recoloração que converte cada cor de um diagrama numa retícula de uma única tinta, para que as figuras se reproduzam fielmente quando o documento é impresso com uma só cor especial. As **fontes incorporadas** colocam em cada SVG as variantes que o texto dele indica, para que os rótulos saiam nas fontes do documento no canvas, no HTML e no EPUB (veja [Fontes no texto dos SVG](#fontes-no-texto-dos-svg)).
+A propriedade `diagramStyle` controla as cores dos diagramas SVG incorporados (recursos `kind: 'svg'`) e as fontes usadas nos seus rótulos. O **modo de tinta única** converte todas as cores do diagrama em retículas de uma única tinta — indispensável para edições impressas em uma cor especial. Já as **fontes incorporadas** injetam no próprio SVG as fontes usadas pelo texto, garantindo que os rótulos sejam exibidos com a tipografia do livro no canvas, no HTML e no EPUB (veja [Fontes no texto dos SVG](#fontes-no-texto-dos-svg)).
 
 ```ts
 const config: PostextConfig = {
@@ -860,40 +877,39 @@ const config: PostextConfig = {
       <td><code>inkColor</code></td>
       <td><code>ColorValue</code></td>
       <td>Cor principal (<code>#295AA3</code>)</td>
-      <td>A tinta. Por padrão é a cor principal da paleta do documento (ligada à paleta por <code>paletteId: 'main-color'</code>), de modo que trocar essa amostra de cor da paleta tinge de novo os diagramas junto com os títulos e os trechos em negrito.</td>
+      <td>Cor da tinta aplicada. Por padrão, aponta para a cor principal da paleta (<code>paletteId: 'main-color'</code>), de modo que alterar a paleta atualiza diagramas, títulos e destaques em negrito em conjunto.</td>
     </tr>
     <tr>
       <td><code>inlineFonts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Incorpora em cada SVG as variantes que o texto dele indica (<code>font-family</code>), como URIs de dados em <code>@font-face</code>, antes que ele seja exibido como imagem: no canvas, no HTML, no EPUB e na rasterização de reserva do PDF. Nunca é gravado no arquivo armazenado. Um recurso fica de fora com <code>svg.inlineFonts: false</code> (desde o postext 1.25).</td>
+      <td>Incorpora em cada SVG as fontes referenciadas por seu texto (<code>font-family</code>) como URIs de dados em <code>@font-face</code> antes de exibi-lo como imagem no canvas, no HTML, no EPUB e na rasterização de reserva do PDF. Nunca altera o arquivo armazenado. Recursos individuais podem ser excluídos com <code>svg.inlineFonts: false</code> (desde o postext 1.25).</td>
     </tr>
   </tbody>
 </table>
 
 ### Como funciona a tinta única
 
-Com `singleInk` ativado, cada cor do código SVG é reescrita como uma retícula de `inkColor` cuja intensidade é **1 − luminância relativa** (coeficientes Rec. 709 aplicados aos canais com codificação gama, uma aproximação perceptual mais que suficiente para mapear retículas). O mapeamento preserva o valor percebido: o branco vira o branco do papel, o preto vira a tinta cheia, e os preenchimentos claros continuam claros, seja qual for o matiz original. Um fundo amarelo-claro vira uma retícula clara da tinta; um traço escuro se aproxima da tinta cheia.
+Com `singleInk` ativo, cada cor do código SVG é convertida em uma retícula de `inkColor` com intensidade igual a **1 − luminância relativa** (calculada pelos coeficientes Rec. 709 sobre canais com codificação gama — uma aproximação perceptual fiel para retículas). Esse mapeamento preserva os contrastes originais: branco vira papel, preto vira tinta cheia e tons claros continuam claros, qualquer que seja o matiz de origem. Um fundo amarelo-suave vira uma retícula clara da tinta escolhida; um traço escuro aproxima-se da tinta sólida.
 
-A recoloração é feita pela função exportada `applySingleInkToSvg(svgText, inkHex)`, que trabalha sem DOM, sobre o código SVG como texto:
+A recoloração é feita pela função exportada `applySingleInkToSvg(svgText, inkHex)`, que opera diretamente sobre o texto do SVG sem depender do DOM:
 
-- Os literais hexadecimais `#rgb` / `#rgba` / `#rrggbb` / `#rrggbbaa`, as funções `rgb()` / `rgba()` e as funções `hsl()` / `hsla()` são reescritos onde quer que apareçam: atributos de apresentação, `style` em linha, gradientes, `<defs>`. As funções podem usar canais inteiros, decimais ou percentuais e a sintaxe com vírgulas ou com espaços; por isso, `rgb(11.37%, 20%, 50.59%)` (como o Cairo escreve) e `rgb(51 102 153 / 50%)` também são recoloridos. Uma função tingida é reescrita como `rgb(…)` ou `rgba(…)`.
-- As palavras-chave `white` e `black` só são substituídas onde aparecem como valores de pintura (`fill`, `stroke`, `stop-color`, `flood-color`, `color`, como atributos ou propriedades de estilo em linha), nunca dentro do conteúdo de texto ou de rótulos.
-- `none`, `transparent` e `currentColor` ficam intactos, assim como as outras cores nomeadas (`red`, `steelblue`…) e o preto padrão de uma forma ou texto que não define preenchimento. Dê a esses elementos uma cor explícita para que sejam recoloridos.
-- Os canais alfa são preservados (os dígitos de `#rgba` / `#rrggbbaa` e os componentes alfa de `rgba(…)` passam sem mudança; um alfa percentual é escrito como número).
-- Quando `inkHex` não pode ser interpretado, a entrada é devolvida sem mudança.
-- O resultado leva `data-postext-single-ink="#…"` (a tinta) no `<svg>` raiz, e um código que já o leva é devolvido como está, seja qual for a tinta indicada. O mapeamento não é idempotente (uma segunda passada clareia todas as cores, e o preto sai com cerca de dois terços da tinta), por isso uma imagem é recolorida uma única vez, seja pelo código, seja pelos renderizadores, o que chegar primeiro. (A marca é nova no postext 1.5; o código recolorido pela 1.4 não a tem.)
+- **Formas de cor aceitas:** valores hexadecimais (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), `rgb()` / `rgba()` e `hsl()` / `hsla()` são reescritos onde quer que apareçam — atributos de apresentação, estilos em linha, gradientes e `<defs>`. As funções aceitam valores inteiros, decimais ou percentuais, separados por vírgulas ou espaços (como `rgb(11.37%, 20%, 50.59%)` gerado pelo Cairo ou `rgb(51 102 153 / 50%)`), sendo reescritas como `rgb(…)` ou `rgba(…)`.
+- **Palavras-chave `white` e `black`:** são substituídas somente em propriedades de pintura (`fill`, `stroke`, `stop-color`, `flood-color`, `color`, em atributos ou em `style`), nunca no texto visível de rótulos.
+- **Valores preservados:** `none`, `transparent` e `currentColor` ficam intactos, assim como outras cores nomeadas (`red`, `steelblue`…) e o preto implícito de elementos sem preenchimento declarado. Para garantir a recoloração uniforme, atribua uma cor explícita a esses elementos.
+- **Transparência e proteção:** os canais alfa são preservados integralmente (alfas percentuais são convertidos para formato numérico). Se `inkHex` for inválido, o SVG é retornado sem alterações.
+- **Idempotência protegida:** a raiz `<svg>` recebe o atributo `data-postext-single-ink="#…"`; qualquer SVG que já contenha essa marca é devolvido intacto, independentemente da tinta informada. Como o mapeamento não é idempotente (uma segunda passada clarearia tudo, reduzindo o preto a cerca de dois terços), o controle evita recolorações duplicadas entre código e renderizadores (marca adicionada no postext 1.5; arquivos gerados na 1.4 não a possuem).
 
 ```ts
 import { applySingleInkToSvg } from 'postext';
 
 const recoloured = applySingleInkToSvg(svgText, '#295AA3');
-applySingleInkToSvg(recoloured, '#295AA3') === recoloured; // true: nunca duas vezes
+applySingleInkToSvg(recoloured, '#295AA3') === recoloured; // true: nunca recolorido duas vezes
 ```
 
-A tinta única vale nos três renderizadores: o renderizador de PDF recolore os bytes SVG que `resourceBytes` lhe entrega antes de desenhá-los como vetores, e os renderizadores de canvas e HTML tingem as imagens SVG que pintam quando você pede (veja [Tinta única no canvas e no HTML](#tinta-única-no-canvas-e-no-html)), de modo que o PDF exportado corresponde à visualização na tela.
+A tinta única atua nos três renderizadores: o PDF recolore os bytes SVG entregues por `resourceBytes` antes de traçá-los em vetor, e os renderizadores de canvas e HTML aplicam o mesmo efeito às imagens exibidas quando solicitado (veja [Tinta única no canvas e no HTML](#tinta-única-no-canvas-e-no-html)), garantindo fidelidade entre tela e impressão.
 
-O resolvedor e o redutor seguem o padrão das outras seções, junto com os tipos `DiagramStyleConfig` / `ResolvedDiagramStyleConfig`:
+A API acompanha o padrão das demais seções com os tipos `DiagramStyleConfig` / `ResolvedDiagramStyleConfig`:
 
 ```ts
 import {
@@ -911,70 +927,75 @@ const minimal  = stripDiagramStyleDefaults(config.diagramStyle);
 // => undefined quando tudo coincide com os padrões
 ```
 
-**Cores especiais dentro de um SVG.** Num PDF de impressão, uma cor de um SVG vetorial é impressa numa cor especial só em dois casos. Quando nomeia a tinta: uma cor seguida de `icc-named-color(…, "PANTONE 185 C")`, ou um elemento com `data-spot="PANTONE 185 C"` (e `data-spot-tint="40"`, em porcentagem), é impressa na chapa dessa tinta, com o equivalente da paleta se a paleta tiver uma cor especial com esse nome, e senão com o CMYK da própria cor. E quando o seu hex é exatamente o de uma cor especial da paleta: é impressa na tinta dessa cor, na retícula dessa cor. Qualquer outra cor fica em quadricromia, mesmo que pareça uma retícula de uma tinta sobre branco, por isso os cinzentos de um desenho nunca passam para uma chapa de cor especial. Cada cor é resolvida à parte, de modo que um diagrama pode misturar várias tintas e cores de quadricromia. `diagramStyle.singleInk` tem prioridade: com um `inkColor` de cor especial, o diagrama recolorido é impresso em retículas dessa chapa. Uma tinta que um SVG nomeia e que nenhuma cor da paleta define (nem uma entrada da tabela de tintas com `cmyk`) é impressa numa chapa própria, com o CMYK da cor do SVG como equivalente; todos os SVG que a nomeiam partilham essa chapa, e o preflight avisa (`spotInkUndefined`). Muitos programas exportam uma amostra como uma simples cor RGB e perdem o seu nome: acrescente à paleta uma cor especial com exatamente esse `hex`, uma por cada retícula que o desenho usa, ou marque os elementos com `data-spot`.
+**Cores especiais dentro de um SVG.** Em um PDF para impressão, uma cor vetorial de SVG só vai para uma chapa de cor especial (spot) em dois casos:
+
+- **Quando nomeia a tinta:** cores acompanhadas de `icc-named-color(…, "PANTONE 185 C")` ou elementos com `data-spot="PANTONE 185 C"` (e opcional `data-spot-tint="40"`, em porcentagem) saem na chapa daquela tinta, usando o equivalente da paleta (se houver uma cor especial homônima) ou o CMYK da própria cor.
+- **Quando o código hex coincide exatamente com o de uma cor especial da paleta:** a cor é impressa na chapa e retícula correspondentes da paleta.
+
+Todas as demais cores permanecem em quadricromia (CMYK), mesmo que pareçam retículas sobre branco — evitando que cinzentos comuns de um desenho invadam uma chapa especial. Cada elemento é resolvido separadamente, permitindo misturar tintas especiais e CMYK em um mesmo diagrama. Quando `diagramStyle.singleInk` está ativo com uma `inkColor` de cor especial, o diagrama inteiro é convertido para retículas dessa chapa. Se um SVG nomear uma tinta ausente da paleta (e da tabela de tintas com `cmyk`), ela ganha uma chapa própria com o CMYK equivalente e compartilha essa chapa com outros SVGs que a citarem, emitindo o aviso de preflight `spotInkUndefined`. Como muitos editores vetoriais exportam amostras especiais como RGB simples descartando o nome, cadastre na paleta uma cor especial com o `hex` exato de cada retícula utilizada ou marque os elementos diretamente com `data-spot`.
 
 ### Tinta única no canvas e no HTML
 
-Os renderizadores de canvas e de HTML recebem as imagens já decodificadas (`registerResourceImage`) ou como URLs (`resourceImageUrl`), e não o código SVG. Quando você pede, eles aplicam o mesmo mapeamento ao que desenham:
+Como os renderizadores de canvas e HTML recebem imagens já decodificadas (`registerResourceImage`) ou URLs (`resourceImageUrl`), e não o XML bruto, eles aplicam o tingimento durante a pintura quando habilitado:
 
-- **Canvas** (`renderPage`, `renderPageToCanvas`, `renderToCanvas`). Cada imagem SVG a que a tinta se aplica (uma figura, a imagem de uma célula de tabela, uma imagem de design, o ícone ou marcador de um boxe) é rasterizada no tamanho em que foi posicionada, e os pixels são tingidos com a tinta, tenha ela sido registrada como `<img>` ou como `ImageBitmap`. O bitmap tingido vai para o cache como qualquer rasterização vetorial. Uma imagem bitmap nunca é tingida.
-- **HTML** (`renderToHtml`, `renderToHtmlIndexed`). Cada `<img>` SVG recebe `filter: url(#pt-ink-…)`, que aponta para um `feColorMatrix` levado pela página: um `<svg>` de tamanho zero com o `<filter>`, colocado no início da página e, na saída indexada, parte do `decorationHtml` da página. Toda página o leva enquanto a tinta única estiver valendo, tenha ou não uma imagem, para que um host que atualiza os blocos um a um nunca traga uma imagem sem o filtro.
+- **Canvas** (`renderPage`, `renderPageToCanvas`, `renderToCanvas`): cada SVG afetado (figuras, imagens em células de tabela, imagens de design ou ícones/marcadores de boxes) é rasterizado no tamanho final na página e tem seus pixels tingidos com a tinta, seja ele registrado como `<img>` ou `ImageBitmap`. O resultado entra em cache normalmente; imagens bitmap nunca são tingidas.
+- **HTML** (`renderToHtml`, `renderToHtmlIndexed`): cada `<img>` de SVG recebe `filter: url(#pt-ink-…)`, referenciando um filtro `feColorMatrix` inserido em um `<svg>` invisível no início da página (ou em `decorationHtml` na saída indexada). Toda página inclui esse filtro enquanto a tinta única estiver ativa, garantindo que atualizações incrementais de blocos nunca exibam uma imagem sem filtro.
 
-**Nunca tingida duas vezes.** Até o postext 1.4, os renderizadores de canvas e de HTML pintavam as imagens como as recebiam; por isso, os hosts recoloriam o código por conta própria com `applySingleInkToSvg` antes de entregá-lo. Os adaptadores de pacote e o Sandbox ainda fazem isso, porque a passada sobre o código dá exatamente as cores do PDF (veja o último parágrafo abaixo). Por isso, uma imagem é tingida uma única vez, segundo três regras que valem nos três renderizadores:
+**Proteção contra dupla aplicação.** Até o postext 1.4, canvas e HTML exibiam as imagens exatamente como recebidas, exigindo que hosts (como o Sandbox e os adaptadores de pacote) recolorissem o SVG previamente com `applySingleInkToSvg` para igualar exatamente as cores do PDF. Para preservar compatibilidade e garantir que nenhuma imagem seja tingida duas vezes, valem três regras em todos os renderizadores:
 
-- **Código marcado não é mexido.** O renderizador de PDF recolore `resourceBytes` com `applySingleInkToSvg`; por isso, bytes SVG já recoloridos são desenhados como estão. No canvas e no HTML, uma imagem carregada de uma URI de dados SVG cujo código leva a marca também nunca é tingida.
-- **Desligada, a menos que seja pedida, no postext 1.x.** O canvas tinge uma imagem SVG registrada sem indicação própria só quando a renderização passa `singleInk: true` (`RenderPageOptions`), e uma registrada com `registerResourceImage(id, img, { singleInk: true })` em qualquer renderização. O renderizador de HTML tinge quando `renderToHtml` recebe `singleInk: true`, ou quando o resolvedor `resourceImageUrl` leva `singleInk: true`. Um host escrito para a 1.4, que recolore o código e registra a imagem decodificada sem indicação, mantém a saída. A próxima versão principal vai tingir por padrão.
-- **`singleInk: false` nunca é tingida.** Por trás de uma URL blob ou de rede, o código não pode ser lido de volta; por isso, uma imagem que você mesmo recoloriu e decodifica assim é registrada com `singleInk: false`, como fazem `registerBundleImages` e o Sandbox. `bundleImageUrl(bundle)` devolve um resolvedor que leva `singleInk: false`, e `bundleResourceBytes` entrega ao PDF os bytes do próprio pacote, que o renderizador de PDF recolore uma vez.
+- **SVG marcado não é alterado:** o renderizador de PDF usa `applySingleInkToSvg` sobre `resourceBytes`, ignorando arquivos já marcados; no canvas e no HTML, URIs de dados SVG com a marca também nunca são reprocessadas.
+- **No postext 1.x, exige ativação explícita:** no canvas, imagens SVG registradas sem opção própria só são tingidas quando a chamada passa `singleInk: true` (`RenderPageOptions`), ou quando foram registradas com `registerResourceImage(id, img, { singleInk: true })`. No HTML, o tingimento ocorre quando `renderToHtml` recebe `singleInk: true` ou quando o resolvedor `resourceImageUrl` possui `singleInk: true`. Hosts escritos para a 1.4 continuam funcionando sem alterações; na próxima versão principal, o tingimento passará a ser padrão.
+- **`singleInk: false` nunca é tingido:** como não é possível ler o código por trás de uma URL blob ou de rede, registre ou sirva imagens já recoloridas por você com `singleInk: false` — é assim que operam `registerBundleImages` e o Sandbox. `bundleImageUrl(bundle)` devolve um resolvedor já marcado com `singleInk: false`, enquanto `bundleResourceBytes` entrega ao PDF os bytes originais do pacote para uma única recoloração vetorial.
 
-Os dois renderizadores sabem o tipo de cada imagem pela VDT: uma figura e uma imagem de célula levam o tipo do recurso, e um bloco de imagem de design leva `imageKind` (`'svg'` ou `'bitmap'`), tirado do recurso no momento da diagramação. Numa VDT construída antes de existir `imageKind`, o canvas trata como SVG uma imagem de design registrada como fonte vetorial, e o renderizador de HTML, uma cuja URL é uma URI de dados SVG ou termina em `.svg`.
+Os renderizadores distinguem SVGs de bitmaps diretamente pela VDT: figuras e imagens de célula carregam o tipo do recurso, e imagens de design trazem `imageKind` (`'svg'` ou `'bitmap'`). Em VDTs antigas sem `imageKind`, o canvas identifica SVGs por terem sido registrados como fonte vetorial, e o HTML verifica se a URL é uma URI de dados SVG ou termina em `.svg`.
 
-Ou você recolore o código, ou deixa os renderizadores tingirem a imagem original, nunca os dois:
+Escolha sempre uma das abordagens — recolorir o código antes ou deixar os renderizadores tingirem o original — nunca ambas:
 
 ```ts
 import { applySingleInkToSvg, registerResourceImage, renderPage, renderToHtml } from 'postext';
 
-// SVG original: tingido enquanto diagramStyle.singleInk estiver ativado…
+// SVG original: tingido enquanto diagramStyle.singleInk estiver ativo…
 registerResourceImage('diagram.svg', rawImg, { singleInk: true });
-// …ou registre-o sem indicação e peça em cada renderização.
+// …ou registrado sem marcação e ativado em cada chamada de renderização.
 registerResourceImage('diagram.svg', rawImg);
 const canvas = renderPage(doc.pages[0], doc, { singleInk: true });
 
-// Recolorido antes de decodificar (como fazem os hosts do postext 1.4): pintado como está.
+// Recolorido antes de decodificar (padrão dos hosts 1.4): desenhado como está.
 const inked = applySingleInkToSvg(svgText, ink);
 registerResourceImage('diagram.svg', await decode(inked), { singleInk: false });
 
-// O renderizador de HTML com URLs para o código original.
+// Renderizador HTML usando URLs do código original.
 const html = renderToHtml(doc, { resourceImageUrl: urlFor, singleInk: true });
 ```
 
-`renderToHtml` tira o padrão de `singleInk` da indicação do próprio resolvedor; por isso, `bundleImageUrl(bundle)` não precisa de opção.
+`renderToHtml` lê o padrão de `singleInk` diretamente da propriedade homônima do resolvedor, dispensando opção extra ao usar `bundleImageUrl(bundle)`.
 
-Para cada cor que a passada sobre o código reescreve (valores hexadecimais, `rgb()` e `hsl()`, `white` e `black`; veja [Como funciona a tinta única](#como-funciona-a-tinta-única)), o mapeamento por pixel dá o mesmo resultado, bordas suavizadas e gradientes incluídos. Os dois diferem onde a passada sobre o código deixa uma cor intacta: cores nomeadas além de `white` e `black`, `currentColor`, formas e textos sem preenchimento (desenhados no preto padrão) e bitmaps embutidos no SVG são tingidos na tela, mas mantêm a cor no PDF. Dê a cada elemento de um diagrama uma cor explícita em hexadecimal, `rgb()` ou `hsl()` para obter uma saída idêntica. Quando o canvas não consegue ler os pixels de volta (um `<img>` de outra origem, carregado sem CORS), a imagem é pintada sem tingir.
+Para todas as cores tratadas pelo processador de código (hexadecimais, `rgb()`, `hsl()`, `white` e `black`; veja [Como funciona a tinta única](#como-funciona-a-tinta-única)), o filtro por pixel produz resultado idêntico — inclusive em bordas suavizadas e gradientes. A diferença aparece apenas no que a recoloração textual deixa intacto: cores nomeadas além de `white`/`black`, `currentColor`, traços sem cor explícita (preto padrão) e bitmaps embutidos dentro do SVG são tingidos na tela, mas preservam suas cores no PDF. Use cores explícitas em hex, `rgb()` ou `hsl()` para garantir saída idêntica. Se o canvas estiver impedido de ler pixels por restrição de CORS em um `<img>` externo, a imagem é desenhada sem tingimento.
 
 ### Fontes no texto dos SVG
 
-Uma imagem SVG é exibida por meio de uma imagem: um `<img>` no canvas, no HTML e no EPUB. Um documento de imagem não enxerga as fontes web da página; por isso, `<text font-family="IBM Plex Sans">` cairia numa fonte do sistema. Desde o postext 1.25, o motor incorpora na marcação as variantes que o texto indica antes de a imagem ser decodificada ou entregue como URL: uma regra `@font-face` por arquivo de fonte, com os bytes numa URI de dados, num `<style>` logo depois da tag `<svg>` raiz. O PDF não precisa de nada disso: ele compõe o texto dos SVG como texto real nas fontes incorporadas (veja [Bytes de recursos e matrizes de impressão](/pt/docs/configuration-pdf-output#bytes-de-recursos-e-matrizes-de-impressão)).
+Como canvas, HTML e EPUB exibem arquivos SVG dentro de uma tag `<img>` — um contexto isolado que não enxerga as fontes web da página —, elementos como `<text font-family="IBM Plex Sans">` acabariam recaindo em uma fonte do sistema. Desde o postext 1.25, o motor resolve isso incorporando as variantes necessárias diretamente na marcação antes de decodificar ou servir a imagem: para cada arquivo de fonte usado, ele injeta uma regra `@font-face` com os bytes em URI de dados dentro de um `<style>` logo após a abertura `<svg>`. O PDF dispensa esse passo porque compõe textos de SVG diretamente como texto vetorial com as fontes incorporadas (veja [Bytes de recursos e matrizes de impressão](/pt/docs/configuration-pdf-output#bytes-de-recursos-e-matrizes-de-impressão)).
 
-O que o texto pede é lido de `font-family`, `font-weight`, `font-style` e `font`, como atributos, dentro de atributos `style` e herdado dos grupos que o envolvem; uma regra de `<style>` que indica uma família também conta. As famílias genéricas (`serif`, `sans-serif`…) e o texto dentro de `<title>` ou `<desc>` ficam de fora, e uma família que o próprio SVG declara com `@font-face` não é mexida. Cada trecho percorre a lista `font-family` até a primeira família que tenha uma variante. A recoloração da tinta única vem primeiro; depois, as fontes.
+O levantamento das fontes lê `font-family`, `font-weight`, `font-style` e `font` em atributos diretos, propriedades `style`, grupos ancestrais e regras CSS internas em `<style>`. Famílias genéricas (`serif`, `sans-serif`…), textos dentro de `<title>` ou `<desc>` e famílias já declaradas pelo próprio SVG em `@font-face` são preservados como estão. Em listas de fontes separadas por vírgula, escolhe-se a primeira família com variante disponível. A recoloração em tinta única ocorre sempre antes da incorporação de fontes.
 
-As variantes vêm de um **provedor** com o contrato do `PdfFontProvider` do postext-pdf, de modo que um único provedor serve aos dois: ele é chamado com a família, o peso e o estilo, além dos caracteres que o SVG compõe nessa variante, e responde com um arquivo ou com vários. Uma família servida em fatias por unicode-range (Fontsource, Google Fonts) é respondida com as fatias de que esses caracteres precisam; por isso, um SVG com rótulos latinos leva só o arquivo `latin`. O provedor padrão lê o registro de fontes do motor: `loadBundleFonts` registra ali as variantes de um pacote, e um host registra as próprias com `registerFontBytes(family, weight, style, bytes, { unicodeRange })`, ou com `registerFontUrl(…)` para um arquivo baixado na primeira vez que um SVG precisa dele. Uma família que ninguém registrou é procurada nas regras `@font-face` das folhas de estilo legíveis da página. Uma `FontFace` adicionada a `document.fonts` a partir de bytes não guarda esses bytes; por isso, o motor não consegue lê-los de volta: registre essas variantes também.
+As fontes são fornecidas por um **provedor** com o contrato de `PdfFontProvider` do `postext-pdf`, permitindo compartilhar uma única instância entre tela e PDF. Ao receber família, peso, estilo e os caracteres usados no SVG, o provedor responde com um ou mais arquivos — em famílias fatiadas por `unicode-range` (como Fontsource ou Google Fonts), apenas as fatias necessárias aos caracteres do diagrama são incluídas (um SVG em português incorpora somente o subconjunto latino). O provedor padrão consulta o registro interno do motor, alimentado por `loadBundleFonts` ou manualmente pelo host via `registerFontBytes(family, weight, style, bytes, { unicodeRange })` e `registerFontUrl(…)` (sob demanda). Se nenhuma variante estiver registrada, o motor consulta regras `@font-face` legíveis nas folhas de estilo da página; como instâncias `FontFace` criadas a partir de bytes em `document.fonts` não expõem os bytes originais para releitura, lembre-se de registrá-las também no motor.
 
 ```ts
 import { registerFontBytes, registerSvgImage, renderPage } from 'postext';
 
 registerFontBytes('IBM Plex Sans', 700, 'normal', plexBoldWoff2);
-await registerSvgImage('chart.svg', svgText);   // recolorido, fontes incorporadas, decodificado, registrado
+await registerSvgImage('chart.svg', svgText);   // recolorido, fontes incorporadas, decodificado e registrado
 const canvas = renderPage(doc.pages[0], doc);
 ```
 
 Onde isso acontece:
 
-- **Canvas.** `registerSvgImage(fileId, svgText, options)` recolore (`inkHex`), incorpora as fontes (`fonts`, um provedor; `inlineFonts: false` pula essa etapa), decodifica e registra a imagem como fonte vetorial, e resolve com o que aconteceu a cada variante. `registerBundleImages(bundle)` faz o mesmo com os SVGs de um pacote, a partir das variantes do próprio pacote primeiro. `prepareSvgMarkup(svgText, options)` devolve a marcação preparada para um host que decodifica por conta própria.
-- **HTML.** `bundleImageUrl(bundle)` serve a marcação SVG com as variantes do pacote incorporadas. `renderToHtml(doc, { inlineSvgFonts: true })` incorpora as fontes nas URIs `data:` de SVG que `resourceImageUrl` devolve, a partir das variantes que o registro guarda na memória (ou `inlineSvgFonts: { fonts, maxBytes, withhold, standIn }`). Uma URL de objeto não pode ser lida de forma síncrona; por isso, um host que serve URLs blob incorpora as fontes antes de criá-las.
-- **EPUB.** O `postext-epub` incorpora a partir das `fonts` do livro e, depois, de `svgFonts.provider`, antes de gravar um SVG (veja [Livros EPUB](/pt/docs/configuration-html-folio-epub#livros-epub-postext-epub)).
-- **PDF.** O texto dos SVG é composto como texto real nas fontes incorporadas. Um `<style>` que contém só regras `@font-face` (variantes que o autor incorporou) já não faz a figura cair numa rasterização. Quando uma figura cai mesmo nela (um filtro, um gradiente), a rasterização é feita com as variantes incorporadas a partir do `fontProvider` do PDF.
+- **Canvas:** `registerSvgImage(fileId, svgText, options)` recolore (`inkHex`), incorpora as fontes (`fonts`, ou `inlineFonts: false` para pular), decodifica, registra a imagem como fonte vetorial e retorna o relatório por variante. `registerBundleImages(bundle)` automatiza o processo para todos os SVGs do pacote priorizando as fontes do próprio livro, e `prepareSvgMarkup(svgText, options)` devolve a string pronta caso o host gerencie a decodificação.
+- **HTML:** `bundleImageUrl(bundle)` entrega o SVG já com as fontes do pacote embutidas. `renderToHtml(doc, { inlineSvgFonts: true })` (ou com `{ fonts, maxBytes, withhold, standIn }`) injeta as fontes registradas em memória diretamente nas URIs `data:` devolvidas por `resourceImageUrl`. Como URLs blob não podem ser lidas sincronamente, hosts que servem blobs devem incorporar as fontes antes de gerar a URL.
+- **EPUB:** o `postext-epub` incorpora a partir das `fonts` do livro e, em seguida, de `svgFonts.provider` antes de gravar cada SVG no pacote (veja [Livros EPUB](/pt/docs/configuration-html-folio-epub#livros-epub-postext-epub)).
+- **PDF:** textos de SVG são compostos como texto vetorial com as fontes incorporadas. Um `<style>` contendo apenas regras `@font-face` já não força a rasterização da figura; quando a rasterização é inevitável (como em filtros ou gradientes), ela ocorre com as fontes fornecidas pelo `fontProvider` do PDF.
 
-As funções de nível mais baixo também são exportadas: `svgFontRequests(svgText)` lista as famílias, o peso, o estilo e os caracteres de cada trecho; `inlineSvgFonts(svgText, provider, options)` e `inlineSvgFontsSync(svgText, syncProvider, options)` devolvem a marcação; `inlineSvgFontsDetailed` acrescenta um relatório de cada variante (`inlined`, `declared`, `unavailable`, `withheld`, `tooLarge`); uma variante incorporada de uma família substituta nomeia essa família em `standIn`.
+As funções de baixo nível também estão disponíveis na API: `svgFontRequests(svgText)` lista famílias, pesos, estilos e caracteres solicitados; `inlineSvgFonts(svgText, provider, options)` e `inlineSvgFontsSync(svgText, syncProvider, options)` devolvem o SVG processado; e `inlineSvgFontsDetailed` retorna um relatório detalhado por variante (`inlined`, `declared`, `unavailable`, `withheld`, `tooLarge`, indicando em `standIn` quando uma família substituta foi usada).
 
 <table>
   <thead>
@@ -990,43 +1011,43 @@ As funções de nível mais baixo também são exportadas: `svgFontRequests(svgT
       <td><code>maxBytes</code></td>
       <td><code>number</code></td>
       <td>2 MiB</td>
-      <td>O máximo de bytes de fonte incorporados num SVG (antes do base64, que acrescenta um terço). Variantes que juntas passam desse limite não são incorporadas, e <code>svgFontsTooLarge</code> é informado.</td>
+      <td>Limite total de bytes de fontes incorporadas em um único SVG (medido antes da codificação base64, que acrescenta ~33%). Variantes que ultrapassam o limite são omitidas e disparam <code>svgFontsTooLarge</code>.</td>
     </tr>
     <tr>
       <td><code>formats</code></td>
       <td><code>('woff2' | 'woff' | 'ttf' | 'otf')[]</code></td>
-      <td>os quatro</td>
-      <td>Os formatos de arquivo a incorporar; arquivos de outros formatos são ignorados.</td>
+      <td>todos os quatro</td>
+      <td>Formatos aceitos para incorporação; arquivos em outros formatos são ignorados.</td>
     </tr>
     <tr>
       <td><code>withhold</code></td>
       <td><code>(family) =&gt; boolean</code></td>
       <td>nenhum</td>
-      <td>Famílias a deixar fora de um arquivo que sai do app (não redistribuíveis). A referência a elas fica e o leitor usa uma fonte substituta; <code>onWithheld(family)</code> é avisado de cada uma.</td>
+      <td>Identifica famílias não redistribuíveis que não podem sair do app. A referência no SVG é mantida para que o leitor utilize uma alternativa local, e <code>onWithheld(family)</code> é notificado para cada família retida.</td>
     </tr>
     <tr>
       <td><code>standIn</code></td>
       <td><code>(family) =&gt; string | undefined</code></td>
       <td>nenhum</td>
-      <td>A família aberta cuja face é incorporada com o nome de uma família que <code>withhold</code> indica (desde o postext 1.43): pede-se a substituta ao provedor, e a imagem mantém a referência e as larguras. Uma família sem substituta, ou cuja substituta o provedor não tem numa face que o SVG pede, fica de fora por inteiro.</td>
+      <td>Indica uma família aberta substituta cujo arquivo será embutido sob o nome da família retida por <code>withhold</code> (desde o postext 1.43), preservando a referência original e as métricas de largura. Se não houver substituta (ou se ela não possuir a variante pedida), a família é omitida por completo.</td>
     </tr>
     <tr>
       <td><code>onWarning</code></td>
       <td><code>(warning) =&gt; void</code></td>
       <td>nenhum</td>
-      <td>Avisado de uma família sem variante (<code>svgFontUnavailable</code>) e do limite de tamanho (<code>svgFontsTooLarge</code>).</td>
+      <td>Callback acionado quando falta uma variante (<code>svgFontUnavailable</code>) ou quando o limite de tamanho é excedido (<code>svgFontsTooLarge</code>).</td>
     </tr>
   </tbody>
 </table>
 
-**Como desativar.** `diagramStyle.inlineFonts: false` deixa todos os SVGs como estão armazenados; `svg.inlineFonts: false` num recurso deixa esse SVG intacto, byte a byte, para um SVG que traz as próprias variantes ou que não pode mudar. Um pacote grava a exclusão do recurso como `"inlineFonts": false` no `preset.json`.
+**Como desativar.** Defina `diagramStyle.inlineFonts: false` para manter todos os SVGs como armazenados, ou `svg.inlineFonts: false` em um recurso específico (gravado como `"inlineFonts": false` no `preset.json` do pacote) para preservá-lo byte a byte quando ele já traz suas próprias fontes ou não pode ser alterado.
 
-**Licenças.** A incorporação põe arquivos de fonte dentro de imagens que podem sair do app (uma exportação HTML, um EPUB). Ela acontece quando uma imagem é exibida ou exportada, nunca nos bytes armazenados do recurso, e `withhold` deixa de fora as famílias cuja licença não permite repassá-las: o gravador de EPUB retém as variantes marcadas com `redistributable: false`, e o Sandbox, as famílias personalizadas marcadas assim. Desde o postext 1.43 uma família que `withhold` indica pode ter substituta (`standIn`): a face aberta é incorporada com o nome dela e o texto da imagem mantém a largura com que foi composto.
+**Licenciamento.** Como a incorporação embute arquivos de fonte dentro de imagens exportadas (HTML ou EPUB), ela só acontece na exibição ou exportação — nunca nos bytes salvos do projeto. Use `withhold` para proteger famílias cuja licença restringe redistribuição: o exportador EPUB e o Sandbox retêm automaticamente fontes marcadas com `redistributable: false`. Desde o postext 1.43, combinar `withhold` com `standIn` permite incorporar uma fonte aberta métrico-compatível sob o mesmo nome, mantendo intacta a composição visual do diagrama.
 
 
 ## Estilo de partitura
 
-A propriedade `scoreStyle` (`ScoreStyleConfig`) define o visual de todas as partituras: os blocos de notação (```` ```abc ````, ```` ```musicxml ````, ```` ```mei ````, ```` ```humdrum ````) e os recursos `score`. Uma partitura é gravada na largura da sua coluna e dividida em sistemas; cada sistema é colocado como um bloco próprio, e assim uma partitura longa continua por colunas e páginas. Os formatos e o Markdown estão em [Notação musical](/pt/docs/music).
+A propriedade `scoreStyle` (`ScoreStyleConfig`) define a aparência padrão de todas as partituras musicais — tanto blocos de notação (```` ```abc ````, ```` ```musicxml ````, ```` ```mei ````, ```` ```humdrum ````) quanto recursos do tipo `score`. Cada partitura é gravada na largura de sua coluna e quebrada automaticamente em sistemas; como cada sistema funciona como um bloco independente na diagramação, obras extensas fluem com naturalidade por colunas e páginas. Veja detalhes sobre formatos e sintaxe Markdown em [Notação musical](/pt/docs/music).
 
 ```ts
 const config: PostextConfig = {
@@ -1056,76 +1077,76 @@ const config: PostextConfig = {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Lê os blocos de notação como partituras. Desativado, são listagens de código. Documentos salvos antes da versão de configuração 20 cujo texto tem um desses blocos recebem <code>false</code>.</td>
+      <td>Interpreta blocos de notação como partituras. Quando desativado, eles são exibidos como listagens de código. Projetos salvos antes da versão de configuração 20 que contenham esses blocos recebem <code>false</code> automaticamente.</td>
     </tr>
     <tr>
       <td><code>staffSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 6, unit: 'mm' &#125;</code></td>
-      <td>Altura da pauta de cinco linhas, da primeira à quinta linha (o tamanho do rastro).</td>
+      <td>Altura da pauta de cinco linhas, medida da primeira à quinta linha (tamanho rastral).</td>
     </tr>
     <tr>
       <td><code>musicFont</code></td>
       <td><code>'Bravura' | 'Leland' | 'Petaluma' | 'Leipzig' | 'Gootville'</code></td>
       <td><code>'Bravura'</code></td>
-      <td>A fonte SMuFL das notas, claves e sinais.</td>
+      <td>Fonte SMuFL utilizada para notas, claves e símbolos musicais.</td>
     </tr>
     <tr>
       <td><code>textFont</code></td>
       <td><code>string</code></td>
-      <td>a fonte do texto principal</td>
-      <td>Fonte da letra, das indicações de andamento e de expressão. Uma palavra mais larga nesta fonte do que na Times do gravador é composta menor para caber no seu espaço.</td>
+      <td>fonte do texto principal</td>
+      <td>Fonte usada em letras cantadas, indicações de andamento e expressões. Caso uma palavra seja mais larga nessa fonte do que na Times usada pelo gravador, o corpo é reduzido automaticamente para evitar sobreposições.</td>
     </tr>
     <tr>
       <td><code>spacing</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Espaçamento horizontal das notas: acima de 1 as afasta e cada sistema leva menos compassos.</td>
+      <td>Fator de espaçamento horizontal entre notas: valores acima de 1 afastam os símbolos e reduzem o número de compassos por sistema.</td>
     </tr>
     <tr>
       <td><code>barNumbers</code></td>
       <td><code>'none' | 'system' | 'every'</code></td>
       <td><code>'system'</code></td>
-      <td>Números de compasso no início de cada sistema, em todos os compassos ou em nenhum.</td>
+      <td>Exibe numeração de compasso no início de cada sistema, em todos os compassos ou em nenhum.</td>
     </tr>
     <tr>
       <td><code>systemGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 3, unit: 'mm' &#125;</code></td>
-      <td>Espaço entre dois sistemas de uma partitura.</td>
+      <td>Espaço vertical entre dois sistemas consecutivos.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 6, unit: 'pt' &#125;</code></td>
-      <td>Espaço acima de uma partitura no texto.</td>
+      <td>Respiro acima da partitura no fluxo do texto.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 6, unit: 'pt' &#125;</code></td>
-      <td>Espaço abaixo de uma partitura no texto.</td>
+      <td>Respiro abaixo da partitura no fluxo do texto.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
-      <td>a cor do texto principal</td>
-      <td>Tinta da notação e do seu texto.</td>
+      <td>cor do texto principal</td>
+      <td>Cor aplicada à notação e aos seus textos.</td>
     </tr>
     <tr>
       <td><code>minSystemsAtBreak</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Mínimo de sistemas que uma partitura deixa no pé de uma coluna ou leva para a seguinte. Uma partitura com menos do dobro desse número passa inteira.</td>
+      <td>Número mínimo de sistemas mantidos no pé de uma coluna ou levados juntos para a próxima na quebra. Partituras com menos do dobro desse mínimo passam inteiras para a coluna seguinte.</td>
     </tr>
   </tbody>
 </table>
 
-Os estilos de partitura com nome (`scoreStyles`, `NamedScoreStyleConfig[]`) têm os mesmos campos e mais um `id` e um `name` opcional; um bloco escolhe um com `style="…"` e um recurso de partitura com `score.styleId`. Um campo que um estilo com nome deixa vazio vem de `scoreStyle`.
+Você também pode criar variantes nomeadas em `scoreStyles` (`NamedScoreStyleConfig[]`), adicionando `id` e um `name` opcional aos mesmos campos. Para aplicá-las, use `style="…"` em blocos Markdown ou `score.styleId` em recursos de partitura; qualquer propriedade omitida é herdada de `scoreStyle`.
 
 ## Estilo de vídeo
 
-A propriedade `videoStyle` define como os [recursos de vídeo](/pt/docs/document-format-videos#vídeos) são impressos (a marca de reprodução e o código QR sobre o pôster, e se o pôster é um link para o vídeo) e o que os players oferecem no visualizador HTML e no EPUB.
+A propriedade `videoStyle` define como os [recursos de vídeo](/pt/docs/document-format-videos#vídeos) são apresentados no papel (com marca de reprodução, código QR sobre o pôster e link clicável) e quais controles ficam disponíveis no visualizador HTML e no EPUB.
 
 ```ts
 const config: PostextConfig = {
@@ -1151,31 +1172,31 @@ const config: PostextConfig = {
       <td><code>playMark</code></td>
       <td><code>VideoPlayMarkConfig</code></td>
       <td>veja abaixo</td>
-      <td>A marca impressa sobre o pôster para indicar que ele se reproduz.</td>
+      <td>Ícone impresso sobre o pôster indicando que há um vídeo associado.</td>
     </tr>
     <tr>
       <td><code>qr</code></td>
       <td><code>VideoQrConfig</code></td>
       <td>veja abaixo</td>
-      <td>O código QR impresso sobre o pôster: abre a página do vídeo no YouTube ou no Vimeo, ou o endereço de produção de um arquivo.</td>
+      <td>Código QR sobreposto ao pôster, apontando para a página do vídeo no YouTube/Vimeo ou para a URL de produção de um arquivo de mídia.</td>
     </tr>
     <tr>
       <td><code>linkPoster</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Transforma o pôster num link para o vídeo: uma anotação de link sobre ele no PDF e um <code>&lt;a&gt;</code> em volta dele no HTML e no EPUB, onde quer que o pôster apareça.</td>
+      <td>Torna o pôster clicável em todo lugar onde aparece: cria uma anotação de link no PDF e envolve a imagem em um elemento <code>&lt;a&gt;</code> no HTML e no EPUB.</td>
     </tr>
     <tr>
       <td><code>html</code></td>
       <td><code>'player'</code> · <code>'poster'</code></td>
       <td><code>'player'</code></td>
-      <td>O que a saída HTML compõe para um vídeo: o player, ou o pôster impresso com as sobreposições.</td>
+      <td>Define o que a saída HTML renderiza para o vídeo: o player interativo ou o pôster estático com as sobreposições de impressão.</td>
     </tr>
     <tr>
       <td><code>player</code></td>
       <td><code>VideoPlayerOptions</code></td>
       <td>veja abaixo</td>
-      <td>As opções de player de todos os vídeos; o <code>video.player</code> de cada vídeo se sobrepõe a elas.</td>
+      <td>Opções globais do player para todos os vídeos (que podem ser sobrescritas individualmente em <code>video.player</code>).</td>
     </tr>
   </tbody>
 </table>
@@ -1192,13 +1213,13 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Imprime a marca.</td></tr>
-    <tr><td><code>shape</code></td><td><code>'circle'</code> · <code>'rounded'</code> · <code>'triangle'</code></td><td><code>'circle'</code></td><td>Um disco com um triângulo, um retângulo arredondado com um triângulo (1,45 vez mais largo que alto) ou só o triângulo, contornado na cor de fundo.</td></tr>
-    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'center'</code></td><td><code>'center'</code>, um canto (<code>'top-left'</code>, <code>'top-right'</code>, <code>'bottom-left'</code>, <code>'bottom-right'</code>) ou o meio de um lado (<code>'top'</code>, <code>'bottom'</code>, <code>'left'</code>, <code>'right'</code>). As posições são físicas: o canto superior direito é o canto superior direito também num livro da direita para a esquerda.</td></tr>
-    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>12mm</code></td><td>Altura da marca; nunca mais de 40% do lado menor do pôster.</td></tr>
-    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>4mm</code></td><td>Distância das bordas do pôster, num canto ou num lado.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>branco</td><td>O triângulo.</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>Cor principal</td><td>O disco ou retângulo atrás dele; o contorno do triângulo quando ele está sozinho. Ligada à paleta por padrão.</td></tr>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Exibe ou oculta a marca sobre o pôster.</td></tr>
+    <tr><td><code>shape</code></td><td><code>'circle'</code> · <code>'rounded'</code> · <code>'triangle'</code></td><td><code>'circle'</code></td><td>Círculo com triângulo interno, retângulo arredondado (proporção 1,45:1) com triângulo, ou apenas o triângulo contornado na cor de fundo.</td></tr>
+    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'center'</code></td><td><code>'center'</code>, um canto (<code>'top-left'</code>, <code>'top-right'</code>, <code>'bottom-left'</code>, <code>'bottom-right'</code>) ou o meio de um lado (<code>'top'</code>, <code>'bottom'</code>, <code>'left'</code>, <code>'right'</code>). As coordenadas são físicas e não se invertem em livros da direita para a esquerda.</td></tr>
+    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>12mm</code></td><td>Altura da marca (limitada a 40% do menor lado do pôster).</td></tr>
+    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>4mm</code></td><td>Afastamento em relação às bordas do pôster quando posicionada em um canto ou lado.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>branco</td><td>Cor do triângulo.</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>Cor principal</td><td>Cor do círculo ou retângulo de fundo (ou do contorno, no modo triângulo isolado). Vinculada à paleta por padrão.</td></tr>
     <tr><td><code>backgroundOpacity</code></td><td><code>number</code></td><td><code>0.9</code></td><td>Opacidade do fundo, de 0 a 1.</td></tr>
   </tbody>
 </table>
@@ -1215,23 +1236,23 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Imprime o código. Um arquivo sem endereço de produção fica sem código.</td></tr>
-    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'bottom-right'</code></td><td>Como na marca de reprodução. Dê posições diferentes às duas.</td></tr>
-    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>18mm</code></td><td>Lado do código com a zona de silêncio; nunca mais de 45% do lado menor do pôster. As câmeras de celular leem módulos a partir de um terço de milímetro: um endereço de 30 caracteres gera um código de 29 módulos; por isso, 18 mm com uma zona de silêncio de 2 dão módulos de 0,55 mm.</td></tr>
-    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Distância das bordas do pôster.</td></tr>
-    <tr><td><code>errorCorrection</code></td><td><code>'L'</code> · <code>'M'</code> · <code>'Q'</code> · <code>'H'</code></td><td><code>'M'</code></td><td>Quanto do código pode estar danificado ou coberto e ainda ser lido: cerca de 7%, 15%, 25% ou 30%. É elevado automaticamente enquanto o código mantiver o mesmo número de módulos.</td></tr>
-    <tr><td><code>quietZone</code></td><td><code>number</code></td><td><code>2</code></td><td>Módulos claros em volta do código, sobre a placa (0–8). A placa se destaca do pôster; por isso, os quatro módulos que a norma pede sobre papel livre não são necessários.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>preto</td><td>Os módulos escuros. Mantenha-os escuros sobre uma placa clara: a maioria dos leitores não lê códigos invertidos.</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>branco</td><td>A placa.</td></tr>
-    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td><code>1mm</code></td><td>Raio dos cantos da placa.</td></tr>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Imprime o código QR (arquivos locais sem URL de produção não geram código).</td></tr>
+    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'bottom-right'</code></td><td>Mesmas posições da marca de reprodução; evite sobrepor as duas escolhendo cantos diferentes.</td></tr>
+    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>18mm</code></td><td>Lado total do quadrado incluindo a zona de silêncio (limitado a 45% do menor lado do pôster). Câmeras de celular leem bem módulos a partir de 0,33 mm: um endereço de 30 caracteres gera 29 módulos, então 18 mm com zona de silêncio 2 resultam em confortáveis 0,55 mm por módulo.</td></tr>
+    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Afastamento em relação às bordas do pôster.</td></tr>
+    <tr><td><code>errorCorrection</code></td><td><code>'L'</code> · <code>'M'</code> · <code>'Q'</code> · <code>'H'</code></td><td><code>'M'</code></td><td>Percentual máximo de dano tolerado na leitura: cerca de 7%, 15%, 25% ou 30%. É elevado automaticamente sempre que isso não aumentar o número de módulos do código.</td></tr>
+    <tr><td><code>quietZone</code></td><td><code>number</code></td><td><code>2</code></td><td>Margem clara em módulos ao redor do código sobre a placa (0–8). Como a placa já se destaca da foto do pôster, não é preciso usar os 4 módulos exigidos em fundo aberto.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>preto</td><td>Cor dos módulos escuros. Mantenha-os escuros sobre placa clara, pois muitos leitores falham com códigos invertidos.</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>branco</td><td>Cor de fundo da placa.</td></tr>
+    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td><code>1mm</code></td><td>Raio de arredondamento dos cantos da placa.</td></tr>
   </tbody>
 </table>
 
-O código é gerado pelo próprio motor (`encodeQr(text, level)`: modo byte, UTF-8, versões 1 a 40, a máscara com a menor penalidade) e desenhado como vetores: o canvas preenche um único caminho com as sequências de módulos, o PDF usa um `drawSvgPath` e o HTML um `<path>` com `shape-rendering="crispEdges"`; por isso, ele fica nítido em qualquer tamanho de impressão.
+O código QR é gerado nativamente pelo motor (`encodeQr(text, level)`: modo byte, UTF-8, versões 1 a 40, escolhendo a máscara de menor penalidade) e desenhado em vetor em todas as saídas — caminho único no canvas, `drawSvgPath` no PDF e `<path shape-rendering="crispEdges">` no HTML —, mantendo nitidez absoluta em qualquer formato de impressão.
 
 ### Opções do player
 
-`VideoPlayerOptions`, em `videoStyle.player` e no `video.player` de cada vídeo. O player HTML5 de um arquivo respeita todas; os players do YouTube e do Vimeo respeitam o que os parâmetros de incorporação deles permitem.
+`VideoPlayerOptions`, configurável globalmente em `videoStyle.player` ou por vídeo em `video.player`. O player HTML5 nativo de arquivos de mídia respeita todas as opções; já os players do YouTube e do Vimeo obedecem ao que suas APIs de incorporação permitem:
 
 <table>
   <thead>
@@ -1243,26 +1264,28 @@ O código é gerado pelo próprio motor (`encodeQr(text, level)`: modo byte, UTF
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>controls</code></td><td><code>true</code></td><td>YouTube, Vimeo, arquivos</td><td>Mostra os controles do player.</td></tr>
-    <tr><td><code>download</code></td><td><code>true</code></td><td>arquivos</td><td>Oferece o botão de download do navegador (<code>controlslist="nodownload"</code> quando desativado). Ele esconde o botão; não protege o arquivo. O YouTube e o Vimeo nunca oferecem download.</td></tr>
-    <tr><td><code>fullscreen</code></td><td><code>true</code></td><td>YouTube, Vimeo, arquivos</td><td>Oferece a tela cheia (<code>fs=0</code>, o <code>allowfullscreen</code> do iframe, <code>nofullscreen</code>).</td></tr>
-    <tr><td><code>playbackRate</code></td><td><code>true</code></td><td>Vimeo, arquivos</td><td>Oferece o menu de velocidade (<code>speed=0</code>, <code>noplaybackrate</code>).</td></tr>
-    <tr><td><code>pictureInPicture</code></td><td><code>true</code></td><td>Vimeo, arquivos</td><td>Oferece picture-in-picture (<code>pip=0</code>, <code>disablepictureinpicture</code>).</td></tr>
-    <tr><td><code>remotePlayback</code></td><td><code>true</code></td><td>arquivos</td><td>Oferece transmitir para outra tela (<code>disableremoteplayback</code>).</td></tr>
-    <tr><td><code>autoplay</code></td><td><code>false</code></td><td>YouTube, Vimeo, arquivos</td><td>Começa a tocar sozinho, sempre sem som, como os navegadores exigem.</td></tr>
-    <tr><td><code>muted</code></td><td><code>false</code></td><td>YouTube, Vimeo, arquivos</td><td>Começa com o som desligado.</td></tr>
-    <tr><td><code>loop</code></td><td><code>false</code></td><td>YouTube, Vimeo, arquivos</td><td>Volta a tocar desde o início ao terminar.</td></tr>
-    <tr><td><code>exclusive</code></td><td><code>true</code></td><td>Folio, visualizador HTML, EPUB (onde há scripts); arquivos</td><td>Iniciar este vídeo pausa os outros que estão à vista, de modo que só um toca por vez. <code>false</code> deixa que ele toque junto com os outros: os clipes silenciosos em loop de uma página, vários ao mesmo tempo. Desde o postext 1.18.</td></tr>
-    <tr><td><code>preload</code></td><td><code>'metadata'</code></td><td>arquivos</td><td>Quanto o navegador carrega antes de tocar: <code>'none'</code>, <code>'metadata'</code> ou <code>'auto'</code>.</td></tr>
-    <tr><td><code>privacy</code></td><td><code>true</code></td><td>YouTube, Vimeo</td><td>Incorporações com privacidade reforçada: YouTube a partir de <code>youtube-nocookie.com</code>, Vimeo com <code>dnt=1</code>.</td></tr>
+    <tr><td><code>controls</code></td><td><code>true</code></td><td>YouTube, Vimeo, arquivos</td><td>Exibe os controles do player.</td></tr>
+    <tr><td><code>download</code></td><td><code>true</code></td><td>arquivos</td><td>Exibe o botão de download do navegador (adiciona <code>controlslist="nodownload"</code> quando falso — apenas oculta o botão, sem bloquear o arquivo). YouTube e Vimeo nunca oferecem download.</td></tr>
+    <tr><td><code>fullscreen</code></td><td><code>true</code></td><td>YouTube, Vimeo, arquivos</td><td>Permite alternar para tela cheia (<code>fs=0</code>, atributo <code>allowfullscreen</code> no iframe, <code>nofullscreen</code>).</td></tr>
+    <tr><td><code>playbackRate</code></td><td><code>true</code></td><td>Vimeo, arquivos</td><td>Disponibiliza o controle de velocidade de reprodução (<code>speed=0</code>, <code>noplaybackrate</code>).</td></tr>
+    <tr><td><code>pictureInPicture</code></td><td><code>true</code></td><td>Vimeo, arquivos</td><td>Habilita o modo picture-in-picture (<code>pip=0</code>, <code>disablepictureinpicture</code>).</td></tr>
+    <tr><td><code>remotePlayback</code></td><td><code>true</code></td><td>arquivos</td><td>Permite transmitir o vídeo para outra tela (<code>disableremoteplayback</code>).</td></tr>
+    <tr><td><code>autoplay</code></td><td><code>false</code></td><td>YouTube, Vimeo, arquivos</td><td>Inicia a reprodução automaticamente (sempre sem áudio, por exigência dos navegadores).</td></tr>
+    <tr><td><code>muted</code></td><td><code>false</code></td><td>YouTube, Vimeo, arquivos</td><td>Inicia com o áudio silenciado.</td></tr>
+    <tr><td><code>loop</code></td><td><code>false</code></td><td>YouTube, Vimeo, arquivos</td><td>Reinicia o vídeo continuamente ao terminar.</td></tr>
+    <tr><td><code>exclusive</code></td><td><code>true</code></td><td>Folio, visualizador HTML, EPUB (com suporte a scripts); arquivos</td><td>Quando ativo, dar play neste vídeo pausa automaticamente os demais vídeos visíveis para evitar áudio sobreposto. Defina <code>false</code> para permitir reprodução simultânea — ideal para clipes curtos, mudos e em loop na mesma página. Desde o postext 1.18.</td></tr>
+    <tr><td><code>preload</code></td><td><code>'metadata'</code></td><td>arquivos</td><td>Define quanto o navegador pré-carrega antes da reprodução: <code>'none'</code>, <code>'metadata'</code> ou <code>'auto'</code>.</td></tr>
+    <tr><td><code>privacy</code></td><td><code>true</code></td><td>YouTube, Vimeo</td><td>Ativa incorporação com privacidade reforçada: usa <code>youtube-nocookie.com</code> no YouTube e <code>dnt=1</code> no Vimeo.</td></tr>
   </tbody>
 </table>
 
-Um EPUB mantém só os atributos que o esquema dele conhece: um arquivo toca com <code>controls</code>, <code>autoplay</code>, <code>muted</code>, <code>loop</code>, <code>playsinline</code> e <code>preload</code>, mais a marca <code>data-pt-alongside</code>, e o sistema de leitura decide o resto.
+Em pacotes EPUB, mantêm-se apenas os atributos reconhecidos pelo esquema padrão (`controls`, `autoplay`, `muted`, `loop`, `playsinline`, `preload` e o marcador `data-pt-alongside`), cabendo ao leitor eletrônico decidir o restante.
 
-Um vídeo que não é exclusivo leva `data-pt-alongside` na saída HTML. `coordinateVideoPlayback(root)` faz os players sob `root` (o elemento que contém a saída de `renderToHtml`) seguirem a regra: iniciar um vídeo exclusivo pausa todos os outros que estiverem tocando, e iniciar um que toca junto pausa só os exclusivos. Devolve uma função que para de escutar. `playsAlongside(el)` e `videosToPause(started, videos, alongside)` dão a mesma regra a um host com players próprios. No [Folio](/pt/docs/document-format-videos#vídeos-nas-páginas-do-folio), um vídeo que toca sozinho e junto com os outros (`autoplay` com `exclusive: false`) começa, sem som, cada vez que a página dele entra em vista e para quando a página é virada, vários ao mesmo tempo, e `loop` o faz tocar de novo desde o início. Uma página ou capítulo de EPUB com vídeos a coordenar (dois ou mais, um deles exclusivo) vincula a mesma regra como um pequeno script, `scripts/videos.js` (a exportação `VIDEO_PLAYBACK_SCRIPT`), e o pacote declara esse documento como `scripted`. Um sistema de leitura que executa scripts faz os vídeos desse documento seguirem a regra, mas não os de uma página oposta, que é outro documento; um que não executa scripts toca cada vídeo por conta própria, como os players do YouTube e do Vimeo sempre fazem.
+Vídeos configurados com `exclusive: false` recebem o atributo `data-pt-alongside` no HTML gerado. A função `coordinateVideoPlayback(root)` aplica a regra de exclusividade aos players dentro de `root` (o contêiner de `renderToHtml`): iniciar um vídeo exclusivo pausa todos os outros em execução, enquanto iniciar um vídeo simultâneo pausa apenas os exclusivos (a função devolve um callback para remover os ouvintes). Para hosts com players customizados, `playsAlongside(el)` e `videosToPause(started, videos, alongside)` expõem a mesma lógica.
 
-O resolvedor e o redutor seguem o padrão das outras seções, junto com os tipos `VideoStyleConfig` / `ResolvedVideoStyleConfig`:
+No [Folio](/pt/docs/document-format-videos#vídeos-nas-páginas-do-folio), vídeos configurados com `autoplay` e `exclusive: false` começam a tocar sem som sempre que a página entra em foco e pausam ao virar a página, funcionando em paralelo com outros clipes (e repetindo quando `loop` está ativo). Em EPUBs que contêm vídeos a coordenar (dois ou mais vídeos com ao menos um exclusivo), o pacote inclui o script `scripts/videos.js` (exportação `VIDEO_PLAYBACK_SCRIPT`) e declara o documento como `scripted`: leitores compatíveis com scripts coordenam os vídeos dentro daquele documento (mas não entre páginas opostas em documentos separados), enquanto leitores sem scripts — assim como players do YouTube e Vimeo — reproduzem cada vídeo de forma independente.
+
+O resolvedor e o redutor seguem o padrão das demais seções, acompanhados dos tipos `VideoStyleConfig` e `ResolvedVideoStyleConfig`:
 
 ```ts
 import {
@@ -1275,5 +1298,5 @@ import {
 
 const resolved = resolveVideoStyleConfig(config.videoStyle);
 const player = resolveVideoPlayerOptions(resource.video?.player, resolved.player);
-const minimal = stripVideoStyleDefaults(config.videoStyle); // undefined quando tudo é padrão
+const minimal = stripVideoStyleDefaults(config.videoStyle); // undefined quando tudo coincide com o padrão
 ```

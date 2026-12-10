@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Programmatic usage: PDF files',
   sidebarTitle: 'PDF files',
-  description: 'postext-pdf from code: installation, the API, font providers in the browser and in Node, CJK fonts, resource bytes, vertical text, workers and print-ready files',
+  description: 'Generating PDFs from code with postext-pdf: installation, public API, browser and Node font providers, CJK font slicing, resource bytes and print masters, vertical text, interactive form fields, Web Workers, spot colours, CMYK separation, and print preflight.',
   lang: 'en',
   lastUpdated: '2026-11-10',
   readingTime: '29 min',
   order: 22,
   parent: 'configuration',
-  plainSummary: "This page is for people who write code and want a PDF file. It shows how to install the PDF package and turn a laid-out book into a file in a few lines. The package needs the font files, so the page explains how to give them to it, in a browser or on a server. It covers fonts for Chinese, Japanese and Korean, pictures, text set from top to bottom and links. It ends with a complete example and with files ready for a printer.",
+  plainSummary: "This guide is for developers turning laid-out Postext publications into PDF files from code. It explains how to install the PDF package, supply font files in either the browser or Node, and handle multi-file Chinese, Japanese, and Korean typefaces. You will also learn how to embed artwork, set vertical text, build interactive form fields, and run PDF generation off the main thread in a Web Worker. The guide finishes with production print workflows, including CMYK separation, spot inks, overprinting, and automated preflight checks.",
 };
 
 # Programmatic usage: PDF files
@@ -17,9 +17,11 @@ export const metadata = {
 
 ## Generating PDFs
 
-PDF output lives in a separate package, **`postext-pdf`**, so that web-only integrations do not pay the cost of `pdf-lib` and `@pdf-lib/fontkit`. The PDF backend does not re-measure text: it consumes the exact same `VDTDocument` you would feed to `renderToCanvas` or `renderToHtml` and translates its pixel-space coordinates into PDF points. The three outputs are therefore guaranteed to agree on line breaks, column heights, and resource placement.
+PDF export lives in its own package, **`postext-pdf`**, so browser-only integrations never pay the bundle cost of `pdf-lib` and `@pdf-lib/fontkit`. Rather than re-measuring text, the PDF backend reads the exact same `VDTDocument` you pass to `renderToCanvas` or `renderToHtml` and converts its pixel-space geometry directly into PDF points. Every line break, column height, and placed figure therefore matches across screen, web, and print.
 
-> **In the browser, build the VDT through the [Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker).** `renderToPdf` itself is fast once the VDT exists — the expensive part is the layout pipeline that produced it. Running that pipeline on the worker keeps the UI responsive and lets a PDF export reuse the same measurement cache the live preview already warmed up. See [Driving PDF export from the worker](/en/docs/configuration-programmatic-usage#driving-pdf-export-from-the-worker) for the recommended flow. The main-thread examples below are the reference for *what the arguments mean* — for UI code, build the VDT in the worker first and only call `renderToPdf` directly.
+<Illustration name="OutputTargetsMatrix" data='{"title":"The same document tree produces print PDF and every other output","desc":"The engine lays out each page once; the PDF backend adds bleeds, crop marks, CMYK profiles, and PDF/UA accessibility tags.","caption":"PDF output reads the exact geometry shown on screen, adding print standards and accessibility.","vdtTitle":"VDT geometry","vdtSub":"Computed once","targets":[{"name":"PDF/UA","sub":"Tagged structure tree and reading order","tag":"Accessible"},{"name":"CMYK PDF","sub":"ICC profiles, bleeds, and crop marks","tag":"Print"},{"name":"Canvas","sub":"Instant visual check on screen","tag":"Preview"},{"name":"HTML","sub":"Web publishing with selectable text","tag":"Web"},{"name":"EPUB 3","sub":"Distribution to e-reader platforms","tag":"eBook"}]}' />
+
+> **In the browser, run layout inside a [Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker).** Once a VDT exists, `renderToPdf` itself is fast—most of the compute time happens during layout. Building the VDT on a worker keeps the UI responsive and lets PDF export reuse the measurement cache already warmed by your live preview. See [Driving PDF export from the worker](/en/docs/configuration-programmatic-usage#driving-pdf-export-from-the-worker) for the recommended browser flow. The main-thread snippets below focus on how each argument works; in production UI code, build the VDT on the worker first.
 
 ### Installation
 
@@ -27,21 +29,42 @@ PDF output lives in a separate package, **`postext-pdf`**, so that web-only inte
 npm install postext postext-pdf
 ```
 
-`postext` is a peer dependency of `postext-pdf`. Each `postext-pdf` release needs the `postext` it was released with, or a later one of the same major (its peer range is a caret range on that version: `^1.5.0` for 1.5.0), because it imports helpers `postext` added in that release. Upgrade the two together, and on a CDN pin them to the same version.
+`postext` is a peer dependency of `postext-pdf`. Each release of `postext-pdf` depends on helpers introduced in the matching `postext` release (enforced via a caret peer range such as `^1.5.0` for 1.5.0). Always upgrade both packages together, and pin them to identical versions when loading from a CDN.
 
 ### Public API
 
-The package exposes a single entry point and a handful of types:
+`postext-pdf` exports one main rendering function alongside inspection, font, and worker utilities:
 
-- **`renderToPdf(doc, options): Promise<Uint8Array>`** — takes a `VDTDocument` (or a book's chapters as an array of them) and returns the raw PDF bytes.
-- **`PdfFontProvider`** — the callback signature `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>` that `renderToPdf` uses to request font bytes when it needs to embed a new family/weight/style combination. `request.codePoints` holds the characters the pages set in that face; the answer is one file, or several that make the face together (see [Chinese, Japanese and Korean fonts](#chinese-japanese-and-korean-fonts)).
-- **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** — a face file that records how the page declared it: the `unicode-range` of its `@font-face` rule and its place in the declaration order. A `PdfFontFile` is a `Uint8Array` with those two optional properties (see [Chinese, Japanese and Korean fonts](#chinese-japanese-and-korean-fonts)). Since postext-pdf 1.30.
-- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date? }`. `forms` sets how form fields write numbers (currency, its side, separators) and the face they show values in (`font`; see [Form fields](#form-fields)). `outlines`, `accessible` and `colorSpace` fall back to the document's `pdfGeneration` when left out (see [PDF generation (config)](/en/docs/configuration-fonts-colors-viewers#pdf-generation-config)). `resourceBytes` is described in [Resource bytes and print masters](#resource-bytes-and-print-masters); `onWarning` in [Which faces the provider is asked for](#which-faces-the-provider-is-asked-for) and [Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document). `characterGrid: true` prints the grid `cjk.grid.show` draws on screen, which the PDF otherwise leaves out (see [Character grid](/en/docs/configuration-east-asian#character-grid)). `harfbuzzWasm` says where to load HarfBuzz's `harfbuzz.wasm` from (a URL, relative to the page, or the file's bytes) for a document with right-to-left or joining text; when it is left out, postext-pdf tries the copy beside its own module, then the same harfbuzzjs release from jsDelivr and esm.sh. `print` takes the print production settings (PDF/X standard, output profile, black, preflight), falling back to the document's `print`; with a PDF/X standard, or `colorSpace: 'cmyk'`, every colour is separated through the ICC output profile, whose bytes `outputProfile` gives (otherwise it is fetched from `profileBaseUrl`, by default the npm CDN copy of postext's `icc/` folder). `date` (a `Date`, a time in milliseconds or a date string, as `createBundle`'s `mtime`) is the file's creation and modification date and, in a PDF/X file, the dates of its XMP packet and the source of its document id: the same document rendered twice with one `date` gives the same bytes. Left out, the file carries the time of the call. An invalid date throws.
-- **`PdfWarning`** — a non-fatal problem reported through `onWarning`; narrow on `kind`: `'fontFallback'` (`PdfFontFallbackWarning`), a face set in another cut of its family; `'missingGlyph'` (`PdfMissingGlyphWarning`), characters that no file of a face has a glyph for; `'variableFontDefaultInstance'` (`PdfVariableFontWarning`), a variable font asked for at a weight other than its default instance; `'cffEmbeddedWhole'` (`PdfCffEmbeddedWholeWarning`), a CFF face over 2 MB embedded whole; `'complexShapingUnavailable'` (`PdfComplexShapingWarning`), right-to-left or joining text drawn without HarfBuzz, which could not be loaded (`reason` lists where it was looked for), so Arabic marks are misplaced; `'outputProfileUnavailable'` (`PdfPrintWarning`), a CMYK render whose output profile could not be loaded, converted with the naive formula; `'pageNegativeIgnored'` (`PdfPrintWarning`), the page negative left out of a PDF/X-1a file; `'spotTintsExhausted'` (`PdfPrintWarning`), a render that ran out of codes for distinct spot tints (some 25 million) and printed the rest in process; `'spotInkRenamed'` (`PdfPrintWarning`), an ink whose plate is written under another name (see [Spot colours](#spot-colours)); `'imageProfileUnavailable'` (`PdfPrintWarning`), the profile assigned to RGB pictures that could not be loaded, so their own profiles were used; `'pictureOriginalUnreadable'` (`PdfPrintWarning`), a TIFF or Photoshop original that could not be decoded, printed from its preview (`previewBytes`) or as a placeholder; `'plateMixesApproximated'` and `'artworkOffPlates'` (`PdfPrintWarning`), a job on a few plates (`print.plates`) that ran out of codes and set the colours past them as the nearest mix it had already coded, or that placed a PDF page or a picture it could not decode with their own inks; or `'missingImage'`, an image with no bytes drawn as a placeholder (reported only to an `onWarning` you pass; the font warnings without one go to `console.warn`).
-- **`inspectPrintMaster(bytes): Promise<PrintMasterReport>`** — reads the first page of a PDF print master and reports the fonts it uses without embedding them (`nonEmbeddedFonts`), whether it paints in RGB (`rgb`) and whether it uses transparency (`transparency`), for the [preflight](/en/docs/configuration-pdf-output#preflight).
-- **`inspectPrintPdf(bytes): Promise<PrintPdfReport>`** — reads a finished PDF back as a printer's preflight would, every page of it: the version and page count, the PDF/X identification and output intent (and whether its profile is embedded), the trim size and the smallest bleed, pages with another trim size, without a TrimBox or with a page box that is not four numbers (`malformedBoxPages`, read as missing), the fonts (`fonts`: name, embedded or not, type; a face used both embedded and not is listed once each way), what it paints in (CMYK, grey, spot inks by name, registration, and RGB split into `deviceRgb`, with no profile, and `iccRgb`, with one, each in `vector` paint or `images`), transparency, overprint, annotations, an interactive form and whether it is tagged. Besides the pages it reads annotation appearances, the form's fields and default resources, patterns, Type 3 glyphs and inline images. It reads what the file says, not what the configuration asked for, and it does not read picture resolution, total ink, hairlines or trapping. It shares its walk over the pages with `inspectPrintMaster`, which reports RGB in shadings, patterns and Type 3 glyphs too.
-- **`decompressWoff2(bytes): Uint8Array`** — helper that turns a WOFF2 file into TTF bytes, which is the format `pdf-lib` can embed directly.
-- **`createPdfWorker(options?)`**, from `postext-pdf/worker` — the same render on a Web Worker; see [Rendering the PDF on a worker](#rendering-the-pdf-on-a-worker).
+- **`renderToPdf(doc, options): Promise<Uint8Array>`** — renders a single `VDTDocument` (or an array of chapter documents for a full book) and returns raw PDF bytes.
+- **`PdfFontProvider`** — callback signature `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>` called whenever `renderToPdf` needs raw font bytes for a unique family, weight, and style. `request.codePoints` lists every character the pages draw in that face; return either one file or multiple slice files (see [Chinese, Japanese and Korean fonts](#chinese-japanese-and-korean-fonts)).
+- **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** — wraps font bytes with CSS `@font-face` metadata (`unicode-range` and declaration order) so multi-file faces match browser selection rules exactly (see [Chinese, Japanese and Korean fonts](#chinese-japanese-and-korean-fonts)). Available since `postext-pdf` 1.30.
+- **`RenderToPdfOptions`** — configuration object `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date? }`:
+  - `forms`: configures interactive form number formatting (currency, placement, separators) and display typeface (`font`; see [Form fields](#form-fields)).
+  - `outlines`, `accessible`, and `colorSpace`: fall back to the document's `pdfGeneration` settings when omitted (see [PDF generation (config)](/en/docs/configuration-fonts-colors-viewers#pdf-generation-config)).
+  - `resourceBytes` and `previewBytes`: supply artwork bytes and raster previews (see [Resource bytes and print masters](#resource-bytes-and-print-masters)).
+  - `onWarning`: receives non-fatal `PdfWarning` diagnostics (see [Which faces the provider is asked for](#which-faces-the-provider-is-asked-for) and [Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document)).
+  - `characterGrid: true`: prints the CJK character grid shown on screen by `cjk.grid.show`, which is omitted from PDFs by default (see [Character grid](/en/docs/configuration-east-asian#character-grid)).
+  - `harfbuzzWasm`: URL (relative to the page) or raw bytes for HarfBuzz's `harfbuzz.wasm`, required for shaping right-to-left or joining scripts. When omitted, `postext-pdf` checks next to its own module first, then falls back to the matching `harfbuzzjs` release on jsDelivr and esm.sh.
+  - `print`, `outputProfile`, and `profileBaseUrl`: control print production (PDF/X standard, ICC output profile, black handling, and preflight), falling back to the document's `print` config. Whenever a PDF/X standard or `colorSpace: 'cmyk'` is active, every colour separates through the ICC output profile—loaded from `outputProfile` bytes if supplied, or fetched from `profileBaseUrl` (defaulting to the npm CDN copy of Postext's `icc/` folder).
+  - `date`: accepts a `Date`, epoch milliseconds, or date string (matching `createBundle`'s `mtime`) to set creation/modification timestamps—plus the XMP packet dates and document ID seed in PDF/X files. Rendering the same document twice with the same `date` produces byte-identical PDFs. Omitting `date` uses the current time; passing an invalid date throws.
+- **`PdfWarning`** — non-fatal diagnostic passed to `onWarning`, discriminated by `kind`:
+  - `'fontFallback'` (`PdfFontFallbackWarning`): a requested cut fell back to another weight or style in the same family.
+  - `'missingGlyph'` (`PdfMissingGlyphWarning`): characters that no supplied font file for that face could render.
+  - `'variableFontDefaultInstance'` (`PdfVariableFontWarning`): a variable font was requested at a weight other than its default instance.
+  - `'cffEmbeddedWhole'` (`PdfCffEmbeddedWholeWarning`): a CFF (`.otf`) face larger than 2 MB had to be embedded unsubsetted.
+  - `'complexShapingUnavailable'` (`PdfComplexShapingWarning`): right-to-left or joining text rendered without HarfBuzz because the WASM binary could not be loaded (`reason` lists every path tried), causing misplaced Arabic marks.
+  - `'outputProfileUnavailable'` (`PdfPrintWarning`): a CMYK render could not load its ICC output profile and fell back to naive colour conversion.
+  - `'pageNegativeIgnored'` (`PdfPrintWarning`): `pageNegative` was skipped because PDF/X-1a forbids its blend mode.
+  - `'spotTintsExhausted'` (`PdfPrintWarning`): the render exceeded its distinct spot-tint code budget (roughly 25 million) and separated remaining tints as process colours.
+  - `'spotInkRenamed'` (`PdfPrintWarning`): a plate name had to be rewritten to a PDF-safe identifier (see [Spot colours](#spot-colours)).
+  - `'imageProfileUnavailable'` (`PdfPrintWarning`): an assigned RGB image profile could not be loaded, so images fell back to their embedded profiles.
+  - `'pictureOriginalUnreadable'` (`PdfPrintWarning`): a TIFF or Photoshop original failed to decode and fell back to `previewBytes` (or a placeholder).
+  - `'plateMixesApproximated'` and `'artworkOffPlates'` (`PdfPrintWarning`): a restricted-plate job (`print.plates`) either ran out of mix codes (snapping remaining colours to the nearest coded mix) or embedded a PDF/undecodable picture with its original inks intact.
+  - `'missingImage'`: an image had no bytes and rendered as a placeholder. Reported only when you provide `onWarning` (whereas unhandled font warnings log to `console.warn`).
+- **`inspectPrintMaster(bytes): Promise<PrintMasterReport>`** — inspects the first page of a PDF print master and reports unembedded fonts (`nonEmbeddedFonts`), RGB painting (`rgb`), and transparency (`transparency`) for [preflight](/en/docs/configuration-pdf-output#preflight).
+- **`inspectPrintPdf(bytes): Promise<PrintPdfReport>`** — audits every page of a finished PDF much like a commercial preflight tool: PDF version, page count, PDF/X identification and output intent (including whether the ICC profile is embedded), trim dimensions and minimum bleed, pages with mismatched trim sizes, missing TrimBoxes, or malformed four-number page boxes (`malformedBoxPages`, treated as missing), every font (`fonts`: name, embedded status, and type—listing faces used both embedded and unembedded separately), colour spaces painted (CMYK, greyscale, named spot inks, registration, and RGB split into untagged `deviceRgb` vs profile-tagged `iccRgb`, broken down by `vector` vs `images`), transparency, overprint, annotations, interactive forms, and accessibility tagging. The walk inspects annotation appearances, form fields and default resources, patterns, Type 3 glyphs, and inline images, reporting what is literally inside the PDF (it does not evaluate image ppi, total ink coverage, hairlines, or trapping). It shares its page traversal with `inspectPrintMaster`, which likewise detects RGB inside shadings, patterns, and Type 3 glyphs.
+- **`decompressWoff2(bytes): Uint8Array`** — converts WOFF2 bytes into raw TTF bytes that `pdf-lib` can embed directly.
+- **`createPdfWorker(options?)`** (from `postext-pdf/worker`) — offloads PDF rendering and inspection to a Web Worker (see [Rendering the PDF on a worker](#rendering-the-pdf-on-a-worker)).
 
 ### Minimal example
 
@@ -61,7 +84,7 @@ const vdt = buildDocument(
 const pdfBytes = await renderToPdf(vdt, {
   fontProvider: async (family, weight, style) => {
     // Return TTF bytes for this family/weight/style.
-    // See the "Font provider" section below for a real implementation.
+    // See the "Font provider" section below for a production implementation.
     const res = await fetch(`/fonts/${family}-${weight}${style === 'italic' ? 'i' : ''}.ttf`);
     return new Uint8Array(await res.arrayBuffer());
   },
@@ -75,29 +98,37 @@ window.open(url);
 
 ### Why a font provider?
 
-`pdf-lib` embeds real font files into the PDF — the browser's installed fonts are not available at render time, and a font you only loaded for on-screen measurement is not, on its own, enough to produce a self-contained PDF. `renderToPdf` scans the pages for every face they paint (one per `family|weight|style` combination — see [Which faces the provider is asked for](#which-faces-the-provider-is-asked-for)) and calls your provider once per unique combination. The provider returns a `Uint8Array` of **TTF or OTF** bytes, or a list of them for a face served as several files (see [Chinese, Japanese and Korean fonts](#chinese-japanese-and-korean-fonts)); `pdf-lib` subsets TrueType outlines and embeds CFF (`.otf`) files whole. A CFF face is declared as one: a `CIDFontType0` font with its CFF program in `FontFile3` (`CIDFontType0C`), which `pdffonts` lists as `CID Type 0C` and print preflights expect. A CID-keyed CFF face (Source Han, the `.otf` files of Noto CJK) keeps the TrueType declaration, because its glyph numbering does not match the one the text is written with; use the TrueType builds of those families for print. Faces the provider answers with the same file, such as a regular cut standing in for the bold a family lacks, share one embedded font. A face that no page ends up drawing with, such as the face of an SVG figure's text when the figure is drawn as a picture, is left out of the file.
+To produce a portable, self-contained PDF, `pdf-lib` must embed actual font binaries—browsers never expose system or CSS-loaded font bytes back to JavaScript. Before drawing, `renderToPdf` scans every page for the exact `family|weight|style` cuts actually painted (see [Which faces the provider is asked for](#which-faces-the-provider-is-asked-for)) and invokes your provider once per unique cut.
 
-**Use per-weight static fonts, not a single variable font.** Google Fonts often serves one variable WOFF2 per family covering the whole weight axis. `pdf-lib` can only embed the default instance from a variable file, so a bold paragraph would render at regular weight. Fontsource publishes per-weight static WOFF2 files that solve this cleanly — this is the pattern the sandbox uses. A variable file asked for at a weight other than its default instance is reported as a `variableFontDefaultInstance` warning.
+Your provider returns a `Uint8Array` of **TTF or OTF** bytes, or an array of files for sliced typefaces (see [Chinese, Japanese and Korean fonts](#chinese-japanese-and-korean-fonts)):
 
-**Every word of the text lands where the layout put it.** In paragraphs, list items, quotes, boxes and other flowing text, each word starts at the position the VDT measured, so a difference between the browser's widths and the embedded face's never builds up along a line. A line with no inline formatting is painted as one text object that moves the pen between words; justified lines, centred ones and lines with formatting are painted word by word. A character the face has no glyph for (the browser measured it in another font, and the PDF paints it as the face's missing-glyph box) does not move any of the words after it, and is reported once per face as a `missingGlyph` warning. A space the face lacks, such as a narrow no-break space or a figure space, takes the width the browser gave it, and invisible characters such as the word joiner and the zero-width space are not drawn. If the face lacks the non-breaking hyphen (U+2011), it is drawn with the face's hyphen (U+2010), or with its hyphen-minus when it has no hyphen either, as the browser shows it; Open Sans and Outfit, among others, lack both. Neither case counts as a missing glyph. There are two exceptions. A line with right-to-left letters is still painted as one run (see [Languages and scripts](/en/docs/configuration-language#languages-and-scripts)). Text placed by a design (running heads and footers, openers, box titles and other design elements) is set with the embedded face's own widths, so a glyph the face lacks there still moves the rest of its line.
+- TrueType (`.ttf`) fonts are subsetted cleanly to only the glyphs used.
+- CFF OpenType (`.otf`) fonts are embedded whole and written as `CIDFontType0` with their CFF program in `FontFile3` (`CIDFontType0C`), matching what `pdffonts` (`CID Type 0C`) and print preflights expect. CID-keyed CFF faces—such as Source Han and the `.otf` builds of Noto CJK—keep the TrueType declaration because their glyph IDs do not match text glyph ordering; prefer TrueType builds of those families for print.
+- If your provider returns identical bytes for two requests (for example, reusing regular weight when bold is unavailable), they share a single embedded font. Faces that never actually paint—such as an SVG text face when the SVG is rasterised—are omitted from the PDF.
+
+**Use per-weight static fonts, not variable fonts.** Google Fonts frequently serves a single variable WOFF2 spanning the full weight axis, but `pdf-lib` can only embed a variable font's default instance—meaning bold paragraphs would print at regular weight. Fontsource publishes static per-weight WOFF2 files that avoid this cleanly (the pattern used by the Sandbox). Requesting a variable font at any non-default weight triggers a `variableFontDefaultInstance` warning.
+
+**Every word lands at the exact coordinates layout chose.** In paragraphs, list items, blockquotes, callouts, and other flowing prose, each word starts at its exact VDT-measured x-position, so minor width differences between browser shaping and embedded font metrics never accumulate across a line. Plain unformatted lines paint as a single text object advancing between words; justified, centred, and inline-formatted lines paint word by word.
+
+Missing glyphs—characters the browser fell back to another font for—render as the face's `.notdef` box without shifting subsequent words and trigger a single `missingGlyph` warning per face. Special spaces absent from the font (like narrow no-break spaces or figure spaces) advance by their browser-measured width, invisible characters (word joiners, zero-width spaces) are skipped, and missing non-breaking hyphens (U+2011) gracefully substitute the face's hyphen (U+2010) or hyphen-minus (common in Open Sans and Outfit) without counting as missing glyphs. Two exceptions apply: lines containing right-to-left characters paint as a single shaped run (see [Languages and scripts](/en/docs/configuration-language#languages-and-scripts)), and design-placed text (running heads, footers, chapter openers, and box titles) advances using the embedded face's own widths, so a missing glyph there can shift the remainder of that line.
 
 ### Which faces the provider is asked for
 
-`renderToPdf` walks the pages the way it paints them and asks the provider only for the faces they draw:
+`renderToPdf` walks the pages in painting order and requests only faces that actually draw text:
 
-- the regular face of a block that sets any line, and the bold, italic or bold-italic face of each run actually set that way;
-- chip runs, list markers, and the text of design slots (running heads, folios, opener and part bands);
-- the caption, note and table-cell text of every resource;
-- the faces an SVG figure's `<text>` names, when the figure is embedded. A family the provider cannot supply at all falls through to the next family in the SVG's `font-family` list.
+- the regular cut of every block that renders at least one line, plus bold, italic, or bold-italic cuts only where runs actually use them;
+- chip runs, list markers, and text inside design slots (running heads, folios, opener bands, and part dividers);
+- captions, notes, and table cells across every resource;
+- font families referenced by embedded SVG `<text>` elements (falling through the SVG's `font-family` stack if a family cannot be supplied).
 
-So a heading family that is never set in italics is never asked for its italic, and a figure without a note never needs the note faces.
+A heading family that never appears in italics will never trigger an italic font fetch, and a figure without notes never requests note fonts.
 
-When the provider rejects a face, the render goes on. Another face of the same family is embedded in its place, and a `PdfWarning` is reported. The substitute is the first face that loads, trying the nine standard weights (100 to 900) in the order CSS font matching uses, which is also the face the browser shows in the preview:
+If your provider rejects a requested cut, rendering continues cleanly: `postext-pdf` substitutes the closest available cut in the same family and emits a `PdfWarning`. The fallback search tries all nine standard weights (100–900) following CSS font-matching priority—matching what the browser shows on screen:
 
-1. the same style first. For a weight from 400 to 500, the weights up to 500 go first, then the lighter ones from the nearest down, then the heavier ones from 600 up. For a weight below 400, the lighter weights go first, from the nearest down, then the heavier ones. For a weight above 500, the heavier weights go first, then the lighter ones;
-2. then the other style, italic for upright and upright for italic, at the weight asked for and the other weights in the same order.
+1. **Same style first:** for weights 400–500, try weights up to 500, then lighter weights moving down, then heavier weights from 600 up; for weights below 400, try lighter weights first then heavier ones; for weights above 500, try heavier weights first then lighter ones.
+2. **Opposite style second:** try italic for upright (or upright for italic), starting at the requested weight and walking the remaining weights in the same order.
 
-A family without italics therefore sets its italic runs upright, a family that ships only 400 and 700 takes a 600 as 700, and a family that ships a single cut sets everything in it. The provider is asked one face at a time, in that order, and never twice for the same face, so a face nothing uses is never embedded. A family the provider cannot serve at all is asked for every one of those 18 faces before the render fails.
+As a result, a family without italics automatically falls back to upright, a family shipping only 400 and 700 maps 600 to 700, and a single-weight family sets everything in its one cut. Cuts are probed sequentially and cached so nothing is requested twice or embedded needlessly. Only when all 18 weight/style combinations fail does rendering abort with `postext-pdf: failed to load font(s): …`.
 
 ```ts
 const bytes = await renderToPdf(doc, {
@@ -110,11 +141,11 @@ const bytes = await renderToPdf(doc, {
 });
 ```
 
-Without `onWarning`, the message goes to `console.warn`. The text keeps its positions, which come from the VDT and were measured with the faces the browser had, so a substitute with different widths can look tight or loose. Supply the real face to fix it. A render still fails (`postext-pdf: failed to load font(s): …`) only when the provider cannot supply any face of a family at a standard weight, upright or italic.
+Without an `onWarning` callback, fallback warnings log to `console.warn`. Because word positions remain locked to VDT coordinates measured against the browser's font, a substitute cut with noticeably different glyph widths can appear slightly tight or loose—supplying the exact weight and style fixes it immediately.
 
 ### Browser font provider (Fontsource + WOFF2)
 
-The sandbox ships `createPdfFontProvider()` (`packages/postext-sandbox/src/viewport/pdf/pdfFontProvider.ts`), which you can copy into any browser app. The essentials:
+The Sandbox includes a ready-to-adapt browser provider, `createPdfFontProvider()` (`packages/postext-sandbox/src/viewport/pdf/pdfFontProvider.ts`). Here are its core pieces:
 
 ```ts
 import type { PdfFontProvider } from 'postext-pdf';
@@ -145,7 +176,7 @@ export function createPdfFontProvider(): PdfFontProvider {
       const url = fontsourceWoff2Url(family, weight, style);
       const res = await fetch(url, { mode: 'cors' });
       if (!res.ok) throw new Error(`font fetch failed: ${res.status} ${url}`);
-      // pdf-lib needs TTF bytes, so decompress the WOFF2 wrapper client-side.
+      // pdf-lib requires TTF bytes, so decompress the WOFF2 wrapper client-side.
       return decompressWoff2(new Uint8Array(await res.arrayBuffer()));
     })();
 
@@ -155,17 +186,19 @@ export function createPdfFontProvider(): PdfFontProvider {
 }
 ```
 
-A production version should also:
+For production apps, add three small refinements:
 
-- **Query the available weights** (via `https://api.fontsource.org/v1/fonts/{id}`) and snap the requested weight to the nearest one the family actually ships, so a request for `weight: 600` on a family that only has `{400, 700}` still succeeds.
-- **Fall back from italic to normal** when a family has no italic cut for the requested weight, rather than failing the whole render.
-- **Reuse the cache across renders** (keep the `bytesCache` module-scoped, not per-call) so regenerating the PDF after a config change is effectively free.
+- **Snap weights to available cuts:** query `https://api.fontsource.org/v1/fonts/{id}` so requesting `weight: 600` on a family shipping `{400, 700}` resolves cleanly instead of failing.
+- **Fall back from italic to upright:** return the regular style when a family has no italic cut for a weight.
+- **Keep the cache module-scoped:** reusing `bytesCache` across exports makes re-rendering after config edits nearly instantaneous.
 
 ### Chinese, Japanese and Korean fonts
 
-A CJK face does not come as one small file. Fontsource ships Noto Serif SC as about a hundred files per weight, each holding part of the characters and declared in the family's stylesheet with its `unicode-range` (`@fontsource/noto-serif-sc/400.css`); the browser downloads the files a page's text touches. The `latin` file that the provider above fetches holds no Han at all, and the named subsets are incomplete: `chinese-simplified` of Noto Serif SC lacks 釵, and `chinese-traditional` of Noto Serif TC has none of the full-width marks （），！？：；.
+CJK typefaces rarely ship as a single lightweight file. Fontsource splits Noto Serif SC into roughly a hundred per-weight slices, each covering a CSS `unicode-range` in `@fontsource/noto-serif-sc/400.css` so browsers download only the slices a page actually uses. The `latin` file fetched by the simple provider above contains zero Han glyphs, and even named subsets miss characters: Noto Serif SC's `chinese-simplified` lacks `釵`, and Noto Serif TC's `chinese-traditional` omits full-width punctuation (`（），！？：；`).
 
-So a provider may answer a face with several files. `renderToPdf` passes it the characters the pages set in that face (`request.codePoints`), collected from every chapter before anything is drawn, and the provider returns the files that hold them, in the order the browser looks them up. Each file is embedded as a subset of its own and each character is drawn from the first file that has a glyph for it: a chapter that touches 60 slices embeds 60 small subsets. When a face is asked for again, say for the text of an SVG figure, the provider is asked only for the characters its files lack. A provider that returns one `Uint8Array` works as before. The sandbox provider reads the Fontsource stylesheet of the weight and style and fetches the files whose ranges hold the text; the core of it:
+To handle sliced faces cleanly, your `fontProvider` may return an array of `Uint8Array` files. Before drawing, `renderToPdf` collects every code point used in that face across all chapters and passes them in `request.codePoints`. Return only the slices needed, ordered by lookup priority; each slice is embedded as its own tiny subset and every character draws from the first file carrying a glyph for it (a chapter touching 60 slices embeds 60 compact subsets). If the same face is requested again later—say for an SVG `<text>`—`request.codePoints` contains only the newly needed characters. Single-file providers continue working unchanged.
+
+Here is the core pattern the Sandbox uses to parse Fontsource CSS and fetch only the matching slices:
 
 ```ts
 import type { PdfFontProvider } from 'postext-pdf';
@@ -187,7 +220,7 @@ async function fontsourceSlices(family: string, weight: number, style: 'normal' 
 }
 
 export const sliceFontProvider: PdfFontProvider = async (family, weight, style, request) => {
-  // Where ranges overlap, the browser tries the last rule first.
+  // Where ranges overlap, browsers check the last-declared rule first.
   const slices = (await fontsourceSlices(family, weight, style)).reverse();
   const picked = new Set<Slice>();
   for (const cp of request?.codePoints ?? []) {
@@ -200,9 +233,9 @@ export const sliceFontProvider: PdfFontProvider = async (family, weight, style, 
 };
 ```
 
-A Latin family goes through the same code: English text gets its `latin` file alone, Czech gets `latin` and `latin-ext`.
+Latin families work through the exact same code: English pulls only `latin`, while Czech pulls both `latin` and `latin-ext`.
 
-A browser does not stop at the first file with a glyph. It sets a character in the file declared last among those whose `unicode-range` holds it, and the files of a family overlap: Fontsource repeats the ASCII letters of Noto Serif JP in its `latin` file and in its numbered slices. Two characters set in two files do not kern, so the file decides the width: Chrome 154 sets `Shift_JIS` 4.25 em wide with the slices declared after `latin`, and the `latin` file alone, which kerns `t_` and `_J`, sets it 4.32 em wide. Since postext-pdf 1.30 a provider may say how the page declared each file: `declaredFontFile(bytes, { unicodeRange, order })` returns the same bytes carrying the `unicode-range` of the file's rule, as CSS writes it, and the position of that rule among the face's rules, as any number that grows with the declaration order (the greatest is declared last).
+There is one subtle browser rule worth matching precisely: when `@font-face` slices overlap (for example, Fontsource includes ASCII letters in both Noto Serif JP's `latin` file and its numbered slices), browsers render each character from the **last-declared** rule whose `unicode-range` covers it. Because adjacent glyphs from different files never kern together, the chosen slice affects line width—Chrome 154 measures `Shift_JIS` at 4.25 em across overlapping slices, versus 4.32 em in the `latin` file alone (which kerns `t_` and `_J`). Since `postext-pdf` 1.30, wrap each slice with `declaredFontFile(bytes, { unicodeRange, order })` to pass its CSS `unicode-range` and ascending declaration index (largest index = declared last):
 
 ```ts
 import { declaredFontFile } from 'postext-pdf';
@@ -210,26 +243,26 @@ import { declaredFontFile } from 'postext-pdf';
 declaredFontFile(bytes, { unicodeRange: 'U+0000-00FF,U+0131,U+0152-0153', order: 0 });
 ```
 
-In a document shaped in its own language ([`bodyText.shapingLanguage: 'document'`](/en/docs/configuration-text#body-text), the default), when the files of a face carry their ranges, each character is drawn from the last-declared file whose range holds it and that has a glyph for it, as a browser picks among `@font-face` rules; a letter and its combining marks stay in one file. A character no range holds is drawn from the first file with a glyph. Plain files, and every file in a document with `'host'`, are read in the order given, as before, so a provider that describes its files still lists the one declared last first. A face described this way is asked again for every character it was not asked for before, since a file declared later may hold it. The Sandbox's provider describes its files.
+Under [`bodyText.shapingLanguage: 'document'`](/en/docs/configuration-text#body-text) (the default), declared slices select each character from the last-declared slice whose range includes it and holds its glyph—keeping base letters and combining marks in the same slice—and fall back to the first file with a glyph if no range matches. Plain arrays (and every file under `'host'`) still search in array order, so keep listing the last-declared slice first. Faces with declared metadata are re-queried for any previously unseen characters in case a later-declared slice covers them. The Sandbox provider tags its slices this way automatically.
 
-Characters that no file of the face has a glyph for are drawn as the font's `.notdef` glyph (an empty box in most fonts), and `renderToPdf` reports them once per face after the pages are drawn:
+Characters missing from every returned file render as `.notdef` (typically an empty box) and report once per face after rendering:
 
 ```ts
 // { kind: 'missingGlyph', family: 'Noto Serif TC', weight: 400, style: 'normal',
 //   characters: ['，', '！', '？'], message: '…' }
 ```
 
-The Sandbox lists these, and the two warnings below, in its Checks panel after each PDF it generates. When the book, its settings or its resources change, they are marked as coming from an earlier PDF until the next one replaces them; opening another book clears them.
+The Sandbox surfaces `missingGlyph` alongside the two font warnings below in its Checks panel after each PDF export; editing the book marks them stale until the next export, and opening a different book clears them.
 
-- **Bold needs a static file per weight.** Fontsource serves each weight of Noto Serif SC and TC as separate static files, so bold works in the Sandbox. The Google Fonts files (`NotoSerifSC[wght].ttf`, 25 MB) are variable fonts: pdf-lib embeds their default instance, so a 700 face prints at 400, and `renderToPdf` reports it as `variableFontDefaultInstance`. For a bundle, cut one static instance per weight with fontTools (`fonttools varLib.instancer NotoSerifSC[wght].ttf wght=700`) and subset it to the book's characters with `pyftsubset`.
-- **Use TrueType builds.** Source Han Serif and the Noto Serif CJK `.otf` files have CFF outlines, which postext-pdf embeds whole, 8 to 25 MB per weight; a CFF face over 2 MB is reported as `cffEmbeddedWhole`. The TrueType builds (Google Fonts, Fontsource) are subset to the glyphs used. For Japanese, Noto Serif JP and Noto Sans JP (Google Fonts, or Fontsource's numbered slices), Shippori Mincho, Zen Old Mincho and BIZ UDMincho come as TrueType; Source Han Serif JP and the `JP` `.otf` files of Noto Serif CJK are CFF.
-- **Japanese forms of a pan-CJK face.** The same code point, whether a Han character, a punctuation mark or a quote, can be drawn one way in Japan and another in China, and a pan-CJK face (Source Han, Noto CJK) holds both. The PDF shapes a Japanese document (`locale: 'ja'`), and an isolate in Japanese (`:ltr[…]{lang=ja}`) in any document, with the OpenType language system `JAN `, so the face's `locl` feature prints the Japanese forms that the canvas and the HTML print through `lang`. An isolate in another language inside a Japanese book is shaped with that language's forms (the font's default ones for Chinese with `'host'`) and tagged as a `Span` with its `/Lang`. With [`bodyText.shapingLanguage: 'document'`](/en/docs/configuration-text#body-text), the default since postext 1.30, every document and every isolate is shaped in its own language (`ZHS` for Simplified Chinese), as the layout measured it; with `'host'`, Chinese and other documents are shaped with the font's default forms, as before. A face made for Japanese such as Noto Serif JP has Japanese default forms; it still sets the “ ” of Japanese text in their `JAN ` forms.
+- **Static cuts for bold weights.** Fontsource serves static per-weight slices for Noto Serif SC and TC, so bold works out of the box in the Sandbox. Google Fonts' bundled `NotoSerifSC[wght].ttf` (25 MB) is a variable font, so `pdf-lib` embeds its 400 default instance even for weight 700 and emits `variableFontDefaultInstance`. For self-contained bundles, generate static weights with fontTools (`fonttools varLib.instancer NotoSerifSC[wght].ttf wght=700`) and subset them to your book's characters with `pyftsubset`.
+- **Prefer TrueType builds.** Source Han Serif and Noto Serif CJK `.otf` files use CFF outlines, which `postext-pdf` embeds whole (8–25 MB per weight, triggering `cffEmbeddedWhole` above 2 MB). TrueType builds—Google Fonts, Fontsource slices, Shippori Mincho, Zen Old Mincho, and BIZ UDMincho—subset cleanly down to just the glyphs used.
+- **Regional glyph forms in pan-CJK faces.** A single Unicode code point (Han character, punctuation, or quotation mark) can have distinct shapes in Japan versus China, and pan-CJK families like Source Han and Noto CJK carry both. `postext-pdf` shapes Japanese documents (`locale: 'ja'`) and inline Japanese isolates (`:ltr[…]{lang=ja}`) with OpenType language system `JAN ` so `locl` selects the exact Japanese forms shown on canvas and HTML. Isolates in other languages inside a Japanese book shape in their own language (or the font's default forms for Chinese under `'host'`) and tag as `Span` elements with `/Lang`. With [`bodyText.shapingLanguage: 'document'`](/en/docs/configuration-text#body-text) (default since `postext` 1.30), every document and isolate shapes in its own language (`ZHS` for Simplified Chinese) to match layout measurements; `'host'` retains legacy default forms for Chinese and other locales. Dedicated Japanese fonts like Noto Serif JP default to Japanese forms while still applying `JAN ` to Japanese quotation marks (`“ ”`).
 
-A character missing from one family is not taken from another: Noto Serif TC does not borrow from Noto Serif SC. Settle coverage when you build the font files; the 红楼梦 showcase copies the glyphs its TC subsets lack from the SC face.
+Note that missing glyphs never fall back across families—Noto Serif TC will not borrow from Noto Serif SC. Ensure full coverage when preparing font files (for example, the 红楼梦 showcase merges missing TC glyphs from the SC face).
 
 ### Server-side font provider (Node, local files)
 
-In Node you can skip the WOFF2 step entirely and read TTF/OTF files from disk:
+In Node.js, skip WOFF2 decompression altogether and read TTF/OTF files straight from disk:
 
 ```ts
 import { readFile } from 'node:fs/promises';
@@ -258,16 +291,16 @@ export const localFontProvider: PdfFontProvider = async (family, weight, style) 
 
 ### Resource bytes and print masters
 
-`resourceBytes(fileId)` returns the raw bytes of a picture, and the backend sniffs them:
+`resourceBytes(fileId)` returns the raw file bytes for any image or graphic, and `postext-pdf` detects the format automatically:
 
-- PNG, JPEG, GIF and WebP embed as images;
-- SVG markup is drawn as vector paths, its `text` set as real text in the document's embedded fonts, or rasterised at 600 dpi in the browser when it uses features outside the vector subset. A `<style>` that holds only `@font-face` rules (faces an author embedded) is skipped and keeps the figure vector (since postext-pdf 1.25); any other style sheet makes it a raster, drawn with the faces its text names inlined from `fontProvider` (unless `diagramStyle.inlineFonts` or the resource's `svg.inlineFonts` is `false`);
-- TIFF and Photoshop documents (PSD, PSB) print from their own pixels: grey, RGB or CMYK, 8 or 16 bits, with the ICC profile and the resolution they carry. A CMYK one keeps its inks as they are; grey and RGB follow `print.imageColor`. A Photoshop document is read from the composite image it saves with "Maximize compatibility"; JPEG-compressed TIFF is not read;
-- a PDF has its first page embedded verbatim, as a form XObject.
+- **PNG, JPEG, GIF, and WebP** embed directly as raster images.
+- **SVG** draws natively as crisp vector paths with `<text>` rendered in embedded document fonts—or falls back to 600 dpi browser rasterisation when the SVG uses features outside the vector subset. Since `postext-pdf` 1.25, a `<style>` block containing only `@font-face` rules is skipped so the figure remains vector; any other CSS stylesheet triggers rasterisation, inlining fonts from `fontProvider` unless `diagramStyle.inlineFonts` or the resource's `svg.inlineFonts` is set to `false`.
+- **TIFF and Photoshop (PSD, PSB)** embed from their native pixel data—greyscale, RGB, or CMYK at 8 or 16 bits—preserving embedded ICC profiles and resolution. CMYK originals retain their exact channel values, while greyscale and RGB follow `print.imageColor`. Photoshop files read the flattened composite saved with "Maximize compatibility"; JPEG-compressed TIFFs are not supported.
+- **PDF** files embed their first page verbatim as a PDF form XObject.
 
-Each picture is stored in the file once, however many times it is drawn. An SVG drawn as vector paths becomes a form XObject that every page paints, so a frame or a logo in the page design of a thirty-page document is written once, not thirty times; each further page adds a few hundred bytes. Up to postext-pdf 1.4 every page carried its own copy of the paths.
+Every asset is embedded only once regardless of how many pages use it. Vector SVGs are stored as shared form XObjects—so a repeating logo or frame across 30 pages writes its path data once and adds only a few hundred bytes per page (prior to `postext-pdf` 1.4, each page duplicated its paths).
 
-An SVG figure can name a **print master** in `svg.pdfFileId`: a single-page PDF of the same figure, typically the original the SVG was exported from. `renderToPdf` asks `resourceBytes` for the master's id first. It embeds that page in place of the SVG, with its fonts, gradients and colour spaces intact, wherever the SVG is drawn: as a figure, as the picture of a table cell (`TableCell.image`), as a design image or as a box icon (its `marker` too). The VDT carries the master's id on each of those uses (`svg.pdfFileId` on the figure's resource, `pdfFileId` on a cell image and on a design image block), so in a book every chapter gets the master. The canvas and HTML backends keep drawing the SVG. The SVG's own bytes are used instead in three cases: the master is missing, it is not a PDF, or single ink is on (`diagramStyle.singleInk` recolours SVG markup only).
+**SVG print masters.** An SVG resource can reference a single-page PDF **print master** via `svg.pdfFileId`—typically the original Illustrator or vector export that produced the SVG. `renderToPdf` requests the master ID from `resourceBytes` first and embeds that PDF page verbatim, preserving all native fonts, gradients, and colour spaces everywhere the SVG appears: figures, table-cell images (`TableCell.image`), design images, and callout box icons (including `marker`). Because the VDT propagates `pdfFileId` onto every usage across all chapters, canvas and HTML continue drawing the lightweight SVG while PDF embeds the print master. `postext-pdf` falls back to the SVG bytes only if the master is missing, isn't a valid PDF, or `diagramStyle.singleInk` is enabled (which recolours SVG markup directly).
 
 ```ts
 const resources: Resource[] = [{
@@ -281,29 +314,29 @@ const pdf = await renderToPdf(buildDocument({ markdown, resources }, config), {
 });
 ```
 
-A host may also return the master's bytes for the SVG's own id, as `bundleResourceBytes` does; both ways work.
+Alternatively, your host may return the print master bytes directly when asked for the SVG's own `fileId` (as `bundleResourceBytes` does)—both approaches are supported.
 
-A browser cannot show a TIFF or a Photoshop document, so a bitmap resource made from one keeps two files: `bitmap.fileId` is a PNG preview, which the canvas, the HTML and the EPUB show, and `bitmap.printFileId` (with `printFormat: 'tiff' | 'psd'`) is the original. A host returns the original's bytes for `bitmap.fileId`, as `bundleResourceBytes` and the Sandbox do, and the PDF prints from it. It passes the preview too, as `previewBytes` (`bundlePreviewBytes` for a bundle): an original that cannot be decoded prints from its preview, with a `pictureOriginalUnreadable` warning, and without one it is a placeholder. `decodePrintRaster(bytes)` and `rasterToRgba(raster)` in `postext` read the original and make the preview; the Sandbox makes it when the file is imported, and a bundle stores the original as `resources/<name>.tif` or `.psd` beside the preview.
+**TIFF and PSD previews.** Because browsers cannot display TIFF or Photoshop files natively, bitmap resources created from them pair two files: `bitmap.fileId` points to a PNG preview (used by canvas, HTML, and EPUB), while `bitmap.printFileId` (with `printFormat: 'tiff' | 'psd'`) points to the print original. Returning the original's bytes from `resourceBytes` for `bitmap.fileId`—the pattern used by `bundleResourceBytes` and the Sandbox—lets PDF export print directly from the original. Also pass the preview through `previewBytes` (`bundlePreviewBytes` for bundles): if an original fails to decode, PDF export gracefully falls back to the preview with a `pictureOriginalUnreadable` warning (or a placeholder if no preview is provided). `decodePrintRaster(bytes)` and `rasterToRgba(raster)` in `postext` handle decoding and preview generation automatically; the Sandbox generates previews on import, and bundles store originals beside previews as `resources/<name>.tif` or `.psd`.
 
-An Adobe Illustrator file saved with "Create PDF Compatible File" is a PDF, and it can be a print master like any other (`.ai`). Its swatches are its own plates: the preflight lists those the ink table renames, those no colour of the book defines and, in a job on its own plates (`print.plates`), those the job does not print, since a placed file is printed as it is.
+**Adobe Illustrator (`.ai`) files.** Any `.ai` file saved with "Create PDF Compatible File" is a valid PDF and works directly as a print master. Because placed PDFs paint verbatim, their own swatches act as independent plates—preflight reports any swatches renamed by your ink table, undefined in the book, or outside `print.plates`.
 
 ### Vertical text in the PDF
 
-A vertical page (`layout.writingMode: 'vertical-rl'`) is drawn through a quarter-turn frame, as the canvas paints it, and its text is set down the column:
+Pages in vertical writing mode (`layout.writingMode: 'vertical-rl'`) draw through a quarter-turn coordinate frame matching canvas layout, with text flowing natively down each column:
 
-- **Upright characters** are shown through a second Type0 font of the same embedded file: the same CIDFont, widths and ToUnicode map, with `Encoding /Identity-V` (vertical mode). One run of characters is one text object whose glyphs advance one em down the column by themselves (`DW2 [880 −1000]`), so readers select and extract a column as one line. The glyphs are shaped with OpenType `vert` and `fwid`, which gives brackets, quotes, mainland pause marks, ellipses and dashes their vertical forms; a character that stands upright as it is keeps its horizontal glyph. Nothing of the font is embedded twice.
-- **Latin words and long numbers** run sideways with the horizontal font; **a number in one cell** stands upright, squeezed across to one em when it is wider; a mark the font has no vertical form for is turned or moved, as on the canvas.
-- **Tracking** between characters is written as `TJ` numbers, which in vertical mode move the pen down the column.
-- **Every vertical line** is marked with an `/ActualText` of its text, so copying and text extraction read it as written. `pdftotext` and pdf.js read the columns top to bottom, right to left; pdf.js starts a new line at a number set in one cell.
-- **Links, bookmarks and destinations** are mapped onto the sheet: a link over a vertical line is a tall, thin rectangle, and a bookmark opens the page at the top of its heading's column.
-- **A tagged PDF** declares the writing mode on its `Document` element (the Layout attribute `WritingMode /TbRl`, which every element inherits); PDF/UA-1 validation (veraPDF) passes on a vertical chapter.
-- **Viewers:** Acrobat, Preview, Chrome (PDFium), pdf.js and Poppler render the vertical fonts. A right-bound book (`page.binding`) also asks viewers to lay its spreads out right to left (`/Direction /R2L`, `/PageLayout /TwoPageRight`); Acrobat and Foxit follow it, Chrome does not.
+- **Upright characters** render via a second Type0 font referencing the exact same embedded font program, CIDFont, widths, and ToUnicode map, switched to `Encoding /Identity-V`. Each run writes as a single text object advancing one em downward (`DW2 [880 −1000]`) so readers can select and copy columns as continuous lines. OpenType `vert` and `fwid` features supply proper vertical forms for brackets, quotes, pause marks, ellipses, and dashes without duplicating any embedded font data.
+- **Sideways Latin and tate-chū-yoko.** Latin words and multi-digit numbers rotate sideways using the horizontal font; single-cell numbers (`:tcy`) stand upright, condensing horizontally to one em if wider; punctuation lacking a vertical glyph rotates or repositions just as on canvas.
+- **Character tracking** encodes as `TJ` adjustments, advancing vertically down the column.
+- **Copy and extraction.** Every vertical line wraps in `/ActualText` so copy-paste and extraction preserve the exact text. `pdftotext` and pdf.js extract columns top to bottom, right to left (pdf.js inserts a line break around single-cell horizontal numerals).
+- **Interactive elements.** Links, outlines, and internal destinations transform cleanly onto the sheet: links form tall vertical rectangles over vertical runs, and bookmarks jump directly to the top of the target heading's column.
+- **Accessibility.** Tagged PDFs declare `WritingMode /TbRl` on the root `Document` layout attribute (inherited throughout the structure tree), passing veraPDF's PDF/UA-1 validation.
+- **Viewer compatibility.** Acrobat, macOS Preview, Chrome (PDFium), pdf.js, and Poppler all render vertical fonts cleanly. Right-bound publications (`page.binding`) also write `/Direction /R2L` and `/PageLayout /TwoPageRight` so spreads display right to left in viewers that honour it (Acrobat and Foxit do; Chrome does not).
 
-A 43-page chapter set in Noto Serif TC (the book's characters, TrueType) is about 820 KB, most of it the two font subsets.
+For a sense of file size, a 43-page vertical chapter in TrueType Noto Serif TC weighs roughly 820 KB—mostly its two subsetted font cuts.
 
 ### Form fields
 
-A chip with a `field` attribute is a fillable form field (AcroForm). The chip lays out and paints its box as any chip does: its style gives the look and the least width (`minWidth`), its words are the field's default value. The PDF puts an interactive field on the box; a name used twice is one field with two widgets.
+Any inline chip carrying a `field` attribute turns into an interactive PDF AcroForm field. The chip still lays out and draws its visual box normally—its style governs appearance and minimum width (`minWidth`), while its text serves as the default value. Reusing the same `field` name creates a single logical field linked to multiple widgets:
 
 ```md
 Quantity :chip[ ]{style="field" field="pos.a.qty" kind="number"}
@@ -314,19 +347,21 @@ Order total :chip[ ]{style="field" field="order.total" format="currency" calc="s
 Size :chip[M]{style="field" field="size" kind="choice" options="S|M|L"}
 ```
 
-- `kind`: `text` (default), `number`, `checkbox`, `choice` (with `options`, separated by `|`). A chip with `format` or `calc` and no `kind` is a number field.
-- `on` (a check box): the name of the box's on state, which is the value its scripts read when it is ticked. `on="1"` makes a ticked box count 1 in a calculation, so `product(pkg.a, 161.75)` adds a fixed price when the box is ticked. The default is `Yes`, which a calculation counts as 0.
-- `format`: `currency`, `decimal` (two decimals), `integer`. Written as Acrobat's `AFNumber_Format` and `AFNumber_Keystroke`, in the document language's separators (`1.234,56` in German) unless `RenderToPdfOptions.forms.separatorStyle` says otherwise; the currency is `forms.currency` (default `€`), before the number unless `forms.currencyBefore` is `false`. A default value is drawn formatted.
-- `calc`: `sum(…)`, `product(…)`, `min(…)`, `max(…)` or `avg(…)`. The arguments are other fields by name, numbers (with a point as the decimal mark, `161.75`) and nested calculations: `sum(pos.a.total, pos.b.total, product(pkg.a, 161.75))`. A calculation over fields alone is written as `AFSimple_Calculate`. One with numbers or nested calculations is a short Calculate script of its own, which reads each field the same way (`AFMakeNumber` of its value; anything that is no number counts 0) and rounds the result to six decimals. A calculated field is read-only, and the calculation order follows every field it reads, nested ones too. These are `formField` warnings: a calculation that reads an unknown field (it counts 0), a cycle, a name used for two kinds, and a check box in a calculation whose `on` value is no number (it always counts 0).
-- `readonly`, `required`, `multiline`, `tooltip` as their names say.
+Supported chip attributes:
 
-A field shows its value, and what someone types in, in the face of its chip (`forms.font: 'chip'`, the default), or in a face of the document's fonts that `forms.font` names (`{ family, weight?, style? }`, asked of the `fontProvider` like any other). That face is embedded **whole**, not as a subset, since a subset has no glyphs for characters typed later; it is embedded once however many fields use it, named in the form's default resources (`/DR`) and in each field's default appearance (`/DA`), and the default values are drawn with it. A whole face adds its full file to the PDF (a Latin text face is typically 50–300 KB, a CJK face several MB), on top of the subset the page text uses. The provider may answer TrueType, OpenType or WOFF2 (decompressed before embedding). The fields fall back to Helvetica, with a `formField` warning, when the face cannot be embedded whole: its licence forbids embedding (OS/2 `fsType` restricted or bitmap only), the provider gives it in several files (a sliced face), or its format is WOFF or a collection. `forms.font: 'helvetica'` uses Helvetica without embedding anything. Some viewers (macOS Preview, for one) draw the text being typed in a face of their own; the value is the same.
+- `kind`: `text` (default), `number`, `checkbox`, or `choice` (paired with pipe-separated `options`). Any chip with `format` or `calc` automatically defaults to `number`.
+- `on` (checkboxes): the export value read by calculation scripts when checked. Setting `on="1"` lets a ticked checkbox evaluate to `1` so `product(pkg.a, 161.75)` adds a fixed surcharge. The default is `Yes`, which evaluates to `0` in arithmetic.
+- `format`: `currency`, `decimal` (two decimal places), or `integer`. Emits standard Acrobat `AFNumber_Format` and `AFNumber_Keystroke` scripts using the document language's number separators (`1.234,56` in German) unless overridden via `RenderToPdfOptions.forms.separatorStyle`. Currency symbol defaults to `forms.currency` (`€`), placed before the number unless `forms.currencyBefore` is `false`. Default values render pre-formatted.
+- `calc`: `sum(…)`, `product(…)`, `min(…)`, `max(…)`, or `avg(…)`, accepting field names, numeric literals (decimal point `.`, e.g. `161.75`), and nested expressions such as `sum(pos.a.total, pos.b.total, product(pkg.a, 161.75))`. Pure field lists compile to Acrobat's `AFSimple_Calculate`; expressions with constants or nesting compile to a concise Calculate script using `AFMakeNumber` (treating non-numeric values as `0`) rounded to six decimal places. Calculated fields are automatically read-only, and PDF calculation order topologically follows every referenced field—including nested ones. Invalid setups emit `formField` warnings: referencing an unknown field (counts as `0`), circular dependencies, reusing one name across incompatible kinds, or including a checkbox with a non-numeric `on` value.
+- `readonly`, `required`, `multiline`, and `tooltip`: behave as expected in AcroForm viewers.
 
-Acrobat, Foxit, pdf.js (Firefox) and most viewers run these scripts. A print standard (PDF/X) allows no interactive fields: there the values are painted as text, a number field's value as the form shows it (formatted, set to the box's end inside the style's own `paddingX`, in the chip's colour).
+**Form field fonts.** Interactive fields display both default values and user-typed input in their chip's own typeface (`forms.font: 'chip'`, the default), or in a specific font configured via `forms.font` (`{ family, weight?, style? }`, requested through `fontProvider`). Because viewers need glyphs for arbitrary text typed later, the form font embeds **whole** rather than subsetted—written once into the form's default resources (`/DR`) and referenced from each field's default appearance (`/DA`). Expect roughly 50–300 KB for a full Latin face (or several megabytes for a full CJK face) beyond your subsetted page fonts. TrueType, OpenType, and WOFF2 (auto-decompressed) are all accepted. If a face cannot be embedded whole—because its OS/2 `fsType` licence flags forbid embedding or mark it bitmap-only, because your provider returns multi-file slices, or because it is WOFF 1 or a font collection—fields fall back to Helvetica with a `formField` warning. Pass `forms.font: 'helvetica'` to skip embedding entirely. Note that some viewers (such as macOS Preview) temporarily substitute a system face while typing, though the stored value is identical.
 
-The canvas paints a number field the same way, so the preview matches the PDF: pass `renderPageToCanvas` (or `renderPage`, `renderToCanvas`) the same `forms` option as `renderToPdf`; the separators default from the document's `locale` (else its hyphenation language) in both. One rule writes the numbers everywhere, and postext exports it for other writers: `formNumberStyle(forms, lang)` resolves the options, `formatFieldNumber(value, format, style)` formats a value (undefined for text that is no number), and `numberFieldText(field, words, style)` gives what a painted number field shows. The display list carries the field on a chip run (`inline.field`, with the layout's `sizePx` and `padPx`).
+Acrobat, Foxit, pdf.js (Firefox), and most modern PDF viewers execute these format and calculation scripts natively. In PDF/X output—where interactive forms are prohibited—fields flatten cleanly to static text, painting number fields formatted and end-aligned inside the chip's `paddingX` and colour.
 
-A book can keep these options in its configuration: `pdfGeneration.forms` takes the same fields (`currency`, `currencyBefore`, `separatorStyle`, `font`). `renderToPdf` and the canvas take each one from their own `forms` option first, then from the first document's `pdfGeneration.forms`, then from the defaults. It changes no layout, only how the fields are written and painted. In the Sandbox it is the **Form fields** group of the PDF section.
+The canvas renderer paints number fields identically so live previews match exported PDFs: pass the same `forms` option to `renderPageToCanvas` (or `renderPage` / `renderToCanvas`), with separators defaulting to the document's `locale` (or hyphenation language). Postext also exports the formatting helpers directly for custom renderers: `formNumberStyle(forms, lang)`, `formatFieldNumber(value, format, style)` (returning `undefined` for non-numeric strings), and `numberFieldText(field, words, style)`. In the display list, form metadata lives on chip runs as `inline.field` alongside layout `sizePx` and `padPx`.
+
+You can also store defaults in your publication configuration under `pdfGeneration.forms` (`currency`, `currencyBefore`, `separatorStyle`, `font`). Both `renderToPdf` and canvas rendering resolve each field from call-site `forms` first, then the first document's `pdfGeneration.forms`, then built-in defaults—affecting only field formatting and rendering, never pagination. In the Sandbox, configure these under **PDF › Form fields**:
 
 ```ts
 pdfGeneration: {
@@ -334,17 +369,17 @@ pdfGeneration: {
 }
 ```
 
-**From esm.sh in a browser**, import `https://esm.sh/postext-pdf?bundle`. esm.sh's default build of pdf-lib puts its annotation classes in a module of their own, and pdf-lib then refuses every field's widget: the PDF keeps the boxes but loses the formats, calculations and flags, with a `formField` warning for each field. `?bundle` builds pdf-lib as one module and leaves `postext` outside it, shared with the page. A bundler (Vite, webpack, Next.js) and Node are not affected.
+**Loading from esm.sh in browsers:** always import `https://esm.sh/postext-pdf?bundle`. By default, esm.sh splits `pdf-lib`'s annotation classes into a separate module, causing `pdf-lib` to reject every widget—preserving empty boxes while stripping formats, calculations, and flags with a `formField` warning per field. Adding `?bundle` keeps `pdf-lib` unified while keeping `postext` shared externally. Bundlers (Vite, webpack, Next.js) and Node.js are unaffected.
 
-The IDML export writes the same fields as InDesign form fields (see [Programmatic usage › InDesign packages](/en/docs/configuration-programmatic-usage#indesign-packages-postext-idml)).
+InDesign export maps the exact same fields to native InDesign form fields (see [Programmatic usage › InDesign packages](/en/docs/configuration-programmatic-usage#indesign-packages-postext-idml)).
 
 ### Links in the PDF
 
-The words of a Markdown link (see [Document format › Links](/en/docs/document-format-inline#links)) become URI link annotations, one per run of linked words on a line. Each covers the line box and has no border. In an accessible render, each run is a `Link` element whose `/Contents` is its text. Only absolute `http:`, `https:`, `mailto:`, `tel:` and `ftp:` targets are linked, because a relative URL has no base inside a PDF. Characters outside printable ASCII are percent-encoded. `:ref` citations and contents rows keep their links inside the document.
+Inline Markdown links (see [Document format › Links](/en/docs/document-format-inline#links)) convert into borderless PDF URI annotations covering each line run of linked text. In accessible PDFs, each linked run wraps inside a `Link` structure element whose `/Contents` holds its link text. Only absolute `http:`, `https:`, `mailto:`, `tel:`, and `ftp:` URLs become external annotations (since relative URLs have no base inside a standalone PDF), with non-ASCII characters percent-encoded. Internal `:ref` cross-references and table-of-contents entries link directly to their destination pages inside the document.
 
 ### Complete browser example: build, render, download
 
-Putting everything together — build the VDT, render to PDF, and trigger a download from the browser:
+Putting everything together—laying out the VDT, generating the PDF, and triggering a browser download:
 
 ```tsx
 import { buildDocument, createMeasurementCache } from 'postext';
@@ -371,37 +406,37 @@ export async function downloadPdf(markdown: string, config: PostextConfig) {
 }
 ```
 
-**Important:** call `ensureConfigFontsLoaded(config)` (or equivalent) *before* `buildDocument` when your config references web fonts. Layout is measured against whatever font metrics the browser currently has for that family — if the real font has not landed yet, the VDT is measured against a fallback and the PDF will not match the canvas or HTML output. The sandbox does this explicitly before every render (see `packages/postext-sandbox/src/viewport/pdf/PdfViewport.tsx`).
+**Important:** call `ensureConfigFontsLoaded(config)` (or wait on `document.fonts`) *before* calling `buildDocument` whenever your configuration uses web fonts. Layout measures against whichever font metrics the browser has loaded at that moment—if a web font hasn't arrived yet, layout measures against a fallback face and the PDF will diverge from canvas and HTML output. The Sandbox handles this explicitly before every render (see `packages/postext-sandbox/src/viewport/pdf/PdfViewport.tsx`).
 
 ### Live example: a PDF in the browser
 
-The complete flow above, running in the browser: the pen imports `postext` and `postext-pdf` from a CDN, loads the web fonts, builds the document, embeds the Fontsource cuts through the font provider and hands the bytes to a link that opens the file in a new tab, and to a download link. The PDF you get has the same line breaks as the canvas and HTML output, real embedded fonts, and outline bookmarks.
+Try the full browser pipeline live below. This pen imports `postext` and `postext-pdf` from a CDN, waits for web fonts, builds the VDT, embeds static Fontsource cuts through the font provider, and wires the output bytes to both a new-tab preview and a download link—producing a PDF with identical line breaks, embedded fonts, and outline bookmarks.
 
 <CodePenExample name="render-pdf" title="Postext · generate a PDF in the browser" description="Lay out a markdown document with postext and render it to a PDF with postext-pdf." height={600} />
 
 ### Rendering the PDF on a worker
 
-`postext-pdf/worker` moves `renderToPdf` off the main thread. The worker writes the text, the vector figures, the structure tree and the file itself. Two jobs need the page, so the worker asks the main thread for them: fetching fonts, and rasterising an SVG through an `<img>`. For a book of hundreds of pages, rendering takes seconds that would otherwise freeze the page; for a few pages, calling `renderToPdf` directly is simpler.
+`postext-pdf/worker` moves PDF assembly off the main thread. The worker writes text streams, vector graphics, structure trees, and the final PDF file itself, delegating back to the main thread only for tasks that require the page environment: fetching fonts and rasterising complex SVGs via `<img>`. For a book spanning hundreds of pages, this avoids multi-second UI freezes; for short documents, calling `renderToPdf` directly is simpler.
 
 ```ts
 import { createPdfWorker } from 'postext-pdf/worker';
 
 const pdfWorker = createPdfWorker();
 const bytes = await pdfWorker.render(docs, {
-  fontProvider,                                     // runs on this thread
-  resourceBytes: new Map([['map.svg', svgBytes]]),  // a Map; its buffers move to the worker
+  fontProvider,                                     // runs on the main thread
+  resourceBytes: new Map([['map.svg', svgBytes]]),  // Map buffers transfer to the worker
   onProgress: ({ phase, pages, totalPages }) => showProgress(phase, pages, totalPages),
   onWarning: (w) => console.info(w.message),
 });
 pdfWorker.dispose();
 ```
 
-- `render(docs, options)` takes one document or a book's array of chapter documents. It takes the options of `renderToPdf`, with two differences. `resourceBytes` (and `previewBytes`) is a `Map<string, Uint8Array>` whose buffers are transferred, so pass copies of bytes you keep. `rasterizeSvg`, when given, runs on the main thread; by default the page's own `Image` and canvas do the job.
-- One handle renders one document at a time. `dispose()` terminates the worker and rejects any render still pending with an `AbortError` (`DOMException`): treat it as a cancellation. A font or picture your provider answers after `dispose()` is dropped.
-- `inspect(bytes)` reads a finished PDF back on the worker (`inspectPrintPdf`) and resolves with its report, or `undefined` when the bytes cannot be read as a PDF. The bytes are copied, so yours stay usable. Nothing is read unless you call it.
-- `createPdfWorker({ worker })` takes a `Worker` you create, for build tools that control worker URLs. That worker must run `postext-pdf/worker/entry`.
+- `render(docs, options)` accepts a single `VDTDocument` or an array of chapter documents and takes the same options as `renderToPdf`, with two differences: `resourceBytes` (and `previewBytes`) must be a `Map<string, Uint8Array>` whose underlying buffers are transferred to the worker (pass copies if you still need them on the main thread), and any custom `rasterizeSvg` runs on the main thread (defaulting to the page's `Image` and canvas).
+- Each worker handle runs one render at a time. Calling `dispose()` terminates the worker immediately and rejects any in-flight render with an `AbortError` (`DOMException`), which you can treat as cancellation; any font or resource callback resolving afterward is safely ignored.
+- `inspect(bytes)` runs `inspectPrintPdf` on the worker, resolving with a `PrintPdfReport` (or `undefined` if the bytes aren't a valid PDF). The input buffer is copied rather than transferred, leaving your bytes intact.
+- `createPdfWorker({ worker })` accepts a custom `Worker` instance for bundlers that manage worker URLs explicitly; that worker must import `postext-pdf/worker/entry`.
 
-**From a CDN.** By default the worker script is loaded from the package's own URL (`new URL('./pdf.worker.js', import.meta.url)`). A page on another origin may not start it: imported from `esm.sh`, `createPdfWorker()` throws `Failed to construct 'Worker': Script at 'https://esm.sh/postext-pdf@…/pdf.worker.js' cannot be accessed from origin …`. Start a same-origin module worker that imports the entry instead (when you pin a version, pin the same one in both URLs):
+**Loading from a CDN.** By default, `createPdfWorker()` resolves its script via `new URL('./pdf.worker.js', import.meta.url)`. Browsers block cross-origin worker scripts, so importing directly from `esm.sh` throws `Failed to construct 'Worker': Script at 'https://esm.sh/postext-pdf@…/pdf.worker.js' cannot be accessed from origin …`. Instead, bootstrap a same-origin module worker via a `Blob` URL (pinning the exact same package version in both URLs if pinned):
 
 ```js
 import { createPdfWorker } from 'https://esm.sh/postext-pdf/worker';
@@ -413,25 +448,32 @@ const entry = URL.createObjectURL(new Blob(
 const pdfWorker = createPdfWorker({ worker: new Worker(entry, { type: 'module' }) });
 ```
 
-The layout worker from `postext/worker` does not need it: `createLayoutWorker()` starts its own entry from esm.sh with no options, and from any other server with its `url` option (see [Loading the worker from a CDN](/en/docs/configuration-programmatic-usage#loading-the-worker-from-a-cdn)).
+Note that the layout worker in `postext/worker` handles this automatically: `createLayoutWorker()` boots from `esm.sh` with zero options, or from any custom host via its `url` option (see [Loading the worker from a CDN](/en/docs/configuration-programmatic-usage#loading-the-worker-from-a-cdn)).
 
 ### Print-ready PDFs
 
-For production print workflows, tune these configuration options before rendering:
+For commercial offset or digital press production, combine these settings before exporting:
 
-- **`page.cutLines.enabled: true`** — adds bleed area and crop marks around the trim, and gives every page a TrimBox and a BleedBox. See [Cut lines](/en/docs/configuration-page-layout#cut-lines).
-- **`print: { standard: 'pdfx4', outputProfile: 'fogra51' }`** (or `'pdfx1a'`) — a PDF/X file with the output intent, the identification and the boxes a printer checks; every colour and RGB picture separated through the ICC profile, 100 % K overprinting and large black areas in rich black. See [Print production (config)](/en/docs/configuration-fonts-colors-viewers#print-production-config).
-- **`colorSpace: 'cmyk'`** (or `pdfGeneration: { forceColorSpace: true, colorSpace: 'cmyk' }`) — the same separation without the PDF/X identification (crop marks are always in registration colour). PDF print masters are embedded as they are.
-- **`page.dpi: 300`** — the layout's px per inch: a bitmap with no resolution of its own prints at this resolution at its natural size. The [preflight](/en/docs/configuration-pdf-output#preflight) reports pictures under 300 ppi at their printed size.
-- **`ColorValue.cmyk`** — a colour authored in CMYK prints with its exact values.
-- **`{ pageNegative: true }`** in `RenderToPdfOptions` — inverts the trim area using a Difference blend mode (cut marks stay un-inverted). Useful for preflight checks on dark-on-light typography.
-- **`print.dieLine`** — the die line of a book with die-cuts, stroked on a plate of its own that the press never inks (`Die` by default, in an optional content group outside PDF/X-1a). See [The die line in the PDF](/en/docs/special-inks-die-cuts#the-die-line-in-the-pdf).
+- **`page.cutLines.enabled: true`** — adds bleed margins and crop marks outside the trim, writing a `TrimBox` and `BleedBox` onto every page (see [Cut lines](/en/docs/configuration-page-layout#cut-lines)).
+- **`print: { standard: 'pdfx4', outputProfile: 'fogra51' }`** (or `'pdfx1a'`) — outputs a compliant PDF/X file with output intent, standard identification, and page boxes, separating every colour and RGB image through the ICC profile while overprinting 100 % K black and applying rich black to large dark fills (see [Print production (config)](/en/docs/configuration-fonts-colors-viewers#print-production-config)).
+- **`colorSpace: 'cmyk'`** (or `pdfGeneration: { forceColorSpace: true, colorSpace: 'cmyk' }`) — applies the same ICC CMYK separation without PDF/X metadata headers (crop marks always use registration colour, and placed PDF print masters embed unchanged).
+- **`page.dpi: 300`** — sets the layout's pixels-per-inch baseline so bitmaps lacking embedded resolution metadata print at 300 ppi at natural size. [Preflight](/en/docs/configuration-pdf-output#preflight) flags images falling below 300 ppi at their placed size.
+- **`ColorValue.cmyk`** — guarantees exact press channel values for CMYK-authored colours.
+- **`{ pageNegative: true }`** in `RenderToPdfOptions` — inverts the trim area via a Difference blend mode (leaving crop marks un-inverted) for visual inspection of dark-on-light typography.
+- **`print.dieLine`** — strokes die-cut contours on a dedicated non-printing plate (`Die` by default, inside an Optional Content Group outside PDF/X-1a; see [The die line in the PDF](/en/docs/special-inks-die-cuts#the-die-line-in-the-pdf)).
 
 ### Spot colours
 
-A spot colour (a Pantone, a corporate ink, a varnish) prints on its own plate. A colour with `model: 'spot'` carries its ink in `ColorValue.spot`: `name` is the plate's name as the printer knows it, `cmyk` is what the ink looks like at 100 % (the alternate the PDF gives anyone without the ink), `tint` is the strength in percent (100 by default), `overprint` makes the ink overprint what is under it instead of knocking it out, like a varnish, and `finish` says what a special ink is: metallic, foil, fluorescent, opaque white or varnish. `hex` is its screen rendering. [Special inks and die-cuts](/en/docs/special-inks-die-cuts#finishes) explains how each finish prints and shows.
+Spot inks—Pantone swatches, brand inks, metallics, or varnishes—print on their own dedicated press plates. A colour with `model: 'spot'` stores its press metadata in `ColorValue.spot`:
 
-A CMYK or PDF/X PDF writes each ink as a `Separation` colour space named after it, and paints every colour of that ink at its tint: colours with the same `name` share a plate. That covers the usual jobs: two colours (black and a spot), process with a few elements in a spot ink, and a varnish overprinted on chosen areas. When `diagramStyle.singleInk` uses a spot ink, SVG diagrams print in tints of that plate. An RGB PDF and the screen paint the colour's `hex`.
+- `name`: the plate name as your printer expects it.
+- `cmyk`: the 100 % alternate CMYK representation shown whenever the spot ink isn't available.
+- `tint`: ink strength as a percentage (`100` by default).
+- `overprint`: overprints underlying inks rather than knocking them out (essential for varnishes).
+- `finish`: classifies special inks (`metallic`, `foil`, `fluorescent`, `white`, or `varnish`); see [Special inks and die-cuts](/en/docs/special-inks-die-cuts#finishes) for how each finish previews and prints.
+- `hex`: the screen preview colour.
+
+In CMYK and PDF/X exports, each distinct ink becomes a PDF `Separation` colour space, and every swatch sharing the same `name` paints at its tint on that single plate. That cleanly supports two-colour books (black plus one spot ink), process colour with spot accents, and selective overprint varnishes. When `diagramStyle.singleInk` points to a spot ink, SVG diagrams automatically separate into tints of that plate. Screen previews and RGB PDFs simply paint `hex`.
 
 **Spot inks inside an SVG.** See [How single ink works](/en/docs/configuration-resources#how-single-ink-works).
 
@@ -444,31 +486,38 @@ colorPalette: [
 diagramStyle: { singleInk: true, inkColor: { hex: '#1f3f99', model: 'spot', paletteId: 'brand' } },
 ```
 
-The preflight counts a spot colour as one ink, keeps it off the coverage limit and lists the job's spot inks (`spotInks`), the inks the SVG pictures name included. It warns when one ink is defined twice with different values (`spotInkConflict`; the PDF uses the first), when an SVG names an ink that no palette colour, nor an ink-table entry with `cmyk`, defines (`spotInkUndefined`; it prints on a plate of its own, with the SVG colour's CMYK as alternate, one plate per name), when the PDF has to write a plate name differently (`spotInkName`, see below), and when two plate names differ only in case or spacing (`spotInkSimilar`: `PANTONE 185 C` and `Pantone  185 C` would be two plates). `preflightDocument` learns which inks an SVG names from `svgInks(fileId)`, a function that returns the names `svgSpotInks(markup)` finds in the file; the Sandbox's **Checks** panel and `postext check` pass it.
+Preflight counts each spot ink as one plate, excludes it from CMYK total-ink coverage limits, and lists all active plates (including those inside SVGs) in `spotInks`. It warns about four common pitfalls:
 
-**Plate names.** The name is written as typed: accents, symbols and `#` reach the PDF in UTF-8 (`Rojo Médica` is `/Rojo#20M#C3#A9dica`), which is how Acrobat, a RIP and the printer's preflight read it. A name a plate cannot carry is written under another: `All`, `None`, `Cyan`, `Magenta`, `Yellow` and `Black`, in any case, get the word ink after them (`All ink`); control characters are dropped; and a name over 127 UTF-8 bytes is cut at a character boundary and ends in a short hash, so two long names that begin alike stay two plates. The preflight's `spotInkName` says why (`problem`: `reserved`, `process`, `control` or `tooLong`) and which name the PDF writes (`written`), and the render reports each rename through `onWarning` (`spotInkRenamed`). To choose the name yourself, give the ink a `pdfName` in the ink table.
+- `spotInkConflict`: one ink name defined twice with conflicting alternate values (the PDF uses the first definition).
+- `spotInkUndefined`: an SVG references a spot ink absent from both `colorPalette` and `print.inks` (it still gets its own plate using the SVG's CMYK fallback).
+- `spotInkName`: a plate name had to be sanitised for PDF compliance (see below).
+- `spotInkSimilar`: two plate names differ only in capitalisation or whitespace (for example, `PANTONE 185 C` and `Pantone  185 C`, which would separate onto two separate plates).
 
-**One ink per colour.** A print render knows a colour by its screen hex, so two colours that state their print values — two inks, or an ink and a colour authored in CMYK — must not share one. When they do, the later one moves to the nearest free hex, a step away and invisible on screen, and each prints on its own plate. A plain screen colour (`model: 'hex'`) with the hex of a spot colour prints as that spot colour; link it to the palette entry to make it explicit. The colour that moves changes on screen too, by one step (1/255) in one channel, blue first, on every output (canvas, HTML, EPUB and an RGB PDF). That is far below what the eye tells apart, and it is the price of a print render that reads inks from the painted hex. The stored configuration does not change.
+To include SVG spot inks in programmatic preflight, pass an `svgInks(fileId)` callback returning the result of `svgSpotInks(markup)` (the Sandbox **Checks** panel and `postext check` wire this up automatically).
+
+**Plate names.** Names are preserved in UTF-8 as typed—accents, symbols, and `#` encode directly (`Rojo Médica` becomes `/Rojo#20M#C3#A9dica`), matching what Acrobat, RIPs, and commercial preflight tools expect. PDF-reserved names (`All`, `None`, `Cyan`, `Magenta`, `Yellow`, and `Black`, in any case) get ` ink` appended (`All ink`); control characters are stripped; names exceeding 127 UTF-8 bytes truncate on a character boundary with a short hash suffix so similarly prefixed long names never collide. Preflight reports the cause (`problem`: `reserved`, `process`, `control`, or `tooLong`) and the resulting `written` name in `spotInkName`, and PDF export emits `spotInkRenamed` via `onWarning`. To pick an explicit plate name yourself, set `pdfName` in the ink table.
+
+**One ink per hex colour.** Because print rendering identifies authored press values from the laid-out screen hex, two colours with explicit press definitions (two distinct spot inks, or a spot ink and an explicit CMYK colour) cannot share the exact same hex. If they collide, the later colour automatically shifts by one step (`1/255` in a single channel, blue first)—imperceptible to the eye across every output (canvas, HTML, EPUB, and RGB PDF)—so each prints cleanly on its own plate without mutating your stored config. Note that a plain `model: 'hex'` colour matching a spot colour's hex separates as that spot ink; link it to the palette entry via `paletteId` to keep that relationship explicit.
 
 #### The ink table
 
-`print.inks` says how the job's inks reach the printer, whatever the colours, the SVGs and the imported files call them. An ink it does not list prints as its colours define it.
+`print.inks` acts as the final mapping between colour names used across your config, SVGs, and imported files and the actual plates sent to press. Any ink omitted from the table prints using its swatch definition as-is.
 
 ```ts
 interface PrintInk {
-  name: string;                    // The ink as a colour's spot.name or an SVG names it.
-  aliases?: string[];              // Other names of the same ink: they print on this plate.
-  pdfName?: string;                // The plate's name in the PDF. Defaults to name.
-  output?: 'spot' | 'process';     // 'process' prints the ink in CMYK, from its alternate.
-  cmyk?: CmykPercent;              // The alternate at 100 %, over the colours' own.
-  overprint?: boolean;             // Over the colours' own.
-  finish?: InkFinish;              // Metallic, foil, fluorescent, white or varnish, over the colours' own.
+  name: string;                    // Ink name as referenced by spot.name or SVG markup.
+  aliases?: string[];              // Alternate names merged onto this same plate.
+  pdfName?: string;                // Final plate name written to the PDF (defaults to name).
+  output?: 'spot' | 'process';     // 'process' converts all tints to CMYK via the alternate.
+  cmyk?: CmykPercent;              // Overrides the 100 % alternate CMYK definition.
+  overprint?: boolean;             // Overrides swatch-level overprint.
+  finish?: InkFinish;              // Overrides metallic, foil, fluorescent, white, or varnish finish.
 }
 ```
 
-Names and aliases are matched ignoring case and runs of spaces. Renaming takes one line however many colours use the ink; an alias merges the names a designer's swatch, an SVG (`data-spot`, `icc-named-color`) or an older palette gave the same ink onto one plate; `output: 'process'` prints an ink in CMYK when the press has no unit for it, every tint included; and `finish` makes an ink a special one wherever its name comes from, an SVG or an imported file that names `Gold` included. The order of the entries is the press order of two varnishes that meet: on screen and in Folio a later entry lies over an earlier one (see [Finishes](/en/docs/special-inks-die-cuts#finishes)).
+Name and alias matching ignores case and repeated spaces. A single entry lets you rename a plate globally across every colour that uses it, consolidate mismatched designer or SVG (`data-spot`, `icc-named-color`) swatch names onto one plate via `aliases`, force an ink to separate as `output: 'process'` when the press lacks an extra unit (preserving tints), or assign a special `finish` wherever that ink name appears. Entry order also defines press laydown order when two varnishes overlap—later entries sit on top of earlier ones on screen and in Folio (see [Finishes](/en/docs/special-inks-die-cuts#finishes)).
 
-In the Sandbox the table is **Design › Export › Print preparation › Ink table**: a card per ink with its **Ink name**, **Aliases**, **Plate name in the PDF**, **Prints as**, **Alternate CMYK**, **Overprint**, **Finish** and **Sheen**. **Inks the colours use** lists the inks of the book's colours that the table lacks, each with a button that adds it.
+In the Sandbox, edit this table under **Design › Export › Print preparation › Ink table**, where each ink has a card for **Ink name**, **Aliases**, **Plate name in the PDF**, **Prints as**, **Alternate CMYK**, **Overprint**, **Finish**, and **Sheen**. **Inks the colours use** highlights any palette inks not yet in the table with one-click add buttons.
 
 ```ts
 print: {
@@ -482,19 +531,19 @@ print: {
 
 #### Two-ink printing
 
-`print.plates` names the plates the job prints on, and nothing else is printed: a book in black and one spot ink, in two spot inks, or in black alone. The process plates are `Cyan`, `Magenta`, `Yellow` and `Black`; a spot plate is named as the PDF names it, or by a name or alias of the ink table.
+Use `print.plates` to restrict an entire job to an exact list of press plates—such as black plus one Pantone ink, two spot inks, or pure monochrome black. Reference process plates as `Cyan`, `Magenta`, `Yellow`, or `Black`, and spot plates by their PDF plate name or any name/alias from `print.inks`:
 
 ```ts
 interface PrintPlatesConfig {
-  inks?: string[];                                // The plates. Empty: every plate, as usual.
-  images?: string[];                              // The plates pictures print on: one or two.
-  curves?: Record<string, Array<[number, number]>>; // A picture plate's curve: [tone, ink] in percent.
+  inks?: string[];                                // Active press plates (empty = all plates).
+  images?: string[];                              // One or two plates used for raster images.
+  curves?: Record<string, Array<[number, number]>>; // Per-plate tonal curve: [tone, ink] in percent.
 }
 ```
 
-- A colour of an ink the job prints, or a CMYK colour whose channels it prints, is set as it is.
-- Any other colour is projected: it prints as the mix of one plate or two whose appearance through the output profile comes closest to it. A mix of two inks is a `DeviceN` colour space in the PDF, and a grey stays on `Black` alone. Rich black is dropped unless the job prints all four process inks.
-- Pictures print as a monotone on one plate, or a duotone on two: the tone of each pixel (its lightness) runs through each plate's curve. `images` defaults to `Black`, or to the first plate when the job does not print black. A monotone's curve is a straight line; a duotone puts its first plate on the shadows and its second on the middle tones. `curves` replaces either.
+- Any spot ink in the active list—or any CMYK colour using only active process channels—prints untouched.
+- Every other colour is projected onto the closest perceptual match (through your output ICC profile) achievable with one or two active plates. Two-ink blends write as `DeviceN` colour spaces, neutrals stay on `Black` alone, and rich black disables automatically unless all four CMYK plates are active.
+- Raster images render as monotones (one plate) or duotones (two plates) by mapping pixel lightness through each plate's tonal curve. `images` defaults to `Black` (or the first active plate if black isn't printed). Default curves are linear for monotones, and shadow-heavy/midtone-weighted for duotones; override either via `curves`.
 
 ```ts
 print: {
@@ -507,27 +556,27 @@ print: {
 },
 ```
 
-The preflight lists the job's plates and each colour the projection moves. A spot ink or a CMYK colour the job does not print is information when its mix lands within ΔE 6 of it, and a warning past that or while the output profile is not loaded (`offPlateInk`, `offPlateCmyk`); a screen colour that lands past ΔE 6 is a warning too (`offPlateColor`). A spot plate that no colour and no ink table entry defines is a warning: it prints and proofs as black. A figure's print master is set aside in such a job and its SVG is set on the plates; a placed PDF page, or a picture that cannot be decoded, keeps its own inks and the render warns (`artworkOffPlates`). In the Sandbox the plates are set in Print preparation → Plates. Its previews and print preview show the colours as the book defines them, not as the plates print them: look at the PDF, where Check for print lists the inks it uses.
+Preflight lists all active plates and every colour shifted by projection: off-plate spot or CMYK colours appear as informational notices within ΔE 6 and escalate to warnings (`offPlateInk`, `offPlateCmyk`) past ΔE 6 or when no output profile is loaded, while screen colours past ΔE 6 raise `offPlateColor`. Listing a spot plate undefined in both `colorPalette` and `print.inks` warns and proofs as black. In restricted-plate jobs, SVG figures bypass their PDF print masters so the SVG markup can separate cleanly onto your plates; directly placed PDF pages or undecodable images retain their own inks and emit `artworkOffPlates`. In the Sandbox, configure plates under **Print preparation → Plates**—note that live previews show the authored colours, so inspect the exported PDF (where **Check for print** lists actual plates).
 
 ### Pictures' colours
 
-A picture is separated from the colours it was made in. `print.imageColor` says how its pixels are read:
+`print.imageColor` controls how raster pixels are interpreted and separated for press:
 
 ```ts
 interface PrintImageColorConfig {
-  embeddedProfile?: 'use' | 'ignore';                  // A picture's own ICC profile. Default 'ignore'.
-  assignedRgbProfile?: { name: string; fileId: string }; // Read every RGB picture through this .icc instead.
-  grayDotGain?: 'profile' | 'none' | number;           // Greyscale pictures on black. Default 'none'.
-  cmykProfile?: 'convert' | 'keep';                    // A CMYK picture of another press. Default 'keep'.
+  embeddedProfile?: 'use' | 'ignore';                  // Honour embedded ICC profiles (default 'ignore').
+  assignedRgbProfile?: { name: string; fileId: string }; // Override RGB profile with a supplied .icc file.
+  grayDotGain?: 'profile' | 'none' | number;           // Black-plate dot gain compensation (default 'none').
+  cmykProfile?: 'convert' | 'keep';                    // Re-separate foreign CMYK images (default 'keep').
 }
 ```
 
-The defaults keep pictures as earlier versions printed them: every RGB picture read as sRGB (`'ignore'`), greyscale separated like any other picture (`'none'`) and a CMYK picture's values kept (`'keep'`). Each behaviour below is the one its field opts into.
+By default, Postext preserves legacy behaviour: RGB images assume sRGB (`'ignore'`), greyscale separates untouched (`'none'`), and CMYK images keep their existing channel values (`'keep'`). Opt into colour-managed behaviour per field:
 
-- **Its own profile.** A PNG (`iCCP`) or JPEG (`ICC_PROFILE`) that embeds a profile is read through it, so an Adobe RGB or Display P3 photograph separates as it looks instead of as if it were sRGB. An untagged picture, or one tagged sRGB, is read as sRGB, as before. `'ignore'` reads every picture as sRGB.
-- **An assigned profile.** `assignedRgbProfile` names a stored `.icc` every RGB picture is read through, whatever it embeds: for a batch of photographs that lost their profile, say. Its bytes come from `resourceBytes`; when they are missing, the pictures' own profiles are used, with an `imageProfileUnavailable` warning.
-- **Kept for the RIP.** In PDF/X-4 with `convertImages: false`, a picture with a profile other than sRGB is written in its own colours, tagged `ICCBased` with that profile, and the printer's RIP converts it.
-- **Greyscale.** A greyscale picture (a grey PNG or JPEG, or one with a grey profile) prints on black alone, never as a four-colour grey. Its tones, read through its own profile (else as the screen shows them), are matched to the press: `'profile'` through the output profile's black, whose dot gain the condition already includes; a number is the press's dot gain at the 50 % tone, in percent (10–30 typically), which is compensated instead; `'none'` writes the values as they are, as before.
+- **Embedded profiles (`embeddedProfile: 'use'`).** PNG (`iCCP`) and JPEG (`ICC_PROFILE`) files carrying an ICC profile separate from that source space—so Adobe RGB and Display P3 photographs match their screen appearance instead of shifting as sRGB. Untagged or sRGB images continue treating pixels as sRGB.
+- **Assigned RGB profile (`assignedRgbProfile`).** Forces every RGB image to be interpreted through a specific `.icc` file supplied via `resourceBytes`—ideal for batches of untagged photos from a known camera or scan workflow. If the profile bytes are missing, Postext falls back to each image's embedded profile with an `imageProfileUnavailable` warning.
+- **Pass-through for the RIP (`convertImages: false` in PDF/X-4).** Non-sRGB tagged images write directly in their source colour space as `ICCBased` streams, letting the printer's RIP perform the final separation.
+- **Greyscale and dot gain (`grayDotGain`).** Greyscale images (grey PNG/JPEG or grey-profiled files) always print on the black plate alone—never as four-colour grey. Set `'profile'` to match tones through your output profile's black curve (already accounting for press dot gain), pass a numeric dot-gain percentage at 50 % midtone (typically `10`–`30`) for direct compensation, or leave `'none'` to write raw pixel values:
 
 ```ts
 print: {
@@ -536,9 +585,9 @@ print: {
 },
 ```
 
-- **A CMYK picture of another press.** A CMYK picture whose own profile is another printing condition (a photograph separated for SWOP or for newsprint in a book for FOGRA) is separated again for the output's (`cmykProfile: 'convert'`), black alone kept black alone: a TIFF or Photoshop picture from its pixels; a CMYK JPEG, whose pixels are not decoded, is tagged `ICCBased` with its own profile in PDF/X-4 for the RIP to convert, and passed through in PDF/X-1a, which allows no such tag; the preflight warns of it there (`cmykImageForeign`) when the host gives it the picture's profile (`imageProfile`). In PDF/X-4 with `convertImages: false` a TIFF or Photoshop picture is tagged the same way. `'keep'` prints every CMYK picture's values as they are.
+- **Foreign CMYK images (`cmykProfile: 'convert'`).** Re-separates CMYK photographs authored for another press condition (such as SWOP or newsprint placed in a FOGRA job) to your output profile while keeping pure-black elements pure black. TIFF and Photoshop originals convert pixel by pixel; undecoded CMYK JPEGs are tagged `ICCBased` in PDF/X-4 for the RIP to convert, or passed through in PDF/X-1a (which forbids `ICCBased`, raising a `cmykImageForeign` preflight warning when `imageProfile` is supplied). Under PDF/X-4 with `convertImages: false`, TIFF and PSD originals likewise embed tagged `ICCBased`. Setting `'keep'` preserves all CMYK channel values untouched.
 
-**One picture's own settings.** A resource's `printColor` takes the same fields over the book's `print.imageColor`, for that picture alone: one photograph whose profile must be ignored, one read through an assigned profile, one grey picture with another dot gain. In the Sandbox, a picture's card sets whether it is read through its own profile ("Colour in print"), how its greys meet the press ("Greys in print") and a profile assigned to it ("Assigned profile", an `.icc` file); a bundle carries assigned profiles, the book's and a picture's, in its `profiles/` folder. The book's own settings are in Print preparation → Pictures.
+**Per-image overrides.** Any individual resource can override `print.imageColor` with its own `printColor` field—for example, ignoring a broken embedded profile on one archival scan or tweaking dot gain on a single halftone. In the Sandbox, set book defaults under **Print preparation → Pictures** and per-image overrides on each resource card (**Colour in print**, **Greys in print**, and **Assigned profile**); bundles store assigned `.icc` profiles under `profiles/`.
 
 ```ts
 { id: 'archive-photo', kind: 'bitmap', bitmap: { fileId: 'photo.jpg', format: 'jpeg', width: 2400, height: 1600 },
@@ -548,7 +597,7 @@ print: {
 
 ### Colours authored in CMYK
 
-A colour written in CMYK keeps its exact values: `ColorValue.cmyk` (percent) is set as it is in a print render, and `hex` is its screen rendering. A palette entry authored in CMYK covers every colour linked to it.
+Any colour authored with `model: 'cmyk'` writes its exact percentage values (`ColorValue.cmyk`) directly into CMYK and PDF/X output, while `hex` drives screen previews. Defining a palette entry in CMYK propagates those exact separations to every element linked to it:
 
 ```ts
 colorPalette: [
@@ -558,7 +607,9 @@ colorPalette: [
 
 ### Colours that overprint
 
-Any colour can overprint in a print render: `overprint: true` on a `ColorValue` sets everything painted in it (text, rules, boxes, grounds) over what is under it instead of knocking it out. A process colour is written as it separates, under an overprinting graphics state; a spot colour overprints on its ink's plate, even where the same ink in another colour knocks out. A 100 % K black that overprints keeps the black handling: large areas still get rich black (`black.richBlack`). An RGB PDF and the screen ignore it. Set it on the palette entry to make every colour linked to it overprint, its tints included; a linked colour takes the entry's setting, not one of its own. A part's or a section's palette keeps it: text in the part's colour overprints too.
+Set `overprint: true` on any `ColorValue` to print elements using that colour—text, rules, callout boxes, and fills—directly over underlying inks instead of knocking them out. Process colours separate under an overprinting graphics state, while spot colours overprint on their own plate even if another swatch of the same ink knocks out. Overprinting 100 % K black still honours black-handling rules (including `black.richBlack` on large fills). Screen previews and RGB PDFs ignore overprint.
+
+Setting `overprint: true` on a palette entry applies to every linked colour and tint (the palette entry's flag takes precedence over any local flag) and carries through to part and section palettes as well:
 
 ```ts
 colorPalette: [
@@ -566,14 +617,14 @@ colorPalette: [
 ],
 ```
 
-A print render knows a colour by the hex the layout paints, so a colour that overprints never shares its hex with one that knocks out. When they coincide, the one that overprints moves one step (1/255 in one channel), as spot colours do; a part's colour for an entry that overprints moves the same way off any colour of the book that knocks out. A colour that overprints and puts no ink down (paper white, an ink at 0 %) disappears on press: the preflight reports it as critical (`overprintWhite`). A render with more distinct colours than it has codes for (some 25 million) knocks the rest out and warns (`overprintsExhausted`). In the Sandbox, the colour picker's **Overprint in print** switch sets it.
+Because print rendering tracks colours by painted hex, an overprinting colour cannot share a hex with a knock-out colour; any collision automatically shifts the overprinting colour by `1/255` in one channel, just like spot colour disambiguation (including across part palettes). Overprinting a zero-ink colour (paper white or 0 % tint) makes it vanish on press—preflight flags this as critical (`overprintWhite`). Exceeding the distinct overprint colour budget (roughly 25 million) knocks out excess colours and emits `overprintsExhausted`. In the Sandbox, toggle **Overprint in print** directly in the colour picker.
 
 ### Preflight
 
 ```ts
 interface PrintPreflightConfig {
   enabled?: boolean;
-  minImageResolution?: number;       // ppi at the printed size.
+  minImageResolution?: number;       // Minimum ppi at printed size.
   criticalImageResolution?: number;
   minRuleWidth?: Dimension;
   smallTextSize?: Dimension;
@@ -593,18 +644,20 @@ interface PrintPreflightConfig {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Run the checks.</td></tr>
-    <tr><td><code>minImageResolution</code></td><td><code>number</code></td><td><code>300</code></td><td>A placed bitmap under this many pixels per inch at its printed size, crop included, gets a warning: figures, table-cell pictures, design images, comic panels. A bitmap with no resolution of its own prints at `page.dpi` at its natural size, so a page laid out at 150 dpi prints every such picture at 150 ppi; one with a resolution (`bitmap.resolution`, `layout.bitmapResolution`) prints at that resolution at its natural size.</td></tr>
-    <tr><td><code>criticalImageResolution</code></td><td><code>number</code></td><td><code>150</code></td><td>Under this the warning is critical. Never above `minImageResolution`.</td></tr>
-    <tr><td><code>minRuleWidth</code></td><td><code>Dimension</code></td><td><code>0.25pt</code></td><td>Rules, borders, column rules, table rules and comic panel borders thinner than this.</td></tr>
-    <tr><td><code>smallTextSize</code></td><td><code>Dimension</code></td><td><code>9pt</code></td><td>Text under this size set in more than one ink (a process colour, rich black): it blurs when the plates shift. Black text, K only, never counts.</td></tr>
-    <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>Text closer than this to the trim, where the guillotine may cut it.</td></tr>
-    <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>A box or picture that stops this close to the trim without reaching the bleed: run it into the bleed or pull it in.</td></tr>
-    <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Report fonts a placed PDF does not embed (the Sandbox inspects each print master with `inspectPrintMaster`). Postext embeds every font it sets.</td></tr>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Enables automated print preflight checks.</td></tr>
+    <tr><td><code>minImageResolution</code></td><td><code>number</code></td><td><code>300</code></td><td>Warns whenever a placed bitmap (figure, table-cell image, design image, or comic panel) drops below this ppi at its printed, cropped size. Bitmaps without embedded resolution print at <code>page.dpi</code> at natural size (so a 150 dpi layout yields 150 ppi); bitmaps carrying explicit resolution (<code>bitmap.resolution</code> or <code>layout.bitmapResolution</code>) use that value.</td></tr>
+    <tr><td><code>criticalImageResolution</code></td><td><code>number</code></td><td><code>150</code></td><td>Escalates low-resolution warnings to critical below this threshold (clamped to <code>minImageResolution</code>).</td></tr>
+    <tr><td><code>minRuleWidth</code></td><td><code>Dimension</code></td><td><code>0.25pt</code></td><td>Flags hairline rules, borders, column dividers, table rules, and comic panel borders thinner than this width.</td></tr>
+    <tr><td><code>smallTextSize</code></td><td><code>Dimension</code></td><td><code>9pt</code></td><td>Flags small text set in multiple inks (process colours or rich black), which risks registration blur on press. Pure K-only black text never triggers this check.</td></tr>
+    <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>Flags text sitting closer than this distance to the trim edge, where guillotine tolerance could clip it.</td></tr>
+    <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Flags boxes or images ending close to the trim without extending fully into the bleed—either pull them back or push them out to the bleed edge.</td></tr>
+    <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Checks placed PDF print masters for unembedded fonts (the Sandbox runs <code>inspectPrintMaster</code> on every master). Postext always embeds every font it typesets itself.</td></tr>
   </tbody>
 </table>
 
-`preflightDocument(doc, options)` runs the checks on a laid-out document and returns a list of issues, each with a `kind`, a `severity` (`'critical'`, `'warning'` or `'info'`), the book-absolute `pageIndex`, the offending `rect` (page px) and, when the element has one, its source range. The kinds are `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` and `nearTrim`. Without a `transform` a neutral counts one ink and any other colour three, and coverage is not checked; with one, the counts and the coverage are exact. The resolution of a picture is worked out from the pixels its resource declares, or from the file's own when `imageSize(fileId)` gives them (`bitmapInfo` on the bytes, or the decoded image): a declaration more than a pixel away from the file is reported once as `declaredPixelsMismatch`, a warning when it claims more pixels than the file has. `placedImageResolutions(doc, { resources, imageSize })` lists every placed bitmap with its effective ppi, whether the preflight is on or not. The labels of a figure count as text for `smallProcessText`, `inkLimit` and `safeZone`.
+Call `preflightDocument(doc, options)` on any laid-out `VDTDocument` to collect print issues. Each issue reports its `kind`, `severity` (`'critical'`, `'warning'`, or `'info'`), book-absolute `pageIndex`, bounding `rect` (in page px), and Markdown source range when applicable.
+
+Core issue kinds include `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone`, and `nearTrim`. Passing an ICC `transform` computes exact ink counts and total ink coverage (without one, neutrals count as 1 ink, other colours as 3, and ink-limit checks are skipped). Image resolution uses each resource's declared pixel dimensions unless you pass `imageSize(fileId)` (for example via `bitmapInfo` or decoded dimensions)—if declared pixels differ from actual file dimensions by more than 1 px, preflight emits `declaredPixelsMismatch` once (as a warning when the resource overstates pixel count). You can also query effective placed ppi for every bitmap directly with `placedImageResolutions(doc, { resources, imageSize })`, regardless of whether preflight is enabled. Figure labels are evaluated as text for `smallProcessText`, `inkLimit`, and `safeZone`.
 
 ```ts
 import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';
@@ -615,9 +668,9 @@ const transform = outputTransform(parseIccProfile(fogra51Bytes), { intent: print
 const issues = preflightDocument(doc, {
   print,
   transform,
-  resources,                                    // pixel sizes of the bitmaps
-  imageSize: (fileId) => bitmapInfo(bytesOf(fileId)),  // the files' real pixels
-  imageColor: (fileId) => colourOf(fileId),     // 'rgb' | 'cmyk' | 'gray', from the file
+  resources,                                    // declared bitmap dimensions
+  imageSize: (fileId) => bitmapInfo(bytesOf(fileId)),  // actual pixel dimensions from file bytes
+  imageColor: (fileId) => colourOf(fileId),     // 'rgb' | 'cmyk' | 'gray', detected from file
 });
 if (issues.some((i) => i.severity === 'critical')) process.exit(1);
 
@@ -627,4 +680,4 @@ const master = await inspectPrintMaster(masterBytes);
 
 ### Reference implementation
 
-The sandbox's `PdfViewport` component (`packages/postext-sandbox/src/viewport/pdf/PdfViewport.tsx`) wires the pieces above into a live preview with regenerate, download, and print buttons, and is a good starting point for any in-browser PDF integration. It builds the VDT through the shared layout worker (see [Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker)) so clicking *Regenerate* doesn't freeze the UI while the pipeline runs — the main thread only handles `renderToPdf` (which is already fast once the VDT exists).
+For a complete browser reference, inspect the Sandbox's `PdfViewport` component (`packages/postext-sandbox/src/viewport/pdf/PdfViewport.tsx`). It ties together live PDF preview, regeneration, download, and printing—running layout through the shared Web Worker (see [Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker)) so clicking *Regenerate* keeps the interface responsive while `renderToPdf` turns the finished VDT into PDF bytes.

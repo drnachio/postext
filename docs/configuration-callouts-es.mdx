@@ -3,21 +3,26 @@
 export const metadata = {
   title: 'Configuración: recuadros',
   sidebarTitle: 'Recuadros',
-  description: 'Los estilos con nombre de los recuadros :::callout (borde, fondo, franja, título, icono, marcador y pestaña de etiqueta), las formas del recuadro con un radio por esquina, bordes por lado y pestañas unidas, los enunciados numerados, la tipografía dentro del recuadro, los recuadros partidos entre páginas y los diseños dibujados en un recuadro',
+  description: 'Cómo configurar estilos de recuadro para :::callout: fondo, bordes por lado, esquinas independientes, franjas, iconos, marcadores, pestañas unidas, enunciados numerados, tipografía interior, saltos de página y diseños gráficos dentro del recuadro.',
   lang: 'es',
   lastUpdated: '2026-11-10',
   readingTime: '29 min',
   order: 16,
   parent: 'configuration',
-  plainSummary: "Esta página explica los recuadros que separan del texto una nota, un consejo, una advertencia o una lista de objetivos. Das a cada clase de recuadro un nombre y un aspecto: su fondo, su borde, una franja de color, un título y un icono. Un recuadro puede llevar un número, como un teorema o un ejemplo en un libro de texto. Eliges las fuentes que se usan dentro del recuadro. Cuando un recuadro largo continúa en la página siguiente, eliges cómo se marca el corte.",
+  plainSummary: "Esta guía explica cómo diseñar recuadros para destacar notas, consejos, advertencias, teoremas o listas de objetivos fuera del texto principal. A cada tipo de recuadro le das un nombre y defines su aspecto visual: fondo, bordes, franja lateral, título, pestaña o icono. También puedes numerar automáticamente enunciados como teoremas o ejemplos y ajustar su tipografía interior sin tocar el resto del libro. Si un recuadro es largo y se parte entre dos páginas, decides tú cómo avisar al lector de que el contenido continúa.",
 };
 
 # Configuración: recuadros
 
+En cualquier libro técnico, manual o libro de texto hay información que necesita respirar aparte del hilo principal: un aviso importante, un resumen de objetivos, un teorema o una nota al margen. En Postext, el aspecto visual de todos esos bloques vive en la configuración, mientras que en el manuscrito solo indicas qué tipo de recuadro quieres abrir. Así puedes rediseñar todos los avisos de una obra de 400 páginas tocando un único bloque de configuración.
+
+<Illustration name="CalloutAnatomy" data='{"title":"Partes de un recuadro y estilos rápidos en línea","desc":"Un recuadro combina filete lateral, pestaña de título y cuerpo; además existen estilos para chips, tramos de carácter y bloques de párrafo.","caption":"Anatomía visual de un recuadro junto a los estilos reutilizables de chip, carácter y párrafo.","calloutTitle":"Anatomía de un recuadro (:::callout)","accentBar":"Filete y color del tipo","headerTab":"Pestaña / Título","bodyCopy":"Contenido con Markdown completo","inlineTitle":"Otros estilos reutilizables","chipLabel":"Etiquetas, teclas y conceptos","spanLabel":"Color, versalitas o resaltado","paraStyleLabel":"Bibliografías, glosarios o notas"}' />
 
 ## Estilos de recuadro
 
-La propiedad `calloutStyles` declara los estilos de recuadro con nombre que el documento aplica mediante un contenedor `:::callout{type="…"}`: notas, consejos, advertencias, objetivos de aprendizaje o cualquier contenido separado del texto corrido en un recuadro coloreado o con borde. Por defecto se incluye un estilo neutro, `note` (fondo gris claro, sin borde, sin franja, sin icono, sin título), de modo que `:::callout` funciona sin configuración alguna; declarar `calloutStyles` sustituye esa lista por defecto.
+La propiedad `calloutStyles` define los estilos con nombre que luego aplicas en el documento con el contenedor `:::callout{type="…"}`. Sirven para notas, advertencias, objetivos de aprendizaje, demostraciones o cualquier bloque que quieras diferenciar mediante fondo, borde, franja o pestaña.
+
+Si no configuras nada, Postext ya trae un estilo neutro llamado `note` (fondo gris claro, sin borde, franja, icono ni título), así que `:::callout` funciona desde el primer momento. Ten en cuenta que, en cuanto declaras tu propia lista `calloutStyles`, sustituyes ese estilo predeterminado por los que tú definas.
 
 ```ts
 const config: PostextConfig = {
@@ -69,242 +74,242 @@ El cristal sigue caliente una hora después de apagar la llama.
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Id que elige <code>:::callout&#123;type="…"&#125;</code>. Un bloque sin <code>type</code> o con un <code>type</code> desconocido usa el primer estilo configurado (el Sandbox avisa de los tipos desconocidos).</td>
+      <td>Identificador que eliges con <code>:::callout&#123;type="…"&#125;</code>. Si un bloque omite <code>type</code> o usa uno inexistente, hereda el primer estilo de la lista (el Sandbox avisa cuando detecta un tipo desconocido).</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nombre legible (solo para las interfaces de edición).</td>
+      <td>Nombre legible que solo se muestra en las interfaces de edición.</td>
     </tr>
     <tr>
       <td><code>extends</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>El id de otro estilo en el que se basa este: todo campo que no fija lo toma de ese estilo. Consulta <a href="#estilos-basados-en-otro">Estilos basados en otro</a>.</td>
+      <td>Identificador de otro estilo del que heredar configuración: cualquier campo que no definas aquí se toma de ese estilo base. Consulta <a href="#estilos-basados-en-otro">Estilos basados en otro</a>.</td>
     </tr>
     <tr>
       <td><code>title</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Texto de título por defecto; vacío significa sin título. El atributo <code>title</code> de cada bloque lo sustituye.</td>
+      <td>Título predeterminado del recuadro; si queda vacío, no se imprime título. Puedes sustituirlo en cada bloque con el atributo <code>title</code>.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page' | 'side'</code></td>
       <td><code>'column'</code></td>
-      <td>Extensión horizontal: la columna, el ancho completo del área de contenido o la columna lateral solo para flotantes de una disposición de columna y media (<code>layout.sideColumnRole: 'floats'</code>); en ese caso, el recuadro sale del flujo y se apila en esa columna junto al texto que interrumpe. Cada bloque puede cambiarlo con el atributo <code>span</code>. En disposiciones multicolumna un recuadro <code>'page'</code> se convierte en un <em>bloque a ancho de página</em>: divide la página en bandas de columnas y ocupa su propia columna a todo el ancho (véase la sección del contenedor, más abajo). Un recuadro lateral que no cabe en la columna lateral de su página ocupa la de la página siguiente; si antes termina el capítulo (o el documento), cada recuadro que sigue esperando se compone en la columna lateral de una página posterior al texto, en el orden en que están escritos, y la compilación da un aviso (<code>afterText</code>; hasta postext 1.24 los recuadros posteriores a la primera de esas páginas se perdían).</td>
+      <td>Anchura horizontal del recuadro: la de su columna, todo el ancho del área de contenido o la columna lateral reservada a flotantes en una maquetación de columna y media (<code>layout.sideColumnRole: 'floats'</code>). En ese último caso, el recuadro sale del flujo principal y se apila en el lateral junto al pasaje correspondiente. Puedes cambiarlo por instancia con el atributo <code>span</code>. En maquetaciones multicolumna, <code>'page'</code> convierte el recuadro en un <em>bloque a ancho de página</em> que divide la página en bandas de columnas y ocupa su propia franja completa (más detalles en la sección del contenedor). Si un recuadro lateral no cabe en su página, pasa a la columna lateral de la siguiente; si antes acaba el capítulo (o el documento), los recuadros pendientes se colocan en orden en la columna lateral de páginas posteriores al texto y la compilación emite el aviso <code>afterText</code> (hasta postext 1.24 se perdían los que pasaban de la primera de esas páginas).</td>
     </tr>
     <tr>
       <td><code>columns</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Cuántas columnas contiguas ocupa un recuadro flotante (<code>placement</code> <code>'auto'</code>, <code>'top'</code> o <code>'bottom'</code>, con <code>span: 'column'</code>), como hace <code>placement.columns</code> con una figura: el recuadro de una noticia sobre tres de las cinco columnas de un periódico. Tantas columnas como tiene la página, o más, lo convierten en un recuadro a todo el ancho. Un recuadro compuesto en el flujo (<code>'here'</code>) se queda en su columna. Se puede sobrescribir en cada instancia con el atributo <code>columns</code>. Desde postext 1.18.</td>
+      <td>Número de columnas contiguas que abarca un recuadro flotante (<code>placement</code> en <code>'auto'</code>, <code>'top'</code> o <code>'bottom'</code> con <code>span: 'column'</code>), igual que <code>placement.columns</code> en las figuras: por ejemplo, un recuadro de prensa sobre tres de las cinco columnas de un periódico. Si indicas tantas columnas como tiene la página —o más—, ocupa todo el ancho. Los recuadros que fluyen en línea (<code>'here'</code>) se quedan siempre en su columna. Sobrescribible por bloque con el atributo <code>columns</code>. Desde postext 1.18.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'here' | 'auto' | 'top' | 'bottom' | 'fixed'</code></td>
       <td><code>'here'</code></td>
-      <td>Dónde va el recuadro. <code>'here'</code> lo deja en línea, dentro del flujo; <code>'top'</code> / <code>'bottom'</code> lo hacen <strong>flotar</strong> como un recurso (<code>'auto'</code> toma la primera banda que quede libre, en la cabeza o en el pie): sale del flujo donde aparece y ocupa la primera banda libre en ese punto o después (el pie de la página actual, o la cabeza o el pie de la siguiente página que abre el flujo), y el texto que lo sigue rellena la página a su alrededor; <code>'fixed'</code> lo ancla a coordenadas de página mediante <code>fixed</code>, fuera del flujo de columnas. Los detalles están en la sección del contenedor. Cada bloque puede cambiarlo con el atributo <code>placement</code>.</td>
+      <td>Posición del recuadro en la página. <code>'here'</code> lo mantiene en línea dentro del flujo; <code>'top'</code> y <code>'bottom'</code> lo hacen <strong>flotar</strong> igual que una figura (<code>'auto'</code> elige la primera banda libre arriba o abajo), saliendo del punto donde aparece para ocupar el pie de la página actual o la cabeza/pie de la siguiente mientras el texto posterior rellena el hueco; <code>'fixed'</code> lo ancla a coordenadas exactas de la página mediante <code>fixed</code>, fuera del flujo de columnas. Consulta la sección del contenedor para los detalles. Sobrescribible por bloque con el atributo <code>placement</code>.</td>
     </tr>
     <tr>
       <td><code>sideAtColumnEnd</code></td>
       <td><code>'before' | 'after'</code></td>
       <td><code>'before'</code></td>
-      <td>Dónde se coloca un recuadro lateral (<code>span: 'side'</code>) cuando el texto que sigue a su bloque no continúa en la misma columna: la columna ya no tiene sitio para él, o las reglas de corte lo llevan más allá (un párrafo que las reglas de viudas y huérfanas mueven entero, un encabezado que va con su texto). <code>'before'</code> lo deja donde está escrito, en esa página, junto al texto anterior, y lo sube desde el pie de la columna si no cabe debajo: el sitio de una glosa escrita después del pasaje que explica. <code>'after'</code> lo pone a la altura de la primera línea del texto que sigue al bloque, en la columna lateral de la página donde continúa ese texto: el sitio de un número de línea o de un ladillo escrito antes de su línea. Cuando el texto continúa en la misma columna, con los dos valores el recuadro queda donde está escrito. Un recuadro al que no sigue nada en su capítulo se queda con el texto anterior en los dos casos, y los recuadros laterales escritos uno tras otro conservan su orden. Hasta postext 1.4 todos los recuadros laterales se comportaban como <code>'before'</code>, que sigue siendo el valor por defecto: un estilo para glosas mantiene sus recuadros en la página del pasaje que explican.</td>
+      <td>Controla dónde aterriza un recuadro lateral (<code>span: 'side'</code>) cuando el texto posterior salta a la columna o página siguiente (porque se agotó el espacio o por reglas de viudas, huérfanas o encabezados inseparables). Con <code>'before'</code> permanece en la página donde está escrito, junto al texto anterior, subiendo desde el pie si hace falta: ideal para una glosa colocada tras el pasaje que comenta. Con <code>'after'</code> acompaña a la primera línea del texto que le sigue, en la columna lateral de la página siguiente: ideal para un ladillo o número de línea escrito justo antes de su referencia. Si el texto continúa en la misma columna, ambos valores se comportan igual. Un recuadro al final absoluto del capítulo siempre se queda con el texto previo, y varios recuadros laterales seguidos mantienen su orden. Hasta postext 1.4 todos se comportaban como <code>'before'</code>, que sigue siendo el valor por defecto.</td>
     </tr>
     <tr>
       <td><code>fixed</code></td>
       <td><code>{'{ anchor?, offset? }'}</code></td>
       <td><code>{'{ anchor: { to: \'container\', edge: \'bottom-left\' } }'}</code></td>
-      <td>Posición de un recuadro <code>'fixed'</code>: un <code>ElementAnchor</code> (<code>to</code>: <code>'container'</code> = el área de contenido de la página, reflejada en las páginas pares; <code>'page'</code> = la caja de corte; <code>'bleed'</code> = la caja de sangrado; <code>edge</code>: uno de los nueve bordes del contenedor) más un <code>offset</code> opcional (dimensiones <code>x</code> / <code>y</code>).</td>
+      <td>Coordenadas de un recuadro con <code>placement: 'fixed'</code>: un <code>ElementAnchor</code> (<code>to</code>: <code>'container'</code> es el área de contenido, reflejada en páginas pares; <code>'page'</code> es la caja de corte; <code>'bleed'</code> es la caja de sangrado; <code>edge</code> es uno de los nueve puntos de anclaje) más un <code>offset</code> opcional con dimensiones <code>x</code> e <code>y</code>.</td>
     </tr>
     <tr>
       <td><code>floatBarrier</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Convierte el recuadro en una barrera de flotantes: toda figura o tabla citada antes se coloca antes que él (en los huecos libres de la página o, si no, en páginas que se abren antes del recuadro), de modo que ningún flotante sale más allá del recuadro que cierra el capítulo (normalmente, un resumen de «ideas clave»). Las aperturas de capítulo, los <code>:::part</code> y el final del documento son siempre barreras.</td>
+      <td>Convierte el recuadro en una barrera de flotantes: obliga a colocar antes que él cualquier figura o tabla referenciada previamente (en los huecos libres o abriendo páginas intermedias). Así evitas que una figura se cuele después de un recuadro de cierre de capítulo, como un resumen de «ideas clave». Las aperturas de capítulo, los <code>:::part</code> y el final del documento actúan siempre como barreras.</td>
     </tr>
     <tr>
-      <td colSpan="4">Un recuadro <code>span: 'page'</code> en una página a varias columnas corta la banda bajo el texto que la precede; una figura a todo el ancho referenciada antes toma ese corte primero: el texto se nivela, la figura queda justo donde terminó y el recuadro sigue debajo (o pasa a la página siguiente cuando ya no cabe). Una figura demasiado alta para seguir al texto nivelado abre la página siguiente, con el recuadro tras ella, y la banda que deja sigue terminando nivelada. Un recuadro divisible (<code>keepTogether: false</code>) se abre bajo el texto y la figura con los elementos que caben, y el resto continúa en la página siguiente.</td>
+      <td colSpan="4">En una página multicolumna, un recuadro con <code>span: 'page'</code> corta la banda de texto anterior; si había una figura a todo el ancho pendiente, esa figura entra primero: el texto se nivela, se coloca la figura y el recuadro aparece debajo (o salta a la página siguiente si ya no cabe). Si la figura tampoco cabe tras el texto nivelado, abre la página siguiente seguida del recuadro y la banda anterior queda nivelada. Cuando el recuadro puede dividirse (<code>keepTogether: false</code>), empieza debajo del texto y la figura con los bloques que quepan, y continúa en la página siguiente.</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>'fill' | 'auto'</code></td>
       <td><code>'fill'</code></td>
-      <td><code>'fill'</code> ocupa todo el ancho disponible; <code>'auto'</code> se ajusta al título (uso como etiqueta) e ignora los hijos.</td>
+      <td><code>'fill'</code> aprovecha todo el ancho disponible; <code>'auto'</code> ciñe el recuadro exactamente al ancho de su título (útil para usarlo como etiqueta) e ignora el contenido interior.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>Relleno del recuadro.</td>
+      <td>Activa y define el color de fondo del recuadro.</td>
     </tr>
     <tr>
       <td><code>border</code></td>
       <td><code>&#123; enabled, color, width, sides &#125;</code></td>
       <td><code>false</code>, <code>#cccccc</code>, <code>0.5pt</code></td>
-      <td>Contorno del recuadro, trazado por dentro de su borde, como el de un elemento de caja (véase <a href="/es/docs/configuration-headers-footers#elementos-de-caja">Elementos de caja</a>). Desde postext 1.48, <code>sides</code> da a cada lado (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>) su propio <code>&#123; enabled?, color?, width? &#125;</code> por encima de los valores del borde completo: un filete solo sobre el recuadro, un pie más grueso (véase <a href="#esquinas-lados-y-pestañas-unidas">Esquinas, lados y pestañas unidas</a>).</td>
+      <td>Borde trazado hacia el interior del recuadro, igual que en un elemento de caja (véase <a href="/es/docs/configuration-headers-footers#elementos-de-caja">Elementos de caja</a>). Desde postext 1.48, <code>sides</code> permite configurar cada lado (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>) por separado con <code>&#123; enabled?, color?, width? &#125;</code> por encima del borde general: por ejemplo, un filete solo arriba o un pie más grueso (véase <a href="#esquinas-lados-y-pestañas-unidas">Esquinas, lados y pestañas unidas</a>).</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension | &#123; topLeft?, topRight?, bottomRight?, bottomLeft? &#125;</code></td>
       <td><code>0</code></td>
-      <td>Radio de las esquinas del fondo / borde (limitado a la mitad del ancho y del alto del recuadro). La franja lo sigue: en un recuadro redondeado se recorta al marco redondeado, como CSS recorta un <code>border-left</code> a <code>border-radius</code>. La pestaña <code>label</code> conserva las esquinas rectas, salvo que esté unida al recuadro. Desde postext 1.48 admite un radio por esquina, y la esquina que no aparece en el objeto queda en ángulo recto: un recuadro redondeado solo en sus dos esquinas superiores.</td>
+      <td>Radio de redondeo del fondo y del borde (limitado como máximo a la mitad del ancho y del alto). La franja se adapta a esta curva y se recorta al marco redondeado, igual que un <code>border-left</code> en CSS. La pestaña <code>label</code> mantiene esquinas rectas salvo que esté unida al recuadro. Desde postext 1.48 puedes dar un radio distinto a cada esquina y dejar en ángulo recto las que omitas (por ejemplo, redondear solo las dos superiores).</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
       <td><code>0.75em</code> cada uno</td>
-      <td>Margen interior entre el borde del recuadro y su contenido. Los valores en <code>em</code> son relativos al cuerpo del texto del recuadro.</td>
+      <td>Margen interior entre el borde del recuadro y su contenido. Las medidas en <code>em</code> se calculan sobre el tamaño de fuente del texto del recuadro.</td>
     </tr>
     <tr>
       <td><code>stripe</code></td>
       <td><code>&#123; enabled, side, width, color &#125;</code></td>
       <td><code>false</code>, <code>'left'</code>, <code>1.5em</code>, color principal</td>
-      <td>Franja sólida a lo largo de un lado. Una franja <code>'left'</code> / <code>'right'</code> estrecha el contenido; una franja <code>'top'</code> lo desplaza hacia abajo. <code>'left'</code> y <code>'right'</code> son lados del flujo del texto (en un libro de derecha a izquierda, <code>'left'</code> es el lado derecho de la página); <code>'start'</code> y <code>'end'</code> siguen la dirección del propio recuadro, de modo que un <code>:::callout&#123;dir=ltr&#125;</code> en un libro árabe pone a su izquierda una franja <code>'start'</code>. En un recuadro con <code>borderRadius</code> sus esquinas exteriores se redondean con las del marco (hasta postext 1.4 quedaban rectas y asomaban por fuera del redondeo).</td>
+      <td>Franja de color sólido pegada a un lado del recuadro. Una franja <code>'left'</code> o <code>'right'</code> estrecha el espacio interior; una franja <code>'top'</code> empuja el contenido hacia abajo. <code>'left'</code> y <code>'right'</code> siguen la dirección del documento (en un libro de derecha a izquierda, <code>'left'</code> cae en el margen derecho); <code>'start'</code> y <code>'end'</code> siguen la dirección del propio recuadro, de modo que un <code>:::callout&#123;dir=ltr&#125;</code> en un libro árabe sitúa su franja <code>'start'</code> a la izquierda. Si el recuadro tiene <code>borderRadius</code>, las esquinas exteriores de la franja se redondean con el marco (hasta postext 1.4 sobresalían rectas).</td>
     </tr>
     <tr>
       <td><code>icon</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, width, color, align, position, cornerSide, shape, strokeWidth, tint &#125;</code></td>
       <td><code>'none'</code>, fuente de encabezados, <code>400</code>, <code>1.5em</code>, color principal, <code>'top'</code>, <code>'inline'</code>, <code>'right'</code></td>
-      <td>Un glifo de texto (<code>kind: 'glyph'</code>) o un recurso de mapa de bits o SVG (<code>kind: 'resource'</code> + <code>resourceId</code>) junto al contenido. Con franja lateral el icono se centra sobre la franja; si no, reserva su propia columna (<code>size</code> + <code>titleStyle.gap</code>). <code>align: 'center'</code> lo centra verticalmente sobre el contenido. Una imagen de recurso se ajusta dentro del cuadrado conservando su proporción; un icono más alto que el contenido agranda el recuadro para contenerlo (y, con <code>align: 'center'</code>, centra el contenido sobre él). Con <code>width</code> la imagen se ajusta a una caja de <code>width</code> × <code>size</code> (una tira ancha de iconos). <code>position: 'corner'</code> cuelga el icono de una esquina superior como una insignia, medio fuera del borde y sin ocupar sitio en el contenido; un icono ancho (<code>width</code>) se centra en la esquina según el ancho con que se dibuja, y en la esquina izquierda el título empieza pasada su mitad interior (hasta postext 1.4 se colocaba según su alto, de modo que una tira ancha sobresalía del recuadro y tapaba el título); <code>cornerSide</code> elige la esquina: <code>'right'</code> / <code>'left'</code>; <code>'outer'</code> / <code>'inner'</code>, que siguen la paridad de la página con márgenes simétricos (exterior = derecha en una página impar, izquierda en una par), o <code>'start'</code> / <code>'end'</code>, que siguen la dirección del propio recuadro, como los de la franja. Desde postext 1.52, <code>kind: 'shape'</code> dibuja el icono: un <code>shape: 'ring'</code> (anillo, por defecto) o <code>'dot'</code> (punto) de <code>size</code> de diámetro en <code>color</code>, con la línea del anillo de <code>strokeWidth</code> (un octavo de <code>size</code> por defecto), sin fuente ni imagen e igual en todas las salidas. <code>tint</code> pinta una imagen de recurso en un solo color: <code>true</code> en <code>color</code>, o un color propio (un color de la paleta sigue a la paleta), así una sola imagen de anillo sirve para todos los colores de un libro. Un icono no necesita etiqueta ni título: un recuadro con <code>icon</code> y sin <code>label</code> lo muestra en su columna o, con <code>position: 'corner'</code>, como distintivo en su esquina.</td>
+      <td>Muestra un carácter tipográfico (<code>kind: 'glyph'</code>), una imagen raster o SVG (<code>kind: 'resource'</code> + <code>resourceId</code>) o una forma geométrica junto al contenido. Si hay franja lateral, el icono se centra sobre ella; si no, reserva su propia columna (<code>size</code> + <code>titleStyle.gap</code>). Con <code>align: 'center'</code> se centra verticalmente respecto al contenido. Las imágenes respetan su proporción dentro del cuadrado, y si el icono supera en altura al texto, el recuadro crece para alojarlo (centrando el texto si <code>align: 'center'</code>). Con <code>width</code> la imagen se encaja en un rectángulo de <code>width</code> × <code>size</code> (útil para tiras anchas de iconos). Con <code>position: 'corner'</code> el icono se cuelga en una esquina superior como insignia, medio fuera del borde y sin robar espacio al cuerpo; los iconos anchos (<code>width</code>) se centran según su anchura real y, si van en la esquina izquierda, el título arranca pasada su mitad interior (hasta postext 1.4 se calculaba por su altura y podía tapar el título). <code>cornerSide</code> elige la esquina: <code>'right'</code> / <code>'left'</code>; <code>'outer'</code> / <code>'inner'</code> (que alternan según la paridad de página con márgenes simétricos: exterior = derecha en impar, izquierda en par); o <code>'start'</code> / <code>'end'</code> (según la dirección del recuadro). Desde postext 1.52, <code>kind: 'shape'</code> dibuja directamente un anillo (<code>shape: 'ring'</code>, por defecto) o un punto (<code>'dot'</code>) de diámetro <code>size</code> y color <code>color</code>, con trazo <code>strokeWidth</code> (1/8 de <code>size</code> por defecto), sin depender de fuentes ni imágenes. Con <code>tint</code> tiñes un recurso de imagen con un solo color: <code>true</code> usa <code>color</code>, o puedes pasar un color específico (incluso de la paleta) para reutilizar una misma silueta en todo el libro. Un icono no exige título ni pestaña: funciona perfectamente por sí solo.</td>
     </tr>
     <tr>
       <td><code>marker</code></td>
       <td><code>&#123; kind, glyph, resourceId, fontFamily, fontWeight, size, color, align, gap, rule, shape, strokeWidth, tint &#125;</code></td>
       <td><code>'none'</code>, fuente de encabezados, <code>400</code>, <code>1.5em</code>, color principal, <code>'center'</code>, <code>0.5em</code>, filete desactivado (<code>0.5pt</code>, color principal, longitud <code>0</code>)</td>
-      <td>Un segundo icono dibujado <em>fuera</em> del recuadro, en una columna a su izquierda, con un <code>rule</code> (filete vertical) opcional entre él y el recuadro: la mano de «toca aquí» junto a un distintivo de autoevaluación. El marco pasa a ser <code>[marker][rule][gap][box]</code> y mide lo que el más alto de los tres; <code>align</code> los centra entre sí o los alinea arriba. <code>rule.length</code> es un mínimo: el filete abarca siempre al menos la altura del recuadro. El marcador admite <code>kind: 'shape'</code>, <code>shape</code>, <code>strokeWidth</code> y <code>tint</code> como el icono.</td>
+      <td>Añade un segundo icono <em>fuera</em> del recuadro, en una columna a su izquierda, con un filete vertical opcional (<code>rule</code>) separándolo de la caja —por ejemplo, una mano señalando un bloque de autoevaluación—. El conjunto adopta la estructura <code>[marker][rule][gap][box]</code> y su altura es la del elemento más alto; <code>align</code> los alinea arriba o los centra entre sí. <code>rule.length</code> actúa como mínimo: el filete cubre siempre al menos toda la altura del recuadro. Admite <code>kind: 'shape'</code>, <code>shape</code>, <code>strokeWidth</code> y <code>tint</code> igual que <code>icon</code>.</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, italic, color, textTransform, gap, letterSpacing, indent, lineHeight &#125;</code></td>
       <td>fuente de encabezados, tamaño del cuerpo, <code>700</code>, <code>false</code>, color principal, <code>'none'</code>, <code>0.5em</code>, <code>0</code>, <code>0</code>, <code>1.2em</code></td>
-      <td>Tipografía del título. <code>gap</code> es el espacio entre el título y el primer hijo (y el hueco de la columna del icono). <code>lineHeight</code> es el interlineado de las líneas del título, y <code>em</code> cuenta el tamaño del propio título; la línea base queda a 0,8 de él dentro de cada línea, como en el texto corrido, así que un título con el interlineado del texto (<code>lineHeight: 12pt</code> sobre una rejilla de 12 pt) deja el recuadro en un número entero de líneas y su título en la rejilla, mientras que el 1,2 em por defecto añade una fracción de línea a cada recuadro. <code>textTransform: 'uppercase'</code> conserva la longitud del texto. <code>letterSpacing</code> fija el espaciado entre letras del título (<code>letterSpacing</code> en canvas, <code>Tc</code> en PDF); <code>indent</code> lo desplaza a la derecha del borde interior del recuadro. Una insignia de esquina que cuelga del lado del título (la esquina izquierda) reserva antes su propio sitio (su mitad interior más <code>gap</code>), de modo que el título no la toca en ninguna página; <code>indent</code> solo añade a partir de ahí. Un <code>letterSpacing</code> negativo aprieta el título, y el recuadro lo mide así; un título en una escritura con enlaces (el árabe) se compone sin espaciado.</td>
+      <td>Controla la tipografía del título. <code>gap</code> es la separación entre el título y el primer bloque interior (y también la de la columna del icono). <code>lineHeight</code> fija el interlineado del título en relación con su propio cuerpo si usas <code>em</code>; la línea base cae al 80 % de esa altura, igual que en el texto corrido. Si le das el mismo interlineado que la rejilla del documento (por ejemplo, <code>lineHeight: 12pt</code> en una rejilla de 12 pt), el título se asienta exacto en la rejilla en lugar de sumar una fracción con el <code>1.2em</code> por defecto. <code>textTransform: 'uppercase'</code> pasa a mayúsculas conservando la longitud del texto. <code>letterSpacing</code> ajusta el espaciado entre caracteres (<code>letterSpacing</code> en canvas, <code>Tc</code> en PDF; un valor negativo aprieta el texto y afecta a la medición, mientras que las escrituras ligadas como el árabe lo ignoran). <code>indent</code> desplaza el título hacia la derecha desde el borde interior; si hay una insignia en la esquina izquierda, esta reserva antes su mitad interior más <code>gap</code> para que el título nunca choque con ella, y <code>indent</code> se suma a partir de ahí.</td>
     </tr>
     <tr>
       <td><code>body</code></td>
       <td><code>&#123; fontFamily, fontSize, lineHeight, color, boldColor, italicColor, fontWeight, boldFontWeight, italic, smallCaps, letterSpacing, textAlign, hyphenation, paragraphSpacing, firstLineIndent, hangingIndent, tabStops, tabInterval &#125;</code></td>
       <td>hereda de <code>bodyText</code>; <code>italic</code> / <code>smallCaps</code> <code>false</code></td>
-      <td>Tipografía de los párrafos y elementos de lista dentro del recuadro. Cada campo que no se indica hereda del texto base; <code>italicColor</code> fija el color de las cursivas (una cita destacada en cursiva con el color del recuadro). <code>fontWeight</code> / <code>boldFontWeight</code> fijan el peso de los tramos normales y en negrita; <code>italic</code> compone el recuadro en cursiva, con los tramos <code>*…*</code> en redonda; <code>smallCaps</code>, en versalitas; <code>tabStops</code> y <code>tabInterval</code> sustituyen a los del texto base dentro del recuadro (véase <a href="/es/docs/configuration-text#tabulaciones">Tabulaciones</a>). Consulta en <a href="#tipografía-dentro-de-un-recuadro">Tipografía dentro de un recuadro</a> qué más toma el texto del recuadro. Desde postext 1.42, <code>letterSpacing</code> fija el espaciado entre letras de los párrafos y los elementos de lista del recuadro. En <code>em</code> se calcula sobre el cuerpo del texto, y un valor negativo lo aprieta. Cuenta al medir las líneas, de modo que un recuadro apretado un pequeño porcentaje corta las líneas donde las corta el original; un párrafo dentro de un bloque <code>:::paragraphs</code> conserva el espaciado de su propio estilo. Un marco con este estilo lo recibe también. Desde postext 1.71, <code>hangingIndent</code> aplica sangría francesa a los párrafos del recuadro (véase <a href="#tipografía-dentro-de-un-recuadro">Tipografía dentro de un recuadro</a>): una longitud lleva las líneas siguientes a esa distancia, como el <code>hangingIndent</code> de un estilo de párrafo, y <code>true</code> lee <code>firstLineIndent</code> como la sangría de todas las líneas menos la primera, igual que <code>bodyText.hangingIndent</code>.</td>
+      <td>Define la tipografía de párrafos y listas dentro del recuadro; todo lo que omitas se hereda del texto base. <code>italicColor</code> permite teñir las cursivas (útil para citas destacadas); <code>fontWeight</code> y <code>boldFontWeight</code> ajustan los pesos normal y negrita; <code>italic</code> compone todo el recuadro en cursiva (y los tramos <code>*…*</code> vuelven a redonda); <code>smallCaps</code> aplica versalitas; <code>tabStops</code> y <code>tabInterval</code> reemplazan los del texto base dentro del recuadro (véase <a href="/es/docs/configuration-text#tabulaciones">Tabulaciones</a>). Consulta <a href="#tipografía-dentro-de-un-recuadro">Tipografía dentro de un recuadro</a> para ver qué hereda cada elemento. Desde postext 1.42, <code>letterSpacing</code> ajusta el interletrado de párrafos y listas (en <code>em</code> sobre el cuerpo del recuadro; valores negativos aprietan y alteran los saltos de línea, también en marcos que usen este estilo; los bloques <code>:::paragraphs</code> mantienen el suyo propio). Desde postext 1.71, <code>hangingIndent</code> aplica sangría francesa: una longitud desplaza todas las líneas salvo la primera, y <code>true</code> reutiliza <code>firstLineIndent</code> con ese fin, igual que <code>bodyText.hangingIndent</code>.</td>
     </tr>
     <tr>
       <td><code>lists</code></td>
       <td><code>&#123; bulletChar, color, indent, gap, itemSpacing, bulletFontSize, bulletFontWeight, bulletFontFamily, marginTop, marginBottom &#125;</code></td>
       <td>hereda de <code>unorderedLists</code></td>
-      <td>Tipografía de las listas dentro del recuadro (<code>color</code>, <code>indent</code>, <code>gap</code> e <code>itemSpacing</code> se aplican también a las listas ordenadas). <code>bulletFontSize</code> / <code>bulletFontWeight</code> componen la viñeta en la fuente del texto del recuadro a ese tamaño y peso (una viñeta gruesa de color). <code>bulletFontFamily</code> compone las viñetas en una fuente propia, por ejemplo una de símbolos. Sin valor, una lista con fuente propia (<code>unorderedLists.fontFamily</code> o el <code>fontFamily</code> de un nivel) la conserva también para sus viñetas dentro del recuadro. <code>marginTop</code> / <code>marginBottom</code> fijan el espacio antes y después de las listas del recuadro, también las ordenadas; sin valor, rigen los márgenes de lista del documento.</td>
+      <td>Personaliza las listas dentro del recuadro (<code>color</code>, <code>indent</code>, <code>gap</code> e <code>itemSpacing</code> también afectan a las listas numeradas). <code>bulletFontSize</code> y <code>bulletFontWeight</code> ajustan el tamaño y peso de la viñeta usando la fuente del cuerpo del recuadro; <code>bulletFontFamily</code> permite asignarle una fuente distinta, como una de símbolos (si se omite, se respeta la fuente propia configurada en <code>unorderedLists.fontFamily</code> o por nivel). <code>marginTop</code> y <code>marginBottom</code> fijan el espacio antes y después de cualquier lista dentro del recuadro; si no se indican, rigen los márgenes generales del documento.</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>&#123; fontFamily, fontSize, fontWeight, color, background, position, height, paddingX, offset, inset, icon, rule, joined, fillet, borderRadius, ownBackground &#125;</code></td>
       <td>sin definir (sin pestaña)</td>
-      <td>Una pestaña sobre el borde superior del recuadro que imprime el atributo <code>label</code> del bloque: el número de un recuadro numerado («RECUADRO 1-1»). Se pega a la esquina <code>position</code> (<code>'top-right'</code> / <code>'top-left'</code>, o <code>'top-start'</code> / <code>'top-end'</code> en la dirección del propio recuadro, como <code>'start'</code> / <code>'end'</code> en la franja) con un retranqueo <code>inset</code>, sobresale <code>offset</code> por encima del borde (ese espacio forma parte del bloque, además de <code>marginTop</code>, y se conserva también en cabeza de columna), mide <code>height</code> de alto con <code>paddingX</code> a cada lado del texto, y puede llevar un recurso <code>icon</code> a su lado (<code>&#123; resourceId, width, gap &#125;</code>, hacia el interior) y un filete <code>rule</code> (<code>&#123; enabled, color, width &#125;</code>) a lo largo del borde superior desde la esquina opuesta hasta ella. Por defecto: fuente de encabezados, cuerpo del texto base, <code>700</code>, blanco sobre el color principal, <code>1.4em</code> de alto, <code>0.6em</code> de relleno, sin desplazamiento ni retranqueo, y una imagen de <code>1em</code> de ancho a <code>0.3em</code> del texto. La pestaña es una forma propia apoyada en el marco, así que conserva las esquinas rectas sea cual sea el <code>borderRadius</code> del recuadro; con <code>joined: true</code> (desde postext 1.48), en cambio, la pestaña y el recuadro forman un solo contorno, y <code>fillet</code> redondea las esquinas interiores donde se encuentran. Las posiciones <code>bottom-right</code>, <code>bottom-left</code>, <code>bottom-start</code> y <code>bottom-end</code> (desde postext 1.48) cuelgan la pestaña del pie del recuadro, con su <code>rule</code> a lo largo del pie. Desde postext 1.48 el icono también puede ser un carácter de una fuente, <code>icon.kind: 'glyph'</code> (véase <a href="#un-glifo-en-la-pestaña">Un glifo en la pestaña</a>). Desde postext 1.42, <code>icon.placement: 'inside'</code> coloca la imagen dentro de la pestaña, al principio y antes de las palabras (en el extremo derecho en un recuadro compuesto de derecha a izquierda), a <code>gap</code> de ellas: la pestaña mide lo que la imagen, el espacio, las palabras y el relleno, y la imagen, ajustada a <code>icon.width</code> y a la altura de la pestaña, queda centrada en ella. La imagen conserva sus colores, así que un anillo blanco sobre una pestaña de color y uno de color sobre una blanca son dos recursos, uno en cada estilo. <code>'beside'</code>, el valor predeterminado, coloca la imagen fuera del borde de la pestaña. Desde postext 1.43, <code>icon.tint: true</code> pinta la imagen con el <code>color</code> de la pestaña en lugar de con sus propios colores: solo se pinta su silueta, en el color de las palabras, así que un mismo anillo sirve para todos los tonos de un libro. Una imagen sin transparencia se convierte en un rectángulo liso. En el PDF un SVG conserva sus bordes y un mapa de bits se recorta por donde es medio transparente; el original de imprenta (<code>svg.pdfFileId</code>) no se usa, porque una página PDF no se puede recolorear. Desde postext 1.52 el icono de la pestaña también puede dibujarse, <code>icon: &#123; kind: 'shape', shape: 'ring' &#125;</code> (o <code>'dot'</code>), tan grande como un glifo a <code>scale</code> del tamaño de las palabras, en su <code>color</code> (el de las palabras por defecto), junto a la pestaña o dentro; y <code>icon.tint</code> admite un color propio además de <code>true</code>, así un anillo de color precede a palabras en negro.</td>
+      <td>Añade una pestaña en el borde del recuadro donde se imprime el atributo <code>label</code> del bloque (por ejemplo, «RECUADRO 1-1»). Se alinea en la esquina indicada por <code>position</code> (<code>'top-right'</code>, <code>'top-left'</code>, o <code>'top-start'</code> / <code>'top-end'</code> según la dirección del recuadro) con un retranqueo <code>inset</code>; sobresale <code>offset</code> por encima del borde (espacio que cuenta dentro del bloque además de <code>marginTop</code> y se respeta en cabeza de columna), tiene altura <code>height</code> con relleno lateral <code>paddingX</code>, y admite un icono (<code>&#123; resourceId, width, gap &#125;</code>) y un filete (<code>rule: &#123; enabled, color, width &#125;</code>) desde la esquina opuesta hasta la pestaña. Valores predeterminados: fuente de encabezados, tamaño del texto base, peso <code>700</code>, texto blanco sobre el color principal, <code>1.4em</code> de alto, <code>0.6em</code> de relleno, <code>0</code> de desplazamiento y retranqueo, e icono de <code>1em</code> a <code>0.3em</code> del texto. Por defecto es una forma independiente con esquinas rectas; desde postext 1.48, <code>joined: true</code> la funde con el contorno del recuadro (con <code>fillet</code> para las curvas interiores), y las posiciones <code>bottom-right</code>, <code>bottom-left</code>, <code>bottom-start</code> y <code>bottom-end</code> permiten colgarla del pie junto con su <code>rule</code>. También desde 1.48 el icono puede ser un glifo (<code>icon.kind: 'glyph'</code>; véase <a href="#un-glifo-en-la-pestaña">Un glifo en la pestaña</a>). Desde postext 1.42, <code>icon.placement: 'inside'</code> mete la imagen dentro de la pestaña antes del texto (a la derecha en recuadros RTL) y amplía la pestaña en consecuencia; <code>'beside'</code> (por defecto) la deja por fuera. Desde postext 1.43, <code>icon.tint: true</code> tiñe la silueta de la imagen con el <code>color</code> del texto de la pestaña para reutilizar el mismo icono en varios colores (una imagen sin transparencia queda como rectángulo liso; en PDF un SVG conserva sus bordes vectoriales, un mapa de bits se recorta por transparencia y se omite <code>svg.pdfFileId</code> porque un PDF embebido no se puede recolorear). Desde postext 1.52 también se admite <code>icon: &#123; kind: 'shape', shape: 'ring' | 'dot' &#125;</code> escalado con <code>scale</code> en <code>color</code>, y <code>icon.tint</code> acepta un color propio distinto al del texto.</td>
     </tr>
     <tr>
       <td><code>columnGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5em</code></td>
-      <td>Separación entre las columnas de un grupo <code>:::columns</code> dentro del recuadro (véase la sección del contenedor).</td>
+      <td>Separación entre las columnas de un bloque <code>:::columns</code> dentro del recuadro (véase la sección del contenedor).</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code> / <code>0.75em</code></td>
-      <td>Espacio sobre el recuadro (se funde con el margen del bloque anterior) y espacio mínimo bajo él (el espacio exacto con <code>snapToGrid: false</code>). Un recuadro flotante (<code>placement: 'top'</code>, <code>'bottom'</code> o <code>'auto'</code>) deja entre su banda y el texto el espacio de los flotantes, una línea de texto; un <code>marginBottom</code> mayor fija el espacio bajo un recuadro en una banda superior, y un <code>marginTop</code> mayor el espacio sobre un recuadro en una banda inferior, redondeados a la rejilla con la banda. Hasta postext 1.4 un recuadro flotante no hacía caso de sus márgenes.</td>
+      <td>Espacio por encima del recuadro (se colapsa con el margen del bloque anterior) y espacio mínimo por debajo (exacto si <code>snapToGrid: false</code>). Los recuadros flotantes (<code>placement: 'top'</code>, <code>'bottom'</code> o <code>'auto'</code>) dejan por defecto una línea de separación con el texto, como cualquier flotante; un <code>marginBottom</code> mayor amplía el margen bajo un recuadro superior, y un <code>marginTop</code> mayor hace lo propio sobre uno inferior, ajustados a la rejilla. Hasta postext 1.4 los recuadros flotantes ignoraban estos márgenes.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Con <code>true</code> el flujo vuelve a la rejilla base tras el recuadro, de modo que el espacio bajo él es <code>marginBottom</code> redondeado hacia arriba a líneas enteras de la rejilla. Con <code>false</code> el recuadro conserva su <code>marginBottom</code> exacto, que se funde con el margen superior del bloque siguiente (dos recuadros consecutivos de ese estilo quedan exactamente a <code>max(marginBottom, marginTop)</code>), y el texto que lo sigue puede quedar fuera de la rejilla hasta el siguiente punto de ajuste (un encabezado, el final de una lista), como tras un encabezado con <code>headings.snapToGrid: false</code>. Pensado para documentos hechos de recuadros apilados (fichas, formularios). Se aplica a los recuadros del flujo; los recuadros a ancho de página en una maquetación de varias columnas, los flotantes, los fijos y los laterales conservan la rejilla, porque las bandas de columnas y las zonas de flotantes se disponen sobre ella. Los mecanismos de equilibrado de columnas no cambian: un recuadro que cierra una columna sigue bajando hasta la última línea de la rejilla de esa columna.</td>
+      <td>Con <code>true</code>, el texto posterior al recuadro vuelve a encajar en la rejilla base, redondeando <code>marginBottom</code> hacia arriba a líneas completas. Con <code>false</code>, se respeta el <code>marginBottom</code> exacto y se fusiona con el <code>marginTop</code> del siguiente bloque (dos recuadros seguidos quedan a <code>max(marginBottom, marginTop)</code>), dejando el texto posterior fuera de rejilla hasta el siguiente punto de sincronización (un encabezado o final de lista), igual que <code>headings.snapToGrid: false</code>. Muy útil para fichas y formularios apilados. Solo aplica a recuadros en flujo: los de ancho de página en maquetaciones multicolumna, flotantes, fijos y laterales se rigen siempre por la rejilla. El equilibrado de columnas no cambia: un recuadro al pie sigue bajando hasta la última línea de la rejilla.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Empieza el recuadro en una línea de la rejilla: el espacio de encima se redondea hasta la siguiente, termine como termine el bloque anterior, y el recuadro se ajusta a la columna contando ese espacio. Apagado por defecto. Se aplica a los recuadros en el flujo; los flotantes, los fijos y los laterales van en bandas que ya se colocan sobre la rejilla. En el Sandbox: <strong>Empezar en una línea de la rejilla</strong>.</td>
+      <td>Fuerza que el recuadro arranque exactamente sobre una línea de la rejilla base, redondeando hacia arriba el espacio previo sin importar cómo terminara el bloque anterior. Solo afecta a recuadros en flujo, ya que los flotantes, fijos y laterales ya viven en bandas alineadas a la rejilla. En el Sandbox aparece como <strong>Empezar en una línea de la rejilla</strong>.</td>
     </tr>
     <tr>
       <td><code>keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Con <code>true</code> el recuadro se mantiene entero: un recuadro que no cabe en el espacio restante pasa entero a la columna o página siguiente. Solo un recuadro más alto que una columna completa y vacía (una página entera, en un recuadro <code>span: 'page'</code>) no puede mantenerse entero: se parte con las reglas de <code>false</code> que siguen en lugar de desbordar, empezando donde aparece, y una continuación que cabe en una columna pasa entonces entera; un recuadro flotante (<code>placement: 'top' | 'bottom' | 'auto'</code>) así de alto no flota, sino que sigue en el flujo donde aparece. Con <code>false</code> cualquier recuadro puede partirse entre sus bloques hijos o entre las líneas de un párrafo o de un elemento de lista: el corte más profundo que cabe cierra la columna actual (o, en un recuadro <code>span: 'page'</code>, la página, a ras del pie de las columnas) y el resto continúa al principio de la siguiente en un recuadro propio (con el mismo borde y la misma franja, sin icono y sin título, salvo que <code>repeatTitle</code> lo repita), y vuelve a partirse si sigue siendo demasiado alta. El texto de cada fragmento conserva, vacía, la columna que ocupa en la cabeza un icono en línea, así que el recuadro tiene la misma medida en todas las páginas. Un corte dentro de un elemento de lista deja la viñeta con la cabeza. El marco de cada fragmento comparte el <code>contentIndex</code> / <code>containerId</code> del bloque y registra <code>callout.part</code> / <code>callout.continued</code>. Úsalo en un recuadro largo de «ideas clave» al final de un capítulo junto con <code>headings.balancing.beforeSpan</code>, o en un estilo de nota cuyos recuadros nunca deban expulsar una figura de la página. Un recuadro anidado (un <code>:::callout</code> dentro de otro) es un hijo más de su contenedor: un corte puede caer antes o después de él, y dentro solo si su propio estilo permite partirlo (<code>keepTogether: false</code>, o más alto que una columna completa), según su propio <code>splitMinLines</code>. Desde postext 1.39 el corte sigue las reglas del texto corrido, como el de un marco de una página compuesta: un encabezado nunca cierra un fragmento (<code>headings.keepWithNext</code>), un corte entre los elementos de una lista deja al menos dos a cada lado (<code>bodyText.avoidOrphansInLists</code> / <code>avoidWidowsInLists</code>; uno si están desactivados) y una lista de hasta <code>bodyText.shortListMaxItems</code> elementos con <code>shortListSplit: 'avoid'</code> no se corta entre elementos. Si ningún corte lo permite, el fragmento acaba antes del encabezado o de la lista, o dentro de uno de sus elementos.</td>
+      <td>Con <code>true</code>, el recuadro se mantiene indivisible y salta entero a la columna o página siguiente si no cabe en el hueco restante. La única excepción es un recuadro más alto que una columna vacía completa (o una página entera si tiene <code>span: 'page'</code>): en lugar de desbordarse, se divide con las reglas de <code>false</code> desde su posición actual, y cualquier continuación que ya quepa entera salta completa; un recuadro flotante así de alto deja de flotar y se compone en el flujo. Con <code>false</code>, el recuadro puede partirse entre bloques hijos o entre líneas de un párrafo o elemento de lista: cierra la columna (o la página en <code>span: 'page'</code>) en el punto más bajo que quepa y continúa al inicio de la siguiente en un nuevo marco con el mismo borde y franja —sin icono ni título, salvo que actives <code>repeatTitle</code>—. Cada fragmento mantiene reservada la columna vacía de un icono en línea para conservar el mismo ancho de texto; si el corte cae dentro de un elemento de lista, la viñeta se queda en la primera parte. Todos los fragmentos comparten <code>contentIndex</code> y <code>containerId</code> y marcan <code>callout.part</code> y <code>callout.continued</code>. Conviene activarlo en resúmenes largos al final de capítulo (junto a <code>headings.balancing.beforeSpan</code>) o en notas que no deban expulsar figuras. Un recuadro anidado puede dividirse solo si su propio estilo lo permite (o supera la altura de la columna) respetando su <code>splitMinLines</code>. Desde postext 1.39, los cortes respetan las mismas reglas tipográficas que el texto corrido: un encabezado no queda huérfano al pie (<code>headings.keepWithNext</code>), las listas dejan al menos dos elementos a cada lado (<code>bodyText.avoidOrphansInLists</code> / <code>avoidWidowsInLists</code>) y las listas cortas (<code>shortListMaxItems</code> con <code>shortListSplit: 'avoid'</code>) no se parten entre elementos.</td>
     </tr>
     <tr>
       <td><code>splitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>Mínimo de líneas de texto que un fragmento de un recuadro partido (<code>keepTogether: false</code>, o un recuadro unido más alto que una columna completa) conserva a cada lado del corte. Solo protege el texto: un lado con al menos una figura, tabla, fórmula en bloque o recuadro anidado es válido tenga las líneas que tenga, de modo que un recuadro de imágenes puede dejar una sola en una página. Un corte dentro de un párrafo o de un elemento de lista sigue contando todas las líneas de cada lado (una figura o fórmula, como una línea), y además deja al menos <code>layout.boxChildSplitMinLines</code> líneas de ese párrafo o elemento a cada lado (dos por defecto; este mínimo si es menor, así que con 1 basta una). Con los valores por defecto, un elemento de dos o tres líneas nunca se parte y uno de cuatro solo se parte en dos y dos. Con el valor por defecto ningún recuadro se parte dejando una línea de texto sola al pie de una columna o al inicio de la siguiente; si ningún corte cumple el mínimo, el recuadro pasa entero. (Antes de postext 1.5, un corte dentro de un párrafo solo comprobaba las líneas de todo el lado, así que un elemento de dos líneas podía partirse en una y una si otras líneas del recuadro completaban el mínimo).</td>
+      <td>Número mínimo de líneas de texto que deben quedar a cada lado cuando se parte un recuadro (<code>keepTogether: false</code> o un recuadro más alto que la columna). Solo restringe el texto: un lado que contenga una figura, tabla, fórmula en bloque o recuadro anidado siempre es válido, de modo que un recuadro de imágenes puede dejar una sola antes del corte. Si el corte cae dentro de un párrafo o elemento de lista, además de contar las líneas totales de cada lado (una figura o fórmula vale como una línea), exige al menos <code>layout.boxChildSplitMinLines</code> líneas de ese mismo bloque a cada lado (2 por defecto, o este valor si es menor). Así, por defecto, un párrafo de 2 o 3 líneas nunca se parte y uno de 4 solo se divide 2 y 2. Si ningún punto de corte cumple el mínimo, el recuadro pasa entero. (Antes de postext 1.5 solo se miraba el total de líneas del lado, por lo que un elemento de dos líneas podía partirse 1 y 1).</td>
     </tr>
     <tr>
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Repite el título al principio de cada continuación de un recuadro partido, seguido de <code>continuedSuffix</code> («Ideas clave (cont.)»). La repetición toma el estilo del título. Un recuadro sin título no repite nada. Consulta <a href="#marcas-de-un-recuadro-partido">Marcas de un recuadro partido</a>.</td>
+      <td>Vuelve a imprimir el título al comienzo de cada fragmento de continuación, seguido de <code>continuedSuffix</code> (por ejemplo, «Ideas clave (cont.)»), manteniendo el estilo de título. Si el recuadro no tiene título, no añade nada. Consulta <a href="#marcas-de-un-recuadro-partido">Marcas de un recuadro partido</a>.</td>
     </tr>
     <tr>
       <td><code>continuedSuffix</code></td>
       <td><code>string</code></td>
       <td><code>'(cont.)'</code></td>
-      <td>Texto tras el título repetido, en el idioma del documento (<code>locale</code> o, si no, el de la separación silábica), como el de una tabla partida, y unido al título igual que en ella.</td>
+      <td>Sufijo que acompaña al título repetido. Se adapta al idioma del documento (<code>locale</code> o idioma de partición silábica) igual que en las tablas divididas.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Pone <code>continuesMarker</code> bajo la última línea de cada parte de un recuadro partido que continúa, dentro del recuadro.</td>
+      <td>Muestra el texto de <code>continuesMarker</code> dentro del recuadro, debajo de la última línea de cada fragmento que continúa en la columna o página siguiente.</td>
     </tr>
     <tr>
       <td><code>continuesMarker</code></td>
       <td><code>string</code></td>
       <td><code>'Continued'</code></td>
-      <td>Texto de ese indicador (el «(SIGUE)» de un guion), en la fuente y el cuerpo del texto del recuadro. El valor por defecto está en el idioma del documento, como el de una tabla partida: <code>'Continúa'</code> en español, <code>'À suivre'</code> en francés.</td>
+      <td>Texto del indicador de continuación (como el «(SIGUE)» de un guion), compuesto con la fuente y cuerpo del recuadro. El valor por defecto cambia según el idioma del documento: <code>'Continúa'</code> en español, <code>'À suivre'</code> en francés, etc.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerAlign</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
       <td><code>'right'</code></td>
-      <td>Posición del indicador en el ancho interior del recuadro.</td>
+      <td>Alineación horizontal del indicador dentro del ancho interior del recuadro.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Compone el indicador en cursiva.</td>
+      <td>Compone el indicador de continuación en cursiva.</td>
     </tr>
     <tr>
       <td><code>numbering</code></td>
       <td><code>&#123; label, counter, numberingTemplate, resetOn, counterFormat, placement, bold, italic, suffix &#125;</code></td>
       <td>sin definir</td>
-      <td>Cuenta los recuadros de este estilo como enunciados numerados: teoremas, lemas, definiciones. Consulta <a href="#enunciados-numerados-y-demostraciones">Enunciados numerados y demostraciones</a>.</td>
+      <td>Convierte los recuadros de este estilo en enunciados numerados (teoremas, lemas, definiciones, ejemplos). Consulta <a href="#enunciados-numerados-y-demostraciones">Enunciados numerados y demostraciones</a>.</td>
     </tr>
     <tr>
       <td><code>endMark</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>Una marca alineada a la derecha al final de la última línea del recuadro, como el <code>'∎'</code> o el <code>'□'</code> con que termina una demostración: en esa línea si cabe tras un espacio y, si no, en una línea propia. Un recuadro que termina en una fórmula en bloque sin número la pone como etiqueta de la fórmula. Con las matemáticas activas, los cuadrados (∎ □ ■ ▪ ◻ ▫) se dibujan con los glifos de TeX, así que salen aunque la fuente no los tenga (los archivos latin de Fontsource); con las matemáticas desactivadas se componen en la fuente del texto del recuadro.</td>
+      <td>Símbolo alineado a la derecha al final de la última línea del recuadro, como el <code>'∎'</code> o <code>'□'</code> al cierre de una demostración. Se coloca en esa misma línea si cabe tras un espacio y, si no, en una línea nueva. Si el recuadro acaba en una fórmula en bloque sin numerar, se sitúa como etiqueta de la fórmula. Con las matemáticas activadas, los cuadrados (∎ □ ■ ▪ ◻ ▫) se renderizan con los glifos de TeX para garantizar que aparezcan aunque tu fuente principal no los incluya; sin matemáticas, se usan los de la fuente del recuadro.</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>&#123; enabled, slot, minHeight, setsContent &#125;</code></td>
       <td>sin definir</td>
-      <td>Un diseño en una banda bajo el título del recuadro, a todo el ancho interior: los elementos de un diseño de encabezado (textos, imágenes, filetes, cajas), que pueden imprimir el contenido del propio recuadro. Véase <a href="#diseños-de-recuadro">Diseños de recuadro</a>.</td>
+      <td>Inserta una banda gráfica bajo el título del recuadro, a todo su ancho interior, con los mismos elementos que un diseño de encabezado (textos, imágenes, filetes y cajas) capaces incluso de imprimir el contenido del propio recuadro. Véase <a href="#diseños-de-recuadro">Diseños de recuadro</a>.</td>
     </tr>
   </tbody>
 </table>
 
 ### Esquinas, lados y pestañas unidas
 
-Un recuadro no tiene por qué ser un rectángulo con cuatro esquinas iguales y un solo borde. Desde postext 1.48, un estilo puede redondear unas esquinas y otras no, dibujar su borde solo en algunos lados y hacer que la pestaña salga del recuadro como una sola forma: la ficha de un libro de texto cuya pestaña de título y cuyo cuerpo son un único contorno, dibujado por el estilo y no pintado en una imagen detrás de la página.
+Un recuadro no tiene por qué limitarse a un rectángulo uniforme con cuatro esquinas idénticas. Desde postext 1.48 puedes redondear solo algunas esquinas, trazar bordes únicamente en los lados que te interesen y fundir la pestaña de título con el cuerpo del recuadro en una única silueta vectorial —como las clásicas fichas de los libros de texto, sin necesidad de dibujar una imagen de fondo aparte—.
 
 ```ts
 calloutStyles: [
-  // Redondeado solo arriba, con un filete sobre el recuadro y un pie más grueso.
+  // Redondeado solo arriba, con un filete superior y un borde inferior más grueso.
   { id: 'ficha', background: { model: 'hex', hex: '#fff4d6' },
     borderRadius: { topLeft: { value: 3, unit: 'mm' }, topRight: { value: 3, unit: 'mm' } },
     border: { enabled: false, color: { model: 'hex', hex: '#c58b00' }, width: { value: 0.75, unit: 'pt' },
       sides: { top: { enabled: true }, bottom: { enabled: true, width: { value: 2, unit: 'pt' } } } } },
-  // Una tarjeta cuya pestaña sale de su borde superior.
+  // Tarjeta cuya pestaña nace directamente del borde superior.
   { id: 'tarjeta', background: { model: 'hex', hex: '#ffffff' }, borderRadius: { value: 3, unit: 'mm' },
     border: { enabled: true, color: { model: 'hex', hex: '#2a6f97' }, width: { value: 1, unit: 'pt' } },
     label: { position: 'top-left', inset: { value: 4, unit: 'mm' }, joined: true, fillet: { value: 2, unit: 'mm' },
@@ -312,17 +317,17 @@ calloutStyles: [
 ]
 ```
 
-- **Esquinas.** `borderRadius` es una medida para las cuatro esquinas, o `{ topLeft, topRight, bottomRight, bottomLeft }`. La esquina que no aparece en el objeto queda en ángulo recto. Las esquinas son las de la hoja. Dos esquinas nunca ocupan más que el lado que las separa; si hace falta, cada una cede en proporción.
-- **Lados.** `border.sides.top`, `right`, `bottom` y `left` admiten `enabled`, `color` y `width`, y cada campo que no se indica es el del borde completo. Un recuadro con borde solo arriba es `border: { enabled: false, sides: { top: { enabled: true } } }`, o `enabled: true` con los otros tres lados desactivados. El borde interior de un lado sigue su grosor, así que una esquina redondeada entre un lado fino y uno grueso se curva como la dibuja CSS.
-- **Pestaña unida.** Con `label.joined: true`, la pestaña y el recuadro tienen un solo contorno, un solo fondo (el `background` del recuadro; el `background` propio de la pestaña no se pinta) y un solo borde que rodea la pestaña. La pestaña se apoya en el borde, fuera del recuadro en toda su altura: su `offset` debe ser `0` (otro valor se notifica como `unknownConfigValue` y se lee como `0`). Sus esquinas exteriores toman el radio de la esquina del recuadro a la que se pega, y `fillet` redondea las esquinas interiores donde se une al recuadro (por defecto, ese mismo radio). Una pestaña a ras del lado del recuadro (con un `inset` de menos de medio píxel) sube en línea recta desde ese lado. Da a las palabras un color que se lea sobre el fondo del recuadro (`label.color`), porque la pestaña ya no tiene fondo propio. Con `label.ownBackground: true`, una pestaña unida se pinta con el `background` propio de la etiqueta, sobre el relleno del recuadro y bajo el borde, de modo que una pestaña blanca puede apoyarse en un recuadro teñido, o una de color en un recuadro sin relleno.
-- **Esquinas de la pestaña.** `label.borderRadius` da a la pestaña esquinas propias: una longitud, o `{ topLeft, topRight, bottomRight, bottomLeft }` sobre las esquinas de la hoja, como el `borderRadius` del recuadro. Una pestaña separada del recuadro es recta si no las fija. Una pestaña unida redondea con él sus dos esquinas exteriores (`topLeft` y `topRight` en una pestaña arriba, `bottomLeft` y `bottomRight` abajo); sin valor, toman el radio de la esquina del recuadro. Los empalmes conservan `fillet` en ambos casos.
-- **Pestañas al pie.** `position: 'bottom-right'`, `'bottom-left'`, `'bottom-start'` o `'bottom-end'` cuelga la pestaña del pie del recuadro, suelta o unida: es la pestaña superior dada la vuelta, `offset` por debajo del pie y con el `rule` a lo largo del pie. No hay pestañas laterales: las palabras de una pestaña van en horizontal.
+- **Esquinas independientes:** `borderRadius` admite tanto una medida única como un objeto `{ topLeft, topRight, bottomRight, bottomLeft }` referido siempre a las esquinas físicas de la hoja. Cualquier esquina que omitas queda en ángulo recto. Si dos radios contiguos superan el lado que los separa, se reducen proporcionalmente para no solaparse.
+- **Bordes por lado:** dentro de `border.sides` puedes configurar `top`, `right`, `bottom` y `left` con su propio `enabled`, `color` y `width`; cualquier dato que no indiques se hereda del borde general. Para dejar solo el filete superior, desactiva el borde general y activa ese lado (`border: { enabled: false, sides: { top: { enabled: true } } }`), o haz lo inverso activando el general y apagando los otros tres. En las esquinas redondeadas que unen un lado fino y otro grueso, el trazado interior se curva con suavidad igual que en CSS.
+- **Pestaña unida:** con `label.joined: true`, la pestaña y el cuerpo pasan a compartir un único contorno, un mismo borde continuo y el fondo del recuadro (el `background` propio de la pestaña deja de pintarse). La pestaña descansa por completo fuera del cuerpo, así que su `offset` debe ser `0` (cualquier otro valor genera un aviso `unknownConfigValue` y se interpreta como `0`). Sus esquinas exteriores copian el radio de la esquina del recuadro junto a la que nace, y `fillet` suaviza las curvas interiores del empalme (usando ese mismo radio por defecto). Si la pestaña va pegada a ras del lateral (`inset` menor de medio píxel), sube en línea recta continuando ese lado. Recuerda elegir un `label.color` legible sobre el fondo del recuadro; si aun así quieres que la pestaña conserve un relleno distinto dentro del contorno compartido (por ejemplo, una pestaña blanca sobre una caja teñida o una de color sobre una caja sin fondo), activa `label.ownBackground: true`.
+- **Esquinas de la pestaña:** `label.borderRadius` acepta una longitud o un objeto por esquina física (`{ topLeft, topRight, bottomRight, bottomLeft }`). En una pestaña independiente parte de esquinas rectas si no se especifica; en una pestaña unida redondea sus dos esquinas exteriores (`topLeft`/`topRight` arriba o `bottomLeft`/`bottomRight` abajo) y, si se omite, adopta el radio del recuadro. En todos los casos los empalmes respetan `fillet`.
+- **Pestañas en el pie:** con `position` en `'bottom-right'`, `'bottom-left'`, `'bottom-start'` o `'bottom-end'`, la pestaña cuelga del borde inferior —suelta o unida— exactamente igual que una pestaña superior invertida, desplazada `offset` hacia abajo y con el `rule` recorriendo el pie. No existen pestañas laterales porque el texto de la pestaña se compone siempre en horizontal.
 
-Todas las salidas dibujan estas formas: el canvas y el PDF como contornos vectoriales, y el visor HTML y el EPUB de maquetación fija con CSS por esquina y por lado. El EPUB de maquetación fluida escribe las esquinas y los lados en su CSS y compone una pestaña unida como una pestaña normal. El `look.border.color` de un marco cambia el color de todos los lados, y la paleta de una parte cambia el de cada uno. Un estilo cuyas esquinas y lados son todos iguales se maqueta igual que antes.
+Todos los formatos de salida reproducen estas geometrías: el canvas y el PDF las trazan como contornos vectoriales, mientras que el visor HTML y el EPUB de maquetación fija usan CSS por esquina y por lado. El EPUB fluido traslada las esquinas y los lados a su hoja de estilos y convierte las pestañas unidas en pestañas estándar. Tanto `look.border.color` en un marco como la paleta de una parte actualizan el color de todos los lados a la vez, y si todas las esquinas y lados son iguales el resultado es idéntico al clásico.
 
 ### Un glifo en la pestaña
 
-`label.icon` puede poner un carácter de una fuente en lugar de una imagen: `kind: 'glyph'` con `glyph: '◉'`. La pestaña no necesita ningún recurso de imagen, y el glifo toma el color de las palabras salvo que fije el suyo, así que un mismo estilo sirve para todos los tonos de un libro. Desde postext 1.48.
+En lugar de preparar un archivo de imagen, puedes colocar un carácter tipográfico en `label.icon` usando `kind: 'glyph'` y `glyph: '◉'` (desde postext 1.48). El glifo hereda por defecto el color del texto de la pestaña, de modo que un mismo estilo se adapta automáticamente a cualquier combinación cromática del libro.
 
 ```ts
 label: {
@@ -345,46 +350,48 @@ label: {
       <td><code>kind</code></td>
       <td><code>'resource' | 'glyph'</code></td>
       <td>véase la descripción</td>
-      <td><code>'resource'</code> cuando hay <code>resourceId</code>, <code>'glyph'</code> cuando solo hay <code>glyph</code>. Si se escribe, manda <code>kind</code>: <code>kind: 'glyph'</code> pone el glifo diga lo que diga <code>resourceId</code>.</td>
+      <td>Se deduce automáticamente como <code>'resource'</code> si hay <code>resourceId</code> y como <code>'glyph'</code> si solo hay <code>glyph</code>. Si lo especificas, tiene prioridad: <code>kind: 'glyph'</code> fuerza el glifo aunque también exista <code>resourceId</code>.</td>
     </tr>
     <tr>
       <td><code>glyph</code></td>
       <td><code>string</code></td>
       <td>ninguno</td>
-      <td>El carácter que hace de icono (<code>'◉'</code>, <code>'★'</code>, <code>'✎'</code>).</td>
+      <td>Carácter que actúa como icono (por ejemplo, <code>'◉'</code>, <code>'★'</code> o <code>'✎'</code>).</td>
     </tr>
     <tr>
       <td><code>fontFamily</code>, <code>fontWeight</code></td>
       <td><code>string</code>, <code>number</code></td>
       <td>los de la etiqueta</td>
-      <td>La letra y el peso del glifo: los propios de la etiqueta o, si no, la fuente de encabezados y <code>700</code>. Si la fuente no tiene el carácter, se sustituye como hace el navegador; el PDF da el aviso <code>missingGlyph</code>.</td>
+      <td>Familia y peso tipográfico del glifo; si la etiqueta no define propios, usa la fuente de encabezados y peso <code>700</code>. Si el carácter falta en la fuente, el navegador aplica su sustitución habitual y el exportador PDF avisa con <code>missingGlyph</code>.</td>
     </tr>
     <tr>
       <td><code>scale</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>El tamaño del glifo como factor del cuerpo del texto de la pestaña. Con <code>1</code> comparte la línea de base de las palabras; con otros tamaños queda centrado en la pestaña.</td>
+      <td>Escala del glifo respecto al tamaño de fuente de la pestaña. Con <code>1</code> se apoya en la misma línea base que el texto; con otros valores se centra verticalmente en la pestaña.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>el <code>color</code> de la etiqueta</td>
-      <td>El color del glifo. Sin definir, sigue a las palabras, y el <code>look.label.color</code> de un marco cambia el color de los dos.</td>
+      <td>Color del glifo. Si se omite, sigue el color del texto, y un cambio en <code>look.label.color</code> desde un marco actualiza ambos a la vez.</td>
     </tr>
     <tr>
       <td><code>placement</code>, <code>gap</code></td>
       <td><code>'beside' | 'inside'</code>, <code>Dimension</code></td>
       <td><code>'beside'</code>, <code>0.3em</code></td>
-      <td>Como en una imagen: <code>'inside'</code> pone el glifo dentro de la pestaña, antes de las palabras, y la pestaña crece en su ancho y en el espacio; <code>'beside'</code> lo pone fuera del borde de la pestaña. El <code>width</code> y el <code>tint</code> de una imagen no se aplican.</td>
+      <td>Funciona igual que con las imágenes: <code>'inside'</code> coloca el glifo dentro de la pestaña antes del texto (ensanchándola para darle cabida) y <code>'beside'</code> lo sitúa por fuera del borde. Los campos <code>width</code> y <code>tint</code> propios de las imágenes se ignoran aquí.</td>
     </tr>
   </tbody>
 </table>
 
-El glifo es decoración: un artefacto de maquetación en un PDF etiquetado, oculto para las tecnologías de apoyo en el HTML y omitido en el título del recuadro en el EPUB de maquetación fluida, de modo que la pestaña se lee solo por sus palabras.
+A efectos de accesibilidad, el glifo se trata como puro adorno: sale como artefacto en PDF etiquetado, se oculta a lectores de pantalla en HTML y se omite del título en EPUB fluido, para que las tecnologías de apoyo lean únicamente las palabras de la pestaña.
 
 ### Estilos basados en otro
 
-`extends` indica otro estilo de `calloutStyles`, y todo campo que el estilo no fija lo toma de él. Los objetos como `padding`, `border`, `titleStyle` o `fixed` se combinan clave a clave, así que un estilo puede cambiar solo un lado del relleno o solo `fixed.offset`; un color o una longitud se toman enteros; `id` y `name` nunca se heredan. Un estilo base puede basarse a su vez en otro. Un libro con recuadros en muchos sitios guarda un estilo para su aspecto y un estilo mínimo por sitio:
+Cuando un libro repite la misma estética en varios recuadros que solo cambian de posición o en un pequeño detalle, no hace falta duplicar todo el estilo. Con `extends` (desde postext 1.39) indicas el `id` de otro estilo de `calloutStyles` del que heredar todos los campos que no sobrescribas.
+
+Los objetos anidados —como `padding`, `border`, `titleStyle` o `fixed`— se fusionan clave por clave, así que puedes retocar solo un margen o únicamente `fixed.offset`. Los colores y las medidas se sustituyen enteros, mientras que `id` y `name` nunca se heredan. Además, un estilo base puede extender a su vez a otro sin problema.
 
 ```ts
 calloutStyles: [
@@ -398,38 +405,44 @@ calloutStyles: [
 ]
 ```
 
-Cambia el aspecto de `caja` y todos los recuadros lo siguen, cada uno donde está. Un `extends` que no remite a ningún estilo da el aviso `calloutStyleExtendsUnknown` (propone el id más parecido, y el estilo queda solo, con los valores de serie), y los estilos basados unos en otros en bucle dan `calloutStyleExtendsCycle` (quedan solos hasta que uno se base en un estilo de fuera del bucle). En el Sandbox lo fija el campo **Basado en** de un estilo de recuadro; borrar un estilo en el que se basan otros escribe sus ajustes en ellos, así que sus recuadros no cambian. En la sección **Estilos de marco**, fusionar con **Comparar solo el aspecto** conserva como estilo mínimo de ese tipo el estilo cuyos recuadros están en otro sitio si **Dejar cada recuadro donde está** está activado (por defecto), y ningún recuadro se mueve. Desde postext 1.39.
+Si cambias el fondo o el relleno de `caja`, todos los recuadros derivados se actualizan al instante manteniendo su posición intacta. Si `extends` apunta a un estilo inexistente, el compilador lanza `calloutStyleExtendsUnknown` (sugiriendo el `id` más cercano y dejando el estilo con los valores por defecto); si se crea una dependencia circular entre estilos, avisa con `calloutStyleExtendsCycle` y los desvincula hasta que se rompa el bucle.
+
+En el Sandbox puedes configurar esta herencia desde el campo **Basado en** del editor de estilos. Si borras un estilo del que heredan otros, Postext copia automáticamente sus ajustes en los estilos hijos para que ningún recuadro cambie de aspecto. Asimismo, en **Estilos de marco**, al fusionar estilos con **Comparar solo el aspecto** y la opción **Dejar cada recuadro donde está** activa (valor por defecto), se conserva un estilo mínimo para cada posición distinta sin mover ningún recuadro.
 
 ### El contenedor `:::callout`
 
-Una línea `:::callout{type="<id>"}` abre el recuadro y una línea `:::` sola la cierra. La línea de apertura admite cinco atributos: `type` (el id del estilo), `title` (sustituye al título del estilo), `span`, `placement` y `columns` (sustituyen a los valores del estilo), y el contenido que hay entre ambas líneas se compone dentro del recuadro: un título opcional y después los párrafos, listas, citas, fórmulas o recursos insertados, cada uno con la tipografía `body` / `lists` del estilo (los encabezados conservan sus estilos habituales). Los márgenes entre hijos se funden como en el texto corrido; el interior abandona la rejilla base y el flujo vuelve a ella tras el recuadro garantizando al menos `marginBottom` por debajo (manda la rejilla; el margen es un mínimo, la misma convención que siguen los recursos). Un estilo con `snapToGrid: false` conserva en cambio el `marginBottom` exacto, y el texto tras el recuadro queda fuera de la rejilla hasta el siguiente encabezado o final de lista. Un encabezado inmediatamente anterior a un recuadro se mantiene unido a él.
+Para insertar un recuadro en el manuscrito, ábrelo con `:::callout{type="<id>"}` y ciérralo con una línea que contenga únicamente `:::`. La línea de apertura acepta hasta seis atributos: `type` (el identificador del estilo), `title` (reemplaza al título del estilo), `span`, `placement` y `columns` (sobrescriben los del estilo) y `label` (el texto de la pestaña si el estilo tiene `label` configurado).
 
-Límites de esta versión:
+Dentro del recuadro puedes escribir Markdown completo: párrafos, listas, citas, fórmulas, tablas o recursos. El título aparece primero (si existe) y el contenido adopta la tipografía `body` y `lists` del estilo, mientras los encabezados conservan los estilos del documento. Los márgenes entre elementos interiores se colapsan como en el texto corrido. Al entrar en el recuadro se suspende la rejilla base y, al salir, el flujo regresa a ella dejando como mínimo `marginBottom` (salvo que uses `snapToGrid: false`, en cuyo caso se respeta el margen exacto hasta el siguiente encabezado o final de lista). Además, un encabezado situado justo antes de un recuadro queda ligado a él para no quedarse colgado al pie de la columna.
 
-- Un recuadro se mantiene entero salvo que su estilo indique `keepTogether: false`. Cuando no cabe en el espacio restante de la columna, pasa entero a la columna o página siguiente, también desde una columna vacía que las bandas de flotantes o un tope de banda han acortado, siempre que una columna completa lo alojara. Un recuadro más alto que una columna completa se parte en su lugar, como uno divisible; solo el que ningún corte puede partir (una figura o tabla más alta que la columna, o un `splitMinLines` que ningún corte cumple) se coloca de todos modos y desborda; la maquetación registra entonces un aviso `calloutOverflow` (`VDTDocument.warnings`), que el Sandbox muestra. Un grupo `:::columns` se corta como el recuadro que lo rodea, entre sus subcolumnas (desde postext 1.25); solo se mantiene entero, y puede desbordar de la misma manera, con `layout.flowColumns: false` o dentro de un recuadro anidado. Un recuadro divisible deja atrás la parte que cabe (hijos enteros, o las líneas de un párrafo hasta `splitMinLines` a cada lado; en un lado basta una figura, una tabla o una fórmula en bloque) y continúa en un recuadro sin icono en la columna o página siguiente, sin título salvo que el estilo lo repita y, si se quiere, con un indicador bajo la parte que deja (véase [Marcas de un recuadro partido](#marcas-de-un-recuadro-partido)).
-- Los flotantes ceden ante un recuadro indivisible. Cuando el bloque que sigue a la referencia de una figura es un recuadro `keepTogether`, la figura no ocupa un hueco que dejaría al recuadro sin ninguna columna de la banda actual donde caer (la columna de la referencia o una vacía posterior, que antes del flotante la alojaba): la figura pasa a su siguiente hueco, normalmente la página siguiente, y el recuadro sigue en el flujo, como la compondría un cajista, en lugar de expulsar el recuadro de la página y dejar la columna con la figura sola.
-- `span: 'page'` en una disposición multicolumna convierte el recuadro en un **bloque a ancho de página**: se compone al ancho completo del área de contenido y divide la página en bandas de columnas: las columnas de texto que hay encima se cierran en la línea de corte, el recuadro ocupa su propia columna a todo el ancho y debajo se abre una banda nueva de columnas de texto, de modo que el flujo continúa bajo el recuadro en todas las columnas. Donde las columnas están *niveladas* (al principio de una página, justo debajo de un encabezado de apertura con `span: 'page'`, de otro bloque a ancho de página o de una banda superior de flotantes), el recuadro simplemente corta ahí. Si llega a mitad de página, con las columnas desiguales, se compone como lo haría un cajista: el texto que hay encima se corta nivelado en todas las columnas (el motor repite la colocación con las columnas de la banda acortadas al mismo número de líneas de rejilla, de modo que el texto desborda de columna en columna de forma natural y siguen aplicándose todas las reglas de huérfanas, viudas y encabezados unidos a su texto), el recuadro ocupa el ancho de la página y las columnas continúan debajo. El corte cuesta un par de pasadas de colocación adicionales; cuando la línea de corte no dejaría sitio para el recuadro y, debajo, el mínimo de líneas de texto que exige la regla de viudas, o ninguna disposición encaja tras unos pocos intentos, el recuadro pasa al inicio de la página siguiente. El texto de encima respeta el corte: un párrafo que no puede empezar en las pocas líneas que le quedan a una columna bajo una figura pasa a la columna siguiente (la figura queda sola en su columna), y cuando un bloque aún pasaría del corte, el corte se baja una línea en lugar de quedarse donde termina ese bloque. Un recuadro partido que abre la banda también se corta ahí, de modo que su resto nunca pasa del corte. Con `headings.balancing.beforeSpan` (el valor por defecto) la banda que deja se corta nivelada tras él (como la banda de cierre de un capítulo) y, cuando el estilo permite partirlo (`keepTogether: false`), la parte del recuadro que cabe bajo las columnas niveladas cierra la página y el resto abre la siguiente; con `beforeSpan: false` la página que deja simplemente se equilibra como siempre, sin forzar un salto de página. Un encabezado justo antes de un bloque a ancho de página no viaja con él. En disposiciones de una columna `span: 'page'` es simplemente en línea.
-- `placement: 'fixed'` saca el recuadro del flujo: se compone (`width: 'auto'` se ajusta al título; `'fill'` toma el ancho de la columna de texto bajo el punto de anclaje) y se fija a la página en la que aparece en el flujo, en la posición que describen `fixed.anchor` / `fixed.offset` (por defecto, la esquina inferior izquierda del área de contenido). Las columnas de texto que cubre ceden esa zona (recortada por abajo, o por arriba cuando la columna aún está vacía), exactamente como una banda de flotantes; cuando la zona ya contiene texto, un flotante o un bloque a ancho de página, el recuadro pasa a la página siguiente. Un recuadro fijo que cierra el capítulo (el bloque siguiente es una apertura de capítulo, un `:::part`, un recuadro barrera de flotantes o el final del documento) nivela primero las columnas que quedan encima (`headings.balancing.trailing`), de modo que una página de cierre corta termina nivelada con el distintivo debajo. El recuadro y sus hijos están en `page.floats` y se pintan fuera del recorte de columna en todos los backends.
-- `placement: 'top' | 'bottom'` hace **flotar** el recuadro como un recurso: sale del flujo donde aparece y toma la primera banda libre a partir de ese punto (el pie de la página actual, con `'bottom'`, o la cabeza o el pie de la siguiente página que abre el flujo), al ancho de la columna (`span: 'column'`) o al ancho completo del área de contenido (`span: 'page'`); el texto que lo sigue rellena la página que dejó. Su marco y sus hijos van a `page.floats`, como los de un recuadro fijo. Un recuadro flotante que encabeza una página nueva se coloca antes que las figuras que esperan esa página, y una figura citada en una página anterior que entonces cabe bajo él toma el resto de esa página aunque quedaran menos de tres líneas de texto (una página galería: recuadro más figura, sin texto entre ambas). Un recuadro `span: 'side'` nunca flota: se apila junto al texto sea cual sea su `placement`. Con `columns` mayor que 1 (en el estilo o como atributo del bloque, desde postext 1.18), un recuadro `span: 'column'` ocupa ese número de columnas contiguas: la cabeza de una serie de columnas vacías que empiezan a la misma altura, o el pie de la columna en curso y de las vacías que la siguen, como en `:::callout{placement="top" columns="2"}`.
-- `width: 'auto'` se ajusta solo al título; los hijos se ignoran.
-- Un `:::callout` anidado dentro de otro es un recuadro propio: se compone con su propio estilo (fondo, borde, radio, relleno, franja, título, icono, marcador, pestaña, tipografía) al ancho interior completo de su recuadro contenedor y se apila como un hijo más, y su `marginTop` / `marginBottom` se funden con los de los bloques vecinos. Su `span` y su `placement` (del bloque o del estilo) se ignoran —un recuadro anidado siempre fluye dentro de su contenedor—, igual que `floatBarrier` y `snapToGrid`. Los recuadros se anidan a cualquier profundidad y pueden ir dentro de un grupo `:::columns` (cada uno entero, en una columna). Cuando el recuadro contenedor se parte, el corte cae antes o después de un recuadro anidado, o dentro de él si su estilo permite partirlo; cada fragmento vuelve a dibujar los marcos que atraviesa el corte, y un recuadro anidado que continúa del fragmento anterior pierde su título y su icono, como una continuación de primer nivel.
-- Un grupo `:::columns{count=N}` … `:::` entre los hijos compone esos hijos en `N` columnas de igual ancho, separadas por `columnGap`, dentro del recuadro: la secuencia se corta por los límites de bloque o de línea que mejor nivelan las columnas (un párrafo o elemento de lista cortado a medias sigue en la cabeza de la columna siguiente sin su viñeta), cada columna empieza en la parte superior del grupo y el grupo mide lo que la columna más alta; los hijos posteriores recuperan el ancho completo. Un recuadro que se parte (`keepTogether: false`, o más alto que una columna) también corta dentro de un grupo, entre sus columnas: un grupo en serpentina llena sus columnas por turno y sigue en el fragmento siguiente, y uno paralelo (`breaks`) sigue flujo a flujo (desde postext 1.25; véase [Formato del documento › `:::columns`](/es/docs/document-format-directives#columns)). Un `gap` en la línea de apertura sustituye a `columnGap` para ese grupo, y `rule` traza un filete a lo largo de cada medianil. Sirve para un resumen de ideas clave a dos columnas o para las tablas de un recuadro ancho puestas lado a lado.
-- El sexto atributo del bloque, `label`, se imprime en la pestaña `label` del estilo (véase arriba): `:::callout{type="recuadro" label="RECUADRO 1-1" title="La regla del octeto"}`; sin estilo de pestaña el atributo se ignora.
+Comportamiento detallado y límites de esta versión:
 
-En el VDT el recuadro es un bloque marco de `type: 'callout'` cuya decoración (fondo, franja, icono, título) está en `designOverlay`, seguido de sus bloques hijos en la misma columna; el marco y cada hijo llevan el `containerId` del bloque. Un recuadro anidado es un marco `type: 'callout'` propio entre los hijos, seguido de sus bloques; estos conservan el `containerId` del bloque de primer nivel (la colocación y el equilibrado siguen viendo una sola unidad) y añaden `calloutPath`, los ids de contenedor de los bloques anidados que los rodean, del más externo al más interno (el de un marco anidado es la última entrada). El PDF etiquetado da a cada recuadro anidado un `Div` dentro del de su contenedor. Las imágenes de icono se resuelven como las de los recursos: el registro de imágenes del canvas, la opción `resourceImageUrl` del HTML y el proveedor `resourceBytes` del PDF. El EPUB de maquetación fluida escribe el icono en primer lugar dentro de su recuadro, oculto para las tecnologías de apoyo, y lo flota donde lo dibuja la página: sobre una franja lateral, en una columna propia o en una esquina superior; un libro vertical lo coloca a lo largo de sus líneas. Una imagen pintada en un solo color (`tint`, un color `#rrggbb`) entra en el libro como una copia del SVG en ese color; un mapa de bits conserva allí sus propios colores.
+- **Indivisibilidad y saltos de página:** por defecto (`keepTogether: true`), el recuadro salta entero a la siguiente columna o página cuando no cabe en el espacio disponible —incluso desde una columna vacía acortada por flotantes, siempre que una columna completa sí pueda alojarlo—. Si supera la altura de una columna entera, se divide en su posición actual con las reglas de `keepTogether: false`. Solo si ningún corte válido es posible (por ejemplo, contiene una figura más alta que la columna o no se cumple `splitMinLines`), se coloca tal cual, se desborda y emite el aviso `calloutOverflow` en `VDTDocument.warnings` (visible en el Sandbox). Un grupo `:::columns` interior también se parte entre sus subcolumnas desde postext 1.25 (salvo con `layout.flowColumns: false` o dentro de un recuadro anidado). Cuando un recuadro divisible se parte, deja en la página actual lo que quepa respetando `splitMinLines` (una figura, tabla o fórmula basta para validar un lado) y continúa en la siguiente sin icono ni título, salvo que actives las opciones descritas en [Marcas de un recuadro partido](#marcas-de-un-recuadro-partido).
+- **Prioridad frente a flotantes:** las figuras flotantes ceden el paso a un recuadro indivisible. Si justo después de citar una figura viene un recuadro con `keepTogether: true` y colocar la figura lo dejaría sin sitio en la banda actual, la figura espera al siguiente hueco (normalmente la página siguiente) y el recuadro se mantiene en su sitio, tal como lo resolvería un maquetador tradicional.
+- **Bloques a ancho de página (`span: 'page'`):** en diseños de una sola columna fluye como cualquier otro bloque; en diseños multicolumna se convierte en un **bloque a ancho de página** que atraviesa todas las columnas y divide la página en bandas. Si cae donde las columnas ya están niveladas (inicio de página, bajo un título a ancho completo o tras una banda de flotantes), se coloca directamente. Si llega a mitad de página con columnas desiguales, el motor nivela primero el texto anterior acortando la banda al mismo número de líneas de rejilla —manteniendo viudas, huérfanas y encabezados ligados— y continúa el flujo por debajo del recuadro. Si no queda hueco suficiente para el recuadro más el mínimo de líneas de viuda debajo (o tras varios intentos no hay encaje limpio), el recuadro pasa a la página siguiente. El texto superior respeta estrictamente el corte, y un recuadro partido que encabezaba la banda también se cierra antes del corte. Con `headings.balancing.beforeSpan` activo (por defecto), la banda previa queda nivelada y, si `keepTogether: false`, la parte del recuadro que quepa cierra esa página y el resto abre la siguiente; con `beforeSpan: false`, la página se equilibra de forma habitual sin forzar salto. Ten en cuenta que un encabezado justo delante de un bloque a ancho de página no viaja con él.
+- **Posición fija (`placement: 'fixed'`):** saca el recuadro del flujo, lo compone (`width: 'auto'` ajustado al título o `'fill'` al ancho de la columna bajo el anclaje) y lo ancla a la página actual según `fixed.anchor` y `fixed.offset` (esquina inferior izquierda del área de contenido por defecto). Las columnas cubiertas ceden ese espacio igual que ante una banda de flotantes; si la zona ya está ocupada por texto, un flotante o un bloque a ancho de página, salta a la página siguiente. Si un recuadro fijo cierra un capítulo (seguido de apertura de capítulo, `:::part`, barrera de flotantes o fin del libro), nivela antes las columnas superiores (`headings.balancing.trailing`). Sus bloques viven en `page.floats` y se dibujan fuera del recorte de columna en todos los formatos.
+- **Recuadros flotantes (`placement: 'top' | 'bottom'`):** flotan igual que un recurso, abandonando el flujo para ocupar la primera banda libre a partir de ese punto (pie de la página actual con `'bottom'`, o cabeza/pie de la siguiente) con ancho de columna (`span: 'column'`) o completo (`span: 'page'`), mientras el texto posterior rellena el hueco. Sus bloques pasan a `page.floats`. Un recuadro flotante al inicio de página tiene prioridad sobre las figuras pendientes; si debajo cabe una figura citada anteriormente, ocupa el resto de la página aunque no queden tres líneas de texto (página galería). Los recuadros con `span: 'side'` nunca flotan: se apilan siempre en la columna lateral. Desde postext 1.18, un recuadro `span: 'column'` con `columns > 1` abarca varias columnas contiguas a la misma altura (por ejemplo, `:::callout{placement="top" columns="2"}`).
+- **Modo etiqueta (`width: 'auto'`):** el recuadro se ciñe exclusivamente al tamaño del título y descarta cualquier contenido interior.
+- **Recuadros anidados:** puedes meter un `:::callout` dentro de otro a cualquier profundidad (e incluso dentro de un grupo `:::columns`, donde cada recuadro queda entero en su columna). El recuadro interior aplica su propio estilo completo al ancho disponible y colapsa sus márgenes con los bloques hermanos, pero ignora `span`, `placement`, `floatBarrier` y `snapToGrid` porque siempre fluye dentro de su padre. Si el recuadro contenedor se parte, el corte puede caer antes, después o dentro del anidado (si su estilo permite dividirse); cada fragmento redibuja los marcos cortados y la continuación del recuadro anidado pierde título e icono igual que uno de primer nivel.
+- **Subcolumnas interiores (`:::columns`):** dentro de un recuadro, `:::columns{count=N}` … `:::` reparte los hijos en `N` columnas iguales separadas por `columnGap`, equilibrando cortes entre bloques o líneas (un elemento de lista partido continúa sin viñeta). Los bloques posteriores recuperan el ancho completo. Si el recuadro se parte entre páginas, desde postext 1.25 también corta dentro del grupo de columnas (en serpentina o flujo a flujo con `breaks`; véase [Formato del documento › `:::columns`](/es/docs/document-format-directives#columns)). En la apertura puedes añadir `gap` para cambiar la separación y `rule` para trazar un filete entre columnas.
+- **Pestaña de rótulo (`label`):** el atributo `label` rellena la pestaña configurada en el estilo, como en `:::callout{type="recuadro" label="RECUADRO 1-1" title="La regla del octeto"}`. Si el estilo no define `label`, el atributo simplemente se ignora.
+
+A nivel interno (VDT), cada recuadro es un bloque marco de `type: 'callout'` con su decoración (fondo, franja, icono y título) en `designOverlay`, seguido de sus hijos compartiendo el mismo `containerId`. Un recuadro anidado genera su propio marco `type: 'callout'`, mantiene el `containerId` del recuadro exterior para que la paginación los trate como unidad y añade `calloutPath` con la cadena de identificadores desde fuera hacia dentro. En PDF etiquetado cada recuadro anidado recibe su propio `Div` dentro del padre. Las imágenes de icono se cargan igual que los recursos (registro del canvas, `resourceImageUrl` en HTML y `resourceBytes` en PDF). En EPUB fluido el icono se inserta al principio del recuadro oculto a tecnologías de apoyo y flotado en su posición (adaptándose a escritura vertical si procede); un icono SVG con `tint` (`#rrggbb`) se incrusta recoloreado, mientras que los mapas de bits conservan sus colores originales.
 
 ```ts
 const resolved = resolveCalloutStylesConfig(config.calloutStyles, resolvedBodyText, resolvedHeadings, resolvedUnorderedLists, config.locale);
-// => cada campo heredado se rellena desde las secciones resueltas; el locale
-//    opcional elige el idioma de las cadenas de continuación
+// => completa cada campo heredado a partir de las secciones resueltas; el locale
+//    opcional decide el idioma de los textos de continuación
 
 const minimal  = stripCalloutStylesDefaults(config.calloutStyles);
-// => undefined para el `note` por defecto; se eliminan los valores estáticos por defecto
+// => devuelve undefined para el estilo `note` predeterminado y limpia valores por defecto
 ```
 
 ### Enunciados numerados y demostraciones
 
-Un estilo con `numbering` cuenta sus recuadros, como el paquete `amsthm` de LaTeX cuenta los entornos de teorema (desde postext 1.19). Cada recuadro imprime su rótulo y su número («**Teorema 2.**» al principio de su primer párrafo), y el `title` del bloque sigue al número, entre paréntesis: `:::callout{type="theorem" title="Bradley–Terry"}` empieza con «**Teorema 2** (Bradley–Terry)**.**». Un recuadro abierto con un id (`{#thm:main}`) es destino de referencias cruzadas, que imprimen «Teorema 2» (`:ref{id="thm:main"}`), y `\ref{thm:main}` o `style=number` imprimen 2.
+Si escribes libros de matemáticas, física, derecho o manuales académicos, puedes convertir cualquier estilo de recuadro en un enunciado numerado activando `numbering` (desde postext 1.19), de forma muy parecida a los entornos de `amsthm` en LaTeX.
+
+Cada recuadro inserta automáticamente su etiqueta y número al inicio del primer párrafo («**Teorema 2.**»). Si además añades un `title` en el bloque, aparece entre paréntesis justo después del número: `:::callout{type="theorem" title="Bradley–Terry"}` se compone como «**Teorema 2** (Bradley–Terry).». Si le das un identificador (`{#thm:main}`), puedes enlazarlo desde cualquier parte del libro: `:ref{id="thm:main"}` imprime «Teorema 2», mientras que `\ref{thm:main}` o `style=number` imprimen solo «2».
 
 <table>
   <thead>
@@ -445,42 +458,42 @@ Un estilo con `numbering` cuenta sus recuadros, como el paquete `amsthm` de LaTe
       <td><code>label</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>La palabra que precede al número: <code>'Teorema'</code>, <code>'Lema'</code>, <code>'Definition'</code>.</td>
+      <td>Palabra que precede al número: <code>'Teorema'</code>, <code>'Lema'</code>, <code>'Definition'</code>, etc.</td>
     </tr>
     <tr>
       <td><code>counter</code></td>
       <td><code>string | false</code></td>
       <td>el <code>id</code> del estilo</td>
-      <td>El contador que hacen avanzar los recuadros. Los estilos que usan un mismo contador lo comparten, como hace <code>\newtheorem&#123;lemma&#125;[theorem]</code>: Teorema 1, Lema 2, Teorema 3. <code>'equation'</code> cuenta junto con las ecuaciones etiquetadas. <code>false</code> imprime el rótulo sin número (el «<em>Demostración.</em>» de una demostración).</td>
+      <td>Contador que incrementa este estilo. Varios estilos con el mismo contador comparten secuencia, igual que <code>\newtheorem&#123;lemma&#125;[theorem]</code> (Teorema 1, Lema 2, Teorema 3). Usar <code>'equation'</code> comparte numeración con las ecuaciones etiquetadas; usar <code>false</code> imprime solo la etiqueta sin número (ideal para «<em>Demostración.</em>»).</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code> / <code>resetOn</code> / <code>counterFormat</code></td>
       <td><code>string</code> / <code>ResourceCounterReset</code> / <code>ResourceCounterFormat</code></td>
       <td><code>'&#123;n&#125;'</code> / <code>'never'</code> / <code>'decimal'</code></td>
-      <td>Como los de un tipo de recurso: <code>'&#123;h1&#125;.&#123;n&#125;'</code> con <code>resetOn: 'h1'</code> numera Teorema 2.1, 2.2… por capítulo, y <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> con <code>'h2'</code>, por sección. Un contador que comparten varios estilos sigue la cuenta impriman lo que impriman sus plantillas. Un token admite un estilo tras dos puntos, como el de un tipo de recurso: <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> imprime <em>Teorema A.1</em> en un apéndice con letra.</td>
+      <td>Funcionan igual que en un tipo de recurso: <code>'&#123;h1&#125;.&#123;n&#125;'</code> con <code>resetOn: 'h1'</code> produce Teorema 2.1, 2.2… por capítulo, y <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> con <code>'h2'</code> numera por sección. Un contador compartido avanza de forma continua sin importar la plantilla de cada estilo. Los tokens admiten formato tras dos puntos: <code>'&#123;h1:A&#125;.&#123;n&#125;'</code> imprime <em>Teorema A.1</em> en un apéndice con letra.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>'runIn' | 'title'</code></td>
       <td><code>'runIn'</code></td>
-      <td><code>'runIn'</code> abre el primer párrafo del recuadro con el rótulo (un recuadro que empieza con una lista, una fórmula u otro recuadro recibe un párrafo para él); <code>'title'</code> hace del rótulo el título del recuadro, con su <code>titleStyle</code>: «Teorema 2 (Bradley–Terry)».</td>
+      <td><code>'runIn'</code> integra el rótulo al inicio del primer párrafo (si el recuadro arranca con lista, fórmula u otro recuadro, crea un párrafo para el rótulo); <code>'title'</code> lo coloca aparte como título del recuadro usando <code>titleStyle</code>: «Teorema 2 (Bradley–Terry)».</td>
     </tr>
     <tr>
       <td><code>bold</code> / <code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code> / <code>false</code></td>
-      <td>La letra del rótulo en línea y de su sufijo, sea cual sea la del cuerpo del recuadro: con un cuerpo en cursiva (<code>body.italic</code>), un rótulo en redonda sigue en redonda. El título entre paréntesis se compone en redonda y con el peso normal.</td>
+      <td>Estilo tipográfico del rótulo en línea y su sufijo, independiente del cuerpo: aunque el cuerpo vaya en cursiva (<code>body.italic</code>), el rótulo se mantiene en redonda si <code>italic: false</code>. El título opcional entre paréntesis siempre se compone en redonda y peso normal.</td>
     </tr>
     <tr>
       <td><code>suffix</code></td>
       <td><code>string</code></td>
       <td><code>'.'</code></td>
-      <td>Se compone tras el rótulo en línea y su título.</td>
+      <td>Puntuación que cierra el rótulo en línea y su título.</td>
     </tr>
   </tbody>
 </table>
 
-Una demostración es un estilo con un rótulo sin número y una marca final:
+Combinando un rótulo sin contador (`counter: false`) con `endMark`, puedes definir demostraciones matemáticas de manera muy limpia:
 
 ```ts
 calloutStyles: [
@@ -492,29 +505,29 @@ calloutStyles: [
 ]
 ```
 
-En un libro maquetado capítulo a capítulo, los contadores siguen desde el capítulo anterior (`LayoutContinuation.statementCounters`, que rellena `continuationAfter`), y el esquema del libro da al ancla de cada recuadro numerado su rótulo (`OutlineEntry.numberLabel`), de modo que una referencia desde otro capítulo lo imprime.
+Cuando compilas un libro capítulo a capítulo, los contadores continúan automáticamente entre archivos gracias a `LayoutContinuation.statementCounters` (rellenado por `continuationAfter`), y el índice estructural del libro guarda el rótulo de cada ancla en `OutlineEntry.numberLabel` para que las referencias cruzadas funcionen entre capítulos distintos.
 
 ### Tipografía dentro de un recuadro
 
-Un recuadro compone su contenido con la tipografía `body` y `lists` de su estilo; todo lo demás conserva los estilos del documento:
+Dentro de un recuadro, `body` y `lists` gobiernan la tipografía de párrafos y listas, mientras que los elementos especializados conservan sus reglas del documento. Conviene saber exactamente cómo hereda cada bloque:
 
-- **Los párrafos** toman el `body` del recuadro: fuente, cuerpo, interlineado, color, colores de énfasis, pesos, `italic`, `smallCaps`, alineación, separación silábica, sangría y espaciado entre párrafos. Un campo sin definir hereda de `bodyText`. Un color de énfasis heredado conserva su vínculo con la paleta, así que las negritas, las cursivas y las etiquetas de `:ref` de un recuadro cambian con `colorPalette` igual que fuera de él. (Hasta postext 1.4 la negrita de un recuadro se quedaba en `#295AA3` fuera cual fuera el color principal).
-- **Las listas de viñetas** toman el `lists` del recuadro (carácter de viñeta, color, tamaño, peso y fuente del glifo, sangría, separación, espaciado entre elementos, márgenes) sobre `unorderedLists`, y su texto es el del cuerpo del recuadro. Un `lists.bulletChar` o un `lists.color` distinto del del documento (`unorderedLists`) sustituye la viñeta o el color de todos los niveles; uno que lo repite, o que no se define, deja a cada nivel los suyos (`unorderedLists.levels`), de modo que las rayas de los niveles anidados se conservan en el recuadro.
-- **Las listas ordenadas** toman `lists.indent`, `gap` e `itemSpacing`, y `lists.color` siempre que el estilo lo define, también cuando coincide con el color de viñeta del documento; un estilo que no lo define deja los números en `orderedLists.color`. (Hasta postext 1.4 el color solo llegaba a los números si era distinto de `unorderedLists.color`, así que darle justo ese color no tenía efecto). El número (su fuente, su cuerpo y su separador) viene de los `orderedLists` globales, porque `lists` solo tiene campos de viñeta: es ahí donde se da estilo a los números de un recuadro.
-- **Los `:::paragraphs` dentro de un recuadro** usan su estilo de párrafo, también en recuadros anidados. Los campos que el estilo no define heredan del `bodyText` del documento, no del `body` del recuadro (ni de su cursiva ni de sus versalitas).
-- **Los grupos `:::columns`** no tienen estilo propio: todas las columnas comparten la tipografía de texto y de listas del recuadro, y `columnGap` fija la separación entre ellas.
-- **Las citas** toman la fuente, el cuerpo y los pesos del texto del recuadro (en cursiva y en gris, como en el texto corrido) y sus versalitas. **Los encabezados** conservan sus estilos; **las fórmulas en bloque**, los ajustes de matemáticas.
-- **Las figuras y las tablas** conservan los estilos de pie y de tabla del documento, al ancho interior del recuadro; sus pesos normal y negrita siguen los pesos del `body` del recuadro.
-- **Los chips** conservan su estilo de chip; un tamaño en `em` se mide sobre el cuerpo del texto del recuadro.
-- **`:::space`** se mide en líneas del texto del recuadro (consulta en [`:::space`](/es/docs/document-format-directives#space) dónde se descarta).
-- **Un recuadro anidado** toma su propio estilo completo; su `span`, su `placement`, su `floatBarrier` y su `snapToGrid` se ignoran.
+- **Párrafos:** aplican el `body` del recuadro (familia, tamaño, interlineado, colores de texto y énfasis, pesos, `italic`, `smallCaps`, alineación, partición silábica, sangrías y espaciado). Todo campo omitido hereda de `bodyText`, y los colores de énfasis heredados mantienen su enlace con `colorPalette` para que negritas, cursivas y referencias cambien al cambiar la paleta. (Hasta postext 1.4 la negrita quedaba fija en `#295AA3`).
+- **Listas de viñetas:** combinan el `lists` del recuadro (carácter, color, tamaño, peso y fuente de viñeta, sangría, separación, espaciado y márgenes) sobre `unorderedLists`, con el texto en el estilo `body` del recuadro. Si defines un `lists.bulletChar` o `lists.color` distinto al del documento, sustituye al de todos los niveles; si coincide o se omite, cada nivel conserva sus propios ajustes de `unorderedLists.levels` (por ejemplo, las rayas en listas anidadas).
+- **Listas ordenadas:** heredan `lists.indent`, `gap` e `itemSpacing`, y también `lists.color` siempre que el estilo lo declare explícitamente (incluso si coincide con el color de viñeta general); si no lo declara, los números conservan `orderedLists.color`. (Hasta postext 1.4 solo se aplicaba si era distinto a `unorderedLists.color`). La fuente, el tamaño y el separador de los números se configuran siempre en el `orderedLists` global.
+- **Bloques `:::paragraphs`:** mantienen su propio estilo de párrafo, incluso en recuadros anidados. Los campos que no especifiquen heredan del `bodyText` del documento, no del `body` del recuadro (tampoco heredan su cursiva ni versalitas).
+- **Grupos `:::columns`:** no introducen estilo propio; todas sus columnas comparten la tipografía `body` y `lists` del recuadro con la separación `columnGap`.
+- **Citas, encabezados y fórmulas:** las citas adoptan la fuente, tamaño, pesos y versalitas del recuadro (conservando cursiva y gris como en el texto corrido). Los encabezados mantienen su propia configuración y las fórmulas en bloque siguen los ajustes de matemáticas.
+- **Figuras y tablas:** conservan los estilos globales de pies y tablas adaptados al ancho interior del recuadro, usando los pesos normal y negrita de `body`.
+- **Chips:** mantienen su estilo propio, pero sus medidas en `em` toman como referencia el cuerpo de texto del recuadro.
+- **Espacios `:::space`:** se miden en líneas del interlineado del recuadro (consulta [`:::space`](/es/docs/document-format-directives#space) para ver en qué casos se descarta).
+- **Recuadros anidados:** aplican por completo su propio estilo, ignorando `span`, `placement`, `floatBarrier` y `snapToGrid`.
 
-**Notas con sangría francesa.** Las notas al pie de una tabla, una leyenda numerada o una lista de fuentes cuelgan su marca delante del texto: la marca en el borde interior del recuadro, y el texto y todas sus líneas siguientes algo más adentro. `body.hangingIndent` (desde postext 1.71) lo hace con todos los párrafos de un recuadro o de un marco con ese estilo:
+**Notas con sangría francesa.** En pies de tabla, leyendas numeradas o listas de fuentes resulta muy legible colgar la marca (un asterisco, un número o una sigla) en el borde interior del recuadro y alinear todo el texto unos milímetros hacia dentro. Desde postext 1.71, `body.hangingIndent` aplica esta sangría francesa a todos los párrafos del recuadro o del marco que use el estilo:
 
-- **Una longitud** sitúa todas las líneas menos la primera a esa distancia del borde interior del recuadro, como el `hangingIndent` de un estilo de párrafo (véase [Estilos de párrafo](/es/docs/configuration-styles#estilos-de-párrafo)). La primera línea empieza en el borde, o en `body.firstLineIndent` si el estilo la fija él mismo; una sangría de primera línea heredada de `bodyText` cede el sitio.
-- **`true`** lee `body.firstLineIndent` como la sangría de todas las líneas menos la primera, igual que `bodyText.hangingIndent` en el texto corrido; `false` compone el recuadro sin sangría francesa en un libro cuyo texto base la lleva. Sin valor, el recuadro toma `bodyText.hangingIndent`.
+- **Con una longitud:** todas las líneas salvo la primera se desplazan esa distancia desde el borde interior, igual que el `hangingIndent` de un estilo de párrafo (véase [Estilos de párrafo](/es/docs/configuration-styles#estilos-de-párrafo)). La primera línea arranca en el borde, o en `body.firstLineIndent` si lo defines expresamente (la sangría de primera línea heredada de `bodyText` se anula).
+- **Con `true` o `false`:** `true` interpreta `body.firstLineIndent` como la sangría de las líneas siguientes, igual que `bodyText.hangingIndent` en el texto corrido; `false` desactiva la sangría francesa en el recuadro aunque el texto base la tenga activada. Si no se indica, se hereda de `bodyText.hangingIndent`.
 
-Una tabulación en la misma posición lleva el texto que sigue a la marca hasta el borde de las líneas siguientes, sea cual sea el ancho de la marca:
+Si colocas una parada de tabulación en esa misma distancia, el texto tras la marca queda perfectamente alineado con las líneas inferiores, mida lo que mida la marca:
 
 ```ts
 calloutStyles: [{
@@ -536,14 +549,14 @@ calloutStyles: [{
 :::
 ```
 
-Cada nota es un párrafo propio; entre la marca y el texto va un carácter de tabulación o `:tab`. El asterisco va escapado, porque `*` y una tabulación al principio de una línea abren un elemento de lista. Las líneas se miden así, de modo que el canvas, el PDF, la lista de visualización y el EPUB (con `padding-inline-start` y un `text-indent` negativo) las componen igual, y la exportación a Word escribe la misma sangría francesa. Los elementos de lista conservan su propia sangría (`lists.indent`, `lists.gap`), y un párrafo dentro de un bloque `:::paragraphs`, la de su estilo. Un `firstLineIndent` negativo sigue contando como `0`: la primera línea no puede empezar dentro del relleno del recuadro. Una cita dentro de un recuadro cuelga con él cuando `hangingIndent` es `true`; con una longitud, solo llevan sangría francesa los párrafos propios del recuadro.
+Cada nota se escribe como un párrafo independiente separando la marca y el texto con una tabulación o `:tab`. Recuerda escapar el asterisco inicial (`\*`), ya que un `*` seguido de tabulación abriría una lista. Esta geometría se respeta en la medición de líneas de todas las salidas —canvas, PDF, lista de visualización, EPUB (mediante `padding-inline-start` y `text-indent` negativo) y exportación a Word—. Las listas mantienen su propia sangría (`lists.indent`, `lists.gap`), los bloques `:::paragraphs` conservan la suya y un `firstLineIndent` negativo se trata como `0` para no invadir el relleno. Las citas interiores heredan la sangría francesa si `hangingIndent` es `true`, pero no cuando recibe una longitud explícita.
 
 ### Marcas de un recuadro partido
 
-Cuando un recuadro se parte entre columnas o páginas (`keepTogether: false`, o un recuadro más alto que una columna), cada parte posterior a la primera empieza sin el título ni el icono y, por defecto, nada avisa al lector de que el recuadro continúa. Dos opciones añaden las marcas que usan un libro o un guion:
+Cuando un recuadro largo se divide entre columnas o páginas (con `keepTogether: false` o porque supera la altura de la columna), los fragmentos siguientes arrancan limpios, sin título ni icono. Para que el lector no pierda el hilo —sobre todo en manuales técnicos, anexos o guiones—, tienes dos ayudas complementarias:
 
-- **`repeatTitle: true`** repite el título al principio de cada continuación, seguido de `continuedSuffix` («Ideas clave (cont.)», por defecto). La repetición toma el estilo del título, así que con `textTransform: 'uppercase'` da el «HAMLET (CONT.)» de un guion. El icono y la pestaña de etiqueta se quedan en la primera parte.
-- **`continuesMarkerEnabled: true`** pone `continuesMarker` («Continúa» en un documento en español, «Continued» en inglés) bajo la última línea de cada parte que continúa, dentro del recuadro, en la fuente y el cuerpo del texto del recuadro: en cursiva salvo que `continuesMarkerItalic` sea `false`, y alineado a la derecha salvo que `continuesMarkerAlign` diga `'left'` o `'center'`. El indicador ocupa sitio en la parte que cierra, y el corte se elige para que quepa.
+- **`repeatTitle: true`:** vuelve a imprimir el título al principio de cada continuación seguido de `continuedSuffix` («Ideas clave (cont.)» por defecto). Respeta el `titleStyle`, de modo que con `textTransform: 'uppercase'` obtienes el clásico «HAMLET (CONT.)». El icono y la pestaña de etiqueta se quedan únicamente en el primer fragmento.
+- **`continuesMarkerEnabled: true`:** añade el texto de `continuesMarker` («Continúa» en español, «Continued» en inglés) dentro del recuadro bajo la última línea de cada fragmento que sigue en otra página. Usa la fuente y cuerpo del recuadro, en cursiva por defecto (`continuesMarkerItalic: true`) y alineado a la derecha salvo que indiques `'left'` o `'center'` en `continuesMarkerAlign`. El motor reserva espacio para este aviso al calcular el punto de corte.
 
 ```ts
 calloutStyles: [{
@@ -565,11 +578,11 @@ Un parlamento lo bastante largo para pasar del pie de la página…
 :::
 ```
 
-La parte que cierra la página termina con «(SIGUE)» y la página siguiente empieza con «HAMLET (CONT.)». Las dos son elementos de paginación: en un PDF accesible son artefactos y en el HTML se ocultan a las tecnologías de apoyo, de modo que el título se lee una sola vez. En el VDT son bloques de texto de `designOverlay` marcados con `artifact: true`.
+Con este ajuste, la primera página cierra el recuadro con «(SIGUE)» y la siguiente lo reabre con «HAMLET (CONT.)». Ambos elementos son meras guías de paginación: salen como artefactos en PDF accesible y se ocultan a lectores de pantalla en HTML para no repetir el título al leer en voz alta. En el VDT se guardan como bloques de texto en `designOverlay` con `artifact: true`.
 
 ### Diseños de recuadro
 
-`design` coloca los elementos de un diseño de encabezado (textos, imágenes, filetes, cajas; véase [Apertura a toda página y diseño avanzado](/es/docs/configuration-headings#apertura-a-toda-página-y-diseño-avanzado)) en una banda bajo el título del recuadro, a todo su ancho interior. El contenido del recuadro sigue a la banda, con la separación del título entre ambos. Un recuadro partido entre columnas o páginas dibuja la banda solo en su primera parte. Desde postext 1.45.
+A veces un recuadro necesita algo más elaborado que texto corrido: una cabecera ilustrada, un sello gráfico o un renglón repetitivo de caligrafía. Desde postext 1.45, la propiedad `design` te permite colocar los mismos elementos gráficos de un diseño de encabezado (textos, imágenes, filetes y cajas; véase [Apertura a toda página y diseño avanzado](/es/docs/configuration-headings#apertura-a-toda-página-y-diseño-avanzado)) en una banda a todo el ancho interior, justo debajo del título del recuadro. El contenido normal sigue debajo respetando `titleStyle.gap`. Si el recuadro se parte entre páginas, esta banda solo se dibuja en el primer fragmento.
 
 <table>
   <thead>
@@ -585,40 +598,40 @@ La parte que cierra la página termina con «(SIGUE)» y la página siguiente em
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Un diseño se activa en cuanto se fija; <code>false</code> lo guarda en el estilo sin dibujar la banda.</td>
+      <td>Se activa automáticamente al definir <code>design</code>; ponlo en <code>false</code> si quieres guardar la configuración en el estilo sin renderizar la banda.</td>
     </tr>
     <tr>
       <td><code>slot</code></td>
       <td><code>DesignSlot</code></td>
       <td>—</td>
-      <td>Los elementos, colocados respecto a la banda: <code>anchor.to: 'container'</code> es la banda, desde debajo del título y a todo el ancho interior. Los anclajes <code>'page'</code> y <code>'bleed'</code> no se leen en un recuadro.</td>
+      <td>Lista de elementos posicionados dentro de la banda: <code>anchor.to: 'container'</code> toma como referencia el rectángulo de la banda (bajo el título y a todo el ancho interior). Los anclajes <code>'page'</code> y <code>'bleed'</code> no tienen efecto aquí.</td>
     </tr>
     <tr>
       <td><code>minHeight</code></td>
       <td><code>Dimension</code></td>
       <td>sin definir</td>
-      <td>La altura mínima de la banda. Sin ella, la banda mide lo que alcanzan sus elementos; los que llevan <code>reserve: false</code> y los anclados al centro o al pie de la banda no cuentan.</td>
+      <td>Altura mínima garantizada para la banda. Si no se indica, se ajusta a lo que ocupen sus elementos (excluyendo los que llevan <code>reserve: false</code> y los anclados al centro o al pie).</td>
     </tr>
     <tr>
       <td><code>setsContent</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>El diseño imprime el contenido del recuadro (<code>&#123;boxText&#125;</code>) y el recuadro no lo vuelve a componer bajo la banda. Un recuadro cuyo diseño fija su contenido nunca se parte: pasa entero a la columna o la página siguiente.</td>
+      <td>Indica que el propio diseño se encarga de imprimir el contenido del recuadro (usando <code>&#123;boxText&#125;</code>), evitando que Postext vuelva a componerlo debajo. Un recuadro con <code>setsContent: true</code> nunca se divide entre columnas ni páginas.</td>
     </tr>
   </tbody>
 </table>
 
-Los textos del diseño leen estos marcadores:
+Los elementos de texto del diseño pueden interpolar cualquiera de estos marcadores dinámicos:
 
-- `{titleText}`: el título que imprime el recuadro, el `title` de la valla o, si no lo hay, el del estilo.
-- `{boxText}`: el contenido del recuadro como texto plano, un párrafo o elemento de lista por línea. Los vacíos se omiten.
-- `{boxText.<n>}`: el párrafo o elemento de lista número `n`, contando desde 1; vacío si el recuadro tiene menos.
-- `{attr.<clave>}`: un atributo escrito en la valla. Sirve cualquier nombre, además de los que lee la propia valla: `:::callout{type="card" kicker="Nota"}` da a `{attr.kicker}` el valor `Nota`. Un atributo ausente no imprime nada.
-- los marcadores del documento `{title}`, `{subtitle}`, `{author}` y `{publishDate}`.
+- `{titleText}`: el título efectivo del recuadro (el atributo `title` del bloque o, si falta, el del estilo).
+- `{boxText}`: todo el contenido del recuadro como texto plano, con un párrafo o elemento de lista por línea (se omiten las líneas vacías).
+- `{boxText.<n>}`: el párrafo o elemento de lista número `n` (empezando en 1); queda vacío si hay menos elementos.
+- `{attr.<clave>}`: cualquier atributo escrito en la línea de apertura del bloque, incluso atributos personalizados; por ejemplo, `:::callout{type="card" kicker="Nota"}` rellena `{attr.kicker}` con `Nota` (si falta, queda vacío).
+- Los marcadores generales del documento: `{title}`, `{subtitle}`, `{author}` y `{publishDate}`.
 
-El `resourceId` de una imagen admite los mismos marcadores, así que cada recuadro puede dibujar un recurso propio. Solo un diseño de recuadro lee `{boxText}`; un diseño de encabezado no imprime nada en su lugar.
+El campo `resourceId` de una imagen acepta exactamente los mismos marcadores, lo que te permite mostrar un gráfico distinto en cada recuadro. Ten en cuenta que `{boxText}` solo funciona dentro de un diseño de recuadro, nunca en un diseño de encabezado.
 
-Con `setsContent: true` un solo estilo sirve para todos los recuadros de la misma forma, cada uno con sus palabras. En un cuaderno de caligrafía cada renglón de práctica es un recuadro cuyo contenido es la palabra que hay que copiar: el diseño imprime la palabra en una letra escolar y luego la vuelve a poner en puntos para repasar (`dotted`), tantas veces como caben en el renglón (`repeat`; véase [Marcas en línea y contornos](/es/docs/configuration-headers-footers#marcas-en-línea-y-contornos)).
+Al activar `setsContent: true`, un único estilo se convierte en una plantilla reutilizable que transforma el texto del Markdown en un diseño a medida. Piensa en un cuaderno de caligrafía donde cada renglón de práctica es un recuadro con la palabra a copiar: el diseño muestra el modelo en letra escolar y lo repite en trazo punteado (`dotted`) hasta llenar la línea (`repeat`; véase [Marcas en línea y contornos](/es/docs/configuration-headers-footers#marcas-en-línea-y-contornos)):
 
 ```ts
 calloutStyles: [{
@@ -649,6 +662,6 @@ pan
 :::
 ```
 
-El primer renglón imprime *sol* seguido de una fila de copias punteadas de *sol*; el segundo hace lo mismo con *pan*, y ninguna de las dos palabras se vuelve a componer bajo su banda. Si se cambia la palabra en el Markdown, cambian el modelo y todas las copias. Con `setsContent` en `false` el diseño lee `{boxText}` igualmente, y el contenido se compone bajo la banda.
+El primer recuadro dibuja *sol* seguido de una fila de copias punteadas; el segundo hace exactamente lo mismo con *pan*, sin repetir la palabra debajo. Basta con editar la palabra en el Markdown para que el modelo y todas las copias se regeneren al momento. Si dejas `setsContent` en `false`, el diseño puede leer `{boxText}` igualmente, pero el contenido volverá a componerse de forma normal bajo la banda.
 
-En el VDT los elementos de la banda son bloques de diseño en el `designOverlay` del marco, junto al título.
+En el VDT, todos los elementos de la banda se almacenan como bloques de diseño dentro del `designOverlay` del marco, junto al título.

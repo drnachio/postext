@@ -3,13 +3,13 @@
 export const metadata = {
   title: '配置：标题',
   sidebarTitle: '标题',
-  description: '标题的默认值、各级覆盖、标题前分页、通栏的章首页，以及以文字书写的编号',
+  description: '设置各级标题的全局默认排版、按级覆盖、章前分页、通栏章首页设计，以及用文字拼写标题编号',
   lang: 'zh',
   lastUpdated: '2026-11-10',
   readingTime: '22分钟',
   order: 9,
   parent: 'configuration',
-  plainSummary: "本页讲标题的设置。你可以给所有标题设定字体、字号和颜色，也可以只改某一级，比如章标题。你可以决定一个标题是否另起一页，以及这一页必须在左边还是右边。章标题可以用自己的设计横跨整个页面宽度。标题编号可以用文字书写，比如“第一章”。",
+  plainSummary: "本页介绍如何设置文档中各级标题的版式与分页行为。你可以先统一设定所有标题的字体、字号、颜色与行距，再按需要单独调整某一级别（例如章标题）的样式。你还可以控制标题前是否另起一页、落在跨页的左页还是右页，或者让章标题横跨整个版心，配合自由设计的章首页版面。此外，自动编号也支持直接用文字拼写，例如排出“第一章”或“Chapter One”。",
 };
 
 # 配置：标题
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## 标题
 
-`headings`属性控制所有标题级别（H1–H6）的排版。你可以先设定适用于所有级别的通用默认值，再按级别覆盖其中的个别属性。
+`headings` 属性用于控制 H1 至 H6 六级标题的字形排版、间距与分页行为。通常的做法是先在顶层设定全书共用的标题风格，再在 `levels` 中按需微调个别级别。
 
 ### 通用默认值
 
@@ -35,108 +35,108 @@ export const metadata = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'Open Sans'</code></td>
-      <td>所有标题的字体。</td>
+      <td>所有标题共用的字体族（除非在某一级别中单独覆盖）。</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>字体自身的数字</td>
-      <td>所有级别的数字：与旧式数字的正文相配时用<code>'lining'</code>。级别自己的<code>figureStyle</code>优先。见[数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)。</td>
+      <td>所有标题级别的数字样式——例如搭配旧式数字正文时，标题可设为齐线数字（<code>'lining'</code>）。级别自身的 <code>figureStyle</code> 优先级更高。参见 [数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)。</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.2 em</code></td>
-      <td>标题的行距，比正文更紧。</td>
+      <td>标题行距，通常排得比正文更紧凑。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>主色（<code>#295AA3</code>）</td>
-      <td>标题文字颜色。它绑定到默认调色板的<code>main-color</code>条目，换掉调色板里的这个颜色，所有标题都随之改色。</td>
+      <td>标题文字颜色。默认绑定到调色板的 <code>main-color</code> 色板，更改该色板即可让所有标题同步换色。</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td><code>'left'</code></td>
-      <td>所有标题级别的对齐方式（没有按级别设置的值）：齐左、两端对齐、居中或齐右。两端对齐的标题像段落一样把最后一行排成齐左，所以单行标题看起来与<code>'left'</code>相同。Canvas、HTML和PDF以同样方式放置各行，编号前缀也包括在内。没有高级设计的<code>span: 'page'</code>标题，其默认章首区段也遵循这一设置（两端对齐时排成齐左）；高级设计则用各文本元素自己的<code>align</code>对齐。</td>
+      <td>所有标题级别共用的水平对齐方式（不可按级单独设置）：左对齐、两端对齐、居中或右对齐。两端对齐的标题与正文段落一样，末行按左对齐处理，因此单行标题的外观与 <code>'left'</code> 相同。Canvas、HTML 与 PDF 会以完全一致的方式排布各行及编号前缀。未启用高级设计的通栏标题（<code>span: 'page'</code>），其默认章首区段也会遵循这一设置（两端对齐时回退为左对齐）；启用高级设计时，则由各文本元素自身的 <code>align</code> 控制。</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>700</code></td>
-      <td>标题的字重（100–900）。</td>
+      <td>标题字重（100–900）。</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>1.5 em</code></td>
-      <td>标题上方的间距。开栏的标题会去掉这段间距（见<code>columnHeadSpace</code>）。</td>
+      <td>标题上方的段前距。当标题位于栏首开栏时，这段间距会自动取消（参见 <code>columnHeadSpace</code>）。</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 em</code></td>
-      <td>标题下方的间距。</td>
+      <td>标题下方的段后距。</td>
     </tr>
     <tr>
       <td><code>keepWithNext</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>为<code>true</code>时，标题绝不会成为一栏或一页的最后一个元素。如果标题之后的空间放不下后续块的至少<code>bodyText.widowMinLines</code>行（<code>bodyText.avoidWidows</code>为<code>false</code>时为一行），标题就被推到后面，与正文保持在一起。它与<code>bodyText.keepColonWithList</code>相互配合：如果那条规则必须把以冒号结尾的段落整段推走，栏末的标题会随它一起移动，不会被孤零零地留下。在分栏排的组里（带<code>columns</code>的模板页框、<code>:::columns</code>组），栏同样不会在标题之后结束：标题随其后的条目一起移走。</td>
+      <td>设为 <code>true</code> 时，避免标题孤零零地留在栏底或页末。如果标题下方剩余空间放不下后续内容块的至少 <code>bodyText.widowMinLines</code> 行（关闭 <code>bodyText.avoidWidows</code> 时为 1 行），标题就会连同下文一起移到下一栏或下一页。它还会与 <code>bodyText.keepColonWithList</code> 协同工作：当以冒号结尾的引出段整段后移时，栏底的标题也会随之移动，不会被单独留下。在多栏容器（带 <code>columns</code> 的模板页框或 <code>:::columns</code> 分栏块）中，一栏同样不会在标题之后戛然而止，标题会跟随下一项一同移走。</td>
     </tr>
     <tr>
       <td><code>keepWithNextSpread</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>与<code>keepWithNext</code>同时使用时，仍允许标题位于偶数页最后一栏正文的末尾，因为它的正文从同一跨页对面的奇数页开始（JLReq §4.1.7）。跨页的划分是：第1页单独一页，然后是2–3、4–5……，按<code>pageIndexOffset</code>计数，左侧装订和右侧装订的书都一样。从postext 1.16起提供。</td>
+      <td>在启用 <code>keepWithNext</code> 的前提下，允许标题留在偶数页最后一栏的正文末尾——因为它的后续正文恰好从同一跨页对面的奇数页开始（JLReq §4.1.7）。跨页按 <code>pageIndexOffset</code> 计页（第 1 页单独成面，随后 2–3、4–5……两两成对），无论左翻还是右翻装订的书籍均适用。自 postext 1.16 起支持。</td>
     </tr>
     <tr>
       <td><code>keepWithNextSplit</code></td>
       <td><code>'rules' | 'fill'</code></td>
       <td><code>'rules'</code></td>
-      <td>当标题落在栏底、而把其下段落整段推走会把标题留在原处时，该段落如何拆分。<code>'rules'</code>：放得下多少行就放多少行，前提是标题下至少留<code>bodyText.widowMinLines</code>行，且至少有<code>bodyText.orphanMinLines</code>行转入下一栏；没有同时满足两者的拆法时，标题随段落一起移走，空出的位置由各栏齐底来填补。<code>'fill'</code>：放得下多少行就放多少行，不管转入下一栏的有多少，所以一个四行段落在有三行空间时拆成3 + 1。postext 1.4及以前，所有标题都这样拆分，<code>configVersion</code> 8之前保存的配置也保持这种方式（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。关闭<code>avoidWidows</code>或<code>avoidOrphans</code>时，规则中相应的一侧就不再适用。</td>
+      <td>当标题靠近栏底、若把下文整段推走又会拆散标题与正文时，控制下方段落如何拆分。<code>'rules'</code>：在能容纳的范围内尽量多留几行，前提是标题下至少保留 <code>bodyText.widowMinLines</code> 行，且移入下一栏的部分不少于 <code>bodyText.orphanMinLines</code> 行；若找不到同时满足两项条件的切分点，则把标题连同段落一并推走，空出的位置由各栏齐底来填补。<code>'fill'</code>：不计移入下一栏的行数限制，能放几行就放几行（例如四行段落在三行空位中会拆成 3 + 1）。postext 1.4 及更早版本一律采用 <code>'fill'</code>，<code>configVersion</code> 8 之前保存的配置也会保持这一行为（参见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。若关闭了 <code>avoidWidows</code> 或 <code>avoidOrphans</code>，对应的约束也会随之取消。</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>标题之下的文字流是否重新对齐基线网格。为<code>true</code>时，标题的<code>marginBottom</code>向上取整为整数个网格行；为<code>false</code>时保留精确的间距，标题下的文字可能偏离网格，直到下一个对齐点（列表结束处、<code>:::paragraphs</code>的末尾、行间公式）。许多书在标题下留一行半，就是这种排法。级别（<code>levels[].snapToGrid</code>）或标题样式可以设置自己的值，这里的值是它们继承的默认值。</td>
+      <td>控制标题之后的文字流是否重新对齐基线网格。设为 <code>true</code> 时，标题的 <code>marginBottom</code> 会向上取整到整网格行；设为 <code>false</code> 时则精确保留设定的间距，下文可暂时脱离网格，直到下一个对齐点（如列表末尾、<code>:::paragraphs</code> 末尾或独立公式）再重新归位——许多图书在子标题下留出 1.5 行空白，靠的就是这种排法。级别覆盖（<code>levels[].snapToGrid</code>）与标题样式都会继承此默认值。</td>
     </tr>
     <tr>
       <td><code>regainGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>仅在<code>snapToGrid</code>为<code>false</code>时读取：标题保持其精确的间距和自身行距，其后的块（正文、列表、文中的插图或表格、框）从下一条网格线开始，使该栏在那里回到网格上，而不是一直偏离到下一个对齐点。标题与后续行保持在一起时会计入这次取整，栏平衡仍可以在标题上方加行。级别（<code>levels[].regainGrid</code>）或标题样式可以设定自己的值。在Sandbox中：网格开关下方的<strong>在正文处回到网格</strong>。</td>
+      <td>仅在 <code>snapToGrid</code> 为 <code>false</code> 时生效：标题自身保留精确的间距与行距，但其后的第一个块（正文、列表、文内图表或框）从下一条基线网格线起排，使这一栏立刻回到网格上，而不必一直偏离到下一个对齐点。计算“与下段同页”时会把这次取整考虑在内，各栏齐底仍可在标题上方加空。可按级别（<code>levels[].regainGrid</code>）或标题样式单独覆盖。在沙盒中对应网格开关下方的<strong>在正文处回到网格</strong>。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>让标题从网格线开始：无论前一个块在哪里结束，上方间距都向上取整到下一条网格线；<code>marginTop</code>随之成为最小值。默认关闭。级别（<code>levels[].snapTopToGrid</code>）或标题样式可以设定自己的值；它们继承的就是这一项。在Sandbox中：<strong>标题从网格线开始</strong>。</td>
+      <td>让标题自身也从基线网格线起排：无论前一个块在哪里收尾，标题上方的间距都会向上取整到下一条网格线，此时的 <code>marginTop</code> 作为最小间距使用。默认关闭。可按级别（<code>levels[].snapTopToGrid</code>）或标题样式覆盖。在沙盒中对应<strong>标题从网格线开始</strong>。</td>
     </tr>
     <tr>
       <td><code>columnHeadSpace</code></td>
       <td><code>'none' | 'remainder'</code></td>
       <td><code>'none'</code></td>
-      <td>对齐网格的标题在开栏时（位于页首，或位于栏首的图或表之下）保留多少上方空白。<code>'none'</code>：去掉全部空白，标题排在该栏第一行，与旁边一栏的栏首平齐；对齐网格时所需的不足一行的空白放在标题下方，因此正文与它的距离可能比段落之后的标题更远。<code>'remainder'</code>：只去掉整数个网格行的空白，剩下不足一行的部分留在标题上方，正文与它的距离同段落之后的标题一样；标题比栏首略低一些开始，正文各行都不移动。适合单栏的书，因为旁边没有栏首可以比出差别。其他取值都按<code>'none'</code>处理。不用于通栏章首之下的栏，也不用于<code>span: 'page'</code>、带<code>lineSpan</code>、隐藏或带设计（<code>advancedDesign</code>）的标题。自postext 1.28起。</td>
+      <td>对齐基线网格的标题在开栏时（位于页首，或位于栏首图、表的紧接下方）保留多少上方空白。<code>'none'</code>：去掉全部上边距，使标题第一行与相邻栏的栏首齐平；随后对齐网格所需的不足一行的余量会加在标题下方，因此正文离标题的距离可能比段中标题略远。<code>'remainder'</code>：只减去整数倍网格行，将不足一行的零头留在标题上方——这样既不移动任何正文行，又能让标题与下方正文的间距和段中标题完全一致；这种排法更适合单栏书籍，因为旁边没有另一栏的栏首可作对比。其他取值按 <code>'none'</code> 处理。不适用于通栏章首下方的各栏，也不适用于 <code>span: 'page'</code>、设置了 <code>lineSpan</code>、隐藏或启用 <code>advancedDesign</code> 的标题。自 postext 1.28 起支持。</td>
     </tr>
     <tr>
       <td><code>inlineMarks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>标题是否像段落一样识别行内标记：<code>*italic*</code>、<code>**bold**</code>、<code>^superscript^</code>、<code>~subscript~</code>、<code>:smallcaps[…]</code>和链接。斜体片段会翻转标题的倾斜，所以在斜体标题中它显示为正体；粗体片段采用<code>bodyText.boldFontWeight</code>，若标题自身的字重更重则采用标题字重。目录也会列出粗体和斜体片段；书眉和PDF书签只输出文字。为<code>false</code>时去掉标记，文字按标题自身的样式输出，与postext 1.4及以前一样。没有设计的<code>span: 'page'</code>标题，其默认章首区段也会排出粗体、斜体、上标和下标片段；标题设计（带设计的章首区段或栏内<code>advancedDesign</code>）都把<code>{'{titleText}'}</code>作为纯文本输出，除非其文本元素读取行内标记（<code>inlineMarks: true</code>）：此时<code>{'{titleText}'}</code>保留标题的粗体、斜体与上下标片段（postext 1.19起）。更早保存、且标题中带有标记的配置按<code>false</code>读取（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。</td>
+      <td>控制标题是否像正文段落一样解析行内标记：<code>*italic*</code>、<code>**bold**</code>、<code>^superscript^</code>、<code>~subscript~</code>、<code>:smallcaps[…]</code> 以及链接。斜体标记会反转标题本身的倾斜状态（在斜体标题中反而显示为正体）；粗体标记采用 <code>bodyText.boldFontWeight</code>，若标题自身字重更重则保留标题字重。粗体与斜体片段会保留在目录中，书眉与 PDF 书签则只提取纯文本。设为 <code>false</code> 时会剥离标记，整行按标题统一样式输出，与 postext 1.4 及更早版本一致。未配备高级设计的 <code>span: 'page'</code> 标题，其默认章首区段也会渲染粗体、斜体和上下标；而高级设计（无论章首区段还是栏内 <code>advancedDesign</code>）默认将 <code>{'{titleText}'}</code> 视为纯文本，除非在文本元素上显式启用 <code>inlineMarks: true</code>（自 postext 1.19 起）。更早版本保存且标题中含有标记的配置默认按 <code>false</code> 处理（参见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。</td>
     </tr>
     <tr>
       <td><code>balancing</code></td>
       <td><code>ColumnBalancingConfig</code></td>
       <td>启用（竖排和字格下关闭）</td>
-      <td>纵向的各栏齐底：在标题上方加空，使各栏底端与页面底部平齐。见<a href="/zh/docs/configuration-page-flow#各栏齐底">各栏齐底</a>。</td>
+      <td>纵向各栏齐底：通过在标题上方加空，让每栏底端与下版心线齐平。参见<a href="/zh/docs/configuration-page-flow#各栏齐底">各栏齐底</a>。</td>
     </tr>
   </tbody>
 </table>
 
-诗歌或剧本各幕用的居中标题，不需要设计槽位：
+例如排版诗歌标题或剧本分幕时使用的居中样式，无需单独搭建设计槽位，几行配置即可完成：
 
 ```ts
 headings: {
@@ -145,11 +145,11 @@ headings: {
 }
 ```
 
-传入`headings`对象时，你没有重新声明的级别默认值都会保留，包括H1的分页（见[按级别覆盖](#按级别覆盖)）。
+只传入部分 `headings` 属性时，所有未重新声明的级别默认值都会保留，包括 H1 默认的章前分页（参见[按级别覆盖](#按级别覆盖)）。
 
 ### 按级别覆盖
 
-每个标题级别都可以通过`levels`数组覆盖通用默认值。默认情况下，各级别只有`fontSize`不同（另外还有下文说明的H1的`breakBefore`），其他属性都继承通用标题设置。
+通过 `levels` 数组可以单独调整某个级别的版式。默认情况下，各级之间只有 `fontSize`（以及下文说明的 H1 `breakBefore`）不同，其余属性全部继承通用默认值。
 
 <table>
   <thead>
@@ -169,28 +169,35 @@ headings: {
   </tbody>
 </table>
 
-H1的默认值模拟图书的分章版面：每个一级标题都在新的右页（奇数页）开始，与前一章之间必有一个空白分隔页。如果你的文档层次比图书简单，可在`levels[0].breakBefore`上覆盖它。
+H1 的默认规则遵循传统图书装帧习惯：每一章都从新的右页（奇数页）开篇，并在与前一章之间保留至少一个空白页。如果你的出版物是文章、报告或层次更扁平的文档，只需覆盖 `levels[0].breakBefore` 即可。
 
-级别的`breakBefore`按字段逐个合并到这个默认值之上，没有提到它的`headings`对象会保留默认值。H1上的`{ parity: 'odd' }`保留分页，只改变奇偶；`{ enabled: false }`让各章接排：
+由于 `breakBefore` 会逐字段合并到级别默认值之上，省略它就会沿用默认分页。在 H1 上设置 `{ parity: 'odd' }` 会保留分页、只放宽奇偶条件；设置 `{ enabled: false }` 则让各章紧接着上一章末尾排下去：
 
 ```ts
 headings: {
-  fontFamily: 'Merriweather',                               // H1仍然分页到新的右页（always-odd）
-  levels: [{ level: 1, breakBefore: { parity: 'odd' } }],    // ……或者：右页开始，不强制空白页
+  fontFamily: 'Merriweather',                               // H1 仍分页到新的右页（always-odd）
+  levels: [{ level: 1, breakBefore: { parity: 'odd' } }],    // ……或者：右页开始，但不强制插入空白分隔页
 }
 
-headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] } // 各章接排
+headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] } // 各章接排，不另起新页
 ```
 
-**postext 1.5起的变化。** postext 1.4及以前，任何`headings`对象都会关闭H1的分页，除非重新声明`levels[0].breakBefore`；不完整的`breakBefore`会用不分页的默认值补齐缺少的字段。因此，一份为1.4用代码写成、带有`headings`对象但没有H1分页的配置，现在会让每一章都从新的右页开始，必要时加入空白左页。要让各章继续接排，在`levels`的H1条目中加一个字段：
+**postext 1.5 起的变化**：在 postext 1.4 及更早版本中，只要传入了任何 `headings` 对象，H1 的分页就会自动关闭，除非你在 `levels[0].breakBefore` 中重新声明；而只写了一部分字段的 `breakBefore`，缺少的字段会按“不分页”的默认值补齐。因此，一份为 1.4 用代码写成、配置了 `headings` 对象却未声明 H1 分页的旧配置，现在会让每一章都从新的右页起排，并在需要时插入空白左页。若想恢复接排效果，只需在 `levels` 的 H1 条目中补上一行：
 
 ```ts
-headings: { fontFamily: 'Merriweather', levels: [{ level: 1, breakBefore: { enabled: false } }] } // 与1.4的排法相同
+headings: { fontFamily: 'Merriweather', levels: [{ level: 1, breakBefore: { enabled: false } }] } // 与 1.4 的排法相同
 ```
 
-如果配置是存储下来的，引擎能识别出来并替你处理：沙盒处理它当时保存的书和配置（见**沙盒 › 持久化**），`openBundle` / `readBundle`处理postext 1.4或更早版本写出的`.postext`文件包（见[postext 1.4及更早版本写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)）。你自己存储的配置可以交给`postext/bundle`中的`migrateConfig(config)`处理，它会写出1.4当时的分页方式（`pinLegacyHeadingBreaks`）：在没有分页的H1上写`enabled: false`，在H1和标题样式中未指定奇偶的`enabled: true`旁写`parity: 'any'`。它还会按1.4的设定固定以下各项：数学公式的字号、行内图周围的间距（框内也一样）、标题的行内标记、首字下沉的尺寸、引出列表的冒号行下方的空间、框截断后段落或列表项留下的行数、破折号处的断行、齐左文字的逐行断行、标题下段落的拆分、复合词连字符处的断行，以及`:::paragraphs`容器下方的间距。把书的Markdown作为第三个参数`{ content }`传入时，它会省去用不到的固定项：文本中没有`$`时省去数学固定项；没有一行嵌入资源时省去间距固定项（框内没有时省去框内间距固定项）；没有标题带标记时省去标题标记固定项；没有列表跟在以冒号结尾的行之后时省去冒号行固定项；文本中没有`:::callout`时省去框截断固定项；词与词之间没有紧排的破折号时省去破折号固定项；文本中没有标题时省去标题拆分固定项；文本中没有`:::paragraphs`容器时省去容器固定项；两个字母之间没有连字符时省去复合词固定项。齐左断行固定项只加给将某些正文设为齐左的配置，容器固定项只加给声明了段落样式的配置（见[postext 1.4及更早版本写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)）。如果只处理分页，调用`pinLegacyHeadingBreaks(config)`即可。
+对于已经保存的配置，引擎会自动识别旧格式并维持原版式：沙盒会自动处理之前保存的书稿与配置（见**沙盒 › 持久化**），`openBundle` 与 `readBundle` 也会自动处理 postext 1.4 或更早版本写出的 `.postext` 文件包（见[postext 1.4及更早版本写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)）。
 
-按级别覆盖支持与通用默认值相同的属性，即`fontSize`、`lineHeight`、`fontFamily`、`figureStyle`、`color`、`fontWeight`、`marginTop`、`marginBottom`、`snapToGrid`，另外还有以下仅限级别的字段（[标题样式](/zh/docs/configuration-styles#标题样式)也可以使用它们）：
+如果你在自己的系统中持久化保存配置，可以在读取后交给 `postext/bundle` 提供的 `migrateConfig(config)` 处理，它会把 1.4 的默认规则显式固定下来：
+
+- **标题分页**（`pinLegacyHeadingBreaks`）：在原本不分页的 H1 上补充 `enabled: false`，并在 H1 及标题样式中写了 `enabled: true` 却未指明奇偶的位置补上 `parity: 'any'`。如果只需要处理分页规则，直接调用 `pinLegacyHeadingBreaks(config)` 即可。
+- **排版与断行默认值**：固定数学公式字号、行内图周围间距（包括标注框内部）、标题行内标记、首字下沉尺寸、引出列表的冒号行下方间距、截断标注框内段落或列表项留下的行数、破折号处断行、齐左文字逐行断行、标题下段落拆分、复合词连字符断行，以及 `:::paragraphs` 容器下方的间距。
+
+将书稿 Markdown 作为第三个参数 `{ content }` 传入 `migrateConfig` 时，它只会固定这篇文稿实际用到的规则，省去无关项：文本中没有 `$` 时省去公式固定项；没有行内嵌入资源时省去图距固定项（框内无嵌入时省去框内图距项）；没有标题使用行内标记时省去标题标记项；没有紧接在冒号行后的列表时省去冒号行项；文中没有 `:::callout` 时省去框截断项；词与词之间没有紧排破折号时省去破折号项；文中没有标题时省去标题拆分项；文中没有 `:::paragraphs` 容器时省去容器项；两个字母之间没有连字符时省去复合词断行项。此外，齐左断行项仅在配置将部分正文设为齐左时添加，容器项仅在配置声明了段落样式时添加（参见[postext 1.4及更早版本写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)）。
+
+`levels` 中的每一项除了支持通用属性（`fontSize`、`lineHeight`、`fontFamily`、`figureStyle`、`color`、`fontWeight`、`marginTop`、`marginBottom`、`snapToGrid`）之外，还支持以下级别专属字段（这些字段也同样适用于[标题样式](/zh/docs/configuration-styles#标题样式)）：
 
 <table>
   <thead>
@@ -206,79 +213,79 @@ headings: { fontFamily: 'Merriweather', levels: [{ level: 1, breakBefore: { enab
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>以斜体渲染标题，在<code>fontWeight</code>之上叠加。</td>
+      <td>以斜体渲染标题，并叠加 <code>fontWeight</code> 字重。</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>把标题文字转为大写（编号前缀保持原样，其中的行内标签和<code>:ref</code>的标签也一样）。转换不改变长度，使编辑器的源码映射保持一一对应：大写形式会变长的字符（<code>ß</code> → <code>SS</code>）保持不变。转换后的标题也用于高级设计和章首页的<code>&#123;titleText&#125;</code>占位符。PDF书签保留原写法的标题，即<em>Author contributions</em>而不是<em>AUTHOR CONTRIBUTIONS</em>，就像CSS的<code>text-transform</code>不改变文字本身一样（postext 1.4及以前书签用的是大写）。</td>
+      <td>将标题文字转为全大写，同时保持编号前缀、行内标签与 <code>:ref</code> 引用标签不变。转换过程保持字符长度不变，以确保编辑器的源码映射严格一一对应——因此大写后长度会增加的字符（如 <code>ß</code> → <code>SS</code>）会保留原样。转换后的大写文本也会用于高级设计和章首页的 <code>&#123;titleText&#125;</code> 占位符。PDF 书签则保留原始大小写（例如显示 <em>Author contributions</em> 而非 <em>AUTHOR CONTRIBUTIONS</em>），与 CSS 的 <code>text-transform</code> 行为一致（postext 1.4 及以前书签会一并转为大写）。</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>标题每个字形之后的字距，包括空格和编号前缀，等同于CSS的<code>letter-spacing</code>。正值拉开字母（用<code>textTransform: 'uppercase'</code>排的大写字母通常需要一点：<code>&#123; value: 0.12, unit: 'em' &#125;</code>），负值收紧大字号标题。<code>em</code>值相对于该级别的<code>fontSize</code>。标题各行按加了字距的文字测量，所以在加字距后的文字结束处换行，Canvas、HTML和PDF的绘制结果相同。字距从不改变字形：字体的合字（fi、fl）在所有输出中都保留。居中或齐右的行按字母定位：像设计文本一样不计最后一个字形后的字距，因此居中标题与<code>span: 'page'</code>标题的默认章首区段对齐。由<code>advancedDesign</code>绘制的级别会忽略它，与此处其他排版字段一样：每个设计文本元素有自己的<code>letterSpacing</code>。<a href="/zh/docs/configuration-styles#标题样式">标题样式</a>也可以设置它，作用于使用该样式的标题。postext 1.4及以前标题没有字距设置，这个键会被悄悄丢弃。</td>
+      <td>标题中每个字形（包括空格和编号前缀）之后增加的字距，等效于 CSS 的 <code>letter-spacing</code>。正值可舒展大写字母（配合 <code>textTransform: 'uppercase'</code> 时，<code>&#123; value: 0.12, unit: 'em' &#125;</code> 是常用的起步值），负值可收紧大字号展示标题。<code>em</code> 单位以该级别的 <code>fontSize</code> 为基准缩放。换行测量会计入字距，Canvas、HTML 与 PDF 会以完全相同的方式渲染，且不会破坏字体合字（如 fi、fl）。居中与右对齐的行按字形边界定位，不计最后一个字形之后的字距，因此居中标题可以与默认 <code>span: 'page'</code> 章首精确对齐。启用 <code>advancedDesign</code> 时，此属性会被忽略（设计中的每个文本元素各自控制 <code>letterSpacing</code>）。<a href="/zh/docs/configuration-styles#标题样式">标题样式</a>同样支持此字段。postext 1.4 及以前版本不支持标题字距，该键会被忽略。</td>
     </tr>
     <tr>
       <td><code>lineSpan</code></td>
       <td><code>number</code></td>
       <td>未设置</td>
-      <td>占行（行取り，JLReq §4.1.6）：标题排在由这么多正文行组成的带中，文字在带中居中，取代<code>marginTop</code>和<code>marginBottom</code>；<code>3</code>就是3行取り的标题。标题对齐网格时，带从一条正文行开始，其后的文字仍留在网格上，两种书写方向都是如此，使用<code>cjk.grid</code>时也一样；标题本身需要更多行时，取下一个整数行。居中的是字符的中心（基线减去字体的表意字中心），这是JLReq的量法，而不是行框的中心。不用于章首页标题（<code>span: 'page'</code>）、由<code>advancedDesign</code>绘制的标题、隐藏的标题和标注框内的标题。标题样式可以设为<code>0</code>来取消其级别的设置。从postext 1.16起提供。</td>
+      <td>占行（行取り，JLReq §4.1.6）：将标题排在由指定行数正文组成的垂直带中，文字在带内垂直居中，并取代 <code>marginTop</code> 与 <code>marginBottom</code>（例如设为 <code>3</code> 即排成“3行取り”标题）。开启网格对齐时，占行带从某条正文基线行起算，后续文字在横排、竖排以及开启 <code>cjk.grid</code> 时都能严丝合缝地留在网格上；若标题折行后需要更多行数，占行带会自动向上扩展到整行。居中以 JLReq 规定的字符光学中心（基线减去字体的表意字中心）为准，而非原始行框中心。不适用于通栏章首（<code>span: 'page'</code>）、启用 <code>advancedDesign</code> 的标题、隐藏标题以及标注框内的标题。标题样式可设为 <code>0</code> 来取消所在级别的占行设置。自 postext 1.16 起支持。</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>标题从行首缩进的距离（字下げ），<code>em</code>指<strong>正文</strong>字号，因为日文书按正文字数计算标题缩进（JLReq §4.1.3）：<code>&#123; value: 6, unit: 'em' &#125;</code>就是6字下げ，与标题的字号无关。行长相应变窄，居中的标题在剩余部分中居中。从postext 1.16起提供。</td>
+      <td>标题整体从行首缩进的距离（字下げ）。其中 <code>em</code> 以<strong>正文</strong>字号为准——遵循中文与日文书刊按正文字数计标题缩进的传统（JLReq §4.1.3）：无论标题本身字号多大，<code>&#123; value: 6, unit: 'em' &#125;</code> 始终相当于退 6 个正文字。行长会相应缩短，居中标题在缩进后的剩余宽度内居中。自 postext 1.16 起支持。</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>只缩进标题的第一行，从<code>indent</code>处算起，与它一样以<strong>正文</strong>字号的em计：长标题转行后的各行从<code>indent</code>处起排（未设时从行首起排），正如GB/T 9704让各级标题空两字、回行顶格：<code>&#123; value: 2, unit: 'em' &#125;</code>。开启<code>cjk.grid</code>时，两个正文em就是网格的两格。带编号的标题在缩进之后印出编号，所以编号模板不必写全角空格，否则这些空格也会印进目录和PDF书签。竖排（从行首即行的上端算起）、CJK排版器（标题开头的前括号与段落一样遵守行首规则）和Knuth–Plass断行都适用。居中的标题像居中的段落一样处理：第一行在缩进之后余下的宽度里居中。在标题文字后写<code>&#123;firstLineIndent=N&#125;</code>只设定这一个标题，<code>&#123;firstLineIndent=0&#125;</code>取消其级别的设定。从postext 1.24起提供。</td>
+      <td>仅缩进标题的首行，从 <code>indent</code> 位置起算，同样以<strong>正文</strong>字号的 em 计量。长标题转行后的各行回到 <code>indent</code> 位置（未设时顶格起排）——正合 GB/T 9704 公文格式中标题首行空两字、回行顶格的要求（<code>&#123; value: 2, unit: 'em' &#125;</code>）。开启 <code>cjk.grid</code> 时，2 个正文 em 刚好占满两格字格。带编号的标题会在缩进之后再印出编号，无需再往编号模板里硬塞全角空格，以免空格泄漏到目录与 PDF 书签中。适用于竖排（从行上端起算）、CJK 排版器（行首前括号与正文段落一样遵守避头尾）以及 Knuth–Plass 断行；居中标题的首行会在缩进后的剩余宽度内居中。在单个标题末尾写 <code>&#123;firstLineIndent=N&#125;</code> 可单独覆盖，写 <code>&#123;firstLineIndent=0&#125;</code> 可取消级别设定。自 postext 1.24 起支持。</td>
     </tr>
     <tr>
       <td><code>jidori</code></td>
       <td><code>number</code></td>
       <td>未设置</td>
-      <td>均排（字取り）：比标题<strong>自身</strong>字宽的这么多倍窄的单行标题，均匀拉开到恰好这个宽度，所以<code>3</code>把序章排作序　章。更宽的标题和多行标题保持原样。在标题文字后写<code>&#123;jidori=N&#125;</code>只设置这一个标题，<code>&#123;jidori=0&#125;</code>关闭其级别的均排。从postext 1.16起提供。</td>
+      <td>均排（字取り）：当单行标题的总宽度小于其<strong>自身</strong>字宽的指定倍数时，将字间均匀拉开以填满该宽度（例如设为 <code>3</code> 时，“序章”会拉开排作“序　章”）。本身更宽的标题以及多行标题保持原样。在单个标题末尾写 <code>&#123;jidori=N&#125;</code> 可单独设定，写 <code>&#123;jidori=0&#125;</code> 可关闭级别均排。自 postext 1.16 起支持。</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>ParagraphDropCap | false</code></td>
       <td>无</td>
-      <td>该级别标题之后第一个正文段落开头的首字下沉（见<a href="/zh/docs/configuration-text#首字下沉">首字下沉</a>）：设一次，每一章都有首字。标题用<code>&#123;dropcap=false&#125;</code>关闭它，或用<code>&#123;dropcap=2&#125;</code>设定它的行数。自postext 1.23起。</td>
+      <td>为该级别标题后的第一个正文段落开启首字下沉（参见<a href="/zh/docs/configuration-text#首字下沉">首字下沉</a>）——在级别上配置一次，全书每一章开篇都能自动带上首字下沉。在单个标题后写 <code>&#123;dropcap=false&#125;</code> 可局部关闭，写 <code>&#123;dropcap=2&#125;</code> 可指定下沉行数。自 postext 1.23 起支持。</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>该级别自动编号的模板。标记<code>{'{1}'}</code> … <code>{'{6}'}</code>输出对应标题级别的当前计数，可以加后缀指定格式：<code>{'{1:I}'}</code>大写罗马数字，<code>{'{1:i}'}</code>小写罗马数字，<code>{'{1:A}'}</code> / <code>{'{1:a}'}</code>字母，<code>{'{1:01}'}</code>补零，<code>{'{1:words}'}</code>用文字拼写（<em>twenty-one</em>），<code>{'{1:ordinal}'}</code>序数词（<em>twenty-first</em>），<code>{'{1:一}'}</code>中文数字（日文文档中为日文数字：第百一章），<code>{'{1:〇}'}</code>逐位书写，<code>{'{1:壹}'}</code>大写数字，<code>{'{1:①}'}</code>带圈数字，或者<a href="/zh/docs/configuration-page-layout#编号格式的写法">编号格式写法</a>中的任一名称。其他文字按字面输出（<code>'Chapter {'{1}'}. '</code>、<code>'{'{1}'}.{'{2}'}'</code>、<code>'第{'{1:一}'}回'</code>输出第一百二十回；反斜杠转义字面的花括号）。计数仍为空的标记会连同相邻的分隔符一起省略。为空（默认）表示没有自动编号。生成的编号在文字流中加在标题前，用于高级设计槽位的<code>{'{number}'}</code>占位符（那里不再在前面加前缀），并显示在目录中。文字写法见<a href="#以文字书写的编号">以文字书写的编号</a>；若某一级别中部分标题要用自己的模板，见<a href="/zh/docs/configuration-styles#标题样式">标题样式</a>。</td>
+      <td>自动编号模板。标记 <code>{'{1}'}</code> … <code>{'{6}'}</code> 会输出对应标题级别的当前计数值，并可附加格式后缀：<code>{'{1:I}'}</code> 大写罗马数字，<code>{'{1:i}'}</code> 小写罗马数字，<code>{'{1:A}'}</code> / <code>{'{1:a}'}</code> 字母，<code>{'{1:01}'}</code> 补零，<code>{'{1:words}'}</code> 基数词拼写（<em>twenty-one</em>），<code>{'{1:ordinal}'}</code> 序数词拼写（<em>twenty-first</em>），<code>{'{1:一}'}</code> 中文小写数字（日文文档中用日文数字，如“第百一章”），<code>{'{1:〇}'}</code> 逐位书写，<code>{'{1:壹}'}</code> 中文大写数字，<code>{'{1:①}'}</code> 带圈数字，或<a href="/zh/docs/configuration-page-layout#编号格式的写法">编号格式的写法</a>中的任意格式名称。其余字符按字面输出（如 <code>'Chapter {'{1}'}. '</code>、<code>'{'{1}'}.{'{2}'}'</code>、<code>'第{'{1:一}'}回'</code> 输出“第一百二十回”；用反斜杠可转义字面花括号）。计数仍为空的标记会连同相邻分隔符一起省略。留空（默认）则不启用自动编号。生成的编号在正文流中加在标题前方，在高级设计中填充 <code>{'{number}'}</code> 占位符（不会重复加到 <code>{'{titleText}'}</code> 前），并同步显示在目录中。文字拼写细则见<a href="#以文字书写的编号">以文字书写的编号</a>；若同一级别中部分标题需使用不同模板，参见<a href="/zh/docs/configuration-styles#标题样式">标题样式</a>。</td>
     </tr>
     <tr>
       <td><code>numberSeparator</code></td>
       <td><code>string</code></td>
       <td><code>' '</code></td>
-      <td>编号与标题之间的内容，用于栏内、<code>span: 'page'</code>级别的默认章首区段、输出标题行的书眉，以及PDF书签。一级标题的分隔符还用于在默认的篇页和目录默认的篇条目中连接篇的编号和标题。中文章回标题用全角空格或不用分隔符（<code>'　'</code>：第一回　甄士隱夢幻識通靈）。目录保留自己的编号列（<code>toc.levels[].numberGap</code>）。<a href="/zh/docs/configuration-styles#标题样式">标题样式</a>可以设置自己的分隔符。像中文小说的对句回目那样用<code>{'\\\\'}</code>把标题分成两半时，单行形式（栏内、目录、书眉）在两侧都是中文或日文字符时用全角空格连接两半，否则用空格。</td>
+      <td>编号与标题文本之间的分隔字符，用于栏内正文、未设设计的 <code>span: 'page'</code> 默认章首、页眉标题以及 PDF 书签。H1 的分隔符还会用在默认篇页与目录默认篇条目中连接篇编号和篇名。中文传统章回体通常使用全角空格或空字符串（<code>'　'</code>：第一回　甄士隱夢幻識通靈）。目录中的编号列间距仍由 <code>toc.levels[].numberGap</code> 独立控制。可按<a href="/zh/docs/configuration-styles#标题样式">标题样式</a>覆盖。当标题中使用 <code>{'\\\\'}</code> 强制折行（如中文小说对句回目）时，在单行场景（栏内、目录、书眉）中，若前后均为汉字或日文字符，会自动以全角空格连接两半，否则以半角空格连接。</td>
     </tr>
     <tr>
       <td><code>numberPosition</code></td>
       <td><code>'before' | 'replace'</code></td>
       <td><code>'before'</code></td>
-      <td>生成的编号放在哪里。<code>'before'</code>：放在标题前，用<code>numberSeparator</code>连接。<code>'replace'</code>：编号就是整个标题，源文本里写的标题不印出，所以在<code>numberingTemplate: 'الليلة &#123;1:ordinal-feminine&#125;'</code>下，<code># Night</code>印成الليلة الثانية。目录把编号列为该条目的标题（没有编号栏），页眉（<code>&#123;chapterTitle&#125;</code>、<code>&#123;titleText&#125;</code>）和PDF书签也读作编号；这样的标题<code>&#123;number&#125;</code>为空。只对有模板（级别的或其样式的）的编号标题生效，其他标题保留原标题。<a href="/zh/docs/configuration-styles#标题样式">标题样式</a>可以设置自己的值，设为<code>'before'</code>可保留其级别会替换掉的标题。</td>
+      <td>决定生成的编号如何与标题文本组合。<code>'before'</code>：将编号放在标题前方，并以 <code>numberSeparator</code> 连接。<code>'replace'</code>：直接用生成的编号取代整个标题，Markdown 中所写的原标题不再印出——例如设置 <code>numberingTemplate: 'الليلة &#123;1:ordinal-feminine&#125;'</code> 时，<code># Night</code> 会直接排成 الليلة الثانية。目录会将生成结果作为条目标题列出（不再单设编号列），页眉（<code>&#123;chapterTitle&#125;</code>、<code>&#123;titleText&#125;</code>）与 PDF 书签也读取该结果，而 <code>&#123;number&#125;</code> 为空。此项仅对配置了编号模板的编号标题生效，其余标题仍保留原标题。可由<a href="/zh/docs/configuration-styles#标题样式">标题样式</a>覆盖（例如设为 <code>'before'</code>，以便保留该样式标题的原文）。</td>
     </tr>
     <tr>
       <td><code>breakBefore</code></td>
       <td><code>HeadingBreakBeforeConfig</code></td>
       <td>H1：<code>&#123; enabled: true, parity: 'always-odd' &#125;</code><br/>H2–H6：<code>&#123; enabled: false, parity: 'any' &#125;</code></td>
-      <td>在该级别每个标题前强制分页。<code>parity: 'odd'</code> / <code>'even'</code>进一步限定标题在跨页的哪一侧开始，必要时插入一个空白填充页（仍计入页码）。<code>'always-odd'</code> / <code>'always-even'</code>还保证在前面的内容与新标题之间至少有一个强制的空白分隔页（分隔页属于前一章；此外为满足奇偶而加的填充页属于新的一章）。当标题是文档的第一个块、且第一页仍为空时，不执行奇偶约束，标题照原样落在第1页。未设置的字段保留该级别的默认值：H1的<code>&#123; parity: 'odd' &#125;</code>仍然分页。</td>
+      <td>在该级别每个标题前强制分页。将 <code>parity</code> 设为 <code>'odd'</code> 或 <code>'even'</code> 可限定标题在跨页的哪一侧开篇，必要时插入一个空白填充页（计入总页码）。<code>'always-odd'</code> 与 <code>'always-even'</code> 还会保证前文与新标题之间至少隔着一个强制空白分隔页（分隔页归属前一章，为凑足奇偶而额外插入的填充页归属新一章）。当标题是文档的第一个块且第 1 页尚为空白时，跳过奇偶约束，直接落在第 1 页。未指定的字段沿用级别默认值，因此在 H1 上仅写 <code>&#123; parity: 'odd' &#125;</code> 仍会保持分页。</td>
     </tr>
     <tr>
       <td><code>hidden</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>结构性标题：它不输出任何内容，在栏内或标注框中不占空间（没有文字、没有外边距、没有章首区段），但其他作用与标题完全相同。它的<code>breakBefore</code>仍会开新页，它开启其样式的章节，它参与计数（除非其样式设为<code>numbered: false</code>），并会被<code>:::toc</code>列出、被<code>{'{chapterTitle}'}</code>书眉引用、在PDF中生成书签。适用于献词、题词页或版权页这类需要出现在目录和读者书签中、但页面上不显示标题的内容。应在<a href="/zh/docs/configuration-styles#标题样式">标题样式</a>上设置，而不是作用于整个级别；单个标题可以用<code>{'{hidden="true"}'}</code> / <code>{'{hidden="false"}'}</code>覆盖。</td>
+      <td>结构性隐藏标题：不向页面输出任何文字，在栏内或标注框中也不占任何空间（无文本、无外边距、无章首区段），但完整保留标题的所有非视觉行为。其 <code>breakBefore</code> 仍正常分页，仍开启对应标题样式的章节，仍参与编号计数（除非样式设为 <code>numbered: false</code>），并照常进入 <code>:::toc</code> 目录、<code>{'{chapterTitle}'}</code> 书眉与 PDF 书签。适合献词页、题词页或版权页等需要在目录和书签中留名、但版面本身不印标题的场景。通常建议在<a href="/zh/docs/configuration-styles#标题样式">标题样式</a>中设置而非作用于整个级别；也可在单个标题上用 <code>{'{hidden="true"}'}</code> / <code>{'{hidden="false"}'}</code> 局部开关。</td>
     </tr>
   </tbody>
 </table>
@@ -287,30 +294,30 @@ headings: { fontFamily: 'Merriweather', levels: [{ level: 1, breakBefore: { enab
 headings: {
   fontFamily: 'Merriweather',
   levels: [
-    // 标准图书预设：各章从右页（奇数页）开始。
+    // 传统图书标准配置：各章从右页（奇数页）开篇
     { level: 1, fontSize: { value: 24, unit: 'pt' }, breakBefore: { enabled: true, parity: 'odd' } },
     { level: 2, fontSize: { value: 18, unit: 'pt' }, italic: true },
   ]
 }
 ```
 
-`snapToGrid`也可以按级别设置。未设置时，级别沿用`headings.snapToGrid`；设置后则覆盖它。这样同一份文档可以让H2与其正文之间隔一行半、在下一个对齐点之前偏离网格，同时让H3下方的空间向上取整为整数个网格行。标题样式也可以设置它，作用于使用该样式的标题。
+`snapToGrid` 同样支持按级别或标题样式开关。未设置时沿用 `headings.snapToGrid`，设置后即覆盖全局值——例如让 H2 副标题下方精确保留 1.5 行空白、短暂离开网格，同时让 H3 严密吸附在基线网格上：
 
 ```ts
 headings: {
   marginBottom: { value: 1.5, unit: 'em' },
   levels: [
-    { level: 2, snapToGrid: false }, // 每个H2下方正好1.5 em
-    { level: 3 },                    // 继承headings.snapToGrid: true
+    { level: 2, snapToGrid: false }, // 每个 H2 下方精确保留 1.5 em
+    { level: 3 },                    // 继承 headings.snapToGrid: true
   ],
 }
 ```
 
 ### 前置分页
 
-`breakBefore`与编号控制相互独立：开启它会强制分页，但数字计数只在你明确插入`:::numbering`指令时才重置。为满足奇偶而加的空白页在页序中算作真实的页，并按正常的奇偶页规则显示页眉和页脚。
+分页控制与页码编号彼此独立：启用 `breakBefore` 会把标题推到新的一页，但页码或章节计数器只在你显式插入 `:::numbering` 指令时才重置。因奇偶约束插入的空白页在页码序列中算作实页，也会按正常的奇偶规则显示页眉与页脚。
 
-紧挨在这种标题前的`:::pagebreak`不会取代标题自己的分页：标题仍会在该指令所开的页之后执行奇偶约束，可能因此多出一个空白页。标题需要紧接在手动分页之后开始时，见[标题样式](/zh/docs/configuration-styles#标题样式)。
+如果在这个标题正前方手动写了 `:::pagebreak`，手动分页并不会取代标题自身的奇偶规则：标题仍会在换出的新页之后继续检验奇偶约束，有时因此会多出一页空白。若希望标题紧跟在手动分页之后直接起排而不重复检查奇偶，请参见[标题样式](/zh/docs/configuration-styles#标题样式)。
 
 #### 奇偶取值
 
@@ -324,43 +331,43 @@ headings: {
   <tbody>
     <tr>
       <td><code>'any'</code>（默认）</td>
-      <td>没有奇偶约束，标题直接从下一页开始。</td>
+      <td>不限奇偶页，标题直接从下一页起排。</td>
     </tr>
     <tr>
       <td><code>'odd'</code></td>
-      <td>确保标题从奇数页（右页）开始。只有当自然的下一页为偶数页时，才插入一个空白页。</td>
+      <td>确保标题落在奇数页（右页 / 正面页）。仅当顺延的下一页恰好为偶数页时，才插入一个空白页。</td>
     </tr>
     <tr>
       <td><code>'even'</code></td>
-      <td>同上，但针对偶数页（左页）。</td>
+      <td>同上，但要求落在偶数页（左页 / 反面页）。</td>
     </tr>
     <tr>
       <td><code>'always-odd'</code></td>
-      <td>保证前面的内容与新标题之间<strong>至少有一个强制的空白分隔页</strong>，然后确保从奇数页开始。适用于每一章都必须从新的跨页开始的情况。</td>
+      <td>先在前文与新标题之间插入<strong>至少一个强制空白分隔页</strong>，再推进到奇数页。适合每章都必须独占全新跨页的典籍排版。</td>
     </tr>
     <tr>
       <td><code>'always-even'</code></td>
-      <td>同上，但针对偶数页。</td>
+      <td>同上，但推进到偶数页。</td>
     </tr>
   </tbody>
 </table>
 
 #### 空白页的归属
 
-`breakBefore`插入的空白页所带的章标题书眉，取决于它们*为什么*被插入：
+`breakBefore` 插入的空白页上是否显示、显示哪一章的 `{chapterTitle}` 书眉，取决于这页空白是*为了什么*而插：
 
-- 为满足奇偶约束而插入的页（`'odd'`、`'even'`，或`'always-*'`中的奇偶部分）属于**后面**的一章。它们书眉中的`{chapterTitle}`占位符解析为新一章的标题，因为这个空白页只是为了把新的一章推到正确的奇偶页上。
-- `'always-odd'` / `'always-even'`插入的强制前导分隔页属于**前面**的一章。它是章末有意留出的停顿，所以`{chapterTitle}`书眉仍显示上一章的标题。
+- **奇偶填充页**（由 `'odd'`、`'even'`，或 `'always-*'` 中的奇偶对齐步骤插入）归属于**后面**的新章。页眉中的 `{chapterTitle}` 会解析为新一章的标题，因为这页空白的唯一使命就是把新章送到跨页正确的一侧。
+- **强制分隔页**（由 `'always-odd'` / `'always-even'` 保证插入的前导空白页）归属于**前面**的旧章。它是上一章收束时的有意留白，因此 `{chapterTitle}` 仍沿用上一章的标题。
 
-带样式章节的书眉和调色板（见[标题样式](/zh/docs/configuration-styles#标题样式)）在空白页上也遵循这两条规则。
+带标题样式章节的书眉与调色板（参见[标题样式](/zh/docs/configuration-styles#标题样式)）在空白页上同样遵循这两条归属原则。
 
 #### 文档开头的例外
 
-当文档的第一个块是启用了`breakBefore`的标题，或源文件以`:::pagebreak`开头时，只要第一页仍为空，就不执行奇偶约束。标题照原样落在第1页，与所配置的奇偶无关，因此以`# Chapter 1`开头、配置为`parity: 'odd'`的文档不会多出一个多余的前导空白页。一旦放入了任何内容，奇偶约束就照常执行。
+当文档的第一个块就是启用了 `breakBefore` 的标题，或者源文件以 `:::pagebreak` 开头时，只要第 1 页依然为空，引擎就不会执行奇偶约束。标题会稳稳落在第 1 页，无论配置的奇偶如何——避免以 `# Chapter 1` 开篇、设为 `parity: 'odd'` 的书稿无端多出一个前导空白页。一旦页面上放进了任何内容，奇偶规则随即恢复生效。
 
 ### 通栏与高级设计
 
-每个标题级别还接受两个字段，用于控制标题作为横跨整页的章首页时如何渲染。
+制作章首页、篇章隔页或封面时，标题可以跳出单栏限制、横跨整个版心，或者完全交给自由组合的设计槽位来绘制。每个标题级别都支持以下四个版面与设计字段：
 
 <table>
   <thead>
@@ -376,32 +383,34 @@ headings: {
       <td><code>span</code></td>
       <td><code>'column' | 'page'</code></td>
       <td><code>'column'</code></td>
-      <td>为<code>'page'</code>时，标题被视为章首，其高级设计（如果启用）作为正文上方的章首区段附加到页面上。请与<code>breakBefore.enabled: true</code>搭配使用，确保章首总是开新页。没有自己的设计时，标题由默认章首绘制，横跨整个版心，使用该级别的字体和行距，并带有粗体、斜体和上下标片段（<code>headings.inlineMarks</code>），区段也按这个宽度测量。区段容纳章首绘制的每一行：章首占用的行数多于标题本身按栏宽测得的行数时（两端对齐的标题本可压缩空格排成一行，或有强制换行<code>{'\\\\'}</code>），区段也把这些行包括在内。postext 1.4及以前，区段按栏宽折行的标题来测量，所以在版心宽度内一行就放得下的标题会占两行高的区段，那一行居中其中。其他各栏与标题所在栏一样从区段下方开始。在这些栏开头的正文，与紧接在章首下方的正文起点相同，不论章首所在栏接下来是什么内容：即章首标题或设计下方的<code>marginBottom</code>，该级别对齐网格时取到下一个网格行。在这些栏开头的标题、行间公式或目录行，与章首下方第一个标题或行间公式平齐，外边距也按那里的计算；章首所在栏接下来是其他内容时，它们与那段文字的起点平齐。章首下方的隐藏标题不计入，<a href="/zh/docs/configuration-page-flow#各栏齐底">各栏齐底</a>在章首下方标题上方加的空间也不会在其他栏中重复。这些栏中对齐网格的内容落在页面的网格上。postext 1.4及以前，它们的第一个块紧贴区段底部：区段在两行之间结束时偏离网格；章首后面跟着标题时，则紧挨区段、没有外边距（区段结束在网格上时比现在高一行），那里的标题还丢掉了第一栏的标题所保留的上外边距。</td>
+      <td>设为 <code>'page'</code> 时，标题将升格为横跨全部栏宽的通栏章首，置于正文上方。通常需配合 <code>breakBefore.enabled: true</code>，确保章首总是开新页。未启用 <code>advancedDesign</code> 时，引擎会按当前级别的字体、行距与行内标记（<code>headings.inlineMarks</code>）在全版心宽度上绘制默认章首，区段高度按实际绘制的每一行精确测量（包括两端对齐时可压窄排成单行的标题，以及带强制换行 <code>{'\\\\'}</code> 的标题）。postext 1.4 及以前，区段高度按栏宽折行测量，常导致版心一行就能放下的宽标题却占掉两行高的区段。章首下方其余各栏与首栏一样从同一基线网格齐平起排：若首栏下方是普通正文，所有栏都从区段下方隔一个 <code>marginBottom</code>（启用对齐时向上取整到下一网格线）起排；若首栏下方紧跟标题、独立公式或目录行，其余各栏中开头的标题、公式或目录行也与之平齐，同时忽略隐藏标题，且<a href="/zh/docs/configuration-page-flow#各栏齐底">各栏齐底</a>在首栏标题上方加出的空间不会在其他栏重复。postext 1.4 及以前，后续各栏直接紧贴区段底边起排，容易偏离网格或丢掉栏首标题的上外边距。</td>
     </tr>
     <tr>
       <td><code>spanBreak</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>span: 'page'</code>标题是否另起一页。<code>true</code>另起下一页（左右页由<code>breakBefore</code>决定）。<code>false</code>且<code>breakBefore.enabled: false</code>时，标题在正文排到之处展开，如同跨页框：上方各栏齐平收束（启用<code>headings.balancing.trailing</code>时对该区段做平衡），标题的设计或默认章首区段在其下方按版心全宽排出，正文在下方各栏继续：例如简报中的第二篇文章紧接在第一篇结尾之下。若剩余空间放不下标题及其下方段首孤行规则要求的最少行数，则与<code>true</code>一样另起下一页。页面角色仍由其第一个块决定。对<code>span: 'column'</code>标题无效。标题样式中也可设置。postext 1.19起。</td>
+      <td>控制 <code>span: 'page'</code> 标题是否另起一页。设为 <code>true</code> 时另开下一页（左右页由 <code>breakBefore</code> 决定）。设为 <code>false</code>（且 <code>breakBefore.enabled: false</code>）时，章首会在正文排到的位置就地展开，如同跨页通栏框：上方各栏齐平收束（开启 <code>headings.balancing.trailing</code> 时会对该区段做平衡），章首区段在其下方按全版心宽度排出，下方再继续分栏正文——例如适合简报中第二篇文章紧接在第一篇下方展开的版式。若当前页剩余空间放不下章首及其下方段首孤行规则要求的最少行数，则与 <code>true</code> 一样推进到下一页。此模式保留页面原有的页面角色，对 <code>span: 'column'</code> 标题无效，也可在标题样式中设置。自 postext 1.19 起支持。</td>
     </tr>
     <tr>
       <td><code>advancedDesign</code></td>
       <td><code>HeadingAdvancedDesignConfig</code></td>
       <td><code>{'{ enabled: false, slot: { elements: [] } }'}</code></td>
-      <td>该级别的自由组合设计槽位。<code>enabled</code>时，由槽位中的元素组成章首。在文本元素中用<code>{'{titleText}'}</code>输出标题文字；用<code>{'{number}'}</code>、<code>{'{numberRoman}'}</code>等插入格式化后的标题编号。</td>
+      <td>该级别的自由组合设计槽位。设为 <code>enabled</code> 时，由槽位内的元素取代默认标题版式。在文本元素中插入 <code>{'{titleText}'}</code> 可输出标题文字，插入 <code>{'{number}'}</code>、<code>{'{numberRoman}'}</code> 等则可插入格式化后的标题编号。</td>
     </tr>
     <tr>
       <td><code>advancedDesign.minHeight</code></td>
       <td><code>Dimension</code></td>
       <td>—</td>
-      <td>在栏内文字流中为标题保留的最小高度。标题占用<code>max(design content bottom, minHeight)</code>，其下再加标题的<code>marginBottom</code>（取自其标题样式、其级别或<code>headings.marginBottom</code>；默认为标题字号的0.5 em），标题对齐网格时，总和向上取整到基线网格。因此，即使章首的元素很矮，或锚定在标题上方的页面或出血框上，章首也能把正文往下推（或占满整页）。要让区段正好高<code>minHeight</code>，把那个<code>marginBottom</code>设为0，并让<code>minHeight</code>为整数个网格行。只要<code>enabled</code>为true就生效，槽位为空也一样。设计内容底部如何计算，见<a href="#保留高度">保留高度</a>。</td>
+      <td>在栏内文字流中为标题保留的最小垂直高度。实际占用高度取 <code>max(design content bottom, minHeight)</code>，再叠加上标题的 <code>marginBottom</code>（依次取自标题样式、级别设置或 <code>headings.marginBottom</code>，默认 0.5 em）；若标题对齐网格，总和再向上取整到基线网格。即使章首视觉元素很矮，或装饰图锚定在页面与出血框上，也能借此把正文往下推——乃至占满整页。若希望区段高度精确等于 <code>minHeight</code>，只需把该 <code>marginBottom</code> 设为 <code>0</code> 并让 <code>minHeight</code> 取整倍网格行高。只要 <code>enabled</code> 为 <code>true</code> 即生效，哪怕槽位为空也不例外。设计内容底部的计算规则参见<a href="#保留高度">保留高度</a>。</td>
     </tr>
   </tbody>
 </table>
 
-**与页面一样高的章首。** 当保留高度超出栏底时（如`minHeight`等于页高的封面，或锚定在页面或出血框、一直延伸到裁切边的图片或框），章首占据本页余下部分：其后的文字从下一页开始，双栏和一栏半版式的每一栏都一样。所以封面之后不需要`:::pagebreak`（加了也无妨，不会多出空白页）。设计高于所在栏的栏内标题（`span: 'column'`）占据该栏，文字从下一栏栏首开始。标题的块随后一直延伸到它所占栏的栏底，设计按这个区段排布：锚定在顶部的元素留在锚定处，跟随区段的元素（锚定在区段中部或底部，或高度为`'fill'`）限制在标题占据的空间内，就像保留高度放得下时它们限制在保留高度内一样（postext 1.4及以前，块保持其文字的高度，所以这些元素是按只有一个标题高的区段排布的，其后的文字会接在设计下面继续排）。不应占据整页的版面装饰（贯穿整页的切口色条、页脚处的装饰）应放到页眉或页脚设计中：锚定到`'page'`或`'bleed'`，并以`pages: 'opener'`显示，它就只绘制在章首页上，不占用正文空间。
+**与页面一样高的章首**：当标题的保留高度超出栏底时——例如 `minHeight` 等于整页高度的封面，或一直延伸到裁切边的全出血图片——章首会自动占据本页余下全部版面。其后的正文从下一页的各栏起排（双栏及一栏半版式皆然），因此封面后无需额外写 `:::pagebreak`（加上也完全无害，不会多出空白页）。
 
-示例：一个简约的章首，在标题上方显示“Chapter N”：
+同理，当栏内标题（`span: 'column'`）的设计高度超出所在栏时，它会占满该栏余下部分，正文改从下一栏栏首开始。在这两种情况下，标题块都会一直延伸到所占栏的栏底，而不会缩回文字本身的高度；锚定在区段中部、底部或高度设为 `'fill'` 的元素，均按这片完整占下的空间来定位（postext 1.4 及以前，标题块仍保持单行文字高度，导致设计元素与后续正文重叠）。至于不应占用正文空间的版面装饰（如贯穿切口的色条或页底纹饰），请放到锚定于 `'page'` 或 `'bleed'`、且设为 `pages: 'opener'` 的页眉或页脚设计中。
+
+示例——一个简约的章首设计，在居中标题上方印出“Chapter N”：
 
 ```json
 {
@@ -452,20 +461,20 @@ headings: {
 }
 ```
 
-级别设计槽位中可用的标题占位符：
+标题设计槽位中可以使用以下占位符：
 
-- `{titleText}`：标题的纯文本（不含编号前缀）。标题中的强制换行（`\\`）在这里是换行，章首区段和栏内设计都一样（postext 1.4及以前，栏内设计在那里输出一个空格，而高度却是按换行测量的）。隐藏标题在栏内折成的各行会按原写法重新连成标题：在自身连字符后断开的词保留连字符，后面不加空格；被栏宽断开的词重新连成整词，去掉断行时加上的连字符；由不换行空格连在一起、比栏还宽而在该空格处断开的词组，恢复其不换行空格（`Capítulo XVIII`，而不是`CapítuloXVIII`）；其他每个断行处都还原为一个空格。postext 1.4及以前，每个换行都变成空格，所以在连字符处折行的标题会输出`Word- Book`，这类标题中的强制换行也会被丢掉。
-- `{number}`：按该级别`numberingTemplate`格式化的编号。
-- `{numberDecimal}`、`{numberRoman}`、`{numberRomanLower}`、`{numberAlpha}`、`{numberAlphaLower}`：以其他数字格式表示的标题计数（该级别的当前计数，不管模板输出什么）：第三章给出`3`、`III`、`iii`、`C`、`c`，有没有`numberingTemplate`都一样。不编号的标题（样式设为`numbered: false`）让它们为空。
-- `{numberWords}`、`{numberWordsLower}`、`{numberOrdinalWords}`、`{numberOrdinalWordsLower}`：用文字拼写的同一计数，首字母大写或全小写：*Three* / *three*、*Third* / *third*（见[以文字书写的编号](#以文字书写的编号)）。
-- `{numberHan}`：用中文数字书写的同一计数，字形按文档`locale`的书写系统：用`第{numberHan}回`设置的章首，在第十二章输出第十二回，而目录列出的是`12`。
-- `{chapterNumber}`、`{chapterTitle}`、`{pageNumber}`、`{totalPages}`、`{bookTotalPages}`、`{title}`、`{subtitle}`、`{author}`、`{publishDate}`：通用的元数据占位符。
-- `{attr.<key>}`：写在标题行上的属性（`# Title {author="I. Zango Martín"}`），缺省时取当前章H1的同名属性。缺少的属性解析为空字符串，不给出警告。
-- `{boxText}`、`{boxText.<n>}`：框的内容，只有框样式的设计读取（见[标注框 › 框的设计](/zh/docs/configuration-callouts#框的设计)）；标题设计在此处不印任何内容。
+- `{titleText}`：标题的纯文本（不含编号前缀）。其中的强制换行（`\\`）在章首区段和栏内设计中都会真正换到下一行（postext 1.4 及以前，栏内设计会将其缩成一个空格，但高度却仍按换行计算）。从栏内折行重建标题原文时，引擎会准确还原原始写法：词中自带连字符处的断行保留连字符且不加空格；因栏宽自动添加连字符断开的词会重新拼接并去掉断行连字符；用不换行空格连起的超宽词组若在该空格处折行，会恢复不换行空格（还原为 `Capítulo XVIII`，而非 `CapítuloXVIII`）；其余普通换行处一律还原为空格。postext 1.4 及以前，每处断行都会变成空格，导致连字符断词输出为 `Word- Book`，强制换行也会丢失。
+- `{number}`：按该级别 `numberingTemplate` 格式化生成的编号。
+- `{numberDecimal}`、`{numberRoman}`、`{numberRomanLower}`、`{numberAlpha}`、`{numberAlphaLower}`：以其他数制表示的当前级别计数（无论是否配置 `numberingTemplate`）：例如第三章依次输出 `3`、`III`、`iii`、`C`、`c`。未编号标题（样式设为 `numbered: false`）下均为空。
+- `{numberWords}`、`{numberWordsLower}`、`{numberOrdinalWords}`、`{numberOrdinalWordsLower}`：用文字拼写的同级计数，分别对应首字母大写或全小写：*Three* / *three*、*Third* / *third*（参见[以文字书写的编号](#以文字书写的编号)）。
+- `{numberHan}`：根据文档 `locale` 书写系统输出中文小写数字：例如章首写 `第{numberHan}回`，第十二章便输出“第十二回”，而目录中依然列出 `12`。
+- `{chapterNumber}`、`{chapterTitle}`、`{pageNumber}`、`{totalPages}`、`{bookTotalPages}`、`{title}`、`{subtitle}`、`{author}`、`{publishDate}`：通用的全书及页面元数据占位符。
+- `{attr.<key>}`：写在当前标题行上的自定义属性（如 `# Title {author="I. Zango Martín"}`）；若当前标题未写，则回退读取所属章节 H1 的同名属性。缺失的属性解析为空字符串，不会触发警告。
+- `{boxText}`、`{boxText.<n>}`：仅供标注框设计读取的框内文本占位符（参见[标注框 › 框的设计](/zh/docs/configuration-callouts#框的设计)）；在标题设计中一律输出为空。
 
-`{chapterNumber}`输出的是书眉为该章输出的内容：H1的级别（或样式）有`numberingTemplate`时输出H1的编号，否则输出章的序号（`1`、`2`……接着本章之前已排的各章继续计数）；不编号的章或模板为`''`的样式则什么也不输出。标题设计读取其标题所属的章：一级标题读取自己，更低级别的标题读取它之前的最后一个一级标题。两章在同一页相遇时也是如此，而该页的书眉输出的是后一章。章首保留的高度也按同一个值测量。postext 1.4及以前，高度按标题的编号前缀测量（没有模板时为空），所以高度取决于`{chapterNumber}`的设计可能绘制得比所占空间更高；而且设计输出的是该页的章，所以共用一页的两章中，前一章显示的是后一章的编号。
+`{chapterNumber}` 的输出与该章书眉所印的内容一致：若 H1 级别（或样式）设置了 `numberingTemplate`，则输出 H1 的格式化编号；否则输出章节序号（`1`、`2`……随全书已排章节顺延）；未编号的章或模板为 `''` 的样式则输出为空。每个标题设计都会读取其自身所属的章（H1 读自身，低级别标题读前一个 H1）——即便两章共处同一页，而页眉显示的是后一章，这一规则依然成立；章首保留高度也严格按同一取值计算。postext 1.4 及以前，高度按标题的编号前缀测量（无模板时为空），导致依赖 `{chapterNumber}` 的设计偶有溢出，且设计会统一读取该页的最后一章，使共页两章中的前一章错印成后一章的编号。
 
-计数占位符在逐章排版时跟随全书（即`continuationAfter()`传递下去的计数），标题的`startAt`属性会让它们重新开始（见**文档格式 › 标题属性**）。一个章首显示*Chapter III*，而文字流和目录中的标题编号为`3.`：
+逐章调用 `continuationAfter()` 排版全书时，所有计数占位符都会跨文件接续传递；标题上的 `startAt` 属性则会让计数从指定值重新起算（见**文档格式 › 标题属性**）。下面这段配置会在章首排出 *Chapter III*，而在正文和目录中仍保留 `3.`：
 
 ```ts
 {
@@ -486,20 +495,20 @@ headings: {
 
 #### 保留高度
 
-带高级设计的标题像其他块一样在栏内占用空间：其后的正文从这段空间下方开始。这段空间取以下三个高度中最大的一个，都从标题顶部往下量（对于开新页的章首，从版心顶部往下量）：
+带高级设计的标题会像普通版块一样在栏内占用垂直空间，把后续正文推到下方。保留高度取以下三者中的最大值——全部从标题顶部起算（若为开新页的章首，则从版心顶部起算）：
 
-1. 标题本身的文字，按该级别的字体排版（它被设计遮住，但仍保留自己的行）；
-2. 设计内容底部，即计入的元素（见下文）中最低的下边缘；
+1. 标题自身的文字高度，按该级别的字体与行距排版（实际文字虽被设计隐藏，但其行数依然构成保底高度）；
+2. 设计内容底部，即所有参与计高的元素（见下文）中最靠下的底边位置；
 3. `advancedDesign.minHeight`。
 
-其后加上标题的`marginBottom`（取自其标题样式、其级别或`headings.marginBottom`；默认0.5 em），标题对齐网格时，结果向上对齐到基线网格。对于章首（`span: 'page'`），页面每一栏都空出同样的区段。对于放得进所在栏的栏内标题，设计在标题的框内排布，框正好这么高。
+随后加上标题的 `marginBottom`（依次取自标题样式、级别或 `headings.marginBottom`，默认 `0.5 em`）；开启网格对齐时，总高度向上对齐到基线网格。对通栏章首（`span: 'page'`）而言，页面每一栏都会空出完全相同的区段；对放得进单栏的栏内标题而言，设计则正好在这么高的框内排版。
 
-**哪些元素计入。** 设计中的每个元素都计入，文字、线条、框和图片都一样（postext 1.4及以前，`image`元素从不计入，所以除非用`minHeight`挡住，文字可能从区段图片上面开始），以下情况除外：
+**哪些元素计入高度**：设计中的各类元素（文字、线条、框和图片）都会计入保留高度（postext 1.4 及以前，`image` 元素不计入高度，除非用 `minHeight` 挡住，否则正文可能盖到图片上），但以下两类除外：
 
-- **设有`reserve: false`的元素**：可以位于文字下方的装饰；
-- **跟随区段本身的元素**：锚定在容器中间一排（`left`、`center`、`right`）或底部一排（`bottom-left`、`bottom`、`bottom-right`）、高度为相对容器的`'fill'`的元素（没有设高度的框或竖线默认填满），以及锚定在这些元素上的任何元素。容器就是保留的区段，所以这些元素落在区段底部或纵贯区段：区段下方的一条线、标题后面的一块色底。它们跟随高度，从不决定高度。其中保持自身高度的文字仍需要空间：锚定在区段底部的标题会使区段至少与标题一样高，所以标题绝不会从标题块顶部之上开始。设`minHeight: 36mm`且标题锚定在`bottom-left`时，标题的框为36 mm加上其`marginBottom`，再向上对齐网格，标题位于该框底部，紧挨在后续文字上方；没有`minHeight`时，行数多于标题本身文字的标题会使区段与标题一样深。postext 1.4及以前，这样的标题会向上画到标题块上方的文字上。跟随区段的框、线条和图片不设这样的下限，所以锚定在底部的色底可以伸到标题上方。
+- **标记了 `reserve: false` 的元素**：用于垫在文字下层的背景装饰。
+- **随区段自适应的元素**：锚定在容器中间一排（`left`、`center`、`right`）或底部一排（`bottom-left`、`bottom`、`bottom-right`）、高度为相对于容器 `'fill'` 的元素（未设高度的框或竖线默认即为填满），以及锚定在它们之上的任何元素。由于容器本身就是保留下来的区段，这些元素（如标题下的横线或背后的色底）只负责“跟随”区段高度，而不决定高度。不过其中的文本元素仍有一道护栏：锚定在底部的文本元素至少会撑开与自身等高的空间，避免标题向上撞进前文（例如设 `minHeight: 36mm` 并把标题锚定在 `bottom-left` 时，区段高 36 mm 加上 `marginBottom` 后对齐网格，标题稳贴底部；不设 `minHeight` 而标题折成多行时，区段会自动撑高容纳）。postext 1.4 及以前，这类标题曾可能向上覆盖前文。非文本的跟随元素（框、线、图）不设下限，因此锚定在底部的色块可以有意向上越出标题顶边。
 
-锚定在页面和出血框上的元素，按它们伸到标题顶部以下多远来计入。横贯页面顶部、在标题上方就结束的色带不计入；越过标题的满版出血图片会把文字推到其下边缘之下。页面偏下的任何东西也是如此：距页脚25 mm的印章、整页高的侧边色带或边框，会把页面一直保留到其下边缘，文字通常就从下一页开始。把这类装饰标记为`reserve: false`（它仍会绘制，其他元素仍可锚定在它上面），再用文本元素或`minHeight`给标题留出所需的空间：
+锚定在 `'page'` 或 `'bleed'` 上的元素，按它们向下伸入标题顶部以下的深度来计入高度。横贯天头、在标题上方就收束的色带不占高度；而一路铺过标题的满版出血图会把正文推到图片下边缘以下。同样地，靠页脚摆放的元素——例如距地脚 25 mm 的印章、通高页边色条或边框——会把整页一直保留到它的底边，从而将正文挤到下一页。请给这类页面级装饰加上 `reserve: false`（它仍正常绘制，其他元素也照样可以锚定在它上面），再通过文本元素或 `minHeight` 精确留出所需空间：
 
 ```json
 {
@@ -512,17 +521,21 @@ headings: {
 }
 ```
 
-锚定在不保留空间的元素上的元素，除非也做了标记，仍会计入（放在印章上的说明文字需要自己的`reserve: false`）。
+注意 `reserve: false` 不会自动继承给子元素：锚定在这枚印章上的图注若不想占高度，需单独设置 `reserve: false`。
 
-**绘制位置。** 章首的设计（`span: 'page'`）在正文之前绘制，所以不保留空间的装饰位于文字下层。栏内标题的设计与标题块一起绘制，压在栏内它上方的块之上、它之后的块之下，只要位于所在栏栏底以上，放在哪里都可以：两侧页边距、上页边距、出血区和相邻各栏都行。在Canvas和PDF中，栏底会把它裁掉，因为文字流在那里结束（见下文**高于所在栏**）。postext 1.4及以前，Canvas和PDF还会在栏顶裁切它，所以锚定在页面顶部或出血框顶部的色带能伸进两侧页边距，却在上页边距处截止。锚定在页面底部的装饰应放在章首中，或放在以`pages: 'opener'`显示的页脚设计中。
+**绘制层级与裁切**：通栏章首（`span: 'page'`）的绘制先于正文，因此不保留空间的装饰自然垫在文字下层。栏内标题的设计随标题块按文档顺序绘制，覆盖在上方块之上、位于下方块之下；只要不越过所在栏的栏底，它可以自由伸进左右页边距、天头、出血区甚至相邻栏。在 Canvas 与 PDF 中，设计超出栏底的部分会被裁切（参见下文的**高于所在栏**；postext 1.4 及以前还会在栏顶裁切，使天头色带虽能伸入左右页边距却在版心上沿被截断）。需要锚定在页底的装饰，请使用通栏章首或设为 `pages: 'opener'` 的页脚设计。
 
-**高于所在栏。** 当所需空间超出栏底时（与页面一样高的`minHeight`、一直延伸到裁切边的图片或边框），标题占据本页余下部分（章首，在每一栏）或本栏余下部分（栏内标题），其后的文字从下一页或下一栏开始。标题的块随后延伸到栏底，绝不会缩回到其文字的高度，所以设计所依据的区段就是它占据的空间（包括`minHeight`，直到栏底）。比页面本身还高的设计（小屏页面上很长的导语）仍会在页面底部被裁掉（栏内设计则在其所在栏的栏底）：沙盒会在**检查**面板中列出它，标为*Heading design cut off*。排版本身不对此发出警告，因为占满整页的封面是常见情况，并不丢失任何内容；但任何宿主都可以对排好的版面做同样的检查：`collectHeadingDesignCuts(doc)`为每个设计文字超出页面裁切边底部（`where: 'page'`，章首）或所在栏栏底（`where: 'column'`）的标题返回一个`{ kind: 'headingDesignCut', pageIndex, level, where, overflowPx, sourceStart, sourceEnd }`，`formatWarning`可以描述每一项。另见[通栏与高级设计](#通栏与高级设计)下的**与页面一样高的章首**。
+**高于所在栏**：当所需空间超出栏底时（如整页高的 `minHeight` 或直抵裁切边的图片、边框），标题会占满本页余下版面（章首作用于每一栏）或本栏余下版面（栏内标题），后续正文转入下一页或下一栏。标题块会一直延展到栏底，绝不缩回文字高度，让随区段定位的元素拥有完整的排版空间。
 
-**占满整栏的标题。** 栏内标题（`span: 'column'`）所保留的高度一直到该栏底部，致使标题之后的正文从下一栏或下一页开始，就会触发内容警告`headingClaimsColumn`（`level`、`element`）。`element`是延伸得最低的那个设计元素的id；高度由`minHeight`决定时没有这个字段。元素只是装饰的话，给它设置`reserve: false`；也可以调低`minHeight`；若整页本就属于该标题，给这一级设置`span: 'page'`。整页的章扉是有意占满自己的页面，不会被提示；只有一栏的页面上的标题也不会，因为那里的栏就是整页；后面紧跟明确断开（`:::pagebreak`、`breakBefore`、分栏符）的标题同样不会。沙盒会在**检查**面板中列出它，标为*标题设计占满了整栏*。自postext 1.43起。
+如果设计自身的文字高到连整页或整栏都装不下（例如小屏版面上的一段长导语），Canvas 与 PDF 会在页面裁切边或栏底处裁切，沙盒的**检查**面板也会将其标为 *Heading design cut off*。由于整页封面原本就是有意占满全页、并未丢失内容，排版引擎本身不会报错；宿主程序如需检测被裁切的设计文本，可调用 `collectHeadingDesignCuts(doc)`——它会为每个超出裁切底边（章首为 `where: 'page'`）或栏底（栏内标题为 `where: 'column'`）的标题返回 `{ kind: 'headingDesignCut', pageIndex, level, where, overflowPx, sourceStart, sourceEnd }`，并可用 `formatWarning` 格式化描述。另见[通栏与高级设计](#通栏与高级设计)中的**与页面一样高的章首**。
 
-**侧栏。** 在侧栏放置浮动体的一栏半版式中（`sideColumnRole: 'floats'`），栏内标题的设计中位于侧栏里的元素（如教科书章首中锚定在页面上、位于外侧页边侧栏里的章号数字）会让侧栏的浮动体堆叠避开它。该页在标题之后放置的每个`span: 'side'`图、表或框，都与每个这样的元素保持一个浮动体间距：放得进元素上方时就留在堆叠所放的位置，否则放到元素下方；侧栏余下部分放不下时，则等到下一页。所以，位于侧栏顶端的章号数字会让整个堆叠都在它下方；而挂在页面偏下的标题旁边、页边距中的节号，则把侧栏顶端留给该页引用的图（侧栏的图仍位于其所在页的顶部）。标题放置时侧栏中已有的内容不会被移动：本页较早堆叠、向下伸到标题元素处的图留在原处，位于该元素下面，所以元素在页中间位于侧栏的设计，最好在标题之后才引用它的图。设有`reserve: false`的元素不占用侧栏，就像它们不占用文字空间一样。章首（`span: 'page'`）不需要这种处理：它的区段在每一栏都保留，侧栏也包括在内。postext 1.4及以前，在这种章首上引用的侧栏图会放在侧栏顶端，压在章号数字上。
+**占满整栏的标题**：如果栏内标题（`span: 'column'`）保留的高度直抵栏底，导致后续正文不得不推入下一栏或下一页，引擎会触发 `headingClaimsColumn` 内容警告（附带 `level` 与 `element`——即向下延伸最深的元素 ID；若由 `minHeight` 引起则省略该字段）。若是纯装饰元素，为其添加 `reserve: false` 或调小 `minHeight` 即可；若整页原本就属于该标题，将其设为 `span: 'page'`。专页章扉本身就有意占满页面，单栏版面中的栏即整页，以及紧跟明确分页/分栏符（`:::pagebreak`、`breakBefore`、分栏符）的标题，均不会触发此警告。沙盒**检查**面板将其显示为*标题设计占满了整栏*。自 postext 1.43 起支持。
 
-**封面。** 占满整页的封面标题（`minHeight`与页面一样高，或设计中有整页图片）因此会自行把其后的文字送到下一页，单栏和多栏版式都一样。紧接其后的`:::pagebreak`可有可无：在仍为空的页面上分页不起作用，所以绝不会多出空白页。只有当封面设计没有延伸到页面底部、而文字仍应从新页开始时，才需要它。
+**与侧栏的配合**：在将浮动体排入侧栏的一栏半版式（`sideColumnRole: 'floats'`）中，只要栏内标题设计里有任何保留高度的元素伸入侧栏——例如教科书章首中锚定在页面外侧页边的大号章序数字——侧栏中的浮动体堆叠都会自动避让。该页中置于标题之后的每个 `span: 'side'` 图、表或框，都会与该元素保持至少一个浮动体间距：能放进元素上方就留在堆叠原位，放不下就落到元素下方，侧栏余部也放不下时顺延至下一页。
+
+因此，挂在侧栏顶端的章号会让整列侧栏图全部排在它下方；而挂在页面中部节标题旁页边的节号，则会把侧栏顶端留给前文引用的图片。标题出现前已经排入侧栏的浮动体不会被回溯挪动，因此页面中部的页边装饰最好配合标题之后才引用的附图使用。标为 `reserve: false` 的元素不会占用侧栏，通栏章首（`span: 'page'`）则天然在包括侧栏在内的每一栏都保留区段。postext 1.4 及以前，这类页面上引用的侧栏图曾会直接排在侧栏顶端，压盖在章号数字上。
+
+**封面**：占满整页的封面标题（`minHeight` 等于页高，或包含整页图片）会自动把后续内容送入下一页，单栏与多栏版式都一样。紧接在后的 `:::pagebreak` 可写可不写：在空页上分页不起作用，不会多出空白页。只有当封面设计没有抵达页底、而正文又必须另起一页时，才需要手动加上 `:::pagebreak`：
 
 ```md
 # Annual report 2026 {style="cover"}
@@ -532,19 +545,19 @@ headings: {
 # Letter from the chair
 ```
 
-在正文中排的目录页，如果标题用标题设计绘制，也会出现同样的情形：锚在出血上、一直延伸到裁切线的方框会占满整栏，目录的第一个条目被挤到下一页，留下一页空白。给这个方框加上`reserve: false`。如果目录需要铺满整张纸的底色，不妨改排在[模板页](/zh/docs/composed-pages)的框里：模板的装饰画在文字之下，目录占用的每一页都有。
+用标题设计制作目录页时也要留意这一点：如果设计里包含锚定在出血线、直抵裁切边的背景色框，它同样会占满整栏并把第一条目录挤到下一页，留下一整页空白。只需给该背景框加上 `reserve: false` 即可；若希望多页目录每一页都铺满一致的底色，建议把目录放进[模板页](/zh/docs/composed-pages)的框里，由模板统一绘制下层背景。
 
 #### 标注框与框中的标题
 
-放在标注框（`:::callout`）或[模板页](/zh/docs/composed-pages)的框中的标题，同样由它的设计来画：其级别或标题样式的`advancedDesign`把标签、色带、线条和`{titleText}`放在标题各行的位置上，和在页面栏里一样。设计以标题自己的框为容器排出，宽度等于框内文字的宽度，框为设计留出所需的空间：取标题文字、设计内容底边和`minHeight`三者中最高的一个（见[保留高度](#保留高度)）。框内没有基线网格，所以这块空间不会向上取整到网格行；随后是标题的`marginBottom`，和框里其他标题一样。以负偏移锚定在容器上的元素会伸出标题的框，压在框的内边距或标签上；框不会把它裁掉，除非某个框的内容超出了框的底边（内容放不下的框会裁掉它所装的全部内容）。锚定在`'page'`或`'bleed'`上的元素仍以页面为准。
+放在标注框（`:::callout`）或[模板页](/zh/docs/composed-pages)的框中的标题，同样会渲染其级别或标题样式配置的 `advancedDesign`，把标签、色带、线条和 `{titleText}` 排到原本标题的位置上，效果与正文栏中一致。设计以标题自身的小框作为容器、按框内文字区的宽度展开排版，保留高度依然取标题文字、设计内容底边与 `minHeight` 三者之最大者（参见[保留高度](#保留高度)），再加上标题的 `marginBottom`。由于框内不启用基线网格，该高度不再向网格行取整。以负偏移锚定在容器上的元素可以向外探出，叠压在框的内边距或标签上——只要整个框的内容尚未超出底边，就不会被裁切；而锚定在 `'page'` 或 `'bleed'` 上的元素仍以整个页面为基准。
 
-框里的`span: 'page'`标题按栏内标题排，宽度为框的宽度：框不会另起一页，也不会生成开篇色带。标题样式照样决定它的外观，但框里的标题不开启带样式的章节：书眉、页面角色和章的`{attr.…}`取值仍然来自正文流中的标题。由设计画出的标题，框不会在它的行与行之间断开。
+在框内，原本设为 `span: 'page'` 的标题会退化为按框宽排版的栏内标题：框内既不会因此分页，也不会生成通栏章首区段，更不会开启带样式的章节——书眉、页面角色以及 `{attr.…}` 取值仍然完全由正文主干流中的标题决定。凡是由高级设计绘制的标题，跨页或分框拆分时都不会从标题行间劈开。
 
-在逐级重排时缩小了文字的框里（`fit.minScale`），设计随文字一起缩小，锚定在页面上的元素仍对准页面的角，偏移量按同一比例缩放；旋转的文框连同设计一起旋转；跨页上，显示在对页的那半个框也画出设计。点击设计印出的标题，会跳到该标题的Markdown（`sourceAt`）。postext 1.36及以前，框里的标题都不带设计：固定、浮动和模板页的框一律不画设计，标题样式的设计在任何框里都不画，级别的设计在栏内框里被压进标题文字的高度，盖在后面的内容上。自postext 1.37起。
+当模板页框触发逐级重排缩放（`fit.minScale`）时，标题设计会随文字同步等比缩放，而锚定在页面上的元素依然贴合页面角落（偏移量按同比例缩放）；旋转文框会连同其中的标题设计一起旋转；跨页框在左右两页分别绘制各自包含的设计部分；在预览中点击由设计绘制的标题，也能精确定位到 Markdown 源码中的对应行（`sourceAt`）。postext 1.36 及以前，框内的标题无法完整渲染设计（固定、浮动与模板页框一概忽略设计，标题样式的设计在框中不绘制，级别设计在栏内框中则会压扁在文字高度内并盖住下文）。自 postext 1.37 起全面支持。
 
 ### 以文字书写的编号
 
-有两个编号模板后缀用文字书写计数，语言为文档语言（顶层的`locale`，否则用断词语言，见[文档语言](/zh/docs/configuration-language#文档语言)）：`words`表示基数，`ordinal`表示序数。后缀的大小写决定文字的大小写，就像字母编号的`A` / `a`一样：
+`numberingTemplate` 支持用 `words`（基数词）和 `ordinal`（序数词）两个后缀将计数拼写成文字，语言依据文档语言决定（优先取顶层 `locale`，否则回落到断词语言，参见[文档语言](/zh/docs/configuration-language#文档语言)）。与字母编号 `A` / `a` 相同，后缀的大小写形式直接控制输出文字的大小写：
 
 <table>
   <thead>
@@ -565,18 +578,24 @@ headings: {
   </tbody>
 </table>
 
-英文、西班牙文、法文、意大利文、德文、加泰罗尼亚文、葡萄牙文、希腊文、俄文、乌克兰文、白俄罗斯文、保加利亚文、塞尔维亚文、马其顿文、中文、日文和阿拉伯文会用文字书写；其他语言采用英文词，与内置的表格续表字符串相同。中文按`locale`的书写系统采用`simp-chinese-informal`或`trad-chinese-informal`的小写数字（一万 / 一萬），序数前加“第”；汉字没有大小写，所以同一后缀的三种写法输出相同。英文遵循美式用法（*one hundred five*，不加*and*）。西班牙文默认用阳性形式，与*capítulo*或*libro*的编号方式一致（*capítulo primero*、*tercero*、*veintiuno*），13到29的序数按RAE推荐的写法连写为一个词（*decimotercero*、*vigesimoprimero*）。希腊文用单调正字法，默认用中性，与*κεφάλαιο*的编号方式一致（*Κεφάλαιο πρώτο*、*είκοσι ένα*）；`-feminine`和`-masculine`使它与*ενότητα*或*τόμος*一致（*πρώτη*、*πρώτος*），大写时去掉重音（*ΕΙΚΟΣΤΟ ΠΡΩΤΟ*），古希腊文（`grc`）采用同样的词。六种斯拉夫语言使文字与各自表示“章”的名词一致：俄文和保加利亚文为阴性（*Глава первая*、*Глава двадесет и първа*），乌克兰文和白俄罗斯文为阳性（*Розділ перший*、*Раздзел першы*），塞尔维亚文和马其顿文为中性（*Поглавље прво*、*Поглавје прво*）；`-masculine`、`-feminine`或`-neuter`使它们与别的名词一致（*Том первый*）。基数最多拼写到999 999，西班牙文、加泰罗尼亚文、葡萄牙文、希腊文和斯拉夫语言的序数最多到999；更大的数字以阿拉伯数字输出。
+Postext 内置支持 17 种语言的文字拼写：英文、西班牙文、法文、意大利文、德文、加泰罗尼亚文、葡萄牙文、希腊文、俄文、乌克兰文、白俄罗斯文、保加利亚文、塞尔维亚文、马其顿文、中文、日文与阿拉伯文。其他语言会回退为英文拼写（与内置的表格续表标签相同）；超出语言支持上限的数值则回退为阿拉伯数字：
 
-法文采用传统拼写（*vingt et un*、*soixante et onze*、*quatre-vingts*、*deux cent un*），“一”的序数写作*premier*（*Chapitre premier*，但*vingt et unième*）；意大利文把每个数写成一个词（*ventuno*、*ventitré*、*duemilaventiquattro*；*primo*、*ventunesimo*），德文也一样（*einundzwanzig*、*hunderteins*；*erste*、*einundzwanzigste*），瑞士德文（`de-CH`）以*ss*代替*ß*；加泰罗尼亚文遵循IEC（*vint-i-u*、*dos-cents*；*primer*、*cinquè*、*vint-i-unè*）；葡萄牙文默认采用巴西用法（*dezesseis*），`locale`指明其他地区时采用欧洲用法（`pt-PT`：*dezasseis*），序数用拉丁式（*vigésimo primeiro*）。加泰罗尼亚文和葡萄牙文的序数与西班牙文一样，最多拼写到999。
+- **英文**：遵循美式拼写（如 *one hundred five*，不加 *and*），基数词支持到 999 999。
+- **西班牙文**：默认采用阳性形式以搭配 *capítulo* 或 *libro*（*capítulo primero*、*tercero*、*veintiuno*），13 至 29 的序数词按西班牙皇家学院（RAE）推荐连写为一词（*decimotercero*、*vigesimoprimero*）。基数词支持到 999 999，序数词支持到 999。
+- **法文**：采用传统正字法（*vingt et un*、*soixante et onze*、*quatre-vingts*、*deux cent un*），“第一”作 *premier*（*Chapitre premier*，但复合词为 *vingt et unième*）。
+- **意大利文**：将复合数字连写为单词（*ventuno*、*ventitré*、*duemilaventiquattro*；序数作 *primo*、*ventunesimo*）。
+- **加泰罗尼亚文与葡萄牙文**：加泰罗尼亚文遵循 IEC 规范（*vint-i-u*、*dos-cents*；*primer*、*cinquè*、*vint-i-unè*）。葡萄牙文默认采用巴西用法（*dezesseis*），当 `locale` 指定欧洲地区（如 `pt-PT`）时改用欧洲用法（*dezasseis*），序数词用拉丁式（*vigésimo primeiro*）。两者序数词均支持到 999。
+- **罗曼语族性别修饰**：附加 `-feminine`（或简写 `-f`）可与阴性名词保持性一致（例如意大利文 `Parte {1:ordinal-f}` 输出 *Parte prima*，法文 `{1:Ordinal-f} partie` 输出 *Première partie*；另如 *veintiuna*、*vint-i-una*、*duzentas*）。默认使用阳性（`-masculine` / `-m`）。
+- **德文**：将复合数词连写为一词（*einundzwanzig*、*hunderteins*；*erste*、*einundzwanzigste*），瑞士德文（`de-CH`）及全大写（`{1:WORDS}`）下以 *ss* 替代 *ß*。基数词无性数变化且按规则小写（`Kapitel {1:words}` → *Kapitel eins*；置于句首时用 `{1:Words}` 首字母大写）。序数词不加修饰时取冠词后的弱变化词尾（`Das {1:ordinal} Kapitel` → *Das erste Kapitel*）；置于无冠词名词前时，可用 `-masculine`（*Erster Teil*）、`-feminine`（*Erste Lektion*）或 `-neuter`（`-n`，*Erstes Kapitel*）。
+- **希腊文**：使用现代单调正字法，默认取中性以配合 *κεφάλαιο*（*Κεφάλαιο πρώτο*、*είκοσι ένα*），全大写时省去重音符号（*ΕΙΚΟΣΤΟ ΠΡΩΤΟ*）。配合 *ενότητα* 或 *τόμος* 时可加 `-feminine` 或 `-masculine`（*πρώτη*、*πρώτος*）。古希腊文（`grc`）沿用相同词形，序数词支持到 999。
+- **斯拉夫语族**：默认词性与各自表示“章”的名词一致——俄文和保加利亚文为阴性（*Глава первая*、*Глава двадесет и първа*），乌克兰文和白俄罗斯文为阳性（*Розділ перший*、*Раздзел першы*），塞尔维亚文和马其顿文为中性（*Поглавље прво*、*Поглавје прво*）。配合其他名词时可用 `-masculine`、`-feminine` 或 `-neuter` 切换（*Том первый*）。基数词支持到 999 999，序数词支持到 999。
+- **中文与日文**：中文依 `locale` 的文字系统选用简体（`simp-chinese-informal`）或繁体（`trad-chinese-informal`）小写数字（一万 / 一萬），序数词前冠以“第”。由于汉字不分大小写，后缀的三种大小写写法输出相同。
+- **阿拉伯文**：数词随所计名词变换词性，支持 `-feminine`（`-f`）与 `-masculine`（`-m`，默认），并支持 `-classical` 将百位拼作古典的 مائة（布拉克版及多数埃及印本常用写法）而非现代的 مئة；各修饰符可组合使用（如 `{1:ordinal-f-classical}`）。`{1:ordinal}` 输出带定冠词的主格序数词（`الفصل {1:ordinal}` → *الفصل الأول*、*الفصل الحادي عشر*、*الفصل الحادي والعشرون*；`الليلة {1:ordinal-feminine}` → *الليلة الأولى*、*الليلة الحادية عشرة*、*الليلة الحادية والعشرون*、*الليلة المئتان*），超过一百时采用古典的“在……之后”句式（*الليلة الخامسة والأربعون بعد الثلاثمئة*、*الليلة الحادية بعد الألف*）。`{1:words}` 输出基数词（واحد وعشرون；阴性为 إحدى عشرة、واحدة وعشرون）。序数词支持到 9 999，基数词支持到 99 999；阿拉伯文不分大小写，后缀大小写无效。（其他语言会忽略 `-classical`，罗曼语族、德文、希腊文、斯拉夫语族和阿拉伯文之外的语言会忽略性修饰。）注意设计占位符 `{numberWords}` 与 `{numberOrdinalWords}` 始终输出阳性形式；若要制作阴性词性的阿拉伯文精品章首，请将序数模板写在该级别的 `numberingTemplate` 中，再通过 `{number}` 引用。
 
-罗曼语族各语言读取性的修饰：`-feminine`（或`-f`）使数词与阴性名词一致（意大利文`Parte {1:ordinal-f}`输出*Parte prima*，法文`{1:Ordinal-f} partie`输出*Première partie*；同样有*veintiuna*、*vint-i-una*、*duzentas*），`-masculine`（`-m`）为默认。德文基数不变（*Kapitel eins*），序数则会变化：不加修饰时用冠词后的词尾，三种性相同（`Das {1:ordinal} Kapitel`输出*Das erste Kapitel*）；在不带冠词的名词前，`-masculine`输出*Erster Teil*，`-feminine`输出*Erste Lektion*，`-neuter`（`-n`）输出*Erstes Kapitel*。德文数词按该语言的规则小写（`Kapitel {1:words}`输出*Kapitel eins*）；`{1:Words}`把首字母大写，用于位于标题开头的词，`{1:WORDS}`把ß写作SS。
-
-阿拉伯文数词与所计名词的性一致，因此后缀可加修饰：阴性名词用`-feminine`（或`-f`），阳性名词用`-masculine`（`-m`，默认）；`-classical`把百写作مائة（布拉克版和多数埃及版的写法），而不是现代的مئة。`{1:ordinal}`输出标题所用的带冠词主格序数词：`الفصل {1:ordinal}`输出*الفصل الأول*、*الفصل الحادي عشر*、*الفصل الحادي والعشرون*；`الليلة {1:ordinal-feminine}`输出*الليلة الأولى*、*الليلة الحادية عشرة*、*الليلة الحادية والعشرون*、*الليلة المئتان*，超过一百时采用古典的“在……之后”格式：*الليلة الخامسة والأربعون بعد الثلاثمئة*、*الليلة الحادية بعد الألف*。`{1:words}`输出基数词（واحد وعشرون；阴性为إحدى عشرة、واحدة وعشرون）。序数词拼写到9 999，基数词到99 999；修饰可以组合（`{1:ordinal-f-classical}`）；罗曼语族各语言和德文只读取性的修饰（见上文），其他语言忽略修饰。阿拉伯文没有大小写，因此后缀的大小写不起作用。设计占位符`{numberWords}`和`{numberOrdinalWords}`输出阳性形式；阴性的章首请把序数词放在该级的模板中，再用`{number}`输出。
-
-在标题设计中，`{numberWords}` / `{numberWordsLower}`和`{numberOrdinalWords}` / `{numberOrdinalWordsLower}`以同样方式拼写标题的计数，所以章首可以写*Chapter One*，而目录列出`1`。文本元素的`textTransform: 'uppercase'`可给出大写：
+在高级设计中，`{numberWords}` / `{numberWordsLower}` 与 `{numberOrdinalWords}` / `{numberOrdinalWordsLower}` 遵循完全相同的拼写规则——因此你可以让章首页印出文字优雅的 *Chapter One*，而目录里仍保留紧凑的 `1`。配合文本元素的 `textTransform: 'uppercase'` 还可排出全大写标题标签：
 
 ```ts
-// 西班牙文小说：标题上方为“CAPÍTULO PRIMERO”，目录中为“1.”。
+// 西班牙文小说：章首页标题上方印“CAPÍTULO PRIMERO”，目录中列出“1.”。
 { level: 1, numberingTemplate: '{1}.', span: 'page',
   advancedDesign: { enabled: true, slot: { elements: [
     { kind: 'text', id: 'n', content: 'Capítulo {numberOrdinalWordsLower}', textTransform: 'uppercase', /* … */ },

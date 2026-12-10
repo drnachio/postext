@@ -3,21 +3,24 @@
 export const metadata = {
   title: 'Configuració: pàgines compostes',
   sidebarTitle: 'Paràmetres de pàgines compostes',
-  description: "Les plantilles de les pàgines compostes (marcs, grups, graelles que repeteixen un joc de marcs, mòduls, decoració i connectors, herència i variants per a pàgina senar i parella), els estils dels rètols que es posen sobre les àncores d'una imatge i els avisos que pot donar una plantilla",
+  description: "Referència de les plantilles de pàgines compostes (marcs, grups, graelles repetitives, mòduls, decoració, connectors, herència i variants senar/parella), aspectes de marc, estils de rètol sobre imatges i avisos de validació.",
   lang: 'ca',
   lastUpdated: '2026-10-21',
   readingTime: '10 min',
   order: 19,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina tracta de les plantilles de pàgina. Una plantilla és una pàgina dibuixada als paràmetres: unes caixes amb nom, anomenades marcs, amb el lloc que ocupen, fins on poden créixer i quin aspecte tenen. El Markdown d'una pàgina composta omple després aquests marcs pel seu nom, de manera que el text mai no guarda posicions i els paràmetres mai no guarden text. Una plantilla pot partir d'una altra i canviar només uns quants marcs, i pot ser diferent a les pàgines parelles i a les senars. La pàgina recull també els estils de rètol per a les paraules que es posen sobre una imatge, i cada avís que pot donar una plantilla amb la manera de corregir-lo.",
+  plainSummary: "Aquesta guia recull tota la configuració de les plantilles de pàgina composta a Postext. Una plantilla defineix l'arquitectura de la pàgina —marcs amb nom, grups, graelles repetitives, mòduls, decoració i connectors— mentre que el Markdown es limita a enviar el contingut a cada ranura, separant del tot disseny i text. També hi aprendràs a reutilitzar dissenys amb herència i variants per a pàgines senars i parelles, a personalitzar aspectes de marc i a configurar estils de rètol sobre imatges. Al final trobaràs el catàleg complet d'avisos que pot emetre una plantilla i com resoldre'ls.",
 };
 
 # Configuració: pàgines compostes
 
+<Illustration name="ComposedPageAnatomy" data='{"title":"Separació entre plantilla de configuració i contingut en Markdown","desc":"pageTemplates descriu marcs i estils; el Markdown només indica quin text va a cada ranura.","caption":"Dissenya la plantilla un sol cop a pageTemplates i reutilitza-la en tants capítols o llengües com vulguis.","templateTitle":"Plantilla en JSON","templateSub":"pageTemplates","markdownTitle":"Capítol en Markdown","markdownSub":"::::page{template}","outputTitle":"Pàgina llesta","outputSub":"Canvas, HTML i PDF","slotHeader":"capçalera","slotMain":"marc flow","slotCard":"destacat","slotPhoto":"recurs","plus":"+","equals":"genera"}' />
 
 ## Plantilles de pàgina
 
-Una pàgina composta és una pàgina que pren la forma d'una **plantilla de pàgina** de la configuració i el contingut del Markdown d'un bloc de pàgina, el bloc `::::page{template="…"}`, delimitat per quatre signes de dos punts. La plantilla dona nom a uns rectangles, anomenats **marcs**; el Markdown envia cada peça de contingut a un marc pel seu nom (la ranura). La geometria mai no apareix al Markdown, i el text del contingut mai no apareix a la plantilla. La propietat `pageTemplates` conté les plantilles del llibre:
+Una pàgina composta combina dues peces independents: una **plantilla de pàgina** definida a la configuració i el contingut escrit dins un bloc `::::page{template="…"}` al Markdown. La plantilla defineix rectangles amb nom anomenats **marcs**, i el Markdown aboca cada peça de contingut a la seva ranura indicant-ne només el nom.
+
+Aquesta separació té un avantatge immediat: el Markdown no guarda mai coordenades ni geometria, i la plantilla no guarda mai text del llibre. Així pots reutilitzar un mateix disseny en desenes de pàgines, capítols o traduccions. Totes les plantilles es declaren dins `pageTemplates`:
 
 ```ts
 const config: PostextConfig = {
@@ -46,7 +49,7 @@ const config: PostextConfig = {
 };
 ```
 
-Una plantilla que només fixa l'`id` i un marc és una pàgina sencera en què aquest marc ocupa l'àrea de text. Tots els altres camps són opcionals:
+Si una plantilla només declara un `id` i un sol marc, ja tens una pàgina funcional on aquest marc ocupa tota l'àrea de text. La resta de propietats són opcionals:
 
 <table>
   <thead>
@@ -62,124 +65,124 @@ Una plantilla que només fixa l'`id` i un marc és una pàgina sencera en què a
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obligatori</td>
-      <td>El nom que indica un bloc de pàgina (<code>template="tema-cajas"</code>). Únic entre les plantilles: una segona amb el mateix id s'ignora.</td>
+      <td>Identificador que fa servir el bloc de pàgina (<code>template="tema-cajas"</code>). Ha de ser únic: si dues plantilles comparteixen <code>id</code>, la segona s'ignora.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>l'id</td>
-      <td>El nom que mostra el Sandbox. La composició mai no el llegeix.</td>
+      <td>Etiqueta visible al Sandbox; el motor de composició no la llegeix.</td>
     </tr>
     <tr>
       <td><code>extends</code></td>
       <td><code>string</code></td>
       <td>cap</td>
-      <td>L'id de la plantilla de la qual parteix aquesta. Vegeu <a href="#herència-i-variants">Herència i variants</a>.</td>
+      <td>L'<code>id</code> d'una altra plantilla de la qual hereta aquesta. Consulta <a href="#herència-i-variants">Herència i variants</a>.</td>
     </tr>
     <tr>
       <td><code>area</code></td>
       <td><code>'content' | 'trim' | 'bleed'</code></td>
       <td><code>'content'</code></td>
-      <td>El rectangle al qual es refereixen les posicions dels marcs. <code>'content'</code> és l'àrea de text de la pàgina, reflectida a les pàgines parelles i senars com el text corregut; <code>'trim'</code> és la pàgina al tall; <code>'bleed'</code>, la pàgina amb la sang.</td>
+      <td>Rectangle de referència per col·locar els marcs: <code>'content'</code> és la caixa de text (reflectida en pàgines parelles i senars com el text corregut), <code>'trim'</code> és el format al tall i <code>'bleed'</code> inclou la sang.</td>
     </tr>
     <tr>
       <td><code>grid</code></td>
       <td><code>&#123; columns, rows, columnGap?, rowGap? &#125;</code></td>
       <td>cap</td>
-      <td>Divideix l'àrea en cel·les, de manera que un marc o un grup es pot col·locar per cel·la (<code>grid: &#123; col: 2, row: 1, cols: 2 &#125;</code>, comptant des d'1) en lloc de per <code>placement</code>. Els espais valen <code>0</code> per defecte.</td>
+      <td>Divideix l'àrea en cel·les per posicionar marcs o grups per coordenada (<code>grid: &#123; col: 2, row: 1, cols: 2 &#125;</code>, numerant des d'1) en lloc d'usar <code>placement</code>. Els espais entre columnes i files valen <code>0</code> per defecte.</td>
     </tr>
     <tr>
       <td><code>frames</code></td>
       <td><code>FrameConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Els marcs, en l'ordre de la plantilla, que és l'ordre en què es mesuren i el que desfà els empats. Vegeu <a href="#marcs">Marcs</a>.</td>
+      <td>Llista de marcs en l'ordre en què es mesuren i es resolen els empats. Consulta <a href="#marcs">Marcs</a>.</td>
     </tr>
     <tr>
       <td><code>groups</code></td>
       <td><code>FrameGroupConfig[]</code></td>
       <td><code>[]</code></td>
-      <td>Piles i fileres de marcs que es reparteixen l'espai. Vegeu <a href="#grups">Grups</a>.</td>
+      <td>Piles, files i graelles de marcs que es reparteixen l'espai conjuntament. Consulta <a href="#grups">Grups</a>.</td>
     </tr>
     <tr>
       <td><code>decoration</code></td>
       <td><code>DesignSlot</code></td>
       <td>cap</td>
-      <td>Imatges, filets i caixes que es pinten amb la pàgina, en el llenguatge d'elements de les <a href="/ca/docs/configuration-headers-footers#capçaleres-i-peus">capçaleres i peus</a>. Els elements de text només porten marcadors (<code>&#123;pageNumber&#125;</code>, <code>&#123;chapterTitle&#125;</code>, <code>&#123;attr.x&#125;</code> per a un atribut del bloc de pàgina). Un element es pot ancorar a un marc o a un grup (<code>'#dinero'</code>) i llavors es mou amb ell. La decoració es col·loca després dels marcs i mai no empeny el text. Des de postext 1.42, <code>&#123;headingNumber&#125;</code> escriu el comptador del primer títol numerat que contenen els marcs de la pàgina (un marc amb <code>takes</code>) i <code>&#123;headingNumber.titulo&#125;</code>, el del marc <code>titulo</code>, amb les xifres del document; així, una insígnia amb el número d'un tema el llegeix del títol i no cal repetir-lo al bloc de pàgina. La decoració es pinta sota els marcs; un clic en un element de text situat sobre un marc, en un punt on el marc no té text propi, arriba a l'element i no al marc. Un marc amb <code>layer</code> negatiu es pinta sota la decoració. Des de postext 1.48 la decoració també admet <a href="/ca/docs/configuration-headers-footers#elements-de-traçat">elements de traçat</a> (barres, cintes i galons), <a href="#connectors">connectors</a>, les línies que uneixen marcs, i <a href="/ca/docs/special-inks-die-cuts#elements-de-tall-en-una-plantilla-de-pàgina">elements de tall</a>, forats de troquel.</td>
+      <td>Imatges, filets i caixes que es dibuixen amb la pàgina amb la mateixa sintaxi que les <a href="/ca/docs/configuration-headers-footers#capçaleres-i-peus">capçaleres i peus</a>. Els elements de text només admeten marcadors (<code>&#123;pageNumber&#125;</code>, <code>&#123;chapterTitle&#125;</code>, <code>&#123;attr.x&#125;</code> per a atributs del bloc de pàgina). Qualsevol element ancorat a un marc o grup (<code>'#dinero'</code>) es desplaça amb ell; la decoració es col·loca després dels marcs i mai no empeny el text. Des de postext 1.42, <code>&#123;headingNumber&#125;</code> mostra el comptador del primer títol numerat dels marcs de la pàgina (un marc amb <code>takes</code>) i <code>&#123;headingNumber.titulo&#125;</code> el del marc <code>titulo</code>, amb les xifres del document —ideal perquè una insígnia llegeixi automàticament el número del tema sense repetir-lo al bloc. La decoració es pinta sota els marcs (un marc amb <code>layer</code> negatiu queda encara més avall), però si fas clic sobre un element de text situat damunt d'una zona sense text d'un marc, el clic arriba a l'element. Des de postext 1.48 també admet <a href="/ca/docs/configuration-headers-footers#elements-de-traçat">elements de traçat</a> (barres, cintes i galons), <a href="#connectors">connectors</a> entre marcs i <a href="/ca/docs/special-inks-die-cuts#elements-de-tall-en-una-plantilla-de-pàgina">elements de tall</a> per a troquels.</td>
     </tr>
     <tr>
       <td><code>header</code>, <code>footer</code></td>
       <td><code>DesignSlot | false</code></td>
       <td>heretats</td>
-      <td>La capçalera i el foli de la pàgina. Sense fixar, la pàgina conserva els del seu capítol; <code>false</code> els amaga.</td>
+      <td>Capçalera i peu de la pàgina. Si no es defineixen, hereta els del capítol; amb <code>false</code> s'amaguen.</td>
     </tr>
     <tr>
       <td><code>spread</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>La plantilla descriu dues pàgines encarades compostes com un sol full (vegeu <a href="/ca/docs/composed-pages#dobles-pàgines">Pàgines compostes › Dobles pàgines</a>). Una doble pàgina comença en una pàgina parella, l'esquerra en un llibre d'esquerra a dreta i la dreta en un de dreta a esquerra, amb una pàgina en blanc al davant quan cal. La línia d'obertura del bloc també porta la marca <code>spread</code>; si no coincideixen, preval la plantilla (<code>spreadMismatch</code>).</td>
+      <td>Indica que la plantilla descriu dues pàgines encarades com un sol full (consulta <a href="/ca/docs/composed-pages#dobles-pàgines">Pàgines compostes › Dobles pàgines</a>). Comença sempre en pàgina parella —esquerra en llibres d'esquerra a dreta, dreta en llibres de dreta a esquerra—, inserint una pàgina en blanc al davant quan cal. El bloc del Markdown també duu la marca <code>spread</code>; en cas de discrepància preval la plantilla (<code>spreadMismatch</code>).</td>
     </tr>
     <tr>
       <td><code>gutter</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>En una doble pàgina, una banda d'aquesta amplada centrada al llom, que els marcs eviten tret que tinguin <code>crossGutter: true</code>: un marc que la travessa es talla a la vora de la banda, del costat on té el centre, i un que comença a dins en surt. Amb <code>0</code> la banda és el mateix llom.</td>
+      <td>En una doble pàgina, defineix una zona de protecció centrada al llom que els marcs eviten llevat que tinguin <code>crossGutter: true</code>: un marc que la travessa es retalla a la vora del costat on té el centre, i un que comença a dins en surt. Amb <code>0</code>, el límit és exactament la línia del llom.</td>
     </tr>
     <tr>
       <td><code>variants</code></td>
       <td><code>&#123; recto?, verso? &#125;</code></td>
       <td>cap</td>
-      <td>Canvis per a una pàgina senar (<code>recto</code>) o una de parella (<code>verso</code>), escrits com la mateixa plantilla. El costat és el físic, de manera que funcionen tant els llibres d'esquerra a dreta com els de dreta a esquerra.</td>
+      <td>Variacions per a pàgines senars (<code>recto</code>) o parelles (<code>verso</code>), amb la mateixa estructura que la plantilla. Es basa en el costat físic, així que funciona igual en llibres LTR i RTL.</td>
     </tr>
     <tr>
       <td><code>overflowTemplate</code></td>
       <td><code>string</code></td>
       <td>aquesta plantilla</td>
-      <td>La plantilla de les pàgines que s'afegeixen quan un marc continua a la pàgina següent (<code>overflow.continueIn: 'next-page'</code>). Sense fixar, la pàgina afegida és aquesta plantilla composta de nou amb només els marcs que continuen plens; els altres no ocupen espai. Una doble pàgina aquí fa que la continuació sigui una doble pàgina. Vegeu <a href="/ca/docs/composed-pages#quan-el-text-continua">Pàgines compostes › Quan el text continua</a>.</td>
+      <td>Plantilla que s'aplica a les pàgines afegides quan un marc continua a la pàgina següent (<code>overflow.continueIn: 'next-page'</code>). Sense indicar-la, es torna a compondre aquesta mateixa plantilla només amb els marcs que continuen i els altres no ocupen espai. Si indica una doble pàgina, la continuació també serà una doble pàgina. Consulta <a href="/ca/docs/composed-pages#quan-el-text-continua">Pàgines compostes › Quan el text continua</a>.</td>
     </tr>
     <tr>
       <td><code>bodyStyle</code></td>
       <td><code>string</code></td>
       <td>cap</td>
-      <td>Un estil de paràgraf per al text de la pàgina, com el que tenen els estils d'encapçalament. La maquetació encara no l'aplica.</td>
+      <td>Estil de paràgraf per al text de la pàgina, equivalent al dels estils d'encapçalament. La maquetació encara no l'aplica.</td>
     </tr>
     <tr>
       <td><code>palette</code></td>
       <td><code>string</code></td>
       <td>cap</td>
-      <td>Una paleta pròpia per a la pàgina, com la que tenen els estils d'encapçalament i les parts: parells <code>entrada=#hex</code> separats per comes (<code>to=#f6c3d0</code>). Qualsevol color dels marcs i de la decoració de la pàgina lligat a aquesta entrada de la paleta (o igual al seu valor) en pren el valor, i l'atribut <code>palette</code> del bloc de pàgina va per damunt. Des de postext 1.42 el valor s'aplica; abans es llegia i s'ignorava.</td>
+      <td>Paleta pròpia de la pàgina, en el mateix format que les parts i els estils d'encapçalament: parells <code>entrada=#hex</code> separats per comes (<code>to=#f6c3d0</code>). Tots els colors de marcs i decoració lligats a aquesta entrada (o amb el mateix valor) s'hi adapten; l'atribut <code>palette</code> del bloc de pàgina hi té prioritat. S'aplica des de postext 1.42 (abans es llegia però s'ignorava).</td>
     </tr>
     <tr>
       <td><code>role</code></td>
       <td><code>string</code></td>
       <td><code>'composed'</code></td>
-      <td>El paper de pàgina que veuen els elements de disseny amb un filtre <code>pages</code>. <code>'module'</code> converteix la plantilla en un mòdul: una caixa de marcs que les pàgines apilen en un grup en lloc d'ocupar una pàgina pròpia (vegeu <a href="#mòduls">Mòduls</a>). Des de postext 1.48.</td>
+      <td>Paper de la pàgina per als elements de disseny amb filtre <code>pages</code>. El valor <code>'module'</code> converteix la plantilla en un mòdul reutilitzable que s'apila dins d'un grup en lloc de formar una pàgina pròpia (consulta <a href="#mòduls">Mòduls</a>). Des de postext 1.48.</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension | &#123; percent &#125; | 'fill'</code></td>
       <td><code>'fill'</code></td>
-      <td>Un mòdul: la seva amplada en una filera o una pila de mòduls, com una longitud, un percentatge de l'amplada del grup o <code>'fill'</code>, una part igual del que deixen els altres mòduls de la filera. En una graella el mòdul ocupa la seva columna. Des de postext 1.50.</td>
+      <td>En un mòdul, fixa l'amplada dins una fila o pila de mòduls: una longitud fixa, un percentatge de l'amplada del grup o <code>'fill'</code> (una part igual de l'espai restant de la fila). En una graella, el mòdul ocupa sempre la seva columna. Des de postext 1.50.</td>
     </tr>
     <tr>
       <td><code>grow</code></td>
       <td><code>number</code></td>
       <td><code>0</code> · <code>'fill'</code>: <code>1</code></td>
-      <td>Un mòdul: la seva part de l'espai que deixa una fila de mòduls a més de les amplades dels seus mòduls; un mòdul <code>'fill'</code> en pren 1 com a mínim. Des de postext 1.51.</td>
+      <td>En un mòdul, proporció de l'espai sobrant d'una fila que absorbeix per sobre de les amplades base; un mòdul amb <code>'fill'</code> té un mínim d'1. Des de postext 1.51.</td>
     </tr>
     <tr>
       <td><code>shrink</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Un mòdul amb <code>width</code>: quanta amplada cedeix, segons la seva amplada, quan una fila de mòduls passa del final del grup. Des de postext 1.51.</td>
+      <td>En un mòdul amb <code>width</code> definit, proporció d'amplada que cedeix (ponderada per la seva amplada) quan una fila sobrepassa el límit del grup. Des de postext 1.51.</td>
     </tr>
   </tbody>
 </table>
 
 ### Marcs
 
-Un marc és un rectangle amb nom que rep contingut compost. El `name` és la ranura que indica el Markdown, i és únic dins la plantilla (un grup tampoc no pot portar el nom d'un marc, perquè els ancoratges fan referència a tots dos de la mateixa manera).
+Un marc és un rectangle amb nom preparat per rebre contingut compost. El camp `name` identifica la ranura a la qual apunta el Markdown i ha de ser únic dins de la plantilla —tampoc no pot coincidir amb el nom de cap grup, ja que els ancoratges s'hi refereixen exactament igual.
 
-Un marc es col·loca segons la cel·la de `grid` quan la plantilla té retícula i, si no, segons el `placement`, que funciona com el d'un element de disseny: un ancoratge (`'container'` és l'àrea, `'page'`, `'bleed'`, o `'#name'` per a un altre marc o grup), una vora, un desplaçament i una mida. Un marc ancorat a un altre es mou amb ell. Sense cap dels dos, el marc comença a l'angle superior esquerre de l'àrea, amb tota l'amplada de l'àrea i tan alt com digui la regla d'alçada. Com s'aboca el contingut als marcs, com s'encadenen i com es retallen s'explica a [Pàgines compostes › Com es compon la pàgina](/ca/docs/composed-pages#com-es-compon-la-pàgina).
+Quan la plantilla té una retícula (`grid`), pots situar el marc directament per cel·la; si no, fes servir `placement`, amb les mateixes regles que qualsevol element de disseny: ancoratge (`'container'` per a l'àrea, `'page'`, `'bleed'`, o `'#name'` per seguir un altre marc o grup), vora, desplaçament i mida. Un marc ancorat a un altre es mou automàticament amb ell. Si no defineixes ni `grid` ni `placement`, el marc neix a l'angle superior esquerre de l'àrea, n'ocupa tota l'amplada i adopta l'alçada que indiqui la seva regla. Trobaràs tots els detalls sobre com flueix, s'encadena i es retalla el contingut a [Pàgines compostes › Com es compon la pàgina](/ca/docs/composed-pages#com-es-compon-la-pàgina).
 
 <table>
   <thead>
@@ -195,204 +198,204 @@ Un marc es col·loca segons la cel·la de `grid` quan la plantilla té retícula
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td>obligatori</td>
-      <td>El nom de la ranura.</td>
+      <td>Nom de la ranura dins de la plantilla.</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>tota l'àrea</td>
-      <td>Ancoratge, vora, desplaçament i mida, com al <a href="/ca/docs/configuration-headers-footers#posicionament-delements">posicionament d'elements</a>. S'ignora quan una cel·la de la retícula col·loca el marc.</td>
+      <td>Ancoratge, vora, desplaçament i mida, tal com es descriu a <a href="/ca/docs/configuration-headers-footers#posicionament-delements">posicionament d'elements</a>. S'ignora si el marc es col·loca mitjançant <code>grid</code>.</td>
     </tr>
     <tr>
       <td><code>grid</code></td>
       <td><code>&#123; col, row, cols?, rows? &#125;</code></td>
       <td>cap</td>
-      <td>Una cel·la de la retícula de la plantilla, comptant des d'1, que abasta <code>cols</code> × <code>rows</code> cel·les (1 per defecte). Una cel·la que surt de la retícula hi torna a entrar. S'ignora quan la plantilla no té retícula.</td>
+      <td>Cel·la inicial a la retícula de la plantilla (comptant des d'1), amb extensió de <code>cols</code> × <code>rows</code> cel·les (1 per defecte). Si sobresurt dels límits de la retícula, s'ajusta a dins. S'ignora si la plantilla no té retícula.</td>
     </tr>
     <tr>
       <td><code>width</code>, <code>height</code></td>
       <td><code>Dimension | &#123; percent &#125; | 'auto' | 'fill'</code></td>
       <td><code>'fill'</code>, <code>'auto'</code></td>
-      <td>Una longitud fixa, un percentatge de l'àrea (de 0 a 100), <code>'auto'</code> (la mida pròpia del contingut) o <code>'fill'</code> (el que queda fins a la vora on està ancorat el marc). Sense fixar, el marc llegeix <code>placement.size</code> i després el valor per defecte: tota l'amplada i tan alt com el seu contingut. Des de postext 1.42, una amplada <code>'auto'</code> fa el marc tan ample com la línia més llarga més el farciment, sense passar de l'espai que deixa l'ancoratge ni de <code>maxWidth</code> (el text que no hi cap es parteix allà) i sense baixar de <code>minWidth</code>. El text es mesura compost a l'esquerra, de manera que un títol centrat ocupa el que ocupen les paraules. El marc comença a la vora que indica l'ancoratge, i els marcs ancorats a ell el segueixen. Serveix per a una pestanya o una caixa que s'ha d'ajustar al títol en tots els idiomes. Un valor que el motor no pot fer servir (una longitud negativa, una unitat desconeguda) es llegeix com el valor per defecte.</td>
+      <td>Una longitud fixa, un percentatge de l'àrea (de 0 a 100), <code>'auto'</code> (mida natural del contingut) o <code>'fill'</code> (l'espai restant fins a la vora d'ancoratge). Si no es defineixen, hereten <code>placement.size</code> i després el valor per defecte (tota l'amplada i l'alçada del contingut). Des de postext 1.42, <code>width: 'auto'</code> ajusta el marc a la línia més llarga més el farciment, respectant <code>minWidth</code>, <code>maxWidth</code> i l'espai que deixa l'ancoratge (el text que no hi cap es parteix allà). El text es mesura compost a l'esquerra perquè un títol centrat ocupi exactament l'amplada de les paraules; el marc neix a la vora d'ancoratge i arrossega els marcs ancorats a ell —molt útil per a pestanyes o caixes que s'han d'adaptar al títol en qualsevol idioma. Els valors invàlids (longitud negativa o unitat desconeguda) tornen al valor per defecte.</td>
     </tr>
     <tr>
       <td><code>minWidth</code>, <code>maxWidth</code>, <code>minHeight</code>, <code>maxHeight</code></td>
       <td><code>Dimension</code></td>
       <td>cap</td>
-      <td>Límits per a una mida <code>'auto'</code> o <code>'fill'</code> i per a l'espai que un grup dona o treu. El mínim s'imposa al màxim, i una mida fixa fora d'ells s'hi porta a dins (<code>frameMinMax</code> avisa dels dos casos).</td>
+      <td>Límits per a mides <code>'auto'</code> o <code>'fill'</code> i per als ajustos d'espai d'un grup. El mínim preval sempre sobre el màxim, i una mida fixa fora de rang s'ajusta als límits (en tots dos casos s'emet l'avís <code>frameMinMax</code>).</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>string</code></td>
       <td>sense caixa</td>
-      <td>L'id d'un estil de requadre (vegeu <a href="/ca/docs/configuration-callouts#estils-de-requadre">Estils de requadre</a>): els marcs es dibuixen amb estils de requadre (fons, vora, farciment, franja, icona, pestanya, títol). Les paraules d'una pestanya vénen del Markdown (<code>:::frame&#123;slot="dinero" label="El dinero"&#125;</code>). Els paràmetres del requadre que diuen on va una caixa en el text corregut (<code>placement</code>, <code>span</code>, <code>columns</code>, <code>width</code>, <code>fixed</code>…) no s'apliquen a un marc.</td>
+      <td>L'<code>id</code> d'un estil de requadre (consulta <a href="/ca/docs/configuration-callouts#estils-de-requadre">Estils de requadre</a>) que aporta fons, vora, farciment, franja, icona, pestanya i títol. El text d'una pestanya es passa des del Markdown (<code>:::frame&#123;slot="dinero" label="El dinero"&#125;</code>). Les propietats de flux pròpies d'un requadre al text corregut (<code>placement</code>, <code>span</code>, <code>columns</code>, <code>width</code>, <code>fixed</code>…) no s'apliquen als marcs.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top?, right?, bottom?, left? &#125;</code></td>
       <td>el de l'estil</td>
-      <td>Substitueix el farciment de l'estil costat per costat: lloc per a les fotos que van damunt d'una caixa, per exemple.</td>
+      <td>Sobreescriu el farciment de l'estil costat per costat; pràctic, per exemple, per reservar espai lateral a unes fotos superposades a la caixa.</td>
     </tr>
     <tr>
       <td><code>layer</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>Ordre de pintura. La decoració és la capa 0; una capa negativa es pinta a sota.</td>
+      <td>Ordre d'apilament visual. La decoració se situa a la capa 0; els valors negatius es pinten sota la decoració.</td>
     </tr>
     <tr>
       <td><code>rotate</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Graus, en el sentit de les agulles del rellotge. La caixa i el seu contingut giren junts.</td>
+      <td>Angle de rotació en graus en sentit horari; la caixa i el contingut giren junts.</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom' | 'justify'</code></td>
       <td><code>'top'</code></td>
-      <td>On se situa el contingut en un marc més alt que ell.</td>
+      <td>Alineació vertical del contingut quan el marc és més alt que el text que conté.</td>
     </tr>
     <tr>
       <td><code>columns</code>, <code>columnGap</code></td>
       <td><code>number</code>, <code>Dimension</code></td>
       <td><code>1</code>, el de l'estil</td>
-      <td>Columnes dins del marc. Un encapçalament mai no en tanca cap: passa a la columna següent amb el text que encapçala (amb <code>headings.keepWithNext</code>, des de postext 1.46).</td>
+      <td>Nombre de columnes internes del marc i separació entre elles. Un encapçalament no queda mai sol al peu d'una columna: passa a la següent juntament amb el seu text (via <code>headings.keepWithNext</code>, des de postext 1.46).</td>
     </tr>
     <tr>
       <td><code>exclude</code></td>
       <td><code>'none' | 'push'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'push'</code>: el text dels altres marcs envolta el rectangle d'aquest.</td>
+      <td>Amb <code>'push'</code>, el text dels altres marcs esquiva i envolta el rectangle d'aquest marc.</td>
     </tr>
     <tr>
       <td><code>wrap</code></td>
       <td><code>'box' | 'contour'</code></td>
       <td><code>'box'</code></td>
-      <td>Amb <code>exclude: 'push'</code>: allò que envolta el text dels altres marcs. <code>'contour'</code> és la forma de les imatges que conté el marc (el polígon o el canal alfa, vegeu <a href="/ca/docs/document-format-resources#ajust-al-contorn">Ajust al contorn</a>); un marc girat, o un marc amb imatges sense una forma coneguda, aparta el text amb la seva caixa.</td>
+      <td>Combinat amb <code>exclude: 'push'</code>, defineix la forma que envolta el text veí. <code>'contour'</code> segueix la silueta de les imatges del marc (polígon o canal alfa; consulta <a href="/ca/docs/document-format-resources#ajust-al-contorn">Ajust al contorn</a>); si el marc està girat o les imatges no tenen contorn definit, recula al rectangle de la caixa.</td>
     </tr>
     <tr>
       <td><code>flow</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>El marc rep el contingut que no indica cap ranura.</td>
+      <td>Marca aquest marc com a receptor per defecte del contingut del bloc que no especifica cap ranura.</td>
     </tr>
     <tr>
       <td><code>takes</code></td>
       <td><code>'h1'</code> … <code>'h6'</code>, <code>'toc'</code></td>
       <td>cap</td>
-      <td>El marc rep el primer encapçalament d'aquest nivell que no indica cap ranura, de manera que el títol d'una pàgina és només un <code># Títol</code> al principi del bloc. Amb <code>'toc'</code> rep el <code>:::toc</code> de la pàgina que no indica cap ranura i el compon amb les regles de l'índex (des de postext 1.42; vegeu <a href="/ca/docs/composed-pages">Pàgines compostes</a>).</td>
+      <td>Captura automàticament el primer encapçalament d'aquest nivell sense ranura explícita, de manera que pots obrir el bloc amb un simple <code># Títol</code>. Amb <code>'toc'</code>, rep el bloc <code>:::toc</code> sense ranura i el compon amb les regles de l'índex (des de postext 1.42; consulta <a href="/ca/docs/composed-pages">Pàgines compostes</a>).</td>
     </tr>
     <tr>
       <td><code>next</code></td>
       <td><code>string</code></td>
       <td>cap</td>
-      <td>Una cadena: el contingut que no hi cap continua al marc d'aquest nom, a la mateixa pàgina.</td>
+      <td>Encadena el marc amb un altre de la mateixa pàgina: el contingut que no hi cap flueix automàticament cap al marc indicat.</td>
     </tr>
     <tr>
       <td><code>overflow.continueIn</code></td>
       <td><code>string</code></td>
       <td>cap</td>
-      <td>On continua el contingut que no hi cap: <code>'#frame'</code> (un altre marc de la pàgina, com <code>next</code>), <code>'next-page'</code> (el mateix marc en una pàgina que s'afegeix darrere d'aquesta, a partir d'<code>overflowTemplate</code>), <code>'template:&lt;id&gt;'</code> (una pàgina d'aquesta plantilla: el marc del mateix nom o, si no en té, el marc de flux) o <code>'page:&lt;id&gt;'</code> (un marc del bloc de pàgina posterior <code>::::page&#123;id=…&#125;</code>: el que indica <code>'page:&lt;id&gt;#&lt;frame&gt;'</code> o, si no, un que el contingut d'aquella pàgina deixa buit; <code>&lt;id&gt;</code> pot ser <code>&#123;attr.name&#125;</code>, llegit del bloc de pàgina; vegeu <a href="/ca/docs/composed-pages#saltar-a-una-pàgina-posterior">Pàgines compostes › Saltar a una pàgina posterior</a>). Un marc d'una pàgina afegida sense regla pròpia continua amb la regla que hi ha portat el contingut (després d'un salt, <code>'next-page'</code>), fins a 16 pàgines afegides. La pàgina pot ser en un fitxer de capítol posterior del llibre (des de postext 1.41).</td>
+      <td>Indica on continua el contingut sobrant: <code>'#frame'</code> (un altre marc de la mateixa pàgina, equivalent a <code>next</code>), <code>'next-page'</code> (el mateix marc en una pàgina afegida a partir d'<code>overflowTemplate</code>), <code>'template:&lt;id&gt;'</code> (una nova pàgina d'aquesta plantilla, al marc homònim o al marc de flux), o <code>'page:&lt;id&gt;'</code> (un marc del bloc posterior <code>::::page&#123;id=…&#125;</code>, indicat com <code>'page:&lt;id&gt;#&lt;frame&gt;'</code> o en un marc buit; <code>&lt;id&gt;</code> admet <code>&#123;attr.name&#125;</code> del bloc de pàgina; consulta <a href="/ca/docs/composed-pages#saltar-a-una-pàgina-posterior">Pàgines compostes › Saltar a una pàgina posterior</a>). Si un marc d'una pàgina de continuació no té regla pròpia, hereta la que hi ha portat el text (o <code>'next-page'</code> després d'un salt), fins a 16 pàgines afegides. La pàgina de destí pot pertànyer a un fitxer de capítol posterior (des de postext 1.41).</td>
     </tr>
     <tr>
       <td><code>overflow.mark</code></td>
       <td><code>string | false</code></td>
       <td>la de la llengua</td>
-      <td>La marca al final d'un tros tallat per a una altra pàgina. Si no es fixa, el <code>continuesMarker</code> de l'estil del marc, que segueix la llengua del document («Continued», «Continúa», «À suivre»…, les paraules que fan servir les taules partides); una cadena posa aquestes paraules, on <code>&#123;page&#125;</code> és el número de la pàgina on continua la resta; <code>false</code> no en posa cap. Un marc encadenat amb <code>next</code> a la mateixa pàgina no porta marca.</td>
+      <td>Text de continuació al peu d'un fragment que salta a una altra pàgina. Per defecte pren <code>continuesMarker</code> de l'estil del marc segons l'idioma del document («Continued», «Continúa», «À suivre»…, com les taules partides). Una cadena personalitzada admet <code>&#123;page&#125;</code> per inserir el número de pàgina de destí; <code>false</code> oculta la marca. Els encadenaments dins la mateixa pàgina amb <code>next</code> no porten marca.</td>
     </tr>
     <tr>
       <td><code>overflow.fromMark</code></td>
       <td><code>string</code></td>
       <td>cap</td>
-      <td>Paraules que es posen al capdamunt del tros a la pàgina on continua el contingut, on <code>&#123;page&#125;</code> és el número de la pàgina d'on ve (<code>"Ve de la pàgina &#123;page&#125;"</code>). El del marc que rep el contingut té prioritat sobre el del marc que l'envia.</td>
+      <td>Text d'encapçalament al fragment de la pàgina de continuació, on <code>&#123;page&#125;</code> mostra la pàgina d'origen (<code>"Ve de la pàgina &#123;page&#125;"</code>). Si tant el marc d'origen com el receptor el defineixen, preval el del marc receptor.</td>
     </tr>
     <tr>
       <td><code>fit.shrinkText</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Quan res més no aconsegueix que el contingut hi càpiga, el text es pot compondre més petit, en passos del 2,5 % (vegeu <a href="#quan-el-contingut-no-hi-cap">Quan el contingut no hi cap</a>).</td>
+      <td>Permet reduir progressivament el text en passos del 2,5 % quan cap altre ajust no aconsegueix encabir el contingut (consulta <a href="#quan-el-contingut-no-hi-cap">Quan el contingut no hi cap</a>).</td>
     </tr>
     <tr>
       <td><code>fit.minScale</code></td>
       <td><code>number</code></td>
       <td><code>0.9</code></td>
-      <td>L'escala de text més petita, més gran que 0 i com a màxim 1 (un valor més gran es llegeix com a 1). La mida, l'interlineat i els espais s'escalen alhora.</td>
+      <td>Escala mínima permesa per al text (més gran que 0 i fins a 1; els valors superiors a 1 es limiten a 1). Cos, interlineat i espais s'escalen conjuntament.</td>
     </tr>
     <tr>
       <td><code>fit.scaleImages</code>, <code>fit.imageMinScale</code></td>
       <td><code>boolean</code>, <code>number</code></td>
       <td><code>true</code>, <code>0.8</code></td>
-      <td>Si les imatges del marc i dels altres marcs del seu grup es poden compondre més petites quan el contingut d'aquest marc no hi cap, i fins a quina escala.</td>
+      <td>Controla si les imatges del marc i del seu grup es poden reduir quan falta espai, i fins a quina escala mínima.</td>
     </tr>
     <tr>
       <td><code>fit.preferContinue</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Un marc amb un <code>overflow.continueIn</code> que envia el contingut a una altra pàgina hi continua abans que les imatges i el text es componguin més petits, de manera que una història conserva la mateixa mida d'una pàgina a l'altra. <code>false</code>: primer es redueixen, i el marc només continua en una altra pàgina quan això no n'hi ha prou.</td>
+      <td>En marcs amb <code>overflow.continueIn</code> cap a una altra pàgina, prioritza continuar a la pàgina següent abans de reduir text o imatges, mantenint una mida uniforme al llarg del relat. Amb <code>false</code>, intenta primer reduir el contingut i només salta de pàgina si no n'hi ha prou.</td>
     </tr>
     <tr>
       <td><code>pin</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>El marc no es mou mai ni canvia de mida; serveix per a una caixa que ha de quedar alineada amb la il·lustració. Un grup es col·loca al voltant del marc.</td>
+      <td>Immobilitza posició i mida del marc (ideal per a caixes alineades amb una il·lustració de fons). Els grups s'acomoden al seu voltant.</td>
     </tr>
     <tr>
       <td><code>grow</code>, <code>shrink</code>, <code>priority</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>Com comparteix el marc l'espai del seu grup: <code>grow</code> pren una part de l'espai sobrant, <code>shrink</code> deixa que el marc torni espai, i els marcs amb una <code>priority</code> més baixa el cedeixen primer.</td>
+      <td>Regles de repartiment d'espai dins un grup: <code>grow</code> indica quanta part de l'espai sobrant absorbeix el marc, <code>shrink</code> quant en pot cedir, i els marcs amb menor <code>priority</code> cedeixen espai en primer lloc.</td>
     </tr>
     <tr>
       <td><code>growWith</code></td>
       <td><code>'children' | string[]</code></td>
       <td>—</td>
-      <td>Creix amb els marcs de dins (vegeu <a href="/ca/docs/composed-page-books">Llibres de pàgines compostes</a>, pas 6).</td>
+      <td>Fa créixer el marc en funció dels marcs interiors (consulta <a href="/ca/docs/composed-page-books">Llibres de pàgines compostes</a>, pas 6).</td>
     </tr>
     <tr>
       <td><code>optional</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Cap avís quan el Markdown no envia res al marc.</td>
+      <td>Evita emetre cap avís quan el Markdown no envia contingut a aquest marc.</td>
     </tr>
     <tr>
       <td><code>crossGutter</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>En una doble pàgina, el marc pot travessar la banda del llom. El text es llegeix a la pàgina on hi ha el centre del marc; la pàgina del davant en pinta la meitat.</td>
+      <td>Permet que el marc travessi la zona del llom en una doble pàgina. El flux de lectura correspon a la pàgina on cau el centre del marc, però ambdues pàgines pinten la part que els toca.</td>
     </tr>
     <tr>
       <td><code>rules</code></td>
       <td><code>&#123; every?, color?, width?, inset? &#125;</code></td>
       <td>—</td>
-      <td>Línies pautades d'un costat a l'altre de la caixa de contingut del marc: una al peu de cada línia, tantes com en càpiguen a l'alçada del marc. <code>every</code> és el pas, <code>'line'</code> (per defecte: l'interlineat del text del marc) o una mida; <code>color</code> és un gris mitjà per defecte, <code>width</code> el gruix (0,5 pt), <code>inset</code> el marge que queda a cada extrem de la línia, o <code>&#123; left, right &#125;</code>. Vegeu «Marcs pautats», més avall. Des de postext 1.38.</td>
+      <td>Dibuixa línies pautades d'extrem a extrem de la caixa de contingut, una al peu de cada línia fins a omplir l'alçada del marc. <code>every</code> fixa el pas (<code>'line'</code> per defecte, l'interlineat del text, o una mida concreta); <code>color</code> és gris mitjà per defecte; <code>width</code> és el gruix (<code>0.5pt</code>); <code>inset</code> el marge lateral, o <code>&#123; left, right &#125;</code>. Consulta «Marcs pautats» més avall. Des de postext 1.38.</td>
     </tr>
     <tr>
       <td><code>look</code></td>
       <td><code>&#123; background?, border?, stripe?, icon?, marker?, titleStyle?, body?, label? &#125;</code></td>
       <td>—</td>
-      <td>El que aquest marc canvia de l'aspecte del seu estil de requadre, amb els mateixos noms i la mateixa estructura imbricada de l'estil: colors (<code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code> i <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>label.color</code>, <code>label.background</code>, <code>label.rule.color</code>) i l'espaiat entre lletres del text (<code>body.letterSpacing</code>). Un <code>background</code> activa a més el farciment de l'estil; el color d'una pestanya només compta si l'estil té pestanya. En una plantilla filla es combina clau a clau amb el marc que substitueix. Un llibre amb una mateixa forma de caixa en diversos tons conserva un sol estil i indica el to a cada marc, o deixa que <code>palette</code> canviï el color d'un farciment lligat a la paleta. Un tros de la pàgina hi pot posar a sobre un aspecte amb nom (vegeu <a href="#aspectes-de-marc">Aspectes de marc</a>). Des de postext 1.42.</td>
+      <td>Ajustos puntuals sobre l'estil de requadre del marc, respectant-ne els noms i l'estructura imbricada: colors (<code>background</code>, <code>border.color</code>, <code>stripe.color</code>, <code>icon.color</code>, <code>marker.color</code>, <code>marker.rule.color</code>, <code>titleStyle.color</code>, <code>body.color</code>, <code>body.boldColor</code>, <code>body.italicColor</code>, <code>label.color</code>, <code>label.background</code>, <code>label.rule.color</code>) i espaiat entre lletres (<code>body.letterSpacing</code>). Definir <code>background</code> activa també el farciment de l'estil; els colors de pestanya només tenen efecte si l'estil té pestanya. En una plantilla filla es combina clau a clau amb el marc heretat. Així pots reutilitzar una mateixa geometria de caixa en diversos tons, o deixar que <code>palette</code> els actualitzi; a més, cada bloc del Markdown hi pot superposar un aspecte amb nom (consulta <a href="#aspectes-de-marc">Aspectes de marc</a>). Des de postext 1.42.</td>
     </tr>
     <tr>
       <td><code>writingMode</code>, <code>direction</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code>, <code>'ltr' | 'rtl'</code></td>
       <td>els de la pàgina</td>
-      <td>Un marc amb un mode d'escriptura o una direcció propis: una caixa vertical en una pàgina horitzontal, una fitxa horitzontal en una de vertical, una cita de dreta a esquerra en un llibre d'esquerra a dreta. Un marc de l'altre mode d'escriptura es compon en la seva caixa girada un quart de volta: les línies en recorren l'alçada i se succeeixen al llarg de l'amplada, i una alçada <code>'auto'</code> és la menor que les conté en aquesta amplada. El text es pinta com el pinta una pàgina d'aquest mode. <code>direction</code> compon la història del marc en aquesta direcció, com una caixa amb <code>&#123;dir=…&#125;</code>; un bloc o una caixa que escriu el seu propi <code>dir</code> el conserva. Des de postext 1.39. Des de postext 1.40 un marc vertical també funciona en una pàgina de dreta a esquerra: es compon com en una d'esquerra a dreta i es col·loca on el flux reflectit el posa, amb el text pintat sense reflectir; una imatge en un marc vertical d'una pàgina horitzontal queda dreta, amb el seu peu, i ocupa el lloc que li deixa la caixa a l'ample de la pàgina; l'EPUB adaptable escriu un marc d'un altre mode d'escriptura com una caixa amb aquest mode i amb la llargada que recorren les línies (en em del text de cos). Des de postext 1.42 una imatge en un marc d'una pàgina vertical que segueix el mode de la mateixa pàgina també queda dreta, amb el seu peu.</td>
+      <td>Permet donar al marc un mode d'escriptura o una direcció diferents dels de la pàgina (per exemple una caixa vertical en una pàgina horitzontal, una fitxa horitzontal en una de vertical o una cita RTL en un llibre LTR). Un marc amb mode d'escriptura diferent es compon en una caixa girada 90 graus: les línies en recorren l'alçada i avancen per l'amplada, i <code>height: 'auto'</code> adopta el mínim necessari per encabir-les. <code>direction</code> aplica aquesta direcció al contingut del marc, com <code>&#123;dir=…&#125;</code>, respectant qualsevol bloc interior que declari un <code>dir</code> propi. Des de postext 1.39. Des de postext 1.40 els marcs verticals funcionen també en pàgines RTL (es componen com en LTR i es pinten sense reflectir on indica el flux emmirallat), les imatges dins un marc vertical d'una pàgina horitzontal queden dretes amb el seu peu, i l'EPUB fluid exporta el marc amb el seu mode d'escriptura i longitud de línia en <code>em</code>. Des de postext 1.42, una imatge dins un marc d'una pàgina vertical que comparteix el mode de la pàgina també queda dreta amb el seu peu.</td>
     </tr>
     <tr>
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code> deixa el marc fora de les comprovacions de superposició: no es dona <code>frameCovered</code> per a cap parella de què formi part, tant si es pinta a sobre de l'altre marc com a sota, i no es dona <code>frameOutsideArea</code> per a aquest marc. Per a un dibuix que ha d'anar sobre el text, o una insígnia que penja mig fora de la seva targeta expressament. Vegeu <a href="#avisos-de-superposició-repetició-i-mòduls">Avisos de superposició, repetició i mòduls</a>. Des de postext 1.48.</td>
+      <td>Amb <code>'allow'</code> s'exclou el marc de les comprovacions de superposició: no genera <code>frameCovered</code> amb cap parella (tant si queda a sobre com a sota) ni <code>frameOutsideArea</code>. Pensat per a il·lustracions que trepitgen text o insígnies que sobresurten intencionadament d'una targeta. Consulta <a href="#avisos-de-superposició-repetició-i-mòduls">Avisos de superposició, repetició i mòduls</a>. Des de postext 1.48.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>En una plantilla que n'estén una altra, o en una variant: treu el marc heretat amb aquest nom.</td>
+      <td>En una plantilla filla o una variant, elimina el marc heretat amb aquest nom.</td>
     </tr>
   </tbody>
 </table>
 
-**Marcs pautats.** Un espai de resposta d'un quadern d'activitats és un marc amb `rules`: les línies depenen de l'alçada del marc, de manera que és el Markdown el que decideix quantes n'hi ha. Un marc buit d'alçada fixa rep les línies que hi caben; un marc `'auto'` que rep `:::space{lines=4}` en rep quatre, i un marc que creix amb el seu text en rep més. Les línies es dibuixen sobre el fons del marc i sota el text, al canvas, a l'HTML, al PDF i a l'EPUB de maquetació fixa; l'inspector de marcs del Sandbox les activa a Aspecte.
+**Marcs pautats**: per crear zones de resposta en un quadern d'activitats, afegeix `rules` al marc. El nombre de línies s'adapta automàticament a l'alçada real del marc, de manera que és el Markdown qui decideix quantes ratlles apareixen: un marc buit d'alçada fixa en dibuixa tantes com hi càpiguen, un marc `'auto'` amb `:::space{lines=4}` en genera quatre, i un marc amb text en va afegint a mesura que creix. Les línies es dibuixen damunt el fons i sota el text a totes les sortides fixes (canvas, HTML, PDF i EPUB de maquetació fixa), i al Sandbox es poden activar des de la secció Aspecte de l'inspector de marcs.
 
 ```ts
 frames: [

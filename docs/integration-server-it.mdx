@@ -3,56 +3,56 @@
 export const metadata = {
   title: 'Integrazione: server e pipeline',
   sidebarTitle: 'Server e pipeline',
-  description: 'Postext fuori dal browser: impaginare capitoli in Node con @napi-rs/canvas, immagini di pagina con i segni dell’applicazione ospite disegnati sopra o sovrapposti come annotationsSvg, un PDF di commenti, esportazioni PDF, EPUB, Word e InDesign dai pacchetti npm, la riga di comando postext con --json e i suoi wrapper per Python e Rust, postext check e info in una pipeline, i pacchetti .postext con i loro registri di paginazione e l’unione delle parti',
+  description: 'Eseguire Postext fuori dal browser: impaginare capitoli in Node con @napi-rs/canvas, generare bozze annotate e overlay SVG, esportare PDF, EPUB, Word e InDesign, automatizzare le build con la CLI (--json, Python, Rust) e riunire pacchetti.',
   lang: 'it',
   lastUpdated: '2026-12-07',
   readingTime: '18 min',
   order: 67,
   parent: 'integration',
-  plainSummary: "Questa pagina è per gli sviluppatori che producono i file di un libro su un server invece che in una pagina web. Mostra come impaginare un capitolo sul server e salvare le immagini delle sue pagine, con sopra le correzioni e le note del sistema dei contenuti. Mostra come fare il PDF, il libro elettronico, il file Word e il file InDesign dallo stesso libro. Spiega il programma postext, che fa lo stesso da un terminale o da uno script, e come fermare una build quando il libro ha un problema.",
+  plainSummary: "Questa guida è pensata per chi vuole eseguire Postext su un server o in una pipeline automatica invece che nel browser. Ti mostra come impaginare i capitoli in Node con Skia, salvare le immagini delle pagine con sopra le annotazioni editoriali e generare PDF per la stampa, EPUB, file Word e pacchetti InDesign dalla stessa impaginazione. Spiega inoltre come automatizzare verifiche ed esportazioni con il programma a riga di comando postext e i suoi wrapper per Python e Rust. Infine, vedrai come bloccare automaticamente una build quando emergono problemi di impaginazione o preflight e come riunire capitoli lavorati separatamente.",
 };
 
 # Server e pipeline
 
-**Il motore gira in Node come gira in un browser. Una pipeline di contenuti impagina i capitoli, disegna immagini di pagina con i propri segni, scrive i file per la stampa e per i libri elettronici, e ferma una build quando `postext check` trova un problema.**
+**Postext gira su un server esattamente come gira nel browser. La tua pipeline editoriale può impaginare i capitoli, produrre bozze con segni di correzione, esportare i file per la stampa e per il digitale e bloccare automaticamente la build non appena `postext check` rileva un problema.**
 
-Ci sono due modi di usare Postext fuori da un browser:
+Puoi eseguire Postext fuori dal browser in due modi:
 
-- **Le librerie in Node.** `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` e `postext-idml` girano in Node (e in Bun e Deno) quando il motore ha un canvas con cui misurare il testo. Uno script dell’applicazione ospite legge i propri record, impagina i capitoli e scrive ciò che gli serve: immagini di pagina con i segni, un PDF, un rapporto.
-- **La riga di comando `postext`.** Un eseguibile per sistema, con dentro il motore, i generatori, il motore di disegno delle pagine e i font predefiniti. Legge un pacchetto `.postext`, la cartella di un libro o file Markdown sciolti, scrive PDF, HTML, EPUB, immagini di pagina, Word e IDML, controlla un libro e risponde in JSON. I pacchetti Python e Rust pilotano lo stesso eseguibile.
+- **I pacchetti JavaScript in Node (o in Bun e Deno).** `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` e `postext-idml` funzionano tutti senza browser, purché tu fornisca al motore un canvas per misurare i glifi. Uno script lato server può leggere i testi dal tuo database, impaginare i capitoli e produrre ciò che serve: immagini di pagina annotate, PDF o rapporti di qualità personalizzati.
+- **La riga di comando `postext`.** Un eseguibile autonomo per ciascun sistema operativo, che racchiude il motore di impaginazione, tutti gli esportatori, il renderer di pagina e i font predefiniti. Accetta un pacchetto `.postext`, la cartella di un libro oppure file Markdown sciolti; produce PDF, HTML, EPUB, immagini di pagina, Word e IDML; verifica il libro ed emette un rapporto strutturato in JSON. I pacchetti ufficiali per Python e Rust pilotano questo stesso eseguibile.
 
 <table>
   <thead>
     <tr>
-      <th>La pipeline ha bisogno di</th>
-      <th>Usa</th>
+      <th>Obiettivo della pipeline</th>
+      <th>Strumento consigliato</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Immagini di pagina con i segni dell’applicazione ospite, un rapporto di bozze, un PDF di commenti</td>
+      <td>Immagini di bozza con i segni dell’applicazione ospite, rapporti di revisione o un PDF di commenti</td>
       <td>Node: <a href="#immagini-di-pagina-con-i-segni">Immagini di pagina con i segni</a></td>
     </tr>
     <tr>
-      <td>Il file PDF, EPUB, Word o IDML del libro, da un pacchetto o da una cartella</td>
-      <td>La riga di comando (<code>postext build</code>), oppure i pacchetti npm in Node quando l’applicazione ospite tiene il libro in record propri</td>
+      <td>PDF per la stampa, EPUB, Word o IDML da un pacchetto o da una cartella</td>
+      <td>La riga di comando (<code>postext build</code>), oppure i pacchetti npm in Node se l’applicazione ospite conserva il libro nei propri record</td>
     </tr>
     <tr>
-      <td>Una build che fallisce quando il libro ha un problema</td>
+      <td>Bloccare la CI quando il libro ha problemi di impaginazione, contrasto o preflight</td>
       <td><code>postext check --strict --json</code></td>
     </tr>
     <tr>
-      <td>Un servizio in Python o in Rust</td>
-      <td><code>pip install postext</code>, <code>cargo add postext</code>: la riga di comando dal codice</td>
+      <td>Integrare Postext in un servizio Python o Rust</td>
+      <td><code>pip install postext</code> oppure <code>cargo add postext</code> (wrapper tipizzati sopra la CLI)</td>
     </tr>
     <tr>
-      <td>Capitoli fatti a parte, riuniti in un solo libro</td>
+      <td>Riunire in un solo libro capitoli redatti o corretti separatamente</td>
       <td><code>postext join</code>, oppure <code>joinBundleFiles</code> di <code>postext/bundle</code></td>
     </tr>
   </tbody>
 </table>
 
-Entrambi i modi impaginano un libro come fanno la [Sandbox](/it/sandbox) e il [visualizzatore di pagine](/it/docs/integration-viewer), così un intervallo del Markdown salvato dall’applicazione ospite indica le stesse parole in ogni output. L’impaginazione di un libro nel browser è descritta in [Caricare i libri](/it/docs/integration-books).
+Entrambi gli approcci utilizzano lo stesso identico motore di impaginazione della [Sandbox](/it/sandbox) e del [visualizzatore di pagine](/it/docs/integration-viewer): gli intervalli del Markdown salvati dalla tua applicazione corrispondono così alle stesse parole in ogni formato di uscita. Per il caricamento e la configurazione dei worker nel browser, vedi [Caricare i libri](/it/docs/integration-books).
 
 ## Node
 
@@ -60,7 +60,7 @@ Entrambi i modi impaginano un libro come fanno la [Sandbox](/it/sandbox) e il [v
 npm install postext postext-pdf @napi-rs/canvas
 ```
 
-Il motore misura il testo su un `OffscreenCanvas`. Node non ne ha, quindi dagliene uno prima della prima build. `@napi-rs/canvas` è Skia, il motore di disegno che usa la riga di comando (versione 1.0.13 in postext 1.112.0):
+Postext misura il testo su un `OffscreenCanvas`. Poiché Node non ne mette uno a disposizione in modo nativo, devi fornirgliene uno prima della prima impaginazione usando `@napi-rs/canvas`, lo stesso renderer basato su Skia impiegato dalla riga di comando (versione 1.0.13 in `postext` 1.112.0):
 
 ```js
 import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
@@ -75,27 +75,27 @@ globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 ```
 
-Il motore crea il suo contesto di misura la prima volta che misura, quindi queste righe devono solo girare prima del primo `buildDocument`, non prima degli import.
+Il motore crea il proprio contesto di misura solo al primo calcolo: questo polyfill deve quindi essere eseguito prima della prima chiamata a `buildDocument`, ma non è necessario che preceda gli `import`.
 
-**Font.** Skia misura con i font registrati presso di lui. Registra ogni font in cui il libro compone del testo, con il nome di famiglia che usa la configurazione, con `GlobalFonts.register(bytes, family)` o `GlobalFonts.registerFromPath(path, family)`:
+**Registrare i font.** Skia misura soltanto i caratteri registrati presso di lui con `GlobalFonts.register(bytes, family)` o `GlobalFonts.registerFromPath(path, family)`. Registra ogni famiglia richiamata dalla configurazione usando lo stesso nome di famiglia, tenendo presenti alcune particolarità di Skia:
 
-- Skia legge TrueType e OpenType. Decodifica prima un font WOFF2 con `decompressWoff2` di `postext-pdf`.
-- `@napi-rs/canvas` carica anche i font installati sulla macchina, a meno che la variabile d’ambiente `DISABLE_SYSTEM_FONTS_LOAD` sia impostata quando viene importato. La riga di comando la imposta, perché un libro vada a capo nello stesso modo su ogni macchina. Impostala anche tu (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`): una famiglia che lo script ha dimenticato compare allora come font di ripiego, invece che come un font che per caso è installato su un server.
-- Skia prende il peso e l’inclinazione di un font dal file stesso, mentre un browser li prende dalla regola `@font-face`. Un file i cui indicatori non corrispondono al font che rappresenta viene registrato come un altro font. La riga di comando scrive una copia corretta di un file del genere; uno script deve dare il file giusto.
-- Skia legge il peso in una forma abbreviata di font solo quando è un centinaio tondo. Una configurazione che imposta un peso come 450 o 550 viene misurata male in un semplice script Node; la riga di comando riscrive quei pesi prima che Skia li veda.
-- Uno [stile delle cifre](/it/docs/configuration-fonts-colors-viewers#stili-delle-cifre) compone il suo testo in una famiglia con funzionalità (`EB Garamond@onum`). Skia non applica nessuna funzionalità OpenType: registra con il nome della famiglia con funzionalità una copia del font fatta con `freezeFontFeatures(bytes, features)`.
+- Skia legge file TrueType (`.ttf`) e OpenType (`.otf`). Se il libro contiene font WOFF2, decomprimili prima con `decompressWoff2` di `postext-pdf`.
+- Per impostazione predefinita, `@napi-rs/canvas` carica anche i font installati sul sistema operativo, a meno che la variabile d’ambiente `DISABLE_SYSTEM_FONTS_LOAD` non sia impostata al momento dell’importazione. La riga di comando la imposta sempre, così la composizione delle righe rimane identica su qualunque macchina. Fai lo stesso nei tuoi script (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`): se dimentichi di registrare una famiglia, meglio vederla subito sostituita da un carattere di ripiego evidente che dipendere per caso dai font installati su un server.
+- Skia legge il peso e l’inclinazione direttamente dalle tabelle interne del file del font, mentre i browser si fidano delle dichiarazioni `@font-face`. Un file i cui flag interni contraddicono lo stile dichiarato finisce nello slot sbagliato. La riga di comando corregge al volo queste intestazioni; in uno script Node personalizzato devi fornire file con metadati coerenti.
+- Nelle forme abbreviate CSS dei font, Skia riconosce il peso solo quando è un multiplo di 100. Pesi intermedi come `450` o `550` vengono misurati in modo impreciso da uno script Node semplice (la riga di comando li normalizza prima di passarli a Skia).
+- Uno [stile delle cifre](/it/docs/configuration-fonts-colors-viewers#stili-delle-cifre) compone il testo con una famiglia dotata di suffisso di funzionalità (`EB Garamond@onum`). Poiché Skia non applica le funzionalità OpenType durante la misura su canvas, genera una copia del font con quelle caratteristiche fissate usando `freezeFontFeatures(bytes, features)` e registrala esattamente con quel nome di famiglia.
 
-**Immagini.** Il renderer canvas disegna un’immagine a partire da quella registrata per il suo `fileId`. Decodifica ogni file con `loadImage` di `@napi-rs/canvas` e registralo con `registerResourceImage(fileId, image, { vector })`. Un’immagine senza nulla di registrato viene disegnata come segnaposto e segnalata come `missingImage` a `onWarning`. Per un libro stampato in un solo inchiostro, `diagramInkHex(config)` (in `postext/bundle`) restituisce l’inchiostro, o `null` quando la configurazione non lo chiede; ricolora il markup di ogni SVG con `applySingleInkToSvg(svgText, ink)` prima di decodificarlo, come fa la riga di comando. Il renderer SVG di Skia non è quello di un browser, e la riga di comando aggira alcune delle loro differenze: per un libro con molte figure SVG, confronta una pagina con `postext image` prima di affidarti a uno script.
+**Registrare le immagini.** Il renderer su canvas disegna ogni figura recuperando l’immagine decodificata e registrata per il suo `fileId`. Decodifica ciascun file con `loadImage` di `@napi-rs/canvas` e registralo tramite `registerResourceImage(fileId, image, { vector })`. Un’immagine priva di registrazione viene disegnata come segnaposto ed emette un avviso `missingImage` attraverso `onWarning`. Se il libro è impostato per la stampa a un solo inchiostro, `diagramInkHex(config)` (in `postext/bundle`) restituisce il colore esadecimale dell’inchiostro — oppure `null` quando la modalità monocromatica è disattivata — così puoi ricolorare il sorgente di ogni SVG con `applySingleInkToSvg(svgText, ink)` prima di decodificarlo, replicando il comportamento della CLI. Tieni presente che il renderer SVG di Skia differisce leggermente da quello di un browser (e la CLI applica alcuni accorgimenti per colmare le differenze): per libri ricchi di figure SVG, confronta sempre una pagina con `postext image` prima di affidarti a uno script Node autonomo.
 
-**Che cosa richiede un browser.** `renderPage` crea il suo canvas con `document.createElement`; in Node, passa un canvas Skia a `renderPageToCanvas`. `loadBundleFonts` e `registerBundleImages` caricano nell’insieme dei font della pagina e decodificano con i decodificatori di immagini del browser; in Node, registra presso Skia i `fonts` e le immagini del pacchetto come sopra. `prepareFonts` non fa nulla dove non c’è un insieme di font, e segnala ogni font come caricato. Il worker di impaginazione serve a una pagina che deve restare reattiva: un server chiama direttamente `buildDocument`.
+**Differenze rispetto al browser.** `renderPage` crea un elemento `<canvas>` tramite `document.createElement`; in Node alloca un canvas Skia e passalo invece a `renderPageToCanvas`. Allo stesso modo, `loadBundleFonts` e `registerBundleImages` si appoggiano alle API del browser: in Node registra manualmente i font e le immagini del pacchetto in Skia come mostrato sopra. `prepareFonts` fuori dal browser non fa nulla e segnala immediatamente tutti i font come caricati. Infine, un server non ha un’interfaccia utente da mantenere reattiva: non serve avviare un worker di impaginazione, puoi chiamare direttamente `buildDocument`.
 
-**Un capitolo o tutto il libro.** `buildDocument({ markdown, resources }, config)` impagina un capitolo da solo: le sue pagine sono numerate da 1 e i suoi contatori partono da zero. `buildBundle(bundle)` impagina i capitoli in ordine, ciascuno in continuità con il precedente (numeri di pagina, contatori dei titoli e delle figure, parità delle pagine), e restituisce un documento per capitolo. Usa il secondo quando le immagini devono mostrare i numeri di pagina del libro stampato. L’opzione `--chapters` della riga di comando impagina i capitoli da soli, come `buildDocument`.
+**Un singolo capitolo o l’intero libro.** `buildDocument({ markdown, resources }, config)` impagina un capitolo isolato, numerando le pagine da 1 e azzerando tutti i contatori. `buildBundle(bundle)` impagina invece i capitoli in sequenza — trascinando numeri di pagina, contatori di titoli e figure e parità di bianca e volta — e restituisce un documento per ciascun capitolo. Usa `buildBundle` ogni volta che le bozze devono mostrare la numerazione reale del libro finito. Da riga di comando, l’opzione `--chapters` impagina i capitoli singolarmente, proprio come `buildDocument`.
 
 ## Immagini di pagina con i segni
 
-Un rapporto di bozze, un’e-mail di revisione e un PDF di commenti cominciano tutti allo stesso modo: le pagine del capitolo come immagini, e sopra i segni dell’applicazione ospite. I segni sono record dell’applicazione ospite. Postext li dispone sulle righe e li disegna; non sa chi li ha fatti né che fine hanno fatto (vedi [Segni di annotazione](/it/docs/integration-marks)).
+Un rapporto di bozze, un’e-mail di revisione e un PDF commentato nascono tutti dallo stesso mattone di base: le pagine del capitolo esportate come immagini, con sopra i segni dell’applicazione ospite. I segni restano dati di proprietà della tua applicazione: Postext si limita a posizionarli sulle righe impaginate e a disegnarli, senza tenere traccia di chi li abbia creati o del loro stato di revisione (vedi [Segni di annotazione](/it/docs/integration-marks)).
 
-Questo script legge un pacchetto `.postext` e un file JSON con i segni dell’applicazione ospite, ciascuno salvato con un’[ancora di testo](/it/docs/integration-anchors), e scrive un PNG per ogni pagina del primo capitolo con i segni disegnati sopra:
+Lo script seguente apre un pacchetto `.postext` e un file JSON con i segni salvati dall’applicazione ospite — ciascuno associato a un’[ancora di testo](/it/docs/integration-anchors) — e salva un PNG per ogni pagina del primo capitolo con i segni già disegnati sopra:
 
 ```js
 // marked-pages.mjs
@@ -108,7 +108,7 @@ import { decompressWoff2 } from 'postext-pdf';
 
 const [bookPath, marksPath, outDir] = process.argv.slice(2);
 
-// 1. Un canvas per il motore, prima della prima build.
+// 1. Polyfill di OffscreenCanvas prima della prima impaginazione.
 globalThis.OffscreenCanvas = class {
   constructor(width, height) {
     return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
@@ -118,35 +118,35 @@ globalThis.Path2D ??= Path2D;
 globalThis.DOMMatrix ??= DOMMatrix;
 globalThis.ImageData ??= ImageData;
 
-// 2. Il libro, i suoi font e le sue immagini.
+// 2. Carica il pacchetto e registra font e immagini in Skia.
 const bundle = await openBundle(await readFile(bookPath));
 for (const face of bundle.fonts) {
   const bytes = new Uint8Array(face.bytes);
   const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;
   GlobalFonts.register(Buffer.from(sfnt), face.family);
 }
-GlobalFonts.registerFromPath('fonts/OpenSans-Regular.ttf', 'Open Sans'); // il testo dei segni
+GlobalFonts.registerFromPath('fonts/OpenSans-Regular.ttf', 'Open Sans'); // Font per le etichette dei segni
 for (const r of bundle.resources) {
   const fileId = r.kind === 'bitmap' ? r.bitmap?.fileId : r.kind === 'svg' ? r.svg?.fileId : undefined;
   const bytes = fileId ? bundle.files.get(fileId) : undefined;
   if (bytes) registerResourceImage(fileId, await loadImage(Buffer.from(bytes)), { vector: r.kind === 'svg' });
 }
 
-// 3. Un capitolo, impaginato da solo.
+// 3. Impagina il primo capitolo da solo.
 const chapter = bundle.chapters[0];
 const doc = buildDocument({ markdown: chapter.markdown, resources: bundle.resources }, bundle.config);
 
-// 4. I segni dell’applicazione ospite, ritrovati nel testo di oggi.
+// 4. Ritrova nel testo attuale le ancore salvate dall’applicazione ospite.
 const stored = JSON.parse(await readFile(marksPath, 'utf8')); // [{ id, kind, anchor, text?, label? }]
 const marks = [];
 for (const m of stored) {
   const found = resolveAnchor(chapter.markdown, m.anchor);
-  if (found.status !== 'exact' && found.status !== 'moved') continue; // ambiguo o orfano: elencalo a parte
+  if (found.status !== 'exact' && found.status !== 'moved') continue; // Ambiguo o orfano: elencalo a parte
   marks.push({ id: m.id, kind: m.kind, range: { start: found.start, end: found.end }, text: m.text, label: m.label });
 }
 const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Open Sans' });
 
-// 5. Un PNG per pagina a 150 dpi, con i segni disegnati sopra la pagina.
+// 5. Esporta un PNG a 150 dpi per ogni pagina, con i segni sovrapposti.
 const scale = 150 / (doc.config.page.dpi || 300);
 await mkdir(outDir, { recursive: true });
 for (const page of doc.pages) {
@@ -157,14 +157,16 @@ for (const page of doc.pages) {
 }
 ```
 
-- `renderPageToCanvas` dimensiona il canvas sulla pagina moltiplicata per `scale`. `scale` è il numero di pixel della bitmap per pixel di pagina, e un pixel di pagina è un punto alla `page.dpi` della configurazione (300 per impostazione predefinita), quindi `150 / dpi` dà un’immagine a 150 dpi.
-- `paintAnnotations` disegna su un contesto la cui origine è l’angolo superiore sinistro della pagina, in px di pagina moltiplicati per `scale`, e lascia il contesto come l’ha trovato. Disegna prima la pagina, poi i segni.
-- Le etichette dei segni (una sostituzione, un’inserzione, la bandierina di una nota) sono composte in `fontFamily`, `system-ui, sans-serif` per impostazione predefinita. Con i font di sistema disattivati, registra anche quella famiglia, altrimenti le etichette non hanno glifi.
-- Lo script impagina il capitolo come lo hanno visto i redattori dell’applicazione ospite. L’intervallo di un segno si conta nel file Markdown del capitolo, front matter compreso, quindi passa il file così come è salvato.
+Alcuni dettagli pratici da ricordare:
+
+- `renderPageToCanvas` ridimensiona automaticamente il canvas alle dimensioni della pagina moltiplicate per `scale`. Poiché le coordinate di pagina sono espresse in punti alla risoluzione `page.dpi` (300 per impostazione predefinita), un fattore `150 / dpi` produce un’immagine nitida a 150 dpi.
+- `paintAnnotations` disegna rispetto all’angolo superiore sinistro della pagina (già scalato per `scale`) e ripristina lo stato del contesto al termine. Disegna sempre prima la pagina e poi i segni.
+- Le etichette dei segni (sostituzioni, inserimenti e bandierine delle note) vengono composte nella famiglia `fontFamily`, che per impostazione predefinita è `system-ui, sans-serif`. Con `DISABLE_SYSTEM_FONTS_LOAD=1` attivo, ricordati di registrare esplicitamente quella famiglia, altrimenti le etichette non avranno glifi da disegnare.
+- Passa esattamente il testo Markdown del capitolo salvato — front matter compreso — in modo che gli offset dei segni coincidano con ciò che i redattori hanno visto nel browser.
 
 ### Segni in SVG sopra le immagini
 
-Quando le pagine esistono già come immagini (da `postext images`, da una cache di pagine, dal passo precedente senza i segni), `annotationsSvg` scrive i segni di una pagina come un SVG da sovrapporre alla sua immagine. L’SVG ha le dimensioni della pagina in px di pagina e un `viewBox`, quindi si scala con l’immagine che ha sotto:
+Se disponi già delle immagini di pagina pulite — da `postext images`, da una cache di rendering o dal passaggio precedente senza annotazioni — `annotationsSvg` genera un livello SVG corrispondente per ciascuna pagina. L’SVG dichiara dimensioni e `viewBox` nelle coordinate native della pagina, così si adatta esattamente all’immagine sottostante:
 
 ```js
 import { annotationsSvg } from 'postext/annotate';
@@ -177,14 +179,14 @@ for (const page of doc.pages) {
     <div class="marks" style="position:absolute;inset:0">${svg}</div>
   </figure>`;
 }
-// Il foglio di stile dell’applicazione ospite: .marks svg { width: 100%; height: 100%; }
+// Nel foglio di stile dell’applicazione ospite: .marks svg { width: 100%; height: 100%; }
 ```
 
-Ogni segno è un `<g data-annotation="…" data-kind="…">`, così il rapporto può collegare un elenco di commenti ai loro segni e il CSS può dare loro uno stile. Il testo di una sostituzione o di una nota viene sottoposto a escape nell’SVG. Le immagini devono venire dalla stessa impaginazione delle forme: un capitolo impaginato da solo (`buildDocument`, `postext images --chapters`) o dentro il suo libro (`buildBundle`, `postext images` sul libro intero). Molti client di posta non mostrano l’SVG in linea; per un’e-mail, manda il PNG con i segni già disegnati, come nello script. La ricetta del Ricettario [Segni in SVG sopra immagini di pagina, per un rapporto](/it/cookbook/marks-as-svg-over-pages) costruisce un rapporto del genere.
+Ogni annotazione viene racchiusa in un elemento `<g data-annotation="…" data-kind="…">`: puoi così collegare con facilità una barra laterale dei commenti ai segni sulla pagina o personalizzarli via CSS. I testi di sostituzioni e note vengono sottoposti automaticamente a escape. Assicurati che le immagini di base provengano dalla **stessa** modalità di impaginazione usata per `shapes`: o capitoli singoli (`buildDocument`, `postext images --chapters`) o l’intero libro (`buildBundle`, `postext images`). Poiché molti client di posta elettronica rimuovono gli SVG in linea, per le e-mail di revisione conviene inviare PNG con i segni già disegnati sopra, come nello script precedente. La ricetta del Ricettario [Segni in SVG sopra immagini di pagina, per un rapporto](/it/cookbook/marks-as-svg-over-pages) mostra un esempio completo di rapporto HTML.
 
 ### Un PDF di commenti
 
-`postext-pdf` scrive il libro e non disegna segni di annotazione. Un PDF di commenti è fatto delle immagini di pagina con i segni, una per pagina PDF, messe insieme con la libreria PDF che l’applicazione ospite usa già. Con `pdf-lib`:
+`postext-pdf` genera il PDF definitivo del libro e omette di proposito qualsiasi segno editoriale. Per creare invece un PDF di bozza con le annotazioni impresse sopra, impagina i PNG annotati uno per pagina usando la libreria PDF già presente nella tua applicazione, per esempio `pdf-lib`:
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises';
@@ -194,24 +196,24 @@ const pdf = await PDFDocument.create();
 const dpi = doc.config.page.dpi || 300;
 for (const page of doc.pages) {
   const image = await pdf.embedPng(await readFile(`out/page-${page.index + 1}.png`));
-  const width = (page.width * 72) / dpi; // da px di pagina a punti PDF
+  const width = (page.width * 72) / dpi; // Da px di pagina a punti PDF
   const height = (page.height * 72) / dpi;
   pdf.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
 }
 await writeFile('comments.pdf', await pdf.save());
 ```
 
-Le pagine sono immagini, quindi il PDF non ha testo da cercare o da selezionare. Per un elenco dei commenti con le loro parole, scrivilo dopo le pagine a partire dai record dell’applicazione ospite, oppure stampa il rapporto HTML di sopra con un browser headless.
+Poiché ogni pagina è incorporata come immagine raster, questo PDF non contiene testo selezionabile né ricercabile. Se i revisori hanno bisogno anche di cercare o copiare i commenti, aggiungi in coda un riepilogo testuale estratto dai record della tua applicazione, oppure stampa il rapporto HTML + SVG visto sopra tramite un browser headless.
 
 ## Esportazioni
 
-Ogni generatore prende i documenti impaginati, uno per capitolo, così i file di un libro vengono da una sola impaginazione.
+Tutti gli esportatori di Postext ricevono lo stesso elenco di documenti impaginati (uno per capitolo), garantendo che ogni formato di uscita nasca da un’unica impaginazione coerente.
 
 <table>
   <thead>
     <tr>
-      <th>Output</th>
-      <th>In Node</th>
+      <th>Formato</th>
+      <th>API Node</th>
       <th>Riga di comando</th>
     </tr>
   </thead>
@@ -227,7 +229,7 @@ Ogni generatore prende i documenti impaginati, uno per capitolo, così i file di
       <td><code>postext epub</code></td>
     </tr>
     <tr>
-      <td>Word</td>
+      <td>Word (.docx)</td>
       <td><code>semanticDocx</code>, <code>facsimileDocx</code> di <code>postext/word</code></td>
       <td><code>postext docx</code></td>
     </tr>
@@ -249,7 +251,7 @@ Ogni generatore prende i documenti impaginati, uno per capitolo, così i file di
   </tbody>
 </table>
 
-Un PDF e un EPUB di un pacchetto, in Node, dopo il canvas e i font della sezione [Node](#node):
+Una volta configurati il polyfill del canvas e i font come indicato nella sezione [Node](#node), esportare da un pacchetto sia il PDF per la stampa sia l’EPUB fluido richiede pochissime righe:
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises';
@@ -258,12 +260,12 @@ import { decompressWoff2, renderToPdf } from 'postext-pdf';
 import { renderToEpub } from 'postext-epub';
 
 const bundle = await openBundle(await readFile('book.postext'));
-const docs = buildBundle(bundle); // un documento per capitolo, numerati come un libro
+const docs = buildBundle(bundle); // Un documento per capitolo, numerato lungo tutto il libro
 
 const pdf = await renderToPdf(docs, {
   fontProvider: bundleFontProvider(bundle, {
     decodeWoff2: decompressWoff2,
-    // Una famiglia che il pacchetto non porta: i file propri dell’applicazione ospite.
+    // Fornisce i file locali per eventuali famiglie non incluse nel pacchetto.
     fallback: async (family, weight, style) => new Uint8Array(await readFile(fontFileOf(family, weight, style))),
   }),
   resourceBytes: bundleResourceBytes(bundle),
@@ -283,28 +285,28 @@ const epub = await renderToEpub(docs, {
 await writeFile('book.epub', epub);
 ```
 
-- `fontFileOf` sta per la ricerca di un file di font propria dell’applicazione ospite. I valori predefiniti della configurazione nominano famiglie che il pacchetto può non portare (Open Sans per alcuni titoli ed etichette); senza un `fallback` per queste, `renderToPdf` si ferma con `failed to load font(s)` e nomina i font.
-- Dai al generatore PDF i byte dei font come un `Uint8Array` a sé. Un `Buffer` di Node preso direttamente da `readFile` ha fatto fallire il sottoinsieme dei font con `Index out of range` quando questa pagina è stata verificata; `new Uint8Array(buffer)` lo copia.
-- Le opzioni di ogni generatore sono in [Output PDF](/it/docs/configuration-pdf-output), [Libri EPUB](/it/docs/configuration-html-folio-epub#libri-epub-postext-epub), [Documenti Word](/it/docs/configuration-programmatic-usage#documenti-word-postextword) e [Pacchetti InDesign](/it/docs/configuration-programmatic-usage#pacchetti-indesign-postext-idml).
+- `fontFileOf` rappresenta la funzione con cui la tua applicazione risolve i file di font locali. Gli stili predefiniti richiamano famiglie che un pacchetto potrebbe non contenere (come Open Sans per etichette o determinati titoli); senza un `fallback`, `renderToPdf` si arresta con `failed to load font(s)` elencando i font mancanti.
+- Passa al generatore PDF un `Uint8Array` autonomo anziché un `Buffer` di Node restituito direttamente da `readFile`. Nei test di questa pagina, passare un `Buffer` condiviso al subsetter dei font ha provocato errori `Index out of range`; copiarlo con `new Uint8Array(buffer)` risolve il problema.
+- Tutte le opzioni di ciascun esportatore sono documentate in [Output PDF](/it/docs/configuration-pdf-output), [Libri EPUB](/it/docs/configuration-html-folio-epub#libri-epub-postext-epub), [Documenti Word](/it/docs/configuration-programmatic-usage#documenti-word-postextword) e [Pacchetti InDesign](/it/docs/configuration-programmatic-usage#pacchetti-indesign-postext-idml).
 
-**Un pacchetto dai record dell’applicazione ospite.** Un’applicazione ospite che tiene in un database un Markdown per capitolo, una configurazione e le sue immagini scrive un `.postext` con `createBundle({ name, locale, chapters, config, resources, files, mtime })` (vedi [Creare un pacchetto](/it/docs/configuration-bundles#creare-un-pacchetto)). Con un `mtime` fisso, come `new Date(1980, 0, 1)`, lo stesso input dà gli stessi byte, così una pipeline può calcolare l’hash del file e saltare una build quando non è cambiato nulla. `postext pack` dà la stessa garanzia per una cartella o per file Markdown sciolti. `createBundle` e `openBundle` non hanno bisogno di un DOM.
+**Creare un pacchetto dai dati dell’applicazione ospite.** Se la tua applicazione archivia capitoli, configurazione e risorse in un database, puoi generare un archivio `.postext` con `createBundle({ name, locale, chapters, config, resources, files, mtime })` (vedi [Creare un pacchetto](/it/docs/configuration-bundles#creare-un-pacchetto)). Fissando `mtime` — ad esempio `new Date(1980, 0, 1)` — gli stessi dati producono byte identici: la pipeline può così calcolare l’hash del pacchetto e saltare le build inutili (`postext pack` offre la stessa garanzia per cartelle o file Markdown sciolti). Né `createBundle` né `openBundle` richiedono un DOM.
 
 ## La riga di comando
 
-La riga di comando è la strada più breve da un libro ai suoi file quando il libro è un pacchetto, una cartella o qualche file Markdown. Installala da [Homebrew, Scoop o la GitHub Release](/it/docs/command-line#come-ottenerlo), oppure eseguila con `npx postext-cli`. La sua versione è quella di postext: `postext-cli` 1.112.0 contiene il motore 1.112.0.
+Quando il libro risiede già su disco come pacchetto `.postext`, cartella di progetto o file Markdown sciolti, la riga di comando è la via più diretta per generare i file finiti. Puoi installarla tramite [Homebrew, Scoop o le GitHub Release](/it/docs/command-line#come-ottenerlo), oppure eseguirla al volo con `npx postext-cli`. Il numero di versione coincide con quello di `postext`: `postext-cli` 1.112.0 integra al suo interno il motore 1.112.0.
 
 ```sh
-# Un libro intero, più output da una sola impaginazione
+# Un intero libro, più formati generati da una sola impaginazione
 postext build book.postext --pdf out/book.pdf --epub out/book.epub --images out/pages --pages 1-4
 
-# Markdown sciolto dall’esportazione dell’applicazione ospite: i capitoli nell’ordine dato
+# Markdown sciolti esportati dall’applicazione ospite: i capitoli seguono l’ordine passato
 postext pdf 01-intro.md 02-method.md --config design.json --resources pictures/ --fonts fonts/ --name "Note di campo" -o notes.pdf
 
-# Un’impostazione cambiata solo per questa esecuzione
+# Sovrascrivere una singola impostazione per questa esecuzione
 postext pdf book.postext --set page.dpi=150 -o screen.pdf
 ```
 
-Ogni comando accetta `--json`. Stampa un unico oggetto JSON sullo standard output quando il comando termina, e ogni messaggio va sullo standard error:
+Ogni sottocomando accetta `--json`. Quando è attivo, stampa un singolo oggetto JSON sullo standard output al termine dell’esecuzione e invia tutti i messaggi leggibili sullo standard error:
 
 ```json
 {
@@ -327,21 +329,21 @@ Ogni comando accetta `--json`. Stampa un unico oggetto JSON sullo standard outpu
   <thead>
     <tr>
       <th>Campo</th>
-      <th>Contiene</th>
+      <th>Contenuto</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>ok</code>, <code>exitCode</code></td><td>Se il comando è terminato con il codice 0, e il codice.</td></tr>
-    <tr><td><code>outputs</code></td><td>Un <code>&#123; kind, path, bytes, pages &#125;</code> per ogni file scritto.</td></tr>
-    <tr><td><code>warnings</code></td><td>Un <code>&#123; kind, severity, message, at, page, data &#125;</code> per ogni problema. <code>severity</code> è <code>error</code>, <code>warning</code> o <code>info</code>; <code>at</code> è il file del capitolo e la riga (<code>chapters/02-night.md:14</code>); <code>page</code> è la pagina come è stampata.</td></tr>
-    <tr><td><code>timings</code></td><td>Millisecondi per fase.</td></tr>
-    <tr><td><code>error</code></td><td>Il messaggio, quando il comando è fallito.</td></tr>
-    <tr><td><code>check</code>, <code>contrast</code>, <code>preflight</code>, <code>reflow</code></td><td>Solo <code>check</code>: i conteggi e se il libro ha superato il controllo, e i risultati di ogni verifica.</td></tr>
-    <tr><td><code>chapters</code>, <code>resources</code>, <code>fonts</code></td><td>Solo <code>info</code>: i capitoli (titolo, file, parole e, con <code>--pages</code>, pagine), le risorse per tipo e ogni famiglia di font con la sua provenienza.</td></tr>
+    <tr><td><code>ok</code>, <code>exitCode</code></td><td>Esito booleano (<code>true</code> se il codice è 0) e codice di uscita numerico del processo.</td></tr>
+    <tr><td><code>outputs</code></td><td>Elenco di oggetti <code>&#123; kind, path, bytes, pages &#125;</code> per ogni file generato.</td></tr>
+    <tr><td><code>warnings</code></td><td>Elenco di segnalazioni <code>&#123; kind, severity, message, at, page, data &#125;</code>. <code>severity</code> vale <code>error</code>, <code>warning</code> o <code>info</code>; <code>at</code> indica file del capitolo e riga (<code>chapters/02-night.md:14</code>); <code>page</code> è il numero di pagina stampato.</td></tr>
+    <tr><td><code>timings</code></td><td>Tempi di esecuzione in millisecondi per ciascuna fase.</td></tr>
+    <tr><td><code>error</code></td><td>Messaggio di errore principale quando il comando fallisce.</td></tr>
+    <tr><td><code>check</code>, <code>contrast</code>, <code>preflight</code>, <code>reflow</code></td><td>Presenti con <code>check</code>: conteggi riepilogativi, esito del controllo e risultati dettagliati di ogni verifica.</td></tr>
+    <tr><td><code>chapters</code>, <code>resources</code>, <code>fonts</code></td><td>Presenti con <code>info</code>: dati dei capitoli (titolo, file, parole e, con <code>--pages</code>, numero di pagine), riepilogo delle risorse per tipo ed elenco delle famiglie di font con la rispettiva origine.</td></tr>
   </tbody>
 </table>
 
-I codici di uscita sono `0` completato, `1` fallito, `2` uso errato (un’opzione sconosciuta, un input mancante) e `3` quando `check` ha trovato errori, o avvisi con `--strict`. Il rapporto viene stampato qualunque sia il codice. Il comando non attende mai un input. Da Node:
+I codici di uscita sono prevedibili e il comando non attende mai input interattivi: `0` indica esecuzione riuscita, `1` errore di esecuzione, `2` uso errato (opzione sconosciuta o input mancante) e `3` segnala che `check` ha trovato errori — oppure qualsiasi avviso in modalità `--strict`. Il rapporto JSON viene comunque stampato indipendentemente dal codice di uscita. Ecco come richiamarlo da Node:
 
 ```js
 import { execFile } from 'node:child_process';
@@ -349,21 +351,21 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-/** Esegue un comando postext e restituisce il suo rapporto JSON, qualunque sia il codice di uscita. */
+/** Esegue un comando postext e restituisce il rapporto JSON, qualunque sia il codice di uscita. */
 async function postext(...args) {
   try {
     const { stdout } = await run('postext', [...args, '--json'], { maxBuffer: 64 * 1024 * 1024 });
     return JSON.parse(stdout);
   } catch (error) {
     if (typeof error.stdout === 'string' && error.stdout.trim().startsWith('{')) return JSON.parse(error.stdout);
-    throw error; // l’eseguibile non è partito
+    throw error; // L’eseguibile non si è avviato
   }
 }
 
 const report = await postext('build', 'book.postext', '--pdf', 'out/book.pdf');
 ```
 
-**Python e Rust.** `pip install postext` e `cargo add postext` scaricano al primo uso l’eseguibile della stessa versione e lo eseguono con `--json`. Ogni comando è una funzione (Python) o un builder (Rust), e il rapporto torna come un oggetto:
+**Python e Rust.** `pip install postext` e `cargo add postext` scaricano automaticamente al primo utilizzo l’eseguibile della stessa versione e comunicano tramite `--json`. Ogni comando è esposto come funzione in Python o builder in Rust, restituendo un oggetto tipizzato con il rapporto:
 
 ```python
 import postext
@@ -390,20 +392,20 @@ fn main() -> postext::Result<()> {
 }
 ```
 
-`POSTEXT_BIN` indica un eseguibile già presente sulla macchina, e non viene scaricato nulla. Tutte le opzioni sono elencate in [Riga di comando › Python](/it/docs/command-line#python) e [Riga di comando › Rust](/it/docs/command-line#rust).
+Impostando `POSTEXT_BIN` sul percorso di un eseguibile già installato sulla macchina si salta il download automatico. Tutte le opzioni sono descritte in [Riga di comando › Python](/it/docs/command-line#python) e [Riga di comando › Rust](/it/docs/command-line#rust).
 
-**I font su una macchina di build.** Una famiglia che il libro non porta viene cercata nelle cartelle di `--font-dir`, poi nell’eseguibile (EB Garamond e Open Sans), poi nella cache dei download, poi su Google Fonts o Fontsource. La riga di comando non usa mai i font installati sulla macchina. Per build che escono uguali ogni volta, includi i font nel pacchetto o in una cartella indicata con `--font-dir`, e passa `--offline`. Per conservare i download tra una build e l’altra, metti in cache la cartella indicata da `--cache-dir` (`~/.cache/postext` per impostazione predefinita). Una famiglia che non si trova da nessuna parte viene composta in EB Garamond con il proprio nome e segnalata come `missingFont` (vedi [Riga di comando › Font](/it/docs/command-line#font)).
+**Risoluzione dei font su un server di build.** Se il libro richiama una famiglia di font non inclusa nel pacchetto, la CLI la cerca in quest’ordine fisso: prima nelle cartelle passate a `--font-dir`, poi tra i font integrati nell’eseguibile (EB Garamond e Open Sans), quindi nella cache dei download locali e infine su Google Fonts o Fontsource. La riga di comando non utilizza **mai** i font installati sul sistema operativo. Per build riproducibili al 100%, includi i font nel pacchetto o passali tramite `--font-dir` insieme a `--offline`; se invece consenti il download, conserva tra un’esecuzione e l’altra la cartella `--cache-dir` (`~/.cache/postext` per impostazione predefinita). Una famiglia introvabile viene composta con EB Garamond mantenendo il nome richiesto ed emette un avviso `missingFont` (vedi [Riga di comando › Font](/it/docs/command-line#font)).
 
 ## Verifiche in una pipeline
 
-`postext check` impagina il libro e segnala ciò che mostra il pannello Verifiche della Sandbox: Markdown non chiuso, risorse, direttive e stili sconosciuti, riquadri che l’impaginazione ha dovuto forzare, font mancanti (`missingFont`, `fontFallback`), caratteri per cui un font non ha glifo (`glyphFallback`), impostazioni che il motore ha dovuto sostituire, testo che si legge male sul suo sfondo (`contrast.*`) e, per un libro preparato per la stampa o con `--preflight`, il preflight di stampa (`preflight.*`). Ogni problema indica il file del capitolo, la riga e la pagina.
+`postext check` impagina l’intero libro ed esegue gli stessi controlli del pannello Verifiche della Sandbox: blocchi Markdown rimasti aperti, risorse, direttive o stili sconosciuti, riquadri troncati o ridotti dall’impaginazione, font mancanti (`missingFont`, `fontFallback`), glifi assenti (`glyphFallback`), impostazioni normalizzate dal motore, contrasto insufficiente (`contrast.*`) e — per i libri preparati per la stampa o eseguiti con `--preflight` — il preflight tipografico completo (`preflight.*`). Ogni segnalazione indica esattamente il file del capitolo, la riga e la pagina stampata.
 
 ```sh
-postext check book.postext --strict --json > check.json   # codice di uscita 3 per qualsiasi avviso
-postext info book.postext --pages --json > info.json      # capitoli, parole, pagine, risorse, font
+postext check book.postext --strict --json > check.json   # Codice di uscita 3 per qualsiasi avviso
+postext info book.postext --pages --json > info.json      # Capitoli, parole, pagine, risorse e font
 ```
 
-Un passo che fa fallire la build quando c’è un problema, e poi esporta, in GitHub Actions:
+Ecco un esempio per GitHub Actions che blocca l’esportazione se la verifica non viene superata:
 
 ```yaml
 - name: Check the book
@@ -419,23 +421,23 @@ Un passo che fa fallire la build quando c’è un problema, e poi esporta, in Gi
       check.json
 ```
 
-Il primo passo termina con il codice 3 quando la verifica fallisce, e il job si ferma lì. Il JSON resta perché l’applicazione ospite lo legga: un commento sulla pull request, un elenco nel sistema dei contenuti con un collegamento a ogni capitolo e riga. Senza `--strict` solo gli errori fanno fallire il passo, e gli avvisi vengono elencati. Un avviso che il libro accetta di proposito (una coppia di colori, un testo nel progetto grafico) si accetta nella configurazione del libro, come fanno `contrast.allow` e `checks.contentInConfig.allow`, non lasciandolo fuori dalla pipeline.
+Se `postext check` rileva un avviso o un errore, termina con il codice `3` arrestando il job prima dell’esportazione; il file `check.json` viene comunque caricato tra gli artefatti, così l’automazione a valle può commentare la pull request o mostrare nel CMS i collegamenti diretti ai capitoli e alle righe interessate. Togliendo `--strict`, la build fallisce solo in presenza di errori ed elenca gli avvisi. Quando un avviso è intenzionale — come un abbinamento cromatico del marchio o un testo inserito nella grafica — autorizzalo nella configurazione (`contrast.allow`, `checks.contentInConfig.allow`) anziché disattivare i controlli in CI.
 
-Altre verifiche che una pipeline può fare con gli stessi strumenti:
+Con gli stessi comandi puoi aggiungere alla pipeline altre tre verifiche automatiche:
 
-- **Numero di pagine.** `info --pages --json` dà le pagine di ogni capitolo. Una pipeline che salva i conteggi può segnalare una correzione che ha spostato il libro di una pagina.
-- **Cambiamenti visivi.** `postext images book.postext --pages 1-10 --dpi 72 -o pages/` prima e dopo una modifica, confrontate con qualsiasi strumento di differenza tra immagini. Una pagina si indica come è stampata (`12`, `iv`) o per posizione (`#1`).
-- **Un capitolo alla volta.** `--chapters 3` impagina un capitolo, numerato dalla sua prima pagina: veloce per verificare il capitolo appena corretto, non per i numeri di pagina del libro.
+- **Controllo sullo slittamento delle pagine.** Esegui `info --pages --json` e confronta i conteggi per capitolo con quelli di riferimento per intercettare subito una correzione redazionale che ha allungato il libro di una pagina.
+- **Confronto visivo delle bozze.** Esporta anteprime a bassa risoluzione prima e dopo una modifica con `postext images book.postext --pages 1-10 --dpi 72 -o pages/` e confrontale con qualsiasi strumento di diff tra immagini. Puoi indicare le pagine per numero stampato (`12`, `iv`) o per posizione fisica (`#1`).
+- **Verifica rapida di un solo capitolo.** Passa `--chapters 3` per controllare soltanto il capitolo appena modificato, numerato dalla sua prima pagina: ideale per un riscontro veloce durante la scrittura, anche se non verifica la foliazione complessiva del libro.
 
 ### Pacchetti, paginazione e parti
 
-Un pacchetto esportato dalla Sandbox porta la paginazione del libro come `layouts.json` (`layouts.<locale>.json` per ogni edizione di un libro in più lingue): il numero di pagine e la numerazione di ogni capitolo, con il timbro della versione del motore, della configurazione e delle risorse con cui è stato impaginato. La Sandbox apre un libro del genere già paginato e impagina di nuovo solo ciò che i timbri non garantiscono più. `openBundle` ignora il file. La riga di comando lo legge come i numeri di pagina da cui partiva ogni capitolo, che servono a `--threads auto`: impagina un libro su più thread solo quando ha quei registri, 8 capitoli o più e 4.000.000 di caratteri o più. Su una macchina di quattro core un libro di 2,6 milioni di caratteri in 2.030 pagine è stato impaginato un decimo più lentamente su più thread, e uno di 7,4 milioni di caratteri in 2.700 pagine un quarto più velocemente (#1611). Le pagine sono le stesse con qualsiasi numero di thread. Una pipeline che riscrive un pacchetto vi conserva `layouts.json`; `postext join` conserva le altre edizioni di un pacchetto, le copertine e le impaginazioni salvate così come erano.
+I pacchetti esportati dalla Sandbox conservano i dati di paginazione del libro in `layouts.json` (oppure `layouts.<locale>.json` per ciascuna edizione di un libro multilingue): numero di pagine e foliazione iniziale di ogni capitolo, marcati con l’impronta della versione del motore, della configurazione e delle risorse usate. Quando la Sandbox riapre il pacchetto, reimpagina solo i capitoli le cui impronte non corrispondono più. `openBundle` ignora questi file, mentre la CLI li utilizza come pagine di partenza per `--threads auto`, che attiva l’impaginazione parallela su più thread solo quando questi registri esistono **e** il libro ha almeno 8 capitoli e 4.000.000 di caratteri. Questa soglia evita il sovraccarico di avvio dei thread sui libri più brevi: su un runner CI a 4 core, un libro da 2,6 milioni di caratteri e 2.030 pagine è risultato il 10% più lento in parallelo, mentre uno da 7,4 milioni di caratteri e 2.700 pagine è terminato il 25% più velocemente (#1611). Le pagine prodotte sono identiche con qualsiasi numero di thread. Qualunque pipeline che riscriva un pacchetto dovrebbe conservare `layouts.json`; `postext join` mantiene intatte automaticamente le altre edizioni linguistiche, le copertine e i registri di paginazione esistenti.
 
-Un libro fatto a parti (capitoli convertiti o corretti a parte, ciascuno esportato come un proprio `.postext`) si ricompone con `postext join`:
+Quando più persone convertono, redigono o correggono i capitoli separatamente — ciascuno esportato nel proprio archivio `.postext` — puoi riunirli nel libro principale con `postext join`:
 
 ```sh
-postext join book.postext part.postext --dry-run --json   # il piano, non viene scritto nulla
-postext join book.postext part.postext                    # ogni capitolo sostituisce o si aggiunge al suo numero
+postext join book.postext part.postext --dry-run --json   # Mostra il piano di unione senza scrivere nulla
+postext join book.postext part.postext                    # Sostituisce o inserisce ogni capitolo al suo numero
 ```
 
-Ogni capitolo della parte conserva il numero che gli dà l’impaginazione e sostituisce il capitolo del libro con quel numero, o si aggiunge al suo posto. Le risorse i cui id coincidono vengono rinominate nei capitoli che arrivano (`--rename OLD=NEW` sceglie il nome), e si aggiungono solo le famiglie di font che mancano al libro. Una scelta che non va ferma il comando e non scrive nulla. In Node, `inspectBundleJoin`, `joinBundleFiles` e `planPartJoin` di `postext/bundle` danno lo stesso piano e lo stesso risultato a un’applicazione ospite che tiene i libri in record propri (vedi [Unire una parte del libro](/it/docs/configuration-bundles#unire-una-parte-del-libro)).
+Ogni capitolo della parte in ingresso conserva la propria numerazione: sostituisce il capitolo esistente con quel numero oppure si inserisce nella posizione corrispondente se è nuovo. Gli id di risorsa in conflitto vengono rinominati automaticamente nei capitoli in arrivo (puoi scegliere i nuovi nomi con `--rename OLD=NEW`), e vengono aggiunte soltanto le famiglie di font mancanti nel libro di destinazione. Se una scelta di unione è incoerente o non valida, il comando si arresta senza modificare alcun file. In Node, le funzioni `inspectBundleJoin`, `joinBundleFiles` e `planPartJoin` di `postext/bundle` espongono lo stesso motore di pianificazione e unione alle applicazioni che gestiscono i libri nei propri record (vedi [Unire una parte del libro](/it/docs/configuration-bundles#unire-una-parte-del-libro)).

@@ -3,18 +3,18 @@
 export const metadata = {
   title: '連携：ページエディター',
   sidebarTitle: 'ページエディター',
-  description: 'Markdownを持つホストのためのpostext-viewerのページエディター：オプション、イベント、メソッドを備えたcreatePageEditor、ReactコンポーネントのPageEditor、取り消しの履歴（createHistory、groupOf）、先に組むキー（createLayoutAhead、ahead、setDocumentの描画領域）、changeでの保存とlayoutでのページへの書き込み、本の章、そして計測値',
+  description: 'Markdown を扱うホストアプリケーション向けの postext-viewer ページエディター：createPageEditor のオプション・イベント・メソッド、React 用 PageEditor コンポーネント、取り消し履歴（createHistory・groupOf）、先読みレイアウト（createLayoutAhead・ahead・部分描画）、保存と画面更新の設計、章管理、計測ベンチマーク',
   lang: 'ja',
   lastUpdated: '2026-12-08',
   readingTime: '18分',
   order: 66,
   parent: 'integration',
-  plainSummary: "このページは開発者向けです。別のプログラムの中で、人が本のページに書けるようにする、できあいのエディターを説明します。プログラムはエディターに章のテキストとそのデザインを渡し、キーを押すたびに新しいテキストを受け取って、文書を保存している場所に保存します。エディターは変更の取り消しとやり直しもでき、ほとんどの文字を画面の次のフレームより前にページに表示します。ページの最後に、キーの種類ごとの計測値を載せています。",
+  plainSummary: "このページでは、書籍の章を Markdown として管理するアプリケーションに、組版済みページ上の直接編集機能を組み込む方法を解説します。できあいのページエディターに章のテキストとデザイン設定を渡すだけで、キー入力のたびに更新後の Markdown を受け取って保存できるようになります。取り消し・やり直し履歴に加えてメインスレッドでの先読みレイアウトを備えており、ほとんどの文字入力は次の画面更新を待たずにページへ反映されます。末尾には、長さや構成の異なる複数の章で実測したキー入力の応答時間を掲載しています。",
 };
 
 # ページエディター
 
-**`createPageEditor`は、ページビューアーを章のMarkdownのエディターに変えます。人がページに書き、エディターはキーのたびにテキストを組み直し、テキストがどうなったかをホストに伝えます。**
+**`createPageEditor` は、ページビューアーをそのままライブ組版の Markdown エディターへと拡張します**。著者が組版されたページ上をクリックして文字を打つと、エディターが編集のたびにテキストを組み直し、更新された Markdown をホストアプリケーションへ返します。
 
 ```sh
 npm install postext postext-viewer
@@ -29,18 +29,18 @@ const editor = await createPageEditor(document.getElementById('pages'), {
   fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
 });
 
-editor.on('change', ({ markdown }) => store.keep(markdown)); // ホスト自身の保存先
+editor.on('change', ({ markdown }) => store.keep(markdown)); // ホスト独自のストアへ保存
 ```
 
-文書がMarkdownであるホストには、これでエディターがひととおりそろいます。クリックした場所に立つキャレット、矢印キー、文字入力、Enter、Backspace、アクセントとIME、クリップボード、太字と斜体、取り消しとやり直しがあり、レイアウトはワーカーで行われます。その下にあるのは[ページ上での編集](/ja/docs/integration-editing)の部品です。`editable`を付けたビューアー、`applyEdit`、履歴、そして`postext`の`createLayoutAhead`です。
+わずかこれだけのコードで、Markdown を扱うアプリケーションに必要な編集機能がひととおりそろいます。クリック位置へのキャレット配置、矢印キー移動、文字入力、Enter・Backspace、アクセント入力と IME 変換、コピー＆ペースト、太字・斜体のショートカット、取り消し・やり直し履歴、そしてバックグラウンドの Web Worker によるレイアウトがそのまま動きます。内部では、[ページ上での編集](/ja/docs/integration-editing)で紹介した `editable` なビューアー、`applyEdit`、履歴管理、そして `postext` の `createLayoutAhead` を組み合わせて構成されています。
 
 <CodePenExample name="page-editor" title="Postext · ページの上に書く" description="ページをクリックして書きます。postext-viewerによる、章のMarkdownの上のページエディターです。" height={640} />
 
 ## エディターを作る
 
-`createPageEditor(element, options)`は、エディターのPromiseを返します。その間に、ページとワーカーにフォントを読み込み（`layout`を渡したときはワーカーには読み込みません）、編集用のレイアウト（`editing: true`）で章を組み、`element`の中に`editable`を付けたビューアーを作ります。フォントか最初のレイアウトが失敗するとPromiseは拒否され、エディターが起動したワーカーはそのとき終了します。
+`createPageEditor(element, options)` は、エディターのハンドルへ解決される Promise を返します。初期化の中で、ページとワーカーへフォントを読み込み（独自の `layout` 関数を渡した場合を除く）、編集モード（`editing: true`）で章を組み、`element` の中に `editable` なビューアーをマウントします。フォントの読み込みまたは初回レイアウトに失敗すると Promise は拒否され、エディターが起動したワーカーは自動的に終了します。
 
-ビューアーはコンテナいっぱいに広がるので、コンテナには自分の高さが要ります（固定した高さ、flexやgridのトラック）。ビューアーのスタイルは、どのビューアーとも同じように付きます（[ページビューアー](/ja/docs/integration-viewer#見た目)）。
+ビューアーはコンテナいっぱいに広がるため、`element` には明示的な高さ（固定の高さ、または Flex や Grid のトラック）が必要です。スタイルシートは通常のビューアーと同様に読み込んでください（[ページビューアー](/ja/docs/integration-viewer#見た目)を参照）。
 
 <table>
   <thead>
@@ -54,72 +54,72 @@ editor.on('change', ({ markdown }) => store.keep(markdown)); // ホスト自身�
     <tr>
       <td><code>markdown</code></td>
       <td>必須</td>
-      <td>章のMarkdown。</td>
+      <td>章の初期 Markdown テキスト。</td>
     </tr>
     <tr>
       <td><code>config</code></td>
       <td>必須</td>
-      <td>章のデザイン。</td>
+      <td>章のデザイン設定。</td>
     </tr>
     <tr>
       <td><code>resources</code></td>
       <td>なし</td>
-      <td>その画像と表。<code>buildDocument</code>と同じ形。</td>
+      <td>章が参照する画像や表などのリソース。<code>buildDocument</code> と同じ形式で指定します。</td>
     </tr>
     <tr>
       <td><code>fonts</code></td>
       <td>なし</td>
-      <td><code>postext</code>の<code>prepareFonts</code>のオプション：ページ上の何も宣言していない書体のファイルを答える<code>resolve</code>と、ほかに読み込む<code>faces</code>。エディターは、最初のレイアウトの前と<code>setConfig</code>のあとに、それらをページに読み込んでワーカーに送ります。それまでのテキストになかった文字が打たれたときにも、もう一度そうします（その文字の書体は、同じファミリーの別のファイルにあるかもしれません）。<code>layout</code>を渡したときは使われません。</td>
+      <td><code>postext</code> の <code>prepareFonts</code> に渡すオプションです（未宣言の書体ファイルを返す <code>resolve</code> や、追加で読み込む <code>faces</code>）。エディターは初回レイアウト前と <code>setConfig</code> の後にフォントをページへ読み込み、ワーカーへ転送します。それまで章に現れなかった文字が入力された際にも再確認します（同一ファミリー内の別フォントファイルに収録されている場合があるためです）。<code>layout</code> を渡した場合は無視されます。</td>
     </tr>
     <tr>
       <td><code>worker</code></td>
-      <td>エディターが一つ起動する</td>
-      <td>ホストがすでに動かしているレイアウトワーカー（<code>postext/worker</code>の<code>createLayoutWorker</code>）。エディター自身のワーカーは<code>destroy()</code>で終了しますが、ホストのワーカーは動き続けます。</td>
+      <td>エディターが独自に1つ起動</td>
+      <td>ホスト側ですでに動かしている共有レイアウトワーカー（<code>postext/worker</code> の <code>createLayoutWorker</code>）。エディター自身が起動したワーカーは <code>destroy()</code> で終了しますが、ホストから渡されたワーカーはそのまま動き続けます。</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td>なし</td>
-      <td><code>(content, config) =&gt; document</code>、またはそのPromise。ワーカーの代わりに使う、ホスト独自のレイアウト。<code>content</code>は<code>&#123; markdown, resources, editing: true &#125;</code>です。すぐに返された文書はすぐに表示されます。</td>
+      <td><code>(content, config) =&gt; document</code>（同期または Promise）。組み込みワーカーの代わりに使うホスト独自のレイアウト関数です。<code>content</code> には <code>&#123; markdown, resources, editing: true &#125;</code> が渡ります。同期的に返された文書は即座に描画されます。</td>
     </tr>
     <tr>
       <td><code>ahead</code></td>
       <td><code>true</code></td>
-      <td><code>false</code>では、どのキーも自分のレイアウトを待ちます。<a href="#先に組む">先に組む</a>を参照。</td>
+      <td><code>false</code> にするとメインスレッドでの先読みレイアウトを無効にし、すべてのキー入力でワーカーの完了を待ちます。<a href="#先に組む">先に組む</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>viewer</code></td>
       <td>なし</td>
-      <td>ビューアーのオプション（倍率、ラベル、レイヤー、<code>spread</code>、<code>composition</code>、<code>inputSurface</code>…）。エディターが持つ<code>document</code>、<code>markdown</code>、<code>editable</code>、<code>controlledSelection</code>は除きます。</td>
+      <td>ビューアーの追加オプション（倍率、ラベル、レイヤー、<code>spread</code>、<code>composition</code>、<code>inputSurface</code> など）。エディター自身が管理する <code>document</code>、<code>markdown</code>、<code>editable</code>、<code>controlledSelection</code> は除きます。</td>
     </tr>
     <tr>
       <td><code>syntax</code></td>
       <td><code>'text'</code></td>
-      <td>打ったテキストと貼り付けたテキストを<code>applyEdit</code>がどう読むか：テキストとして読み、Markdownが記法と読むところをエスケープするか、Markdownとして読むか（<code>'markdown'</code>）。</td>
+      <td>入力または貼り付けたテキストを <code>applyEdit</code> がどう解釈するかを決めます。<code>'text'</code> はプレーンテキストとして扱い、Markdown の記法文字を自動エスケープします。<code>'markdown'</code> はそのまま Markdown として挿入します。</td>
     </tr>
     <tr>
       <td><code>parse</code></td>
       <td>なし</td>
-      <td>レイアウトがMarkdownを既定と違う読み方で読むところ（<code>applyEdit</code>の<code>parse</code>）。</td>
+      <td>レイアウトが既定とは異なる設定で Markdown を解釈する場合に、<code>applyEdit</code> の <code>parse</code> 引数へそのまま渡すオプションです。</td>
     </tr>
     <tr>
       <td><code>onEdit</code></td>
       <td>なし</td>
-      <td>取り消しとやり直しを含む各編集を、適用する前に受け取る。そこで<code>preventDefault()</code>を呼ぶと編集は拒まれ、テキストはそのままです。</td>
+      <td>取り消し・やり直しを含むすべての編集の適用前に呼ばれるフックです。ここで <code>preventDefault()</code> を呼ぶと編集をキャンセルし、テキストをそのまま保ちます。</td>
     </tr>
     <tr>
       <td><code>historyGroupMs</code></td>
       <td>1000</td>
-      <td>ひと続きの入力や削除が取り消しの1ステップのまま続く、いちばん長い間隔（ms）。<a href="#履歴">履歴</a>を参照。</td>
+      <td>連続した文字入力や削除を1つの取り消しステップにまとめる最大間隔（ミリ秒）です。<a href="#履歴">履歴</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>historyLimit</code></td>
       <td>500</td>
-      <td>残す取り消しのステップ数。古いものから消えます。</td>
+      <td>保持する取り消しステップの上限数です。上限を超えると古いものから破棄されます。</td>
     </tr>
   </tbody>
 </table>
 
-エディターのハンドルです。
+解決されたエディターのハンドルには、以下のメンバーが用意されています。
 
 <table>
   <thead>
@@ -131,47 +131,47 @@ editor.on('change', ({ markdown }) => store.keep(markdown)); // ホスト自身�
   <tbody>
     <tr>
       <td><code>viewer</code></td>
-      <td>ページを表示しているビューアー：その倍率、レイヤー、マーク、イベント。ビューアー自身の<code>caret</code>は、そのページが表示しているテキストの中のもので、編集1つ分遅れていることがあります。</td>
+      <td>ページを表示している <code>postext-viewer</code> インスタンス（倍率、レイヤー、マーク、イベント）。なお <code>viewer.caret</code> は現在描画中のページ上の位置を表すため、ワーカー処理中は <code>editor.selection</code> より編集1回分ほど遅れることがあります。</td>
     </tr>
     <tr>
       <td><code>markdown</code></td>
-      <td>いまのテキスト。</td>
+      <td>最新の Markdown テキスト。</td>
     </tr>
     <tr>
       <td><code>selection</code></td>
-      <td><code>markdown</code>の中の選択、<code>&#123; anchor, focus, affinity &#125;</code>。人かホストがキャレットを置くまではnull。</td>
+      <td><code>markdown</code> 上の現在の選択範囲（<code>&#123; anchor, focus, affinity &#125;</code>）。ユーザーまたはコードがキャレットを置くまでは <code>null</code> です。</td>
     </tr>
     <tr>
       <td><code>canUndo</code>、<code>canRedo</code></td>
-      <td>取り消す、またはやり直すステップがあるかどうか。</td>
+      <td>取り消しまたはやり直しが可能なステップがあるかどうかを示す真偽値。</td>
     </tr>
     <tr>
       <td><code>apply(edit)</code></td>
-      <td>人がしたのと同じように編集を適用する：<code>&#123; inputType, range?, text?, dataTransfer? &#125;</code>。<code>range</code>がなければ選択に対して。何も変わらないとき、または範囲も選択もないときはfalse。</td>
+      <td>ユーザー操作と同じ形式（<code>&#123; inputType, range?, text?, dataTransfer? &#125;</code>）でプログラムから編集を適用します。<code>range</code> を省略すると現在の選択範囲を対象とします。何も変化しない場合や、<code>range</code> も選択範囲もない場合は <code>false</code> を返します。</td>
     </tr>
     <tr>
       <td><code>undo()</code>、<code>redo()</code></td>
-      <td>履歴の1ステップ。ないときはfalse。</td>
+      <td>履歴を1ステップ戻す、または進めます。実行できるステップがなければ <code>false</code> を返します。</td>
     </tr>
     <tr>
       <td><code>setMarkdown(markdown, options?)</code></td>
-      <td>テキストを置き換える（読み込み、外からの変更）。<code>selection</code>：新しいテキストの中のキャレット。省くと、いまのキャレットが変更の前後に運ばれます。<code>history</code>：<code>'reset'</code>（既定）は履歴をやり直し、<code>'keep'</code>は変更を取り消しの1ステップとして記録します。</td>
+      <td>テキスト全体を置き換えます（ファイルの読み込みや外部からの更新向け）。<code>selection</code> で新しいキャレット位置を指定でき、省略時は現在のキャレットが差分の前後に追従します。<code>history</code> は <code>'reset'</code>（既定：履歴を初期化）または <code>'keep'</code>（この置き換えを1つの取り消しステップとして記録）を選べます。</td>
     </tr>
     <tr>
       <td><code>setConfig(config, resources?)</code></td>
-      <td>同じテキストを別のデザインで、渡されたときは別のリソースで組む。新しいデザインが求めるフォントを先に読み込みます。履歴は残ります。</td>
+      <td>現在のテキストを新しいデザイン設定（および指定時は新しいリソース）で組み直します。新しく必要なフォントがあれば先に読み込みます。取り消し履歴は維持されます。</td>
     </tr>
     <tr>
       <td><code>settled()</code></td>
-      <td>ページがいまのテキストを表示した時点で解決されるPromise。レイアウトが失敗したときと、エディターが破棄されたときにも解決されます。</td>
+      <td>描画されたページが最新のテキストに追いついた時点で解決される Promise です。レイアウトの失敗時やエディターの破棄時にも解決されます。</td>
     </tr>
     <tr>
       <td><code>on(type, handler)</code></td>
-      <td><code>change</code>、<code>layout</code>、<code>error</code>を聞く。聞くのをやめる関数を返します。</td>
+      <td><code>change</code>、<code>layout</code>、<code>error</code> イベントを購読します。購読を解除する関数を返します。</td>
     </tr>
     <tr>
       <td><code>destroy()</code></td>
-      <td>ビューアーを取り除き、エディター自身のワーカーを終了し、リスナーを外し、<code>settled()</code>を待っているものを解決する。</td>
+      <td>ビューアーをアンマウントし、エディター自身が起動したワーカーを終了し、すべてのリスナーを外して、待機中の <code>settled()</code> を解決します。</td>
     </tr>
   </tbody>
 </table>
@@ -188,47 +188,47 @@ editor.on('change', ({ markdown }) => store.keep(markdown)); // ホスト自身�
     <tr>
       <td><code>change</code></td>
       <td><code>markdown</code>、<code>selection</code>、<code>inputType</code>、<code>map</code></td>
-      <td>テキストが変わったとき：編集、取り消し、やり直し（<code>historyUndo</code>、<code>historyRedo</code>）、または<code>setMarkdown</code>（<code>inputType: 'set'</code>）。キーと同じタスクの中で、そのレイアウトより前に発生します。</td>
+      <td>テキストが変更された直後（通常の編集、<code>historyUndo</code>／<code>historyRedo</code>、<code>setMarkdown</code> による <code>inputType: 'set'</code>）に、キー入力と同じタスクの中でレイアウトより前に発火します。</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td><code>document</code>、<code>markdown</code></td>
-      <td>レイアウトがテキストに追いつき、ページがそれを表示したとき。</td>
+      <td>最新のテキストに対応するレイアウトが完了し、ページがそれを描画したときに発火します。</td>
     </tr>
     <tr>
       <td><code>error</code></td>
       <td><code>error</code></td>
-      <td>レイアウトかフォントの読み込みが失敗したとき。テキストは保たれ、次の編集でもう一度組まれます。</td>
+      <td>フォント読み込みまたはレイアウトに失敗したときに発火します。テキストは保持され、次の編集で自動的に再試行されます。</td>
     </tr>
   </tbody>
 </table>
 
-型の全体（`PageEditorOptions`、`PageEditorEvents`、`PageEditorChange`）は[ビューアーのリファレンス](/ja/docs/integration-viewer-reference#ページエディター)にあります。
+完全な型定義（`PageEditorOptions`、`PageEditorEvents`、`PageEditorChange`）は[ビューアーのリファレンス](/ja/docs/integration-viewer-reference#ページエディター)に載っています。
 
-テキストは常にエディターが持ち、ページはそれを追います。レイアウトの途中では、ページは編集1つか2つ分遅れます。遅れているページに人が置いたキャレットは、いまのテキストの中へ運ばれます。
+最新のテキストの正（Source of Truth）は常にエディターの `markdown` であり、画面のページ描画は非同期でそれを追いかけます（高速なタイピング中は最大で1〜2編集分ほど遅れることがあります）。まだ更新中のページ上をユーザーがクリックしても、エディターがクリック位置のキャレットを最新のテキスト上へ自動で進めて配置します。
 
 ### ツールバーとコードから置くキャレット
 
-ホストのボタンは、キーが送るのと同じ名前の編集です。押したあとはフォーカスをページに戻し、次のキーがまたテキストになるようにします。
+ツールバーのボタンは、キーボードショートカットと同じ `inputType` 名で編集を実行します。ボタンを押した後はビューアーへフォーカスを戻し、ユーザーがそのまま続けて文字を打てるようにしてください。
 
 ```js
 bold.addEventListener('click', () => {
-  editor.apply({ inputType: 'formatBold' }); // 選択に対して。⌘BやCtrl+Bと同じ
+  editor.apply({ inputType: 'formatBold' }); // 選択範囲に適用。⌘B や Ctrl+B と同じ
   editor.viewer.element.focus();
 });
 
-// ホストが選んだオフセットに語を挿入する
+// ホストが指定したオフセット位置へ語を挿入する
 editor.apply({ inputType: 'insertText', range: { start: 120, end: 120 }, text: 'apiary' });
 
-// テキストを表示しているページに、コードからキャレットを置く
+// テキストを表示しているページ上で、コードからキャレットを移動する
 editor.viewer.setCaret(120);
 ```
 
-ページからコピーして貼り戻したものは、Markdown（`text/markdown`）を一緒に運ぶので、書式の記号を保ちます。エディターはそれをMarkdownとして貼り付け、ほかのテキストはプレーンテキストとして貼り付けます。
+ページ上からコピーして貼り戻す操作では、クリップボードに Markdown（`text/markdown`）が載るためインライン書式がそのまま保たれます。エディターはこれを Markdown として貼り付け、外部アプリなどからのテキストはプレーンテキストとしてエスケープして貼り付けます。
 
 ### 編集を拒む
 
-`onEdit`は、各編集を最初に受け取ります。章の一部をロックしておくホストは、そこに触れるものを拒みます。
+`onEdit` を使うと、すべての編集を適用前に検査したりブロックしたりできます。たとえば章の一部をロックして保護したい場合は次のように書きます。
 
 ```js
 const editor = await createPageEditor(el, {
@@ -240,19 +240,21 @@ const editor = await createPageEditor(el, {
 });
 ```
 
-`locked`はホスト自身の範囲の一覧です。これはテキストとともに動きます。各範囲を、`change`のたびに`postext/annotate`の`mapOffset(map, offset)`で運んでください。
+`locked` の各範囲はテキストの編集に合わせて位置が変わるため、`change` イベントのたびに `postext/annotate` の `mapOffset(map, offset)` を使ってオフセットを更新してください。
 
 ### ホストのワーカーやレイアウト
+
+ホスト側で書籍の他ビューと共有するワーカーを使い回したり、短い文書向けにメインスレッドの同期レイアウト関数を渡したりできます。
 
 ```js
 import { buildDocument } from 'postext';
 import { createLayoutWorker } from 'postext/worker';
 
-// ホストのワーカー。本のほかの表示と共有する
+// ホスト側の共有ワーカーを使う
 const worker = createLayoutWorker();
 const editor = await createPageEditor(el, { markdown, config, fonts, worker });
 
-// または、短いテキストのためのページ上のレイアウト
+// または短いテキスト向けにメインスレッドで同期レイアウトする
 const small = await createPageEditor(el, {
   markdown,
   config,
@@ -260,17 +262,17 @@ const small = await createPageEditor(el, {
 });
 ```
 
-`worker`を渡すと、エディターは自分の`tapesKey`でビルドするので、各ビルドは前回のビルドから始まります。`layout`を渡すと、最初のレイアウトの前にフォントを読み込むのはホストの役目になり、ページ上のレイアウトはかかるだけの時間ページのスレッドを占めます。
+共有 `worker` を渡した場合、エディターは専用の `tapesKey` を使ってビルドするため、各ビルドが前回のチェックポイントから増分で再開します。一方 `layout` 関数を自分で渡す場合は、初回レイアウト前にフォントを読み込むのはホスト側の責任となり、メインスレッドで同期実行するレイアウトの処理時間だけ UI スレッドを占有する点に注意してください。
 
 ### ほかのフレームワーク
 
-`createPageEditor`は非同期なので、Promiseが解決される前にコンポーネントが取り除かれることがあります。要素がページに入ったあとで実行されるフックでエディターを作り、去るときに破棄します。どちらが先に来ても対応できるようにします。
+`createPageEditor` は非同期関数のため、Promise が解決する前にコンポーネントがアンマウントされることがあります。Vue・Svelte・Angular などのライフサイクルフックでは、ローカルフラグで破棄済みかどうかを判定できるようにしてください。
 
 ```js
 let editor = null;
 let gone = false;
 
-// マウント時（VueのonMounted、SvelteのonMount、AngularのngAfterViewInit）
+// マウント時（Vue の onMounted、Svelte の onMount、Angular の ngAfterViewInit）
 createPageEditor(el, { markdown, config, fonts }).then((made) => {
   if (gone) made.destroy();
   else editor = made;
@@ -283,7 +285,7 @@ editor?.destroy();
 
 ## React
 
-`<PageEditor>`は`postext-viewer/react`とは別の`postext-viewer/editor/react`にあります。`<PostextViewer>`だけを使うホストが、レイアウトワーカーを読み込まずに済むようにするためです。
+`<PageEditor>` は、`postext-viewer/react` とは独立したサブパス `postext-viewer/editor/react` から提供されています。読み取り専用の `<PostextViewer>` だけを使うアプリケーションに、レイアウトワーカーのバンドルが含まれないようにするためです。
 
 ```jsx
 import { useRef, useState } from 'react';
@@ -308,20 +310,22 @@ function Chapter({ initial, config, fonts, onSave }) {
 }
 ```
 
-`count`と`onSave`はホスト自身のものです。
+ここで `count` と `onSave` はホストアプリケーション側で用意した関数です。
 
-propsは`createPageEditor`のオプションに、`className`、`style`、`onChange`、`onLayout`、`onError`、`onReady(editor)`（エディターができ、最初のページが組まれた）を加えたものです。`ref`はエディターのハンドルを与え、準備ができるまではnullです。コンポーネントの要素は`position: relative`で、高さが要ります。
+props には `createPageEditor` の全オプションに加えて、`className`、`style`、`onChange`、`onLayout`、`onError`、`onReady(editor)`（エディターが初期化され、最初の組版が終わった時点で呼ばれる）を指定できます。`ref` からはエディターのハンドルを取得できます（準備完了までは `null`）。ラッパー要素には `position: relative` と明示的な高さが必要です。
 
-- エディターは最初のレンダーのpropsで一度だけ作られます。あとで`fonts`、`worker`、`layout`、`viewer`、`onEdit`やほかのオプションを変えても読まれません。`onChange`、`onLayout`、`onError`はイベントのたびに読まれるので、レンダーのたびに新しい関数でもかまいません。
-- エディターのテキストと違う`markdown`のpropは、`setMarkdown`と新しい履歴でテキストを置き換えます。渡すのは章を読み込んだときのテキストで、変更のたびのテキストではありません。`onChange`から与えたpropはエディターのテキストと等しいので何もしませんが、それが引き起こすレンダーのたびに、キーに1フレームのコストがかかります（[保存](#保存)を参照）。
-- 新しい`config`や`resources`のオブジェクトは`setConfig`を呼びます。レンダーのたびに新しいオブジェクトにならないよう、stateかmemoに保ってください。
-- ページに表示するもの（語数、保存済みの印）は、上の例のように`onChange`ではなく`onLayout`から書きます。
+React で組み込む際は、次の4点に注意してください。
+
+- **初期化は初回レンダー時の1回のみ** — `fonts`、`worker`、`layout`、`viewer`、`onEdit` などの初期オプションを後から変更しても再読込されません。一方、`onChange`・`onLayout`・`onError` はイベント発火時に都度参照されるため、レンダーごとに新しい関数を渡しても問題ありません。
+- **`onChange` の結果を `markdown` state へ戻さない** — エディターが持つテキストと異なる `markdown` prop を渡すと、`setMarkdown` が呼ばれて取り消し履歴が初期化されます。`markdown` prop には章を読み込んだ初期値（または外部からの再読み込み）だけを渡してください。`onChange` の内容をそのまま `markdown` prop に反映しても文字列が一致するため `setMarkdown` 自体は走りませんが、余計な React の再レンダーによってキー入力1回につき1フレームの遅延を招きます（[保存](#保存)を参照）。
+- **`config` と `resources` はメモ化する** — 新しい参照のオブジェクトを渡すたびに `setConfig` が呼ばれます。無関係な再レンダーで組版が走らないよう、state または `useMemo` で参照を安定させてください。
+- **UI の表示更新は `onChange` ではなく `onLayout` で行う** — 上の例のように、語数や「保存済み」バッジといった画面表示は `onLayout` のタイミングで更新すると、入力の応答性を損ないません。
 
 ## 履歴
 
-エディターは、テキストの履歴を自分で持ちます。⌘ZとCtrl+Z、Shift ⌘Z、Shift Ctrl+ZとCtrl+Y、そしてメソッドの`undo()`と`redo()`がそれをたどります。各ステップは前後のテキストと選択を持つので、取り消すとキャレットは元の場所に戻ります。
+エディターは独自の取り消し・やり直し履歴を管理しており、⌘Z / Ctrl+Z、Shift+⌘Z / Shift+Ctrl+Z、Ctrl+Y のショートカット、および `undo()` / `redo()` メソッドで操作できます。各ステップは編集前後のテキストと選択範囲の両方を保持するため、取り消すとキャレットも正確に元の位置へ戻ります。
 
-人がひと続きで行った編集は1ステップです。`groupOf(inputType)`は、入力がどの種類のステップに加わるかを示します。
+連続して入力や削除を行った操作は1つのステップにまとまります。各 `inputType` がどの結合グループに属するかは `groupOf(inputType)` で判定されます。
 
 <table>
   <thead>
@@ -349,25 +353,25 @@ propsは`createPageEditor`のオプションに、`className`、`style`、`onCha
     </tr>
     <tr>
       <td>そのほか：Enter、改行、貼り付け、切り取り、語や行の削除、太字、斜体、<code>'set'</code></td>
-      <td><code>null</code>：独立した1ステップ</td>
+      <td><code>null</code>（常に独立した1ステップ）</td>
     </tr>
   </tbody>
 </table>
 
-編集が前のステップに加わるのは、次のすべてが成り立つときです。
+新しい編集が直前のステップへ統合されるのは、次の4つの条件をすべて満たすときだけです。
 
-- 両方が同じグループで、そのグループが`null`でない。
-- そのステップのあと、何も取り消されていない。
-- 編集が、そのステップが残したテキストとキャレットから始まる。
-- そのステップの最後の編集から`historyGroupMs`（既定は1000 ms）以上たっていない。コンポジションは、どれだけ時間がかかっても1ステップです。
+- 両方が同じグループに属し、そのグループが `null` ではないこと。
+- そのステップ以降に、取り消し操作が一度も行われていないこと。
+- 編集が、直前のステップが残したテキストおよびキャレット位置から始まること。
+- 直前のステップの最後の編集から `historyGroupMs`（既定は 1000 ms）以上経過していないこと（ただし IME の未確定変換は経過時間に関わらず1ステップにまとまります）。
 
-そのため、間を空けずに打った語は1ステップ、続けて押したBackspaceは別の1ステップ、Backspaceのあとの入力は3つ目のステップになります。コンポジションは確定したときにそのステップを終え、始めたときのテキストに戻して取り消したコンポジションはステップを残しません。キャレットを動かす、取り消す、外からテキストを設定すると、そのステップは閉じ、次の編集は新しいステップを始めます。
+そのため、間を空けずに打ち込んだ語句は1ステップ、続けて押した Backspace は別の1ステップ、その後の再入力は3つ目のステップになります。IME 変換は確定時にステップを閉じ、変換をキャンセルして元のテキストへ戻した場合は履歴に残りません。また、キャレット移動・取り消し・外部からのテキスト設定を行うと進行中のステップが閉じ、次の編集から新しいステップが始まります。
 
-`setMarkdown(next)`は履歴をやり直します。`setMarkdown(next, { history: 'keep' })`は変更を1ステップとして記録します。人がそれを越えて取り消せるようにしたい、ほかの書き手の編集に対してホストが使うのはこちらです。
+`setMarkdown(next)` は既定で履歴を初期化しますが、`setMarkdown(next, { history: 'keep' })` とすれば置き換えを1つの取り消し可能なステップとして記録できます。外部編集や共同編集者の変更をユーザーが取り消せるようにしたい場合はこちらを使います。
 
 ### ホスト自身のループのための履歴
 
-`createHistory`と`groupOf`は、[ページ上での編集](/ja/docs/integration-editing)のループを自分で動かすホストのためにエクスポートされています。
+[ページ上での編集](/ja/docs/integration-editing)のループを自前で実装する場合は、`postext-viewer/editor` からエクスポートされている `createHistory` と `groupOf` を直接利用できます。
 
 ```js
 import { createHistory } from 'postext-viewer/editor';
@@ -391,108 +395,110 @@ viewer.on('edit', (e) => {
   viewer.setDocument(layOut(text), { markdown: text, caret: next.selection, reveal: 'caret' });
 });
 
-// 人がキャレットを動かした：次の編集は独立したステップになる。
+// ユーザーが手動でキャレットを動かしたときは、次の編集を新しいステップにする
 viewer.on('caretchange', ({ source }) => {
   if (source !== 'api') history.seal();
 });
 ```
 
-`push(before, after, inputType, now)`は変更を記録します。`undo()`と`redo()`は戻すべき状態`{ markdown, selection }`か、nullを返します。`seal()`は最後のステップを閉じ、`clear()`は履歴を空にします。どちらの関数も純粋で、ブラウザーを必要としません。
+`push(before, after, inputType, now)` が編集を記録し、`undo()` と `redo()` が復元すべき `{ markdown, selection }`（または `null`）を返します。`seal()` で現在のステップを確定し、`clear()` で履歴を空にします。`createHistory` も `groupOf` もブラウザーに依存しない純粋な関数です。
 
 ## 先に組む
 
-章全体をキーのたびに組むと、短い章でないかぎり1フレームより長くかかります。ほとんどのキーは行を動かしません。段落の中で打った、または消した文字は、段落の行数も高さも変えません。そうしたキーについて、エディターはその段落だけをページ自身のスレッドで組み、キーと同じタスクの中で表示します。同じテキストに対するワーカーのレイアウトがあとから来てそれを確かめます。ページが表示しているものより古いテキストのレイアウトは表示されません。
+ごく短い章を除き、キー入力のたびに章全体をワーカーで組み直すと1フレーム（約 16 ms）以上かかります。しかし実際には、ほとんどのキー操作はページ割りを変えません。段落内の1文字の追加や削除では、段落の行数も高さも変わらないことがほとんどです。そこでページエディターは、そうした編集について該当段落だけをメインスレッドで即座に組み、キー入力と同じタスク内のフレームで描画します。その直後にワーカーの完全なレイアウト結果が届いて結果を確定し、すでに画面が先へ進んでいる古い結果は自動で破棄されます。
 
-これが`postext`の`createLayoutAhead`です。推測は何もしていません。予測は、Markdownの一部（その段落、それを囲む囲みの記号、その前のブロック）をビルドそのものを通して組み、編集前のその部分が文書の行をそのまま再現し、かつ編集後のその部分が同じ数、同じ高さの行になるときにだけ答えます。ショーケースの本、ガイド、レシピ集のテンプレートページのレシピでの検査では、ビルドと食い違った予測はありませんでした。
+この仕組みを支えるのが `postext` の `createLayoutAhead` です。大まかな近似や推測は一切行いません。Markdown の最小限の切り出し（対象段落・囲みフェンス・直前のブロック）を実際の組版エンジンに通し、編集前の結果が現在表示中の文書の行と完全に一致し、かつ編集後も同じ行数・同じ高さに収まる場合にのみ予測を採用します。ショーケース書籍、ユーザーガイド、レシピ集のテンプレートページを用いた自動テストでは、本ビルドと食い違ったケースは1件もありませんでした。
 
 ### 先に組むもの
 
-- **段落の行を変えない文字**（打った文字も消した文字も）：その段落だけを組み直し、その領域の上に描きます。エンジンが段の高さをそろえるために1行長く、または短く組んだ段落は、その行を保ったまま組みます。
-- **Enter、改行、2つの段落をつなぐキー**（段落の先頭でのBackspace、前の段落の末尾でのDelete）。触れる段落が1つの段の中にまるごと収まり、その段にまだ後に続くものの余地があるところでは、それらの段落を組み直し、段の残りを下げるか上げます。
-- **貼り付けやドロップ**も、同じように組みます。
-- **段落や段が受け止められないもの**：行が次の段や次のページへ移る、またはそこから戻ってくるEnterや段落の結合。行を増やす、または減らす文字（単語が次の行へ送られる、または戻ってくる）、段の高さをそろえる調整が別のそろえ方をしうる段落の中の文字、段の最後の行の終わり方を変える文字。見出しの中で押したキー（タイトルの終わりのスペースを含む）と、練習問題の中で押したキー（設問文、選択肢、線で結ぶ組、語群）。これらは、そのビルドが時間の予算に収まるなら、章をページのスレッドで、ワーカーがビルドするのと同じように丸ごとビルドして組みます。いつもまず段落だけで試すので、行の変わらない文字のコストはこれまでと同じです。
+- **段落の行を変えない文字入力・削除** — 対象段落だけを組み直し、その描画領域だけを上書きします。段組の高さをそろえる調整（コラムバランシング）で1行長く、または短く組まれた段落でも、その行数調整を保ったまま組み直します。
+- **Enter、改行、段落の結合**（段落先頭での Backspace、前段落末尾での Delete） — 影響する段落が1つの段の中に収まり、後続ブロックに余白がある場合は、それらの段落を組み直して段の残りを上下へシフトします。
+- **貼り付けやドロップ** — 同じ段内に収まる範囲であれば、同様のローカル再組版で即時反映します。
+- **段落や段に収まりきらない編集** — 行が次の段や次ページへあふれる（または戻る）Enter や結合、行数を増減させる文字入力、段高さ調整が変わりうる段落内の文字入力、段の最終行の末尾を変える文字入力、見出し（末尾スペースを含む）や練習問題（設問文・選択肢・結び問題・語群）内の入力が該当します。これらは章全体のビルドが時間の予算内に収まる場合、メインスレッド上でワーカーと同一の全体ビルドとして即座に実行します。いずれの場合も最初に軽量な段落パスから試すため、通常の文字入力に全体ビルドのコストがかかることはありません。
 
-丸ごとのビルドは、ワーカーと同じようにテキストを組めるときだけ行います。ワーカーは、数式エンジンと浄書エンジンを必要とする章の前にそれらを起動します。予測は、ページのスレッドでのビルドがそれらなしに数式や楽譜を組むことになる最初のときに、ページのスレッドでそれらを起動します。起動が済むまでは、丸ごとのビルドが要るキーはワーカーを待ちます。
+メインスレッドでの全体ビルドは、ワーカーとまったく同じ結果を返せる場合にのみ実行されます。数式や楽譜を含む章ではワーカーが事前に専用エンジンを起動しますが、メインスレッドの先読みでは初めて必要になった編集のタイミングで遅延起動します。起動が完了するまでの間、全体ビルドを要するキー操作はワーカーの完了を待ちます。
 
 ### 時間の予算
 
-丸ごとのビルドは、時間の予算に収まるときだけ行います。予算の既定は14 msで、ビルドとその描画がキーのフレームに収まるようにしています。丸ごとのビルドはそのたびに時間を計ります。最初の数回はページが暇なときに行い、次のビルドは、直近数回の中央値（ページあたりの時間に章のページ数を掛けたもの）が予算に収まるときだけ行います。数式エンジンや浄書エンジンがページのスレッドで動く前のビルドと、それらを起動したビルドは計りません。エンジンが動き出すと、計り直します。ビルドが予算を超えた章は、ページが暇なあいだにときどき計り直します。超えた幅が大きいほど、その間隔は長くなります。こうして、ページの最初の遅いビルドだけで決まってしまうことはありません。ビルドが予算に収まらないキーは、何も組む前に拒まれ、予測がないときと同じようにワーカーを待ちます。
+メインスレッドでの全体ビルドは、1フレームに収まる時間予算（既定は 14 ms、60 Hz 環境で描画時間を残すため）内に収まるときだけ実行されます。最初の数回の全体ビルドをアイドル時間に計測し、直近数回の中央値（1ページあたりの処理時間 × 章のページ数）が予算以内であれば許可します。数式・楽譜エンジンの起動前および起動時のビルドは計測から除外し、起動後に改めて計測します。初回計測で予算を超えた章でも、アイドル時間中に指数バックオフでときどき再計測するため、JIT コンパイル直後の遅さだけで恒久的に無効化されることはありません。見積もりが予算を超えるキー操作は即座に拒否され、通常のワーカー待ちへ回ります。
 
-ページが暇なときに時間を計るビルドは、ページが表示している文書とも比べます。ページのスレッドがワーカーと同じようにテキストを組まないところでは、丸ごとのビルドは行わず、そうしたキーはワーカーを待ちます。この比較は、表示する文書が変わるたびに、また同じ文書を表示しているあいだは2秒ごとに、やり直します。
+アイドル時の計測ビルドは、現在画面に表示中のワーカー文書とも突き合わされます。もしメインスレッドの組結果がワーカーと1か所でも異なれば、その文書でのメインスレッド全体ビルドは停止し、表示文書が変わったとき（およびアイドル状態で2秒ごと）に再検証されます。
 
-表示中のページと違うページだけを描き直すので、同じテキストのワーカーのレイアウトは何も描きません。このビルドは、警告を出すだけの検査を省きます（[予測が返す文書](#予測が返す文書)を参照）。
+先読みで描画したページのうち変更があったページだけを描き直すため、あとから同じテキストのワーカー結果が届いても画面の再描画は発生しません。なお、先読みの全体ビルドでは警告チェックのみのパスを省略します（[予測が返す文書](#予測が返す文書)を参照）。
 
 ### キーが待つとき
 
-キーがワーカーを待つのは、次のときです。
+以下のいずれかに当てはまるキー入力は、ワーカーの組版結果を待ちます。
 
-- ページがテキストより遅れている間、新しいデザインを組んでいる間、フォントを読み込んでいる間（それまでのテキストになかった文字）。
-- 予測が、次の理由のどれかでそれを拒んだとき。
+- 画面の描画が最新テキストよりすでに遅れているとき、`setConfig` による再組版中のとき、または新出文字のフォントを読み込んでいるとき。
+- 先読みが次の理由のいずれかで予測を拒んだとき。
 
 <table>
   <thead>
     <tr>
       <th><code>refused</code></th>
-      <th>その編集は</th>
+      <th>理由</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>'edit'</code></td>
-      <td>フロントマターの中にある、またはキャリッジリターンを含む</td>
+      <td>編集がフロントマター内に及んでいる、またはキャリッジリターンを含んでいる。</td>
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
-      <td>文書の流れの中の一つの段落、リスト項目、引用の内側にない、または見出しか練習問題の中にあって丸ごとのビルドをしない（<code>budget: 0</code>）</td>
+      <td>通常の文書の流れの中の段落・リスト項目・引用の内側にない、または見出し・練習問題の中で全体ビルドが無効（<code>budget: 0</code>）になっている。</td>
     </tr>
     <tr>
       <td><code>'lever'</code></td>
-      <td>段の高さをそろえるために1行長く、または短く組んだ段落の中にあり、その段落を単独で組むと文書のとおりにならない、または編集のあとでその1行の増減がなくなる。あるいは別の段落の中にあり、段がその段落に求めうる行を段落が取れるかどうかを変える。ビルドが調整を動かすかもしれない。丸ごとのビルドをしないとき（<code>budget: 0</code>）だけ返る</td>
+      <td>段の高さをそろえる調整で1行増減された段落内にあり、単独で同じ行再現ができないか編集後にその増減が消える、あるいは他段落の調整可否に影響する。全体ビルドが無効（<code>budget: 0</code>）のときのみ返ります。</td>
     </tr>
     <tr>
       <td><code>'alone'</code></td>
-      <td>文書のとおりには単独で組めない段落の中にある：画像の回り込み、テンプレートページの枠の中、テキストが章のほかの部分に依存する</td>
+      <td>画像の回り込みやテンプレートページの枠内にある場合など、章の他部分に依存していて段落単独では同じ組版を再現できない。</td>
     </tr>
     <tr>
       <td><code>'structure'</code></td>
-      <td>編集のあと、テキストがもうその一つの段落ではない（<code>#</code>や<code>-</code>のように、段落の先頭に打った記号）、またはリストの中のEnterか段落をつなぐキーで、そのあとの項目の番号が振り直される</td>
+      <td>行頭に <code>#</code> や <code>-</code> を入力したなど編集後に単一の段落ではなくなる、またはリスト内の Enter・結合で後続項目の番号が振り直される。</td>
     </tr>
     <tr>
       <td><code>'lines'</code></td>
-      <td>段落の行を増やす、減らす、または別の高さの行にし、丸ごとのビルドをしない</td>
+      <td>全体ビルドが無効な状態で、段落の行数または行の高さが変化する。</td>
     </tr>
     <tr>
       <td><code>'column'</code></td>
-      <td>段を終える行の終わり方を変える、または注の参照を別の段へ動かし、丸ごとのビルドをしない</td>
+      <td>全体ビルドが無効な状態で、段末行の終わり方が変わる、または脚注の参照が別の段へ移る。</td>
     </tr>
     <tr>
       <td><code>'pages'</code></td>
-      <td>Enterか段落をつなぐキーで、行を別の段や別のページへ移す、またはそこから戻す、あるいはフロート、注、余白の番号のあるページの上にあり、丸ごとのビルドをしない（<code>budget: 0</code>）</td>
+      <td>全体ビルドが無効（<code>budget: 0</code>）な状態で、Enter や段落結合によって行が別の段やページへ移動する、またはフロート・注・余白番号を含むページ上にある。</td>
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>段に収まらないEnterか段落をつなぐキー、段落に収まらない文字、または見出しか練習問題の中の文字で、章の丸ごとのビルドが予算に収まるかどうかわからない（まだ一度も時間を計っていない、または直近数回のビルドに章のページ数を掛けると予算を超える）、暇なときに時間を計った直近のビルドがページの表示どおりにテキストを組まなかった、または章の数式や楽譜をページのスレッドがまだ組めない</td>
+      <td>全体ビルドが必要な編集（段をまたぐ Enter・結合、行数変化、見出し、練習問題）であり、全体ビルドの計測が未完了、直近の中央値が予算超過、直近のアイドル検証でワーカーと差異が出た、または必要な数式・楽譜エンジンがメインスレッドで未起動のいずれかに該当する。</td>
     </tr>
   </tbody>
 </table>
 
-最後の行のキーは、丸ごとのビルドが予算に収まるなら章を丸ごとビルドするので、収まらないときの理由は`'budget'`で、段や段落の理由が返るのは丸ごとのビルドをしないときだけです。
+最後の行に挙げた編集は、予算内に収まるかぎりメインスレッドで全体ビルドを実行するため、実行できないときは `'budget'` が返ります。`'lines'` や `'column'` などの個別コードが返るのは全体ビルドを無効（`budget: 0`）にした場合だけです。
 
-漫画の写植と表のセルも、先には組まれません。
+漫画の写植と表のセルは先読みの対象外です。
 
 ### 最初のキーの前に
 
-ページが暇なとき、エディターはキャレットのある段落の準備をしておきます。人がキャレットを置いたときと各レイアウトのあとに、何も変えない編集をそこで`ahead.edit`に渡します。そうしておけば、そこで最初に押すキーのコストはそのあとのキーと同じになり、最初の数回の丸ごとのビルドの時間も計られます。また、文字を組む前に、その文字を表示するフレームを要求しておきます。その間に画面が始めるフレームがそれを描くようにするためです。
+ページがアイドル状態にある間、エディターはキャレットのある段落をあらかじめウォームアップします。キャレットを置いたタイミングと各レイアウト完了後に、変更なしの編集（no-op）を `ahead.edit` へ渡すことで、キャッシュの構築と全体ビルドの時間計測を済ませ、最初の1打目から2打目以降と同じ速度で反応できるようにします。さらに、文字を組む直前に次の描画フレーム（`requestAnimationFrame`）を予約しておくことで、組版したばかりの文字が確実に次の画面更新で描かれるようにします。
 
-`ahead: false`はこれをすべて止めます。どのキーも自分のレイアウトを待ちます。
+`ahead: false` を渡すとこれらの先読みをすべて停止し、すべてのキー入力でワーカーの完了を待つようになります。
 
 ### 変わったところだけを描く
 
-予測は、段落の新しい行を入れた文書と、ページのうち変わった領域（`paint: [{ pageIndex, box }]`、ページ座標）を返します。`setDocument`はそれを受け取り、指定されたページを、いまの描画の上からその領域だけ描き直します。ページの比較は行いません。領域ごとに描いたページは、ピクセル単位で、ページ全体を描いたものと同じです。ページは、ビットマップと同じ大きさの専用のキャンバスにクリップなしで丸ごと描き、各領域はそこから整数ピクセル単位でコピーします。このキャンバスはウェブページごとに一度だけ作り、使い回します。作れないところ（DOMも`OffscreenCanvas`もない）では、領域はクリップをかけてその場で描きます。
+先読みが成功すると、更新後の `VDTDocument` とともに変更領域の一覧（`paint: [{ pageIndex, box }]`、ページ座標系）が返されます。`setDocument` はこれを受け取るとページ全体の差分比較を行わず、既存の描画の上から該当領域だけを上書きします。ピクセル単位で全体描画と完全に一致させるため、ビットマップと同サイズのオフスクリーンキャンバス（ブラウザーのタブごとに1つだけ作成して再利用）へクリップなしで一度描画し、各領域を整数ピクセル単位で転送します。DOM も `OffscreenCanvas` も利用できない環境では、クリップ領域を設定して直接その場へ描画します。
 
-Enterや段落の結合のあとで変わるものの大半は、移動しただけの行です（段の中で下や上へ、あるいは別のページへ）。そうした行を含む領域には`from: { pageIndex, x, y }`が付き、その中身が前に描いた文書のどのページのどこにあったかを示します。ビューアはそのピクセルを前の描画からコピーし、残りを描きます。移動量がビットマップのピクセルの整数倍でないときは、コピーは半ピクセル以内のずれに収まり、その領域は次のフレームで描き直されます。ページを自分で描くホストは、`postext`の`paintPageAreas(page, document, canvas, areas, { scale, previous })`で同じことができます。`previous(i)`は編集前のページ`i`の描画を返します。この関数は、あとで描き直すものを`again`に返します。ピクセルの端数だけずれてコピーされた領域と、その隣の領域です。`renderPageToCanvas`と`regions`で、一度にまとめて描き直します。コピーしない描画処理は、`from`の付いた領域もほかの領域と同じように描きます。
+Enter や段落結合の後に画面上で変化する部分の多くは、位置が上下（または次ページ）へ移動しただけの既存の行です。こうした領域には移動元を示す `from: { pageIndex, x, y }` が付与され、ビューアーは直前のページビットマップからピクセルをそのままコピーして新しい部分だけを描き直します。移動量がビットマップ上の整数ピクセルに合わない場合も、半ピクセル以内の誤差で即座にコピーしたうえで、次のフレームできれいに再描画します。
 
-ホストが一部のページだけを自分で描く場合（たとえば、穴から他の章のページが見える型抜きのページ）でも、ほかのページは領域と移動による描画のままです。`paintPage`は`paintsPage(page, doc)`が`true`を返すページを描き、残りのページはホストの描画関数がないときと同じようにビューアが描きます。ホストが描くページは常にページ全体を描き、移動がそのページからコピーすることも、そのページへコピーすることもありません。`paintsPage`がなければ、ホストがすべてのページを、それぞれページ全体で描きます。
+自前でページを描画するホストでも、`postext` の `paintPageAreas(page, document, canvas, areas, { scale, previous })` を使えば同じ最適化を行えます。`previous(i)` には編集前のページ `i` の描画を渡してください。戻り値の `again` にサブピクセル単位でずれてコピーされた領域とその隣接領域が返るため、`renderPageToCanvas` に `regions` を渡してまとめて描き直します。ピクセル転送を行わないシンプルなレンダラーでは、`from` の付いた領域も通常どおり描画すれば問題ありません。
+
+型抜きページの穴から他章のページをのぞかせるなど、一部のページだけをホスト独自に描く場合も、残りのページでは領域単位の部分描画と移動最適化がそのまま有効です。`paintPage` とあわせて `paintsPage(page, doc)` を指定すると、`paintsPage` が `true` を返すページだけホストの `paintPage` がページ全体を描画し（このページへの転送もこのページからの転送も行いません）、他のページはビューアーが通常どおり高速描画します。`paintsPage` を省略した場合は全ページがホスト側で全体描画されます。
 
 ```js
 createViewer(element, {
@@ -504,13 +510,13 @@ createViewer(element, {
 
 ### 独自のループを持つホスト
 
-ビューアーのまわりで独自のループを回すホストも、同じ部品を使います。
+ビューアーの編集ループを自分で実装するホストでも、同じ `createLayoutAhead` をそのまま組み込めます。
 
 ```js
 import { createLayoutAhead } from 'postext';
 
-const ahead = createLayoutAhead({ content: { editing: true }, config }); // ビルドのcontentからMarkdownを除いたもの
-let shown = markdown; // ページが表示しているテキスト
+const ahead = createLayoutAhead({ content: { editing: true }, config }); // buildDocument の content から markdown を除いたもの
+let shown = markdown; // 現在ページに表示中のテキスト
 
 viewer.on('edit', async (e) => {
   const before = markdown;
@@ -527,67 +533,67 @@ viewer.on('edit', async (e) => {
   }
   if (shown !== markdown) viewer.setPendingSelection(done.selection);
   const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
-  if (markdown !== done.markdown) return; // もっと新しい編集のレイアウトが来る途中
+  if (markdown !== done.markdown) return; // より新しい編集のレイアウトが進行中
   shown = markdown;
-  viewer.setDocument(doc, { markdown, caret: done.selection }); // ビルドが予測を確かめる、または編集を表示する
+  viewer.setDocument(doc, { markdown, caret: done.selection }); // 予測の確定、またはワーカー結果の表示
 });
 ```
 
-`createLayoutAhead({ content, config, cache, budget })`は、ビルドに渡すcontentのうちMarkdown以外のもの（リソース、continuation、編集用のレイアウト）とデザインを受け取ります。どちらかが変わったら新しく作ってください。`budget`は、Enter、段落をつなぐキー、段落の行を変える文字、見出しか練習問題の中の文字がページのスレッドで章を丸ごとビルドするのに使ってよい時間で、単位はミリ秒です（既定は14、0なら丸ごとビルドしません）。遅いデバイスや、ウェブページがキーのフレームでほかの仕事をする場合は、小さくしてください。最初の数回の丸ごとのビルドは、何も変えない編集がキャレットのある段落を準備するときに時間を計るので、その呼び出しはページが暇なときに行ってください。
+`createLayoutAhead({ content, config, cache, budget })` は、`buildDocument` に渡す `content` から `markdown` を除いたもの（リソース、continuation、編集フラグなど）とデザイン設定を受け取ります。いずれかが変わったときは新しく生成し直してください。`budget` は、Enter・段落結合・行数変化・見出し・練習問題に際してメインスレッドの全体ビルドに許容する時間上限（ミリ秒、既定 14、`0` で全体ビルド無効）です。低スペック端末やキー入力フレーム中に重い処理が走るページでは小さめに設定してください。初回計測がアイドル時間中に行われるよう、キャレットのある段落に対する no-op 編集のウォームアップも忘れずに呼び出してください。
 
-`ahead.edit(document, markdown, { start, end, text })`は、`markdown`から組んだ文書と、それに対する編集を受け取り、`{ document, markdown, paint }`か`{ document: null, refused }`を返します。章を丸ごとビルドしたときは`whole: true`が付きます。
+`ahead.edit(document, markdown, { start, end, text })` は、現在の `VDTDocument`・対応する `markdown`・単一の編集を受け取り、`{ document, markdown, paint }`（全体ビルド時は `whole: true` 付き）または `{ document: null, refused }` を返します。
 
-`ahead.declines(document, markdown, edit)`は、文書だけで編集が拒まれる理由がわかるとき、何も組まずにその理由を返し、わからなければ`undefined`を返します。キーのレイアウトの前にフレームを要求するホストは、ビルドを待つキーにはフレームを要求しません。要求したフレームが届くまで、ワーカーの応答が保留されるからです。
+`ahead.declines(document, markdown, edit)` は、レイアウトを一切実行せずに文書構造だけで拒否理由が確定できる場合にその理由を返し、そうでなければ `undefined` を返します。キー処理の前に `requestAnimationFrame` を予約する場合は、まずこれで判定してワーカー待ちのキーに不要なフレーム予約をしないようにしてください（フレームを予約するとワーカーの応答受け取りがそのフレーム完了後まで遅れるためです）。
 
 ### 予測が返す文書
 
-`ahead.edit`が返す文書は、同じテキストのワーカーのレイアウトが届くまで描くためのものです。
+`ahead.edit` が返す `VDTDocument` は、ワーカーの確定結果が届くまでの間ページを描画し続けるためのものです。
 
-- 編集が動かさなかったページ、ブロック、行をすべて共有します。段落のブロックとそのページは新しいオブジェクトです。
-- 章の本文の中で文書が指す位置は、新しいテキストのビルドが指すとおりに、編集とともに動きます。アンカー、索引の印、目次の各項目が示す見出し（`tocEntry.headingSource`）です。ホストが渡す`outline`の目次の項目と、ほかの章から来たものは、渡されたままです。
-- 丸ごとのビルドは、警告を出すだけの検査（名前の誤った参照や記法、はみ出す行や単語、フォントにない書体や文字）を省きます。その`contentWarnings`は空です。警告を一覧にするホストは、ページエディターの`layout`イベントで、ワーカーの文書から読みます。
+- **構造の共有** — 編集の影響を受けないページ・ブロック・行はすべて既存オブジェクトを参照共有し、変更された段落のブロックとそのページだけを新しく生成します。
+- **オフセットの追従** — 章本文内のアンカー・索引マーク・見出し位置（`tocEntry.headingSource`）は、本ビルドと同様に編集に合わせて移動します。外部から渡された `outline` の目次項目や他章由来の項目はそのまま維持されます。
+- **警告チェックの省略** — 全体ビルド時でも、診断用の警告検査（参照名や記法の誤り、オーバーフル行、フォント欠落など）はスキップされ、`contentWarnings` は空になります。警告一覧を表示したい場合は、`layout` イベントでワーカーが返した文書から読み取ってください。
 
 ## 保存
 
-エディターはテキストを持ち、変更のたびに知らせます。それを保存するのはホストです。
+エディターは最新の Markdown バッファを管理し、変更のたびにイベントを発火します。永続化を担うのはホストアプリケーション側です。2つのイベントを使い分けることで、データ保存と画面更新をきれいに分離できます。
 
-- `change`は、キーと同じタスクの中で、レイアウトより前に、新しい`markdown`、`selection`、`inputType`、古いオフセットから新しいオフセットへの`map`を付けて届きます。テキストを保ち、ホスト自身のオフセット（コメント、マーク、ほかのキャレット）を`mapOffset`で運ぶのはここです。
-- `layout`は、レイアウトがテキストに追いつき、ページがそれを表示したときに届きます。先に組んだキーは、それより前にページに出ています。その`layout`は、それを確かめるワーカーのレイアウトと一緒に届きます。ホストが自分のページに書くものはここで書きます。
+- **`change`** — キー入力と同じタスク内でレイアウト前に同期的に発火し、`{ markdown, selection, inputType, map }` を届けます。テキストの保存（またはデバウンス保存の予約）と、コメントやハイライト・共同編集者キャレットなどオフセット基準データの `mapOffset` による更新はここで行います。
+- **`layout`** — ページ描画が最新テキストに追いついたときに発火します（先読みで先に描かれたキーでは、確認用のワーカービルドが届いたタイミングで発火します）。語数や未保存表示など、ホスト側 DOM の更新はここで行います。
 
 ```js
 import { mapOffset } from 'postext/annotate';
 
 let timer = 0;
 editor.on('change', ({ markdown, map }) => {
-  comments.forEach((c) => { c.start = mapOffset(map, c.start); c.end = mapOffset(map, c.end); }); // ホストの記録
+  comments.forEach((c) => { c.start = mapOffset(map, c.start); c.end = mapOffset(map, c.end); }); // オフセットを更新
   clearTimeout(timer);
-  timer = setTimeout(() => api.saveChapter(chapterId, markdown), 800); // ホスト自身のAPI
+  timer = setTimeout(() => api.saveChapter(chapterId, markdown), 800); // デバウンスして保存
 });
 
 editor.on('layout', ({ markdown }) => {
-  status.textContent = `${count(markdown)} words`; // ページと一緒に、そのフレームで書かれる
+  status.textContent = `${count(markdown)} words`; // ページ描画と足並みをそろえて UI を更新
 });
 ```
 
-`change`の中でのホスト自身のDOMへの書き込みは、フレームの一部を使います。書き込みはブラウザーにフレームを求め、ページを描くフレームは画面の次の刻みを待つことになるからです。4ページの章で`change`の中で語数を書くと、Enterと段落をつなぐBackspaceは、動かないページの6.7 msと6.0 msに対して、中央値13.9 msと13.2 msで描かれます（[計測値](#計測値)）。`layout`の中で書けば、語数のコストはかかりません。これは、ホストが`change`で更新するものすべてに当てはまります。語数、未保存の印、レンダーを引き起こすフレームワークのstateなどです。テキストは`change`で保ち、描くのは`layout`で行います。
+**`change` の中で DOM を書き換えない理由** — `change` ハンドラー内でホスト側の DOM を更新すると、ブラウザーが直ちに描画フレームをスケジュールするため、ページを描くフレームは次の表示更新（tick）まで待たされてしまいます。4ページの章で `change` の中に語数表示の書き換えを入れると、Enter や段落結合の Backspace が動かないページの 6.7 ms／6.0 ms から中央値 13.9 ms／13.2 ms へと倍以上遅くなります（[計測値](#計測値)を参照）。これを `layout` 側へ移せば追加コストはゼロになります。未保存マークやツールバーのバッジ、React の `setState` でも同じです。データの保持は `change`、画面への反映は `layout` と分けてください。
 
-`editor.markdown`はいつでもそのときのテキストなので、ページを去るときに保存するホストはそこで読みます。`settled()`はページを待ちます。ページの画像を撮るホストや、ページが表示しているものを書き出すホストのためのものです。
+`editor.markdown` はいつでも最新のテキストを返すため、`beforeunload` などの離脱時保存ではこの値を読み取ります。また、画面キャプチャや書き出しの前にページ描画を完全に追いつかせる必要がある場合は `await editor.settled()` で待機できます。
 
-マークをオフセットではなくアンカーで保つ保存先については、[アンカーと編集](/ja/docs/integration-anchors)を参照してください。
+オフセットではなく意味的なアンカーでマークやコメントを保存する設計については、[アンカーと編集](/ja/docs/integration-anchors)をご覧ください。
 
 ## 本の章
 
-エディターが持つのは1章です。ホストの中の本は章ごとに一つのMarkdownで（[本の読み込み](/ja/docs/integration-books#本の章)）、エディターは書いている章を表示します。
+1つのエディターインスタンスが扱うのは1章分です。複数章からなる書籍（[本の読み込み](/ja/docs/integration-books#本の章)）では、章ごとに Markdown ファイルを分けて管理し、現在編集中の章だけをエディターへ渡します。
 
-- 別の章を開くには、`setMarkdown(next)`（履歴はやり直しになります）を呼び、その章のデザインが違うときは`setConfig`も呼びます。または、エディターを`destroy()`して新しく作ります。
-- 本全体ではなく章を組みます。キーにかかる時間は章の長さとともに伸びます（[計測値](#計測値)を参照）。
-- 本の中で組んだ章は、前の章の番号付けを引き継ぎ、本の目次を並べます。エディター自身のワーカーはMarkdownだけを組みます。それ以外のものを組み込むには、それをcontentに加える`layout`を渡します。
+- **章の切り替え** — `setMarkdown(next)`（履歴はリセットされます）を呼び、章のデザインが異なる場合はあわせて `setConfig` も呼びます。あるいはエディターを `destroy()` して新しく作り直します。
+- **本全体ではなく章単位で組む** — キー応答時間は章の長さに比例するため（[計測値](#計測値)を参照）、全章を1つにつないでエディターへ渡さないでください。
+- **通しの番号付けと目次の維持** — エディター内蔵のワーカーは1章を単独で組みます。前の章からのページ番号・章番号・図番号の連番を引き継ぎ、書籍全体の目次（`outline`）を組み込むには、カスタムの `layout` 関数を渡します。
 
 ```js
 import { createLayoutWorker } from 'postext/worker';
 
 const worker = createLayoutWorker();
-await worker.prepareFonts({ markdown, editing: true }, config, fonts); // layoutを渡すときは、フォントはホストの役目
+await worker.prepareFonts({ markdown, editing: true }, config, fonts); // layout を渡す場合はホストがフォントを読み込む
 
 const editor = await createPageEditor(el, {
   markdown,
@@ -596,11 +602,11 @@ const editor = await createPageEditor(el, {
 });
 ```
 
-`continuation`は前の章から来て（`postext`の`continuationAfter`をつなげたもの）、`outline`は本のものです。`outline`は必ず渡してください。ないと、ビルドは章そのものから目次を導き、キーのたびにそのためのパスを1回払います（ガイドの8ページの章で、3回に対して4回）。
+`continuation` は前の章から順に `continuationAfter` をつないで計算し、`outline` には書籍全体の目次を渡してください。`outline` を省略するとビルドのたびに章自身から目次を抽出し直すため、キー入力ごとに余分なパスが1回増えてしまいます（ガイドの8ページの章では3パスに対して4パスになります）。
 
 ## 計測値
 
-Apple M4上のChrome 158で、リポジトリの検査（`packages/postext-viewer/e2e`）を使って計測しました。
+以下の数値は、Apple M4 上の Chrome 158 でリポジトリ内の E2E ベンチマーク（`packages/postext-viewer/e2e`）を用いて計測したものです。
 
 <table>
   <thead>
@@ -611,98 +617,98 @@ Apple M4上のChrome 158で、リポジトリの検査（`packages/postext-viewe
   </thead>
   <tbody>
     <tr>
-      <td>27ページの章で1ページが変わったときの<code>setDocument</code>。描画は除く</td>
+      <td>27ページの章で1ページが変わったときの <code>setDocument</code>（キャンバス描画を除く）</td>
       <td>0.7 ms</td>
     </tr>
     <tr>
-      <td>変わったページの描画</td>
+      <td>変わった1ページの描画</td>
       <td>1.1 ms</td>
     </tr>
     <tr>
-      <td>27ページ全体の比較。文書を丸ごと組み立てるホストの場合</td>
+      <td>27ページ全体の差分比較（<code>tapesKey</code> なしで文書全体を組み直すホストの場合）</td>
       <td>3.0 ms</td>
     </tr>
     <tr>
-      <td>キー入力のあとのワーカーでのレイアウト。5ページ、11,000文字の章</td>
+      <td>キー入力後のワーカーレイアウト（5ページ・11,000文字の章）</td>
       <td>20 ms</td>
     </tr>
     <tr>
-      <td>同じことを7ページの章で</td>
+      <td>同上（7ページの章）</td>
       <td>19〜32 ms</td>
     </tr>
     <tr>
-      <td>同じことを39ページの章で</td>
+      <td>同上（39ページの章）</td>
       <td>83〜110 ms</td>
     </tr>
     <tr>
-      <td>ページエディターで、段落の途中でEnterを押してから2つの段落を表示するフレームまで、および段落をもう一度つなぐBackspaceから。4ページの章で、どちらもワーカーを待つとき</td>
-      <td>中央値6.7 msと6.0 ms</td>
+      <td>ページエディター：段落分割の Enter と再結合の Backspace における入力から描画完了まで（4ページの章・どちらもワーカー待ち）</td>
+      <td>中央値 6.7 ms と 6.0 ms</td>
     </tr>
     <tr>
-      <td>同じ2つのキーを、27ページの章で</td>
-      <td>中央値25.1 msと23.8 ms</td>
+      <td>同2キー（27ページの章）</td>
+      <td>中央値 25.1 ms と 23.8 ms</td>
     </tr>
     <tr>
-      <td>同じ2つのキーを、段をまたぐ囲みのある6ページの章で</td>
-      <td>中央値11.2 msと10.5 ms</td>
+      <td>同2キー（段をまたぐ囲みのある6ページの章）</td>
+      <td>中央値 11.2 ms と 10.5 ms</td>
     </tr>
     <tr>
-      <td>同じ2つのキーを、4ページの章で、画面の更新のたびにフレームを要求するウェブページで</td>
-      <td>中央値28.0 msと24.0 ms</td>
+      <td>同2キー（4ページの章・毎フレーム更新を要求するページ上）</td>
+      <td>中央値 28.0 ms と 24.0 ms</td>
     </tr>
     <tr>
-      <td>ページエディターで、既定の予算で先に組んだEnterと、2つの段落をもう一度つなぐBackspace。7ページの章で（5か所でそれぞれ60回、そのうち先に組んだのは58回と57回）、キーから描かれたページまで</td>
-      <td>中央値21.9 msと24.0 ms、95パーセンタイル38.8 msと34.1 ms（すべてワーカーを待つときは28.4と28.7、41.7と35.1）</td>
+      <td>ページエディター：既定予算で先読みした Enter と再結合の Backspace の入力から描画完了まで（7ページの章、5か所×各60回、うち先読み成功 58回・57回）</td>
+      <td>中央値 21.9 ms と 24.0 ms、95パーセンタイル 38.8 ms と 34.1 ms（すべてワーカー待ちでは中央値 28.4 と 28.7、p95 41.7 と 35.1）</td>
     </tr>
     <tr>
-      <td>同じ2つのキーを、テンプレートページに組んだガイドの4ページの章で（40回のうち27回と33回を先に組んだ）</td>
-      <td>中央値23.6 msと22.3 ms（すべてワーカーを待つときは30.8と28.5）</td>
+      <td>同2キー（テンプレートページを用いたガイドの4ページの章、40回中 27回・33回を先読み）</td>
+      <td>中央値 23.6 ms と 22.3 ms（すべてワーカー待ちでは 30.8 と 28.5）</td>
     </tr>
     <tr>
-      <td>同じ2つのキーを、丸ごとのビルドが予算より長くかかる、テンプレートページ5ページの記事で。どのキーもワーカーを待ちます</td>
-      <td>中央値36.9 msと40.1 ms（予測なしでは38.2と38.0）</td>
+      <td>同2キー（全体ビルドが予算を超えるテンプレートページ5ページの雑誌記事、全回ワーカー待ち）</td>
+      <td>中央値 36.9 ms と 40.1 ms（先読み無効時は 38.2 と 38.0）</td>
     </tr>
     <tr>
-      <td>ページエディターで、キーから描かれたページまで。7ページの章の真ん中の段落と5分の1のところの段落にそれぞれ60文字を入力し、行を増やす、または減らすキーは丸ごとのビルドで組んだもの（60回のうち59回と58回を先に組み、それらのキーがワーカーを待ったときは58回と57回）</td>
-      <td>中央値5.4 msと7.2 ms、95パーセンタイル15.4 msと18.4 ms（それらのキーがワーカーを待ったときは5.9と6.9、16.3と29.9）</td>
+      <td>ページエディター：7ページの章の中央と 1/5 地点の段落へ各60文字入力し、行数変化を全体ビルドで処理した場合の入力から描画完了まで（60回中 59回・58回を先読み、行数変化キーをワーカー待ちにした場合は 58回・57回）</td>
+      <td>中央値 5.4 ms と 7.2 ms、95パーセンタイル 15.4 ms と 18.4 ms（行数変化キーがワーカー待ちのときは 5.9 と 6.9、p95 16.3 と 29.9）</td>
     </tr>
     <tr>
-      <td>同じことを、テンプレートページに組んだガイドの3ページの章で（どちらの位置でも60回のうち60回を先に組み、それらのキーが待ったときは57回）</td>
-      <td>中央値7.2 msと6.0 ms、95パーセンタイル19.9 msと18.5 ms（それらのキーが待ったときは7.2と7.6、21.0と20.6）</td>
+      <td>同テスト（テンプレートページを用いたガイドの3ページの章、両位置とも 60回中 60回先読み、ワーカー待ち指定時は 57回）</td>
+      <td>中央値 7.2 ms と 6.0 ms、95パーセンタイル 19.9 ms と 18.5 ms（ワーカー待ちのときは 7.2 と 7.6、p95 21.0 と 20.6）</td>
     </tr>
     <tr>
-      <td>ページエディターで、キーを押してからその文字を表示するフレームまで。27ページの章で、先に組んだキー（200回のうち194回）</td>
-      <td>中央値8.3 ms、95パーセンタイル15.9 ms</td>
+      <td>ページエディター：キー押下から該当文字の描画フレームまで（27ページの章・先読みしたキー、200回中 194回）</td>
+      <td>中央値 8.3 ms、95パーセンタイル 15.9 ms</td>
     </tr>
     <tr>
-      <td>同じことを、ワーカーを待ったキーで（200回のうち6回）</td>
-      <td>中央値32.4 ms、95パーセンタイル59.8 ms</td>
+      <td>同実行でワーカーを待ったキー（200回中 6回）</td>
+      <td>中央値 32.4 ms、95パーセンタイル 59.8 ms</td>
     </tr>
     <tr>
-      <td>同じことを、<code>ahead: false</code>にしたすべてのキーで</td>
-      <td>中央値22.5 ms、95パーセンタイル37.9 ms</td>
+      <td>同実行を <code>ahead: false</code> で実行（全 200キー）</td>
+      <td>中央値 22.5 ms、95パーセンタイル 37.9 ms</td>
     </tr>
     <tr>
-      <td>ページエディターで、キーを押してからその文字を表示するフレームまで。テンプレートページ5ページの記事で（どのキーもワーカーを待ちます）</td>
-      <td>中央値27.9 ms、95パーセンタイル41.6 ms</td>
+      <td>ページエディター：キー押下から該当文字の描画フレームまで（テンプレートページ5ページの雑誌記事・全キーがワーカー待ち）</td>
+      <td>中央値 27.9 ms、95パーセンタイル 41.6 ms</td>
     </tr>
   </tbody>
 </table>
 
-最後の4行は、60 Hzの画面で、実際のキーイベントを使って毎秒15文字の速さで200文字を打ったものです。失われた文字はなく、キャレットが最後に打った文字から離れて見えたフレームもありませんでした。
+最後の4行は、60 Hz ディスプレイ上で実際のキーイベントを使い、毎秒15文字のペースで 200 文字を連続入力した計測結果です。取りこぼされた文字はゼロで、キャレットが入力済みの末尾文字から離れて見えたフレームも一度もありませんでした。
 
-章は、ショーケースの本とガイドの章です。27ページの章は英語版の『紅楼夢』（*Dream of the Red Chamber*）の1章、4ページと6ページの章は『Señales 2020』のスペイン語版の章、5ページの章はガイドの最初の章、7ページの章はガイドの行の組版についての章、3ページの章はガイドのテンプレートページについての章です（39ページの章は、そのテキストを5回繰り返したものです）。テンプレートページは、レシピ集の雑誌の特集記事を枠に流し込んだものです。`packages/postext-viewer`で`node e2e/keys.mjs`を実行すると、キー入力の計測をやり直せます。
+計測に用いた章は、Postext のショーケース書籍とガイドの実際の章です。27ページの章は英語版『紅楼夢』（*Dream of the Red Chamber*）の1章、4ページと6ページの章はスペイン語版『Señales 2020』の章、5ページの章はガイドの冒頭章、7ページの章は行組版についての章、3ページの章はテンプレートページの章（39ページの章はそのテキストを5回繰り返したもの）、そして5ページのテンプレート記事はレシピ集の雑誌特集レイアウトです。手元の環境で再計測するには、`packages/postext-viewer` ディレクトリで `node e2e/keys.mjs` を実行してください。
 
-編集を自分で適用するホストでは、キーを押してからその文字が出るまでに、章のレイアウトが1回入ります。普通の長さの章なら60 Hzで1、2フレーム、とても長い章ではそれ以上です。ページエディターは、先に組むキーについてこの時間を縮めます（[先に組む](#先に組む)）。ページのスレッドでの丸ごとのビルドにかかる時間はワーカーのビルドとほぼ同じで、ワーカーへの行き来が省けます。どちらの場合も、本全体ではなく書いている章を組み、ワーカーのビルドには`tapesKey`を渡して、毎回前回のビルドから始められるようにしてください。
+先読みなしでワーカーを直接駆動すると、1打鍵あたり章全体のレイアウトが1回走るため、通常の長さの章で 60 Hz の1〜2フレーム、長い章ではそれ以上の時間がかかります。ページエディターは[先に組む](#先に組む)によってこれを1フレーム未満に抑え、メインスレッドでの全体ビルド時でもワーカーとのデータ往復を省けます。いずれの構成でも、本全体ではなく編集中の1章だけを組み、ワーカービルドには `tapesKey` を渡して前回のチェックポイントから再開できるようにしてください。
 
-長い章でEnterや2つの段落をつなぐキーを押したあと、ワーカーはその章を、キーの前のページから、前と同じに組み上がる最初のページまでレイアウトし、その先のページは前のレイアウトから受け継ぎます。27ページの章では、この2つのキーは章の5分の1の位置で21.3 ms、半分の位置で31.8 ms、5分の4の位置で22.5 msで描画されます。
+長い章で Enter や段落結合を押した際、ワーカーは編集箇所の直前ページから組版を再開し、出力が前回と一致する最初のページに到達した時点で打ち切って、それ以降のページは前回の結果をそのまま再利用します。27ページの章では、これら2つのキーは章の 1/5 地点で 21.3 ms、中央で 31.8 ms、4/5 地点で 22.5 ms で描画が完了します。
 
-ワーカーを待つキーがどれだけ待つかは、ウェブページがほかに何をしているかで決まります。`requestAnimationFrame`のループや動いているCSSアニメーションのように、ページが画面の更新のたびにフレームを要求していると、Chromeはキーのあと、次のフレームが終わるまでワーカーの応答を保留します。レイアウトは1フレーム遅れて描かれ、表では7 msに対して28 msです。人が書いているあいだは、ウェブページを動かさないでください。ビューアーのキャレットがタイマーで点滅するのはこのためで、描かれていないあいだは`pv-off`クラスが付きます。`change`イベントの中でウェブページ自身のDOMに書き込むことも、フレームの一部を使います（[保存](#保存)）。
+**入力中は周囲のページを静止させる** — ワーカーの処理を待つキーにおいて、`requestAnimationFrame` のループや連続する CSS アニメーションなどでウェブページが毎フレーム更新を要求していると、Chrome は次の描画フレームが完了するまでワーカー応答の受け渡しを保留します。それだけで表の 7 ms が 28 ms へと丸1フレーム分遅れます。ビューアーのキャレット点滅に CSS アニメーションではなくタイマー（`pv-off` クラスの切り替え）を用いているのも、そして `change` イベント内で DOM を書き換えないよう推奨しているのも（[保存](#保存)）、まさにこの理由からです。
 
-これらの数値をもとに、アプリケーション全体として何を見込んでおくべきかは、[本番運用](/ja/docs/integration-production#パフォーマンス)にあります。
+これらの実測値をもとにアプリケーション全体の応答時間を見積もる方法は、[本番運用](/ja/docs/integration-production#パフォーマンス)で解説しています。
 
 ## レシピ集では
 
-- [ページの上に書く](/ja/cookbook/writing-on-the-page)：ホストのツールバーを付けたページエディター。
-- [1ページに二つのキャレット](/ja/cookbook/two-carets-on-one-page)：もう一人の書き手のキャレットを、`setMarkdown(next, { history: 'keep' })`を使って、すべての編集を通して運ぶ。
-- [ページでの編集を自分のモデルへ](/ja/cookbook/edits-into-your-own-model)：ページエディターを使わずに、ビューアーの編集をホストのモデルに適用する。
+- [ページの上に書く](/ja/cookbook/writing-on-the-page) — ホスト独自の書式ツールバーを備えたページエディターの実装例。
+- [1ページに二つのキャレット](/ja/cookbook/two-carets-on-one-page) — `setMarkdown(next, { history: 'keep' })` を使い、共同編集者のキャレットをすべての編集に追従させる方法。
+- [ページでの編集を自分のモデルへ](/ja/cookbook/edits-into-your-own-model) — `createPageEditor` を使わずに、ビューアーの編集イベントをホスト独自の文書モデルへ適用する方法。

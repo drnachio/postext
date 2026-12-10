@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Sandbox：エージェント、埋め込み、プリセット',
   sidebarTitle: 'エージェント、埋め込み、プリセット',
-  description: 'AIエージェント向けのWebMCPツール、自分のアプリに組み込むPostextSandboxコンポーネント（propsとCSS）、そしてプリセットバンドルの形式',
+  description: 'ブラウザー上で動作するAIエージェント向けのWebMCPツール、Reactアプリに組み込むPostextSandboxコンポーネント（Props・CSS変数）、およびプリセットバンドルの形式を解説します。',
   lang: 'ja',
   lastUpdated: '2026-11-12',
   readingTime: '13分',
   order: 49,
   parent: 'sandbox',
-  plainSummary: "このページは、Webサイトを作る人や、AIアシスタントを使う人向けです。ブラウザーで動くアシスタントは、用意されたツールを通してSandboxの本を読み、変更できます。Sandboxを1つのコンポーネントとして自分のWebサイトに入れることもでき、このページではその設定項目と必要なスタイルを挙げます。最後の節では、Sandboxで開ける見本の本のファイル構成を説明します。",
+  plainSummary: "このページは、SandboxをWebアプリに組み込みたい開発者や、AIアシスタントと連携させたいチーム向けのガイドです。ブラウザー上で動作するAIエージェントは、標準搭載のWebMCPツールを通じて本の内容を読み取り、設定や文章を直接編集できます。また、PostextSandboxは単一のReactコンポーネントとして提供されており、少数のCSS変数を定義するだけでご自身のサイトに組み込めます。巻末の付録では、見本の本や書き出したファイルで使われるプリセットバンドルのフォルダー構成とマニフェスト形式をまとめています。",
 };
 
 # Sandbox：エージェント、埋め込み、プリセット
@@ -17,26 +17,26 @@ export const metadata = {
 
 ## エージェント：WebMCP
 
-Sandboxは、[WebMCP](https://webmachinelearning.github.io/webmcp/)（`document.modelContext`）を通じて、ブラウザーで動くエージェントに専用のツールを渡します。アシスタントは画面をクリックしてたどる代わりに、本そのものを直接扱えます。設定は要りません。Sandboxが画面にある間はツールが登録されており、このサイトのほかのページもそれぞれいくつかのツールを登録します（ドキュメントとレシピ集の検索、ページをMarkdownとして読む、レシピをSandboxで開く、言語とテーマの切り替え）。
+ブラウザー上で動作するAIエージェントは、[WebMCP](https://webmachinelearning.github.io/webmcp/)（`document.modelContext`）を通じて、画面のボタンを順番にクリックしたりDOMを解析したりすることなく、開いている本を直接操作できます。特別な初期設定は不要です。Sandboxが画面に表示されている間は専用ツールが自動で登録され、このサイトの各ページでもサイト全体のツール（ドキュメントやレシピ集の検索、任意のページのMarkdown取得、レシピのSandbox起動、言語やテーマの切り替え）が利用できます。
 
-ツールは、デザイナーが目で確かめながら繰り返す手順、つまり「変える、ページを見る、また変える」のために作られています。
+用意されているツール群は、組版デザイナーが画面を見ながら手を動かす作業サイクル——「設定や原稿を調整し、組み上がったページを確かめ、さらに詰める」——にそのまま対応しています。
 
-- **見る** — `sandbox_get_state`, `sandbox_render_page`, `sandbox_inspect_pages`, `sandbox_inspect_point`, `sandbox_inspect_comic`, `sandbox_get_warnings`：本とその章、ページの範囲、そして画面で起きていること（選択範囲、通知、回答待ちの確認）。任意のページを指定した幅のJPEG、PNG、WebPにしたもの、または細部を見るための切り抜き（求めれば印刷プレビュー付き）。同じページのデータ（ブロックと行、各段がどこまで埋まっているか、どの行がゆるいか、どの行が分割された語で終わっているか）。ページ上の1点にあるもの（ソースの行、リンクとその行き先、表のセル）。漫画のページのコマと吹き出し。そして、画面にどの章とどのビューアーが出ていても、任意の章または本全体について検査が見つけたもの。
-- **変える** — `sandbox_set_config`, `sandbox_get_config`, `sandbox_find_setting`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template`, `sandbox_edit_text`, `sandbox_write_text`, `sandbox_read_text`, `sandbox_search_text`, `sandbox_replace_text`, `sandbox_select_text`, `sandbox_undo_text`, `sandbox_manage_chapters`, `sandbox_save_resource`, `sandbox_save_font`, `sandbox_edit_comic`, `sandbox_import_word`, `sandbox_apply_word_edits`：パスで指定する任意の設定（`bodyText.fontSize`、`page.margins.top`、`headings.levels[level=2].fontSize`、`header.elements[id=titleOdd].italic`）、完全一致の検索と置換による本文の編集（取り消しもできます）、章、画像、SVGの図、動画、書式つきの表、フォント、漫画のコマと吹き出し、スタイルを対応づけて読み込むWord文書。変更すると、各値の変更前と変更後、それぞれの章が何ページになったかが返ります。設定については、エンジンが実際に使う値と、それに連動して変わったほかの設定も返ります。エンジンが扱えない値は受け付けられず、何も変わりません。複数の言語で書かれた本では、`scope`で、設定をすべての言語の共通設定で読み書きするか、画面に出ている版だけで読み書きするかを指定します。
-- **表示する** — `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`：ビューアーのタブ、サイドパネル、章か本全体か、拡大率、合わせ方と見開き、読者側の文字サイズ、印刷プレビュー、ページに描くガイド、Folioの拡大鏡、そして画面に出ているページ（ページ番号、本文の一節、アンカー、EPUBの目次の項目で指定）。PDFやEPUBの再生成、印刷、ページ上の動画の再生。
-- **保存する** — `sandbox_list_books`, `sandbox_open_book`, `sandbox_save_book`, `sandbox_import_book`, `sandbox_import_chapters`, `sandbox_import_idml`, `sandbox_export`, `sandbox_word_templates`, `sandbox_answer`：サンプルと自分のプロジェクトとその表紙、`.postext`ファイルの読み込み、InDesign文書（IDML）から新しい本への読み込み、開いている本（または開いていない本）のPDF、EPUB、HTML、`.postext`、Word、IDML、Markdown、設定のJSONへの書き出し、Word読み込みのテンプレート、そしてSandboxからの確認への回答。
-- **デザイン** — `sandbox_list_designs`、`sandbox_save_design`、`sandbox_try_design`、`sandbox_end_design_trial`、`sandbox_apply_design`、`sandbox_import_design`、`sandbox_export_design`、`sandbox_delete_design`：デザインパネルのギャラリー、デザインの保存、試用と保持・破棄、即時または章スタイルとしての適用、デザインファイルの読み書き。
+- **見る** — `sandbox_get_state`, `sandbox_render_page`, `sandbox_inspect_pages`, `sandbox_inspect_point`, `sandbox_inspect_comic`, `sandbox_get_warnings`：本の章構成、ページ範囲、現在のUI状態（選択範囲、通知、確認ダイアログの待ち状態など）を取得します。任意のページ全体や拡大切り抜きを指定幅のJPEG、PNG、WebP画像として書き出せるほか（印刷プレビューの有効化も可）、ページ内のブロックや行の構造、各段の充足率、緩い行やハイフネーションで折り返された行などの組版情報を読み取れます。また、ページ上の特定座標にある要素（ソース行、リンク先、表のセル）の照会や、漫画ページのコマと吹き出しの検査、さらに現在表示中の章やビューアーを問わず、任意の章または本全体の検査警告の取得も行えます。
+- **変える** — `sandbox_set_config`, `sandbox_get_config`, `sandbox_find_setting`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template`, `sandbox_edit_text`, `sandbox_write_text`, `sandbox_read_text`, `sandbox_search_text`, `sandbox_replace_text`, `sandbox_select_text`, `sandbox_undo_text`, `sandbox_manage_chapters`, `sandbox_save_resource`, `sandbox_save_font`, `sandbox_edit_comic`, `sandbox_import_word`, `sandbox_apply_word_edits`：パス指定による設定の読み書き（`bodyText.fontSize`、`page.margins.top`、`headings.levels[level=2].fontSize`、`header.elements[id=titleOdd].italic`など）、完全一致の検索・置換による本文の編集（取り消し対応）、章の管理、画像・SVG図版・動画・表・フォントの保存、漫画のコマと吹き出しの調整、スタイルを対応づけたWord文書の読み込みを行います。変更を行うと、変更前後の値とともに各章のページ数の変化が返されます。設定の変更ではエンジンが実際に解釈した値と連動して変わったほかの設定も返され、不正な値は本を変更せずに拒否されます。多言語の本では、`scope`によって全言語の共通設定と表示中の版専用設定のどちらを読み書きするかを選べます。
+- **表示する** — `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`：ビューアーのタブ、サイドパネル、表示範囲（章／本全体）、拡大率、フィット表示と見開き表示、リーダーの文字サイズ、印刷プレビュー、ページ上のガイド線、Folioの拡大鏡を切り替えます。ページ番号・本文の一節・アンカー・EPUB目次の項目を指定して移動したり、PDFやEPUBの再生成、印刷の実行、ページ上の動画再生を指示したりすることもできます。
+- **保存する** — `sandbox_list_books`, `sandbox_open_book`, `sandbox_save_book`, `sandbox_import_book`, `sandbox_import_chapters`, `sandbox_import_idml`, `sandbox_export`, `sandbox_word_templates`, `sandbox_answer`：見本の本とローカルプロジェクトの一覧・表紙の参照、`.postext`アーカイブやInDesign文書（IDML）の読み込みを行います。また、開いている本（あるいは保存済みの別の本）をPDF、EPUB、HTML、`.postext`、Word、IDML、Markdown、設定JSONとして書き出したり、Word読み込みテンプレートを管理したり、Sandboxの確認ダイアログに回答したりできます。
+- **デザイン** — `sandbox_list_designs`、`sandbox_save_design`、`sandbox_try_design`、`sandbox_end_design_trial`、`sandbox_apply_design`、`sandbox_import_design`、`sandbox_export_design`、`sandbox_delete_design`：デザインパネルのギャラリー参照、デザインの保存、適用前の仮プレビュー（試用）と保持・破棄、即時適用や章スタイルとしての登録、デザインファイルの読み書きを行います。
 
-本を変更するツールは組版が終わるのを待つので、次の画像はいつも新しいページのものです。ページは、画面にどのタブが出ていても、ツールのために組まれて描かれます。取り消せない操作（章、リソース、プロジェクトの削除、元の状態への復元、Word文書による本文の上書き、手元の本の置き換え）には、影響の大きい操作であることを示す印が付いています。そのため、ブラウザーは実行前に確認を求めることができます。画面で操作するときと同じく、すべてはお使いのブラウザーの中にとどまります。ツールがアクセスできるのは、Sandbox自身がアクセスできるものだけです。
+本を変更するツールは、組版処理が落ち着くまで待ってから結果を返すため、次に取得するページ画像は常に最新の状態を反映します（別のビューアータブが開いていても、裏側で正しく組まれて描画されます）。なお、章・リソース・プロジェクトの削除、初期状態への復元、Word文書による本文の上書き、手元の本の置き換えなど取り消せない操作には、影響が大きい操作であることを示すフラグが付いており、実行前にブラウザーが確認を求めます。すべての処理はお使いのブラウザー内で完結するため、エージェントがSandboxの権限を超えた情報に触れることはありません。
 
-WebMCPは草案の段階です。Chromeではオリジントライアルとして、また`chrome://flags/#enable-webmcp-testing`で使えます。WebMCPのないブラウザーでは、同じツールが`window.postextWebMcp`にあり（`listTools()`、`executeTool(name, args)`）、ページ内でスクリプトを実行できるエージェントが使えます。Sandboxを埋め込むときは、`webmcp={false}`でツールを登録しないようにできます（[Props](#props)を参照）。
+WebMCPはまだ策定中の仕様であり、Chromeではオリジントライアルおよび`chrome://flags/#enable-webmcp-testing`で提供されています。WebMCPに未対応のブラウザーでも、ページ内でスクリプトを実行できるエージェント向けに`window.postextWebMcp`（`listTools()`、`executeTool(name, args)`）として同じツール一式を公開しています。ご自身のアプリにSandboxを組み込む際、ツール登録を無効にしたい場合は`webmcp={false}`を指定してください（[Props](#props)を参照）。
 
-[WebMCP](/ja/docs/webmcp)のページでは、エージェントに頼めることと各ツールの呼び出し方を例とともに説明しています。
+具体的な依頼例や各ツールの呼び出し方は、[WebMCP](/ja/docs/webmcp)のページで解説しています。
 
 
 ## 単体での利用
 
-Sandboxは`postext-sandbox`というReactパッケージで、postextのリポジトリにあり、npmには公開されていません。同じpnpmワークスペースのReactアプリケーションは、Webサイト（`apps/web`）と同じく`"postext-sandbox": "workspace:*"`で依存します。ピア依存はReactとReact DOM（18以降）、そして`postext`です。
+Sandboxは`postext-sandbox`というReactパッケージとして提供されています。npmには公開されていないため、postextリポジトリ内の同一pnpmワークスペースにあるReactアプリケーション（Webサイトの`apps/web`など）から`"postext-sandbox": "workspace:*"`として参照します。ピア依存関係はReact 18以降、React DOM 18以降、および`postext`です。
 
 ```bash
 pnpm add postext-sandbox@workspace:* postext@workspace:*
@@ -71,117 +71,117 @@ function App() {
     <tr>
       <td><code>initialMarkdown</code></td>
       <td><code>string</code></td>
-      <td>最初に表示するMarkdownの内容</td>
+      <td>初期表示するMarkdownの本文</td>
     </tr>
     <tr>
       <td><code>initialConfig</code></td>
       <td><code>PostextConfig</code></td>
-      <td>最初に使うレイアウトの設定</td>
+      <td>初期レイアウトに適用する設定</td>
     </tr>
     <tr>
       <td><code>className</code></td>
       <td><code>string</code></td>
-      <td>ルートコンテナーのCSSクラス</td>
+      <td>ルートコンテナーに付与するCSSクラス</td>
     </tr>
     <tr>
       <td><code>labels</code></td>
       <td><code>Partial&lt;SandboxLabels&gt;</code></td>
-      <td>UIラベルの置き換え。組み込みの英語の既定値の上にマージされます。別の言語で組み込むときは、翻訳したラベルを<code>locale</code>と一緒に渡します</td>
+      <td>UIラベルの上書き。組み込みの英語ラベルを基準にマージされます。別言語で組み込む場合は、翻訳済みラベルを<code>locale</code>と併せて渡してください</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
-      <td>UIの言語（既定は<code>'en'</code>）。ローカライズされた既定のリソースタイプと例のリソースを選び（1つの言語のプリセットやファイルには、その言語のリソースタイプが使われます）、設定で指定がない場合にプレビューが使うハイフネーションの言語を決めます</td>
+      <td>UIの表示言語（既定値は<code>'en'</code>）。既定のリソースタイプ名や見本リソースをこの言語に合わせるほか（単一言語のプリセットやファイルはその言語のリソースタイプを保持します）、設定に指定がない場合のプレビュー用ハイフネーション言語としても使われます</td>
     </tr>
     <tr>
       <td><code>presetSources</code></td>
       <td><code>&#123; url: string; private?: boolean &#125;[]</code></td>
-      <td>リモートのプリセットの配信元。組み込みのプリセットの後に順に試します。各<code>url</code>は<code>index.json</code>を配信するベースURLです（<a href="#プリセットバンドルの形式">プリセットバンドルの形式</a>を参照）。<code>private: true</code>はその配信元のプリセットに非公開のタグを付け、その<code>default</code>フラグを自動読み込みの対象にします。応答しない配信元からは何も追加されません</td>
+      <td>リモートのプリセット配信元。組み込みプリセットのあとに配列の順で取得します。各<code>url</code>には<code>index.json</code>を配信するベースURLを指定します（<a href="#プリセットバンドルの形式">プリセットバンドルの形式</a>を参照）。<code>private: true</code>を付けると、その配信元のプリセットに「非公開」タグが付き、<code>default</code>フラグによる初回自動読み込みの対象になります。応答しない配信元はエラーにせずスキップされます</td>
     </tr>
     <tr>
       <td><code>hashBundles</code></td>
       <td><code>Record&lt;string, (id: string, lang: string | null) =&gt; string | string[] | null&gt;</code></td>
-      <td>ホスト独自のフラグメントのキーでリンクする本。<code>&#123; recipe: (slug, lang) =&gt; `/cookbook/$&#123;slug&#125;/$&#123;lang&#125;/$&#123;slug&#125;.postext` &#125;</code>とすると、<code>#recipe=&lt;slug&gt;&amp;lang=es</code>でそのバンドルが開きます。ページと同じオリジンにある<code>.postext</code>ファイルのURL、順に試す複数のURL（最初に応答したものが使われます）、またはホストが配信しないidには<code>null</code>を返します。初回はファイルを、リンクを記録したプロジェクト（<code>recipe:&lt;slug&gt;:&lt;lang&gt;</code>）として読み込みます。2回目以降は、そのプロジェクトを編集内容ごと開くか、現在配信されているファイルで置き換えるかを確認します。その後、フラグメントは<code>#project=&lt;id&gt;</code>に書き換えられます</td>
+      <td>ホスト独自のURLフラグメントから本を開くためのマッピングです。たとえば<code>&#123; recipe: (slug, lang) =&gt; `/cookbook/$&#123;slug&#125;/$&#123;lang&#125;/$&#123;slug&#125;.postext` &#125;</code>と定義すると、<code>#recipe=&lt;slug&gt;&amp;lang=es</code>で該当バンドルが開きます。同一オリジンの<code>.postext</code>ファイルURL、順に試すフォールバックURLの配列（最初に応答したものを採用）、または未対応のidに対して<code>null</code>を返します。初回はリンク先を記録したローカルプロジェクト（<code>recipe:&lt;slug&gt;:&lt;lang&gt;</code>）として読み込み、2回目以降は手元の編集版を開くか最新の配信ファイルで置き換えるかを確認したうえで、フラグメントを<code>#project=&lt;id&gt;</code>に書き換えます</td>
     </tr>
     <tr>
       <td><code>hashBundleEditions</code></td>
       <td><code>Record&lt;string, (id: string) =&gt; string[] | null | Promise&lt;string[] | null&gt;&gt;</code></td>
-      <td>リンクする本の種類ごとに、その本が公開されている言語です。キーは<code>hashBundles</code>と同じで、各言語は、同じリンクに<code>lang=</code>を付けて開けるバンドルです。そうしたリンクで開いた本は、Canvasの版のレールと<strong>並べて比較</strong>にそれらの言語を並べ、切り替えるとそのリンクをその言語で開きます。このWebサイトは、レシピ集のレシピをキャプチャーした言語を返します。言語がわからないときは<code>null</code>です（postext 1.44以降）</td>
+      <td><code>hashBundles</code>で開く本の種類ごとに、公開されている言語一覧を返します。キーは<code>hashBundles</code>と対応し、各言語は同じリンクに<code>lang=</code>を付けたバンドルに結び付きます。このリンクから開いた本では、Canvasの版のレールや<strong>並べて比較</strong>にそれらの言語が並び、選択すると該当言語のリンクへ切り替わります。このサイトでは、レシピ集の各レシピが対応する言語を返すために使っています。言語一覧が不明な場合は<code>null</code>を返します（postext 1.44以降）</td>
     </tr>
     <tr>
       <td><code>outputProfileBaseUrl</code></td>
       <td><code>string</code></td>
-      <td>印刷の出力プロファイルを<code>&lt;base&gt;/&lt;id&gt;.icc</code>として取得する場所です（<code>postext</code>パッケージの<code>icc/</code>フォルダーのファイル）。既定はnpmのCDNにあるコピー、<code>https://cdn.jsdelivr.net/npm/postext/icc/</code>です。このWebサイトは自前のものを<code>/icc/</code>から配信しています</td>
+      <td>印刷用のICC出力プロファイルを<code>&lt;base&gt;/&lt;id&gt;.icc</code>として取得するベースURLです（<code>postext</code>パッケージ内の<code>icc/</code>フォルダーに対応）。既定値はnpmのCDN（<code>https://cdn.jsdelivr.net/npm/postext/icc/</code>）で、このサイトでは自前の<code>/icc/</code>から配信しています</td>
     </tr>
     <tr>
       <td><code>designUrls</code></td>
       <td><code>readonly string[]</code></td>
-      <td>デザインパネルの<strong>デザイン</strong>ギャラリーに付属させるデザインファイル。<code>.postext</code>デザインファイルの同一オリジンのURLで、読み込んだデザインと同じように読みます。ウェブサイトは<code>public/designs/</code>に書き出した4つを渡します。省略すると、ギャラリーには保存したデザインとサンプルの本のデザインだけが並びます</td>
+      <td>デザインパネルの<strong>デザイン</strong>ギャラリーに同梱するデザインファイルの配列。同一オリジンの<code>.postext</code>デザインファイルURLを指定すると、手動で読み込んだデザインと同じように取り込まれます。このサイトでは<code>public/designs/</code>配下の4種類を渡しています。省略すると、保存済みのデザインとサンプル本由来のデザインだけが表示されます</td>
     </tr>
     <tr>
       <td><code>onConfigChange</code></td>
       <td><code>(config) =&gt; void</code></td>
-      <td>設定が変わったときのコールバック</td>
+      <td>レイアウト設定が変更されたときに呼ばれるコールバック</td>
     </tr>
     <tr>
       <td><code>onMarkdownChange</code></td>
       <td><code>(markdown) =&gt; void</code></td>
-      <td>Markdownが変わったときのコールバック</td>
+      <td>Markdownの本文が変更されたときに呼ばれるコールバック</td>
     </tr>
     <tr>
       <td><code>webmcp</code></td>
       <td><code>boolean</code></td>
-      <td>マウントされている間、ブラウザーのエージェント向けにSandboxの<a href="#エージェントwebmcp">WebMCPツール</a>を登録します。既定値は<code>true</code></td>
+      <td>コンポーネントのマウント中、ブラウザー上のエージェント向けに<a href="#エージェントwebmcp">WebMCPツール</a>を登録するかどうか。既定値は<code>true</code></td>
     </tr>
     <tr>
       <td><code>themeToggle</code></td>
       <td><code>ReactNode</code></td>
-      <td>テーマ切り替えのカスタムコンポーネント。アクティビティバーの下端に配置されます</td>
+      <td>テーマ切り替え用のカスタムコンポーネント。アクティビティバーの下端に配置されます</td>
     </tr>
     <tr>
       <td><code>languageSwitcher</code></td>
       <td><code>ReactNode</code></td>
-      <td>言語切り替えのカスタムコンポーネント。アクティビティバーの下端に配置されます</td>
+      <td>言語切り替え用のカスタムコンポーネント。アクティビティバーの下端に配置されます</td>
     </tr>
     <tr>
       <td><code>homeUrl</code></td>
       <td><code>string</code></td>
-      <td>設定すると、アクティビティバーの上端にこのURLを指すホームのロゴリンクを表示します</td>
+      <td>指定すると、アクティビティバー上端にこのURLへ遷移する既定のホームロゴリンクを表示します</td>
     </tr>
     <tr>
       <td><code>homeLink</code></td>
       <td><code>ReactNode</code></td>
-      <td>ホームの位置に置くカスタムノード。既定のロゴリンクを置き換えます（<code>homeUrl</code>より優先されます）</td>
+      <td>ホーム枠に配置するカスタム要素。既定のロゴリンクを置き換えます（<code>homeUrl</code>より優先）</td>
     </tr>
   </tbody>
 </table>
 
 ### CSSの要件
 
-このパッケージは、CSSカスタムプロパティを参照するTailwind CSSのユーティリティクラスを使います。ホストアプリケーションは次の変数を用意する必要があります。
+Sandboxは、セマンティックなCSSカスタムプロパティを参照するTailwind CSSのユーティリティクラスでスタイリングされており、ホストアプリのテーマに自然になじむよう設計されています。ホスト側で次の変数を定義してください。
 
-- `--background`、`--foreground`：基本色
-- `--surface`：一段浮いた面の色。`--surface-2`：ホバーした行と強調表示した選択肢（`--background`にフォールバック）
-- `--slate`：控えめなテキストの色
-- `--rule`：境界線と区切り線の色。`--rule-strong`：ホバーしたコントロールの濃い罫線（`--slate`にフォールバック）
-- `--brand`：アクセントカラー。アクティブなパネルの目印、フォーカスリング、スイッチ、選択した選択肢に使います
+- `--background`、`--foreground`：ページの基本背景色と主な文字色
+- `--surface`：一段浮き上がったパネルの背景色。`--surface-2`：ホバー中の行や強調された選択肢の背景色（`--background`にフォールバック）
+- `--slate`：補足テキストや控えめな文字の色
+- `--rule`：境界線や区切り線の色。`--rule-strong`：ホバー中コントロールの濃い罫線（`--slate`にフォールバック）
+- `--brand`：主なアクセントカラー（選択中のパネル目印、フォーカスリング、スイッチ、選択済み項目などに使用）
 - `--brand-hover`：ホバー時のアクセントカラー
-- `--brand-soft`：選択した選択肢の背後に敷く半透明のアクセントの塗り（`--surface`にフォールバック）
-- `--brand-contrast`：オンのスイッチのつまみ（`--background`にフォールバック）
-- `--destructive`：破壊的な操作とエラーの色
-- `--accent-blue`：リンクとアクセントの色
-- `--font-sans`：UIのフォントファミリー
-- `--font-mono`：等幅のフォントファミリー（コードエディター用）
-- `--font-display`、`--brand-blue`、`--brand-gilt`：アクティビティバーにある既定のロゴマークの書体と色（省略可。フォールバックはGeorgia、`#2b4acb`、`#d8a21a`）
+- `--brand-soft`：選択済み項目の背後に敷く半透明のアクセント塗り（`--surface`にフォールバック）
+- `--brand-contrast`：オン状態のスイッチつまみの色（`--background`にフォールバック）
+- `--destructive`：削除などの破壊的操作やエラー状態を示す色
+- `--accent-blue`：リンクや補助的なアクセントカラー
+- `--font-sans`：UI全体で使うフォントファミリー
+- `--font-mono`：Markdownエディターで使う等幅フォントファミリー
+- `--font-display`、`--brand-blue`、`--brand-gilt`：アクティビティバー既定ロゴの書体と色（省略可。フォールバックはGeorgia、`#2b4acb`、`#d8a21a`）
 
-このWebサイトでは、`--brand`をダークテーマで金色、ライトテーマで青にしています。以前のバージョンは`--gilt`と`--gilt-hover`を読んでいましたが、現在のSandboxはこれらを使いません。
+このサイトでは、`--brand`をダークテーマで金色、ライトテーマで青色に設定しています。旧バージョンでは`--gilt`と`--gilt-hover`を参照していましたが、現在のSandboxでは使用しません。
 
-ポップオーバー、メニュー、ツールチップは`document.body`上のポータルに描画されるため、変数はSandboxを包む要素だけでなく、`:root`（または`body`）に定義してください。ホストのTailwindのビルドは、パッケージが使うユーティリティクラスが生成されるよう、パッケージのソースを走査する必要があります（Tailwind 4では`@source "…/postext-sandbox/src/**/*.tsx"`）。
+ポップオーバー、メニュー、ツールチップは`document.body`直下のポータルに描画されるため、上記のカスタムプロパティはSandboxを囲むラッパー要素だけでなく、`:root`（または`body`）に定義してください。また、ホスト側のTailwindビルドがSandboxの使うユーティリティクラスをすべて生成できるよう、パッケージのソースを走査対象に含める必要があります（Tailwind 4なら`@source "…/postext-sandbox/src/**/*.tsx"`）。
 
 
 ## プリセットバンドルの形式
 
-付録です。プリセットの配信元は（HTTPで配信される）ディレクトリーで、そのルートにはプリセットのディレクトリーを列挙した`index.json`があります。各ディレクトリーには`preset.json`マニフェストと、それが参照するMarkdown、リソース、フォントのファイルが入ります。リポジトリーの`scripts/presets/`にあるツールはまさにこの形でバンドルのひな形を作り、Sandboxから書き出した`.postext`ファイルは、そうしたディレクトリーの1つを（`index.json`を除いて）zip圧縮したものです。
+付録として、プリセットの配信フォーマットをまとめます。プリセットの配信元はHTTPで公開される静的ディレクトリーで、ルートに各プリセットを列挙した`index.json`を置きます。個々のプリセットフォルダーには、`preset.json`マニフェストと、そこから参照されるMarkdown・リソース・フォントファイル一式が入ります。リポジトリーの`scripts/presets/`にあるツールはこの構造でバンドルのひな形を生成し、Sandboxから書き出した`.postext`ファイルは、この1フォルダー分（`index.json`を除く）をそのままZIPにまとめたものです。
 
 ```
 <presets-root>/
@@ -279,19 +279,18 @@ function App() {
 }
 ```
 
-補足：
+マニフェストと読み込み時の挙動における主なポイントは以下のとおりです。
 
-- `preset.json`の`id`は`index.json`のエントリーと一致させる必要があります。マニフェストの`description`、`locale`、`default`は、プリセットを読み込んだ時点でindexの値を上書きします。ショーケース用のフィールド`locales`、`openLocale`、`license`、`credits`、`tags`も同様です。`openLocale`は`locales`のいずれかで、リンクやクリックで言語が指定されないときに本を開く言語です（ホームページの書棚もこの言語にリンクします）。原典が読者の言語でない場合に設定します。『紅樓夢』のショーケースは`zh-Hant`を設定しているので、英語を使う読者全員に英訳が開いてしまうことはありません。設定しない場合はインターフェースの言語で決まります。選択画面では、`locales`（または`locale`）のすべての言語とライセンスがタグとして、クレジットが説明の下に表示され、行のチェックマークの列の代わりに`thumbnail`（プリセットのディレクトリーからの相対パスで指定する小さなページ画像）が表示されます。プリセットから複製した本（**自分用に複製**）は、これを表紙として引き継ぎます。`apps/web/public/presets/`にある公開ショーケースのプリセットはすべてのフィールドを使い、各テキストと画像のライセンスと出典を記した`CREDITS.md`を同梱しています。
-- `configVersion`（省略可）は、`config`と`localized`の設定がどの設定規則に基づいて書かれているかを示します。書き出すものはすべて、エンジンの`CONFIG_VERSION`（このバージョンでは21）を設定します。これがないマニフェストはpostext 1.4以前で書き出されたもので、見出しの改ページ、数式のサイズ、インラインの図の前後のアキ（本文中と囲みの中）、見出しの文字書式、ドロップキャップ、コロンの行の下の余地、囲みの分割、ダッシュと複合語のハイフンでの改行、行末不ぞろいのテキスト、見出し直下の分割、段落コンテナーの下のアキは、1.4の組み方どおりに読み込まれます（[作業内容の保存](/ja/docs/sandbox-books-saving#作業内容の保存)の「postext 1.4以前に保存された見出しの改ページ」「postext 1.5より前に保存された数式のサイズ」「postext 1.5より前に保存されたインラインの図」「postext 1.5より前に保存された囲み内のインラインの図」「postext 1.5より前に保存された見出しの文字書式とドロップキャップ」「postext 1.5より前に保存されたコロンの後のリスト」「postext 1.5より前に保存された囲みの分割」「postext 1.5より前に保存されたダッシュと行末不ぞろいのテキスト」「postext 1.5より前に保存された複合語」「postext 1.5より前に保存された見出し直下の分割」「postext 1.5より前に保存された段落コンテナー」を参照）。3〜7が記録されたもの（1.5のプレリリース）には、それより後の規則の分の固定だけが適用されます。3の場合は数式のサイズ、インラインのアキ、規則6の5つの固定、規則7の2つ、規則8の3つ、4の場合はインラインのアキと規則6、7、8の固定、5の場合は規則6、7、8の固定、6の場合は規則7と8の固定、7の場合は規則8の固定だけです。8〜20が記録されたもの（postext 1.5〜1.57で書き出したもの）には、記録された値より後の規則の固定が適用されます。その一覧は[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)にあります。また、20以下が記録されたものは`localized`の各設定をキー単位で読み、そのトップレベルのキーが共有のキーを丸ごと置き換えます。現在の規則に合わせてマニフェストを手で書く場合は21を設定します。
-- `view`（省略可）は、Sandboxがバンドルをどう開くかを指定します。`{ "canvasScope": "book" }`はCanvasで本全体を組みます（[本と章](/ja/docs/sandbox-books-saving#本と章)を参照）。省略するとCanvasは1章ずつ表示します。設定されていれば、書き出した本にも含まれます。200章を超える本は、指定にかかわらず1章ずつ開きます。
-- `start`（省略可）は、バンドルがもっと長い本の一部だけを収めているときに、本がどこから始まるかを示します。`{ "pageIndexOffset": 57, "pageNumbering": { "startAt": 58 }, "headings": { "h1": 3 } }`なら、58ページ（偶数ページ）、第4章から始まります。最初の章の`continuation`（`buildDocument`）と同じものです。Sandboxはそこから本をレイアウトし、プロジェクトとして保存するときは本と一緒に保持し、書き出すときに書き戻します。これを編集するパネルはありません。`localized`の項目には、その版専用の`start`を書けます。
-- `localized`（省略可）は、多言語バンドルの言語ごとの上書きを保持します。`{ "es": { "config": { … }, "resources": [ { "id": "fig-1", "caption": "…", "note": "…", "altText": "…" } ] } }`のように書きます。章を選んだ言語の上書きが、共有の`config`（その言語が異なる値にしたフィールドで、`configVersion` 21ではフィールド単位でマージされます。[共通設定と言語ごとの上書き](/ja/docs/configuration-bundles#共通設定と言語ごとの上書き)を参照）と`resources`（キャプション、注記、代替テキスト、表のセルをidでマージ）の上に適用されます。エントリーのない言語は共有の文言を使います。エントリーには独自の`view`を含めることもでき、その版では共有のものより優先されます。『紅樓夢』は中国語の版を本全体で開き、全体の描画がずっと遅いJolyの英訳は1章ずつ開きます（`"en": { "view": { "canvasScope": "chapter" } }`）。
-- `chapters`（バージョン2）は本の順に並べた`{ title, file }`のリスト、または言語→リストのマップです。`markdown`（バージョン1）はファイル名、または言語→ファイルのマップです。どちらの場合も、Sandboxは要求された言語に一致するエントリーを選び、その言語の章ファイルだけを読み込みます。選ぶ順序は、大文字と小文字の違いを除いてタグが完全に一致するもの、次に言語と字体が同じもの（`zh-TW`は`zh-Hans`より先に`zh-Hant`を読みます）、次に字体が異なる同じ言語（素の`zh`をキーにしたバンドルでは、`zh-TW`の読者に中国語が渡ります）、次にプリセット自身の`locale`、最後に最初のエントリーです。章の`title`が空の場合は、ファイルの最初のレベル1見出しから取ります。Sandboxはつねにバージョン2で書き出します。
-- `width` / `height`は、`svg`と`bitmap`のリソースでは省略できます。ない場合は読み込み時にファイルから読み取ります。ビットマップには`resolution`（原寸で印刷したときのppi）と`fileResolution`（ファイルに記載された解像度。設定で`layout.bitmapResolution: 'file'`を指定しているときは読み込み時に読み取ります）も指定できます。
-- `pdfFile`（svgリソースのみ）は、同じ図をベクターで収めた1ページのPDFを指します。典型的には、SVGの元になったIllustratorのオリジナルやPDF書き出しです。PDFの書き出しでは、SVGの代わりにそのページをそのまま（フォント、グラデーション、色空間を保って）埋め込みます。CanvasとHTMLのプレビューは引き続きSVGを使います。単色モードでは無視されます。単色モードの色替えの処理はSVGのマークアップにしか作用しないためです。ファイルがなくても失われるのはマスターだけで、図は残ります。リソースの詳細でSVGのソースを編集するとマスターは外れ（マスターは編集前のソースに合わせて作られたものです）、以後、PDFの書き出しは編集後のSVGに従います。マスターを戻すには、元の状態に戻します（**本**パネルの**元に戻す…**）。マスターのないSVGは、PDFバックエンドのサブセット（基本図形、パス、グループ、`use`、クリップパス、単色の塗りと線、不透明度、文書が読み込めるフォント（まずカスタムフォント、次にGoogleがホストするファミリー）で組まれた`text` / `tspan`の連なり）に収まる場合はベクターパスとして出力され、それ以外は600 dpiでラスタライズされます。
-- SVGの`text`は、どの出力でも本のフォントで描画されます。プレビューとEPUBは、SVGを表示する前に、そのテキストが指定するフェイスをSVGに埋め込みます（`<img>`からはページのフォントが見えないため）。カスタムファミリーはアップロードしたファイルを、Googleのファミリーはその文字を収めるFontsourceのファイルを埋め込みます。PDFの書き出しは、同じ埋め込みフェイスを使い、選択可能な実際のテキストとして組みます。`font-family`にはファミリー名を、**フォント**パネルに表示されるとおりに正確に書いてください。リソースのマニフェストの項目に`"inlineFonts": false`と書くと、埋め込みを無効にできます（`svg.inlineFonts`）。
-- SVGのソースエディターでは、誤って図を壊さないよう、テキストノード（色付きで表示）の中でしか入力できません。ヘッダーの鍵ボタンを押すと、座標、色、構造を含むソース全体を編集できるようになり、再びロックするとテキストノードを探し直します。
-- `table.model`はPostextの`TableModel`です。`rows`はセル（`content`と、省略可能な`colSpan`、`rowSpan`、`isHeader`、`align`、`verticalAlign`）を行ごとに並べた配列、`headerRowCount`は先頭のヘッダー行の数、`columnWidths`は列の相対的な幅の比を表す省略可能な配列です。`table.styleId`では、設定の`tableStyles`のいずれかを指定できます（省略可）。
-- フォントファイルは、プリセットのidとファイルパスから導いたidでIndexedDBに保存され、プリセットを適用したときにそのファミリーが`config.customFonts`に追加されます。`index.json`がない場合や形式が正しくない場合は、エラーにはならず、プリセットがないものとして扱われます。
-- バンドルで再配布できないファミリーは、`"redistributable": false`と空の`variants`を付けて記載します。`"fallback"`に幅の近いオープンなファミリーの名前を加えると、Sandbox、コマンドライン、エンジンのホストは、このファミリーのフェイスをそのファミリーで組みます（postext 1.42以降）。指定しない場合、本は既定のフォントで組まれ、改行位置も変わります。
-- `<preset-dir>/fingerprint.json`は省略可能で、開発用のルートでは**仮想**のファイルです。そのファイルがない場合、`GET`は`{ "fingerprint": "<sha1 hex>", "files": <n> }`を`Cache-Control: no-store`付きで返します。値はディレクトリーのファイルのメタデータ（4階層までのすべてのファイルの相対パス、更新日時、サイズ。ドットファイルと`node_modules`は除外）から計算し、ファイルの内容は使いません。Sandboxはこれをポーリングしてバンドルの編集を追跡します（[「本」パネル](/ja/docs/sandbox#本パネル)を参照）。静的ホストは、同じ形の実際の`fingerprint.json`を配信することも、まったく配信しないこともできます。配信しない場合、そのプリセットは追跡されません。
+- **識別情報とショーケース用メタデータ**：`preset.json`の`id`は`index.json`のエントリーと一致させる必要があります。プリセットを読み込むと、`description`、`locale`、`default`、およびショーケース用フィールド（`locales`、`openLocale`、`license`、`credits`、`tags`）は`preset.json`側の値が`index.json`の定義を上書きします。原典の言語が読者のUI言語と異なる場合は、`openLocale`（`locales`に含まれる言語コード）を指定してください。たとえば『紅樓夢』のショーケースでは`openLocale: "zh-Hant"`を指定しているため、英語UIの読者も英訳ではなく中国語の原典から開きます（トップページの書棚も同じ仕様に従います）。省略するとUI言語に一致する版が開きます。本の選択画面では、`locales`（または`locale`）と`license`がタグとして、また`credits`が説明の下に表示され、チェックマーク列の代わりに`thumbnail`（プリセットディレクトリーからの相対パス）が表示されます。**自分用に複製**で複製した本は、この画像を表紙として引き継ぎます。なお、`apps/web/public/presets/`配下の公開ショーケースはこれらすべてのフィールドを活用しており、出典とライセンスを明記した`CREDITS.md`を同梱しています。
+- **設定バージョン（`configVersion`）**：`config`および`localized`の上書きがどのバージョンの設定規則に沿って書かれているかを示す任意フィールドです。書き出し時には常にエンジンの`CONFIG_VERSION`（このリリースでは`21`）が記録されるため、現行の規則に沿ってマニフェストを手書きする場合も`21`を指定してください。このフィールドがないマニフェストはpostext 1.4以前で書き出されたものとして扱われ、既存の組版結果が崩れないよう、当時の挙動（見出しの改ページ、数式サイズ、本文・囲み内のインライン図版のアキ、見出しの文字書式、ドロップキャップ、コロン行の下の余地、囲みの分割、ダッシュや複合語ハイフンでの改行、行末不ぞろいの折り返し、見出し直下の分割、段落コンテナー下の余白）がそのまま維持されます（[作業内容の保存](/ja/docs/sandbox-books-saving#作業内容の保存)の「postext 1.4以前に保存された見出しの改ページ」「postext 1.5より前に保存された数式のサイズ」「postext 1.5より前に保存されたインラインの図」「postext 1.5より前に保存された囲み内のインラインの図」「postext 1.5より前に保存された見出しの文字書式とドロップキャップ」「postext 1.5より前に保存されたコロンの後のリスト」「postext 1.5より前に保存された囲みの分割」「postext 1.5より前に保存されたダッシュと行末不ぞろいのテキスト」「postext 1.5より前に保存された複合語」「postext 1.5より前に保存された見出し直下の分割」「postext 1.5より前に保存された段落コンテナー」を参照）。また、1.5のプレリリースにあたる`3`〜`7`にはそれぞれ後に追加された固定ルールのみが適用されます（`3`は数式サイズ・インラインのアキ・規則6〜8の固定、`4`はインラインのアキと規則6〜8、`5`は規則6〜8、`6`は規則7〜8、`7`は規則8のみ）。`8`〜`20`（postext 1.5〜1.57）には記録値より後に導入された固定ルールが適用されます（一覧は[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）。なお、`20`以下では`localized`がフィールド単位ではなくトップレベルのキー単位で共有設定を丸ごと置き換えます。
+- **初期表示（`view`）**：バンドルを開いたときの初期ビューを指定する任意フィールドです。`{ "canvasScope": "book" }`を指定すると、Canvasで本全体を連続して組みます（[本と章](/ja/docs/sandbox-books-saving#本と章)を参照）。省略時は1章ずつの表示になります。この設定は書き出し時にも引き継がれますが、200章を超える本は指定にかかわらず1章ずつ開きます。
+- **分冊・途中巻からの開始（`start`）**：より大きな本の一部だけを切り出したバンドルで、開始位置を指定する任意フィールドです。たとえば`{ "pageIndexOffset": 57, "pageNumbering": { "startAt": 58 }, "headings": { "h1": 3 } }`なら、58ページ（偶数ページ）・第4章から始まります。これは`buildDocument`における最初の章の`continuation`に相当し、Sandboxはそのオフセットから組版してプロジェクト保存・書き出し時にも保持します（UIから直接編集するパネルはありません）。`localized`内の各版に専用の`start`を持たせることもできます。
+- **言語ごとの上書き（`localized`）**：多言語バンドルにおいて各言語固有の調整を記述します（例：`{ "es": { "config": { … }, "resources": [ { "id": "fig-1", "caption": "…", "note": "…", "altText": "…" } ] } }`）。章を読み込む際、選ばれた言語の`config`が共有`config`に上書きされ（`configVersion` 21ではフィールド単位でマージされます。[共通設定と言語ごとの上書き](/ja/docs/configuration-bundles#共通設定と言語ごとの上書き)を参照）、`resources`は`id`をキーにしてキャプション・注記・代替テキスト・表のセルをマージします。該当言語の記述がなければ共有の文言が使われます。また、版ごとに独自の`view`を持たせて共有設定より優先させることもでき、たとえば『紅樓夢』では中国語版を本全体で開きつつ、全体描画が重いJolyの英訳版だけを1章ずつ開くよう設定しています（`"en": { "view": { "canvasScope": "chapter" } }`）。
+- **章の一覧（`chapters`と`markdown`）**：バージョン2では`chapters`に`{ title, file }`の配列または「言語→配列」のマップを指定します。単一ファイル（または「言語→ファイル」のマップ）を`markdown`で指定するバージョン1形式も引き続き読み込めますが、Sandboxからの書き出しは常にバージョン2になります。言語選択では、まず大文字・小文字を区別しない完全一致、次いで同一言語・同一字体（`zh-TW`は`zh-Hans`より`zh-Hant`を優先）、同一言語・別字体（`zh`のみをキーとするバンドルでは`zh-TW`にも中国語が選ばれます）、プリセット自身の`locale`、最後に先頭エントリーの順で探索し、選ばれた版の章ファイルだけを読み込みます。章の`title`が空の場合は、ファイルの先頭のレベル1見出しから補われます。
+- **リソースの寸法と解像度**：`svg`と`bitmap`の`width`および`height`は省略でき、省略時は読み込み時にファイルから自動取得されます。ビットマップには`resolution`（原寸印刷時のppi）と`fileResolution`（ファイルに記録された解像度で、`layout.bitmapResolution: 'file'`指定時に参照）も記録できます。
+- **ベクターPDF印刷マスター（`pdfFile`）**：`svg`リソース専用の任意フィールドで、同じ図版をベクターデータとして収めた1ページのPDF（Illustratorの元データやベクターPDF書き出しなど）を指定します。PDF書き出し時にはSVGの代わりにこのPDFページがフォント・グラデーション・色空間を保ったままそのまま埋め込まれ、CanvasやHTMLのプレビューには引き続きSVGが使われます。単色刷りモードではSVGマークアップの色替えが効かないため無視されます。ファイルが見つからない場合も印刷マスターが外れるだけで図版自体は維持されます。なお、リソース詳細画面でSVGソースを編集すると、元の図との整合性がなくなるため印刷マスターは切り離され、以降のPDF書き出しは編集後のSVGから生成されます（元に戻すには**本**パネルの<strong>元に戻す…</strong>を使います）。印刷マスターを持たないSVGは、PDFバックエンドが直接描ける要素（基本図形、パス、グループ、`use`、クリップパス、単色の塗りと線、不透明度、および読み込み済みのカスタム／Googleフォントを用いた`text`・`tspan`）の範囲内であればベクターパスとして出力され、それ以外は600 dpiでラスタライズされます。
+- **SVG内のテキストと書体**：SVG内の`text`要素は、どの出力形式でも本と同じ書体で組まれます。プレビューやEPUBでは`<img>`要素からページのWebフォントを参照できないため、表示・生成の前にSVG内部へ該当書体（アップロード済みカスタムフォント、またはGoogleフォント用のFontsourceファイル）を直接埋め込みます。PDF書き出しでも同じ書体を用い、選択・検索可能なテキストとして出力します。`font-family`には**フォント**パネルに表示されるとおりの正確なファミリー名を指定してください。外部フォントの埋め込みを止めたいリソースには`"inlineFonts": false`（`svg.inlineFonts`）を指定します。
+- **SVGソースの保護付き編集**：誤って図形の構造を壊さずにラベルの翻訳や文字修正ができるよう、SandboxのSVGソースエディターは初期状態で色分けされたテキストノード内のみ編集可能になっています。ヘッダーの鍵ボタンをクリックすると座標や色・構造を含めた全ソースの編集が解禁され、再度ロックするとテキストノードが再スキャンされます。
+- **表（`table.model`）**：Postextの`TableModel`形式で記述します。`rows`には各行のセル配列（`content`と、任意の`colSpan`・`rowSpan`・`isHeader`・`align`・`verticalAlign`）を入れ、`headerRowCount`で先頭から繰り返す見出し行の数を、`columnWidths`で列幅の相対比率（任意）を指定します。また`table.styleId`で設定内の`tableStyles`を参照できます。
+- **フォントと再配布できない書体の代替**：フォントファイルはプリセットIDとファイルパスから生成したIDでIndexedDBに保存され、適用時に`config.customFonts`へ追加されます。`index.json`が存在しない場合や形式不正の場合はエラーにせず、プリセットなしとして扱います。ライセンス上バンドルに同梱できない書体は、`"redistributable": false`と空の`variants`配列を記述したうえで、字幅の近いオープンな書体名を`"fallback"`に指定してください（postext 1.42以降）。Sandbox、コマンドライン、および埋め込みホストがその代替書体で組版するため、既定フォントに落ちて改行位置が大きくずれるのを防げます。
+- **`fingerprint.json`による自動再読み込み**：`<preset-dir>/fingerprint.json`は任意ファイルで、開発環境ルートでは**仮想ファイル**として振る舞います。実ファイルが存在しない場合、`GET`リクエストに対してディレクトリー内のファイルメタデータ（ドットファイルと`node_modules`を除いた4階層までの相対パス・更新日時・サイズ。ファイル内容は読みません）から計算した`{ "fingerprint": "<sha1 hex>", "files": <n> }`を`Cache-Control: no-store`付きで返します。Sandboxはこれを定期的にポーリングしてローカルのバンドル変更を自動追従します（[「本」パネル](/ja/docs/sandbox#本パネル)を参照）。静的ホストでも同じ形式の`fingerprint.json`を配置すれば追従でき、配置しなければ追従は無効になります。

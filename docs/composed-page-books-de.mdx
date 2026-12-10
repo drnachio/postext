@@ -3,55 +3,63 @@
 export const metadata = {
   title: 'Bücher aus zusammengesetzten Seiten',
   sidebarTitle: 'Bücher aus zusammengesetzten Seiten',
-  description: 'Ein Rundgang durch die Sandbox an einem Schulbuch aus zusammengesetzten Seiten: Sie legen eine Seitenvorlage an, füllen sie aus dem Markdown, beschriften eine Karte, übersetzen die Seite, beheben zu langen Text wählen auf der Seite und im Text aus und zeichnen dann einen Baum mit Verbindern, Notizen auf einer Karte mit Zeigern und Legende, ein Raster aus Fotokarten und eine Modulbibliothek für eine Reihe',
+  description: 'Schritt-für-Schritt-Rundgang durch die Sandbox anhand eines Schulbuchs aus zusammengesetzten Seiten: Seitenvorlage anlegen, aus Markdown füllen, Karten beschriften, Ausgaben übersetzen, Textüberlauf beheben, zwischen Seite und Quelltext springen sowie Bäume mit Verbindern, Kartennotizen mit Zeigern und Legende, Fotokarten-Raster und wiederverwendbare Modulbibliotheken bauen.',
   lang: 'de',
   lastUpdated: '2026-10-20',
   readingTime: '22 min',
   order: 50,
-  plainSummary: "Diese Seite zeigt Schritt für Schritt, wie Sie in der Sandbox eine Schulbuchseite mit Titelband, Text und farbigen Kästen bauen. Sie beginnen mit einem fertigen Beispielbuch und fügen ihm eine Seite hinzu. Zuerst zeichnen Sie die Seite als Vorlage, dann füllen Sie sie aus dem Markdown mit Text. Danach beschriften Sie die Orte auf einer Karte und übersetzen die Seite in eine andere Sprache. Dann sehen Sie, was zu tun ist, wenn ein Text für seinen Kasten zu lang ist, und wie Sie zwischen der Seite und ihrem Text hin- und herspringen. Die letzten Schritte zeichnen einen Baum aus Kästen, die Linien verbinden, Notizen, die auf Orte einer Karte zeigen, eine Seite mit Fotokarten und eine Reihe von Blöcken, die sich die Bücher einer Reihe teilen können.",
+  plainSummary: "Dieser Rundgang zeigt Schritt für Schritt, wie Sie in der Sandbox eine Schulbuchseite mit Titelband, Fließtext und farbigen Kästen gestalten. Als Ausgangspunkt dient ein fertiges Beispielbuch, das Sie direkt im Browser um neue Seiten erweitern. Zuerst entwerfen Sie eine Seitenvorlage, füllen sie aus dem Markdown, beschriften eine Landkarte und übersetzen die Seite in eine zweite Sprache. Anschließend lernen Sie, wie Sie Textüberlauf beheben und direkt zwischen Vorschau und Quelltext hin- und herspringen. Zum Abschluss bauen Sie einen Ideenbaum mit Verbindern, Kartennotizen samt Zeigern und Legende, ein Fotokarten-Raster sowie eine Modulbibliothek für ganze Buchreihen.",
 };
 
 # Bücher aus zusammengesetzten Seiten
 
-**Sie bauen eine Schulbuchseite aus einer Vorlage, füllen sie mit Text aus dem Markdown, beschriften eine Karte, übersetzen die Seite und beheben, was nicht passt; danach fügen Sie einen Baum, Notizen auf einer Karte, eine Seite mit Fotokarten und eine Modulbibliothek hinzu.**
+**Sie entwerfen eine Schulbuchseite aus einer Vorlage, füllen sie mit Markdown-Text, beschriften eine Karte, übersetzen die Seite und beheben Überläufe; danach ergänzen Sie einen Ideenbaum, Kartennotizen, ein Fotokarten-Raster und eine Modulbibliothek.**
 
-Eine Schulbuchseite besteht aus Kästen: einem Titelband, einem Text, einem Kasten für eine Definition, einem für eine Aufgabe und einer Karte. Postext setzt eine solche Seite nach einer **Seitenvorlage**, die die Kästen (ihre Rahmen) enthält; das Markdown legt nur fest, welche Wörter in welchen Rahmen kommen. Diese Seite führt die ganze Arbeit in der Sandbox vor, an einem bestehenden Buch, dem Sie eine Seite hinzufügen. Die Referenzseiten erklären, was jedes Feld und jede Markdown-Zeile bewirkt; hier machen Sie jeden Schritt einmal, der Reihe nach, und sehen, was er ändert: [Zusammengesetzte Seiten](/de/docs/composed-pages) für das Markdown, [Konfiguration › Zusammengesetzte Seiten](/de/docs/configuration-composed-pages) für die Vorlage, [Sandbox: zusammengesetzte Seiten](/de/docs/sandbox-composed-pages) für die Bildschirme.
+Eine klassische Schulbuchseite besteht aus klar abgegrenzten Bausteinen: einem Titelband, einleitendem Fließtext, einem Merkkasten, einer Aufgabe und einer Karte. In Postext bildet eine **Seitenvorlage** dieses Gerüst aus einzelnen Rahmen, während Ihr Markdown lediglich bestimmt, welcher Text in welchen Rahmen fließt.
 
-Sie brauchen nur einen Browser. Alles geschieht in der Sandbox, und was Sie ändern, bleibt in Ihrem Browser.
+Dieser Rundgang führt Sie anhand eines bestehenden Buchs Schritt für Schritt durch die Arbeit in der Sandbox. Die Einzelheiten zu jedem Feld und jeder Auszeichnung schlagen Sie bei Bedarf in den Referenzseiten nach: [Zusammengesetzte Seiten](/de/docs/composed-pages) für das Markdown, [Konfiguration › Zusammengesetzte Seiten](/de/docs/configuration-composed-pages) für Vorlagen und [Sandbox: zusammengesetzte Seiten](/de/docs/sandbox-composed-pages) für die Bedienfelder.
+
+Alles, was Sie brauchen, ist ein Browser – sämtliche Änderungen bleiben lokal in Ihrer Sandbox gespeichert.
 
 ## 1. Das Buch öffnen
 
-Das Buch heißt *Our river* und ist eine Einheit aus einem Schulbuch für das dritte Schuljahr, die in den [Rezepten](/de/cookbook/children-textbook-pages) als Rezept Nº 156 erscheint. Der Fluss, die Orte und die Bilder sind dafür erfunden. Sie hat neun Seiten, darunter eine gemalte Karte über eine Doppelseite, und liegt auf Spanisch, Katalanisch und Englisch vor.
+Das Beispielbuch trägt den Titel *Our river* und stammt aus einem fiktiven Schulbuch für das dritte Schuljahr (aufgeführt in den [Rezepten](/de/cookbook/children-textbook-pages) als Rezept Nr. 156; Fluss, Orte und Illustrationen wurden eigens dafür entworfen). Die Lerneinheit umfasst neun Seiten, darunter eine doppelseitige illustrierte Landkarte, und liegt bereits auf Spanisch, Katalanisch und Englisch vor.
 
-[Öffnen Sie es in der Sandbox](/de/sandbox#recipe=children-textbook-pages&lang=en). Beim ersten Besuch wird es als eines Ihrer eigenen Bücher unter **Bücher** abgelegt, sodass Sie es frei ändern dürfen; mit `lang=es` oder `lang=ca` im Link erhalten Sie die anderen Ausgaben. Rufen Sie später denselben Link noch einmal auf, fragt die Sandbox, ob sie Ihre Kopie öffnen oder durch die veröffentlichte ersetzen soll.
+[Öffnen Sie es in der Sandbox](/de/sandbox#recipe=children-textbook-pages&lang=en). Beim ersten Aufruf legt die Sandbox eine eigene Kopie unter **Bücher** ab, die Sie frei bearbeiten können; über `lang=es` oder `lang=ca` im Link gelangen Sie direkt zu den anderen Sprachausgaben. Öffnen Sie denselben Link später erneut, fragt die Sandbox, ob Sie an Ihrer Kopie weiterarbeiten oder sie auf den veröffentlichten Stand zurücksetzen möchten.
 
-Zwei Dinge vorab, bevor Sie etwas anfassen:
+<Illustration name="ComposedSpread" data='{"title":"Aufbau einer Doppelseite in einem Buch aus zusammengesetzten Seiten","desc":"Linke und rechte Seite mit äußerem Anschnitt, durchlaufendem Band über den Bund und ausgerichteten Spalten.","caption":"So gliedert sich eine Doppelseite im zusammengesetzten Buch: Das Design atmet von Rand zu Rand.","verso":"Gerade Seite","recto":"Ungerade Seite","spine":"Bund","bleedBand":"Titelband über die Doppelseite","innerMargin":"Innenrand","outerMargin":"Außenrand"}' />
 
-- Die Leiste über der Vorschau hat einen Umschalter mit **Inhalt** und **Gestaltung**. Im Modus Inhalt bearbeiten Sie Wörter, im Bedienfeld **Text** oder auf der Seite. Im Modus Gestaltung bearbeiten Sie Seitenvorlagen und Stile, und der Text ist schreibgeschützt. **Alt+Umschalt+M** (**⌥⇧M** auf dem Mac) wechselt zwischen beiden.
-- Das Bedienfeld **Text** zeigt ein Kapitel als Markdown. Jede zusammengesetzte Seite ist ein Block, der mit `::::page{template="…"}` beginnt und mit vier Doppelpunkten endet. Klicken Sie in der Vorschau auf Wörter einer Seite, springt die Einfügemarke an die entsprechende Stelle im Markdown.
+Zwei Hinweise vorab, bevor Sie loslegen:
+
+- Über der Vorschau schalten Sie zwischen **Inhalt** und **Gestaltung** um. Im Modus **Inhalt** bearbeiten Sie Texte – entweder im Bedienfeld **Text** oder direkt auf der Seite. Im Modus **Gestaltung** richten Sie Seitenvorlagen und Stile ein; der Text ist dort schreibgeschützt. Mit **Alt+Umschalt+M** (**⌥⇧M** auf dem Mac) wechseln Sie schnell zwischen beiden Ansichten.
+- Das Bedienfeld **Text** zeigt das aktuelle Kapitel als Markdown. Jede zusammengesetzte Seite bildet einen Block, der mit `::::page{template="…"}` beginnt und mit vier Doppelpunkten endet. Klicken Sie in der Vorschau auf einen Text auf der Seite, springt der Cursor automatisch zur entsprechenden Stelle im Markdown.
 
 ## 2. Eine Seitenvorlage anlegen
 
-Die neue Seite wird eine Wiederholungsseite: ein Titelband, darunter ein kurzer Text und zwei Kästen, einer zum Erinnern an das Gelernte und einer zum Ausprobieren. Dafür braucht sie eine Vorlage mit vier Rahmen.
+Ihre neue Seite soll eine Wiederholungsseite werden: ein Titelband, darunter ein kurzer Einführungstext und zwei Kästen – einer zum Merken wichtiger Inhalte und einer zum Ausprobieren. Dafür legen Sie eine Vorlage mit vier Rahmen an.
 
-1. Wechseln Sie zu **Gestaltung** und öffnen Sie links das Bedienfeld **Gestaltung**. Wählen Sie **Seite und Spalten**, dann **Seitenvorlagen**. Die Liste zeigt jede Vorlage des Buchs mit einer Zeichnung ihrer Rahmen.
-2. Klicken Sie auf **Neu**. Eine Vorlage namens *Neue Vorlage* öffnet sich. Geben Sie ihr die **ID** `review` (das ist der Name, den das Markdown verwendet) und den **Namen** `Review page` (so zeigt ihn dieses Bedienfeld). Die ID darf Kleinbuchstaben, Ziffern und Bindestriche enthalten.
-3. Die Vorlage beginnt mit einem Rahmen, `text`, bei dem **Nimmt den freien Text der Seite auf** eingeschaltet ist. Machen Sie ihn zum Titelband: **Name (Slot)**: `title`; **Kastenstil**: `portada`, das blaue Band, das das Buch schon für seine Titel verwendet; schalten Sie **Nimmt den freien Text der Seite auf** aus; **Nimmt auf**: *Ebene 1*, damit dieser Rahmen die erste `#`-Überschrift der Seite erhält.
-4. Klicken Sie auf **Rahmen hinzufügen**. Der neue Rahmen öffnet sich unter der Liste der Rahmen. **Name (Slot)**: `text`, und schalten Sie **Nimmt den freien Text der Seite auf** ein: Alles, was die Seite außerhalb eines Rahmens schreibt, kommt hierher.
-5. Fügen Sie einen Rahmen hinzu. **Name (Slot)**: `remember`. **Kastenstil**: `dato`, ein getönter Kasten mit Etikett. **Kleinste Höhe**: 30 mm, damit der Kasten eine gute Größe behält, auch wenn sein Text kurz ist.
-6. Fügen Sie einen letzten Rahmen hinzu. **Name (Slot)**: `try`. **Kastenstil**: `actividad`, ein Kasten mit einem Streifen an der Seite. **Kleinste Höhe**: 30 mm.
-7. Stellen Sie bei `text`, `remember` und `try` die **Breite** auf *Bis zum Rand* und die **Höhe** auf *Sein Inhalt*. Dann füllen die Rahmen die Breite der Seite aus und sind so hoch wie ihr Text.
-8. Klicken Sie unter **Gruppen** auf **Gruppe hinzufügen**. Nennen Sie sie `column`, lassen Sie sie *Gestapelt* und setzen Sie den **Abstand zwischen Rahmen** auf 6 mm. Haken Sie unter **Rahmen der Gruppe, in Seitenreihenfolge** die vier Rahmen an, und zwar in der Reihenfolge, in der sie stehen sollen, den Titel zuerst: Die Liste nummeriert die Rahmen, und mit den Pfeilen verschieben Sie einen nach oben oder unten. Eine Gruppe setzt ihre Rahmen untereinander und schiebt die unteren weiter, wenn ein Rahmen wächst: Ein längerer Text im ersten Kasten drückt den zweiten nach unten, statt ihn zu überdecken.
+1. Wechseln Sie zu **Gestaltung** und öffnen Sie links das Bedienfeld **Gestaltung**. Navigieren Sie zu **Seite und Spalten › Seitenvorlagen**. Die Übersicht zeigt jede Vorlage des Buchs samt schematischer Skizze ihrer Rahmen.
+2. Klicken Sie auf **Neu**, um eine leere Vorlage (*Neue Vorlage*) zu öffnen. Vergeben Sie als **ID** `review` (so wird die Vorlage später im Markdown angesprochen) und als **Namen** `Review page` (für die Anzeige im Bedienfeld). IDs dürfen Kleinbuchstaben, Ziffern und Bindestriche enthalten.
+3. Jede neue Vorlage startet mit einem Rahmen `text`, bei dem **Nimmt den freien Text der Seite auf** aktiv ist. Wandeln Sie diesen zuerst in Ihr Titelband um:
+   - **Name (Slot)**: `title`
+   - **Kastenstil**: `portada` (das blaue Band, das auch die anderen Titelseiten verwenden)
+   - Schalten Sie **Nimmt den freien Text der Seite auf** aus.
+   - **Nimmt auf**: *Ebene 1* – damit zieht dieser Rahmen automatisch die erste `#`-Überschrift der Seite an sich.
+4. Klicken Sie auf **Rahmen hinzufügen** (der neue Rahmen erscheint unterhalb der Rahmenliste). Geben Sie ihm den **Name (Slot)** `text` und aktivieren Sie **Nimmt den freien Text der Seite auf**: Alles, was im Markdown außerhalb expliziter Rahmen steht, fließt damit hier hinein.
+5. Fügen Sie einen dritten Rahmen hinzu: **Name (Slot)** `remember`, **Kastenstil** `dato` (ein getönter Kasten mit Etikett) und **Kleinste Höhe** `30 mm`, damit der Kasten auch bei knapperem Text ausgewogen wirkt.
+6. Fügen Sie als vierten Rahmen `try` hinzu: **Name (Slot)** `try`, **Kastenstil** `actividad` (ein Kasten mit seitlichem Farbstreifen) und **Kleinste Höhe** `30 mm`.
+7. Stellen Sie bei `text`, `remember` und `try` jeweils die **Breite** auf *Bis zum Rand* und die **Höhe** auf *Sein Inhalt*. So erstrecken sich alle drei über den vollen Satzspiegel und wachsen flexibel mit ihrem Text mit.
+8. Klicken Sie unter **Gruppen** auf **Gruppe hinzufügen**. Nennen Sie die Gruppe `column`, belassen Sie die Anordnung auf *Gestapelt* und setzen Sie den **Abstand zwischen Rahmen** auf `6 mm`. Haken Sie unter **Rahmen der Gruppe, in Seitenreihenfolge** alle vier Rahmen in der gewünschten Reihenfolge an (Titel zuerst; über die Pfeiltasten sortieren Sie bei Bedarf um). Eine gestapelte Gruppe ordnet Rahmen sauber untereinander an und schiebt nachfolgende Kästen automatisch nach unten, sobald ein Rahmen wächst – Überlappungen sind damit ausgeschlossen.
 
 <Screenshot src="/docs-shots/de/template.webp" alt="Das Bedienfeld Gestaltung bei Seitenvorlagen mit der Vorlage Review page: ihre vier Rahmen; auf der Seite dieselben Rahmen mit gestrichelten Umrissen." caption="Die Vorlage: vier Rahmen und eine Gruppe. Auf der Seite sind die gestrichelten Rechtecke die Rahmen; die grünen Angaben zeigen, wie die Größe jedes Rahmens bestimmt wird." />
 
-In der Vorlage steht kein Wort Text. Nichts, was Sie eingestellt haben, legt fest, wie der Titel lautet oder was in den Kästen steht: Der Kastenstil bestimmt das Aussehen eines Rahmens, die Gruppe die Reihenfolge der Rahmen. Zur selben Vorlage führen noch andere Wege. Im Modus Gestaltung können Sie mit der Maus einen Rahmen an einer leeren Stelle einer zusammengesetzten Seite aufziehen und die vorhandenen Rahmen verschieben oder in der Größe ändern (siehe [Sandbox: zusammengesetzte Seiten](/de/docs/sandbox-composed-pages#seitenvorlagen)); **Duplizieren** kopiert eine Vorlage, damit Sie die Kopie abwandeln können; **Layout als Vorlage speichern** macht aus einer zusammengesetzten Seite, die Ihnen gefällt, eine neue Vorlage.
+Die Vorlage enthält keinen einzigen Inhaltstext: Kastenstile bestimmen das Aussehen, die Gruppe bestimmt die Abfolge. Und es gibt noch bequemere Wege zur selben Vorlage: Im Modus **Gestaltung** ziehen Sie auf freien Flächen direkt neue Rahmen auf oder verschieben und skalieren bestehende Elemente per Maus (siehe [Sandbox: zusammengesetzte Seiten](/de/docs/sandbox-composed-pages#seitenvorlagen)). Mit **Duplizieren** klonen Sie eine vorhandene Vorlage zum Weiterentwickeln, und **Layout als Vorlage speichern** verwandelt eine fertig gestaltete Seite direkt in eine wiederverwendbare Vorlage.
 
 ## 3. Die Seite aus dem Markdown füllen
 
-1. Wechseln Sie zu **Inhalt**, öffnen Sie das Bedienfeld **Text** und drücken Sie **Strg+Ende** (**Cmd+↓** auf dem Mac), um ans Ende des Kapitels zu springen.
-2. Klicken Sie in der Werkzeugleiste des Bedienfelds Text auf **Zusammengesetzte Seite**. Eine Auswahl zeigt die Seitenvorlagen des Buchs, jede als Zeichnung ihrer leeren Rahmen. Wählen Sie *Review page*.
-3. Die Sandbox schreibt die Seite für Sie, mit einem leeren Rahmen je Slot, und markiert das Wort `title` in der Überschrift. Überschreiben Sie es mit dem Titel.
+1. Wechseln Sie zurück in den Modus **Inhalt**, öffnen Sie das Bedienfeld **Text** und springen Sie mit **Strg+Ende** (**Cmd+↓** auf dem Mac) ans Kapitelende.
+2. Klicken Sie in der Werkzeugleiste des Texteditors auf **Zusammengesetzte Seite**. Eine Auswahlliste zeigt alle verfügbaren Seitenvorlagen samt Rahmenskizze – wählen Sie *Review page*.
+3. Die Sandbox fügt automatisch das Gerüst mit einem leeren Rahmen pro Slot ein und markiert das Platzhalterwort `title` in der Überschrift. Ersetzen Sie die Platzhalter durch Ihren eigentlichen Seiteninhalt:
 
 ```md
 ::::page{template="review"}
@@ -69,15 +77,15 @@ Draw a river from its spring to the sea. Write the names of the three courses on
 ::::
 ```
 
-Die Überschrift geht in den Rahmen, der Ebene 1 aufnimmt, der Absatz danach in den Rahmen, der den freien Text aufnimmt, und jedes `:::frame` in den Rahmen seines `slot`. Das `label` ist der Text auf dem Etikett eines Kastens. Auf der Leinwand steht die Seite als Seite 10 hinter den neun Seiten der Einheit: Eine zusammengesetzte Seite beginnt immer eine neue Seite.
+Die `#`-Überschrift wandert in den Rahmen für Ebene 1, der anschließende Absatz in den freien Textrahmen und jeder `:::frame`-Block in den passenden `slot` (wobei `label` die Beschriftung des Etiketts liefert). Auf der Leinwand erscheint das Ergebnis als Seite 10 hinter den neun bestehenden Seiten: Jede zusammengesetzte Seite beginnt automatisch auf einer neuen Seite.
 
 <Screenshot src="/docs-shots/de/fill.webp" alt="Das Bedienfeld Text mit dem Markdown der neuen Seite und daneben die fertige Seite mit blauem Titel, einem Absatz und zwei Kästen mit Etiketten." caption="Die Seite im Markdown und auf der Leinwand." />
 
-Beachten Sie, was das Markdown nicht sagt: keine Position, keine Größe, keine Farbe. Das gehört zur Vorlage, und dasselbe Markdown sähe mit einer anderen Vorlage gesetzt anders aus.
+Achten Sie darauf, was im Markdown *nicht* steht: keine einzige Positions-, Größen- oder Farbangabe. All das steckt in der Vorlage – mit einer anderen Vorlage würde derselbe Text sofort ein völlig anderes Seitenbild ergeben.
 
 ## 4. Die Karte beschriften
 
-Die Seiten 6 und 7 zeigen eine gemalte Karte über die Doppelseite. Ihre Wörter sind nicht Teil des Bilds. Jeder Name darauf ist eine Zeile Markdown im `:::figure`-Block der Karte:
+Die Seiten 6 und 7 zeigen eine doppelseitige gemalte Karte. Keine der Ortsbezeichnungen darauf ist fest ins Bild gezeichnet – jeder Name stammt aus einer Zeile im `:::figure`-Block der Karte:
 
 ```md
 :::figure{resource="mapa" slot="mapa"}
@@ -87,25 +95,27 @@ Die Seiten 6 und 7 zeigen eine gemalte Karte über die Doppelseite. Ihre Wörter
 :::
 ```
 
-`at` gibt einen **Anker** an: einen festen Punkt im Bild, der einmal in der Ressource des Bilds festgelegt wird und für alle Sprachen gilt. So fügen Sie die Steinbrücke von Molinar hinzu:
+Das Attribut `at` verweist auf einen **Anker** – einen festen Punkt auf der Bildfläche, der einmalig an der Bildressource hinterlegt wird und für sämtliche Sprachausgaben gilt. Ergänzen wir gemeinsam die Steinbrücke von Molinar:
 
-1. Gehen Sie im Bedienfeld Text zur Abbildung der Karte (suchen Sie nach `at="bajo"`) und fügen Sie unter der letzten Beschriftung eine Zeile ein: `::label[Stone bridge]{at="bridge"}`.
-2. Öffnen Sie **Prüfungen**. Die Liste hat für Seite 6 einen Eintrag *Beschriftung an einem unbekannten Anker*: Das Bild hat keinen Anker namens `bridge`. Klicken Sie im Eintrag auf die Schaltfläche mit der Nadel, *Anker bridge im Bild setzen*.
-3. Ein Dialog zeigt die Karte mit ihren vorhandenen Ankern. Der Name `bridge` ist unter *Beschriftungen ohne Anker (1)* ausgewählt. Klicken Sie im Bild auf die Stelle, an der die Brücke steht.
-4. Stellen Sie den **Beschriftungsstil** des neuen Ankers auf `pueblo`, den Stil der Orte, und klicken Sie auf **Speichern**.
+1. Suchen Sie im Bedienfeld **Text** den Kartenblock (am schnellsten über `at="bajo"`) und fügen Sie unter dem letzten Label eine neue Zeile ein: `::label[Stone bridge]{at="bridge"}`.
+2. Öffnen Sie das Bedienfeld **Prüfungen**. Für Seite 6 meldet Postext sofort *Beschriftung an einem unbekannten Anker*, weil die Karte noch keinen Anker namens `bridge` besitzt. Klicken Sie direkt im Eintrag auf die Schaltfläche mit dem Nadelsymbol (*Anker bridge im Bild setzen*).
+3. Im nun geöffneten Anker-Dialog sehen Sie die Karte samt vorhandener Punkte; unter *Beschriftungen ohne Anker (1)* ist `bridge` bereits vorausgewählt. Klicken Sie im Bild genau auf die Steinbrücke.
+4. Wählen Sie für den neuen Anker als **Beschriftungsstil** `pueblo` (den Stil der Ortsnamen) und bestätigen Sie mit **Speichern**.
 
 <Screenshot src="/docs-shots/de/anchor.webp" alt="Der Dialog Anker: die Karte mit ihren Punkten, der neue Anker bridge ausgewählt und sein Feld Beschriftungsstil." caption="Der neue Anker entsteht mit einem Klick ins Bild; dank seines Beschriftungsstils sieht die Beschriftung aus wie die Ortsnamen." />
 
 <Screenshot src="/docs-shots/de/map.webp" alt="Die Karte über die Seiten 6 und 7 mit der neuen Beschriftung Stone bridge auf der Brücke, neben den Beschriftungen der Orte." caption="Die Beschriftung steht an dem Punkt, den Sie angeklickt haben, in den eigenen Schriften des Buchs." />
 
-Das Wort *Stone bridge* steht im Markdown, der Punkt gehört zum Bild. Übersetzen Sie die Seite, steht am selben Anker ein anderes Wort.
+Der Text *Stone bridge* liegt im Markdown, der Kartenpunkt gehört zum Bild. Sobald Sie das Buch übersetzen, erscheint exakt an derselben Stelle die Bezeichnung in der neuen Sprache.
 
 ## 5. Die Seite übersetzen
 
-Eine Übersetzung ist dieselbe Vorlage mit anderen Wörtern. Die Sandbox führt sie als weitere Ausgabe desselben Buchs: Über die Werkzeugleiste am linken Rand der Leinwand wechseln Sie zwischen den Ausgaben, und das Bedienfeld Prüfungen prüft alle (siehe [Ausgaben eines Buchs](/de/docs/sandbox-previews#ausgaben-eines-buchs)). Die Leiste erscheint, wenn der Zeiger diesen Rand erreicht; mit der Schaltfläche zum Anheften bleibt sie offen. So legen Sie eine an:
+Eine Übersetzung nutzt dieselbe Seitenvorlage – Sie tauschen lediglich die Wörter aus. In der Sandbox verwalten Sie Übersetzungen als weitere Sprachausgaben desselben Buchs: Über die Werkzeugleiste am linken Rand der Leinwand wechseln Sie bequem zwischen den Ausgaben (sie fährt aus, wenn der Zeiger den linken Rand berührt, und lässt sich anheften), während **Prüfungen** stets alle Ausgaben gemeinsam kontrolliert (siehe [Ausgaben eines Buchs](/de/docs/sandbox-previews#ausgaben-eines-buchs)).
 
-1. Öffnen Sie **Bücher**, klicken Sie bei Ihrem Buch auf **⋯** und wählen Sie **Sprache hinzufügen …**. Wählen Sie die Sprache und klicken Sie auf **Hinzufügen und öffnen**. Die Sandbox kopiert die angezeigte Ausgabe in eine neue, stellt deren **Dokumentsprache** auf die gewählte Sprache und öffnet sie. Silbentrennung, Anführungszeichen und die Wörter, die die Engine selbst setzt (etwa *Fortsetzung* an der Stelle, an der ein Kasten geteilt wird), richten sich nach dieser Sprache. Der Text ist noch der des Originals.
-2. Übersetzen Sie im Bedienfeld **Text** die Wörter und lassen Sie alles andere stehen.
+So legen Sie eine neue Sprachausgabe an:
+
+1. Öffnen Sie **Bücher**, klicken Sie bei Ihrem Buch auf **⋯** und wählen Sie **Sprache hinzufügen …**. Entscheiden Sie sich für eine Zielsprache und klicken Sie auf **Hinzufügen und öffnen**. Die Sandbox dupliziert die aktuelle Ausgabe, stellt deren **Dokumentsprache** um und öffnet sie. Silbentrennung, Anführungszeichen und automatisch erzeugte Hinweistexte (wie *Fortsetzung* bei geteilten Kästen) passen sich sofort an – nur der eigentliche Text steht noch in der Ausgangssprache.
+2. Übersetzen Sie im Bedienfeld **Text** ausschließlich die inhaltlichen Texte und lassen Sie die Struktur unangetastet:
 
 <table>
   <thead>
@@ -130,7 +140,7 @@ Eine Übersetzung ist dieselbe Vorlage mit anderen Wörtern. Die Sandbox führt 
   </tbody>
 </table>
 
-Die Bilder, die Anker, die Kästen und ihre Farben werden mitkopiert und machen keine Arbeit. Die Wiederholungsseite sieht in der spanischen Kopie so aus:
+Bilder, Ankerpunkte, Kästen und Farben übernimmt die neue Ausgabe vollständig – Sie haben damit keinerlei Zusatzarbeit. In der spanischen Ausgabe sieht die Wiederholungsseite so aus:
 
 ```md
 ::::page{template="review"}
@@ -152,68 +162,70 @@ Dibuja un río desde su manantial hasta el mar. Escribe en tu dibujo el nombre d
 
 ## 6. Prüfen, was nicht passt
 
-Wörter sind von Sprache zu Sprache unterschiedlich lang, und ein Kasten, der den englischen Text fasste, fasst den spanischen vielleicht nicht. Das Bedienfeld Prüfungen findet solche Rahmen. Um es auszuprobieren, fügen Sie in den Rahmen `remember` der übersetzten Seite drei oder vier weitere Absätze mit beliebigem Text ein, sodass er mehr enthält, als auf der Seite Platz hat.
+Texte verändern von Sprache zu Sprache ihre Länge: Was im Englischen bequem in einen Kasten passt, kann im Spanischen oder Deutschen plötzlich überlaufen. Das Bedienfeld **Prüfungen** spürt solche Engpässe zuverlässig auf. Um das Verhalten in Aktion zu sehen, fügen Sie testweise drei oder vier beliebige Absätze in den Rahmen `remember` Ihrer übersetzten Seite ein, bis der Platz nicht mehr ausreicht.
 
-Auf der Seite ist der Rahmen jetzt rot umrandet, und ein Band unter seinem unteren Rand zeigt, wie viel Platz fehlt (*26 mm zu kurz*). Unter **Prüfungen**, bei *Zusammengesetzte Seiten*, erklärt der Eintrag *Text passt nicht in seinen Rahmen*, was der Satz versucht hat, bevor er aufgab (erst mehr Platz von den Rahmen ringsum, dann kleineren Text), und bietet die Auswege als Schaltflächen an:
+Auf der Leinwand erhält der betroffene Rahmen sofort eine rote Markierung, und ein Hinweisband am unteren Rand beziffert den fehlenden Raum (*26 mm zu kurz*). Im Bedienfeld **Prüfungen** unter *Zusammengesetzte Seiten* erklärt der Eintrag *Text passt nicht in seinen Rahmen*, welche Ausgleichsversuche der Satz bereits unternommen hat (zunächst Raumgewinn von benachbarten Rahmen, dann leichte Textskalierung), und bietet konkrete Lösungen als Schaltflächen an:
 
-- *den Text auf 82,5 % verkleinern lassen (fit.minScale)* lässt den Text dieses Rahmens bis auf diese Größe schrumpfen. Das eignet sich, wenn nur wenige Zeilen zu viel sind.
-- *auf der nächsten Seite fortsetzen (overflow.continueIn)* setzt, was nicht passt, auf eine Seite, die hinter dieser eingefügt wird. Das eignet sich für einen längeren Text.
-- *etwa 495 Zeichen kürzen* ändert nichts. Es wählt den Text des Rahmens aus und zeigt, wie viel Sie kürzen müssen.
+- *den Text auf 82,5 % verkleinern lassen (fit.minScale)* erlaubt dem Text dieses Rahmens, entsprechend zu schrumpfen – ideal, wenn nur wenige Zeilen überstehen.
+- *auf der nächsten Seite fortsetzen (overflow.continueIn)* bricht den Überhang sauber auf eine automatisch dahinter eingefügte Folgeseite um – die passende Wahl für längere Passagen.
+- *etwa 495 Zeichen kürzen* verändert die Vorlage nicht, sondern markiert den Text im Rahmen und zeigt genau an, wie viel Sie redaktionell straffen müssten.
 
-Eine Schaltfläche, die die Vorlage ändert (und damit jede Seite, die nach ihr gesetzt ist), fragt zuerst nach und nennt die betroffene Einstellung. Klicken Sie auf **Ändern**. Die Seite wird neu gesetzt, der Kasten endet mit dem Fortsetzungsvermerk (*Continúa*), und der Rest läuft oben auf einer eingefügten Seite weiter. **Cmd/Strg+Z** nimmt die Änderung zurück. **Verschiebungen** in derselben Werkzeugleiste am Rand der Leinwand öffnet *Was sich bewegt hat und warum*: eine Liste der Rahmen, deren Größe oder Position der Satz geändert hat, damit ihr Inhalt hineinpasst, jeweils mit einer Begründung.
+Jede Aktion, die die Seitenvorlage ändert (und damit auch alle anderen Seiten mit derselben Vorlage betrifft), bittet vorab um Bestätigung und nennt die geänderte Eigenschaft. Nach einem Klick auf **Ändern** setzt Postext die Seite sofort neu: Der erste Kasten schließt mit dem Fortsetzungsvermerk (*Continúa*), der verbleibende Text fließt oben auf der neuen Folgeseite weiter. Mit **Cmd/Strg+Z** machen Sie die Änderung jederzeit rückgängig. Über **Verschiebungen** in der linken Werkzeugleiste öffnen Sie zudem *Was sich bewegt hat und warum* – eine nachvollziehbare Protokollliste aller Rahmen, die der Satz zugunsten der Passgenauigkeit verschoben oder angepasst hat.
 
 <Screenshot src="/docs-shots/de/checks.webp" alt="Das Bedienfeld Prüfungen mit dem Eintrag Text passt nicht in seinen Rahmen und drei Schaltflächen mit Lösungen; daneben die Seite, deren erster Kasten rot umrandet ist, mit einem Band und der Angabe 26 mm zu kurz." caption="Ein Rahmen, der nicht passt, und die Lösungen, die der Satz für ihn errechnet hat." />
 
-Nicht jede Marke auf der Leinwand ist ein Fehler. Ein Rahmen, dessen Text oder Bilder der Satz verkleinert hat, im Rahmen dessen, was seine Vorlage erlaubt, hat einen gestrichelten bernsteinfarbenen Umriss und eine Plakette wie *Text auf 90 %*: Das ist eine Auskunft. Probleme erscheinen rot (ein Rahmen, in den sein Inhalt nicht passt) und violett (ein Aussehen, das das Design nicht kennt). **Passmarken** in derselben Werkzeugleiste wie **Verschiebungen** schaltet durch drei Stufen:
+Nicht jede Markierung auf der Leinwand bedeutet gleich einen Fehler. Hat der Satz Text oder Bilder innerhalb der erlaubten Toleranzen Ihrer Vorlage skaliert, zeigt er dies informativ über einen gestrichelten bernsteinfarbenen Rahmen samt Plakette (etwa *Text auf 90 %*). Echte Fehler leuchten hingegen rot (Überlauf) oder violett (unbekannter Kasten- oder Rahmenstil). Über **Passmarken** in derselben Werkzeugleiste wechseln Sie zwischen drei Detailstufen:
 
 <table>
   <thead>
     <tr>
-      <th style={{ width: '30%' }}>Stufe</th>
+      <th>Stufe</th>
       <th>Was die Leinwand zeigt</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Alle</td>
-      <td>Alle Marken: Rahmen, die nicht passen, unbekannte Aussehen, verkleinerter Text und verkleinerte Bilder</td>
+      <td>Sämtliche Hinweise: Überläufe, unbekannte Stile sowie automatisch skalierten Text und skalierte Bilder</td>
     </tr>
     <tr>
       <td>Nur Probleme</td>
-      <td>Rahmen, die nicht passen, und unbekannte Aussehen</td>
+      <td>Ausschließlich Überläufe und unbekannte Stile</td>
     </tr>
     <tr>
       <td>Keine</td>
-      <td>Keine Passmarken</td>
+      <td>Reine Druckvorschau ohne Passmarken</td>
     </tr>
   </tbody>
 </table>
 
-Ein Buch, das nichts festlegt, beginnt mit **Nur Probleme**: Die Maßstabsplaketten erscheinen, sobald Sie **Alle** wählen. Die Sandbox merkt sich Ihre Wahl in diesem Browser. Das Buch kann sie für alle festlegen, die nicht gewählt haben: `debug.fitMarks` (`"all"`, `"problems"` oder `"none"`) und `debug.fitMarksMinScale`, das die Plakette bei einem Rahmen weglässt, der in diesem Maßstab oder größer gesetzt ist (mit `0.95` wird nur markiert, was unter 95 % liegt). Diese Marken gehören zur Leinwand: PDF, HTML-Ansicht, EPUB und Folio zeichnen sie nie. Seit postext 1.52.
+Ohne anderslautende Vorgabe startet ein Buch im Modus **Nur Probleme**; die Skalierungsplaketten werden sichtbar, sobald Sie auf **Alle** schalten. Die Sandbox merkt sich Ihre persönliche Wahl im Browser. Über `debug.fitMarks` (`"all"`, `"problems"` oder `"none"`) sowie `debug.fitMarksMinScale` (mit `0.95` erscheinen Plaketten erst unterhalb von 95 %) geben Sie im Buch eine Vorgabe für alle vor, die noch nichts gewählt haben. In fertigen Ausgaben wie PDF, HTML-Ansicht, EPUB und Folio werden diese Hilfsmarken niemals mitgedruckt (seit postext 1.52).
 
-Ein Kasten mit Fotos und ihren Bildunterschriften (Rahmen, die in ihm verankert sind, je eine Unterschrift `below` ihrem Foto) wächst nicht von selbst, wenn eine Übersetzung die Unterschriften länger macht: Sie laufen aus dem Kasten und über das, was darunter liegt. Öffnen Sie den Rahmen des Kastens im Vorlagen-Editor und stellen Sie **Wächst mit den Rahmen darin** auf *Die darin verankerten Rahmen* (`growWith: "children"` in der Vorlage). Der Kasten reicht dann bis zum Fuß der untersten Unterschrift plus seinem unteren Innenabstand, Fläche, Rand und Reiter folgen, und die Rahmen darunter rücken nach unten. *Die gewählten Rahmen* nimmt stattdessen eine Liste von Namen. Es zählen die Rahmen, die an einem Punkt der Oberkante des Kastens verankert sind, und die an diesen verankerten; ein Rahmen, der am Fuß oder an der Mitte des Kastens verankert ist, zählt nicht, und ein gedrehter Kasten wächst nicht. Seit postext 1.52.
+Ein Kasten, der Fotos mit darunter verankerten (`below`) Bildunterschriften enthält, wächst standardmäßig nicht automatisch mit, wenn längere Übersetzungen die Unterschriften dehnen – die Zeilen würden unten herauslaufen. Öffnen Sie deshalb den umgebenden Kastenrahmen im Vorlageneditor und stellen Sie **Wächst mit den Rahmen darin** auf *Die darin verankerten Rahmen* (`growWith: "children"`). Der Kasten verlängert sich fortan bis zum Fuß der tiefsten Bildunterschrift zuzüglich Innenabstand, und alle nachfolgenden Rahmen rücken sauber nach unten. Alternativ akzeptiert *Die gewählten Rahmen* eine explizite Liste von Rahmennamen. Berücksichtigt werden Rahmen, die an der Oberkante des Kastens verankert sind (samt daran weiter verankerten Rahmen); am Fuß oder in der Mitte verankerte Rahmen zählen nicht mit, und gedrehte Kästen wachsen nicht mit (seit postext 1.52).
 
 ## 7. Auf der Seite und im Text auswählen
 
-Die Seite und ihr Markdown folgen einander.
+Vorschau und Markdown bleiben jederzeit synchron:
 
-- **Von der Seite zum Text.** Klicken Sie auf die Wörter eines Rahmens: Die Einfügemarke springt zu diesem Absatz im Bedienfeld Text, und ein Pfad unter der Vorschau zeigt, wo Sie sind (*Seite 10 › column › try › Absatz 1*). Im Modus Gestaltung wählt derselbe Klick stattdessen den Rahmen für den Vorlageneditor aus.
-- **Vom Text zur Seite.** Setzen Sie die Einfügemarke in einen Absatz: Der Absatz und der Rahmen, der ihn enthält, werden auf der Seite umrandet, und derselbe Pfad zeigt, wo sie liegen.
-- **Von einer Prüfung aus.** Klicken Sie auf einen Eintrag im Bedienfeld Prüfungen, und die Sandbox führt Sie zur Seite, wählt den Rahmen aus und setzt die Einfügemarke an seinen Text. In einem Buch mit mehreren Ausgaben wechselt sie zu der Ausgabe, die das Problem hat.
+- **Von der Seite zum Text:** Klicken Sie auf eine Textpassage innerhalb eines Rahmens – sofort springt der Cursor genau in diesen Absatz im Bedienfeld **Text**, und ein Pfad unterhalb der Vorschau verrät Ihren Standort (*Seite 10 › column › try › Absatz 1*). Im Modus **Gestaltung** wählt derselbe Klick stattdessen den Rahmen im Vorlageneditor aus.
+- **Vom Text zur Seite:** Setzen Sie den Cursor im Markdown in einen beliebigen Absatz – auf der Leinwand erhalten Absatz und Rahmen eine Umrandung, und der Navigationspfad folgt mit.
+- **Aus einer Prüfung heraus:** Ein Klick auf einen Eintrag im Bedienfeld **Prüfungen** führt Sie direkt zur betroffenen Seite, markiert den Rahmen und setzt den Cursor an die passende Stelle – in mehrsprachigen Projekten wechselt die Sandbox bei Bedarf sogar selbstständig zur jeweiligen Sprachausgabe.
 
 <Screenshot src="/docs-shots/de/select.webp" alt="Die Seite mit dem zweiten Kasten orange umrandet und das Bedienfeld Text, das den ausgewählten Rahmen in seinem Markdown zeigt." caption="Ein Klick auf die Seite setzt die Einfügemarke in ihr Markdown, und der Pfad unter der Vorschau zeigt, welcher Rahmen es ist." />
 
 ## 8. Einen Baum mit Verbindern zeichnen
 
-Ein Ideenbaum, ein Organigramm und eine Zeitleiste bestehen aus Kästen, die Linien verbinden. In Postext sind die Kästen Rahmen und die Linien **Verbinder**: Linien der Dekoration einer Vorlage, die Rahmen miteinander verbinden. Ein Verbinder wird gezeichnet, nachdem die Rahmen ihre endgültigen Rechtecke haben. Er folgt also einem Kasten, der mit einem längeren Text oder mit den Wörtern einer anderen Sprache wächst, und die Vorlage braucht kein Bild der Linien. Sie zeichnen den Baum einmal, als **Modul** (ein Block aus Rahmen, den jede zusammengesetzte Seite aufnehmen kann), und das Markdown legt fest, wie viele Äste er hat.
+Ideenbäume, Organigramme und Zeitleisten bestehen aus Kästen und verbindenden Linien. In Postext werden die Kästen zu Rahmen und die Linien zu **Verbindern** – dekorativen Vorlagenelementen, die Postext erst dann zieht, wenn alle Rahmen ihre endgültige Größe und Position haben. Wächst ein Kasten durch längeren Text oder eine Übersetzung, folgen die Linien automatisch mit, ganz ohne statische Hintergrundgrafik.
 
-1. Öffnen Sie in **Gestaltung** den Abschnitt **Seite und Spalten › Module** und klicken Sie auf **Neues Modul**. Ein Modul namens *Modul* erscheint in der Liste, mit einem Rahmen, `text`. Klicken Sie auf seinen Stift (*Modul Modul bearbeiten*): Der Vorlageneditor öffnet sich an Ort und Stelle, mit eingeschaltetem Schalter **Modul**.
-2. Geben Sie ihm die **ID** `tree` und den **Namen** `Tree of ideas`. Wählen Sie den Rahmen `text` und machen Sie ihn zur Spitze des Baums: **Name (Slot)** `root`, **Kastenstil** `dato`, **Breite** *Bis zum Rand*, **Höhe** *Sein Inhalt*, und schalten Sie **Nimmt den freien Text der Seite auf** aus.
-3. Klicken Sie auf **Rahmen hinzufügen**. **Name (Slot)**: `branch`; **Kastenstil**: `dato`; **Kleinste Höhe**: 20 mm.
-4. Klicken Sie unter **Gruppen** auf **Gruppe hinzufügen**. Nennen Sie sie `branches` und wählen Sie **Raster**: **Spalten** 3, **Abstand zwischen Spalten** und **Abstand zwischen Zeilen** 6 mm. Wählen Sie unter **Eine Rahmengruppe wiederholen** `branch` als **Hauptrahmen**: Das Raster setzt einen `branch` für jeden Eintrag, den die Seite ihm gibt. Stellen Sie **Eigenes Rechteck** auf *Rahmen root*, **Relative Position** auf *Unter* und **Versatz Y** auf 12 mm, damit das Raster unter der Wurzel beginnt, wie hoch sie auch ist.
-5. Klicken Sie unter **Dekoration** auf **Verbinder hinzufügen**. Stellen Sie in seiner Karte **Beginnt bei** auf *Rahmen root* und drücken Sie unter **Führt zu** auf *Jedes branch* (die Enden der Linie sind die gedrückten Schaltflächen). Stellen Sie **Verlauf** auf *Baum*, **Radius der Knicke** auf 2 mm, **Linienstärke** auf 1,5 pt und **Endzeichen** auf *Pfeil*. **Auf der Seite wählen** erledigt dasselbe mit der Maus, im Modus Gestaltung: Klicken Sie auf den Rahmen, an dem die Linie beginnt, dann auf jeden Rahmen, zu dem sie führt; ein zweiter Klick nimmt ein Ende wieder heraus, und Escape beendet die Auswahl.
+Sie gestalten diesen Baum einmalig als wiederverwendbares **Modul** (einen Rahmenbaustein, den jede zusammengesetzte Seite aufnehmen kann); wie viele Äste er trägt, entscheidet später allein das Markdown:
 
-Jetzt die Wörter. Wechseln Sie zu **Inhalt** und setzen Sie im Bedienfeld **Text** die Einfügemarke in die Wiederholungsseite aus Abschnitt 3. Zurück in **Module** nennt die Liste **Seite zum Einfügen** diese Seite; klicken Sie bei *Tree of ideas* auf die Schaltfläche zum Einfügen. Die Sandbox schreibt vor die schließende Zeile der Seite einen Block `:::module{template="tree"}` mit einem leeren Rahmen je Slot. Weil die Vorlage `review` noch keine Gruppe für Module hatte, fügt sie ihr unter dem letzten Rahmen eine hinzu. Schreiben Sie die Wörter in die leeren Rahmen:
+1. Öffnen Sie im Modus **Gestaltung** den Bereich **Seite und Spalten › Module** und klicken Sie auf **Neues Modul**. In der Liste erscheint ein Eintrag *Modul* mit einem Startrahmen `text`. Klicken Sie auf das Stiftsymbol (*Modul Modul bearbeiten*), um den Vorlageneditor mit aktiviertem **Modul**-Schalter direkt an Ort und Stelle zu öffnen.
+2. Vergeben Sie als **ID** `tree` und als **Namen** `Tree of ideas`. Machen Sie den bestehenden Rahmen `text` zur Baumwurzel: **Name (Slot)** `root`, **Kastenstil** `dato`, **Breite** *Bis zum Rand*, **Höhe** *Sein Inhalt*, und schalten Sie **Nimmt den freien Text der Seite auf** aus.
+3. Klicken Sie auf **Rahmen hinzufügen** für die einzelnen Äste: **Name (Slot)** `branch`, **Kastenstil** `dato`, **Kleinste Höhe** `20 mm`.
+4. Fügen Sie unter **Gruppen** über **Gruppe hinzufügen** die Gruppe `branches` hinzu und wählen Sie **Raster**: **Spalten** `3`, **Abstand zwischen Spalten** und **Abstand zwischen Zeilen** je `6 mm`. Aktivieren Sie **Eine Rahmengruppe wiederholen** mit `branch` als **Hauptrahmen** – so erzeugt das Raster für jeden Eintrag im Markdown automatisch einen eigenen `branch`-Rahmen. Setzen Sie **Eigenes Rechteck** auf *Rahmen root*, **Relative Position** auf *Unter* und **Versatz Y** auf `12 mm`, sodass die Äste stets sauber unter der Wurzel beginnen, egal wie hoch diese ausfällt.
+5. Klicken Sie unter **Dekoration** auf **Verbinder hinzufügen**. Wählen Sie **Beginnt bei** *Rahmen root* und drücken Sie unter **Führt zu** auf *Jedes branch* (aktive Ziele erscheinen als gedrückte Schaltflächen). Stellen Sie **Verlauf** auf *Baum*, **Radius der Knicke** auf `2 mm`, **Linienstärke** auf `1,5 pt` und **Endzeichen** auf *Pfeil*. Noch direkter klappt das über **Auf der Seite wählen** im Modus **Gestaltung**: erst den Startrahmen anklicken, danach alle Zielrahmen (ein zweiter Klick wählt ab, Escape beendet den Modus).
+
+Jetzt füllen Sie den Baustein mit Leben: Wechseln Sie zu **Inhalt** und setzen Sie den Cursor im Bedienfeld **Text** in Ihre Wiederholungsseite aus Schritt 3. Zurück unter **Module** zeigt **Seite zum Einfügen** bereits diese Seite an; ein Klick auf die Einfüge-Schaltfläche bei *Tree of ideas* schreibt einen `:::module{template="tree"}`-Block samt leeren Rahmen vor das Seitenende (und ergänzt der Vorlage `review` automatisch eine Modulgruppe, falls sie noch keine besitzt). Füllen Sie die Rahmen wie folgt:
 
 ```md
 :::module{template="tree"}
@@ -232,20 +244,20 @@ A place to play and to paddle
 :::
 ```
 
-Jedes `:::frame{slot="branch"}` ist ein Ast. Kopieren Sie einen, und die Seite hat vier Kästen und vier Linien; nehmen Sie einen heraus, und sie hat zwei. Der Verbinder nennt `branch[*]`, also jeden Ast, den die Seite hat; die Linien folgen dem Markdown, ohne dass sich am Modul etwas ändert.
+Jeder `:::frame{slot="branch"}`-Block ergibt einen Ast: Duplizieren Sie einen, entstehen vier Kästen und vier Linien; löschen Sie einen, bleiben zwei. Da der Verbinder pauschal auf `branch[*]` zielt, folgen alle Linien automatisch dem Markdown, ohne dass Sie das Modul noch einmal anfassen müssen.
 
 <Screenshot src="/docs-shots/de/tree.webp" alt="Das Bedienfeld Gestaltung mit dem Modul Tree of ideas, geöffnet bei der Karte seines Verbinders, und die Wiederholungsseite mit einem Kasten oben, von dem Linien mit Pfeilen zu drei Kästen darunter führen." caption="Der Baum: eine Wurzel, ein Raster, das den Ast wiederholt, und ein Verbinder zu jedem Ast." />
 
-Ein Organigramm ist dasselbe Modul mit anderen Rahmen: eine Karte für die Leitung des Teams, ein Raster, das ein Foto und einen Namen wiederholt, und ein Verbinder im Verlauf Baum zu jeder Karte. Für eine Zeitleiste stellen Sie **Lage des Balkens** auf 0: kein Balken, sondern ein Lot von der Datumsleiste zu jeder Karte.
+Nach genau demselben Muster bauen Sie auch Organigramme (Leitungskarte als Wurzel, ein sich wiederholendes Raster aus Foto und Name sowie ein Baumverbinder zu jeder Karte). Und für eine Zeitleiste setzen Sie die **Lage des Balkens** einfach auf `0` – dann entfällt der gemeinsame Querbalken zugunsten direkter Lote von der Datumsleiste zu den einzelnen Ereigniskarten.
 
 ## 9. Notizen auf einer Karte, mit Zeigern und Legende
 
-Eine Seite mit Notizen rund um eine Karte: Jede Notiz hat eine Linie zu dem Ort, von dem sie spricht, die Karte hat eine Legende zu ihren Zeichen, und ein Name steht abseits seines Punkts, mit einer Linie zurück zu ihm. Keine dieser Linien gehört zum Gemälde.
+Stellen Sie sich eine Erklärseite rund um eine Karte vor: Jede Randnotiz zeigt mit einer Linie exakt auf ihren Schauplatz, die Karte besitzt eine kompakte Legende für ihre Symbole, und ein abseits platzierter Ortsname verweist über eine Hinweislinie zurück zu seinem Punkt. Keine einzige dieser Linien muss fest ins Gemälde eingezeichnet sein.
 
-Das Buch hat das Gemälde zweimal: `mapa` mit den Namen der Seiten 6 und 7, und `rio`, dasselbe Bild ohne Anker, klein auf der Inhaltsseite gesetzt. Diese Seite verwendet `rio`, damit die Punkte, die Sie hinzufügen, keinen Namen der Doppelseite verschieben.
+Unser Beispielbuch enthält die Flusskarte gleich zweimal: einmal als `mapa` samt den Ankern der Doppelseite (Seiten 6 und 7) und einmal als ankerfreies Motiv `rio` auf der Inhaltsseite. Für diese Übung nutzen wir `rio`, damit unsere neuen Punkte die bestehende Doppelseite nicht berühren:
 
-1. Legen Sie eine Seitenvorlage an wie in Abschnitt 2. **ID** `map-notes`, **Name** `Map with notes`. Ihre Rahmen: `title` (**Kastenstil** `portada`, **Nimmt auf** *Ebene 1*), `text` (**Nimmt den freien Text der Seite auf**), `map` (**Breite** *Bis zum Rand*) sowie `note-1`, `note-2` und `note-3` (**Kastenstil** `dato`, **Breite** 56 mm, **Kleinste Höhe** 26 mm). Stapeln Sie `title`, `text` und `map` in einer Gruppe `column` mit 6 mm zwischen den Rahmen, und legen Sie die Notizen in eine Gruppe `notes`, *In einer Reihe*, mit 8 mm dazwischen. Hängen Sie `note-1` an *Rahmen map*, *Unter*, 14 mm tiefer.
-2. Schreiben Sie die Seite ans Ende des Kapitels:
+1. Legen Sie analog zu Schritt 2 eine neue Seitenvorlage an (**ID** `map-notes`, **Name** `Map with notes`). Sie erhält die Rahmen `title` (**Kastenstil** `portada`, **Nimmt auf** *Ebene 1*), `text` (**Nimmt den freien Text der Seite auf**), `map` (**Breite** *Bis zum Rand*) sowie `note-1`, `note-2` und `note-3` (**Kastenstil** `dato`, **Breite** `56 mm`, **Kleinste Höhe** `26 mm`). Stapeln Sie `title`, `text` und `map` in einer Gruppe `column` (`6 mm` Abstand) und legen Sie die drei Notizen in eine Gruppe `notes` (*In einer Reihe*, `8 mm` Abstand). Hängen Sie `note-1` an *Rahmen map*, *Unter*, mit `14 mm` Abstand.
+2. Ergänzen Sie die neue Seite am Kapitelende:
 
 ```md
 ::::page{template="map-notes"}
@@ -276,24 +288,24 @@ At Aldamar the river meets the sea. Fishing boats leave the harbour every mornin
 ::::
 ```
 
-`:::label{at="key" style="key"}` ist eine mehrzeilige Beschriftung: Jede Zeile ist ein Eintrag der Legende. `:icon[…]{…}` ist ein Symbol in der Zeile: ein Zeichen, ein Linienmuster oder ein Bild des Buchs. Die Schaltfläche **Symbol für eine Beschriftung** in der Werkzeugleiste des Bedienfelds Text schreibt eines an die Einfügemarke, mit Farbe und Größe; in den eckigen Klammern steht, was ein Bildschirmleser dafür sagt, und leere Klammern bedeuten, dass die Wörter daneben schon alles sagen.
-3. Geben Sie der Legende ihr Aussehen. Klicken Sie in **Gestaltung › Abbildungen und Tabellen › Beschriftungsstile** auf **Beschriftungsstil hinzufügen**, setzen Sie seine ID auf `key`, seine Schrift auf Fredoka in 10,5 pt, eine weiße **Unterlage** mit einem **Innenabstand der Unterlage** von 2,5 mm, einen **Umriss** und einen **Eckenradius** von 1,5 mm, und schalten Sie unter **Zeilen und Legende** die Option **Legende** ein. Die Symbole stehen dann in einer eigenen Spalte, und die Wörter jedes Eintrags beginnen an einer Kante.
-4. Setzen Sie die Punkte. **Prüfungen** meldet *Beschriftung an einem unbekannten Anker* für `spring` und `key`. Klicken Sie bei einem der Einträge auf die Schaltfläche mit der Nadel: Der Dialog Anker von `rio` öffnet sich, mit beiden Namen unter *Beschriftungen ohne Anker*. Klicken Sie für `spring` auf den Wasserfall oben links im Gemälde und für `key` auf die untere linke Ecke; stellen Sie die **Ausrichtung** der Legende auf *Anfang* und ihre **Vertikale Ausrichtung** auf *Unten*, damit sie von ihrem Punkt aus nach oben und nach rechts wächst. Klicken Sie dann auf den Staudamm, die Mühle und den Hafen und nennen Sie die drei neuen Anker in ihren Zeilen `dam`, `mill` und `harbour`.
-5. Setzen Sie den Namen der Quelle abseits ihres Punkts. Wählen Sie `spring` und schalten Sie unter **Beschriftung und Hinweislinie** die Option **Abseits des Punkts** ein. Ziehen Sie den Griff der Beschriftung nach oben in den Himmel und stellen Sie **Hinweislinie** auf *An*: Die Linie von der Beschriftung zum Wasserfall wird schon beim Ziehen gezeichnet. Klicken Sie auf **Speichern**.
-6. Zeichnen Sie die Zeiger. Wählen Sie im Modus **Gestaltung** auf der Seite `note-1`: Neben der Mitte seiner rechten Seite erscheint ein runder Griff. Ziehen Sie ihn auf den Staudamm; während des Ziehens zeigt die Karte ihre Anker, und beim Loslassen entsteht ein Verbinder von der Notiz zum Anker `dam` mit einem Punkt am Ende. Verfahren Sie ebenso von `note-2` zu `mill` und von `note-3` zu `harbour`. Die Gruppe **Zeiger** des Rahmens listet sie auf; über sie fügen Sie einen Zeiger auch mit der Tastatur hinzu oder ändern ihn.
+   Bei `:::label{at="key" style="key"}` handelt es sich um eine mehrzeilige Beschriftung: Jede Zeile bildet einen Legendeneintrag. Das Inline-Element `:icon[…]{…}` fügt dabei ein Zeichen, ein Linienmuster oder eine kleine Grafik ein (über **Symbol für eine Beschriftung** in der Werkzeugleiste des Texteditors fügen Sie es bequem mit Farbe und Größe ein; der Text in den eckigen Klammern dient Screenreadern als Alternativtext und bleibt leer, wenn der nebenstehende Text bereits selbsterklärend ist).
+3. Gestalten Sie nun die Legende unter **Gestaltung › Abbildungen und Tabellen › Beschriftungsstile**: Klicken Sie auf **Beschriftungsstil hinzufügen**, vergeben Sie die ID `key`, wählen Sie *Fredoka* in `10,5 pt`, eine weiße **Unterlage** mit `2,5 mm` **Innenabstand der Unterlage**, einen **Umriss** und einen **Eckenradius** von `1,5 mm`. Aktivieren Sie außerdem unter **Zeilen und Legende** die Option **Legende**, damit alle Symbole sauber in einer gemeinsamen linken Spalte untereinanderstehen.
+4. Vergeben Sie die Ankerpunkte auf der Karte: **Prüfungen** meldet bereits *Beschriftung an einem unbekannten Anker* für `spring` und `key`. Klicken Sie auf eine der Nadel-Schaltflächen, um den Anker-Dialog für `rio` zu öffnen. Wählen Sie `spring` und klicken Sie auf den Wasserfall oben links; klicken Sie für `key` in die untere linke Ecke der Karte, stellen Sie die **Ausrichtung** der Legende auf *Anfang* und die **Vertikale Ausrichtung** auf *Unten*, sodass die Legende von ihrem Anker aus nach oben rechts wächst. Klicken Sie anschließend auf Staudamm, Mühle und Hafen und benennen Sie diese drei Punkte mit `dam`, `mill` und `harbour`.
+5. Rücken Sie das Label `spring` bei Bedarf frei in den Himmel: Wählen Sie den Anker aus, aktivieren Sie unter **Beschriftung und Hinweislinie** die Option **Abseits des Punkts**, ziehen Sie den Griff nach oben in die freie Fläche und schalten Sie **Hinweislinie** auf *An* – schon beim Ziehen zeichnet Postext die feine Verbindungslinie zurück zum Wasserfall. Bestätigen Sie mit **Speichern**.
+6. Verbinden Sie zuletzt die drei Textkästen mit ihren Zielen auf der Karte: Wählen Sie im Modus **Gestaltung** den Rahmen `note-1` aus. An der Mitte seines oberen Rands erscheint ein runder Ziehgriff – ziehen Sie ihn direkt auf den Staudamm. Während des Ziehens blendet die Karte alle definierten Anker ein; beim Loslassen entsteht ein sauberer Zeiger mit Endpunkt auf `dam`. Wiederholen Sie dies für `note-2` auf `mill` und `note-3` auf `harbour`. In der Gruppe **Zeiger** des jeweiligen Rahmens lassen sich solche Verbindungen auch exakt per Tastatur verwalten.
 
 <Screenshot src="/docs-shots/de/map-notes.webp" alt="Die Seite Along the river im Modus Gestaltung: die Karte mit einer Legende in der unteren linken Ecke, darunter drei Notizen mit je einer Linie zu einem Ort der Karte, und im Bedienfeld Gestaltung die Gruppe Zeiger der zweiten Notiz." caption="Jede Notiz zeigt auf einen Anker des Bilds; die Legende und die Namen sind Zeilen des Markdown." />
 
-Ein Zeiger endet am Punkt des Ankers im Bild, durch Beschnitt und Skalierung hindurch, und findet die Mühle deshalb auch dann noch, wenn die Karte kleiner gesetzt oder auf ihren Sicherheitsbereich beschnitten wird. Er wird über die Rahmen gezeichnet und ist daher über dem Bild zu sehen. Eine Notiz, die stattdessen ohne eigenen Platz auf die Karte gesetzt wird, meldet Prüfungen als *Rahmen unter einem anderen Rahmen*, mit den Lösungen (siehe [Sandbox: zusammengesetzte Seiten](/de/docs/sandbox-composed-pages#überlappungen-und-zeichen-auf-etiketten)).
+Jeder Zeiger zielt exakt auf die relative Bildkoordinate seines Ankers – und findet die Mühle selbst dann noch punktgenau, wenn die Karte für ein anderes Layout verkleinert oder auf ihren Sicherheitsbereich beschnitten wird. Da Zeiger oberhalb der Rahmen liegen, bleiben sie über der Karte klar sichtbar. Legen Sie dagegen eine Notiz direkt ohne Aussparung auf das Bild, warnt **Prüfungen** mit *Rahmen unter einem anderen Rahmen* samt Korrekturvorschlägen (siehe [Sandbox: zusammengesetzte Seiten](/de/docs/sandbox-composed-pages#überlappungen-und-zeichen-auf-etiketten)).
 
 ## 10. Eine Seite mit Fotokarten
 
-Eine Seite mit Karten (Fotos mit einer Legende darunter, Porträts mit einem Namen) ist eine Karte, viele Male gezeichnet. Ein **Raster, das einen Rahmensatz wiederholt**, zeichnet die Karte einmal, und die Seite hat so viele Karten, wie ihr Markdown schreibt.
+Eine Galerie aus Fotokarten oder Porträts besteht im Kern aus einer einzelnen Karte, die sich beliebig oft wiederholt. Über **Raster, das einen Rahmensatz wiederholt**, entwerfen Sie diese Karte genau einmal – wie viele Karten die Seite tatsächlich zeigt, ergibt sich allein aus Ihrem Markdown:
 
-1. Legen Sie eine Vorlage `photos` an (**Name** `Photo cards`) mit `title` (`portada`, *Ebene 1*) und `text` (der freie Text), gestapelt in einer Gruppe `column`, 6 mm voneinander entfernt.
-2. Fügen Sie einen Rahmen `photo` hinzu: **Kastenstil** `foto`, gehängt an *Rahmen text*, *Unter*, 6 mm tiefer. Fügen Sie einen Rahmen `caption` hinzu: **Kastenstil** `dato`, **Breite** *Sein Inhalt*, gehängt an *Rahmen photo*, *Unter*, 2 mm tiefer.
-3. Fügen Sie eine Gruppe `cards` hinzu: **Raster**, **Spalten** 3, **Abstand zwischen Spalten** 6 mm, **Abstand zwischen Zeilen** 12 mm. Unter **Eine Rahmengruppe wiederholen** ist der **Hauptrahmen** `photo`; haken Sie `caption` unter **Rahmen, die dazugehören** an. Der Hauptrahmen nimmt die Breite einer Zelle an; die Legende hängt an ihm, so wie die Vorlage sie zeichnet.
-4. Schreiben Sie die Seite:
+1. Legen Sie eine Vorlage `photos` (**Name** `Photo cards`) mit den Rahmen `title` (`portada`, *Ebene 1*) und `text` (freier Text) an, gestapelt in einer Gruppe `column` mit `6 mm` Abstand.
+2. Fügen Sie den Hauptrahmen `photo` hinzu (**Kastenstil** `foto`, verankert *Unter* *Rahmen text*, `6 mm` tiefer) sowie den Rahmen `caption` (**Kastenstil** `dato`, **Breite** *Sein Inhalt*, verankert *Unter* *Rahmen photo*, `2 mm` tiefer).
+3. Erstellen Sie eine Gruppe `cards` vom Typ **Raster** mit **Spalten** `3`, **Abstand zwischen Spalten** `6 mm` und **Abstand zwischen Zeilen** `12 mm`. Unter **Eine Rahmengruppe wiederholen** wählen Sie `photo` als **Hauptrahmen** und haken `caption` unter **Rahmen, die dazugehören** an. Dadurch passt sich das Foto automatisch der Spaltenbreite einer Rasterzelle an, während jede Legende an ihrer Karte verankert bleibt.
+4. Schreiben Sie nun die zugehörige Seite:
 
 ```md
 ::::page{template="photos"}
@@ -335,26 +347,26 @@ Cleaning the banks
 ::::
 ```
 
-Jedes `:::frame{slot="photo"}` ist eine Karte, und das `:::frame{slot="caption"}` darin geht in die Legende dieser Karte. Die Karten füllen die Reihen von der Seite aus, an der eine Zeile beginnt, die vierte eröffnet also eine zweite Reihe. Im Modus Gestaltung heißen die Rahmen nach ihrer Karte: `photo[2]` und `caption[2]` sind die zweite Karte.
+Jeder `:::frame{slot="photo"}`-Block bildet eine Karte, und das darin verschachtelte `:::frame{slot="caption"}` füllt deren Bildunterschrift. Die Karten fließen zeilenweise in Leserichtung ein – die vierte eröffnet daher automatisch die zweite Reihe. Im Modus **Gestaltung** spricht Postext jede Instanz eindeutig über ihren Index an (`photo[2]` und `caption[2]` stehen für die zweite Karte).
 
 <Screenshot src="/docs-shots/de/grid.webp" alt="Die Seite People and the river mit vier Fotos in einem Raster aus drei Spalten und einer Legende unter jedem, und das Bedienfeld Gestaltung mit der Gruppe cards: Raster, drei Spalten und Eine Rahmengruppe wiederholen." caption="Die Karte ist einmal gezeichnet; das Markdown gibt vier, und das Raster setzt vier." />
 
-Ein fünftes Foto nimmt die nächste Zelle, ein siebtes beginnt eine dritte Reihe. Eine Ausgabe in einer anderen Sprache kann mit derselben Vorlage mehr oder weniger Karten haben. **Höchstzahl der Einträge** begrenzt das Raster (was darüber hinausgeht, kommt in den freien Text, und Prüfungen meldet *Mehr Einträge, als das Raster fasst*), und **Inhalt, der nicht passt, läuft weiter in** *Eine danach hinzugefügte Seite* am Hauptrahmen trägt die Reihen, die nicht passen, als Ganzes auf eine hinzugefügte Seite.
+Ein fünftes Foto belegt die nächste freie Zelle, ein siebtes beginnt eine dritte Reihe – und eine anderssprachige Ausgabe darf problemlos mehr oder weniger Karten umfassen, ohne die Vorlage anzutasten. Über **Höchstzahl der Einträge** deckeln Sie das Raster bei Bedarf (überschüssige Einträge weichen in den freien Text aus und melden *Mehr Einträge, als das Raster fasst*), während **Inhalt, der nicht passt, läuft weiter in** *Eine danach hinzugefügte Seite* am Hauptrahmen überzählige Reihen sauber auf einer Folgeseite fortsetzt.
 
 ## 11. Eine Modulbibliothek für eine Reihe
 
-**Seite und Spalten › Module** ist die Modulbibliothek des Buchs. Jedes Modul ist mit seinen Rahmen gezeichnet und mit seiner ID benannt; dazu steht, wie viele Blöcke des Markdown es auf wie vielen Seiten verwenden (*1 Block auf 1 Seite* beim Baum), ein Stift, der es im Vorlageneditor öffnet, und die Schaltfläche, die es in die unter **Seite zum Einfügen** gewählte Seite einfügt. **Neues Modul** beginnt ein weiteres. Wer ein Modul umbenennt, schreibt jeden `:::module`-Block um, der es nennt.
+Unter **Seite und Spalten › Module** pflegen Sie die zentrale Modulbibliothek Ihres Buchs. Jeder Eintrag zeigt eine Miniaturansicht seiner Rahmen, seine ID sowie einen Verwendungszähler (beim Baum etwa *1 Block auf 1 Seite*), ergänzt um das Stiftsymbol zum Bearbeiten und eine Schaltfläche zum direkten Einfügen in die unter **Seite zum Einfügen** gewählte Seite. Mit **Neues Modul** legen Sie weitere Bausteine an; benennen Sie ein Modul um, aktualisiert Postext automatisch alle zugehörigen `:::module`-Blöcke im Markdown.
 
 <Screenshot src="/docs-shots/de/modules.webp" alt="Der Abschnitt Module des Bedienfelds Gestaltung: die Liste Seite zum Einfügen, das Modul Tree of ideas mit der Angabe 1 Block auf 1 Seite und die Schaltfläche Neues Modul." caption="Die Bibliothek: jedes Modul, wo das Buch es verwendet, und wie es in eine Seite kommt." />
 
-Eine Seite nimmt Module in einer Gruppe auf, bei der **Nimmt die Module der Seite auf** eingeschaltet ist, untereinander in der Reihenfolge des Markdown. Die nächste Seite kann also einen Baum unter einem Kasten oder zwei Bäume enthalten, ohne neue Vorlage: Das Markdown legt fest, welche Blöcke in welcher Reihenfolge kommen, die Module zeichnen sie.
+In einer Seitenvorlage fließen alle Module in eine Gruppe mit aktiviertem Schalter **Nimmt die Module der Seite auf** – einfach untereinander in genau der Reihenfolge Ihres Markdowns. So kombinieren Sie auf der nächsten Seite mühelos einen Baum unter einem Textkasten oder gleich zwei Bäume untereinander, ohne je eine weitere Seitenvorlage anlegen zu müssen.
 
-Module können auch nebeneinander stehen. Stellen Sie **Rahmen** der Modulgruppe auf **In einer Reihe** oder **Raster**, oder fügen Sie eine zweite Gruppe mit **Nimmt die Module der Seite auf** hinzu, wählen Sie die erste unter **In der Gruppe** und haken Sie ihre **Module, die sie aufnimmt** an: Jede Folge dieser Module im Markdown bildet eine Reihe des Stapels. Die **Breite in seiner Gruppe** eines Moduls, in seinem Editor eingestellt, steht in der Bibliothek unter seinem Namen.
+Module lassen sich auch nebeneinander anordnen: Stellen Sie dazu **Rahmen** in der Modulgruppe auf **In einer Reihe** oder **Raster**, oder fügen Sie eine zweite Gruppe mit **Nimmt die Module der Seite auf** hinzu, ordnen Sie sie unter **In der Gruppe** ein und haken die gewünschten **Module, die sie aufnimmt** an – jede Folge dieser Module im Markdown bildet dann eine eigene Reihe im Stapel. Die im Moduleditor hinterlegte **Breite in seiner Gruppe** erscheint in der Bibliothek direkt unter dem Modulnamen.
 
-Die Bücher einer Reihe (*Our river* für das dritte Schuljahr, *Our coast* für das vierte) teilen sich ihre Module, indem sie sich die Gestaltung teilen:
+Eine gesamte Schulbuchreihe – etwa *Our river* für Klasse 3 und *Our coast* für Klasse 4 – nutzt dieselben Module, indem Sie die Gestaltung einfach weitergeben:
 
-- **In der Sandbox.** Beginnen Sie das nächste Buch als Kopie dieses Buchs (**Bücher**, **⋯** beim Buch, **Duplizieren**) und schreiben Sie seine Kapitel; Vorlagen, Module und Stile kommen mit der Kopie. Bei einem Buch, das es schon gibt, speichert **Exportieren** im Kopf des Bedienfelds Gestaltung die Gestaltung, und **Importieren** im anderen Buch setzt sie an die Stelle von dessen Gestaltung.
-- **Aus dem Code.** Halten Sie die Modulvorlagen in einer Datei und fügen Sie sie den `pageTemplates` jedes Buchs der Reihe hinzu:
+- **In der Sandbox:** Legen Sie den nächsten Band als Kopie an (**Bücher › ⋯ › Duplizieren**) und ersetzen Sie lediglich die Kapitel – alle Vorlagen, Module und Stile reisen mit. Bei bereits bestehenden Büchern exportieren Sie das Design im Kopf des Bedienfelds **Gestaltung** über **Exportieren** und laden es im Zielbuch über **Importieren**.
+- **Aus dem Code:** Lagern Sie Ihre Moduldefinitionen in ein gemeinsames JavaScript- oder TypeScript-Modul aus und binden Sie es in den `pageTemplates` jedes Bands ein:
 
 ```ts
 // series/modules.js: the tree and the other modules of the series
@@ -368,15 +380,17 @@ import { seriesModules } from '../series/modules.js';
 export const config = { /* … */ pageTemplates: [...seriesModules, ...pagesOfThisBook] };
 ```
 
-Eine Änderung an einem Modul (eine dickere Linie, ein anderer Kastenstil) erreicht dann beim nächsten Satz jede Seite jedes Buchs, das es verwendet, und die Wörter bleiben im Markdown jedes Buchs.
+Jede Anpassung an einem Modul – etwa eine kräftigere Verbindungslinie oder ein neuer Kastenstil – überträgt sich beim nächsten Satz automatisch auf sämtliche Seiten aller Bände, während alle Inhalte unangetastet im jeweiligen Markdown bleiben.
 
 ## Was das Markdown sagt und was die Gestaltung zeichnet
 
-Die Seiten der Abschnitte 8 bis 11 folgen einer Regel. Das Markdown sagt, **was** auf die Seite kommt und **wie viel**: die Wörter jedes Kastens, wie viele Äste, Notizen, Karten und Einträge der Legende, welches Modul zuerst kommt. Die Gestaltung zeichnet jedes Ding **einmal**: die Kästen, ihre Plätze, die Linien zwischen ihnen, das Aussehen der Legende, die Größe einer Zelle. Deshalb braucht eine Übersetzung keine eigene Vorlage, deshalb verwendet eine Seite mit fünf Fotos die Vorlage einer Seite mit vier, und deshalb kann eine Reihe ihre Module teilen. Eine Vorlage enthält nie die Wörter einer Seite, und das Markdown enthält nie eine Position oder eine Farbe.
+Die Beispiele der Abschnitte 8 bis 11 folgen einem klaren Grundprinzip: Das Markdown beschreibt, **was** auf die Seite gehört und **wie viel** davon (die Texte jedes Kastens, die Zahl der Äste, Notizen, Fotokarten und Legendeneinträge sowie die Abfolge der Module). Die Gestaltung beschreibt jedes Element **einmalig**: Kastenstile, Positionen, Verbindungslinien, das Erscheinungsbild der Legende und die Zellgrößen im Raster.
+
+Genau deshalb benötigen Übersetzungen keine separaten Vorlagen, genau deshalb funktioniert eine Seite mit fünf Fotokarten mit derselben Vorlage wie eine Seite mit vier, und genau deshalb teilen sich ganze Buchreihen einen einheitlichen Baukasten. Eine Vorlage kennt niemals den konkreten Inhaltstext – und das Markdown bleibt frei von Positions- oder Farbangaben.
 
 ## Wie es weitergeht
 
-- [Ein Buch auf zusammengesetzte Seiten umstellen](/de/docs/migrating-to-composed-pages): Steht der Text der Seiten eines Buchs in seinen Stilen, kann die Sandbox ihn ins Markdown verschieben.
-- [Zusammengesetzte Seiten](/de/docs/composed-pages): jedes Attribut des Seitenblocks (zwischen Zeilen aus vier Doppelpunkten), die Zeilen für Abbildung und Beschriftung, wie eine Seite gesetzt wird und jede Warnung mit ihrer Lösung.
-- [Konfiguration › Zusammengesetzte Seiten](/de/docs/configuration-composed-pages): jedes Feld einer Vorlage, eines Rahmens und einer Gruppe, Vererbung und Doppelseiten.
-- [Sandbox: zusammengesetzte Seiten](/de/docs/sandbox-composed-pages): die Bildschirme für Vorlagen, Rahmenstile, Prüfungen in jeder Ausgabe und Lösungen.
+- [Ein Buch auf zusammengesetzte Seiten umstellen](/de/docs/migrating-to-composed-pages): Befindet sich Seitentext bei älteren Projekten noch in Stilen, überträgt ihn die Sandbox sauber ins Markdown.
+- [Zusammengesetzte Seiten](/de/docs/composed-pages): sämtliche Attribute des Seitenblocks (`::::page`), Abbildungs- und Beschriftungssyntax, der Satzablauf sowie jede Warnung samt Lösung.
+- [Konfiguration › Zusammengesetzte Seiten](/de/docs/configuration-composed-pages): alle Konfigurationsfelder von Vorlagen, Rahmen und Gruppen inklusive Vererbung und Doppelseiten.
+- [Sandbox: zusammengesetzte Seiten](/de/docs/sandbox-composed-pages): alle Bedienoberflächen für Vorlagen, Rahmenstile, sprachübergreifende Prüfungen und Schnellkorrekturen.

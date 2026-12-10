@@ -3,31 +3,24 @@
 export const metadata = {
   title: 'Integració: àncores i edicions',
   sidebarTitle: 'Àncores i edicions',
-  description: "textAnchor i resolveAnchor mantenen un comentari sobre les seves paraules mentre es reescriu el Markdown (exacta, moguda, ambigua, òrfena); applyEdits i mapOffset escriuen les correccions al Markdown i s'emporten les altres àncores; els tipus TextAnchor, AnchorResolution, TextEdit, OffsetMap i EditResult, un esquema d'emmagatzematge per al sistema, i la política per a les revisions que no ha fet el sistema i per als capítols d'un llibre",
+  description: "Com mantenir comentaris i notes lligats al seu text quan el Markdown canvia amb textAnchor i resolveAnchor, aplicar correccions amb applyEdits i mapOffset, i dissenyar l'emmagatzematge per a revisions i capítols",
   lang: 'ca',
   lastUpdated: '2026-12-07',
   readingTime: '11 min',
   order: 60,
   parent: 'integration',
-  plainSummary: "Aquesta pàgina és per a desenvolupadors. Un comentari assenyala unes paraules, però l'autor no para de canviar el text i les paraules es mouen. La pàgina mostra com desar un comentari juntament amb les paraules que cobreix i unes quantes paraules a cada costat. Més endavant el sistema torna a trobar aquelles paraules, o diu clarament que no pot. També mostra com escriure correccions al text sense que els altres comentaris es moguin del seu lloc, i com organitzar les taules que ho guarden tot en una base de dades.",
+  plainSummary: "Aquesta guia per a desenvolupadors explica com mantenir comentaris, notes i correccions lligats al seu text encara que el manuscrit canviï constantment. En lloc de guardar només posicions numèriques fràgils, aprendràs a desar cada marca com una àncora amb les seves paraules i una mica de context a banda i banda. Quan arriba una revisió nova, el motor torna a localitzar el fragment exacte o t'indica amb claredat si és ambigu o si ha desaparegut. També veuràs com aplicar edicions al Markdown desplaçant automàticament la resta d'àncores i com estructurar les taules a la base de dades.",
 };
 
 # Àncores i edicions
 
-**Desa una àncora, no una posició: les paraules d'un comentari i una mica de context, que es tornen a trobar a la revisió següent del text.**
+**Desa una àncora, mai una simple posició: les paraules exactes d'un comentari i el seu context immediat permeten retrobar-lo automàticament en qualsevol revisió futura.**
 
-Una posició només val per al text d'on es va treure. Si l'autor afegeix una
-frase al principi del capítol, tots els comentaris de sota apunten 80
-caràcters massa aviat. Un sistema de continguts ha de portar els comentaris
-d'una revisió a la següent, i `postext/annotate` li dona les crides per
-fer-ho.
+Un parell de posicions numèriques només serveix per a la versió exacta del text d'on va sortir. Tan bon punt l'autor afegeix una frase a l'inici del capítol, tots els comentaris posteriors queden desplaçats 80 caràcters enrere. Qualsevol plataforma editorial ha de transportar les anotacions d'una revisió a la següent sense perdre-les, i `postext/annotate` t'ofereix totes les peces per fer-ho amb rigor.
 
-Són pura feina amb cadenes: sense maquetació, sense pàgina i sense DOM. Un
-navegador, un worker i un servidor fan la mateixa cerca sobre el mateix text
-i troben el mateix lloc, de manera que el sistema pot resoldre les àncores
-allà on les desa. Les posicions són índexs UTF-16 al fitxer Markdown del
-capítol, comptant el front matter, tal com les compten
-[`rangeRects`](/ca/docs/integration-geometry) i la selecció del visor.
+Totes aquestes funcions treballen exclusivament sobre cadenes de text: no necessiten motor de maquetació, ni pàgines renderitzades, ni DOM. Un navegador, un Web Worker i un servidor executen exactament la mateixa cerca i arriben al mateix resultat, de manera que pots resoldre les àncores allà mateix on les deses. Els índexs compten unitats de codi UTF-16 sobre el fitxer Markdown complet del capítol —inclòs el *front matter*—, exactament igual que [`rangeRects`](/ca/docs/integration-geometry) i les seleccions del visor.
+
+<Illustration name="GeometryAnchorsMarks" data='{"title":"Com sobreviuen les àncores quan canvia el disseny de pàgina","desc":"Les àncores apunten al text lògic del document i es projecten sobre les coordenades reals de la pàgina actual encara que canviïn marges o tipografia.","caption":"Desa marcadors i seleccions per àncora semàntica: continuen funcionant fins i tot si canvia el número de pàgina.","sourceTitle":"Àncora estable al contingut","anchorLabel":"AnchorRef (independent del disseny)","pageTitle":"Projecció a la pàgina actual","hitTestLabel":"selecció → àncora","markLayerLabel":"àncora → posició actual"}' />
 
 ```js
 import { textAnchor, resolveAnchor, applyEdits, mapOffset } from 'postext/annotate';
@@ -38,22 +31,17 @@ import { textAnchor, resolveAnchor, applyEdits, mapOffset } from 'postext/annota
 ```js
 import { textAnchor } from 'postext/annotate';
 
-const range = { start: 32, end: 41 }; // d'una selecció al visor
+const range = { start: 32, end: 41 }; // provinent d'una selecció al visor
 const anchor = textAnchor(markdown, range);
 // { start: 32, end: 41, text: 'the hives',
 //   before: '# The apiary\n\nThe keeper walked ', after: ' at dawn, lifting each lid with ' }
 ```
 
-L'àncora guarda el rang, el text que cobria i fins a 32 caràcters a cada
-costat (`DEFAULT_ANCHOR_CONTEXT`; `{ context: 64 }` per a més, `0` per a
-cap). És JSON pla: desa-la tal qual a la fila del comentari. Un rang
-invertit es posa del dret, i les posicions més enllà del final del fitxer
-s'hi retallen. Un context mai no parteix un parell subrogat, de manera que
-els emojis i els caràcters de fora del pla multilingüe bàsic arriben intactes
-a la base de dades i en tornen igual.
+L'àncora desa el rang original, el text exacte seleccionat i fins a 32 caràcters de context a cada costat (`DEFAULT_ANCHOR_CONTEXT`; passa `{ context: 64 }` si en vols més, o `0` per ometre'l). Com que el resultat és JSON pla, el pots desar directament a la fila del comentari.
 
-Un punt d'inserció és una àncora amb `start === end` i `text` buit: es troba
-només pel seu context.
+`textAnchor` també normalitza els casos límit per tu: redreça automàticament qualsevol rang invertit, retalla les posicions que superin el final del fitxer i no talla mai un parell subrogat (*surrogate pair*), garantint que els emojis i els caràcters fora del pla multilingüe bàsic arribin intactes a la base de dades i en tornin sense corrompre's.
+
+Un punt d'inserció (com un cursor o una nota puntual) s'expressa com una àncora amb `start === end` i `text` buit: es retroba únicament gràcies al seu context.
 
 ## Tornar-la a trobar: `resolveAnchor`
 
@@ -62,157 +50,137 @@ import { resolveAnchor } from 'postext/annotate';
 
 const found = resolveAnchor(newMarkdown, anchor);
 switch (found.status) {
-  case 'exact':     /* found.start, found.end: les mateixes posicions, amb el mateix text */ break;
-  case 'moved':     /* found.start, found.end: l'únic lloc on encaixa */ break;
-  case 'ambiguous': /* found.candidates: diversos llocs, que triï una persona */ break;
-  case 'orphaned':  /* el seu text ha desaparegut */ break;
+  case 'exact':     /* found.start, found.end: mateixes posicions i mateix text */ break;
+  case 'moved':     /* found.start, found.end: únic lloc on encaixa ara */ break;
+  case 'ambiguous': /* found.candidates: diverses coincidències; cal decisió humana */ break;
+  case 'orphaned':  /* el text original ha desaparegut */ break;
 }
 ```
 
-La cerca va del més estricte al més laxe i s'atura en el primer pas que
-troba el text:
+La cerca procedeix del criteri més estricte al més flexible i s'atura en el primer pas que troba coincidències:
 
-1. Al seu lloc: el text i tot el context continuen a les posicions desades. `exact`.
-2. El text amb tot el context, en qualsevol punt del fitxer.
-3. El mateix amb un context més curt, a la meitat cada vegada mentre tingui com a mínim `minContext` caràcters per costat (4 per defecte): amb 32 caràcters, 16, 8 i 4.
-4. El text sol (no per a un punt d'inserció).
+1. **Al lloc original**: el text i tot el context continuen exactament a les posicions desades (`exact`).
+2. **Text i context complet**: en qualsevol punt del fitxer.
+3. **Context reduït progressivament**: es retalla a la meitat a cada pas mentre quedi com a mínim `minContext` caràcters per costat (4 per defecte; amb 32 caràcters es prova 16, 8 i 4).
+4. **Només el text**: s'omet per als punts d'inserció.
 
-Dels passos 2 al 4, un sol lloc dona `exact` quan és a les posicions desades
-i `moved` quan és en un altre lloc. Així, `exact` vol dir les mateixes
-posicions i el mateix text; el context que l'envolta pot haver canviat (una
-paraula canviada uns quants caràcters després del rang). Dos llocs o més
-donen `ambiguous` amb els candidats, i la cerca s'atura aquí. `resolveAnchor`
-mai no tria a cegues entre dos llocs que encaixen igual de bé: un comentari
-sobre «la reina» en un capítol on «la reina» surt sis vegades continua sent
-ambigu fins que el context les distingeix. Quan cap pas no troba el text, la
-resposta és `orphaned`.
+Entre els passos 2 i 4, si hi ha una única coincidència, retorna `exact` quan coincideix amb les posicions originals i `moved` quan el fragment s'ha desplaçat. Per tant, `exact` garanteix que el text continua al mateix lloc, encara que hagi canviat alguna paraula del context veí. Si apareixen dues o més coincidències, la cerca s'atura i retorna `ambiguous` amb tots els candidats: `resolveAnchor` mai endevina a cegues. Un comentari sobre «la reina» en un capítol on l'expressió surt sis vegades continuarà sent ambigu fins que el context permeti diferenciar-les. Quan cap pas troba el text, el resultat és `orphaned`.
 
-`moved` no diu quin pas ha trobat el lloc. Una àncora trobada només pel seu
-text, sense res del seu context, és `moved` igual que una trobada amb tot el
-context. Un sistema que només vol coincidències properes compara ell mateix
-el text que envolta el rang nou amb `anchor.before` i `anchor.after`, i
-demana a una persona que ho miri quan en queda massa poc. Un `minContext` més
-alt atura abans els passos de context més curt; el pas del text sol es prova
-igualment per a totes les àncores que tenen text.
+Tingues present que `moved` no indica quin pas ha trobat el fragment: una àncora localitzada només pel text té el mateix estat `moved` que una trobada amb tot el context intacte. Si la teva aplicació exigeix una proximitat alta, pots comparar directament l'entorn del rang nou amb `anchor.before` i `anchor.after` i demanar confirmació humana quan s'assemblin massa poc. Augmentar `minContext` talla abans els passos de context reduït, tot i que l'últim pas (només el text) s'intenta igualment sempre que l'àncora contingui text.
 
-Què cal fer amb cada resposta ho decideix el sistema. Algunes opcions
-habituals:
+Cada aplicació decideix com gestionar aquests quatre estats, però aquest és el patró habitual:
 
 <table>
   <thead>
     <tr>
       <th>Estat</th>
-      <th>Un sistema típic</th>
+      <th>Comportament recomanat</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>exact</code></td>
-      <td>Mostra el comentari, i desa <code>textAnchor(newMarkdown, found)</code> quan el context ha canviat.</td>
+      <td>Mostra el comentari i actualitza l'àncora amb <code>textAnchor(newMarkdown, found)</code> si el context del voltant ha canviat.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>El mostra al rang nou i desa la nova àncora (<code>textAnchor(newMarkdown, found)</code>).</td>
+      <td>Mostra'l a la nova posició i desa l'àncora refrescada (<code>textAnchor(newMarkdown, found)</code>).</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td>El posa a la llista de «sense lloc» amb els candidats ressaltats, i conserva l'àncora antiga fins que una persona en tria un.</td>
+      <td>Afegeix-lo a una safata de «pendents d'ubicar» ressaltant els candidats, i conserva l'àncora antiga fins que algú en triï un.</td>
     </tr>
     <tr>
       <td><code>orphaned</code></td>
-      <td>El conserva al fil, marcat com a desenganxat del text, amb les paraules sobre les quals es va fer (<code>anchor.text</code>).</td>
+      <td>Mantén el comentari al fil marcat com a desenganxat, mostrant el fragment original sobre el qual es va escriure (<code>anchor.text</code>).</td>
     </tr>
   </tbody>
 </table>
 
-La recepta [Àncores després d'una
-revisió](/ca/cookbook/anchors-through-a-revision) mostra les quatre respostes
-en dos esborranys d'un mateix capítol.
+A la recepta [Àncores després d'una revisió](/ca/cookbook/anchors-through-a-revision) pots veure els quatre casos en acció entre dos esborranys reals d'un mateix capítol.
 
 ## Escriure canvis: `applyEdits`
 
-Quan el sistema accepta correccions i les escriu al Markdown, les àncores
-dels altres comentaris es mouen amb el text i no cal buscar res:
+Quan la teva aplicació accepta correccions i les escriu directament al Markdown, no cal tornar a cercar res: `applyEdits` modifica el text i recalcula al vol les posicions de totes les altres àncores.
 
 ```js
 import { applyEdits } from 'postext/annotate';
 
 const edits = [
   { start: 87, end: 92, text: 'young bees' },  // substitueix "brood"
-  { start: 140, end: 140, text: ' gently' },   // inserció
+  { start: 140, end: 140, text: ' gently' },   // inserció puntual
 ];
 const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
-// anchors[i] = { anchor, touched }: storedAnchors[i] amb les posicions, el text i el context
-// tal com són a `next`; touched quan una edició n'ha canviat el text
+// anchors[i] = { anchor, touched }: storedAnchors[i] actualitzada sobre `next`;
+// touched és true quan alguna edició n'ha modificat el text interior
 ```
 
-- Les edicions es donen en posicions del text anterior a totes elles; l'ordre no importa. Dues insercions en un mateix punt entren en l'ordre donat.
-- Les edicions que se superposen llancen un `RangeError`, i també una edició fora del fitxer. Dues correccions superposades necessiten que una persona triï, o s'han d'aplicar l'una després de l'altra (portant les posicions de la segona a través de la primera amb `mapOffset`).
-- Una àncora que queda abans o després de totes les edicions conserva les seves paraules i es desplaça el que les edicions hagin afegit o tret.
-- Una àncora el text de la qual canvia una edició queda `touched`: passa a cobrir tot el tram canviat, i el seu `text` és el que hi ha ara. El sistema decideix si el comentari encara és vàlid.
-- Una inserció just a la vora d'una àncora en queda fora. Un punt d'inserció queda abans del text que s'hi insereix.
-- Les àncores que s'emporten conserven la longitud de context que tenien (la més llarga dels seus dos costats), refeta sobre el text nou.
-- `anchors` es pot ometre; llavors la resposta conté una llista buida.
+Aquestes són les regles exactes d'aplicació:
 
-`map` converteix qualsevol altra posició del text antic en la nova:
+- Totes les edicions s'expressen en posicions del text original (anterior als canvis) i poden anar en qualsevol ordre. Si dues insercions cauen al mateix punt, s'insereixen en l'ordre en què apareixen a l'array.
+- Les edicions superposades o fora dels límits del fitxer llancen un `RangeError`. Si dos suggeriments se solapen, cal que algú triï quin aplicar o bé aplicar-los seqüencialment traduint les posicions del segon amb `mapOffset`.
+- Una àncora situada completament abans o després de les edicions conserva les mateixes paraules i es desplaça la diferència exacta de longitud.
+- Una àncora el text de la qual queda modificat passa a tenir `touched: true`: el seu rang s'ajusta per abraçar tot el tram editat i `text` reflecteix el contingut nou, perquè la teva aplicació decideixi si el comentari continua vigent.
+- Una inserció just a la vora d'una àncora en queda fora; un punt d'inserció es manté davant del text acabat d'inserir.
+- Cada àncora desplaçada conserva la seva longitud de context original (la més gran dels dos costats), reconstruïda sobre el text nou.
+- El paràmetre `anchors` és opcional; si l'omets, el resultat retorna una llista buida.
+
+El mapa `map` que retorna `applyEdits` et permet traduir qualsevol altra posició del text antic al nou:
 
 ```js
 import { mapOffset } from 'postext/annotate';
-mapOffset(map, 200);           // on és ara la posició 200
-mapOffset(map, 140, 'before'); // en un punt d'inserció: abans del text inserit
+mapOffset(map, 200);           // nova posició del caràcter 200
+mapOffset(map, 140, 'before'); // en un punt d'inserció: queda abans del text inserit
 ```
 
-- En un punt d'inserció, `'after'` (per defecte) posa la posició després del text inserit i `'before'`, abans.
-- Una posició dins d'un tram substituït, inclòs el seu primer caràcter, va al final de la substitució (`'after'`) o al seu principi (`'before'`). Una posició al final d'un tram substituït va al final de la substitució.
+- En un punt d'inserció, `'after'` (per defecte) situa l'índex després del text inserit i `'before'`, just abans.
+- Una posició que queia dins d'un tram substituït (inclòs el seu primer caràcter) es projecta al final de la substitució amb `'after'` o al principi amb `'before'`. Una posició situada exactament al final del tram substituït sempre va al final de la substitució.
 
-Fes-lo servir per a la selecció del visor, el punt on va un lector, un
-cursor que dibuixa el sistema o les posicions que es desen fora de les
-àncores. Un `map` només val per al text a partir del qual es va fer: porta
-una posició a través d'un mapa per revisió, per ordre.
+Això resulta molt pràctic per mantenir sincronitzats la selecció del visor, el punt de lectura, un cursor compartit o qualsevol posició fora d'una àncora. Recorda que cada `map` correspon a un únic pas de revisió: per travessar diverses revisions, encadena els seus mapes per ordre.
 
 ## Tipus
 
-Tots s'exporten de `postext/annotate`.
+Tots els tipus i constants següents s'exporten des de `postext/annotate`.
 
 <table>
   <thead>
     <tr>
       <th>Nom</th>
-      <th>Què és</th>
+      <th>Descripció</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>AnchorRange</code></td>
-      <td><code>&#123; start, end &#125;</code>: un rang d'un fitxer Markdown, amb <code>end</code> exclòs.</td>
+      <td><code>&#123; start, end &#125;</code>: rang d'índexs UTF-16 sobre un fitxer Markdown, amb <code>end</code> exclòs.</td>
     </tr>
     <tr>
       <td><code>TextAnchor</code></td>
-      <td><code>AnchorRange</code> i <code>text</code> (el Markdown del rang quan es va crear l'àncora), <code>before</code> i <code>after</code> (fins a <code>context</code> caràcters a cada costat).</td>
+      <td>Estén <code>AnchorRange</code> amb <code>text</code> (el Markdown del rang quan es va crear l'àncora), <code>before</code> i <code>after</code> (fins a <code>context</code> caràcters a cada banda).</td>
     </tr>
     <tr>
       <td><code>TextAnchorOptions</code></td>
-      <td><code>context?</code>: caràcters que es guarden a cada costat. Per defecte, <code>DEFAULT_ANCHOR_CONTEXT</code>.</td>
+      <td><code>context?</code>: caràcters de context desats a cada costat. Per defecte, <code>DEFAULT_ANCHOR_CONTEXT</code>.</td>
     </tr>
     <tr>
       <td><code>DEFAULT_ANCHOR_CONTEXT</code></td>
-      <td>El número <code>32</code>.</td>
+      <td>Valor numèric <code>32</code>.</td>
     </tr>
     <tr>
       <td><code>AnchorResolution</code></td>
-      <td><code>&#123; status: 'exact', start, end &#125;</code>, <code>&#123; status: 'moved', start, end &#125;</code>, <code>&#123; status: 'ambiguous', candidates: AnchorRange[] &#125;</code> o <code>&#123; status: 'orphaned' &#125;</code>. Un <code>switch</code> sobre <code>status</code> l'acota a TypeScript.</td>
+      <td>Unió discriminada: <code>&#123; status: 'exact', start, end &#125;</code>, <code>&#123; status: 'moved', start, end &#125;</code>, <code>&#123; status: 'ambiguous', candidates: AnchorRange[] &#125;</code> o <code>&#123; status: 'orphaned' &#125;</code>. Un <code>switch</code> sobre <code>status</code> en refina automàticament el tipus a TypeScript.</td>
     </tr>
     <tr>
       <td><code>ResolveAnchorOptions</code></td>
-      <td><code>minContext?</code>: el context més curt, per costat, que es prova abans del text sol. Per defecte, 4.</td>
+      <td><code>minContext?</code>: llindar mínim de caràcters per costat que es prova abans de cercar el text sol. Per defecte, 4.</td>
     </tr>
     <tr>
       <td><code>TextEdit</code></td>
-      <td><code>AnchorRange</code> i <code>text</code>: substitueix <code>[start, end)</code> per <code>text</code>. Una inserció quan <code>start === end</code>, una supressió quan <code>text</code> és buit.</td>
+      <td>Estén <code>AnchorRange</code> amb <code>text</code>: substitueix <code>[start, end)</code> per <code>text</code>. Si <code>start === end</code> és una inserció; si <code>text</code> és buit, una supressió.</td>
     </tr>
     <tr>
       <td><code>OffsetMap</code></td>
-      <td><code>&#123; steps &#125;</code>: les edicions aplicades, en l'ordre del text, cadascuna <code>&#123; start, oldLength, newLength &#125;</code>. JSON pla: un sistema el pot desar al costat de la revisió a què porta.</td>
+      <td><code>&#123; steps &#125;</code>: llista ordenada d'edicions aplicades, cadascuna amb <code>&#123; start, oldLength, newLength &#125;</code>. És JSON pla i es pot desar directament amb la revisió que genera.</td>
     </tr>
     <tr>
       <td><code>OffsetBias</code></td>
@@ -224,12 +192,12 @@ Tots s'exporten de `postext/annotate`.
     </tr>
     <tr>
       <td><code>EditResult</code></td>
-      <td><code>&#123; markdown, map: OffsetMap, anchors: CarriedAnchor[] &#125;</code>, amb les àncores en l'ordre donat.</td>
+      <td><code>&#123; markdown, map: OffsetMap, anchors: CarriedAnchor[] &#125;</code>, preservant l'ordre original de les àncores.</td>
     </tr>
   </tbody>
 </table>
 
-Les signatures:
+Signatures completes de les funcions:
 
 ```ts
 textAnchor(markdown: string, range: AnchorRange, options?: TextAnchorOptions): TextAnchor
@@ -240,101 +208,96 @@ mapOffset(map: OffsetMap, offset: number, bias?: OffsetBias): number
 
 ## Costos
 
-- `textAnchor` copia el rang i el seu context: l'àncora ocupa la longitud del text més fins a dues vegades el context.
-- `resolveAnchor` comprova primer el lloc desat, cosa que costa unes quantes comparacions curtes. Quan el text s'ha mogut, cada pas és una passada d'`indexOf` pel fitxer i els passos següents: amb els 32 caràcters per defecte, com a molt cinc passades (32, 16, 8 i 4 caràcters de context, i després el text sol). Compta com a molt 64 llocs, de manera que `candidates` conté com a molt 64 rangs.
-- `applyEdits` construeix el text nou en una passada i porta cada àncora a través de les edicions.
-- `mapOffset` recorre les edicions del mapa fins a la posició.
+- **`textAnchor`**: només copia el tram seleccionat i el seu entorn; ocupa la longitud del text més fins al doble del context.
+- **`resolveAnchor`**: comprova primer la posició desada amb unes quantes comparacions directes. Si el text s'ha mogut, cada pas fa una cerca amb `indexOf`: amb els 32 caràcters per defecte fa com a molt cinc passades (32, 16, 8 i 4 caràcters de context, més el text sol) i limita la recollida a un màxim de 64 coincidències, de manera que `candidates` no supera mai els 64 rangs.
+- **`applyEdits`**: construeix el Markdown nou en una sola passada i actualitza cada àncora sobre les edicions aplicades.
+- **`mapOffset`**: recorre les edicions del mapa fins a arribar a la posició indicada.
 
 ## Desar les àncores
 
-El sistema guarda els seus propis registres (un comentari, una correcció, una
-nota d'un lector) i desa l'àncora al costat de cadascun, amb la revisió del
-capítol sobre la qual es va fer. Un esquema per a una base de dades
-relacional, amb el text del capítol desat per revisió:
+La teva aplicació gestiona els seus propis registres de domini —comentaris, propostes de correcció o notes de lectura— i hi vincula cada àncora juntament amb la revisió exacta del capítol on es va crear. Aquí tens un esquema relacional sòlid amb el Markdown versionat per revisió:
 
 ```sql
 create table chapter_revision (
   id          uuid primary key,
   chapter_id  uuid not null references chapter(id),
-  parent_id   uuid references chapter_revision(id),  -- la revisió a partir de la qual es va fer
+  parent_id   uuid references chapter_revision(id),  -- revisió anterior de la qual deriva
   markdown    text not null,                         -- exactament tal com es va passar a Postext
-  edit_map    jsonb,                                 -- OffsetMap des de parent_id, quan l'ha fet el sistema
-  made_by     text not null,                         -- 'host' (applyEdits) o 'outside' (una importació, una fusió)
+  edit_map    jsonb,                                 -- OffsetMap des de parent_id, si l'ha generat l'aplicació
+  made_by     text not null,                         -- 'host' (applyEdits) o 'outside' (importació, fusió)
   created_at  timestamptz not null default now()
 );
 
 create table chapter (
   id          uuid primary key,
   book_id     uuid not null,
-  position    int not null,                          -- el seu lloc al llibre, per a ownChapter
+  position    int not null,                          -- ordre dins del llibre, per a ownChapter
   current_id  uuid references chapter_revision(id)
 );
 
 create table comment_anchor (
-  comment_id  uuid primary key references comment(id), -- el registre propi del sistema
+  comment_id  uuid primary key references comment(id), -- el registre propi de la teva aplicació
   chapter_id  uuid not null references chapter(id),
-  revision_id uuid not null references chapter_revision(id), -- l'àncora és vàlida en aquesta
+  revision_id uuid not null references chapter_revision(id), -- revisió on l'àncora és vigent
   anchor      jsonb not null,      -- TextAnchor: { start, end, text, before, after }
   state       text not null default 'placed', -- placed | touched | ambiguous | detached
-  candidates  jsonb                -- AnchorRange[] mentre és ambigua
+  candidates  jsonb                -- AnchorRange[] mentre l'estat és ambigu
 );
 create index on comment_anchor (chapter_id, revision_id);
 ```
 
-Els mateixos camps serveixen per a un magatzem de documents: un document per
-registre amb `chapterId`, `revisionId`, `anchor`, `state` i `candidates`.
+Si treballes amb una base de dades documental, els mateixos camps encaixen directament en cada registre: `chapterId`, `revisionId`, `anchor`, `state` i `candidates`.
 
-- Desa el Markdown exactament tal com es va maquetar i ancorar. Un sistema que entremig canvia els finals de línia (de CRLF a LF), retalla el fitxer o n'elimina el front matter mou totes les posicions.
-- `revision_id` diu en quin text compten les posicions desades. Una àncora el `revision_id` de la qual és el del capítol actual es dibuixa tal com és, sense cerca.
-- Conserva `anchor.text`: quan una àncora queda desenganxada, és tot el que queda de les paraules sobre les quals es va fer el comentari.
-- Les posicions són unitats UTF-16. Un servidor en un llenguatge que compta punts de codi (Python) o bytes (Rust, Go) no talla el Markdown desat amb aquestes posicions; resol les àncores amb Postext (Node, Bun, Deno), o les converteix.
+Tingues molt en compte quatre detalls a l'hora d'emmagatzemar-ho:
 
-Què fa el sistema amb cada estat:
+- **No normalitzis el Markdown a posteriori**: desa'l byte a byte tal com el vas maquetar i ancorar. Convertir salts de línia (CRLF a LF), retallar espais finals o separar el *front matter* desplaçaria totes les posicions.
+- **Fes servir `revision_id` com a drecera**: qualsevol àncora el `revision_id` de la qual coincideixi amb la revisió actual del capítol es pot pintar directament, sense executar cap cerca.
+- **No perdis mai `anchor.text`**: si una àncora es desenganxa, és l'únic testimoni del fragment exacte sobre el qual es va fer el comentari.
+- **Respecta la codificació UTF-16**: si el teu backend està escrit en un llenguatge que indexa per punts de codi (Python) o per bytes UTF-8 (Rust, Go), no tallis el Markdown directament amb aquests índexs; resol les àncores amb Postext (Node, Bun o Deno) o converteix prèviament els desplaçaments.
+
+Aquesta taula resumeix el cicle de vida de cada estat:
 
 <table>
   <thead>
     <tr>
       <th>Estat</th>
-      <th>Es posa quan</th>
-      <th>Després</th>
+      <th>Quan s'assigna</th>
+      <th>Acció següent</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>placed</code></td>
-      <td><code>exact</code> o <code>moved</code>, o una àncora que <code>applyEdits</code> ha portat sense tocar</td>
-      <td>Desa <code>textAnchor(markdown, found)</code> i la revisió actual. Dibuixa-la.</td>
+      <td><code>exact</code>, <code>moved</code>, o una àncora desplaçada per <code>applyEdits</code> sense tocar-ne el text</td>
+      <td>Desa <code>textAnchor(markdown, found)</code> amb la revisió actual i pinta la marca.</td>
     </tr>
     <tr>
       <td><code>touched</code></td>
-      <td><code>applyEdits</code> ha respost <code>touched: true</code></td>
-      <td>Desa l'àncora portada i la revisió nova. Dibuixa-la, i mostra el registre com a «el text ha canviat a sota» fins que una persona el mantingui o el tanqui.</td>
+      <td><code>applyEdits</code> retorna <code>touched: true</code></td>
+      <td>Desa l'àncora actualitzada i la nova revisió. Pinta-la avisant que «el text ha canviat a sota» fins que algú confirmi o tanqui el fil.</td>
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td><code>ambiguous</code></td>
-      <td>Conserva l'àncora antiga i la seva revisió antiga; desa <code>candidates</code>. Quan una persona en tria un, desa <code>textAnchor(markdown, picked)</code> i la revisió actual.</td>
+      <td><code>resolveAnchor</code> retorna <code>ambiguous</code></td>
+      <td>Conserva l'àncora i la revisió anteriors i desa <code>candidates</code>. Quan algú esculli el lloc bo, desa <code>textAnchor(markdown, picked)</code> amb la revisió actual.</td>
     </tr>
     <tr>
       <td><code>detached</code></td>
-      <td><code>orphaned</code></td>
-      <td>Conserva l'àncora antiga i la seva revisió antiga. Mostra el registre al costat del text amb <code>anchor.text</code>. Una persona el pot tornar a col·locar amb una selecció nova.</td>
+      <td><code>resolveAnchor</code> retorna <code>orphaned</code></td>
+      <td>Conserva l'àncora i la revisió anteriors. Mostra el comentari al marge citant <code>anchor.text</code> i permet reubicar-lo amb una selecció nova.</td>
     </tr>
   </tbody>
 </table>
 
-Conservar l'àncora antiga dels registres `ambiguous` i `detached` és
-important: una revisió posterior pot recuperar les paraules (un desfer, una
-fusió revertida), i el context desat les hi torna a trobar.
+Mantenir intacta l'àncora antiga en els estats `ambiguous` i `detached` paga molt la pena: si una revisió posterior recupera aquell paràgraf —per exemple, després d'un «desfés» o de revertir una fusió—, el context conservat el tornarà a enganxar automàticament.
 
-Una correcció que el sistema accepta, escrita amb les seves altres àncores en
-una sola transacció:
+Aquí tens com acceptar una correcció i actualitzar la resta d'àncores de manera atòmica en una sola transacció:
 
 ```js
 import { applyEdits } from 'postext/annotate';
 
 async function acceptCorrection(chapterId, correction) {
-  const chapter = await db.chapters.get(chapterId);              // l'API pròpia del sistema
+  const chapter = await db.chapters.get(chapterId);              // API de la teva aplicació
   const current = await db.revisions.get(chapter.currentId);
   const rows = await db.anchors.list({ chapterId, revisionId: current.id });
 
@@ -357,32 +320,24 @@ async function acceptCorrection(chapterId, correction) {
       });
     }
   });
-  return markdown; // torna-ho a maquetar, i després torna a col·locar les marques
+  return markdown; // remaqueta el capítol i torna a dibuixar les marques
 }
 ```
 
-Només les àncores de la revisió actual passen per `applyEdits`. Les àncores
-que s'han quedat en revisions anteriors (les ambigües o les desenganxades)
-conserven el seu text antic i es tornen a resoldre la propera vegada que es
-mostren.
+Fixa't que només les àncores vigents a la revisió actual passen per `applyEdits`. Les que havien quedat en revisions anteriors (ambigües o desenganxades) mantenen el seu text original i es tornen a provar amb `resolveAnchor` el proper cop que s'obri el capítol.
 
-La recepta [Aplicar els canvis
-acceptats](/ca/cookbook/applying-accepted-edits) escriu les correccions
-d'aquesta manera.
+Trobaràs aquest flux complet i executable a la recepta [Aplicar els canvis acceptats](/ca/cookbook/applying-accepted-edits).
 
 ## Revisions que no ha fet el sistema
 
-`applyEdits` serveix per als canvis que escriu el sistema. Quan el Markdown
-ha canviat per una altra banda (l'editor d'un autor, una fusió de Git, una
-importació, una eina de traducció), no hi ha llista d'edicions: crida
-`resolveAnchor` amb cada àncora desada sobre el text nou.
+`applyEdits` funciona quan és la teva aplicació qui escriu les modificacions. Però quan el Markdown arriba modificat des de fora —un editor local de l'autor, una fusió de Git, una reimportació o una eina de traducció— no disposes d'una llista d'edicions: aleshores toca cridar `resolveAnchor` sobre el text nou per a cada àncora desada.
 
 ```js
 import { resolveAnchor, textAnchor } from 'postext/annotate';
 
 function reanchor(markdown, revisionId, rows) {
   return rows.map((row) => {
-    if (row.revisionId === revisionId) return row;            // ja és sobre aquest text
+    if (row.revisionId === revisionId) return row;            // ja correspon a aquesta revisió
     const found = resolveAnchor(markdown, row.anchor);
     switch (found.status) {
       case 'exact':
@@ -397,28 +352,26 @@ function reanchor(markdown, revisionId, rows) {
 }
 ```
 
-Una política per a aquestes revisions:
+Cinc bones pràctiques per gestionar revisions externes sense ensurts:
 
-- **Quan resoldre.** A cada revisió nova, per a un capítol amb poques àncores; en obrir el capítol, per a un que en té moltes, cosa que deixa intactes les files de revisions antigues fins que algú les mira. En tots dos casos, una fila diu en quina revisió compten les seves posicions.
-- **A partir de quin text.** Resol directament contra el text actual, a partir de les paraules i del context desats a l'àncora. Una àncora que va endarrerida diverses revisions es resol en un sol pas; no li calen les revisions intermèdies.
-- **Historials mixtos.** Quan unes revisions les ha fet el sistema (amb un `edit_map`) i unes altres no, una posició desada fora d'una àncora (el punt on va un lector) pot passar per ordre pels mapes de les revisions del sistema amb `mapOffset`; a la primera revisió feta per una altra banda, es converteix en una cerca i necessita una àncora. Un sistema que es pot trobar revisions de fora desa àncores, no posicions soltes, per a tot el que ha de tornar a trobar.
-- **Una revisió que canvia molt** (un capítol reescrit, traduït o reordenat) deixa moltes àncores `orphaned` o `ambiguous`. Mostra-les en una llista perquè una persona les torni a col·locar; no les moguis per codi al candidat més proper.
-- **No eliminis mai un registre desenganxat.** El comentari és del sistema; l'àncora només diu on es dibuixa.
+- **Quan reancorar**: en capítols amb poques anotacions, fes-ho immediatament en desar la revisió nova; en capítols molt carregats, resol-les de manera mandrosa en obrir el capítol, deixant intactes les files antigues fins que calguin. En tots dos casos, `revision_id` sempre t'indica en quina versió són vàlides les posicions.
+- **Contra quin text**: resol sempre directament contra la revisió actual. Una àncora que porti cinc revisions d'endarreriment es resol en un sol pas, sense haver de reproduir les revisions intermèdies.
+- **Historials mixtos**: si combines revisions pròpies (amb `edit_map`) i revisions externes, una posició solta (com el punt de lectura) pot avançar pas a pas amb `mapOffset` mentre hi hagi mapes; tan bon punt topa amb una revisió externa, necessita una àncora per tornar-se a ubicar. Si la teva aplicació admet canvis externs, desa àncores —i no posicions nues— per a tot allò que vulguis retrobar.
+- **Revisions profundes**: quan un capítol es reescriu a fons, es tradueix o es reordena, és normal que apareguin moltes àncores `orphaned` o `ambiguous`. Presenta-les en una llista perquè un editor les reubiqui manualment; no les moguis mai automàticament al candidat més proper.
+- **No esborris mai un registre desenganxat**: el comentari o la nota pertanyen a l'usuari; l'àncora és només una pista d'on pintar-lo.
 
 ## Entre capítols
 
-Les àncores compten dins del Markdown d'un capítol. Un sistema que desa
-comentaris d'un llibre sencer desa el capítol al costat de cada àncora i la
-resol contra el fitxer d'aquell capítol.
+Cada àncora viu dins del fitxer Markdown d'un sol capítol. En una aplicació que gestiona llibres sencers, desa sempre l'identificador del capítol al costat de cada àncora i resol-la contra el seu fitxer corresponent:
 
-- **Anomena els capítols per id, no per posició.** Les crides de geometria i el visor reben `chapter` i `ownChapter` com a posicions dins del llibre (vegeu [El text a la pàgina](/ca/docs/integration-geometry#capítols-i-llibres)). Desa l'id del capítol del sistema amb l'àncora i converteix-lo en una posició quan es maqueta el llibre, perquè un capítol que es mou dins del llibre conservi els seus comentaris.
-- **Text portat d'un altre capítol.** Quan el visor mostra un capítol que porta text d'un altre, el `chapter` de `caretAt` i de la selecció diu en quin fitxer són les posicions. Una àncora creada allà es desa amb l'id d'aquell capítol, no amb el del capítol que és a la pantalla.
-- **Text mogut a un altre capítol.** Postext busca en un fitxer cada vegada: un paràgraf tallat del capítol 3 i enganxat al capítol 5 deixa les seves àncores `orphaned` al capítol 3. Un sistema que les vulgui trobar pot cridar `resolveAnchor` sobre els altres capítols del llibre i, quan exactament un dona `exact` o `moved`, proposar el trasllat a una persona.
-- **Capítols dividits o units.** Tracta cada fitxer nou com una revisió pròpia: resol les àncores dels capítols antics contra cadascun dels nous, i conserva com a desenganxades les files que cap d'ells no col·loca.
+- **Identifica els capítols per `id`, mai per posició**: les funcions de geometria i el visor treballen amb `chapter` i `ownChapter` com a índexs numèrics dins del llibre (consulta [El text a la pàgina](/ca/docs/integration-geometry#capítols-i-llibres)). A la base de dades, desa l'identificador estable del capítol i tradueix-lo a la seva posició només en el moment de maquetar, perquè reordenar capítols no barregi ni perdi mai els comentaris.
+- **Text procedent d'un altre capítol**: quan el visor mostra una pàgina amb contingut portat d'un altre capítol, el camp `chapter` de `caretAt` i de la selecció t'indica a quin fitxer pertany realment aquell rang. Desa l'àncora associada a l'`id` d'aquell capítol, no al del capítol visible a pantalla.
+- **Text traslladat a un altre capítol**: Postext busca dins d'un sol fitxer cada vegada, de manera que tallar un paràgraf del capítol 3 i enganxar-lo al capítol 5 deixarà les seves àncores `orphaned` al capítol 3. Si vols oferir recuperació automàtica, prova `resolveAnchor` contra la resta de capítols del llibre i, si exactament un retorna `exact` o `moved`, proposa a l'usuari de traslladar-hi el comentari.
+- **Capítols dividits o fusionats**: tracta cada fitxer resultant com una revisió nova, resol les àncores dels capítols antics contra cadascun dels nous i conserva com a `detached` aquelles que cap fitxer no aconsegueixi ubicar.
 
 ## Al Receptari
 
 - [Àncores després d'una revisió: mogudes, ambigües o òrfenes](/ca/cookbook/anchors-through-a-revision)
 - [Aplicar els canvis acceptats i portar-hi les altres notes](/ca/cookbook/applying-accepted-edits)
-- [Dos cursors en una mateixa pàgina](/ca/cookbook/two-carets-on-one-page): un cursor portat a través de cada canvi amb `mapOffset`.
+- [Dos cursors en una mateixa pàgina](/ca/cookbook/two-carets-on-one-page): un cursor transportat a través de cada canvi amb `mapOffset`.
 - [Les edicions de la pàgina, al teu propi model](/ca/cookbook/edits-into-your-own-model)

@@ -3,35 +3,34 @@
 export const metadata = {
   title: 'Postext Architecture',
   sidebarTitle: 'Architecture',
-  description: 'Technical architecture of the Postext layout engine: its concepts, the document tree, rhythm, backends and performance',
+  description: 'How the Postext layout engine works: the Virtual Document Tree, vertical rhythm, rendering backends, and performance strategy',
   lang: 'en',
   lastUpdated: '2026-12-07',
   readingTime: '26 min',
   order: 2,
-  plainSummary: "This page explains how Postext works inside, and it is written for programmers. First, Postext measures every word without drawing anything on screen, which makes it very fast. Then it works out where every line, picture and column goes, and keeps that plan in memory. Last, it draws the finished pages as a web page, a canvas image or a PDF file. When you change a word, it lays the pages out again and reuses the measurements of the paragraphs that did not change. The next page explains, step by step, how the lines and pictures are placed.",
+  plainSummary: "This page looks inside Postext to explain how the layout engine works. First, Postext measures every word in memory without drawing anything on screen, which keeps the process remarkably fast. Next, it builds a complete layout map that places every line, column, figure, and page before rendering a single pixel. Finally, a rendering backend turns that finished map into a web page, a canvas preview, a print-ready PDF, or an EPUB e-book. When you edit the text, Postext lays out the pages again while reusing measurements from unchanged paragraphs, and the next page walks through that pipeline step by step.",
 };
 
 # Postext Architecture
 
-If you have ever worked with React, you already understand the core trick. React builds a virtual DOM in memory, diffs it, and only then touches the real browser DOM. Postext does the same thing — but instead of UI components, it builds a tree of **pages, columns, text blocks, and bounding boxes**. The entire geometry of a multi-page, multi-column document, computed before a single pixel is rendered. Every paragraph, heading, image, footnote, and pull quote placed at exact coordinates, respecting centuries-old typographic rules that CSS simply cannot express.
+If you have worked with React, you already know the core idea. React builds a virtual DOM in memory, calculates what changed, and only then updates the browser DOM. Postext applies the same principle to editorial layout: it builds an in-memory tree of **pages, columns, text blocks, and bounding boxes**, resolving the complete geometry of a multi-page, multi-column document before a single pixel is drawn. Every paragraph, heading, image, footnote, and pull quote lands at exact coordinates, obeying centuries-old typographic rules that CSS cannot express.
 
-All of this is possible thanks to [`@chenglou/pretext`](https://github.com/chenglou/pretext), a DOM-free text measurement library that is 300–600x faster than browser layout reflow. For the story behind the project (a decade of failed attempts, the bottleneck that blocked them all, and the library that finally removed it), see the [Introduction](/en/docs/introduction).
+What makes this practical in JavaScript is [`@chenglou/pretext`](https://github.com/chenglou/pretext), a DOM-free text measurement library that runs 300–600× faster than browser layout reflow. For the backstory — the decade of failed attempts, the measurement bottleneck that blocked them, and how Pretext removed it — see the [Introduction](/en/docs/introduction).
 
 ## The Core Idea
 
-Picture a 74-page, two-column document. A company annual report, maybe, or a densely illustrated textbook. You hand it to Postext, and the engine constructs the entire layout in memory — every page, every column, every paragraph's exact position and pixel dimensions. Want to know what sits on page 72, column 2? The answer is already there. No rendering required. The engine has already decided where to break every paragraph, where to place every image, how to avoid widows and orphans, and how to align baselines across adjacent columns.
+Picture a 74-page, two-column document: an annual report, say, or an illustrated textbook. Hand it to Postext, and the engine computes the entire layout in memory — every page, every column, and every paragraph's exact position and pixel dimensions. Need to know what sits in column 2 of page 72? The answer is already computed, with zero rendering required. The engine has already decided where to break every paragraph, where to place every figure, how to prevent widows and orphans, and how to align baselines across adjacent columns.
 
-Now here is why that matters so much.
+That upfront computation is not merely a performance optimization — it is a typographic necessity.
 
-Typographic rules are deeply, maddeningly interdependent. You fix a widow on page 5 — a lonely last line stranded at the bottom of a column — by pulling it back into the previous column. Great. But that change shortens page 5's column, which shifts content forward, which might just create an orphan on page 6. A single first line pushed onto a new column, disconnected from its paragraph. To even *detect* that you have created a new problem, you need the entire document layout available for inspection. And to *fix* it without creating yet another problem somewhere else, you need to be able to adjust, re-measure, and re-check the whole thing.
+Editorial rules are tightly interdependent. Suppose you fix a widow on page 5 — a lone final line stranded at the top of a column — by pulling a line back from the previous column. That shortens the earlier column, shifts the surrounding prose forward, and may introduce an orphan on page 6: a single opening line left stranded at the bottom of a column. To *detect* that chain reaction, the engine needs the whole document's geometry available for inspection. To *resolve* it without causing fresh blemishes elsewhere, it must adjust, re-measure, and re-evaluate across pages.
 
-That is the "compute everything first, render later" philosophy. It is not a performance trick. It is the only way to apply the dozens of interconnected typographic rules that professional typesetters have used for centuries.
+Compute everything first, render later. It is the only way to enforce the web of interconnected rules that skilled typesetters have relied on for centuries.
 
 
 ## Core Concepts
 
-A quick glossary. The rest of the document assumes these terms — come back here whenever one
-has gone fuzzy.
+Before diving into the pipeline, here is a quick glossary of the terms used throughout the architecture docs.
 
 <table>
   <thead>
@@ -43,23 +42,23 @@ has gone fuzzy.
   <tbody>
     <tr>
       <td><strong>VDT</strong></td>
-      <td>Virtual Document Tree. The mutable data structure, updated in place, that represents the entire document: pages, columns, blocks, inline segments, and bounding boxes. Analogous to a virtual DOM but for document layout geometry.</td>
+      <td>Virtual Document Tree. The mutable in-memory data structure representing the entire laid-out document: pages, columns, blocks, inline segments, and bounding boxes. Think of it as a virtual DOM designed specifically for editorial geometry.</td>
     </tr>
     <tr>
       <td><strong>Page</strong></td>
-      <td>A fixed-size rectangular area. The engine is page-aware from the start. A document is an ordered sequence of pages.</td>
+      <td>A fixed-size rectangular canvas. Postext is page-aware from the first block; a document is an ordered sequence of pages.</td>
     </tr>
     <tr>
       <td><strong>Column</strong></td>
-      <td>A vertical subdivision of a page. Columns have a fixed width and maximum height. Text flows from one column to the next, then to the next page.</td>
+      <td>A vertical subdivision of a page with a fixed width and maximum height. Text flows from one column to the next, and then onto the next page.</td>
     </tr>
     <tr>
       <td><strong>Block</strong></td>
-      <td>A content unit that occupies vertical space in a column: paragraph, heading, image, table, blockquote, pull quote, or footnote area.</td>
+      <td>A unit of content that occupies vertical space in a column: a paragraph, heading, image, table, blockquote, pull quote, or footnote area.</td>
     </tr>
     <tr>
       <td><strong>Line</strong></td>
-      <td>A measured line of text within a block, produced by Pretext. Each line has a bounding box and a baseline position.</td>
+      <td>A single measured line of text inside a block, produced via Pretext. Each line carries a bounding box and a baseline coordinate.</td>
     </tr>
     <tr>
       <td><strong>Bounding Box</strong></td>
@@ -67,43 +66,43 @@ has gone fuzzy.
     </tr>
     <tr>
       <td><strong>Resource</strong></td>
-      <td>A non-text element connected to the prose by id: a bitmap, an SVG, a table or a video (<code>Resource</code>, with <code>kind: 'bitmap' | 'svg' | 'table' | 'video'</code>). Resources are numbered per type (Figure 1, Table 2.1…) at first reference and floated to a band at the top or bottom of a page near that reference.</td>
+      <td>A non-text element linked to the prose by ID: a bitmap, SVG, table, or video (<code>Resource</code>, with <code>kind: 'bitmap' | 'svg' | 'table' | 'video'</code>). Resources are numbered automatically by type (Figure 1, Table 2.1…) at their first reference and floated into a top or bottom band near where they are cited.</td>
     </tr>
     <tr>
       <td><strong>Note</strong></td>
-      <td>A footnote or a chapter-end note, written in the markdown as a <code>[^id]</code> marker and a <code>[^id]:</code> definition (see <a href="/en/docs/document-format-notes-references#footnotes">Footnotes</a>). Margin notes, and the <code>PostextNote</code> list the content model accepts, are not implemented: the engine does not read <code>notes</code>.</td>
+      <td>A footnote or chapter-end note written directly in Markdown with a <code>[^id]</code> marker and a <code>[^id]:</code> definition (see <a href="/en/docs/document-format-notes-references#footnotes">Footnotes</a>). Margin notes are not implemented, and the legacy <code>PostextNote</code> array on the content model is ignored by the engine.</td>
     </tr>
     <tr>
       <td><strong>Baseline Grid</strong></td>
-      <td>The vertical lattice derived from the body line height (e.g. 24px for 16px/1.5). Every body-text baseline should land on a multiple of it, keeping lines aligned across columns and facing pages.</td>
+      <td>The vertical rhythm derived from the body text's line height (for example, 24px for 16px type at 1.5 leading). Body baselines snap to multiples of this step so lines align across columns and facing pages.</td>
     </tr>
     <tr>
       <td><strong>Badness</strong></td>
-      <td>How far a justified line's inter-word spaces deviate from their natural width — the squared adjustment ratio, saturating at 10000. The base cost in Knuth-Plass line breaking.</td>
+      <td>A measure of how far a justified line's inter-word spaces stretch or shrink from their natural width — the squared adjustment ratio, capped at 10000. It forms the base cost in Knuth-Plass line breaking.</td>
     </tr>
     <tr>
       <td><strong>Demerits</strong></td>
-      <td>The total cost of a candidate line break in Knuth-Plass: badness plus penalties (hyphenation, a runt last line, fitness-class mismatch). The algorithm picks the break set with the lowest total demerits. The split of a paragraph between two columns is chosen the same way, by the lowest sum of widow, orphan and slack costs.</td>
+      <td>The total cost of a candidate line break in Knuth-Plass: badness plus penalties for hyphenation, runt last lines, and fitness-class mismatches. The algorithm selects the sequence of breaks with the lowest total demerits. Paragraph splits across columns are scored the same way, minimizing the combined cost of widows, orphans, and column slack.</td>
     </tr>
     <tr>
       <td><strong>Fitness Class</strong></td>
-      <td>A coarse bucket for how tight or loose a line is. Adjacent lines in very different classes (a tight line next to a very loose one) incur an extra demerit, smoothing the paragraph's texture.</td>
+      <td>A coarse rating of how tight or loose a line is. Placing two lines from very different classes next to each other (a cramped line right beside a gaping one) adds a demerit penalty, keeping the paragraph's color even.</td>
     </tr>
     <tr>
       <td><strong>Slack</strong></td>
-      <td>Lines left empty at the bottom of a column when a paragraph is split there or moved on whole. A squared slack cost (weighted by <code>slackWeight</code>) is weighed against the widow and orphan penalties when the engine chooses the split.</td>
+      <td>The vertical space left unused at the bottom of a column when a paragraph breaks early or moves whole to the next column. Its squared cost (weighted by <code>slackWeight</code>) is balanced against widow and orphan penalties when choosing column breaks.</td>
     </tr>
     <tr>
       <td><strong>Backend</strong></td>
-      <td>A rendering target that consumes the finished VDT. Four are shipping today: <strong>canvas</strong> (bitmap preview), <strong>HTML</strong> (DOM-based screen reading), <strong>PDF</strong> (print-ready output via <code>postext-pdf</code>) and <strong>EPUB</strong> (<code>postext-epub</code>, the book as an e-book). All four render from the same measurement (the measure module over Pretext). The 3D viewer <code>postext-folio</code> paints its leaves with the canvas backend.</td>
+      <td>A rendering target that turns a finished VDT into output. Four backends ship today: <strong>canvas</strong> (bitmap preview), <strong>HTML</strong> (DOM-based screen reading), <strong>PDF</strong> (print-ready files via <code>postext-pdf</code>), and <strong>EPUB</strong> (e-books via <code>postext-epub</code>). All four draw from the exact same measurements, produced by the measure module over Pretext. The 3D viewer <code>postext-folio</code> renders its pages through the canvas backend.</td>
     </tr>
     <tr>
       <td><strong>Placement Pass</strong></td>
-      <td>One walk of the content, from the first block to the last, that builds a whole VDT: it parses, measures through the cache, places text, floats and boxes, and applies the break and keep rules.</td>
+      <td>A single walk through the content from first block to last that builds a complete VDT: parsing, measuring through the cache, placing text, floats, and boxes, and applying break and keep rules.</td>
     </tr>
     <tr>
       <td><strong>Round</strong></td>
-      <td>A re-run of the placement pass with hints from the previous one: a band cap, balancing levers, settled page labels or note numbers. Each kind of round has its own limit (see <a href="/en/docs/architecture-layout-pipeline#the-pass-driver">The Pass Driver</a>).</td>
+      <td>A re-run of the placement pass guided by hints gathered from the previous pass — such as band height caps, column-balancing levers, settled page labels, or footnote numbers. Every kind of round has an explicit upper bound (see <a href="/en/docs/architecture-layout-pipeline#the-pass-driver">The Pass Driver</a>).</td>
     </tr>
   </tbody>
 </table>
@@ -113,13 +112,13 @@ has gone fuzzy.
 
 <Illustration name="SystemArchitecture" data='{"title": "Postext system architecture", "desc": "Enriched markdown and PostextConfig enter the parser. The placement pass measures text through Pretext and fills the Virtual Document Tree; buildDocument runs the pass again with hints until the layout settles. A backend renders the finished VDT to HTML or PDF.", "caption": "Parser → placement pass ↔ Pretext → VDT → backend → output.", "markdown": "Enriched Markdown", "configTitle": "PostextConfig", "configSubtitle": "(columns, rules, spacing)", "engine": "Layout Engine", "parser": "Parser", "pass1": "markdown → blocks", "vdtLine1": "Virtual Document", "vdtLine2": "Tree (VDT)", "vdtAttr1": "filled in place by a pass", "vdtAttr2": "pages > columns > blocks", "vdtAttr3": "every node has a bbox", "vdtAttr4": "a new tree for every pass", "pretext": "Pretext", "pretextSubtitle": "text measurement", "passesTitle": "Placement pass (one walk of the content)", "passes": [{"num": "Measure", "name": "lines, through the cache"}, {"num": "Place", "name": "blocks into columns and pages"}, {"num": "Float", "name": "resources into page bands"}, {"num": "Break", "name": "paragraphs at column ends"}, {"num": "Keep", "name": "headings and lists with their text"}, {"num": "Snap", "name": "the flow back onto the grid"}], "convergence": "re-run with hints", "backend": "Backend", "backendSubtitle": "(unified interface)", "backendItems": ["Canvas / Browser", "PDF", "EPUB"], "output": "HTML / PDF", "outputSubtitle": "rendered output"}' />
 
-**Here is the journey your content takes through the engine:**
+**Here is how your content travels through the engine:**
 
-1. The **parser** reads your enriched markdown and turns it into a flat list of typed content blocks: content and structure, no positions yet
-2. A **placement pass** walks that list once and builds the VDT. It measures each block through Pretext at the width of the column the block is about to enter, places text, floats and boxes into pages and columns, and applies the break and keep rules as it goes
-3. The **driver** (`buildDocument`) runs the pass again when a decision needs the result of a whole layout: a table of contents that prints page numbers, a page-span box above which the columns must end level, a column that ended short. Each re-run takes hints from the pass before it, and each kind of re-run has its own limit
-4. The **final VDT** is the complete layout geometry: every element knows its page number, column assignment, position, and bounding box. The document is fully "typeset" before any rendering happens
-5. A **backend** walks the finished VDT and renders it to the target format: a rasterized canvas bitmap, a DOM tree of positioned HTML elements, a PDF document with embedded fonts, or an EPUB. The same VDT feeds all four; picking a backend is purely an output decision
+1. The **parser** reads your enriched Markdown and turns it into a flat sequence of typed content blocks — pure content and semantic structure, with no layout coordinates yet.
+2. A **placement pass** walks that list once to assemble a VDT. It measures each block through Pretext at the exact width of the column it is about to enter, places text, floats, and boxes into pages and columns, and enforces break and keep rules along the way.
+3. The **pass driver** (`buildDocument`) re-runs the placement pass whenever a layout decision depends on downstream results — for instance, a table of contents that prints page numbers, a page-spanning box whose columns above must end evenly, or a short column that needs balancing. Each round carries forward hints from the previous pass, and every round type is strictly bounded.
+4. The **finished VDT** holds the complete geometry of the publication: every element knows its page number, column, coordinates, and bounding box. The document is fully typeset before any renderer touches it.
+5. A **backend** walks the finished VDT and emits the chosen output: a rasterized canvas bitmap, positioned HTML elements, a PDF with embedded fonts, or an EPUB package. Because all four read the same VDT, switching output formats never alters the layout.
 
 
 ## Input Layer
@@ -163,10 +162,11 @@ interface Resource {
 }
 ```
 
-**Resources** carry the visual data: captions, alt text, and a kind-specific payload. Binary payloads (bitmaps, SVGs) live *out-of-band* — the resource only stores a `fileId`, and the renderer resolves it at draw time (the sandbox keeps the bytes in IndexedDB). Table resources are the exception: their `TableModel` (a grid of cells with spans and alignment) travels inline, because it is structured data, not bytes.
-**Notes** are written in the markdown: a `[^id]` marker where the note is cited and a `[^id]:` definition, a paragraph of its own anywhere in the chapter. The engine numbers the notes in the order they are first cited and sets each one at the foot of the column that holds the line citing it, under a short rule, or after the chapter's last block with `footnotes.placement: 'chapterEnd'` (see [Footnotes](/en/docs/document-format-notes-references#footnotes) and [Configuration → Footnotes](/en/docs/configuration-notes-references#footnotes)). The content model still accepts a `notes` array, but no stage of the pipeline reads it.
+**Resources** hold the visual data: captions, alt text, and a kind-specific payload. Binary assets (bitmaps and SVGs) live *out-of-band* — the resource only records a `fileId`, and each renderer resolves it at draw time (the Sandbox stores those bytes in IndexedDB). Table resources are the exception: because a `TableModel` is structured cell data rather than raw bytes, it travels inline.
 
-This separation is an opinionated design choice, and it matters more than it looks. The markdown owns the *reading order* and *semantic structure* — what comes first, what is a heading, where a footnote is cited and what it says. The resources array owns the *visual data* — image dimensions, caption text, table cells. By keeping them apart, the same markdown can be laid out in completely different ways just by changing the configuration. A two-column academic layout and a single-column blog post can share the same source content. And the engine can make placement decisions — like deferring an image to the next column because it does not fit here — without ever touching your source content.
+**Notes** live directly in the Markdown: a `[^id]` marker marks the citation in the prose, and a standalone `[^id]:` paragraph anywhere in the chapter defines its text. The engine numbers notes in the order they are first cited and places them either beneath a short rule at the foot of the citing column or at the end of the chapter when `footnotes.placement: 'chapterEnd'` is set (see [Footnotes](/en/docs/document-format-notes-references#footnotes) and [Configuration → Footnotes](/en/docs/configuration-notes-references#footnotes)). The content model still accepts a `notes` array for type compatibility, but no stage of the pipeline reads it.
+
+Separating prose from media is a deliberate architectural choice, and it pays off quickly. Markdown owns the *reading order* and *semantic structure* — what comes first, which lines are headings, and where notes are cited. The `resources` array owns the *visual payload* — image dimensions, captions, and table cells. Because the two stay decoupled, the same Markdown source can flow into a two-column academic journal or a single-column trade book purely through configuration. Just as importantly, the engine can defer a figure to the next page or column when space runs tight without ever mutating your source text.
 
 ```typescript
 // Example: a simple article with a referenced figure
@@ -196,13 +196,13 @@ Italy by 1465 and France by 1470.
 };
 ```
 
-Resources are connected to the prose by id, and **referencing one is enough to incorporate it**. The inline `:ref{id="printing-press"}` does two jobs at once: it renders the resource's computed number in the running text ("Fig. 1"), and — at the first reference in reading order — it *floats* the resource onto the page, reserving a band at the top or bottom near that reference, exactly as a print typesetter would. You never place the figure a second time. For the occasional resource that must sit at an exact point in the flow, `::resource{id="…"}` on its own line is an optional block embed: it only renders inline when the resource's resolved `placement.position` is `'here'` (which opts it out of floating); for a floated resource it is treated as just another reference. The author never has to think about placement. The engine does.
+Resources connect to the prose by ID, and **citing a resource is enough to place it**. An inline `:ref{id="printing-press"}` performs two jobs at once: it inserts the computed label into the running text ("Fig. 1"), and — on its first appearance in reading order — it *floats* the resource into a top or bottom band near that reference, just as a print compositor would. You never need to insert the figure a second time. When a resource must appear at an exact point in the prose, place `::resource{id="…"}` on its own line; it renders inline only when the resource's resolved `placement.position` is `'here'` (opting out of floating), and otherwise behaves as a regular reference. Authors focus on the narrative; the engine handles placement.
 
 <Illustration name="ReferenceResolution" data='{"title": "Reference resolution", "desc": "A markdown source references a figure inline with :ref{id=printing-press}. The resources array provides the actual content by ID. The engine resolves the reference, renders the computed number in the text, and floats the figure to a band at the top of the page.", "caption": "References in the markdown are just names. The engine resolves them against resources, numbers them, and floats the figure near the reference.", "markdownTitle": "markdown", "markdownLine1": "# The Art of Typography", "markdownLine2": "movable type, shown in", "markdownLine3": ":ref{id=printing-press} …", "resourcesTitle": "resources[]", "resourceLine": "{ id: &#39;printing-press&#39;, kind: &#39;bitmap&#39;, … }", "notesTitle": "::resource{id=…}", "noteLine": "optional embed to place it &#39;here&#39;", "resolveLabel": "resolve", "outputTitle": "laid-out page", "outputFigure": "[ Figure 1 — floated to a band ]", "outputFootnote": "…shown in Fig. 1…"}' />
 
 ### Configuration
 
-Every aspect of the layout pipeline is controlled by `PostextConfig`. The full survey of sections (page, layout, body text, headings, lists, math, headers and footers…) lives on the <a href="/en/docs/configuration">Configuration</a> page; the ones most relevant to this document are:
+Every stage of the layout pipeline is governed by `PostextConfig`. For the full reference — page setup, layout, body text, headings, lists, math, headers, and footers — see <a href="/en/docs/configuration">Configuration</a>. The sections that most directly shape the architecture described here are:
 
 <table>
   <thead>
@@ -215,27 +215,27 @@ Every aspect of the layout pipeline is controlled by `PostextConfig`. The full s
   <tbody>
     <tr>
       <td><code>bodyText</code> / <code>headings</code></td>
-      <td>Per-field widow/orphan/runt penalties, keep-together rules, justification limits, hyphenation — see <a href="/en/docs/configuration-text#body-text">Configuration → Body Text</a></td>
+      <td>Per-field widow, orphan, and runt penalties, keep-together rules, justification limits, and hyphenation — see <a href="/en/docs/configuration-text#body-text">Configuration → Body Text</a></td>
       <td>Measurement, breaks and keep rules, balancing</td>
     </tr>
     <tr>
       <td><code>tableStyle</code></td>
-      <td>Cell typography, borders, corner radius, header/body fills for <code>kind: 'table'</code> resources, plus the named variants of <code>tableStyles</code> a table picks with <code>table.styleId</code> — see <a href="/en/docs/configuration-resources#table-style">Configuration → Table style</a></td>
+      <td>Cell typography, borders, corner radius, and header/body fills for <code>kind: 'table'</code> resources, plus named variants in <code>tableStyles</code> selected via <code>table.styleId</code> — see <a href="/en/docs/configuration-resources#table-style">Configuration → Table style</a></td>
       <td>Resource placement</td>
     </tr>
     <tr>
       <td><code>captionStyle</code></td>
-      <td>Typography of resource captions: the numbered label and the description text — see <a href="/en/docs/configuration-resources#caption-style">Configuration → Caption style</a></td>
+      <td>Typography of resource captions, including both the numbered label and the description text — see <a href="/en/docs/configuration-resources#caption-style">Configuration → Caption style</a></td>
       <td>Resource placement</td>
     </tr>
     <tr>
       <td><code>diagramStyle</code></td>
-      <td><code>singleInk</code> + <code>inkColor</code> — recolors SVG diagrams to luminance-mapped tints of one ink, so figures reproduce faithfully when printing with a single spot colour — see <a href="/en/docs/configuration-resources#diagram-style">Configuration → Diagram style</a></td>
+      <td><code>singleInk</code> and <code>inkColor</code> — recolors SVG diagrams into luminance-mapped tints of a single spot ink so illustrations reproduce cleanly in one-color print — see <a href="/en/docs/configuration-resources#diagram-style">Configuration → Diagram style</a></td>
       <td>Backends</td>
     </tr>
     <tr>
       <td><code>resourceTypes</code></td>
-      <td>Typed resource numbering: templates, counter formats, reset scopes, default float placement — see <a href="/en/docs/configuration-resources#resource-types">Configuration → Resource types</a></td>
+      <td>Typed resource numbering: templates, counter formats, reset scopes, and default float placement — see <a href="/en/docs/configuration-resources#resource-types">Configuration → Resource types</a></td>
       <td>Content structuring, resource placement</td>
     </tr>
   </tbody>
@@ -243,24 +243,24 @@ Every aspect of the layout pipeline is controlled by `PostextConfig`. The full s
 
 ### Parsing Strategy
 
-Parsing is deliberately the simplest step in the pipeline. Markdown goes in and comes out as a flat list of typed content blocks (`ContentBlock`, in `packages/postext/src/parse/`): a heading, a paragraph with its inline spans, a list item, a directive. The result is memoized (`parseMarkdownMemo`), so the passes of one build parse once, and so does a later build of the same text. Resource references are resolved against the `resources[]` array by ID at the start of each placement pass. Footnote definitions (paragraphs that open with `[^id]:`) leave the flow there too and are kept by id for the markers that cite them; the `notes[]` array is not read.
+Parsing is intentionally the simplest stage in the pipeline. Markdown goes in and comes out as a flat list of typed content blocks (`ContentBlock`, in `packages/postext/src/parse/`): headings, paragraphs with inline spans, list items, and directives. The output is memoized via `parseMarkdownMemo`, so multiple passes within a single build — and subsequent rebuilds of unchanged text — parse only once. At the start of each placement pass, resource references resolve against `resources[]` by ID, and footnote definitions (paragraphs starting with `[^id]:`) are pulled out of the main flow and indexed by ID for the markers that cite them. The legacy `notes[]` array is ignored.
 
-Think of it as a manifest: "there is a heading, then a paragraph with 200 words, then a figure reference, then another paragraph." No measurements. No positioning. No layout decisions at all. A `VDTBlock` exists only once the placement pass has measured a block and given it a place.
+Think of the parser's output as a structured manifest: "a heading, followed by a 200-word paragraph, a figure reference, and another paragraph." It contains zero measurements, zero coordinates, and zero layout decisions. A `VDTBlock` is created only when the placement pass measures a content block and assigns it a place on a page.
 
 
 ## Virtual Document Tree (VDT)
 
-Imagine you asked a professional typesetter to lay out an entire book, but instead of handing you printed pages, they handed you a spreadsheet. Every row is an element. Every cell is a precise measurement: "the heading is at (40, 30), the first paragraph starts at (40, 78) and is 144px tall, the image goes at the top of column 2 on page 3..." That spreadsheet is the VDT.
+Imagine asking a master typesetter to lay out a book, and instead of handing back printed proofs, they hand you a spreadsheet. Every row is an element, and every cell records exact coordinates: "the heading sits at (40, 30), the first paragraph starts at (40, 78) and stands 144px tall, the figure anchors to the top of column 2 on page 3…" That spreadsheet is the VDT.
 
-The Virtual Document Tree is the central data structure of Postext — a mutable, in-place tree representing every page, column, block, and line, each carrying a precise bounding box. Once `buildDocument` returns, the VDT *is* the answer. You can query "what is on page 72, column 2?" without rendering a single pixel.
+The Virtual Document Tree is Postext's core data structure: a mutable, in-place tree representing every page, column, block, and line, each with a precise bounding box. Once `buildDocument` returns, the VDT *is* the finished layout. You can inspect "what sits on page 72, column 2?" without rendering a single pixel.
 
 ### Why Mutable
 
-This is the same approach used in game engine render pipelines, where a shared mutable world state is updated by successive systems on a tight loop. And for the same reason.
+Postext takes its cue from game-engine render pipelines, where successive systems update a shared mutable world state inside a tight loop — and for the exact same reason: allocation overhead.
 
-A placement pass fills the tree in place. It opens a page, appends columns to it, takes a block's height off the `availableHeight` of the column the block lands in, and closes the columns of a band where a page-span box cuts it. A book has thousands of blocks, and an immutable tree (like React's virtual DOM) would allocate a new object for every one of those steps. So the nodes are plain objects and the pass writes to them.
+A single placement pass builds the tree in place. It opens a page, appends columns, subtracts each placed block's height from the column's `availableHeight`, and closes the columns above any page-spanning box that cuts across the page. A full book contains thousands of blocks; an immutable tree (like React's virtual DOM) would allocate fresh wrapper objects at every step. Using plain mutable objects keeps each pass lean and fast.
 
-A finished pass is not patched. When `buildDocument` needs another attempt (a band cap, a balancing lever), it runs the pass again from the content and gets a new tree. The tree of the pass before is left as it was, so the driver can compare the two, keep the better one, or take some pages from each. The measurement cache makes the re-run affordable: a paragraph whose text, fonts and width did not change is read from the cache instead of being measured again.
+Once a pass finishes, however, its tree is never patched after the fact. When `buildDocument` needs another round — to cap a float band or apply column-balancing levers — it re-runs the placement pass from the content and builds a fresh VDT. The previous tree stays intact, allowing the driver to compare both layouts, keep the better result, or even cherry-pick pages from each. Because unchanged paragraphs hit the measurement cache (keyed by text, fonts, and column width), running another pass stays inexpensive.
 
 ### Structure
 
@@ -369,66 +369,66 @@ interface BoundingBox {
 }
 ```
 
-A few of these fields deserve a note:
+A few of these fields are worth calling out:
 
-- **`isLastLine`** drives justified rendering: final lines render ragged even when the paragraph is justified — except *overfull* final lines, whose inter-word spaces compress to fit the measure (TeX glue-setting semantics).
-- **`sourceStart`/`sourceEnd` and `plainStart`/`plainEnd`** are source maps from each line back to the original markdown and to the block's plain text — they power cursor and selection sync in editor integrations.
-- **`VDTResourceTableLayout`** (with its `VDTResourceTableCell` entries) carries the full laid-out geometry of a table resource: column x-edges, row y-edges, and per-cell rects with their measured content lines, so every backend draws the same table.
-- **`dirty` and `snappedToGrid`** are written when a block is placed and read by no stage and no backend. `dirty` starts `true` on a new block and is set to `false` as the block is placed; the engine does not track changes on the tree, it runs the placement pass again (see [The Pass Driver](/en/docs/architecture-layout-pipeline#the-pass-driver)). `snappedToGrid` is `true` on the first part of a text block after which the flow returns to the grid (see [Vertical Rhythm System](#vertical-rhythm-system)).
-- **`balancing`** says which column-balancing levers moved or stretched the block; a block the balancing left alone has none (see [Column Balancing](/en/docs/architecture-layout-pipeline#column-balancing)).
-- **`computePageTextExtent(page)`** is a small public helper that returns the vertical extent actually covered by text on a page (including float captions). Debug overlays use it so the baseline-grid lines span only real text, not empty page bottom.
+- **`isLastLine`** controls justified rendering: final lines render ragged even in a justified paragraph, *unless* the line is overfull — in which case its inter-word spaces compress to fit the measure, following TeX glue-setting rules.
+- **`sourceStart`/`sourceEnd` and `plainStart`/`plainEnd`** map each laid-out line back to both the original Markdown and the block's plain text, powering cursor and selection sync in live editors.
+- **`VDTResourceTableLayout`** (along with its `VDTResourceTableCell` entries) stores the complete geometry of a table resource — column x-edges, row y-edges, and per-cell rectangles with measured lines — so every backend draws an identical table.
+- **`dirty` and `snappedToGrid`** are recorded during placement and are not read by later stages or backends. `dirty` starts as `true` on a newly created block and clears to `false` upon placement; rather than tracking dirty subtrees, the engine simply runs a fresh placement pass when needed (see [The Pass Driver](/en/docs/architecture-layout-pipeline#the-pass-driver)). `snappedToGrid` is set to `true` on the first fragment of a text block after which the column returns to the baseline grid (see [Vertical Rhythm System](#vertical-rhythm-system)).
+- **`balancing`** records which column-balancing levers shifted or stretched a block; untouched blocks omit it (see [Column Balancing](/en/docs/architecture-layout-pipeline#column-balancing)).
+- **`computePageTextExtent(page)`** is a public helper returning the vertical span actually occupied by text on a page (including float captions). Debug overlays use it so baseline-grid guides stop at the end of real content instead of striping blank page bottoms.
 
 
 ## Vertical Rhythm System
 
-Hold a well-typeset book up to the light. The lines on the left page align with the lines on the right. The baseline of line 5 in column 1 sits at exactly the same vertical position as the baseline of line 5 in column 2. That is vertical rhythm, and it is one of the first things a trained eye checks when evaluating typographic quality. It is also one of the key differentiators of Postext.
+Hold a finely printed book up to the light, and you will notice that lines on the recto align with lines on the verso. Likewise, line 5 in column 1 shares the exact horizontal baseline of line 5 in column 2. That alignment is vertical rhythm — one of the first hallmarks a trained eye looks for, and a defining feature of Postext.
 
-When both columns contain only body text at the same size, alignment is trivial — every line is the same height, so baselines naturally match. The challenge arrives the moment one column contains a heading with a larger font size, an image with an arbitrary pixel height, or extra spacing around a block quote. These elements "break" the grid: the content below them shifts by an amount that is not a multiple of the baseline increment, and suddenly the baselines in that column fall out of sync with the adjacent column. The visual harmony is gone.
+When two adjacent columns hold nothing but body text at the same size, matching baselines comes for free: every line advances by the same height. The trouble begins the moment one column introduces a larger heading, an image of arbitrary pixel height, or a padded blockquote. Those elements knock the column off the grid by an amount that is not a multiple of the line height, throwing adjacent baselines out of sync and breaking the visual calm of the spread.
 
-The goal is to get it back: baselines of body text in adjacent columns must align horizontally, even when headings, images, or other non-standard-height elements appear in one column but not the other.
+Postext's job is to restore that alignment automatically: body baselines across adjacent columns and facing pages must stay locked together even when headings, images, or boxes appear on only one side.
 
 ### Baseline Grid
 
-Everything anchors to a single number. The document defines a `baselineGrid` value derived from the body text's line height — for example, body text set at `16px` with a `line-height` of `1.5` produces a baseline grid of `24px`. Every body text baseline should fall on a multiple of this value. That is the contract.
+The entire rhythm anchors to a single increment. Every document computes a `baselineGrid` from its body line height — for instance, `16px` body type with a `line-height` of `1.5` yields a `24px` baseline grid. Every line of body text should land on a multiple of that step.
 
 ### Grid-Breaking Elements
 
-Some elements inevitably break the grid because their height is not a multiple of `baselineGrid`:
+Certain blocks inevitably step off the grid because their natural height is not a multiple of `baselineGrid`:
 
-- **Headings** (larger font size, different line-height)
-- **Images** (arbitrary pixel height)
-- **Tables** (variable height)
-- **Block quotes** (may use different font size or padding)
-- **Footnote areas** (the notes at a column's foot and their rule: the column's text area ends above them)
+- **Headings** (larger font sizes and distinct leading)
+- **Images** (arbitrary pixel heights)
+- **Tables** (variable row heights and padding)
+- **Blockquotes** (distinct sizes or vertical padding)
+- **Footnote areas** (the notes and separator rule at the foot of a column, above which the main text area stops)
 
 ### How the Flow Returns to the Grid
 
 <Illustration name="VerticalRhythm" data='{"title": "Vertical rhythm alignment", "desc": "Column 1 contains a heading that breaks the baseline grid by 12 pixels. As the heading is placed, the engine rounds the height used in the column up to the next grid line, which adds 12 pixels under the heading, so the next body line falls back on the grid. Column 2 remains aligned throughout.", "caption": "The space under a grid-breaking element is rounded up to the grid as the element is placed, so baselines across columns stay in sync.", "column1": "Column 1", "column2": "Column 2", "bodyLine": "Body text line", "bodyBaseline": "Body text line (baseline: 24px)", "heading": "Heading (36px tall)", "adjustment": "+12px spacing adjustment", "backOnGrid": "Body text (back on grid)", "aligned": "aligned", "legendTitle": "Grid snap, at placement", "legendSteps": ["1. Set the block: its lines, then its space below (marginBottom)", "2. Round the height used in the column up to the next grid line", "3. The next block starts there, so the space below is a minimum", "4. snapToGrid: false keeps the exact space until the next block that snaps"]}' />
 
-The grid is kept at placement, block by block. No later pass walks the columns looking for drift. Body lines are one grid line tall, so a run of body text that starts on the grid stays on it. When the placement pass has set a block that can leave the grid, it rounds the height used in the column up to the next grid line before the next block starts. The blocks that snap this way are:
+Postext maintains the grid incrementally at placement time, block by block — no separate cleanup pass is needed. Because each line of body text is exactly one grid increment tall, any run of prose that begins on the grid stays on it. Whenever the placement pass finishes a block that can break the grid, it rounds the column's cumulative height up to the next grid line before placing what follows. The blocks that trigger this snap are:
 
-- the last heading of a run of headings (consecutive headings follow each other without a snap, and the last one realigns the text after them);
-- the last item of a list, whatever the spacing between items;
-- a display formula;
-- a callout box, a code listing, and a figure or table embedded inline;
-- the last paragraph of a `:::paragraphs` container and a `:::verse` poem, whose leading is their own.
+- the final heading in a sequence of headings (consecutive headings stack naturally without snapping between them, and the last one brings the following prose back onto the grid);
+- the last item of a list, regardless of inter-item spacing;
+- display math formulas;
+- callout boxes, code listings, and inline-embedded figures or tables;
+- the final paragraph of a `:::paragraphs` container and any `:::verse` poem, since both carry their own leading.
 
-The block's space below (`marginBottom`) is counted before the rounding, so the margin is a minimum and the grid decides the rest. In the figure, column 1 holds a heading 36px tall on a 24px grid, with no margin below it. Its foot falls 12px past a grid line, the snap adds 12px, and the next body line starts on the grid, level with the line beside it in column 2. With a `marginBottom` of 16px the foot would be at 52px, and the snap would round that up to 72px.
+The block's bottom space (`marginBottom`) is added *before* rounding, so `marginBottom` acts as a minimum floor and the grid absorbs the remainder. In the diagram above, a 36px heading with no bottom margin sits on a 24px grid. Because it falls 12px past a grid line, snapping adds 12px below it so the next line of body text lands squarely on the grid, level with column 2. If that same heading had a 16px `marginBottom`, its foot would fall at 52px and snap up to 72px.
 
-Float bands keep the grid in their own way, described under [Stage 4](/en/docs/architecture-layout-pipeline#stage-4-resource-placement): a top band is rounded up to whole grid lines, and a bottom float is anchored so the last baseline of its caption sits on the grid. Column balancing adds its space in whole grid lines, so it keeps the grid as well.
+Float bands preserve the grid through their own rules (detailed in [Stage 4](/en/docs/architecture-layout-pipeline#stage-4-resource-placement)): top bands round up to whole grid multiples, while bottom floats anchor so the final baseline of their caption rests on a grid line. Column balancing also distributes space in whole grid increments, keeping rhythm intact.
 
-Nothing compares one column with another. Every column starts on the grid and every snap returns to it, so the lines of adjacent columns, and of facing pages, meet without a second pass.
+Crucially, no column ever inspects its neighbor. Because every column begins on the grid and every snapping block returns to it, baselines across adjacent columns and facing pages align automatically in a single pass.
 
-**Opting out.** `snapToGrid: false` keeps the exact space under a block instead. It can be set on `headings` (for every level, for one level or for one heading style), on a paragraph style, on a callout style and on `codeStyle`. The text after such a block may sit off the grid until the next block that snaps. The text inside a callout box follows the box's own leading and has no grid.
+**Opting out.** Setting `snapToGrid: false` preserves exact bottom spacing instead of rounding up to the grid. You can configure it on `headings` (globally, per level, or on a specific heading style), on a paragraph style, on a callout style, or on `codeStyle`. Prose following an unsnapped block may ride off-grid until the next snapping block restores alignment. Text inside a callout box always follows the box's own leading and ignores the page grid.
 
 
 ## Backend Interface
 
-There is exactly one source of truth for text measurement — the measure module over Pretext's canvas font metrics — and every backend renders from the same finished VDT it produced.
+Postext has a single source of truth for text measurement — the measure module built on Pretext's canvas font metrics — and every backend renders from the finished VDT it produces.
 
-That is a deliberate choice, and it exists for a critical reason: **the way you measure text must exactly match the way you render it.** Imagine measurement used canvas font metrics, but a rendering backend used a PDF library with slightly different kerning tables. The layout would not match the output. Lines that the engine measured as fitting in 320px might overflow or underflow when rendered. Every pixel of drift is a lie. By measuring once and rendering everywhere from the resulting geometry, the backends cannot disagree: line breaks, column heights, and resource placement are frozen into the VDT before any backend runs.
+That constraint exists for a non-negotiable reason: **measurement and rendering must agree to the pixel.** If layout measured text using canvas metrics while a PDF backend relied on a different library's kerning tables, lines measured to fit in 320px would wrap early or overflow on the printed page. Every pixel of drift breaks the typography. By measuring once and freezing line breaks, column heights, and float coordinates into the VDT before any backend executes, Postext guarantees that every output matches.
 
-This is why the PDF backend, for example, does not re-measure text: it consumes a finished VDT and translates its pixel coordinates into PDF points. The canvas metrics are the source of truth; PDF is a transport. Users of `renderToPdf` (from the `postext-pdf` package) pass the same VDT they would hand to `renderToCanvas` or `renderToHtml`, and the three outputs are guaranteed to agree.
+That is why `renderToPdf` (in `postext-pdf`) never re-measures text: it reads the finished VDT and translates its pixel coordinates directly into PDF points. Canvas metrics are the single source of truth; PDF is a transport. Pass the same `VDTDocument` to `renderToCanvas`, `renderToHtml`, and `renderToPdf`, and all three produce identical line breaks and pagination.
 
 ### API Surface
 
@@ -459,9 +459,15 @@ renderToEpub(docs, options): Promise<Uint8Array>;
 renderToScorm(docs, options): Promise<Uint8Array>;
 ```
 
-Because binary resource payloads live out-of-band, each backend resolves `fileId`s its own way. The canvas backend keeps a registry of decoded `CanvasImageSource`s — the host app registers each bitmap or SVG once with `registerResourceImage(fileId, image)` and the renderer looks it up at draw time. The HTML backend takes a `resourceImageUrl(fileId)` resolver in its options and emits `<img>` tags pointing at whatever URLs (object URLs, data URIs, CDN paths) the host returns. The PDF backend receives a `resourceBytes` provider and embeds the actual bytes; the EPUB writer takes one too and stores each picture once as a file of the book. A video resource is drawn as its poster, a bitmap like any other; the HTML backend also takes a `resourceVideoUrl(fileId)` resolver for the video files it plays, and the EPUB writer stores those files under `media/`. The PDF backend draws the play mark and the QR code as vector paths over the poster and, when `video.linkPoster` is on, puts a URI link annotation over it that opens `video.link`; in a tagged PDF the link joins the poster's `Figure`, whose alternate text starts with the type's name (*Video: …*). Table resources need none of this — their model is inline, and every backend draws the cells from the VDT's table geometry.
+Because binary assets live out-of-band, each backend resolves `fileId` references in its own way:
 
-`renderToHtmlIndexed` deserves a note: besides the full HTML string, it returns a per-page, per-block breakdown (`HtmlRenderIndex`) so callers can diff against a previous render and patch only the DOM subtrees whose HTML actually changed — the live-preview path in the sandbox.
+- **Canvas** uses a registry of decoded `CanvasImageSource` objects: the host registers each bitmap or SVG once via `registerResourceImage(fileId, image)`, and the renderer looks it up when painting.
+- **HTML** accepts a `resourceImageUrl(fileId)` callback and emits `<img>` elements pointing to whatever URLs (object URLs, data URIs, or CDN paths) the host returns, plus a `resourceVideoUrl(fileId)` resolver for playable video files.
+- **PDF and EPUB** both accept a `resourceBytes` provider. PDF embeds the image bytes directly into the document; EPUB packages each image once inside the archive and stores video files under `media/`.
+- **Videos in print** render as their poster bitmap. The PDF backend draws the play indicator and optional QR code as vector paths over the poster, and when `video.linkPoster` is enabled, adds a clickable URI annotation pointing to `video.link`. In tagged PDFs, that link joins the poster's `Figure` element, whose alternate text begins with the resource type name (*Video: …*).
+- **Tables** require no asset resolver at all: their `TableModel` travels inline, and every backend renders the cells directly from the VDT's table geometry.
+
+`renderToHtmlIndexed` is especially useful for live previews: alongside the complete HTML string, it returns a per-page, per-block map (`HtmlRenderIndex`) so an editor — like the Postext Sandbox — can diff against the previous render and patch only the DOM subtrees that actually changed.
 
 ### Backends
 
@@ -478,130 +484,98 @@ Because binary resource payloads live out-of-band, each backend resolves `fileId
     <tr>
       <td><strong>Canvas</strong></td>
       <td>Pretext (canvas font metrics)</td>
-      <td>Bitmap drawing on an <code>HTMLCanvasElement</code> (<code>renderToCanvas</code>, <code>renderPage</code>, <code>renderPageToCanvas</code>)</td>
+      <td>Bitmap drawing onto an <code>HTMLCanvasElement</code> (<code>renderToCanvas</code>, <code>renderPage</code>, <code>renderPageToCanvas</code>)</td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>HTML</strong></td>
       <td>Pretext (same metrics as canvas)</td>
-      <td>Absolutely-positioned DOM nodes with editorial CSS (<code>renderToHtml</code>, <code>renderToHtmlIndexed</code>)</td>
+      <td>Absolutely positioned DOM nodes with editorial CSS (<code>renderToHtml</code>, <code>renderToHtmlIndexed</code>)</td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>PDF</strong></td>
       <td>Consumes the VDT already measured with Pretext</td>
-      <td>PDF page construction via pdf-lib with per-weight font embedding (<code>renderToPdf</code> in <code>postext-pdf</code>)</td>
+      <td>PDF page construction via <code>pdf-lib</code> with per-weight font embedding (<code>renderToPdf</code> in <code>postext-pdf</code>)</td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>EPUB</strong></td>
       <td>Consumes the VDT already measured with Pretext</td>
-      <td>EPUB 3 file: one XHTML document per printed page (fixed layout) or per chapter (reflowable), fonts embedded (<code>renderToEpub</code> in <code>postext-epub</code>)</td>
+      <td>EPUB 3 package with embedded fonts — one XHTML file per printed page (fixed layout) or per chapter (reflowable) via <code>renderToEpub</code> in <code>postext-epub</code></td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>SCORM</strong></td>
       <td>Consumes the VDT already measured with Pretext</td>
-      <td>A SCORM 1.2 or 2004 zip for a learning management system: the EPUB writer's pages or text as HTML5, a player per SCO, and exercises that report their score, completion and pass or fail (<code>renderToScorm</code> in <code>postext-scorm</code>)</td>
+      <td>SCORM 1.2 or 2004 zip package for learning management systems: the EPUB writer's pages or text as HTML5, a player per SCO, and interactive exercises that report score, completion, and pass/fail status (<code>renderToScorm</code> in <code>postext-scorm</code>)</td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>Folio</strong> (3D viewer)</td>
       <td>Consumes the VDT already measured with Pretext</td>
-      <td>Each page painted by the canvas backend (<code>renderPageToCanvas</code>) and shown as the texture of a three.js leaf, only around the open spread (<code>createFolioFromDocument</code> in <code>postext-folio</code>)</td>
+      <td>Pages painted via the canvas backend (<code>renderPageToCanvas</code>) and mapped as textures onto Three.js leaves around the currently open spread (<code>createFolioFromDocument</code> in <code>postext-folio</code>)</td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>Command line</strong></td>
-      <td>Pretext over Skia (<code>@napi-rs/canvas</code>), in place of the browser's canvas</td>
-      <td>The PDF, HTML and EPUB writers, page images and Word, run from a terminal with no browser (<code>postext-cli</code>); <code>pip install postext</code> and <code>cargo add postext</code> drive it from Python and Rust</td>
+      <td>Pretext over Skia (<code>@napi-rs/canvas</code>) instead of a browser canvas</td>
+      <td>Runs the PDF, HTML, EPUB, page-image, and Word writers directly from the terminal with no browser (<code>postext-cli</code>); <code>pip install postext</code> and <code>cargo add postext</code> drive it from Python and Rust</td>
       <td><strong>Shipping</strong></td>
     </tr>
   </tbody>
 </table>
 
-The four backends and the Folio viewer consume the same `VDTDocument`. The split between `postext` (which exports the canvas and HTML backends) and `postext-pdf` (which exports the PDF backend) is purely about dependencies: the PDF path pulls in `pdf-lib` and `@pdf-lib/fontkit`, and most web integrations do not need them. Install `postext-pdf` only when you actually want to emit PDF bytes. `postext-epub` is a package of its own for the same reason, and is needed only for e-books; `postext-scorm` builds on it, packaging the EPUB writer's content for learning platforms, so it is no backend of its own. The command line is not a fifth backend: `postext-cli` runs these same writers where there is no browser. Word files sit beside them (`postext/word`): `semanticDocx` writes the Markdown chapters and their styles to a `.docx` with no layout, `formattedDocx` writes the pages of the same `VDTDocument` chain the PDF is drawn from, and `applyDocxEdits` brings the corrections made in either back into the Markdown; `readDocx` with `wordToPostext` reads any other Word file into Markdown.
+All four core backends and the Folio viewer read the same `VDTDocument`. Splitting `postext` (canvas and HTML) from `postext-pdf` keeps web bundles light: PDF export requires `pdf-lib` and `@pdf-lib/fontkit`, so you only install `postext-pdf` when you actually emit PDFs. `postext-epub` is separate for the same reason, and `postext-scorm` builds directly on top of it to package LMS courses rather than acting as an independent backend. Likewise, `postext-cli` is not a separate backend — it simply runs the same writers outside the browser.
 
-**Where layout runs:** The engine measures text on a canvas, so it runs wherever it is given one. In a browser the pipeline runs either on the main thread (`buildDocument`) or inside a dedicated Web Worker (`createLayoutWorker` from `postext/worker`) — the worker path is the recommended integration for UI-driven apps because it keeps measurement and the placement passes off the main thread, supports last-wins cancellation via `AbortSignal`, and owns its own measurement cache and math raster cache so successive rebuilds stay cheap. See [Configuration → Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker) for the full integration pattern. Outside a browser, the [command line](/en/docs/command-line) runs the same pipeline with Skia standing in for the browser's canvas, so a book breaks into the same pages in a terminal, a script or a build server.
+Word interoperability lives alongside the backends in `postext/word`: `semanticDocx` exports Markdown chapters and their styles into an unpaginated `.docx` for editorial review, `formattedDocx` exports laid-out pages from the same `VDTDocument` chain used for PDF, `applyDocxEdits` merges changes from either back into Markdown, and `readDocx` paired with `wordToPostext` imports arbitrary Word files into Markdown.
+
+**Where layout runs:** Because the engine measures text against a canvas API, it runs anywhere a canvas is available. In the browser, you can call `buildDocument` directly on the main thread or offload it to a dedicated Web Worker via `createLayoutWorker` (`postext/worker`). For interactive apps, the worker path is strongly recommended: it keeps measurement and layout passes off the UI thread, supports last-wins cancellation with `AbortSignal`, and maintains persistent measurement and math-raster caches across rebuilds (see [Configuration → Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker)). Outside the browser, the [command line](/en/docs/command-line) swaps in Skia for the browser canvas so a book breaks into identical pages in a terminal, CI script, or build server.
 
 
 ## Performance Strategy
 
-The difference between a sluggish tool and a magical one is about 10x. A 500ms layout means the user sees a visible stutter every time they change a word. A 50ms layout feels instantaneous — like the document was always there. That factor cannot be patched in later. It has to be designed in from day one.
+In interactive typesetting, a 10× speed gap separates a frustrating tool from an effortless one. A 500ms layout pass produces a visible stutter after every keystroke; a 50ms pass feels instantaneous. That order of magnitude cannot be bolted on at the end — it has to be engineered into the core architecture.
 
-Consider what the engine is up against: thousands of text blocks across hundreds of pages, laid out again on every edit, and several times over when the layout needs its rounds. Game engines face the same class of problem — processing thousands of objects (geometry, physics, lighting, AI) 60 times per second — and they solve it by not repeating work they have already done. Postext applies that to what costs it most, which is measuring text.
+The challenge is real: thousands of blocks across hundreds of pages, potentially re-laid out after every edit and iterated across multiple convergence rounds. Game engines solve an analogous problem — updating thousands of entities 60 times a second — by avoiding redundant work. Postext applies that principle to its most expensive operation: text measurement.
 
 ### Principles
 
-1. **In-memory computation.** The entire VDT fits in memory. No DOM reads during layout. The DOM
-   is only touched at the very end, during rendering.
+1. **In-memory computation.** The entire VDT lives in memory, with zero DOM reads during layout. The engine touches the DOM only at the very end, when rendering.
 
-2. **Whole passes over cached measurements.** A re-run of the placement pass does not look for
-   what changed: it places the document again from the first block. That is affordable because
-   measuring, the expensive part, is cached per paragraph (principle 5). A pass that changes
-   nothing about a paragraph's text, fonts or width reads its lines from the cache.
+2. **Full passes over cached measurements.** Re-running a placement pass does not try to diff or patch the previous tree; it lays out the document cleanly from the first block. That stays fast because measurement — the expensive part — is cached per paragraph (Principle 5). Any paragraph whose text, fonts, and width have not changed simply pulls its measured lines from the cache.
 
-3. **Bounded rounds.** Every kind of re-run has a fixed limit (see
-   [The Pass Driver](/en/docs/architecture-layout-pipeline#the-pass-driver)), and column balancing has one per document as well as one
-   per segment, so a book of many chapters cannot spend passes without end. The cost of a build
-   can be measured pass by pass: `BuildDocumentOptions.onPass` reports each pass and its wall time.
+3. **Bounded rounds.** Every type of re-run has a strict iteration cap (see [The Pass Driver](/en/docs/architecture-layout-pipeline#the-pass-driver)), and column balancing enforces both a per-segment limit and a per-document limit so long multi-chapter books never spiral into unbounded passes. You can profile any build pass by pass using `BuildDocumentOptions.onPass`, which reports each pass alongside its wall-clock time.
 
+4. **Pretext speed.** Measuring text 300–600× faster than browser reflow lets the engine afford speculative work — testing alternate column widths, hyphenation candidates, and tracking adjustments — without stalling the main thread.
 
-4. **Pretext speed.** Text measurement at 300–600x DOM speed means the engine can afford to
-   re-measure text speculatively (trying different column widths, hyphenation points, tracking
-   adjustments) without blocking the main thread.
+5. **Layered measurement caching.** The measure module (`packages/postext/src/measure/`) maintains a high-level cache keyed on text, fonts, measure width, and every layout-affecting option, layered over Pretext's own `prepare()` cache and a raw text-width cache. Re-measuring an unchanged paragraph reduces to a map lookup. Whenever a font family's loaded faces change, the engine automatically invalidates that family's widths and Pretext entries, and each cache discards stale blocks on its next lookup using generation tracking — so glyph widths stay accurate once web fonts finish loading without manual host intervention. Calling `clearMeasurementCache()` flushes every family explicitly.
 
-5. **Layered measurement caching.** The measure module (`packages/postext/src/measure/`) keeps
-   an explicit measurement cache keyed on text, fonts, width, and every layout-affecting option,
-   on top of Pretext's own `prepare()` cache and a raw text-width cache. Re-measuring an
-   unchanged paragraph costs a map lookup. When a family's faces change, the engine drops that
-   family's widths and Pretext's cache, and a measurement cache drops the blocks set in that family
-   at its next lookup (it carries the generation it was filled under), so glyph widths are correct once
-   fonts finish loading, without any call from the host; `clearMeasurementCache()` drops every family.
+6. **Hot-path line breaking.** The Knuth-Plass active-node loop is tuned for tight execution: active nodes are compacted in place as they retire, and candidates are deduplicated per `(line, fitnessClass)` so only the lowest-demerit path survives for each bucket. The resulting break sets are mathematically identical, just computed faster. The same algorithm is also implemented in Rust (`rust/crates/linebreak`) and shipped as an embedded WebAssembly module that performs the exact same arithmetic in the exact same order, 2–3× faster. On the browser main thread, WebAssembly compiles asynchronously in the background; until it is ready — or in environments where WebAssembly is unavailable or blocked — the TypeScript breaker handles layout seamlessly. Call `initLineBreaker()` to warm up compilation early, or `useWasmLineBreaker(false)` to stay on the TypeScript implementation.
 
-6. **Hot-path line breaking.** The Knuth-Plass active-node handling was rewritten for speed:
-   the active set is compacted in place as nodes retire, and candidates are deduplicated
-   per (line, fitness class) so only the lowest-demerit node per key survives. The algorithmic
-   results are identical — same break sets, just computed faster. The same breaker is also written
-   in Rust (`rust/crates/linebreak`) and compiled to WebAssembly, embedded in the package: it does
-   the same arithmetic in the same order, two to three times faster, and answers wherever the module
-   has compiled. On a page's main thread it compiles in the background, and until then, or where
-   WebAssembly is missing or refused, the TypeScript breaker answers. `initLineBreaker()` starts the
-   compilation early; `useWasmLineBreaker(false)` keeps every paragraph on the TypeScript breaker.
+7. **Off-main-thread builds.** The `postext/worker` entry point runs the entire layout pipeline inside a dedicated Web Worker. The main thread posts `{ content, config }` with an `AbortSignal`; the worker registers transferred font `ArrayBuffer`s, executes the placement passes, and returns the finished `VDTDocument`. Builds run sequentially in request order. Aborting a signal either cancels an in-flight build cooperatively — `buildDocumentAsync` checks cancellation once per block and between passes, throwing `BuildCancelledError` — or drops a queued build before it starts. An editor can cancel stale builds on every keystroke so typing never blocks behind outdated work. The worker also holds its own persistent measurement cache and a content-keyed math raster cache so structured-cloned `MathRender` objects survive across rebuilds without re-rasterizing.
 
-7. **Off-main-thread builds.** The `postext/worker` entry point runs the entire pipeline
-   inside a dedicated Web Worker. The main thread posts `{ content, config }` and an
-   `AbortSignal`; the worker registers fonts (transferred as `ArrayBuffer`s), runs the
-   placement passes, and posts back the finished `VDTDocument`. Builds run one at a time, in the order they are asked for. Aborting a build's signal stops it cooperatively (the worker runs `buildDocumentAsync`, which polls a cancellation hook once per block and between passes and throws `BuildCancelledError`), or takes it out of the queue if it has not started. An editor aborts the build of older text when a key comes, so a user typing never waits on a superseded layout. The worker also maintains its own persistent
-   measurement cache and a content-keyed math raster cache so that structured-cloned
-   `MathRender` objects survive across rebuilds without re-rasterising.
-
-8. **Dual-access VDT.** The tree (`pages > columns > blocks`) gives hierarchical access for
-   work that goes page by page or column by column (column balancing measures the gap at the
-   foot of each column). A parallel flat `blocks[]` array gives direct access to every block
-   wherever it sits (the note-number round reads the marker each note printed from it). Both
-   views reference the same block objects (there is no duplication, just two ways to traverse
-   the same data).
+8. **Dual-access VDT.** The hierarchical tree (`pages > columns > blocks`) makes page- and column-oriented work natural — for example, when column balancing measures the slack at each column's foot. In parallel, a flat `blocks[]` array provides direct sequential access across the whole document (used, for instance, by the note-numbering round to read each note's rendered marker). Both views point to the same underlying block objects, with zero data duplication.
 
 ### Laying Out Again
 
-When the content or the configuration changes (a keystroke, another page size), the host calls `buildDocument` again and gets a new document. Two things carry over from one build to the next: the measuring, and, for a document being edited, the layout before.
+When content or configuration changes — from a keystroke to a new trim size — the host calls `buildDocument` again to produce a fresh `VDTDocument`. Two forms of state carry over across builds to keep edits snappy: cached measurements and incremental layout checkpoints.
 
-**Tapes.** `createLayoutTapes(options?)` returns `LayoutTapes`, the checkpoints of one document's layout. Pass them as `BuildDocumentOptions.tapes` on every build of that document. After an edit, each placement pass starts from its last checkpoint before the edited block and stops where its layout rejoins the one before; the pages after that point are taken with their places in the source moved. The document is the one a build without tapes gives. With `options.restBelowPages`, a document of fewer pages is laid out without them until it has as many again, since on a short chapter recording costs more than it saves. `tapes.stats` says where each pass of the last build started, and why it could not start sooner. One set of tapes serves one document, whose content, configuration and resources must not be changed in place between builds. The layout worker keeps one set, for the build whose `tapesKey` names the chapter being edited, and sends only the pages that changed.
+**Tapes (incremental checkpoints).** `createLayoutTapes(options?)` creates a `LayoutTapes` instance that records checkpoints of a document's layout. Pass it via `BuildDocumentOptions.tapes` on each build of that document. After an edit, each placement pass resumes from the last checkpoint before the modified block and stops as soon as the new layout rejoins the previous one; all subsequent pages are reused with their source offsets shifted accordingly. The resulting VDT is identical to a full build without tapes. On very short chapters, recording checkpoints can cost more than it saves, so `options.restBelowPages` automatically suspends taping until the document grows past that threshold. Inspect `tapes.stats` to see where each pass resumed and why it could not resume later. Keep one `LayoutTapes` instance per document, and never mutate its content, configuration, or resources in place between builds. The layout worker manages a tape set automatically for whichever chapter `tapesKey` identifies, and transfers only the pages that actually changed.
 
-**Painting only.** `BuildDocumentOptions.warnings: false` leaves out the checks that only make content warnings: references and markup the source names wrongly, lines and words that run past their measure, faces and characters the fonts lack. The document's `contentWarnings` stays empty and its pages are the same. The whole build that `createLayoutAhead` makes for Enter or a join takes it, since the warnings come with the worker's build of the same text.
+**Painting-only builds.** Passing `BuildDocumentOptions.warnings: false` skips diagnostic checks that only populate `contentWarnings` — broken references, invalid markup, overfull lines, and missing font glyphs. The laid-out pages are identical, while `contentWarnings` stays empty. Lookahead builds created by `createLayoutAhead` (for Enter or line joins) use this flag because the worker's main build for the same text already computes the warnings.
 
-**Measuring.** Create a `MeasurementCache` once with `createMeasurementCache()` and pass it as the third argument of every `buildDocument` call. A paragraph whose text, fonts, width and breaking options did not change is read from it, so an editor that lays the document out on every keystroke measures only the paragraph being typed in. The lines read from the cache share their word segments with it, so code that changes a segment of a laid-out document (its colour, say) puts a copy in the line's `segments` instead of writing to the one it found. A change of page size or of column count changes the widths, and those paragraphs are measured again; Pretext's `prepare()` results still hold, since they depend on the font and the text and not on the width, so only the cheap `layout()` arithmetic runs. The parse is memoized too. Composed pages carry over as well: a composed page whose template,
-Markdown, styles and fonts did not change is reused from the build before (`composed/pageMemo.ts`),
-so an edit on one page of a chapter of composed pages sets that page alone. A page that holds a
-footnote, a cross-reference, a citation, a contents or index listing or a comic strip is always set
-again.
+**Measurement reuse.** Create a `MeasurementCache` once with `createMeasurementCache()` and pass it as the third argument to every `buildDocument` call. Any paragraph whose text, fonts, width, and line-breaking options remain unchanged is served straight from the cache, so a live editor re-measures only the paragraph being edited. Because cached lines share their word-segment arrays, any consumer that modifies a segment on a laid-out document (such as recoloring it) should replace the segment with a copy rather than mutating it in place. Changing page dimensions or column counts alters column widths and triggers re-measurement, yet Pretext's `prepare()` results still hold — they depend only on text and font, not width — so only the lightweight `layout()` pass runs. Markdown parsing is memoized as well. Composed pages benefit from their own cache (`composed/pageMemo.ts`): any composed page whose template, Markdown, styles, and fonts have not changed is reused wholesale from the prior build, so editing one composed page re-sets only that page (pages containing footnotes, cross-references, citations, tables of contents, indexes, or comic strips are always re-set).
 
-For a live editor, `createLayoutWorker` (from `postext/worker`) does all of this off the main thread: the worker owns a measurement cache that lives as long as it does, and a newer `build()` cancels the one in flight. See [Configuration → Measurement cache](/en/docs/configuration-programmatic-usage#measurement-cache) and [Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker).
+For interactive editors, `createLayoutWorker` (`postext/worker`) handles all of this off the main thread: it maintains a long-lived measurement cache and cancels superseded builds automatically. See [Configuration → Measurement cache](/en/docs/configuration-programmatic-usage#measurement-cache) and [Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker).
 
 ### Benchmarks
 
-Three benchmarks live in `packages/postext/src/__bench__/`. `pnpm test` skips them; `pnpm bench`, run in `packages/postext`, runs them. `chapter.bench.test.ts` lays out one textbook-sized chapter (forty sections of headings, paragraphs and lists) five times against an empty measurement cache and five times against a warm one, and reports both medians and the number of passes. `cjkChapter.bench.test.ts` lays out chapter 1 of 红楼梦 and counts the characters sent to `measureText`, to hold the CJK composer to a cost linear in the length of the paragraph. `composedPage.bench.test.ts` times a chapter of twenty composed pages: a cold build, a rebuild with nothing changed, a change of one page's attribute and an edit inside one of its frames, each with the composed-page memo and without it.
+Three unit-level benchmarks live in `packages/postext/src/__bench__/`. `pnpm test` skips them; run `pnpm bench` inside `packages/postext` to execute them:
+
+- `chapter.bench.test.ts` lays out a textbook-sized chapter (forty sections of headings, paragraphs, and lists) five times with an empty measurement cache and five times with a warm cache, reporting both medians and the pass count.
+- `cjkChapter.bench.test.ts` lays out Chapter 1 of 红楼梦 and counts the characters passed to `measureText`, verifying that the CJK composer stays linear in paragraph length.
+- `composedPage.bench.test.ts` benchmarks a twenty-page composed chapter across four scenarios — a cold build, an unchanged rebuild, a single page-attribute edit, and an edit inside one frame — comparing timings with and without composed-page memoization.
 
 ```typescript
 // From packages/postext/src/__bench__/chapter.bench.test.ts
@@ -618,10 +592,9 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 // [bench] chapter: … pages, … passes (… ms), iterationCount=…; cold median … ms, warm median … ms (5 rounds)
 ```
 
-A caveat for honesty: there is no canvas in Node, so the benchmarks stub text measurement and their absolute times are not the browser's. The ratio of cold to warm and the number of passes are, and a regression in either shows here before it shows in the Sandbox. The chapter and composed-page benchmarks report numbers and do not break the build; the Chinese one asserts that the characters measured stay under three times the length of the longest paragraph. None runs in CI: regressions are caught by comparing the numbers across runs when a hot path changes (as was done for the Knuth-Plass active-node rewrite). No build fails on a slower time yet: a slowdown is found by measuring and in review.
+One honest caveat: Node has no real browser canvas, so these three benchmarks stub text measurement and their absolute milliseconds do not reflect browser timings. What they *do* accurately measure are cold-to-warm ratios and pass counts, catching regressions long before they surface in the Sandbox. The chapter and composed-page benchmarks are purely informational, whereas the CJK benchmark asserts that measured characters stay under three times the length of the longest paragraph. None of these three run in CI — regressions are checked by comparing before-and-after runs whenever a hot path changes (as during the Knuth-Plass active-node rewrite) and during code review.
 
-
-A fourth benchmark times whole books with real text measurement (Skia, as the CLI measures). `bun scripts/bench-layout.ts --runs 3 --stages <book>`, run in `packages/postext-cli`, lays a book out cold, chapter by chapter, and prints the time of each run, the memory, a hash of the pages and the share of each stage: measuring, line breaking, placement and the work after the passes. The Layout timing workflow runs it on five showcase books on a GitHub runner after each release and writes the table to the run's summary; it reports and fails nothing. Each run also lays out the commit before the push on the same runner, in turns with the new one: two runners differ by more than most changes save, so the difference to read is the one inside a run. These are its numbers for 1.88.1 (16 November 2026, median of three runs, one thread); the last three columns are shares of the run.
+A fourth benchmark measures entire books with real text shaping via Skia (matching the CLI). Run `bun scripts/bench-layout.ts --runs 3 --stages <book>` in `packages/postext-cli` to lay out a book cold, chapter by chapter, reporting per-run timing, memory usage, a page-output hash, and the percentage spent in each stage: measuring, line breaking, placement, and post-pass work. After every release, the Layout timing workflow runs this benchmark on five showcase books on a GitHub runner and posts the summary table without failing the build. Because runner-to-runner variance exceeds most optimizations, each workflow run interleaves the previous commit with the new commit on the same machine so only the within-run delta matters. Below are the numbers for 1.88.1 (16 November 2026, median of three single-threaded runs), with the last three columns showing each stage's share of total runtime.
 
 <table>
   <thead>
@@ -691,19 +664,18 @@ A fourth benchmark times whole books with real text measurement (Skia, as the CL
 
 ## Non-Goals
 
-Each of these limits is a deliberate choice — the engine is complex enough on its own, and
-taking on responsibilities that belong elsewhere would be the fastest way to never finish.
+Every boundary below is intentional. Editorial layout is deep enough on its own; absorbing adjacent concerns would only dilute the engine.
 
-- **WYSIWYG editing.** Postext is a layout engine, not an editor. Content in, geometry out. Building an interactive editing surface — cursor management, selection, undo/redo, input handling — is an entirely separate problem. Postext can serve as the rendering backend for an editor, but it does not provide editing capabilities itself.
-- **CSS column-count wrapper.** Postext replaces CSS multi-column layout; it does not wrap it. It computes precise positioned geometry from scratch, because the browser's column layout algorithm lacks control over resource placement, widow/orphan prevention, and cross-column typographic rules. Those are the whole point.
-- **Responsive breakpoint management.** Postext computes layout at a given page size. The consumer decides when to re-layout (on viewport resize, on orientation change). Postext does not manage breakpoints, media queries, or responsive design decisions. That is your job.
-- **Real-time collaborative editing.** Postext is a stateless layout computation — content in, geometry out — not a collaborative document system with conflict resolution, operational transforms, or multi-user awareness.
-- **Font files.** The `postext` package loads fonts; it does not carry them. `prepareFonts` loads every face a configuration and its text ask for before the first build, and a face the font set could not give is listed in the document's warnings as `fontFallback`. The files themselves come from the host: an `@font-face` rule on the page, or a `resolve` function that says where each face lives. See [Configuration → Loading fonts before layout](/en/docs/configuration-programmatic-usage#loading-fonts-before-layout).
+- **WYSIWYG editing.** Postext is a layout engine, not a word processor: content goes in, geometry comes out. Cursor management, text selection, undo stacks, and input methods belong to an editor shell. Postext can power the rendering layer of an editor, but it does not ship editing UI itself.
+- **Wrapping CSS multi-column layout.** Postext replaces CSS columns rather than wrapping them. Browser multi-column engines lack control over float bands, widow and orphan scoring, and cross-column typographic rhythm — the very capabilities Postext exists to deliver.
+- **Responsive breakpoint management.** Postext lays out a document for the page size you hand it. Your application decides when to re-layout (such as on viewport resize or orientation change); Postext does not manage breakpoints or media queries.
+- **Real-time collaboration.** Postext is a stateless layout computation, not a multiplayer document store with CRDTs, operational transforms, or presence tracking.
+- **Bundling font files.** The `postext` package loads fonts on demand, but it does not bundle font binaries. `prepareFonts` ensures every face required by a configuration and its text is loaded before the first build, reporting any unavailable face as a `fontFallback` warning. The font files themselves are supplied by your host — via `@font-face` rules on the page or a `resolve` callback pointing to each face. See [Configuration → Loading fonts before layout](/en/docs/configuration-programmatic-usage#loading-fonts-before-layout).
 
 
 ## Appendix: Relationship to Existing Types
 
-Here is how the main types defined in `packages/postext/src/types.ts` map to the architecture described above:
+Here is how the primary types in `packages/postext/src/types.ts` map onto the architecture above:
 
 <table>
   <thead>
@@ -715,36 +687,36 @@ Here is how the main types defined in `packages/postext/src/types.ts` map to the
   <tbody>
     <tr>
       <td><code>PostextContent</code></td>
-      <td>Entry point: the input to the engine (content structuring)</td>
+      <td>The main input object passed to the engine (content structuring)</td>
     </tr>
     <tr>
       <td><code>PostextConfig</code></td>
-      <td>Controls every stage of the placement pass and the rounds around it</td>
+      <td>Configuration object governing every stage of the placement pass and its convergence rounds</td>
     </tr>
     <tr>
       <td><code>Resource</code></td>
-      <td>A typed bitmap/SVG/table/video resource. Becomes a <code>ResolvedResourceBlock</code> during measurement and either an inline <code>VDTBlock</code> of type <code>'resource'</code> (placement <code>'here'</code>) or a page-band float (resource placement)</td>
+      <td>A typed bitmap, SVG, table, or video resource. Resolves into a <code>ResolvedResourceBlock</code> during measurement and becomes either an inline <code>'resource'</code> <code>VDTBlock</code> (when placement is <code>'here'</code>) or a page-band float</td>
     </tr>
     <tr>
       <td><code>ResourceType</code></td>
-      <td>Drives typed numbering, caption prefixes, reference labels, and default float placement (content structuring, resource placement)</td>
+      <td>Defines typed numbering, caption prefixes, inline reference labels, and default float placement (content structuring and resource placement)</td>
     </tr>
     <tr>
       <td><code>ResourcePlacement</code></td>
-      <td>Per-resource float override: <code>position</code> (<code>'auto'</code> / <code>'top'</code> / <code>'bottom'</code> / <code>'here'</code>) and <code>span</code> (<code>'column'</code> / <code>'page'</code> / <code>'side'</code>), plus <code>rotate</code>, <code>width</code>, <code>align</code>, <code>columns</code>, <code>captionSide</code>, <code>shrink</code>, <code>minScale</code>, <code>captionMeasure</code>, <code>wrap</code>, <code>wrapGap</code> and <code>citingPage</code>; each field falls back to the type's <code>defaultPlacement</code>, resolved during resource placement</td>
+      <td>Per-resource placement override: <code>position</code> (<code>'auto'</code> / <code>'top'</code> / <code>'bottom'</code> / <code>'here'</code>) and <code>span</code> (<code>'column'</code> / <code>'page'</code> / <code>'side'</code>), along with <code>rotate</code>, <code>width</code>, <code>align</code>, <code>columns</code>, <code>captionSide</code>, <code>shrink</code>, <code>minScale</code>, <code>captionMeasure</code>, <code>wrap</code>, <code>wrapGap</code>, and <code>citingPage</code>. Any omitted field inherits from the type's <code>defaultPlacement</code> during resource placement</td>
     </tr>
     <tr>
       <td><code>PostextNote</code></td>
-      <td>Not read by the engine. Footnotes are written in the markdown (<code>[^id]</code>) and set at the foot of the citing column or after the chapter; margin notes are not implemented</td>
+      <td>Ignored by the engine. Footnotes are authored in Markdown with <code>[^id]</code> and set at the foot of the citing column or the end of the chapter; margin notes are not implemented</td>
     </tr>
     <tr>
       <td><code>PostextResource</code></td>
-      <td><strong>Deprecated.</strong> The legacy content-model resource, retained only until the last renderer reference (<code>VDTBlock.resource</code>) migrates to the <code>Resource</code> model</td>
+      <td><strong>Deprecated.</strong> Legacy resource shape retained temporarily until the final renderer reference (<code>VDTBlock.resource</code>) finishes migrating to <code>Resource</code></td>
     </tr>
   </tbody>
 </table>
 
 ### Where the VDT Types Live
 
-The VDT types (`VDTDocument`, `VDTPage`, `VDTColumn`, `VDTBlock`, `VDTLine`, `VDTLineSegment`, `ResolvedResourceBlock`, `VDTResourceTableLayout`, `BoundingBox`, and friends) live in `packages/postext/src/vdt.ts`, alongside the factory helpers (`createVDTDocument`, `createVDTPage`, `createVDTBlock`, …) and `computePageTextExtent`. There is no separate backend interface module — the rendering entry points described in [Backend Interface](#backend-interface) are exported directly from `postext` (canvas, HTML), `postext-pdf` (PDF) and `postext-epub` (EPUB).
+The VDT definitions (`VDTDocument`, `VDTPage`, `VDTColumn`, `VDTBlock`, `VDTLine`, `VDTLineSegment`, `ResolvedResourceBlock`, `VDTResourceTableLayout`, `BoundingBox`, and related types) live in `packages/postext/src/vdt.ts`, alongside factory helpers (`createVDTDocument`, `createVDTPage`, `createVDTBlock`, …) and `computePageTextExtent`. There is no separate backend-interface module: the rendering entry points listed in [Backend Interface](#backend-interface) are exported directly from `postext` (canvas and HTML), `postext-pdf` (PDF), and `postext-epub` (EPUB).
 

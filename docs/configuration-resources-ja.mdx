@@ -3,13 +3,13 @@
 export const metadata = {
   title: '設定：リソースと表',
   sidebarTitle: 'リソースと表',
-  description: 'リソースの種類とその番号付け、表とキャプションのスタイル、単色のダイアグラム、紙面上の動画',
+  description: '図表・ダイアグラム・楽譜・動画のリソース種別と番号付け、表とキャプションの組版、単色刷りSVG、紙面とデジタルでの動画設定',
   lang: 'ja',
   lastUpdated: '2026-11-12',
   readingTime: '45分',
   order: 14,
   parent: 'configuration',
-  plainSummary: "このページでは、図、表、ダイアグラム、動画の設定を説明します。Postextはこれらをリソースと呼び、種類ごとに番号を付けます。罫線、塗り、文字、ページをまたぐときの分け方など、表の見た目を決めます。図や表に付けるキャプションの書き方を決めます。ダイアグラムを1色のインキで刷ることや、動画を紙の上でどう見せるかも選べます。",
+  plainSummary: "図版、表、ダイアグラム、楽譜、動画といったリソースを、紙面とデジタル版の両方に向けてどう組み上げるかを設定します。種類ごとに独立した番号付けやキャプションの接頭辞、既定の配置ルールをまとめられるため、本全体で体裁を統一できます。表の罫線や三本罫（booktabs）、縞模様、角丸、ページをまたぐ際の自動分割と見出し繰り返し、さらにキャプションや注記の体裁も細かく指定できます。また、SVG図版を1色の特色インキに置き換える単色刷りやフォント埋め込み、印刷用ポスターのQRコード表示とHTMLやEPUBでの再生制御まで一元的に管理します。",
 };
 
 # 設定：リソースと表
@@ -17,11 +17,11 @@ export const metadata = {
 
 ## リソースの種類
 
-**リソースの種類**は、ユーザーが定義できる分類です。たとえば「図」「表」「ダイアグラム」「コードリスト」などで、その種類のリソースにどう番号を付け、キャプションを付け、参照するかを決めます。リストは`config.resourceTypes`にあり、Sandboxでは**デザイン › 図と表 › 番号付けと配置**で編集します。
+書籍や技術文書には、「図」や「表」だけでなく、ダイアグラム、写真図版、コードリストなど、役割の異なる素材が登場します。**リソースの種類**は、こうした素材をカテゴリーごとに分け、番号の振り方・キャプションの接頭辞・本文中の参照表記・既定の配置ルールをひとまとめに定義する仕組みです。設定は `config.resourceTypes` に記述し、Sandboxでは**デザイン › 図と表 › 番号付けと配置**から編集できます。
 
-`config.resourceTypes`が未設定の場合、Postextは3つの組み込みの既定の種類、**図**（Figure）、**表**（Table）、**動画**（Video）を用意します。それぞれ独自の`{h1}.{n}`（中国語、日本語、アラビア語では`{h1}-{n}`）で番号を付け、レベル1の見出しのたびにリセットし、カウンターは10進数です。`video`の種類を含まないリスト（動画が導入される前に保存された本）でも、種類が`video`の動画リソースには番号が付きます。そのために組み込みの動画の種類が追加されます（`effectiveResourceTypes(config, resources)`）。`defaultVideoResourceType(locale)`はこの種類だけを返します。名前は文書の言語で付きます。`config.locale`、なければ`bodyText.hyphenation.locale`、それもなければ英語です（[文書の言語](/ja/docs/configuration-language#文書の言語)を参照）。
+`config.resourceTypes` を省略すると、Postextは標準で**図**（Figure）、**表**（Table）、**動画**（Video）の3種類を用意します。いずれもレベル1の見出しごとにリセットされる10進数のカウンターを持ち、`{h1}.{n}`（中国語・日本語・アラビア語では `{h1}-{n}`）の形式で番号を付けます。動画リソースが導入される以前に保存された本など、`video` の定義を持たない構成でも、`effectiveResourceTypes(config, resources)` が組み込みの動画種別を自動で補うため、動画への採番が途切れることはありません（単体では `defaultVideoResourceType(locale)` で取得できます）。各種別の表示名は `config.locale`、未設定なら `bodyText.hyphenation.locale`、それもなければ英語に従います（詳しくは[文書の言語](/ja/docs/configuration-language#文書の言語)をご覧ください）。
 
-組み込みの既定値はロケールに対応しています。公開されている`defaultResourceTypes(locale = 'en')`は、種類の名前、略称、キャプションの接頭辞を文書のロケールに合わせてローカライズします。英語では「*Figure*/*Fig.*」と「*Table*/*Tab.*」、スペイン語では「*Figura*/*Fig.*」と「*Tabla*/*Tabla*」になり、フランス語、ドイツ語、イタリア語、ポルトガル語、カタルーニャ語、オランダ語、ギリシャ語、キリル文字で書く12の言語、中国語（簡体字と繁体字）、日本語、アラビア語にもそれぞれの名前があります（一覧は[文書の言語](/ja/docs/configuration-language#文書の言語)の表にあります）。`es-ES`のような地域付きのタグは言語の部分で照合され、翻訳のないロケールは英語にフォールバックします。どの言語でもカウンターは`h1`でリセットされ、10進数で数えます。テンプレートは`'{h1}.{n}'`ですが、中国語、日本語、アラビア語では章番号とカウンターをハイフンでつなぎます（`'{h1}-{n}'`、図1-1、图1-1）。呼び出すたびに新しいオブジェクトを返すので、結果は自由に変更できます。
+公開ヘルパー `defaultResourceTypes(locale = 'en')` は、文書のロケールに応じた表示名・略称・キャプション接頭辞を返します。英語では「*Figure*／*Fig.*」と「*Table*／*Tab.*」、スペイン語では「*Figura*／*Fig.*」と「*Tabla*／*Tabla*」になり、フランス語、ドイツ語、イタリア語、ポルトガル語、カタルーニャ語、オランダ語、ギリシャ語、キリル文字を使う12言語、中国語（簡体字・繁体字）、日本語、アラビア語にも対応しています（一覧は[文書の言語](/ja/docs/configuration-language#文書の言語)の表を参照してください）。`es-ES` のような地域付きタグは主言語部分で照合され、未対応のロケールは英語にフォールバックします。どの言語でも `h1` リセットの10進カウンターが使われ、テンプレートは英語圏で `'{h1}.{n}'`、中国語・日本語・アラビア語では章番号と連番をハイフンで結ぶ `'{h1}-{n}'`（図1-1、图1-1）になります。呼び出すたびに新しいオブジェクトを返すため、戻り値はそのままカスタマイズできます。
 
 ```ts
 import { defaultResourceTypes } from 'postext';
@@ -46,45 +46,48 @@ type ResourceCounterFormat =
 type ResourceCounterReset = 'never' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 
 interface ResourcePlacement {
-  position?: 'auto' | 'top' | 'bottom' | 'here'; // which free slot a float may take; 'here' = inline embed at the ::resource directive
-  span?: 'column' | 'page' | 'side';             // one column, the full content width, or the float-only side column
-  rotate?: 'ccw' | 'cw';                         // a quarter turn: a landscape table on a page of its own
-  width?: number | Dimension;                    // 枠に対する割合（0 < width < 1）、または mm・cm・in・pt の長さ。既定は全幅
-  align?: 'left' | 'center' | 'right' | 'start' | 'end'; // where a float narrower than its column sits; default 'left'
-  captionSide?: boolean | 'inside';              // caption beside the figure, in the side column of a oneAndHalf layout (column floats and resources set in the text); 'inside': beside the picture, within its own slot
-  columns?: number;                              // 'column'フロートがまたがる隣り合う段の数（1.18以降）
-  wrap?: 'none' | 'left' | 'right' | 'start' | 'end' | 'contour'; // リソースの横に本文を組み、リソースは段のその側（1.24以降）。'contour'は形に沿う
-  wrapGap?: Dimension;                           // 回り込むリソースと本文との間隔（1.24以降）
-  shrink?: 'never' | 'page' | 'slot';            // フロートの画像を空き位置の大きさまで縮小
-  minScale?: number;                             // shrinkで縮小する最小の倍率。既定値0.7
-  captionMeasure?: 'slot' | 'body';              // キャプションと注を空き位置の幅にするか画像の幅にするか
-  citingPage?: boolean;                          // top・autoのフロートが参照されたページや段の先頭に置ける
+  position?: 'auto' | 'top' | 'bottom' | 'here'; // フロートが取る空き位置。'here' は ::resource の位置にインライン配置
+  span?: 'column' | 'page' | 'side';             // 1段幅、版面全幅、またはフロート専用サイド段
+  rotate?: 'ccw' | 'cw';                         // 90度回転（横長の表を単独ページに組むなど）
+  width?: number | Dimension;                    // 枠幅に対する割合（0 < width < 1）、または mm・cm・in・pt の長さ（既定は全幅）
+  align?: 'left' | 'center' | 'right' | 'start' | 'end'; // 段より幅の狭いフロートの寄せ位置（既定は 'left'）
+  captionSide?: boolean | 'inside';              // 1段半レイアウトのサイド段にキャプションを置く（段幅フロートおよび本文中の図）。'inside' は自身の枠内で図の横に組む
+  columns?: number;                              // 'column' フロートがまたがる隣接段数（postext 1.18以降）
+  wrap?: 'none' | 'left' | 'right' | 'start' | 'end' | 'contour'; // 段の片側にリソースを寄せて本文を回り込ませる（postext 1.24以降）。'contour' は輪郭に沿う
+  wrapGap?: Dimension;                           // 回り込む本文とリソースの間のアキ（postext 1.24以降）
+  shrink?: 'never' | 'page' | 'slot';            // 空き位置の大きさに合わせてフロート画像を縮小
+  minScale?: number;                             // shrink 時の最小倍率（既定値 0.7）
+  captionMeasure?: 'slot' | 'body';              // キャプションと注記の行長を空き位置幅にするか画像幅にするか
+  citingPage?: boolean;                          // top・auto のフロートを参照元のページや段の先頭に配置可能にする
   plate?: boolean | 'content' | 'trim' | 'bleed'; // 全面図版。版面内（true）、仕上がり線まで、または塗り足しまで
 }
 
 interface ResourceType {
-  id: string;                          // stable id, referenced by Resource.typeId
-  name: string;                        // singular display name, e.g. "Figure"
-  namePlural?: string;                 // optional plural, e.g. "Figures"
-  shortLabel: string;                  // compact label for inline refs, e.g. "Fig."
-  numberingTemplate: string;           // "{h1}.{n}" or "{n}"
-  resetOn: ResourceCounterReset;       // when the {n} counter resets
-  counterFormat: ResourceCounterFormat;// how {n} is formatted
-  captionPrefix: string;               // prepended to the caption, e.g. "Figure"
-  defaultPlacement?: ResourcePlacement;// fallback placement for this type's resources
-  captionStyle?: CaptionStyleConfig;   // この種類のリソースのキャプションスタイル（一部）
+  id: string;                          // 不変の識別子（Resource.typeId から参照）
+  name: string;                        // 単数形の表示名（例："Figure"）
+  namePlural?: string;                 // 複数形の表示名（省略可、例："Figures"）
+  shortLabel: string;                  // インライン参照用の短いラベル（例："Fig."）
+  numberingTemplate: string;           // "{h1}.{n}" や "{n}" などの番号テンプレート
+  resetOn: ResourceCounterReset;       // {n} カウンターをリセットする見出しレベル
+  counterFormat: ResourceCounterFormat;// {n} の数字書式
+  captionPrefix: string;               // キャプションの前に付く接頭辞（例："Figure"）
+  defaultPlacement?: ResourcePlacement;// この種類のリソースに適用する既定の配置
+  captionStyle?: CaptionStyleConfig;   // この種類のリソースに対するキャプションスタイルの部分上書き
 }
 ```
 
-種類の項目は省略できます（postext 1.38以降）。省いた項目は同じidの組み込みの種類（`figure`・`table`・`video`の、文書の言語のもの）が補います。該当する種類がなければ、`name`はid、`shortLabel`と`captionPrefix`は`name`、`numberingTemplate`は`{'{h1}.{n}'}`（中国語・日本語・アラビア語では`{'{h1}-{n}'}`）、`resetOn`は`'h1'`、`counterFormat`は`'decimal'`になります。どの見出しレベルも指さない`resetOn`は`'h1'`として扱い、`unknownConfigValue`の警告を出します。独自の`name`を持ち`shortLabel`を持たない種類は、1.38より前と同じくその名前で参照され、組み込みの種類の短いラベルは使われません。英語の文書では`{ id: 'table', name: 'Table' }`は「Tab. 1」ではなく「Table 1」になります。
+postext 1.38以降では、種類の定義で省略可能な項目を省いて記述できます。`id` が組み込みの種類（`figure`・`table`・`video`）と一致すれば、省略した項目はその言語の標準定義から補われます。一致する組み込み種別がない場合は、`name` が `id`、`shortLabel` と `captionPrefix` が `name`、`numberingTemplate` が `'{h1}.{n}'`（中国語・日本語・アラビア語では `'{h1}-{n}'`）、`resetOn` が `'h1'`、`counterFormat` が `'decimal'` になります。見出しレベルを指さない `resetOn` を指定すると `'h1'` として扱われ、`unknownConfigValue` 警告が出ます。なお、`shortLabel` を指定せず独自の `name` だけを設定した場合は、1.38以前と同じく組み込みの略称ではなくその `name` が参照に使われます（たとえば英語文書で `{ id: 'table', name: 'Table' }` とすると、「Tab. 1」ではなく「Table 1」と表示されます）。
 
-`ResourcePlacement`は、リソースが自身の`placement`に設定するものと同じ形です。`position`はフロートが入れる空き位置の種類を選びます。`auto`（既定値）は最初の参照の後にある最初の空き位置を取り、`top`／`bottom`はその種類の帯に限定し、`here`はリソースをインラインで埋め込みます。`span`はフロートの範囲を、1段、版面の全幅、または1段半レイアウトのフロート専用サイド段から決めます。`rotate`はリソースを90度回転させ、独立したページに置くページ幅のフロートにします。`width`はフロートを段の幅（ページ幅のフロートではページの幅）の一部に狭めます。たとえば広い段に置く小さな表です。`align`は、そのように狭めたフロートを置く位置（既定は左、ほかに中央と右）と、空き位置より狭い画像をその中のどこに置くかを決めます。段より小さいビットマップや、`layout.fitFiguresToPage`が縮小した画像が対象です。キャプションと注は空き位置の行長を保ちます（postext 1.4までは、そうした画像は常に左そろえでした）。`left`と`right`は本文の流れに対する左右で、右から左に書く文書のページでは入れ替わります。`start`と`end`は同じ側を指します。`captionSide`は、1段半レイアウト（`layout.sideColumnRole: 'floats'`）のフロート専用サイド段で、キャプションを図の横、図の上端（下側のフロートでは下端）の高さに置きます。段幅のフロートに適用され、postext 1.28以降は本文中に置いたリソース（`position: 'here'`、1段幅、回り込みなし）にも適用されます。その横でサイド段が空いていればキャプションと注を本体の上端の高さでサイド段に置き、空いていなければ本体の下に置きます（`layout.inlineCaptionSide`、既定でオン。`false`ではサイド段のキャプションは段幅のフロートだけになります）。そうした段のないページではキャプションは図の下のままです。リソースもその種類も配置を設定しない場合、組み込みの既定値は`auto`／`column`です。`shrink`（`'never'`、`'page'`、`'slot'`）と`minScale`（未設定なら0.7）は、フロートの図を次へ送らずに置き場所の空きまで縮小し、`captionMeasure: 'body'`は置き場所より幅の狭い図のキャプションと注を図の幅で組みます（[文書形式 › 配置](/ja/docs/document-format-resources#配置)を参照）。前の2つの文書全体の既定値は`layout.floatShrink`で決めます。`wrap`は本文中の埋め込みや1段幅のフロートを段の片側に置き、`wrapGap`だけ離して本文をその横に回り込ませます。既定値は`layout.wrap`にあります（[文書形式 › 回り込み](/ja/docs/document-format-resources#回り込み)を参照）。`wrap: 'contour'`は、リソースの`contour`（`points`、`alpha`、`threshold`、`margin`、ホストが作る`traced`）から読んだ画像の形に沿って本文を回り込ませます（[文書形式 › 輪郭に沿った回り込み](/ja/docs/document-format-resources#輪郭に沿った回り込み)を参照）。`citingPage`は、`top`または`auto`のフロートを、参照行の後の最初の空き位置ではなく、参照行のあるページまたは段の先頭に置きます。`layout.floatsAtCitingPage`が文書の既定値、`layout.maxTopFraction`がそのフロートの占めてよい段の割合です（[文書形式 › 配置](/ja/docs/document-format-resources#配置)を参照）。
+`ResourcePlacement` の構造は、種類の `defaultPlacement` でも個別リソースの `placement` でも同じです。どちらも指定しない場合、組み込みの既定値（`position: 'auto'`、`span: 'column'`）が使われます。
 
-`width` には長さ（`{ value: 80, unit: 'mm' }`、または `cm`・`in`・`pt`）も指定でき、リソースが置かれる枠で測ります。`plate` は画像を専用のページに単独で、版面内またはページ全体に置きます。リソースの `plate: false` は種類の図版設定を解除します。[文書形式 › 配置](/ja/docs/document-format-resources#配置)を参照してください。
-
-`columns`（postext 1.18以降）は、複数の段があるページで、`span: 'column'`のフロートを指定した数の隣り合う段にまたがって置きます。新聞の5段のうち2段にまたがる写真などです。幅はそれらの段とその間の段間を合わせたものです。上端のそろった空の段の並びの頭か、引用した段とその後の空の段の足に置かれます。ページの段数以上を指定すると、ページ幅のフロートになります。`'page'`と`'side'`のspan、回転したリソース（`rotate`）、インラインの埋め込み（`here`）では無視され、`captionSide`は1段幅のフロートにだけ効きます。
-
-`captionSide: 'inside'`（postext 1.52以降）は、幅の狭い図版のキャプションと注を、図版自身の置き場所の中で図版の横に組みます。1段組や2段組のページの段、ページ幅のフロート、本文中に置いたリソース、囲み、コンポーズドページの枠など、どのレイアウトでも使えます。置き場所は幅をそのまま保ち、図版はそのうち `width`（`width` がなければ半分）を `align` の側に取り（`'center'` は `'left'` として扱います）、キャプションは `layout.gutterWidth` をあけた残りに入って、1行目を図版の上端にそろえます。ブロックの高さは二つのうち高いほうになるので、長いキャプションは後続の本文を押し下げ、段末に残った余白に収まらなければブロックごと次の段に送られます。キャプションの帯が置き場所の5分の1より狭くなる場合は、図版の下に戻ります。対象は図版（ビットマップ、SVG、動画）で、表、回転したリソース、縦組みページのリソースはキャプションを上か下に置き、このような図版には本文を回り込ませません。
+- **`position`** と **`span`**：`position` はフロートが入れる空き位置の種類を決めます。`auto`（既定値）は最初の参照以降で最初に見つかる空き位置に置き、`top`／`bottom` はそれぞれの帯に限定し、`here` はフロートさせず本文中にインラインで埋め込みます。`span` は水平方向の広がりを決め、1段幅（`'column'`）、版面の全幅（`'page'`）、1段半レイアウトのフロート専用サイド段（`'side'`）から選べます。
+- **`columns`**（postext 1.18以降）：多段組のページで、`span: 'column'` のフロートを指定した数だけ隣り合う段にまたがらせます（新聞の5段組で2段抜きの写真を置くような配置です）。幅は該当する段と段間の合計になります。高さのそろった空の段の並びの先頭か、参照元の段とその後に続く空の段の下端に配置され、ページの総段数以上を指定するとページ幅のフロートとして扱われます。`'page'`・`'side'` のスパン、回転したリソース（`rotate`）、インライン埋め込み（`here`）では無視され、`captionSide` は1段幅のフロートにのみ有効です。
+- **`rotate`** と **`plate`**：`rotate`（`'ccw'` または `'cw'`）はリソースを90度回転させ、独立したページに置くページ幅のフロートにします。`plate` は画像を1ページに単独で組み、版面内（`true`／`'content'`）、仕上がり線（`'trim'`）、塗り足し（`'bleed'`）のいずれかまで広げます。種類の図版設定を外したいリソースには `plate: false` を指定してください（[文書形式 › 配置](/ja/docs/document-format-resources#配置)を参照）。
+- **`width`** と **`align`**：`width` はフロートの幅を段幅（ページ幅のフロートではページ幅）の割合（`0 < width < 1`）や具体的な長さ（`{ value: 80, unit: 'mm' }`、単位は `mm`・`cm`・`in`・`pt`）で狭めます。`align` は、そのように幅を狭めたフロートや、空き位置より小さい画像（小幅のビットマップや `layout.fitFiguresToPage` で縮小された画像）を空き位置のどこに寄せるかを決めます（既定は `'left'`、ほかに `'center'` と `'right'`）。キャプションと注記は引き続き空き位置の行長で組まれます（postext 1.4までは、狭い画像は常に左寄せでした）。`left` と `right` は本文の流れに対して決まるため、右から左へ進むページでは左右が反転し、`start` と `end` が同じ側を指します。
+- **`shrink`**、**`minScale`**、**`captionMeasure`**、**`citingPage`**：`shrink`（`'never'`・`'page'`・`'slot'`）と `minScale`（既定値 `0.7`）は、フロート図版を次ページへ送らずに空き位置の高さまで縮小します（文書全体の既定は `layout.floatShrink`）。`captionMeasure: 'body'` は、幅の狭い図版に合わせてキャプションと注記の行長も図版幅に揃えます。`citingPage` は `top` や `auto` のフロートを参照行のあるページや段の先頭へ置けるようにします（文書全体の既定は `layout.floatsAtCitingPage`、段に占める高さの上限は `layout.maxTopFraction`）。詳しくは[文書形式 › 配置](/ja/docs/document-format-resources#配置)をご覧ください。
+- **`wrap`** と **`wrapGap`**（postext 1.24以降）：本文中の埋め込みや1段幅のフロートを段の片側に寄せ、`wrapGap` だけアキを取って横に本文を回り込ませます（既定値は `layout.wrap`。[文書形式 › 回り込み](/ja/docs/document-format-resources#回り込み)を参照）。`wrap: 'contour'` を選ぶと、リソースの `contour`（`points`、`alpha`、`threshold`、`margin`、ホスト側が生成する `traced`）から読み取った画像の輪郭に沿って本文を流します（[文書形式 › 輪郭に沿った回り込み](/ja/docs/document-format-resources#輪郭に沿った回り込み)を参照）。
+- **`captionSide`**：`true` を指定すると、1段半レイアウト（`layout.sideColumnRole: 'floats'`）のフロート専用サイド段に、キャプションを図の横（上側フロートは図の上端、下側フロートは下端そろえ）で組みます。段幅のフロートに加えて、postext 1.28以降は本文中のリソース（`position: 'here'`、1段幅、回り込みなし）でも、横のサイド段が空いていればその上端に合わせてサイド段に、空いていなければ図の下に組まれます（`layout.inlineCaptionSide`、既定でオン。`false` にすると段幅のフロートのみ対象）。サイド段のないページでは通常どおり図の下に置かれます。
+- **`captionSide: 'inside'`**（postext 1.52以降）：幅の狭い図版のキャプションと注記を、図版自身の空き位置の中で図版の横に並べて組みます。1段組・多段組、ページ幅フロート、本文中のリソース、囲み、コンポーズドページの枠など、あらゆるレイアウトで使えます。置き場所全体の幅は変えず、図版はそのうち `width`（未指定なら半分）を `align` 側に占め（`'center'` は `'left'` 扱い）、残りの幅に `layout.gutterWidth` を挟んでキャプションの1行目を図版の上端にそろえて組みます。ブロック全体の高さは図版とキャプションの高いほうになり、長いキャプションは後続の本文を押し下げ、段末に収まらなければまとまった1ブロックとして次の段へ送られます。キャプション側の幅が置き場所の5分の1未満になる場合は図版の下へ戻ります。対象は図版（ビットマップ、SVG、動画）のみで、表・回転リソース・縦組みページでは上下に組まれ、この配置の図版には本文を回り込ませません。
 
 <table>
   <thead>
@@ -98,77 +101,77 @@ interface ResourceType {
     <tr>
       <td><code>id</code></td>
       <td><code>string</code></td>
-      <td>各リソースの<code>typeId</code>が参照する不変の識別子です。種類を作るときに1度だけ設定します。リソースがまだ参照している種類を削除すると、<strong>存在しない種類</strong>の警告が出ます。</td>
+      <td>各リソースの <code>typeId</code> が参照する不変の識別子です。種類を作るときに一度だけ決めます。リソースから参照されたままの種類を削除すると、<strong>存在しない種類</strong>の警告が出ます。</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
-      <td>単数形の表示名です。<code>style="full"</code>のインライン参照で使われます（例：<code>Figure 1.7</code>）。</td>
+      <td>単数形の表示名です。<code>style="full"</code> のインライン参照で使われます（例：<code>Figure 1.7</code>）。</td>
     </tr>
     <tr>
       <td><code>namePlural</code></td>
       <td><code>string</code>（省略可）</td>
-      <td>複数形の表示名で、UIのラベルやリソースの一覧に使います。</td>
+      <td>複数形の表示名です。UIのラベルやリソース一覧で使われます。</td>
     </tr>
     <tr>
       <td><code>shortLabel</code></td>
       <td><code>string</code></td>
-      <td>既定のインライン参照スタイルで使う短い略称です（例：<code>Fig. 1.7</code>）。</td>
+      <td>既定のインライン参照スタイルで使われる短い略称です（例：<code>Fig. 1.7</code>）。</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
-      <td>計算される番号のテンプレートです。下の<strong>テンプレートのトークン</strong>を参照してください。よく使う形は<code>{'{h1}.{n}'}</code>（章単位。例：<code>2.3</code>）と<code>{'{n}'}</code>（1つの通し番号）です。</td>
+      <td>採番フォーマットのテンプレートです（下の<strong>テンプレートのトークン</strong>を参照）。章単位の <code>{'{h1}.{n}'}</code>（例：<code>2.3</code>）や、文書全体の通し番号 <code>{'{n}'}</code> などがよく使われます。</td>
     </tr>
     <tr>
       <td><code>resetOn</code></td>
       <td><code>ResourceCounterReset</code></td>
-      <td><code>'never'</code>は文書全体の通し番号になります。<code>'h1'</code>〜<code>'h6'</code>は、そのレベル（またはその上位のいずれか）の見出しが現れるたびに<code>{'{n}'}</code>カウンターをリセットします。テンプレートに現れる見出しレベルに合わせて設定してください。たとえば<code>{'{h1}.{n}'}</code>には<code>resetOn: 'h1'</code>を組み合わせます。</td>
+      <td><code>'never'</code> は文書全体で通し番号にします。<code>'h1'</code>〜<code>'h6'</code> は、指定レベル（またはそれより上位）の見出しが現れるたびに <code>{'{n}'}</code> カウンターをリセットします。<code>{'{h1}.{n}'}</code> には <code>resetOn: 'h1'</code> のように、テンプレート内の見出しレベルと合わせてください。</td>
     </tr>
     <tr>
       <td><code>counterFormat</code></td>
       <td><code>ResourceCounterFormat</code></td>
-      <td><code>{'{n}'}</code>カウンターの表示形式です。10進数（<code>1, 2, 3</code>）、小文字・大文字のローマ数字（<code>i, ii</code>／<code>I, II</code>）、小文字・大文字のアルファベット（<code>a, b</code>／<code>A, B</code>）から選びます。ノンブルやリストの表記も使えます（<code>'lower-roman'</code>、<code>'arabic'</code>など。<a href="/ja/docs/configuration-page-layout#番号書式の表記">番号書式の表記</a>を参照）。東アジアやアラビアの数字のスタイルも使えます（<code>'simp-chinese-informal'</code>は一、二、三、<code>'arabic-indic'</code>は١、٢、٣と数えます）。不明な値は10進数で数え、報告されます。見出しのトークン（<code>{'{h1}'}</code>など）は常に10進数で表示されます。</td>
+      <td><code>{'{n}'}</code> カウンターの数字書式です。10進数（<code>1, 2, 3</code>）、小文字・大文字ローマ数字（<code>i, ii</code>／<code>I, II</code>）、小文字・大文字アルファベット（<code>a, b</code>／<code>A, B</code>）に加え、ノンブルやリストと同じ表記（<code>'lower-roman'</code>、<code>'arabic'</code> など。<a href="/ja/docs/configuration-page-layout#番号書式の表記">番号書式の表記</a>を参照）や東アジア・アラビア文字のスタイル（<code>'simp-chinese-informal'</code> は一、二、三、<code>'arabic-indic'</code> は١、٢、٣）も使えます。未知の値は10進数にフォールバックし、警告が出ます。見出しトークン（<code>{'{h1}'}</code> など）はインライン指定がない限り常に10進数です。</td>
     </tr>
     <tr>
       <td><code>captionPrefix</code></td>
       <td><code>string</code></td>
-      <td>図や表のキャプションの前に付けるテキストです。計算された番号は接頭辞の後に続き、キャプションは<code>{'{captionPrefix}'} {'{number}'}. {'{caption text}'}</code>のように表示されます（例：<strong>Figure 1.7. The original plan.</strong>）。<code>numberingTemplate</code>が空の種類には番号がなく、キャプションは<code>{'{captionPrefix}'}. {'{caption text}'}</code>になります。接頭辞の末尾のスペースは取り除かれ、すでに<code>.</code>、<code>:</code>、<code>!</code>、<code>?</code>、<code>…</code>（またはそれらの全角形）で終わる接頭辞には、2つ目のピリオドを付けません（<strong>Pl. Lines at 0°</strong>）。</td>
+      <td>キャプションの先頭に付ける語句です。計算された番号と組み合わさり、<code>{'{captionPrefix}'} {'{number}'}. {'{caption text}'}</code> の形で表示されます（例：<strong>Figure 1.7. The original plan.</strong>）。<code>numberingTemplate</code> が空の場合は番号を省き、<code>{'{captionPrefix}'}. {'{caption text}'}</code> となります。末尾のスペースは自動で除かれ、<code>.</code>・<code>:</code>・<code>!</code>・<code>?</code>・<code>…</code>（および全角形）で終わる接頭辞にはピリオドを重ねません（<strong>Pl. Lines at 0°</strong>）。</td>
     </tr>
     <tr>
       <td><code>defaultPlacement</code></td>
       <td><code>ResourcePlacement</code>（省略可）</td>
-      <td>自身の<code>placement</code>を設定しない、この種類のリソースが使う配置です。<code>ResourcePlacement</code>のすべてのフィールド（<code>position</code>、<code>span</code>、<code>rotate</code>、<code>width</code>、<code>align</code>、<code>captionSide</code>、<code>columns</code>、<code>shrink</code>、<code>minScale</code>、<code>captionMeasure</code>、<code>wrap</code>、<code>wrapGap</code>、<code>citingPage</code>, <code>plate</code>）がそれぞれ個別に決まります。リソースも種類もあるフィールドを設定しない場合は、組み込みの既定値が適用されます。<code>auto</code>／<code>column</code>、回転なし、全幅、左そろえ、キャプションは図の下です。決まる順序は下の<a href="#番号付けと参照">番号付けと参照</a>を、回転したリソースを含む各値の動作は<a href="/ja/docs/document-format-resources#リソース">文書形式 › リソース</a>を参照してください。</td>
+      <td>自身の <code>placement</code> を持たないリソースに適用される配置です。<code>ResourcePlacement</code> の全フィールド（<code>position</code>、<code>span</code>、<code>rotate</code>、<code>width</code>、<code>align</code>、<code>captionSide</code>、<code>columns</code>、<code>shrink</code>、<code>minScale</code>、<code>captionMeasure</code>、<code>wrap</code>、<code>wrapGap</code>、<code>citingPage</code>、<code>plate</code>）は個別に解決され、未指定の項目には組み込みの既定値（<code>auto</code>／<code>column</code>、回転なし、全幅、左そろえ、キャプションは図の下）が入ります。解決順は下の<a href="#番号付けと参照">番号付けと参照</a>、回転を含む各挙動は<a href="/ja/docs/document-format-resources#リソース">文書形式 › リソース</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>captionStyle</code></td>
       <td><code>CaptionStyleConfig</code>（省略可）</td>
-      <td>この種類のリソースに対する、<a href="#キャプションスタイル">キャプションのスタイル</a>の部分的な上書きです。設定したキーだけがグローバルの<code>captionStyle</code>を置き換え、それ以外はすべて継承されます（<code>color</code>を上書きすると、ラベルと注の色も明示的に設定されていない限りその色になります）。典型的な使い方は、表のキャプションを色付きの帯にして<em>上</em>に置き、図のキャプションは下のままにすることです。パレットの参照は、ほかの色と同じように解決されます。</td>
+      <td>この種類のリソースだけに適用する<a href="#キャプションスタイル">キャプションスタイル</a>の部分上書きです。指定したキーだけが全体の <code>captionStyle</code> を上書きし、残りは継承されます（<code>color</code> を上書きすると、明示指定がない限りラベルと注記の色も連動します）。たとえば図のキャプションは下のまま、表のキャプションだけを色付き帯で<em>上</em>に置く、といった使い分けに便利です。パレット参照も自動で解決されます。</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code>（省略可）</td>
-      <td>既定は<code>true</code>。本文中に置いたこのタイプの図や表をベースライングリッドに載せるかどうか。リソースの下で流れがグリッドに戻ります。<code>false</code>ではリソースが残す正確な間隔を保ちます。段の先頭や末尾のフロートには影響しません。</td>
+      <td>既定値は <code>true</code> です。本文中に置いたこの種類の図表の直後で、後続の本文をベースライングリッドに戻すかどうかを決めます。<code>false</code> にすると図表下の正確なアキが保たれます。段の上端・下端に置くフロートには影響しません。</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code>（省略可）</td>
-      <td>既定は<code>false</code>。前のブロックがどこで終わっても、本文中に置いたこのタイプの図や表をグリッド線から始めます。段の先頭や末尾のフロート、本文が回り込む図、段の先頭にある図には影響しません。Sandboxでは<strong>グリッド線から始める</strong>です。</td>
+      <td>既定値は <code>false</code> です。前のブロックがどの位置で終わっていても、本文中に置いたこの種類の図表を必ずグリッド線から開始します。段の上下フロート、本文が回り込む図、すでに段頭にある図には影響しません。Sandboxでは<strong>グリッド線から始める</strong>に対応します。</td>
     </tr>
   </tbody>
 </table>
 
 ### テンプレートのトークン
 
-`numberingTemplate`は、見出しの番号付けと同じエンジンで表示されます（[見出し](/ja/docs/configuration-headings#見出し)を参照）。認識するトークンは2種類です。
+`numberingTemplate` は見出しの番号付けと同じエンジンで評価されます（[見出し](/ja/docs/configuration-headings#見出し)を参照）。利用できるトークンは次のとおりです。
 
-- `{n}`：種類ごとのカウンターで、`counterFormat`に従って書式化されます。リソースごとに増え、`resetOn`に従ってリセットされる値です。
-- `{h1}`〜`{h6}`：最初の参照の位置で有効な見出し番号で、トークンが書式を指定しないかぎり10進数で表示されます。`{h1}`は現在のレベル1の見出しの番号、`{h2}`はレベル2の番号、以下同様です。
-- `{h1:A}`、`{h2:i}`、`{n:i}`：トークンの後にコロンと書式を書くと、その書式で表示されます。見出しのテンプレートで使える書式はどれも使えます。`1`、`01`、`A`、`a`、`I`、`i`、`upper-roman`のような番号書式の名前、`一`や`①`のような1文字のトークン、`Words`のような綴りの書式です。`{n}`に書いた書式は、そのトークンについて`counterFormat`より優先されます。知らない書式は10進数で数えます（postext 1.28以降）。
+- `{n}`：`counterFormat` に従って書式化される種類ごとの連番カウンターです。最初の参照ごとに増え、`resetOn` の条件でリセットされます。
+- `{h1}`〜`{h6}`：最初の参照時点で有効な見出し番号です。インラインで書式を指定しない限り10進数で表示されます（`{h1}` がレベル1、`{h2}` がレベル2、以下同様）。
+- `{h1:A}`、`{h2:i}`、`{n:i}`（postext 1.28以降）：トークンの後ろにコロンと書式を続けると、そのトークンだけを別の書式で出力できます。見出しテンプレートで使える書式（`1`、`01`、`A`、`a`、`I`、`i`、`upper-roman` などの書式名、`一` や `①` のような1文字トークン、`Words` のような綴り書式）がすべて使えます。`{n}` に指定した場合は `counterFormat` より優先され、未知の書式名は10進数にフォールバックします。
 
-そのほかのテキストは文字どおりに扱われます。バックスラッシュで、文字としての`{`、`}`、`\`をエスケープします。見出しのトークンにその範囲で値がない場合（たとえば最初のレベル1の見出しより前の`{h1}`）は、隣接する区切り文字とともに消えます。そのため`{h1}.{n}`は、カウンターだけの形に自然に縮まります。
+トークン以外の文字はそのまま出力されます（文字としての `{`、`}`、`\` はバックスラッシュでエスケープしてください）。最初のレベル1見出しより前の `{h1}` のように、その時点で値を持たない見出しトークンは隣接する区切り文字ごと消えるため、`{h1}.{n}` は連番のみの表現へ自然に縮まります。
 
-空のテンプレート（`''`）は番号を表示しませんが、その種類はリソースを数え続けます。キャプションは「*Do. Lines at 0°*」となり、`:ref`はラベルだけ（*Do*）を表示します。postext 1.4までは、そうしたキャプションは「*Do .Lines at 0°*」となり、参照の末尾にはノーブレークスペースが付いていました。
+テンプレートを空文字列（`''`）にすると、番号を出力せずに内部のカウントだけを続けます。キャプションは「*Do. Lines at 0°*」、`:ref` はラベルのみ（*Do*）になります。postext 1.4までは「*Do .Lines at 0°*」のように余分なスペースが入り、参照の末尾にもノーブレークスペースが付いていました。
 
 <table>
   <thead>
@@ -182,39 +185,39 @@ interface ResourceType {
     <tr>
       <td><code>{'{n}'}</code></td>
       <td><code>3</code></td>
-      <td>1つの通し番号。<code>resetOn: 'never'</code>と組み合わせます。</td>
+      <td>通し番号。<code>resetOn: 'never'</code> と組み合わせて使います。</td>
     </tr>
     <tr>
       <td><code>{'{h1}.{n}'}</code></td>
       <td><code>2.3</code></td>
-      <td>章単位。<code>resetOn: 'h1'</code>と組み合わせます。</td>
+      <td>章単位の番号。<code>resetOn: 'h1'</code> と組み合わせて使います。</td>
     </tr>
     <tr>
       <td><code>{'{h1}.{h2}.{n}'}</code></td>
       <td><code>2.0.3</code></td>
-      <td>節単位。<code>resetOn: 'h2'</code>と組み合わせます。</td>
+      <td>節単位の番号。<code>resetOn: 'h2'</code> と組み合わせて使います。</td>
     </tr>
     <tr>
       <td><code>{'{h1:A}.{n}'}</code></td>
       <td><code>B.3</code></td>
-      <td>アルファベット。付録に使います。<code>resetOn: 'h1'</code>と組み合わせます。</td>
+      <td>アルファベット表記。付録などに適しています。<code>resetOn: 'h1'</code> と組み合わせます。</td>
     </tr>
   </tbody>
 </table>
 
-**付録。** 付録に見出しスタイルでアルファベットを振る本（`numberingTemplate: '付録{1:A}'`、最初の付録に`startAt=1`）では、付録の図表に専用の種類を用意します。`{ ...table, id: 'table-a', numberingTemplate: '{h1:A}.{n}', resetOn: 'h1' }`です。1つの種類ですべての付録に使え、キャプションと`:ref`に*表A.1*、*A.2*、*B.1*と表示されます。書式のない`{h1}`は、そこでは見出しの番号を10進数で表示します（*表1.1*）。
+**付録**：見出しスタイルで付録にアルファベットを振る本（`numberingTemplate: '付録{1:A}'`、最初の付録に `startAt=1`）では、付録の図表用に `{ ...table, id: 'table-a', numberingTemplate: '{h1:A}.{n}', resetOn: 'h1' }` のような専用種別を1つ作っておくと便利です。これだけで全付録のキャプションと `:ref` が *表A.1*、*A.2*、*B.1* のように組まれます（書式指定なしの `{h1}` を使うと10進数の *表1.1* になってしまいます）。
 
 ### 番号付けと参照
 
-リソースの種類が生成する番号は、`:ref`が表示し、キャプションの接頭辞の後に続くものです。基本の形は`:ref{id}`です。読む順で最初の参照がリソースを**取り込み**、リソースはその参照の後にある最初の空き位置へフロートとして配置されます。参照している段の下端、次の空いた段の上端または下端、あるいは次のページの帯です（決まった配置に従います。`position: 'auto' | 'top' | 'bottom' | 'here'`と`span: 'column' | 'page' | 'side'`、さらに`rotate`、`width`、`align`、`captionSide`は、リソースごと、次に種類の`defaultPlacement`、最後に組み込みの`auto`／`column`の順に決まります。`'top'`／`'bottom'`はその種類の空き位置に探索を限定します）。ブロックとして埋め込む`::resource{id}`は省略可能で、`placement.position: 'here'`のとき、つまり流れの中の正確な位置にフロートさせずにインラインで埋め込むときにだけ必要です。文書側の完全な文法（両方の形と、`:ref`の`style`および`text`オプション）は、最初の参照の順序が番号にどう影響するかも含めて[文書形式 › リソース](/ja/docs/document-format-resources#リソース)で説明しています。
+リソースの種類が生成する番号は、キャプション接頭辞の後ろに付くだけでなく、文中の `:ref` 参照でも使われます。基本の記述は `:ref{id}` です。読む順で最初に現れた参照がそのリソースを本文に**取り込み**、参照元の段の下端、次に空いている段の上端または下端、あるいは次ページの帯など、条件を満たす最初の空き位置へフロートとして配置します。配置のルール（`position: 'auto' | 'top' | 'bottom' | 'here'`、`span: 'column' | 'page' | 'side'`、および `rotate`・`width`・`align`・`captionSide`）は、リソース個別の指定 → 種類の `defaultPlacement` → 組み込み既定値（`auto`／`column`）の順で決まり、`'top'` や `'bottom'` は置ける帯を限定します。ブロックディレクティブ `::resource{id}` は省略でき、フロートさせず文脈のその場に直接埋め込みたいとき（`placement.position: 'here'`）にだけ必要です。両方の構文、`:ref` の `style`／`text` オプション、初出順と番号の関係については[文書形式 › リソース](/ja/docs/document-format-resources#リソース)で詳しく解説しています。
 
-これは見出しの番号付けと対応しています。見出しのレベルに`numberingTemplate`があるのと同じように、リソースの種類にもテンプレートがあります。ただしリソースのカウンター（`{n}`）は見出しごとではなく最初の参照ごとに進み、`resetOn`によって見出しの階層と結び付きます。
+考え方としては見出しの番号付けと対をなしています。どちらも `numberingTemplate` を評価しますが、リソースの `{n}` は見出しではなく「最初の参照」ごとにカウントが進み、`resetOn` によって見出し階層と連動します。
 
 ### 番号が付くもの
 
-リソースは、本文が`:ref`または`::resource`の埋め込みで参照したときに、最初の参照の順で番号が付きます。配置は問いません。フロート、インライン（`here`）、サイド段、回転のいずれでも同じです。デザインだけが描くリソース（章扉、柱、部扉の`image`要素）や、何からも参照されないリソースには番号が付かず、その種類のカウンターも進みません。そのため、裁ち落としの図版を章扉の画像にし、小さな図版1点だけを本文で引用したフロートにした写真集では、章扉がそれまでに何点の図版を見せていても、そのフロートが図版**I**になります。章扉の図版にはデザインの中で番号を付け（`{attr.plate}`のような属性を使います）、カウンターは本文が引用する図版のために残しておいてください。
+番号が振られるのは、本文中で `:ref` または `::resource` によって参照されたリソースだけです。フロート、インライン（`here`）、サイド段、回転など配置方法を問わず、最初に参照された順に番号が決まります。章扉の背景画像、柱、部扉などのデザイン要素だけで描画されるリソースや、本文から一度も参照されないリソースには番号が付かず、カウンターも進みません。たとえば、章扉に裁ち落としの図版を並べ、本文中で1点だけをフロート図版として引用する写真集では、章扉の点数にかかわらずその引用図版が図版 **I** になります。章扉の図版番号はデザイン側の属性（`{attr.plate}` など）で管理し、リソースのカウンターは本文で引用する図版のために残しておいてください。
 
-章ごとにレイアウトする本（Sandbox、`buildBundle`、または`continuationAfter()`が引き継ぐカウンターを使う`buildDocument`）では、本全体で最初の参照が有効です。リソースは最初に参照した章で得た番号を保ち、その章だけがリソースを配置します。後の章の`:ref`はその番号を表示しますが何も配置せず、そこでのフロートするリソースの`::resource`埋め込みもただの参照になります（インラインの`here`の埋め込みは、書かれた位置に組まれます）。そうした参照は、図が同じ出力にあればその図へリンクします。本全体のPDFでは、前の章のページへリンクします。章を単独でHTMLやPDFに描画した場合は、図がその文書にないため、リンクの色のプレーンテキストとして組みます。各章のHTMLを1つのページにつなげるホストは、各章が配置するリソースを`refTargets`として`renderToHtml`に渡します。そうすると、そうした参照は再び前の章の図へリンクします。
+章単位で組版する本（Sandbox、`buildBundle`、あるいは `continuationAfter()` でカウンターを引き継ぐ `buildDocument`）では、**本全体を通じた最初の参照**だけが有効になります。リソースは最初に引用された章で得た番号をそのまま保持し、配置されるのもその章だけです。後続の章で `:ref` を書いても番号を再表示するだけで二重には配置されず、フロート対象の `::resource` を置いても単なる相互参照として扱われます（`position: 'here'` のインライン埋め込みはその場に組まれます）。同一出力内に図版本体が存在する場合（本全体のPDFなど）は元の図版へリンクが張られ、章単体のHTMLやPDFとして書き出した場合はリンク先が存在しないため、リンク色のプレーンテキストとして出力されます。各章のHTMLを1ページに連結するホストアプリケーションでは、配置済みリソースのID集合を `refTargets` として `renderToHtml` へ渡すことで、章をまたぐリンクも有効なまま保てます。
 
 ```ts
 import { anchoredResourceIds, buildBundle, renderToHtml } from 'postext';
@@ -224,12 +227,12 @@ const refTargets = new Set(docs.flatMap((d) => [...anchoredResourceIds(d)]));
 const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 ```
 
-**postext 1.5での変更**：1.4までは、図を参照するすべての章がその図を再びフロートとして配置し、すべての`:ref`のHTMLは、図がそのページにあるかどうかにかかわらずリンクでした。
+**postext 1.5での変更**：1.4以前は、参照したすべての章で図版が再びフロート配置され、対象がページ内にあるかどうかにかかわらず `:ref` がリンクとして出力されていました。
 
-`{h1}`はレベル1の見出しの通し番号です。見出しスタイルが`numbered: false`を設定しない限り、すべてのH1がこの番号を進めます。空の`numberingTemplate`は見出しの番号を隠すだけで、数えるのは止めません。そのため、H1がタイトルだけの記事では、組み込みの`{h1}.{n}`の種類で図の番号が`1.1`、`1.2`…になります。図1、2…と表示する方法は2つあります。
+なお、`{h1}` はレベル1見出しの出現数を数える値であり、見出しスタイルに `numbered: false` を設定しない限りすべてのH1でカウントが進みます（`numberingTemplate` を空にしても見出し番号が隠れるだけでカウントは止まりません）。そのため、表題だけをH1にした単発の記事でも、既定の `{h1}.{n}` を使うと図番号が `1.1`、`1.2`… となります。これを「図1、図2…」のような単純な通し番号にしたい場合は、次のいずれかを選びます。
 
-- `{n}`で番号を付け、`resetOn: 'never'`にした種類を使う（`resetOn: 'h1'`ではH1のたびに番号が最初からになります）。
-- タイトルと、数えたくないほかのH1に、`numbered: false`の[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)を指定する。そうした見出しは`{h1}`を進めず、そのままにします。最初の数える対象のH1より前では空のままで、`{h1}.{n}`はカウンターだけになります。また`resetOn: 'h1'`のリセットも起こさないので、番号はその見出しをまたいで続きます。`# Introduction`とその図1.1の後、番号なしの`# Appendix`の下にある最初の図は2.1ではなく1.2になります。
+- リソース種類のテンプレートを `{n}` にし、`resetOn: 'never'` にする（`resetOn: 'h1'` のままだとH1のたびに1へ戻ってしまいます）。
+- 記事タイトルや番号を振らないH1に、`numbered: false` を設定した[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)を割り当てる。この指定があるH1は `{h1}` を進めず（最初の対象H1より前では空になるため `{h1}.{n}` はカウンターのみになります）、`resetOn: 'h1'` のリセットも発火しません。たとえば `# Introduction`（図1.1）に続いて番号なしの `# Appendix` がある場合、その下の最初の図は 2.1 ではなく 1.2 になります。
 
 ```ts
 // Figure 1, 2, 3… in a single-article document
@@ -239,7 +242,7 @@ resourceTypes: defaultResourceTypes('en').map((t) => ({ ...t, numberingTemplate:
 
 ## 表スタイル
 
-`tableStyle`プロパティは、表リソースの文字組みと装飾を設定します。[名前付きの表スタイル](#名前付きの表スタイル)を選んだ表を除き、すべての表に適用されます。本体のセルと見出しのセルは別々に設定します。フォントファミリー、サイズ、色は、未設定のときは最終的な本文の値を継承するため、`tableStyle`のない文書では表が本文の文字組みで描画されます。
+`tableStyle` オブジェクトは、文書内のすべての表リソースにおける文字組み、罫線、塗り、改頁時の分割ルールを一括で定義します（[名前付きの表スタイル](#名前付きの表スタイル)を個別に選んだ表を除きます）。見出しセルと本体セルは別々にスタイルを設定でき、フォントファミリー・サイズ・文字色のいずれも未設定なら本文の設定を継承するため、`tableStyle` を書かなくても本文と調和した自然な表組みになります。
 
 ```ts
 const config: PostextConfig = {
@@ -266,226 +269,226 @@ const config: PostextConfig = {
       <td><code>bodyFontFamily</code></td>
       <td><code>string</code></td>
       <td>本文のフォント</td>
-      <td>本体のセルのフォントファミリー。</td>
+      <td>本体セルで使うフォントファミリーです。</td>
     </tr>
     <tr>
       <td><code>bodyFontSize</code></td>
       <td><code>Dimension</code></td>
       <td>本文のサイズ</td>
-      <td>本体のセルのフォントサイズ。</td>
+      <td>本体セルの文字サイズです。</td>
     </tr>
     <tr>
       <td><code>bodyColor</code></td>
       <td><code>ColorValue</code></td>
       <td>本文の色</td>
-      <td>本体のセルの文字色。</td>
+      <td>本体セルの文字色です。</td>
     </tr>
     <tr>
       <td><code>headerFontFamily</code></td>
       <td><code>string</code></td>
       <td>本文のフォント</td>
-      <td>見出しのセルのフォントファミリー。</td>
+      <td>見出しセルで使うフォントファミリーです。</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>セルのファミリーの数字</td>
-      <td>見出しセルと本体セルを含む全セルの数字。<code>'lining-tabular'</code>で列の桁がそろいます。未設定なら本文のファミリーとともに本文の数字を受け継ぎます。名前付きの表スタイルは独自に指定できます。[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を参照。</td>
+      <td>見出しセルと本体セルの両方に適用する数字のスタイルです。たとえば <code>'lining-tabular'</code> を選ぶと、数値列の桁が縦にきっちり揃います。未設定の場合は本文フォントとともに本文の数字スタイルを受け継ぎます（名前付きの表スタイルごとに個別指定も可能です）。[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を参照してください。</td>
     </tr>
     <tr>
       <td><code>headerFontSize</code></td>
       <td><code>Dimension</code></td>
       <td>本文のサイズ</td>
-      <td>見出しのセルのフォントサイズ。</td>
+      <td>見出しセルの文字サイズです。</td>
     </tr>
     <tr>
       <td><code>headerColor</code></td>
       <td><code>ColorValue</code></td>
       <td>本文の色</td>
-      <td>見出しのセルの文字色。</td>
+      <td>見出しセルの文字色です。</td>
     </tr>
     <tr>
       <td><code>headerBold</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>見出しのセルを太字で描画します。</td>
+      <td>見出しセルを太字（ボールド）で組みます。</td>
     </tr>
     <tr>
       <td><code>headerItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>見出しのセルをイタリックで描画します。</td>
+      <td>見出しセルをイタリック体で組みます。</td>
     </tr>
     <tr>
       <td><code>headerLetterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0pt</code></td>
-      <td>見出しのセルの各文字の後に加えるトラッキングで、スペースも対象になります。CSSの<code>letter-spacing</code>と同じです。正の値は文字の間隔を広げ（大文字の見出しには通常<code>0.05em</code>から<code>0.1em</code>が適します）、負の値は詰めます。<code>em</code>は見出しのサイズです。見出しの行はこの値を含めて計測されるため、折り返しや中央そろえなどのそろえにトラッキングが反映され、Canvas、HTML、PDFで同じように描かれます。見出し行と、<code>isHeader</code>を指定したセルを含め、すべての見出しのセルに適用されます。</td>
+      <td>見出しセルの文字間（スペースを含む各文字の後ろ）に加えるトラッキングです。CSS の <code>letter-spacing</code> と同じ働きで、正の値で字間を広げ（大文字見出しには <code>0.05em</code>〜<code>0.1em</code> 程度がよく合います）、負の値で詰めます。<code>em</code> は見出しの文字サイズ基準です。行折り返しや文字揃えもトラッキングを含めて計算されるため、Canvas・HTML・PDF のすべてで同一の組版結果になります。見出し行および <code>isHeader</code> を持つすべてのセルに適用されます。</td>
     </tr>
     <tr>
       <td><code>headerTextTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>見出しのセルを大文字で組みます。テキストの長さは変わらないため、Sandboxは引き続き各文字をソースに対応付けられます。大文字にすると長くなる文字（<code>ß</code>）はそのまま残ります。リソースへの参照はラベルを保ちます。</td>
+      <td>見出しセルの文字を大文字に変換します。Sandbox 上でソース位置と 1 対 1 の対応を保つため、文字長が変わる文字（<code>ß</code> など）はそのまま残します。インラインのリソース参照は元のラベルを保持します。</td>
     </tr>
     <tr>
       <td><code>headerBackgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>見出し行の背後を塗ります。</td>
+      <td>見出し行の背景を塗るかどうかを決めます。</td>
     </tr>
     <tr>
       <td><code>headerBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#f0f0f0</code></td>
-      <td>見出し行の塗りの色。</td>
+      <td>見出し行の背景色です。</td>
     </tr>
     <tr>
       <td><code>bodyBackgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>本体の行の背後を塗ります。</td>
+      <td>本体行の背景を塗るかどうかを決めます。</td>
     </tr>
     <tr>
       <td><code>bodyBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#ffffff</code></td>
-      <td>本体の行の塗りの色（有効なときだけ塗ります）。</td>
+      <td>本体行の背景色です（有効なときのみ塗られます）。</td>
     </tr>
     <tr>
       <td><code>bodyAlternateBackgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>縞模様の行。本体の行を1行おきに<code>bodyAlternateBackground</code>で塗ります。<a href="#縞模様の行">縞模様の行</a>を参照してください。</td>
+      <td>本体行を 1 行おきに <code>bodyAlternateBackground</code> で塗り分ける縞模様を有効にします。詳しくは<a href="#縞模様の行">縞模様の行</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>bodyAlternateBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#f2f2f2</code></td>
-      <td>交互の本体の行の塗り（有効なときだけ塗ります）。</td>
+      <td>交互の本体行に使う背景色です（有効なときのみ塗られます）。</td>
     </tr>
     <tr>
       <td><code>borders</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>セルの罫線を引きます。</td>
+      <td>表の罫線を描画するかどうかを決めます。</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>本文の色</td>
-      <td>罫線の色。</td>
+      <td>罫線の線色です。</td>
     </tr>
     <tr>
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75pt</code></td>
-      <td>罫線の太さ（96 DPIで約1px。ページのDPIに応じて変わります）。<code>'booktabs'</code>はこれを使わず、独自の太さを使います。</td>
+      <td>罫線の太さです（96 DPI で約 1px、ページの DPI に応じて拡大縮小されます）。<code>'booktabs'</code> ではこの値は使われず、専用の太さ設定が用いられます。</td>
     </tr>
     <tr>
       <td><code>cellPadding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.375em</code></td>
-      <td>すべてのセルの内側余白。</td>
+      <td>すべてのセルの内側に設ける余白（パディング）です。</td>
     </tr>
     <tr>
       <td><code>rules</code></td>
       <td><code>'grid' | 'horizontal' | 'outer' | 'none' | 'booktabs'</code></td>
       <td><code>'grid'</code></td>
-      <td><code>borders</code>がオンのときに引く罫線です。セルの格子全体、水平の罫線だけ（各行の上端と下端。縦の罫線はなし）、外枠だけ、なし、または学術誌の表の三本罫（<a href="#booktabsの罫線">booktabsの罫線</a>を参照）のいずれかです。</td>
+      <td><code>borders</code> が有効なときに引く罫線の種類です。格子全体（<code>'grid'</code>）、横罫のみ（<code>'horizontal'</code>：縦罫なし）、外枠のみ（<code>'outer'</code>）、罫線なし（<code>'none'</code>）、または学術誌や専門書で定番の三本罫（<a href="#booktabsの罫線">booktabsの罫線</a>を参照）から選びます。</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>表の外枠の角の半径です。外枠は角を丸めて引かれ（<code>grid</code>または<code>outer</code>の罫線の場合）、セルの塗りと見出しの背景はこの形で切り抜かれます。<code>rules: 'none'</code>のときや罫線がオフのときも同じです。水平の罫線は外側の輪郭に合わせて切り詰められ、内側の罫線はまっすぐなままです。ページをまたいで分割された表は、最初の部分の上の角と最後の部分の下の角を丸めます。値は表の幅と高さの半分までに制限されます。<code>'booktabs'</code>の罫線は直線のままです（塗りは角に合わせて切り抜かれます）。</td>
+      <td>表の外枠の角丸半径です（表の幅および高さの半分が上限になります）。<code>grid</code> と <code>outer</code> では外枠が角丸で描かれ、セルや見出しの背景塗りもこの形で切り抜かれます（<code>rules: 'none'</code> や罫線オフ時も同様です）。横罫は外側の輪郭に合わせて端を切り詰め、内側の罫線は直線のまま保ちます。複数ページに分割された表では、最初の断片の上端の角と最後の断片の下端の角だけが丸まります。<code>'booktabs'</code> では罫線は直線のままで、背景の塗りのみが角丸で切り抜かれます。</td>
     </tr>
     <tr>
       <td><code>heavyRuleWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.08em</code></td>
-      <td>booktabs：表の上と最終行の下の罫線。<code>em</code>は本文セルの文字サイズです。</td>
+      <td>booktabs 用：表の最上部と最終行の下に引く太罫の幅です。<code>em</code> は本体セルの文字サイズを基準にします。</td>
     </tr>
     <tr>
       <td><code>lightRuleWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.05em</code></td>
-      <td>booktabs：見出し行の下の罫線とグループ罫。</td>
+      <td>booktabs 用：見出し行の下に引く罫線と、グループ区切り罫の太さです。</td>
     </tr>
     <tr>
       <td><code>spanRuleWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.03em</code></td>
-      <td>booktabs：複数列にまたがる見出しセルの下の罫線。</td>
+      <td>booktabs 用：複数列をまたぐ見出しセルの下に引く罫線の太さです。</td>
     </tr>
     <tr>
       <td><code>spanRules</code></td>
       <td><code>'trimmed' | 'full' | 'none'</code></td>
       <td><code>'trimmed'</code></td>
-      <td>booktabs：最後の見出し行より上で複数列にまたがる見出しセルの下の罫線。両端を<code>spanRuleTrim</code>ずつ詰める、セル幅いっぱいに引く、引かない、のいずれか。</td>
+      <td>booktabs 用：最終見出し行より上にある複数列見出しの下罫線のスタイルです。両端を <code>spanRuleTrim</code> だけ詰める（<code>'trimmed'</code>）、セル幅いっぱいに引く（<code>'full'</code>）、引かない（<code>'none'</code>）から選びます。</td>
     </tr>
     <tr>
       <td><code>spanRuleTrim</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5em</code></td>
-      <td>booktabs：両端を詰めるまとめ罫を、片側でどれだけ短くするか。</td>
+      <td>booktabs 用：<code>'trimmed'</code> 指定時に、まとめ罫の左右それぞれから切り詰める長さです。</td>
     </tr>
     <tr>
       <td><code>groupRules</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>booktabs：グループの見出しとなる本体行の上に細罫を引きます。</td>
+      <td>booktabs 用：グループの見出しとなる本体行の上に細罫を引きます。</td>
     </tr>
     <tr>
       <td><code>continuedFootRule</code></td>
       <td><code>'bottom' | 'light' | 'none'</code></td>
       <td><code>'light'</code></td>
-      <td>booktabs：分割した表のうち次のページへ続く部分を閉じる罫線。</td>
+      <td>booktabs 用：複数ページに分割された表で、次ページへ続く断片の末尾を閉じる罫線の種類です。</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
       <td><code>'split' | 'clip' | 'hide'</code></td>
       <td><code>'split'</code></td>
-      <td>ページより高い表の扱いです。次のページ以降に続ける、収まる行だけを残す、表を省く、のいずれかです。<code>splitInline</code>がオンなら、本文中に置いた表で段の残りに収まらないものにも適用します。後述します。</td>
+      <td>ページ（または <code>splitInline</code> がオンのときの残り段高）に収まりきらない表の扱いです。次ページ以降へ分割して続ける（<code>'split'</code>）、収まる行だけ残す（<code>'clip'</code>）、表ごと省く（<code>'hide'</code>）から選びます。詳しくは後述します。</td>
     </tr>
     <tr>
       <td><code>splitInline</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td><code>here</code>に置いた表にも<code>overflow</code>を適用します。段に残った余地に収まらないインラインの表は、行の間で切られ、次の段の頭に続きます。<code>false</code>にすると、postext 1.24までと同じく、そうした表を丸ごと次の段に移します。以前のバージョンで保存された設定のうち、章でリソースを埋め込んでいるものは<code>false</code>として読み込まれます。<a href="#ページより高い表">ページより高い表</a>を参照してください（postext 1.25以降）。</td>
+      <td><code>here</code> 配置の表にも <code>overflow</code> を適用します。段の残りに収まらないインライン表は行間で分割され、次の段の先頭へ続きます。<code>false</code> にすると、postext 1.24 以前と同様に表全体が次の段へ送られます（章内にリソースを埋め込んでいる旧バージョンの設定は <code>false</code> として読み込まれます）。詳しくは<a href="#ページより高い表">ページより高い表</a>を参照してください（postext 1.25 以降）。</td>
     </tr>
     <tr>
       <td><code>continuedSuffix</code></td>
       <td><code>string</code></td>
       <td><code>'(cont.)'</code></td>
-      <td>分割された表の続きの各部分で、キャプションの後にスペースを挟み、イタリックで付け加えます。中国語の文字または全角文字で始まる接尾辞（<code>'（续）'</code>）は、キャプションに詰めて組みます。</td>
+      <td>分割された表の2番目以降の断片で、キャプションの後ろにスペースを1つ空けてイタリック体で添える接尾辞です。中国語文字や全角文字で始まる文字列（例：<code>'（续）'</code>）を指定した場合は、スペースを空けず詰めて組みます。</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>次のページに続く各部分の下にマーカーを置きます。</td>
+      <td>最後の断片を除く各分割表の下端に、次ページへ続く旨の案内を表示します。</td>
     </tr>
     <tr>
       <td><code>continuesMarker</code></td>
       <td><code>string</code></td>
       <td><code>'Continued'</code> / <code>'Continúa'</code></td>
-      <td>そのマーカーの文字列で、部分の下に注記の書体で右そろえに組みます（<a href="#キャプションスタイル">キャプションスタイル</a>を参照）。既定値は文書の言語に従います（各言語の既定値は<a href="/ja/docs/configuration-language#文書の言語">文書の言語</a>を参照）。</td>
+      <td>その案内の文言です。断片の下に注記の書体で右寄せに組まれます（<a href="#キャプションスタイル">キャプションスタイル</a>を参照）。既定値は文書の言語に応じて自動で切り替わります（一覧は<a href="/ja/docs/configuration-language#文書の言語">文書の言語</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td><code>captionStyle.hyphenation</code> がキャプションを組むのと同じく、セルを本文のように組みます。各セルは最適な行分割で全体をまとめて分割します。セルは行末不ぞろいで組むため、単語を分割するのは <code>bodyText.hyphenation.ragged</code> がオンのときだけです。<code>false</code> では 1 行ずつ分割し、単語を分割しません（postext 1.81以降）。</td>
+      <td><code>captionStyle.hyphenation</code> と同じく、セル内の文章を本文と同様の最適行分割で組みます。セルはラグ組み（行末不ぞろい）になるため、単語のハイフネーションは <code>bodyText.hyphenation.ragged</code> が有効なときに限られます。<code>false</code> の場合は 1 行単位で分割し、単語の途中では切りません（postext 1.81 以降）。</td>
     </tr>
   </tbody>
 </table>
 
-罫線の太さは端数のまま保たれます。`0.5pt`の罫線は1ピクセルに切り上げられず、PDFでも画面でもヘアラインとして引かれます（下限は0.25pxです）。
+罫線の太さは端数の精度まで保持されます。`0.5pt` の罫線は 1 ピクセルへ丸め上げられず、PDF でも画面プレビューでも繊細なヘアラインとして描画されます（最小下限は 0.25px です）。
 
 ### 縞模様の行
 
-長いデータ表は、1行おきに色を付けると行を横にたどりやすくなります。`bodyAlternateBackgroundEnabled`で縞をオンにし、`bodyAlternateBackground`でその色を設定します。
+項目数が多い横長のデータ表では、1行おきに薄い地色を入れると、視線が横にぶれずに数値を追いやすくなります。`bodyAlternateBackgroundEnabled` を `true` にして、`bodyAlternateBackground` で色を指定してください。
 
 ```ts
 const config: PostextConfig = {
@@ -498,13 +501,13 @@ const config: PostextConfig = {
 };
 ```
 
-行は見出し行の次の行から数えます（見出し行は`TableModel.headerRowCount`、または見出しのセルだけからなる先頭の行）。その行は`bodyBackground`のまま（`bodyBackgroundEnabled`がオフなら塗りなし）で、次の行が交互の塗りになり、以下同様に続きます。数え方はページではなく表モデルに従います。そのため、ページをまたいで分割された表でも各行の縞はどのページでも変わらず、複数の行にわたって結合したセルは最初の行の縞になります。見出しのセルは見出しの塗りを保ち、セル自身の`background`はその両方に優先し、パレットに連動した色はパレットに従います。[名前付きの表スタイル](#名前付きの表スタイル)はこの2つのフィールドをほかのフィールドと同じように設定するため、1つのスタイルだけを縞模様にし、文書のほかの表はそのままにできます。Sandboxでは、**本体のセル**にある**縞模様の行**スイッチとその色がこれに当たります。
+行のカウントは、見出し行（`TableModel.headerRowCount`、未指定なら見出しセルだけで構成された先頭行）の直後から始まります。最初の本体行は `bodyBackground`（`bodyBackgroundEnabled` がオフなら塗りなし）、次の行が交互色となり、以降交互に繰り返します。この偶奇はページ上の切り方ではなく元の表モデルで決まるため、ページをまたいで分割された表でも各行の縞がずれることはなく、縦に結合されたセルは先頭行と同じ色になります。見出しセルは常に見出しの塗りを保ち、セル個別の `background` はどちらよりも優先され、パレットに連動した色はパレット変更に追随します。[名前付きの表スタイル](#名前付きの表スタイル)でもこの2つのプロパティを個別に設定できるため、特定の表だけを縞模様にすることも可能です。Sandbox では**本体のセル**にある**縞模様の行**スイッチとカラー見本から操作できます。
 
-VDTでは、交互の行のセルには`alternate: true`が、表のレイアウトには`bodyAlternateBackground`が入ります。`tableCellFill(table, cell)`は、セルを塗る色（セル自身の色、見出しの色、交互の色、本体の色のいずれか）を返し、Canvas、HTML、PDFのバックエンドはどれもこの色で塗ります。隣り合う塗りは継ぎ目なく接します。端数のピクセル比で表示するブラウザーやPDFビューアーは塗りを1つずつアンチエイリアス処理するため、そのままでは2つのセルの間にヘアライン状にページが透けて見えます。そこでHTMLとPDFのバックエンドは`tableCellFillRects(table)`を塗ります。これは各セルの塗りに、後から塗るセルと共有するすべての辺をまたぐ細い帯を加えたもので、その帯は後のセルが覆います。Canvasは塗りをデバイスピクセルに合わせます。
+VDT 上では、交互行のセルに `alternate: true` が、表レイアウトに `bodyAlternateBackground` が記録されます。`tableCellFill(table, cell)` がセルごとの最終的な塗り色（セル個別 → 見出し → 交互 → 本体）を決定し、Canvas・HTML・PDF の各バックエンドで統一して描画します。なお、端数ピクセル比のディスプレイや PDF ビューアーでは隣り合う塗りの境界がアンチエイリアスでわずかに透け、白いヘアラインに見えることがあります。これを防ぐため、HTML と PDF のバックエンドでは `tableCellFillRects(table)` を用いて後から描くセルとの境界にわずかな重なりを持たせて隙間をなくし、Canvas バックエンドでは塗りの座標をデバイスピクセルに合わせて描画しています。
 
 ### booktabsの罫線
 
-学術誌や教科書の表は、縦罫を使わず3本の罫線で組むのが普通です。表の上に太罫、見出しの下に細罫、最終行の下に太罫を引き、複数列をまとめる見出しの下には短い罫を引きます（LaTeXの`booktabs`パッケージの`\toprule`、`\midrule`、`\cmidrule`、`\bottomrule`）。`rules: 'booktabs'`はこの形を描きます。
+学術論文や教科書、専門書の組版では、縦罫を一切使わず3種類の水平罫だけで表を引き締める手法が広く定着しています。表の上に太罫、見出しの下に細罫、最終行の下に太罫を置き、複数列を束ねる見出しの下には左右を詰めた短い罫を添えるスタイルです（LaTeX の `booktabs` パッケージにおける `\toprule`・`\midrule`・`\cmidrule`・`\bottomrule` に相当します）。`rules: 'booktabs'` を指定するとこの組版を再現できます。
 
 ```ts
 const config: PostextConfig = {
@@ -516,18 +519,17 @@ const config: PostextConfig = {
 };
 ```
 
-- 表の上の罫線と最終行の下の罫線の太さは`heavyRuleWidth`（`0.08em`）、見出し行の下の罫線は`lightRuleWidth`（`0.05em`）です。見出し行のない表には見出しの罫線がありません。
-- 最後の見出し行より上で複数列にまたがる見出しセルの下には、太さ`spanRuleWidth`（`0.03em`）の罫線を引きます。`spanRules: 'trimmed'`（既定）では両端を`spanRuleTrim`（`0.5em`）ずつ詰めるので、隣り合う2つの見出しの罫線は接しません。`'full'`はセル幅いっぱいに引き、`'none'`は引きません。
-- `groupRules: true`は、グループの見出しとなる本体行（表の全幅にわたる1つのセル、または見出しセルだけの行）の上に細罫を加えます。その行が表やページの先頭に来るときは、見出しの罫線がすでにあるので加えません。
-- 太さは本文セルの文字サイズ（`bodyFontSize`）を基準に決まるので、見出しの文字が大きくても見出しの罫線は太くなりません。太さを`0`にするとその罫線は引きません。
-- 罫線の色は`borderColor`です（パレットに結び付いた色はパレットと`:::part palette`に従います）。`borders: false`ですべて消えます。`borderWidth`も`borderRadius`も効きません。罫線は直線のままで、セルの塗りは角丸の枠に合わせて切り抜かれます。見出しの塗り、縞模様の行、セル自身の`background`はほかのパターンと同じく罫線の下に塗られます。
-- ページをまたいで分割した表は各部分で見出し行を繰り返すので、どの部分も太罫と見出しの罫線で始まります。最終行の下の太罫は最後の部分だけを閉じます。次のページへ続く部分は`continuedFootRule`で終わります。細罫（`'light'`、既定）、太罫（`'bottom'`）、なし（`'none'`）のいずれかです。
+- **上下とヘッダーの罫線**：最上部の罫線と最終行の下の罫線には `heavyRuleWidth`（`0.08em`）、見出し行の下の罫線には `lightRuleWidth`（`0.05em`）が使われます。見出し行のない表には見出し下の罫線は入りません。
+- **複数列見出しの罫線**：最終見出し行より上にあり複数列にまたがる見出しセルの下には、`spanRuleWidth`（`0.03em`）の罫線が引かれます。既定の `spanRules: 'trimmed'` では左右両端を `spanRuleTrim`（`0.5em`）ずつ短くするため、隣り合うグループ罫がつながってしまいません。`'full'` にするとセル幅いっぱいに引き、`'none'` で省略できます。
+- **グループ区切り罫**：`groupRules: true` にすると、セクション見出しの役割を持つ本体行（全幅にわたる1つの結合セル、または見出しセルだけで構成された行）の上に細罫が入ります。ただし、その行が表やページの先頭に来て見出し直下の罫線と重なる場合は追加されません。
+- **太さの基準と色**：罫線の太さはすべて本体セルの文字サイズ（`bodyFontSize`）を基準に計算されるため、見出しの文字が大きくても罫線が不自然に太くなることはありません。太さを `0` にするとその罫線は非表示になります。線色は `borderColor` に従い（パレット連携や `:::part palette` にも対応）、`borders: false` ですべて消えます。`borderWidth` と `borderRadius` の角丸は罫線には効きませんが、背景の塗りは角丸に沿って切り抜かれます（見出し背景、縞模様、セル個別の `background` も他スタイル同様、罫線の下に描かれます）。
+- **分割時の扱い**：ページをまたいで分割された表では、各断片で先頭の見出し行が繰り返されるため、どの断片も上端の太罫と見出し下の細罫から始まります。下端の太罫が付くのは最後の断片だけで、次ページへ続く途中の断片は `continuedFootRule`（細罫 `'light'` が既定、ほかに太罫 `'bottom'` または `'none'`）で閉じられます。
 
-罫線はレイアウトが1度だけ計算します。VDTの表はそれを`strokes`（`{ x1, y1, x2, y2, widthPx }`、表本体の左上隅からの相対位置）として保持し、Canvas、HTMLビューアー、PDF、固定レイアウトのEPUBはそのとおりに引きます。タグ付きPDFではレイアウトのアーティファクトです。リフロー型EPUBでは表と見出しのCSSの罫線として書き出し、両端を詰めた罫線は背景の線で描きます。Sandboxでは、**罫線**のリストで**booktabs**（三本罫）を選ぶとこれらの項目が表示され、**罫線の太さ**と**角の半径**は隠れます。
+booktabs の罫線座標はレイアウト計算時に一度だけ求められ、VDT の表オブジェクトに `strokes`（表本体左上隅からの相対座標 `{ x1, y1, x2, y2, widthPx }`）として格納されます。Canvas・HTML ビューアー・PDF・固定レイアウト EPUB はこの座標どおりに線を描画し（タグ付き PDF ではレイアウト上の装飾アーティファクトとして扱われます）、リフロー型 EPUB では CSS のボーダーと背景グラデーションによるトリム線へと変換されます。Sandbox では**罫線**リストから**booktabs**（三本罫）を選ぶとこれら専用の設定項目が現れ、**罫線の太さ**と**角の半径**は自動的に隠れます。
 
 ### 名前付きの表スタイル
 
-文書の表がすべて同じ体裁であることはまれです。角を丸めた外枠付きの紺の格子のチェックリスト、外枠だけで囲んだ選択肢の行、水平の罫線だけのデータ表、といった具合です。`tableStyles`で名前付きの変種を宣言し、表リソースは`table.styleId`でその1つを選びます。スタイルが設定していないフィールドは、まず`tableStyle`から、次に本文から読み取られるため、スタイルにはその表を区別する点だけを書けば済みます。`styleId`のない表や、どのスタイルにもないidを指定した表は`tableStyle`のままです。`tableStyles`のない文書は、これまでとまったく同じに描画されます。
+1冊の本の中でも、表の体裁をすべて同じにするとは限りません。たとえば、角丸の紺色枠で組むチェックリスト、外枠だけを囲んだ選択肢ボックス、水平罫だけですっきり見せるデータ表など、役割に応じて使い分けたい場面があります。`tableStyles` に名前付きのバリエーションを登録しておけば、個々の表リソースから `table.styleId` で呼び出せます。各スタイルで省略した項目はまず `tableStyle` を、次に本文設定を継承するため、差分となる設定だけを書けば十分です。`styleId` の指定がない表や、一致する ID が見つからない表は通常の `tableStyle` で組まれます。
 
 ```ts
 const config: PostextConfig = {
@@ -556,31 +558,38 @@ const resource: Resource = {
 };
 ```
 
-各エントリーは`tableStyle`のすべてのフィールドに加えて、`id`（`table.styleId`が参照するもの）と、エディター向けの省略可能な`name`（既定値はid）を取ります。スタイルで設定できるものはすべて表ごとに適用されます。文字組み、塗り、罫線、罫線の引き方、角の半径、内側余白、そして続きの文字列を含む、ページに収まらないときの扱いです。`resolveTableStylesConfig(styles, tableStyle, resolvedBodyText, locale?)`は既定値を補ったリストを、`pickTableStyle(resolved, styleId)`は表を組むスタイルを返し、`stripTableStylesDefaults`は未設定のフィールドを取り除きます（組み込みの既定値と等しいフィールドは残します。そのフィールドは、異なる`tableStyle`の値を引き続き上書きするからです）。リフロー型EPUBでは、名前付きスタイルは表のクラス（`pt-table-<id>`）になり、本のスタイルシートがそれを装飾します。
+各エントリーには `tableStyle` の全プロパティ（文字組み、塗り、罫線、罫線パターン、角丸、パディング、分割設定や続きの文言）に加え、参照用の `id`（`table.styleId` が指定する値）と、エディター用の任意の表示名 `name`（既定は `id`）を設定できます。プログラムから扱うための関数として、`resolveTableStylesConfig(styles, tableStyle, resolvedBodyText, locale?)`（既定値を解決した一覧を取得）、`pickTableStyle(resolved, styleId)`（対象スタイルを選択）、`stripTableStylesDefaults`（未設定項目を除去しつつ、`tableStyle` と異なる値を明示的に上書きしている既定値同等の項目は保持）が公開されています。リフロー型 EPUB では名前付きスタイルごとに `pt-table-<id>` クラスが付与され、本のスタイルシートで装飾されます。
 
 ### ページより高い表
 
-フロートの表が、渡された新しいページに収まらない場合でも、縮められたりはみ出したりはしません。`overflow: 'split'`（既定値）では、エンジンがページに収まる最後の行境界で表を分割し、必要なだけ次のページに続けます。続きの各部分は表の見出し行（`TableModel.headerRowCount`、未設定なら見出しのセルだけからなる先頭の行）を繰り返し、説明の後に`continuedSuffix`を付けたキャプションを再び掲げます（「Table 6-4. Title *(cont.)*」）。次に続く各部分の下には、注記の書体で`continuesMarker`を右そろえに置きます。表の注記は最後の部分まで持ち越されます。分割は結合したセルを横切りません（行方向に結合したセルは丸ごと次の部分に移ります）。また、下に続く行の見出しとなる行、つまり表の全幅にわたる1つのセルからなる行は、ページの末尾に取り残されず、次の部分へ送られます。booktabsの表は、続く各部分を`continuedFootRule`で閉じます（[booktabsの罫線](#booktabsの罫線)を参照）。
+<Illustration name="TablePaginationFlow" data='{"title":"長い表を2ページにまたいで分割するしくみ","desc":"表がページの残りの高さを超えると、Postextは続きの印を添えて改頁し、次ページの先頭で見出し行を自動で繰り返します。","caption":"長い表が途中でぶつ切りになることはありません。次ページで見出し行を繰り返し、続きの印を自動で添えます。","page1":"14ページ","page2":"15ページ","captionTitle":"表 3.1 · 出力形式の比較","headerRow":"項目 · 型 · 既定値","repeatedHeader":"項目 · 型 · 既定値（続き）","continuedNotice":"次ページへ続く →","rowsLabel":"行"}' />
 
-**最初の部分の終わる位置**。参照の後で空の段の頭を渡された表は、そこに収まる行を取り、次の枠に続きます。段を単独で占めるときは、段の下端まで埋めます。部分の下に本文の行が3行未満しか残らない場合は、テキストの切れ端を残さず、その行も取ります。段にすでに別のフロートの帯がある場合（たとえばページの頭を横切る全幅の図）は、部分は段の下端から少なくとも本文3行分手前で止まります。これは、フロートがほかのフロートと段を共有するときに残すテキストの余地で、段がフロートだけで終わらず、表の下にいくらかテキストが来るようにするためです。長い表を段の下端まで続けたい場合は、表が始まるページにほかのフロートがない位置で参照するか（たとえば全幅の図のあるページの次）、行を段に収まるようにしてください。
+フロート配置された表が新しいページ1枚に収まりきらない場合でも、Postext は表を無理に縮小したり版面からはみ出させたりはしません。既定の `overflow: 'split'` では、行の境界で自然に表を分割し、必要なだけ後続のページへ引き継ぎます。
 
-`'clip'`はページに収まる先頭の行を残し、残りを知らせずに捨てます（注記はその部分の最後に置かれます）。`'hide'`は表全体を省きます。どちらも表がページより高いときだけ働き、収まる表はどのモードでも丸ごと置かれます。
+- 分割された2番目以降の断片では、見出し行（`TableModel.headerRowCount`、未指定なら先頭の全見出しセル行）を自動で繰り返し、キャプションの末尾に `continuedSuffix` をイタリック体で添えて再掲します（例：「Table 6-4. Title *(cont.)*」）。
+- 最後の断片を除く各断片の下端には、注記の書体で `continuesMarker` が右寄せで入り、表本来の `note` は最後の断片の下にだけ出力されます。
+- 縦に結合したセル（`rowSpan`）の途中で断ち切ることはなく、結合ブロックごと次の断片へ送られます。また、全幅にわたる1セルで構成されたグループ見出し行がページ末尾に孤立して取り残されることもありません。
+- booktabs の表では、次へ続く各断片の下端が `continuedFootRule` で閉じられます（[booktabsの罫線](#booktabsの罫線)を参照）。
 
-**本文中に置いた表**。`here`に置いた表（`::resource`で埋め込んだもの）も、postext 1.25以降は同じ規則に従います（`splitInline`、既定でオン）。段に残った余地に収まらないときは、行の間で切ります。最初の部分は上のフロートのアキを保ち、少なくとも見出し行と本体の2行を含みます（それに満たなければ、これまでどおり表全体が次の段から始まります）。続く各部分は、上にアキを取らずに次の段の頭から始まり、その段の幅で組まれます（1段半レイアウトで部分が狭い段に入れば、その幅で組みます）。`::resource`の行の後のテキストは、最後の部分の後に続きます。見出し行の繰り返し、接尾辞を付けたキャプション、続きの印、最後の部分の注記、3行以上の末尾、結合セルや見出しとなる行を避ける分割位置は、フロートの表と同じです。本体が5行未満の表は切りません。`'clip'`は段より高いインラインの表の先頭の収まる行を残し、段の頭に組みます。`'hide'`はそうした表を省きます。それより低い表は、どちらのモードでも丸ごと次の段に移ります。インラインの表が始めるページでは、そのページが受け取るフロートから空けておくのは最初の部分の余地だけなので、待っている全幅の図がそのページの頭に来て、表はその下に続きます。縦組みのページのインラインの表と、囲みの中の表は切りません。`splitInline: false`にすると、postext 1.24までと同じく、インラインの表を丸ごと次の段に移します。
+**最初の部分の終わる位置**：参照の後ろにある空の段の先頭から始まる表は、そこに収まる限りの行を取って次の枠へ続きます。その段を単独で使う場合、表の下に本文が3行未満しか残らないようなら、中途半端なテキストの切れ端を作らないよう残りの余白も表側に取り込んで段末まで埋めます。反対に、ページの先頭に全幅の図版など別のフロートがすでにある場合は、段がフロートだけで終わらないよう、段末から少なくとも本文3行分の余地を残して手前で区切ります。長い表をページの最終行までびっしり組みたいときは、ほかにフロートのないページで参照させるか、段高に収まる行数に調整してください。
 
-続きの文字列の既定値は文書の言語（`locale`、なければハイフネーションのロケール）によって決まります。英語は`(cont.)` / `Continued`、スペイン語は`(cont.)` / `Continúa`で、フランス語、ドイツ語、イタリア語、ポルトガル語、カタルーニャ語、オランダ語、ギリシャ語、キリル文字で書く12の言語、中国語、日本語、アラビア語にも同様の既定値があります（[文書の言語](/ja/docs/configuration-language#文書の言語)に一覧があります）。
+残る2つのモードは、表が1ページに収まりきらない場合にのみ動作します（1ページに収まる表はいずれのモードでもそのまま配置されます）。`'clip'` はページに収まる先頭からの行だけを残して残りを黙って切り捨て（注記はその末尾に付きます）、`'hide'` は表全体を出力から省きます。
 
-セルの内容はインラインのMarkdownで、セル内の改行（改行文字、またはキャプションや注記と同じく`\\`）は新しい段落を始めます。行頭記号かダッシュ（`•`、`-`、`*`、`–`）または番号（`1.`、`1)`）の後にスペースが続く段落は、リストの項目として組まれます。記号は書かれたとおりに描かれ、テキストは文書の`unorderedLists.gap`だけ離れてぶら下がり、折り返した行はテキストにそろい、先頭のスペース2つで1段階入れ子になります。そのため、`• Ofrece elección\n• Acomoda a personas diestras y zurdas`と書いたセルは2項目のリストになります。通常のスペースだけの行は何も加えません。ノーブレークスペース（U+00A0）を含む行は、CommonMarkと同じくセルの1行になるため、`1\n`の後にノーブレークスペースを続けると、その行は2行分の高さになります。セルのテキスト末尾のノーブレークスペースは幅を保ちます。`760`とノーブレークスペースを`(231)`の上に右そろえで置くと、端からスペース1つ分手前で終わり、0が1に近づきます。数字が正確にそろうのは、スペースが括弧と同じ幅の場合だけで、たいていの書体ではスペースのほうが狭くなります（postext 1.4までは、どちらも取り除かれていました）。
+**本文中に置いた表**（`position: 'here'`）：postext 1.25以降では、`::resource` で本文中に埋め込んだ表も既定で同じ分割ルールに従います（`splitInline: true`）。段の残りの空き高さに収まらない場合、上のフロートとのアキを保ったまま、見出し行と本体2行以上が入るなら行間で分割します（それより少ない行しか入らない場合は、従来どおり表全体を次の段へ送ります）。2番目以降の断片は上のアキを入れずに次段の先頭から始まり、その段の幅に合わせて組まれます（1段半レイアウトで狭い段に入ればその幅になります）。`::resource` の直後の本文は最後の断片の後ろに続き、見出し繰り返し・接尾辞付きキャプション・続きの印・最後の注記・3行未満の抑制・結合セルや見出し行の保護もフロート表と同じように働きます。本体が5行未満の表は分割されません。`'clip'` と `'hide'` では、1段まるごとより高いインライン表だけを先頭行で切り取るか省略し、1段に収まる表はそのまま次の段へ移ります。なお、インライン表で始まるページでも、そのページに確保される余地は最初の断片の分だけなので、待機中の全幅フロートがページ先頭に入り、その下からインライン表が開始できます。縦組みページ内のインライン表と囲み（callout）の中の表は分割されません。postext 1.24以前と同じくインライン表を丸ごと次段へ送りたい場合は、`splitInline: false` を指定してください。
 
-列の幅はスタイルではなく表モデルに属します。`TableModel.columnWidths`は列ごとの相対的な重みを並べた省略可能な配列で、レイアウト時に正規化されます。`[2, 1, 1]`は最初の列に幅の半分を与えます。配列がない場合、長さが合わない場合、正でない重みがある場合は、均等に分割されます。表エディターは、列を追加または削除したときに配列を列とそろえたまま保ちます。
+続きの文字列（`continuedSuffix` と `continuesMarker`）の既定値は、文書の言語（`locale`、未設定ならハイフネーションのロケール）に連動します。英語の `(cont.)` / `Continued`、スペイン語の `(cont.)` / `Continúa` をはじめ、フランス語、ドイツ語、イタリア語、ポルトガル語、カタルーニャ語、オランダ語、ギリシャ語、キリル文字を使う12言語、中国語、日本語、アラビア語のペアが用意されています（一覧は[文書の言語](/ja/docs/configuration-language#文書の言語)を参照してください）。
+
+セル内の文字列はインライン Markdown として解釈され、改行文字（またはキャプション・注記と同じく `\\`）を入れるとセル内で新しい段落が始まります。段落の先頭が箇条書き記号・ダッシュ（`•`・`-`・`*`・`–`）や番号（`1.`・`1)`）にスペースを続けた形であればリスト項目として組まれ、記号をそのまま描いたあと `unorderedLists.gap` だけ空けて本文をぶら下げます（先頭にスペースを2つ足すと1段階ネストします）。たとえば `• Ofrece elección\n• Acomoda a personas diestras y zurdas` は2項目のリストになります。通常の半角スペースだけの行は無視されますが、ノーブレークスペース（U+00A0）を含む行は CommonMark と同じく実体のある空行とみなされるため、`1\n\u00A0` は2行分の高さを持ちます。また、セル文字列末尾のノーブレークスペースも幅を保つため、`(231)` の上に `760\u00A0` を右寄せで揃えると末尾がスペース1つ分左へ寄ります（数字の桁がぴったり揃うかどうかは、使用書体のスペース幅と括弧幅が等しいかに依存します。postext 1.4までは空白・末尾のノーブレークスペースともに除去されていました）。
+
+列幅の配分はスタイルではなく表モデル側で持ちます。`TableModel.columnWidths` に各列の相対的な重みを正の数の配列で指定すると、レイアウト時に正規化されます（たとえば `[2, 1, 1]` なら最初の列が全幅の半分を占めます）。未指定、列数との不一致、または正でない値を含む場合は均等幅になり、Sandbox の表エディター上で列を増減すると配列も自動で同期されます。
 
 ### 表モデルの構築
 
-`TableModel`は行優先の格子で、各セルは格子内の位置によって配置されます。`rows[r][c]`は列`c`に置かれます。そのため、結合したセルは自分が覆うセルを格子に残し、覆われた各セルには主セルを指す`hiddenBy`が付きます。覆われたセルを省くHTMLの表とは異なります。`postext`が公開しているモデルのヘルパーはこの形を保ちます。どれも新しいモデルを返す純粋関数で、`mergeCells(model, { start, end })`と`unmergeCell(model, at)`、`addRow`、`addColumn`、`removeRow`、`removeColumn`、`setCellContent`、`setCellImage`、`setCellBackground`、`setAlignment`があります。行と列の4つのヘルパーは結合を崩しません。結合したブロックの内側に追加した行や列はブロックを広げ、ブロックの前に追加したものはブロックを移動させ、ブロックから削除したものはブロックを縮めます。最初の行や列を失ったブロックは、新しい左上のセルに内容を保ちます。そして、すべての`hiddenBy`は引き続き主セルを指します。
+`TableModel` は行優先（row-major）の密な格子データで、`rows[r][c]` が常に第 `c` 列に対応します。結合されたセルが覆う位置の要素ごと省いてしまう HTML のテーブルとは異なり、Postext では覆われた側のセルも格子の中に残し、主セル（結合の起点セル）を指す `hiddenBy` を保持します。`postext` が公開しているヘルパー関数群（`mergeCells(model, { start, end })`、`unmergeCell(model, at)`、`addRow`、`addColumn`、`removeRow`、`removeColumn`、`setCellContent`、`setCellImage`、`setCellBackground`、`setAlignment`）はいずれも元のモデルを変更せず新しいモデルを返す純粋関数であり、この構造を自動で維持します。結合ブロックの内部に行や列を挿入すればブロックが拡張し、前に挿入すれば移動し、ブロックの一部を削除すれば縮小します（先頭の行や列を削除した場合も、新しい左上のセルに内容が引き継がれ、すべての `hiddenBy` が正しく更新されます）。
 
-`transposeTable(model)`は行と列を入れ替えます（Sandboxの表エディターの⇄ボタン）。各セルは内容・画像・塗り・そろえとともに`rows[r][c]`から`rows[c][r]`へ移り、結合セルは範囲を入れ替えたうえでセルを保ち、見出し行は見出し列になり、先頭の見出しセルだけの列は`headerRowCount`になります。`columnWidths`は破棄されます。`headerRowCount`が数える行は、セルに`isHeader`がなくても（Wordから読み込んだ表はこの形です）見出し行として扱い、そのセルは移った列で`isHeader`になります。2回入れ替えると元の表に戻り、見出し行のセルには`isHeader`が付きます。
+`transposeTable(model)` は表の行と列を入れ替えます（Sandbox の表エディターの `⇄` ボタンに対応）。すべてのセルが内容・画像・塗り・文字揃えを保ったまま `rows[r][c]` から `rows[c][r]` へ移り、結合範囲も軸を入れ替えて維持されます。見出し行は見出し列になり、先頭から続く全見出しセルの列数が新しい `headerRowCount` になります（`columnWidths` は破棄されます）。Word 読み込みなどでセルに `isHeader` フラグが付いていなくても、`headerRowCount` の範囲内にある行は見出し行として扱われ、転置先の列に `isHeader` が付くため、2回連続で転置すると元の表へ戻りつつ見出し行に明示的な `isHeader` が補われます。
 
-`parseTSV(text, options?)`は、タブ区切りのテキスト、つまりスプレッドシートから貼り付けた範囲からモデルを作ります。行は改行で、セルはタブで分割し、短い行は格子が長方形になるように補います。`headerRows`は先頭の行を見出し行にします。そのセルには`isHeader`が、モデルには`headerRowCount`が付くため、ページをまたいで分割された表ではこれらの行が繰り返されます。
+`parseTSV(text, options?)` は、スプレッドシートなどからコピーしたタブ区切りテキストを直接 `TableModel` へ変換します。改行で行を、タブで列を分割し、列数の足りない行を自動で補って長方形の格子に整えます。`{ headerRows: n }` を渡すと先頭 `n` 行に `isHeader: true` と `headerRowCount` が設定されるため、ページをまたぐ際にその見出し行が繰り返されます。
 
 ```ts
 import { parseTSV, mergeCells } from 'postext';
@@ -591,7 +600,7 @@ model = mergeCells(model, { start: { row: 2, col: 1 }, end: { row: 2, col: 2 } }
 // rows[2][1] gets colSpan: 2; rows[2][2] stays in the grid with hiddenBy: { row: 2, col: 1 }
 ```
 
-`tableGridIssues(model)`は格子を検査します。健全なモデルには空のリストを返し、そうでなければ格子が壊れている箇所をすべて行の順に返します。`spanOverlap`は、別のセルの`colSpan` / `rowSpan`の下にある可視のセルです（`coveredBy`がそのセルを示します）。覆われたセルをHTMLのように省くとこうなります。その後のすべてのセルが結合の上にずれるためです。`missingCells`は、最後の列より前で終わり、残りを覆う結合もない行で、格子に穴が開きます。
+手組みやインポートで作成したモデルを検証したいときは `tableGridIssues(model)` を使います。健全な格子であれば空配列を返し、不整合があれば行の順にエラー一覧を返します。`spanOverlap` は他セルの `colSpan` / `rowSpan` に覆われているはずの位置に可視セルが存在している状態（HTML 風に被覆セルを省略して後続セルが左へずれたときに起きやすく、`coveredBy` が該当の主セルを指します）、`missingCells` は行が最終列まで届かず結合による補完もない欠損箇所を示します。
 
 ```ts
 import { tableGridIssues } from 'postext';
@@ -606,12 +615,14 @@ tableGridIssues({
 //     { kind: 'missingCells', row: 0, col: 2 }]
 ```
 
-文書で使う表の格子にこのような問題があると、`doc.contentWarnings`に`raggedTableGrid`として報告されます（[文書の中の警告](/ja/docs/configuration-programmatic-usage#文書の中の警告)を参照）。
+文書内で参照されている表にこうした格子エラーがある場合、`doc.contentWarnings` に `raggedTableGrid` が報告されます（[文書の中の警告](/ja/docs/configuration-programmatic-usage#文書の中の警告)を参照）。
 
 
 ## キャプションスタイル
 
-`captionStyle`プロパティは、リソースのキャプション（画像、SVG、表の下、または上に置く`Figure 1 — …`の行）を設定します。番号付きのラベルと説明は同じ書体とサイズを共有しますが（エンジンの制約です）、ラベルには独自のウェイト、イタリック、色を付けられます。フォントファミリー、サイズ、色は、未設定のときは本文の値を継承します。キャプションはリソースの**上**に置くことができ（表では通常この形です）、ブロックの幅いっぱいに広がる色付きの**帯**の上に組むこともできます。省略可能な小さめの**注記**（出典、クレジット。`Resource.note`）は、サブオブジェクト`note`で設定します。リソースの種類は、`ResourceType.captionStyle`で自分のリソースについてこれらのフィールドのどれでも上書きできます（[リソースの種類](#リソースの種類)を参照）。postext 1.82以降、リフロー型EPUBでも種類ごとのキャプションと注記がその種類のスタイルで組まれます（図や表のボックスに付くクラス`pt-type-<id>`を使います）。Wordへの書き出しでは、キャプションや注記の`hyphenation`がオンでない限り、印刷と同じく語を分割しません。
+`captionStyle` オブジェクトは、すべてのリソース（画像、SVG、表、動画）に添えられるキャプション（`Figure 1. …` といった説明行）の組版をまとめて設定します。番号付きラベルと説明文は同じ書体・同じ文字サイズで組まれますが（エンジンの仕様上の制約です）、ラベル側だけにウェイト（太字）、イタリック、文字色を個別に指定できます。フォントファミリー・サイズ・色は、未設定の場合に本文の設定を継承します。
+
+キャプションはリソースの**上**（表組みでの定番位置）にも下にも配置でき、ブロック幅いっぱいの色付き**帯**の上に白抜きなどで組むことも可能です。出典やクレジット用の小さめな**注記**（`Resource.note`）は、サブオブジェクト `note` でスタイルを決めます。また、どのリソース種別も `ResourceType.captionStyle` でこれらの項目を個別に上書きできます（[リソースの種類](#リソースの種類)を参照）。postext 1.82以降では、リフロー型 EPUB でも図表のラッパーに付く `pt-type-<id>` クラスを通じて種別ごとのキャプション・注記スタイルが反映され、Word 書き出しでも `hyphenation` が有効でない限り印刷と同様に語を分割しません。
 
 ```ts
 const config: PostextConfig = {
@@ -642,132 +653,132 @@ const config: PostextConfig = {
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>本文のフォント</td>
-      <td>キャプションのフォントファミリー（ラベルと説明）。</td>
+      <td>キャプション全体（ラベルと説明文）のフォントファミリーです。</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>ファミリーの数字</td>
-      <td>ラベルと説明文の数字。未設定なら、本文のファミリーで組むキャプションは本文の数字を受け継ぎます。リソースの種類の<code>captionStyle</code>で独自に指定できます。[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を参照。</td>
+      <td>ラベルと説明文に使う数字のスタイルです。未設定で本文フォントを使っている場合は本文の数字スタイルを引き継ぎます（リソース種別の <code>captionStyle</code> で上書き可能です）。[数字のスタイル](/ja/docs/configuration-fonts-colors-viewers#数字のスタイル)を参照してください。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>本文のサイズ</td>
-      <td>キャプションのフォントサイズ（ラベルと説明）。</td>
+      <td>キャプション全体（ラベルと説明文）の文字サイズです。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>本文の色</td>
-      <td>説明の文字色。</td>
+      <td>説明文の文字色です。</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'left' | 'center' | 'right' | 'justify' | 'start' | 'end'</code></td>
       <td><code>'left'</code></td>
-      <td>キャプションの行の水平方向のそろえです。<code>'justify'</code>は最後の行以外を全幅に広げます。キャプションの帯の上では、行は帯の内側余白の内側でそろい、横に置くキャプションは自身の幅の中でそろいます。</td>
+      <td>キャプション行の水平方向の揃え方です。<code>'justify'</code> は最終行以外の行を全幅に揃えます。色付き帯の中では内側余白（<code>padding</code>）の内側で揃い、サイド配置のキャプションは自身の帯幅の中で揃います。</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td><code>hyphenation: true</code> の段落スタイルと同じようにキャプションをハイフネーションします。両端揃えのとき、および <code>bodyText.hyphenation.ragged</code> がオンなら行末不ぞろいのときも、本文の辞書とハイフネーション規則で単語を分割します。<code>bodyText.hyphenation.enabled</code> がオフでも同じです。このときキャプションは最適な行分割（<code>bodyText.optimalLineBreaking</code>）で全体をまとめて分割し、両端揃えでは本文の語間の上限内に収め、本文の階段と行頭・行末の規則（<code>bodyText.stacks</code>、<code>citationBreaks</code>、<code>operatorBreaks</code>）に従います。番号ラベルは分割しません。<code>false</code> では 1 行ずつ分割し、単語を分割しません（postext 1.81以降）。</td>
+      <td><code>hyphenation: true</code> の段落スタイルと同じく、<code>bodyText.optimalLineBreaking</code> による最適行分割とハイフネーションを行います。<code>bodyText.hyphenation.enabled</code> がオフであっても、両端揃え時（および <code>bodyText.hyphenation.ragged</code> がオンならラグ組み時）に本文の辞書とハイフネーション規則で単語を分割し、<code>bodyText.stacks</code>・<code>citationBreaks</code>・<code>operatorBreaks</code>・語間の上限も守ります（番号ラベル自体は分割しません）。<code>false</code> の場合は 1 行ずつ分割し、単語は切りません（postext 1.81 以降）。</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>本文の行送りに比例</td>
-      <td>キャプションの行送り。<code>em</code> はキャプション自身の文字サイズ基準です（postext 1.81以降）。</td>
+      <td>キャプションの行送りです。<code>em</code> はキャプション自身の文字サイズを基準にします（postext 1.81 以降）。</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code></td>
-      <td>リソースとキャプションの間の垂直方向のアキ。</td>
+      <td>リソース本体とキャプションの間の縦方向のアキです。</td>
     </tr>
     <tr>
       <td><code>labelBold</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>番号付きのラベル（たとえば<code>Figure 1</code>）を太字で描画します。</td>
+      <td>番号付きラベル（例：<code>Figure 1</code>）を太字で組みます。</td>
     </tr>
     <tr>
       <td><code>labelItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>番号付きのラベルをイタリックで描画します。</td>
+      <td>番号付きラベルをイタリック体で組みます。</td>
     </tr>
     <tr>
       <td><code>labelColor</code></td>
       <td><code>ColorValue</code></td>
-      <td>キャプションの<code>color</code></td>
-      <td>番号付きのラベルの色。</td>
+      <td>キャプションの <code>color</code></td>
+      <td>番号付きラベルの文字色です。</td>
     </tr>
     <tr>
       <td><code>descriptionItalic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>説明のテキストをイタリックで描画します。</td>
+      <td>説明文をイタリック体で組みます。</td>
     </tr>
     <tr>
       <td><code>position</code></td>
       <td><code>'above' | 'below'</code></td>
       <td><code>'below'</code></td>
-      <td>キャプションの位置です。<code>'above'</code>ではキャプション（とその帯）が先に来て、リソースの本体はキャプションの高さと<code>gap</code>の分だけ下がります。この場合、注記は本体の下に置かれます。</td>
+      <td>キャプションをリソースの上に置くか下に置くかを決めます。<code>'above'</code> を選ぶとキャプション（および帯）が先に組まれ、リソース本体はキャプションの高さと <code>gap</code> の分だけ下がります（この場合も注記はリソース本体の下に配置されます）。</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>キャプションの背後に帯を塗ります。帯はブロックの幅いっぱいに広がり、キャプションの行と四方の<code>padding</code>を囲みます。</td>
+      <td>キャプションの背後に帯を塗ります。帯はブロック全幅に広がり、キャプション行と四方の <code>padding</code> を包みます。</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td>パレットのメインカラー</td>
-      <td>帯の塗りの色（有効なときだけ塗ります）。</td>
+      <td>キャプション帯の塗り色です（有効なときのみ塗られます）。</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.35em</code></td>
-      <td>帯の縁とキャプションのテキストの間の内側余白。帯がオフのときは無視されます。</td>
+      <td>帯の縁とキャプション文字の間の内側余白です（帯が無効のときは無視されます）。</td>
     </tr>
     <tr>
       <td><code>note</code></td>
       <td><code>object</code></td>
       <td>—</td>
-      <td>リソースの注記のスタイル。下のサブテーブルを参照してください。</td>
+      <td>リソースの注記スタイルです。下のサブテーブルを参照してください。</td>
     </tr>
     <tr>
       <td><code>labelNumberGap</code></td>
       <td><code>string</code></td>
-      <td>ノーブレークスペース。日本語の文書では<code>''</code></td>
-      <td>キャプションとインラインの<code>:ref</code>で、ラベルと番号の間に置くものです（<em>Figure 1.7</em>、<em>Fig. 1.7</em>）。中国語と日本語では詰めて組みます。<code>''</code>で图1-1になり、日本語の文書ではこれが既定値です（図1-1）。</td>
+      <td>ノーブレークスペース。日本語の文書では <code>''</code></td>
+      <td>キャプションおよびインライン <code>:ref</code> において、ラベルと番号の間に挟む文字列です（<em>Figure 1.7</em>、<em>Fig. 1.7</em>）。中国語と日本語ではスペースを入れずベタに組みます。<code>''</code> により「图1-1」や「図1-1」となり、日本語文書ではこれが既定値です。</td>
     </tr>
     <tr>
       <td><code>labelSeparator</code></td>
       <td><code>string</code></td>
-      <td><code>'. '</code>。日本語の文書では<code>'　'</code></td>
-      <td>番号の後、説明の前に置くものです（<em>Figure 1.7. A caption</em>）。中国語のキャプションは全角スペース<code>'　'</code>を使い（图1-1　标题）、日本語のキャプションも既定で同じです（図1-1　東京の地図、JLReq §4.3）。番号のないラベルは独自の規則に従い、接頭辞がピリオドで終わっていなければピリオドを付けます。</td>
+      <td><code>'. '</code>。日本語の文書では <code>'　'</code></td>
+      <td>番号の後ろ、説明文の前に置く区切り文字です（<em>Figure 1.7. A caption</em>）。中国語・日本語のキャプションでは全角アキ（<code>'　'</code>）を用い、日本語文書の既定では「図1-1　東京の地図」（JLReq §4.3）のように組みます。番号なしのラベルでは独自ルールが働き、接頭辞が句読点で終わっていない場合のみピリオドが付きます。</td>
     </tr>
     <tr>
       <td><code>labelLine</code></td>
       <td><code>'inline' | 'own'</code></td>
-      <td><code>'inline'</code>。キリル文字で書く言語の多くでは、表は<code>'own'</code></td>
-      <td><code>'own'</code>は番号付きのラベルを、区切りなしで、説明の上の独立した行に置きます。ロシア語の表では<em>Таблица 1</em>が右に、題がその下の中央に来ます。postext 1.100以降。<a href="/ja/docs/cyrillic-layout#キャプションと表の題">キャプションと表の題</a>を参照してください。</td>
+      <td><code>'inline'</code>。キリル文字を使う言語の多くでは表が <code>'own'</code></td>
+      <td><code>'own'</code> にすると、番号付きラベルを <code>labelSeparator</code> なしで説明文の上の独立した行に置きます。たとえばロシア語の表組みでは、<em>Таблица 1</em> を右寄せ、その下の行に題を中央揃えで置きます（postext 1.100 以降。<a href="/ja/docs/cyrillic-layout#キャプションと表の題">キャプションと表の題</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>labelAlign</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
-      <td>キャプションの<code>align</code></td>
-      <td>独立した行に置いたラベルの揃え方です。</td>
+      <td>キャプションの <code>align</code></td>
+      <td><code>labelLine: 'own'</code> で独立した行に置いたラベルの水平揃えです。</td>
     </tr>
   </tbody>
 </table>
 
-サブオブジェクト`note`は`Resource.note`のスタイルを設定します。これはリソースの下に小さめのサイズで組む短いテキスト（出典、クレジット、補足）です。キャプションと同じインライン書式と`:ref`を使え、キャプションの書体を継承します。キャプションが下にあるときはキャプションの下に、キャプションが上にあるときはリソースの本体の下に置かれます。注記の高さはブロックに含まれるため、注記付きのリソースは1つの単位としてフロートします。
+サブオブジェクト `note` は `Resource.note`（出典、クレジット、補足などをリソースの下にやや小さく組む短文）の体裁を整えます。書体はキャプションから継承し、キャプションと同じインライン書式と `:ref` が使えます。配置は、キャプションが下にあるときはキャプションのさらに下、キャプションが上にあるときはリソース本体の直下です。注記の高さもフロート全体のブロックに含まれるため、注記付きのリソースが途中で本体と切り離されることはありません。
 
 <table>
   <thead>
@@ -783,53 +794,53 @@ const config: PostextConfig = {
       <td><code>note.fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>キャプションのサイズの0.85倍</td>
-      <td>注記のフォントサイズ。</td>
+      <td>注記の文字サイズです。</td>
     </tr>
     <tr>
       <td><code>note.color</code></td>
       <td><code>ColorValue</code></td>
-      <td>キャプションの<code>color</code></td>
-      <td>注記の文字色。</td>
+      <td>キャプションの <code>color</code></td>
+      <td>注記の文字色です。</td>
     </tr>
     <tr>
       <td><code>note.italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>注記をイタリックで描画します。</td>
+      <td>注記をイタリック体で組みます。</td>
     </tr>
     <tr>
       <td><code>note.gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.35em</code></td>
-      <td>注記とその前にあるもの（キャプションまたは本体）の間のアキ。</td>
+      <td>注記とその直前の要素（キャプションまたはリソース本体）との縦のアキです。</td>
     </tr>
     <tr>
       <td><code>note.align</code></td>
       <td><code>'left' | 'center' | 'right' | 'justify' | 'start' | 'end'</code></td>
       <td><code>'left'</code></td>
-      <td>注記の行の水平方向のそろえ。キャプションの<code>align</code>と同じです。</td>
+      <td>注記行の水平揃えです。キャプションの <code>align</code> と同様に動作します。</td>
     </tr>
     <tr>
       <td><code>note.hyphenation</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>キャプションの <code>hyphenation</code> と同じく注記をハイフネーションします（postext 1.81以降）。</td>
+      <td>キャプションの <code>hyphenation</code> と同じく、注記の最適行分割とハイフネーションを有効にします（postext 1.81 以降）。</td>
     </tr>
     <tr>
       <td><code>note.lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>本文の行送りに比例</td>
-      <td>注記の行送り。<code>em</code> は注記自身の文字サイズ基準です（postext 1.81以降）。</td>
+      <td>注記の行送りです。<code>em</code> は <code>note.fontSize</code> を基準にします（postext 1.81 以降）。</td>
     </tr>
   </tbody>
 </table>
 
-種類ごとの上書きは`mergeCaptionStyle(resolvedCaptionStyle, override, palette?)`で統合されます。パイプラインの外で同じ統合を行う必要のあるホストのために公開されています。
+種別ごとの上書き設定は `mergeCaptionStyle(resolvedCaptionStyle, override, palette?)` で統合されます。標準パイプラインの外で同じマージ処理を行いたいホスト環境向けに公開されています。
 
 
 ## ダイアグラムスタイル
 
-`diagramStyle`プロパティは、埋め込んだSVGのダイアグラム（`kind: 'svg'`のリソース）の色の付け方と、その文字を組むフォントを設定します。**単色刷りモード**は、ダイアグラム内のすべての色を1つのインキの濃淡に置き換える色変換の処理で、1色の特色で印刷する文書でも図が忠実に再現されます。**フォントの埋め込み**は、各SVGの文字が指定するフェイスをそのSVGに埋め込む処理で、ラベルがCanvas、HTML、EPUBのどこでも文書のフォントで組まれます（[SVGの文字のフォント](#svgの文字のフォント)を参照）。
+`diagramStyle` オブジェクトは、埋め込んだ SVG ダイアグラム（`kind: 'svg'`）の配色変換とフォント埋め込みを管理します。2色刷りや1色の特色刷りの書籍では、多色使いの SVG 図版をそのまま載せるとインキが合いません。**単色刷りモード**を使えば、図版内のあらゆる色を単一インキの濃淡へと自動で置き換えられます。また、SVG を `<img>` として表示するブラウザーや EPUB ではページの Web フォントが引き継がれませんが、**フォントの埋め込み**を有効にしておけば、Canvas・HTML・EPUB のすべてで文書の書体のままラベルを描画できます（[SVGの文字のフォント](#svgの文字のフォント)を参照）。
 
 ```ts
 const config: PostextConfig = {
@@ -854,35 +865,35 @@ const config: PostextConfig = {
       <td><code>singleInk</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>埋め込んだすべてのSVGダイアグラムを、1つのインキの濃淡に色変換します。</td>
+      <td>埋め込んだすべての SVG ダイアグラムを、単一インキの濃淡へと色変換します。</td>
     </tr>
     <tr>
       <td><code>inkColor</code></td>
       <td><code>ColorValue</code></td>
       <td>メインカラー（<code>#295AA3</code>）</td>
-      <td>インキです。既定値は文書のパレットのメインカラーで（<code>paletteId: 'main-color'</code>でパレットに連動）、パレットの色見本を差し替えると、見出しや太字の範囲と一緒にダイアグラムの色も変わります。</td>
+      <td>使用するインキ色です。既定ではパレットのメインカラー（<code>paletteId: 'main-color'</code>）に連動するため、パレットの色見本を差し替えると見出しや強調と一緒にダイアグラムのインキも一括で切り替わります。</td>
     </tr>
     <tr>
       <td><code>inlineFonts</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>各SVGを画像として表示する前に、その文字が指定するフェイス（<code>font-family</code>）を<code>@font-face</code>のデータURIとして埋め込みます。対象はCanvas、HTML、EPUB、PDFのラスターのフォールバックです。保存されたファイルには書き込みません。リソース単位では<code>svg.inlineFonts: false</code>で無効にできます（postext 1.25以降）。</td>
+      <td>SVG を画像として表示・書き出しする前に、テキスト要素が指定するフォント（<code>font-family</code>）を <code>@font-face</code> のデータ URI として SVG 内に埋め込みます（対象は Canvas・HTML・EPUB、および PDF のラスターフォールバック時です）。保存済みの元ファイル自体は書き換えません。個別の SVG だけ無効にしたい場合は <code>svg.inlineFonts: false</code> を指定します（postext 1.25 以降）。</td>
     </tr>
   </tbody>
 </table>
 
 ### 単色刷りの仕組み
 
-`singleInk`を有効にすると、SVGマークアップ内のすべての色が`inkColor`の濃淡に書き換えられます。その濃さは**1 − 相対輝度**です（ガンマ補正済みのチャンネルにRec. 709の係数を適用します。知覚的な近似ですが、濃淡の対応付けには十分です）。この対応付けは知覚上の明るさを保ちます。白は紙の白に、黒はインキのベタになり、明るい塗りは元の色相にかかわらず明るいままです。淡い黄色の背景はインキの淡い濃淡になり、暗い線はインキのベタに近づきます。
+`singleInk` を有効にすると、SVG マークアップ内のすべての色が `inkColor` の濃淡（ティント）に変換されます。濃度は **1 − 相対輝度**（ガンマ補正済みチャンネルに Rec. 709 の係数を適用した値）で算出されます。厳密な測色ではなく知覚的な近似ですが、版面上の明暗バランスを保つには十分です。純白は紙白に、黒はインキのベタ100%になり、淡い黄色の背景は薄い網点へ、濃い線はインキのベタ近くへと自然に置き換わります。
 
-色変換は公開されている`applySingleInkToSvg(svgText, inkHex)`が行います。この関数はDOMを使わず、SVGマークアップをテキストとして処理します。
+この色変換は公開関数 `applySingleInkToSvg(svgText, inkHex)` が担っており、DOM に依存せず SVG マークアップをテキストとして直接処理します。
 
-- `#rgb` / `#rgba` / `#rrggbb` / `#rrggbbaa`の16進リテラル、`rgb()` / `rgba()`関数、`hsl()` / `hsla()`関数は、表示属性、インラインの`style`、グラデーション、`<defs>`など、どこにあっても書き換えられます。関数のチャンネルは整数、小数、パーセントのいずれでもよく、カンマ区切りとスペース区切りのどちらの構文も使えます。そのため`rgb(11.37%, 20%, 50.59%)`（Cairoが書き出す形）や`rgb(51 102 153 / 50%)`も色変換されます。濃淡にした関数は`rgb(…)`または`rgba(…)`として書き戻されます。
-- `white`と`black`のキーワードは、ペイントの値として現れる場所（`fill`、`stroke`、`stop-color`、`flood-color`、`color`。属性またはインラインスタイルのプロパティとして）でだけ置き換えられ、テキストの内容やラベルの中では置き換えられません。
-- `none`、`transparent`、`currentColor`はそのまま残り、ほかの名前付きの色（`red`、`steelblue`など）や、塗りを指定していない図形やテキストの既定の黒もそのままです。こうした要素を色変換したい場合は、明示的に色を指定してください。
-- アルファチャンネルは保たれます（`#rgba` / `#rrggbbaa`の桁と`rgba(…)`のアルファ成分はそのまま引き継がれます。パーセントのアルファは数値として書き出されます）。
-- `inkHex`を解析できない場合は、入力がそのまま返されます。
-- 結果のルートの`<svg>`には`data-postext-single-ink="#…"`（インキ）が付き、すでにこの印が付いたマークアップは、どのインキを示していてもそのまま返されます。この対応付けはべき等ではありません。2回目の処理ではすべての色が明るくなり、黒はインキの約3分の2になります。そのため画像の色変換は、利用者のコードとバックエンドのどちらが先に処理しても1回だけ行われます（この印はpostext 1.5で追加されたもので、1.4で色変換したマークアップには付いていません）。
+- `#rgb` / `#rgba` / `#rrggbb` / `#rrggbbaa` の16進カラー、`rgb()` / `rgba()` 関数、`hsl()` / `hsla()` 関数は、プレゼンテーション属性・インライン `style`・グラデーション・`<defs>` のどこにあっても変換されます。チャンネル値は整数・小数・パーセントのいずれでもよく、カンマ区切り・スペース区切りの両方に対応するため、Cairo が出力する `rgb(11.37%, 20%, 50.59%)` や CSS Color 4 の `rgb(51 102 153 / 50%)` も正しく変換されます（変換後は `rgb(…)` または `rgba(…)` として書き戻されます）。
+- `white` と `black` のキーワードは、ペイント値として現れる場所（`fill`・`stroke`・`stop-color`・`flood-color`・`color` の各属性およびインラインスタイル）でのみ置換され、`<text>` の本文やラベル文字列には影響しません。
+- `none`・`transparent`・`currentColor`、上記以外の名前付き色（`red` や `steelblue` など）、および塗りを無指定にした際の暗黙の黒はそのまま残ります。これらも単色化したい場合は、あらかじめ明示的な色を指定しておいてください。
+- アルファチャンネル（`#rgba` / `#rrggbbaa` や `rgba(…)` の不透明度）は保持されます（パーセント指定のアルファは数値表現で出力されます）。
+- `inkHex` を解釈できない場合は、入力 SVG をそのまま返します。
+- 変換後のルート `<svg>` には `data-postext-single-ink="#…"` が付与され、すでにこの属性を持つ SVG は再変換されません。この濃淡マッピングはべき等ではなく、2回適用すると黒がインキの約3分の2まで薄まってしまうため、呼び出し側とバックエンドのどちらが先に処理しても必ず1回だけ変換されるようになっています（この属性は postext 1.5 で導入されたため、1.4 で変換済みのマークアップには付いていません）。
 
 ```ts
 import { applySingleInkToSvg } from 'postext';
@@ -891,9 +902,9 @@ const recoloured = applySingleInkToSvg(svgText, '#295AA3');
 applySingleInkToSvg(recoloured, '#295AA3') === recoloured; // true: never twice
 ```
 
-単色刷りは3つのバックエンドすべてに適用されます。PDFバックエンドは、`resourceBytes`から渡されたSVGのバイト列を色変換してからベクターとして描きます。CanvasとHTMLのバックエンドは、求めに応じて描画するSVGの画像に色を付けます（[CanvasとHTMLでの単色刷り](#canvasとhtmlでの単色刷り)を参照）。そのため、書き出したPDFは画面上のプレビューと一致します。
+単色刷りは3つの描画バックエンドすべてで整合性が保たれます。PDF バックエンドは `resourceBytes` から受け取った生の SVG バイト列を色変換してからベクターとして描き、Canvas と HTML のバックエンドも要求に応じて同様の色付けを行うため（[CanvasとHTMLでの単色刷り](#canvasとhtmlでの単色刷り)を参照）、画面プレビューと印刷用 PDF の仕上がりが一致します。
 
-解決関数（resolver）と既定値の除去関数（stripper）は、ほかのセクションと同じ形で、型`DiagramStyleConfig` / `ResolvedDiagramStyleConfig`とともに提供されます。
+設定の解決・既定値除去ヘルパーおよび型定義（`DiagramStyleConfig` / `ResolvedDiagramStyleConfig`）も、他セクションと同じ規約で公開されています。
 
 ```ts
 import {
@@ -911,24 +922,29 @@ const minimal  = stripDiagramStyleDefaults(config.diagramStyle);
 // => undefined when everything matches the defaults
 ```
 
-**SVG内の特色。** 印刷用PDFでは、ベクターSVGの色が特色で刷られるのは次の2つの場合だけです。1つはインキを名前で指定している場合です。`icc-named-color(…, "PANTONE 185 C")` が続く色や、`data-spot="PANTONE 185 C"`（およびパーセントの `data-spot-tint="40"`）を持つ要素は、そのインキの版に刷られます。パレットに同じ名前の特色があればその代替色を、なければその色自体のCMYKを使います。もう1つは、色のhexがパレットの特色のhexと完全に一致する場合で、その色のインキにその色の濃度で刷られます。それ以外の色は、白地に対するインキの濃淡に見えてもプロセスカラーのままなので、図版のグレーが特色の版に移ることはありません。色はひとつずつ判定されるので、ひとつの図版で複数のインキとプロセスカラーを混ぜられます。`diagramStyle.singleInk` が優先され、`inkColor` が特色なら、色を置き換えた図版はその版の濃淡で刷られます。SVGが指定していて、パレットのどの色も（`cmyk` を持つインキ表のエントリーも）定義していないインキは、SVGの色のCMYKを代替値として専用の版に刷られます。そのインキを指定するSVGはすべてこの版を共有し、プリフライトが警告します（`spotInkUndefined`）。多くのソフトはスウォッチを名前のない普通のRGB色として書き出します。それとまったく同じ `hex` の特色を図版で使う濃度ごとに1つずつパレットに加えるか、要素に `data-spot` を付けてください。
+**SVG内の特色**：印刷用 PDF において、ベクター SVG の色が特色版（スポットカラープレート）に分版されるのは次の2通りの場合だけです。
+
+1. **明示的な特色指定**：色の後ろに `icc-named-color(…, "PANTONE 185 C")` が続く記述、または `data-spot="PANTONE 185 C"`（および任意のパーセント指定 `data-spot-tint="40"`）を持つ要素は、指定されたインキ版で刷られます。パレットに同名の特色があればその代替色を、なければその SVG 色自身の CMYK を使います。パレットにも `cmyk` を持つインキ表エントリーにも未定義の名前だった場合は、その SVG 色の CMYK を代替値として専用の共有版を作成し、プリフライトで `spotInkUndefined` 警告を出します。
+2. **パレットとの完全一致**：色の hex 値がパレットに登録された特色スウォッチの hex と完全に一致する場合、そのスウォッチの特色インキと濃度で刷られます。
+
+これら以外の色は、白地に対する特色の網点のように見えてもプロセスカラー（CMYK）にとどまるため、図版中の無彩色のグレーが誤って特色版へ混ざることはありません。色ごとに独立して判定されるため、1つの図版内で複数の特色インキとプロセスカラーを混在させることもできます。ただし `diagramStyle.singleInk` がオンで `inkColor` が特色である場合は単色刷りが優先され、図版全体がその特色版の濃淡へ分版されます。多くのドローソフトはスウォッチ名を落として通常の RGB hex で書き出すため、利用する濃度ごとにまったく同じ `hex` の特色をパレットへ登録するか、要素へ `data-spot` を付与してください。
 
 ### CanvasとHTMLでの単色刷り
 
-CanvasとHTMLのバックエンドは、画像をSVGマークアップではなく、デコード済みの画像（`registerResourceImage`）またはURL（`resourceImageUrl`）として受け取ります。求めに応じて、描くものに同じ対応付けを適用します。
+PDF バックエンドとは異なり、Canvas と HTML のバックエンドは生の SVG マークアップではなく、デコード済み画像（`registerResourceImage`）や画像 URL（`resourceImageUrl`）を受け取ります。そこで、指示があった場合には描画時に同等のティント処理を適用します。
 
-- **Canvas**（`renderPage`、`renderPageToCanvas`、`renderToCanvas`）。色付けの対象となるすべてのSVG画像（図、表のセルの画像、デザインの画像、囲みのアイコンやマーカー）は、配置されたサイズでラスタライズされ、そのピクセルがインキの濃淡に色付けされます。`<img>`として登録したか`ImageBitmap`として登録したかは問いません。色付けしたビットマップは、ほかのベクターのラスターと同じくキャッシュされます。ビットマップの画像は色付けされません。
-- **HTML**（`renderToHtml`、`renderToHtmlIndexed`）。各SVGの`<img>`には`filter: url(#pt-ink-…)`が付き、ページに置いた`feColorMatrix`を指します。これはサイズ0の`<svg>`に入った`<filter>`で、ページの最初に置かれ、インデックス付きの出力ではページの`decorationHtml`に含まれます。単色刷りが適用されている間は、画像の有無にかかわらずすべてのページにこれが入るため、ブロックを1つずつ差し替えるホストが、フィルターのない画像を持ち込むことはありません。
+- **Canvas**（`renderPage`、`renderPageToCanvas`、`renderToCanvas`）：対象となるすべての SVG 画像（図版、表セル内画像、デザイン上の画像、囲みのアイコンやマーカー）を配置サイズでラスタライズし、ピクセル単位でインキ色の濃淡に置き換えます（`<img>` と `ImageBitmap` のどちらで登録しても同じで、結果のラスターは自動キャッシュされます）。ビットマップ画像は色変換されません。
+- **HTML**（`renderToHtml`、`renderToHtmlIndexed`）：各 SVG の `<img>` に `filter: url(#pt-ink-…)` を付け、ページ先頭に差し込んだサイズ 0 の `<svg>` 内の `feColorMatrix` フィルターを参照させます（インデックス付き出力では `decorationHtml` に含まれます）。単色刷りが有効な間は画像のないページにもこのフィルターを出力するため、ブロック単位で差し替えるホストが後からフィルター未定義の画像を挿入してしまう心配がありません。
 
-**二度は色付けしない**。postext 1.4までは、CanvasとHTMLのバックエンドは画像を渡されたとおりに描いていたため、ホストは渡す前に`applySingleInkToSvg`で自らマークアップを色変換していました。バンドルのアダプターとSandboxは今もそうしています。マークアップの処理はPDFとまったく同じ色になるからです（下の最後の段落を参照）。そのため画像の色付けは1回だけで、それを保証する次の3つの規則が3つのバックエンドすべてで成り立ちます。
+**二重の色付けを防ぐ仕組み**：postext 1.4 以前は Canvas と HTML が画像をそのまま描画していたため、ホスト側が事前に `applySingleInkToSvg` でマークアップを書き換えていました（バンドルアダプターと Sandbox では、PDF ベクターと完全に同じ色味を得るため現在もこの方式を採っています。下の比較も参照してください）。どの経路を通っても二度染めが起きないよう、全バックエンドで次の3つの規則が働きます。
 
-- **印の付いたマークアップには手を加えない**。PDFバックエンドは`resourceBytes`を`applySingleInkToSvg`で色変換するため、すでに色変換されたSVGのバイト列は渡されたとおりに描かれます。CanvasとHTMLでも、マークアップに印のあるSVGのデータURIから読み込んだ画像は色付けされません。
-- **postext 1.xでは、求められない限りオフ**。Canvasは、独自のフラグなしで登録されたSVG画像を、描画に`singleInk: true`（`RenderPageOptions`）が渡されたときだけ色付けし、`registerResourceImage(id, img, { singleInk: true })`で登録した画像はどの描画でも色付けします。HTMLバックエンドは、`renderToHtml`が`singleInk: true`を受け取ったとき、または`resourceImageUrl`のリゾルバーに`singleInk: true`が付いているときに色付けします。1.4向けに書かれたホスト、つまりマークアップを色変換し、デコードした画像をフラグなしで登録するホストは、出力が変わりません。次のメジャーリリースでは既定で色付けするようになります。
-- **`singleInk: false`は色付けしない**。blobやネットワークのURLの先にあるマークアップは読み戻せないため、自分で色変換してそのような方法でデコードする画像は、`registerBundleImages`やSandboxと同じく`singleInk: false`で登録します。`bundleImageUrl(bundle)`は`singleInk: false`を付けたリゾルバーを返し、`bundleResourceBytes`はバンドル自身のバイト列をPDFに渡し、PDFバックエンドがそれを1回だけ色変換します。
+- **印の付いたマークアップには手を加えない**：PDF バックエンドは `resourceBytes` に `applySingleInkToSvg` を通す際、`data-postext-single-ink` 属性が付いている SVG をスキップします。Canvas と HTML でも、同属性を含む SVG の `data:` URI は色付けしません。
+- **postext 1.x では明示しない限りオフ**：フラグなしで登録された SVG 画像について、Canvas は描画時に `singleInk: true`（`RenderPageOptions`）が渡された場合（または `registerResourceImage(id, img, { singleInk: true })` で登録された場合）のみ色付けします。HTML は `renderToHtml` に `singleInk: true` を渡すか、`resourceImageUrl` リゾルバーに `singleInk: true` が付いている場合にのみ色付けします。これにより、1.4 向けに事前色変換していた既存のホストコードも出力が変わらず保たれます（次のメジャーバージョンでは既定でオンになる予定です）。
+- **`singleInk: false`** は色付けしない：blob URL やネットワーク URL の先にあるマークアップは後から読み戻せないため、事前色変換してデコードした画像は `registerBundleImages` や Sandbox のように `singleInk: false` で登録します。`bundleImageUrl(bundle)` は自動で `singleInk: false` を付けたリゾルバーを返し、`bundleResourceBytes` は生のバイト列を PDF バックエンドへ渡してそこで1回だけ色変換させます。
 
-どちらのバックエンドも、各画像の種別をVDTから知ります。図とセルの画像にはリソースの種別が、デザインの画像ブロックにはレイアウト時にリソースから取った`imageKind`（`'svg'`または`'bitmap'`）が入っています。`imageKind`ができる前に作られたVDTでは、Canvasはベクターのソースとして登録されたデザインの画像をSVGとして扱い、HTMLバックエンドはURLがSVGのデータURIであるか`.svg`で終わる画像をSVGとして扱います。
+画像の種別は VDT から自動判別されます（図やセル画像はリソース種別、デザイン画像ブロックはレイアウト時に記録された `imageKind: 'svg' | 'bitmap'` を参照）。`imageKind` 導入以前の VDT では、Canvas はベクターソースとして登録されたデザイン画像を、HTML は `data:image/svg+xml` または `.svg` で終わる URL を SVG とみなします。
 
-マークアップを自分で色変換するか、バックエンドに元の画像を色付けさせるか、どちらか一方にしてください。両方を行ってはいけません。
+「自分でマークアップを色変換する」か「バックエンドに元画像を色付けさせる」かのどちらか一方を選び、両方を併用しないでください。
 
 ```ts
 import { applySingleInkToSvg, registerResourceImage, renderPage, renderToHtml } from 'postext';
@@ -947,17 +963,17 @@ registerResourceImage('diagram.svg', await decode(inked), { singleInk: false });
 const html = renderToHtml(doc, { resourceImageUrl: urlFor, singleInk: true });
 ```
 
-`renderToHtml`は`singleInk`の既定値をリゾルバー自身のフラグから取るため、`bundleImageUrl(bundle)`にはオプションが要りません。
+`renderToHtml` は `resourceImageUrl` リゾルバー自身のフラグから `singleInk` の既定値を受け取るため、`bundleImageUrl(bundle)` を使う場合は追加オプション不要です。
 
-マークアップの処理が書き換えるすべての色（16進、`rgb()`、`hsl()`の値、`white`と`black`。[単色刷りの仕組み](#単色刷りの仕組み)を参照）について、ピクセルの対応付けは、アンチエイリアスのかかった縁やグラデーションも含めて同じ結果になります。両者が異なるのは、マークアップの処理が色をそのまま残す場合です。`white`と`black`以外の名前付きの色、`currentColor`、塗りのない図形やテキスト（既定の黒で描かれるもの）、SVGに埋め込まれたビットマップは、画面では色付けされますが、PDFでは元の色のままです。まったく同じ出力を得るには、ダイアグラムのすべての要素に16進、`rgb()`、`hsl()`のいずれかで明示的に色を指定してください。Canvasがピクセルを読み戻せない場合（別のオリジンからCORSなしで読み込んだ`<img>`）、画像は色付けされずに描かれます。
+マークアップ処理が変換対象とする標準色（16進数、`rgb()`、`hsl()`、`white`、`black`。[単色刷りの仕組み](#単色刷りの仕組み)を参照）については、アンチエイリアスの境界やグラデーションも含めてピクセル色付けでも同じ結果が得られます。違いが出るのは、マークアップ処理が変換せずに残す色（`white`・`black` 以外の名前付き色、`currentColor`、`fill` 無指定の暗黙の黒、SVG 内に埋め込まれたビットマップ）が含まれる場合で、画面表示では色付けされるのに対し PDF では元の色のまま残ります。印刷と画面を完全に一致させたいときは、ダイアグラムの全要素に16進・`rgb()`・`hsl()` のいずれかで明示的に色を指定してください。なお、CORS なしで別オリジンから読み込んだ `<img>` は Canvas がピクセルを読み取れないため、色付けされずにそのまま描かれます。
 
 ### SVGの文字のフォント
 
-SVGの画像は、Canvas、HTML、EPUBのいずれでも`<img>`という画像として表示されます。画像の文書からはページのWebフォントが見えないため、`<text font-family="IBM Plex Sans">`はシステムのフォントに置き換わってしまいます。postext 1.25以降、エンジンは画像をデコードする前、またはURLとして渡す前に、文字が指定するフェイスをマークアップに埋め込みます。フォントファイル1つにつき1つの`@font-face`規則を作り、そのバイト列をデータURIにして、ルートの`<svg>`タグの直後の`<style>`に入れます。PDFにはこの処理は要りません。PDFはSVGの文字を、埋め込んだフォントで実際のテキストとして組みます（[リソースのバイト列と印刷用マスター](/ja/docs/configuration-pdf-output#リソースのバイト列と印刷用マスター)を参照）。
+Canvas・HTML・EPUB で SVG 画像を `<img>` として表示すると、ブラウザーの仕様により SVG 文書側からはホストページの Web フォントが見えません。そのため、`<text font-family="IBM Plex Sans">` のように書かれたラベルがシステムフォントへフォールバックしてしまいます。postext 1.25 以降ではこの問題を防ぐため、デコード前または URL 提供前に、SVG が参照するフォントファイルを `@font-face` のデータ URI としてルート `<svg>` 直後の `<style>` タグ内へ自動埋め込みします。一方、PDF バックエンドは埋め込みフォントを使って SVG の文字を本物のテキストとして組むため、この処理は不要です（[リソースのバイト列と印刷用マスター](/ja/docs/configuration-pdf-output#リソースのバイト列と印刷用マスター)を参照）。
 
-文字が求めるフェイスは、`font-family`、`font-weight`、`font-style`、`font`から読み取ります。属性に書かれたもの、`style`属性の中にあるもの、外側のグループから継承したもののいずれも対象です。ファミリーを指定する`<style>`の規則も数えます。総称ファミリー（`serif`、`sans-serif`など）と、`<title>`や`<desc>`の中の文字は除きます。SVG自身が`@font-face`で宣言しているファミリーには手を加えません。各テキストは`font-family`のリストを順にたどり、フェイスのある最初のファミリーを使います。単色刷りの色変換が先で、フォントの埋め込みはその後です。
+エンジンは属性・`style` 属性・外側のグループからの継承・`<style>` 規則のすべてを走査し、`font-family`・`font-weight`・`font-style`・`font` ショートハンドから必要な書体を抽出します（`serif` や `sans-serif` などの総称ファミリー、`<title>`・`<desc>` 内のテキスト、および SVG 自身がすでに `@font-face` で宣言しているファミリーは対象外です）。`font-family` に複数候補が並んでいる場合は先頭から順に見て最初に見つかったファミリーを採用します。処理順は、単色刷りの色変換が先、フォントの埋め込みが後です。
 
-フェイスは**プロバイダー**から得ます。その取り決めはpostext-pdfの`PdfFontProvider`と同じなので、1つのプロバイダーを両方で使えます。プロバイダーはファミリー、ウェイト、スタイルと、SVGがそのフェイスで組む文字を受け取り、ファイルを1つまたは複数返します。unicode-rangeのスライスで配信されるファミリー（Fontsource、Google Fonts）には、それらの文字に必要なスライスだけが返されるので、ラベルがラテン文字だけのSVGには`latin`のファイルしか入りません。既定のプロバイダーはエンジンのフォントレジストリを読みます。`loadBundleFonts`はバンドルのフェイスをそこに登録し、ホストは自前のフェイスを`registerFontBytes(family, weight, style, bytes, { unicodeRange })`で登録できます。SVGが初めて必要とした時点で取得するファイルなら`registerFontUrl(…)`を使います。どこにも登録されていないファミリーは、ページの読み取り可能なスタイルシートの`@font-face`規則から探します。バイト列から`document.fonts`に追加した`FontFace`はバイト列を保持しないため、エンジンは読み戻せません。そうしたフェイスも登録してください。
+フォントのバイト列は、postext-pdf の `PdfFontProvider` と同じ契約を持つ**プロバイダー**から供給されるため、1つのプロバイダーを SVG と PDF の両方で共用できます。ファミリー・ウェイト・スタイルに加えて SVG 内で実際に使われている文字集合が渡されるため、Fontsource や Google Fonts のように `unicode-range` ごとに分割されたフォントでも必要なスライスだけ（たとえばラテン文字のみの図なら `latin` スライスだけ）が埋め込まれます。既定のプロバイダーはエンジンのフォントレジストリを参照し、`loadBundleFonts` がバンドル内の書体を自動登録するほか、ホスト側から `registerFontBytes(family, weight, style, bytes, { unicodeRange })` や遅延読み込みの `registerFontUrl(…)` で追加登録することも可能です。未登録のファミリーは、ページ上の読み取り可能なスタイルシート内の `@font-face` 規則から探索します（なお、生バイト列から `document.fonts` に追加した `FontFace` オブジェクトは JavaScript へバイト列を返さないため、必ずレジストリにも登録してください）。
 
 ```ts
 import { registerFontBytes, registerSvgImage, renderPage } from 'postext';
@@ -967,14 +983,14 @@ await registerSvgImage('chart.svg', svgText);   // 色変換、フォントの�
 const canvas = renderPage(doc.pages[0], doc);
 ```
 
-処理が行われる場所は次のとおりです。
+各バックエンドにおける具体的な処理経路は次のとおりです。
 
-- **Canvas**：`registerSvgImage(fileId, svgText, options)`は、画像を色変換し（`inkHex`）、フォントを埋め込み（`fonts`はプロバイダー。`inlineFonts: false`で省略）、デコードしてベクターのソースとして登録し、各フェイスがどう扱われたかを返します。`registerBundleImages(bundle)`はバンドルのSVGに同じことを行い、まずバンドル自身のフェイスを使います。自分でデコードするホストには、`prepareSvgMarkup(svgText, options)`が処理済みのマークアップを返します。
-- **HTML**：`bundleImageUrl(bundle)`は、バンドルのフェイスを埋め込んだSVGマークアップを返します。`renderToHtml(doc, { inlineSvgFonts: true })`は、`resourceImageUrl`が返すSVGの`data:` URIに、メモリ上のレジストリにあるフェイスを埋め込みます（`inlineSvgFonts: { fonts, maxBytes, withhold, standIn }`の形でも指定できます）。オブジェクトURLは同期的に読めないので、blob URLを渡すホストはURLを作る前に埋め込んでください。
-- **EPUB**：`postext-epub`は、SVGを書き出す前に、本の`fonts`から、次に`svgFonts.provider`からフェイスを埋め込みます（[EPUBの本](/ja/docs/configuration-html-folio-epub#epubの本postext-epub)を参照）。
-- **PDF**：SVGの文字は、埋め込んだフォントで実際のテキストとして組まれます。`@font-face`規則だけを含む`<style>`（作者が埋め込んだフェイス）があっても、図はもうラスターに切り替わりません。図がラスターになる場合（フィルターやグラデーション）は、PDFの`fontProvider`から得たフェイスを埋め込んでからラスターを作ります。
+- **Canvas**：`registerSvgImage(fileId, svgText, options)` が色変換（`inkHex`）、フォント埋め込み（`fonts` プロバイダー指定。`inlineFonts: false` でスキップ可能）、デコード、ベクターソースとしての登録を一括で行い、各書体の処理結果を返します。`registerBundleImages(bundle)` はバンドル内の全 SVG に（バンドルのフォントを優先して）同じ処理を適用し、独自にデコードするホストには処理済みマークアップを返す `prepareSvgMarkup(svgText, options)` を用意しています。
+- **HTML**：`bundleImageUrl(bundle)` はバンドルのフォントを埋め込み済みの SVG マークアップを提供します。`renderToHtml(doc, { inlineSvgFonts: true })`（または `{ inlineSvgFonts: { fonts, maxBytes, withhold, standIn } }`）を使うと、`resourceImageUrl` が返す SVG の `data:` URI にメモリ上レジストリの書体を埋め込めます（`blob:` URL は同期的に読み戻せないため、オブジェクト URL を作る前に埋め込んでください）。
+- **EPUB**：`postext-epub` が SVG ファイルを書き出す前に、本の `fonts`、次いで `svgFonts.provider` から書体を埋め込みます（[EPUBの本](/ja/docs/configuration-html-folio-epub#epubの本postext-epub)を参照）。
+- **PDF**：SVG の文字を埋め込みフォントで実際のテキストとして出力します。作者が `@font-face` 規則だけを書いた `<style>` ブロックを含んでいてもラスター化へ落ちることはなくなり、フィルターや複雑なグラデーションでラスターフォールバックが必要になる場合だけ PDF の `fontProvider` からフォントを埋め込んでラスタライズします。
 
-下位の関数も公開されています。`svgFontRequests(svgText)`は各テキストのファミリー、ウェイト、スタイル、文字を列挙します。`inlineSvgFonts(svgText, provider, options)`と`inlineSvgFontsSync(svgText, syncProvider, options)`はマークアップを返し、`inlineSvgFontsDetailed`はそれに各フェイスの結果（`inlined`、`declared`、`unavailable`、`withheld`、`tooLarge`）を加えて返します。代わりのファミリーから埋め込んだフェイスは、そのファミリーを`standIn`に示します。
+低レベルなヘルパーも公開されています。`svgFontRequests(svgText)` は各テキストが求めるファミリー・ウェイト・スタイル・文字一覧を抽出し、`inlineSvgFonts(svgText, provider, options)` と `inlineSvgFontsSync(svgText, syncProvider, options)` は変換済みマークアップを返します。さらに `inlineSvgFontsDetailed` は各書体の結果（`inlined`・`declared`・`unavailable`・`withheld`・`tooLarge`、および代替適用時の `standIn`）を合わせて返します。
 
 <table>
   <thead>
@@ -990,43 +1006,43 @@ const canvas = renderPage(doc.pages[0], doc);
       <td><code>maxBytes</code></td>
       <td><code>number</code></td>
       <td>2 MiB</td>
-      <td>1つのSVGに埋め込むフォントのバイト数の上限です（base64にする前の値で、base64にすると3分の1増えます）。フェイスの合計がこれを超えると1つも埋め込まず、<code>svgFontsTooLarge</code>を報告します。</td>
+      <td>1つの SVG に埋め込めるフォントデータの上限サイズです（base64 エンコード前の生バイト数。base64 化で約 33% 増えます）。合計がこの上限を超える場合は 1 つも埋め込まず、<code>svgFontsTooLarge</code> を報告します。</td>
     </tr>
     <tr>
       <td><code>formats</code></td>
       <td><code>('woff2' | 'woff' | 'ttf' | 'otf')[]</code></td>
       <td>4つすべて</td>
-      <td>埋め込むファイル形式です。それ以外の形式のファイルは飛ばします。</td>
+      <td>埋め込みを許可するフォントファイル形式です。対象外の形式はスキップします。</td>
     </tr>
     <tr>
       <td><code>withhold</code></td>
       <td><code>(family) =&gt; boolean</code></td>
       <td>なし</td>
-      <td>アプリの外に出るファイルから除くファミリーです（再配布できないもの）。参照は残り、読む側では別のフォントに置き換わります。除いたファミリーは1つずつ<code>onWithheld(family)</code>に通知されます。</td>
+      <td>再配布できないフォントなど、外部へ書き出すファイルから除外したいファミリーを判定する関数です。<code>font-family</code> 参照自体は残るため、閲覧環境側の代替フォントで表示されます。除外されたファミリーごとに <code>onWithheld(family)</code> が呼ばれます。</td>
     </tr>
     <tr>
       <td><code>standIn</code></td>
       <td><code>(family) =&gt; string | undefined</code></td>
       <td>なし</td>
-      <td><code>withhold</code>が指すフォントの名前で、フェイスを埋め込むオープンフォント（postext 1.43以降）。プロバイダーには代替フォントを尋ね、画像は参照と幅をそのまま保ちます。代替がない場合や、SVGが求めるフェイスの一部をプロバイダーが持たない場合は、そのフォント全体が外に残ります。</td>
+      <td><code>withhold</code> で除外したフォントの代わりに、その元のファミリー名で埋め込むオープンフォントを返します（postext 1.43 以降）。プロバイダーから代替フォントを取得するため、ラベルの参照名と組版幅をそのまま維持できます。代替が返らない場合や必要なウェイト・スタイルが揃わない場合は埋め込まずに除外します。</td>
     </tr>
     <tr>
       <td><code>onWarning</code></td>
       <td><code>(warning) =&gt; void</code></td>
       <td>なし</td>
-      <td>フェイスのないファミリー（<code>svgFontUnavailable</code>）と、サイズ上限の超過（<code>svgFontsTooLarge</code>）を受け取ります。</td>
+      <td>必要な書体が見つからない場合（<code>svgFontUnavailable</code>）やサイズ上限を超えた場合（<code>svgFontsTooLarge</code>）に呼ばれるコールバックです。</td>
     </tr>
   </tbody>
 </table>
 
-**無効にする**：`diagramStyle.inlineFonts: false`にすると、すべてのSVGが保存されたままになります。リソースに`svg.inlineFonts: false`を指定すると、そのSVGだけがバイト単位でそのまま残ります。自前のフェイスを含むSVGや、変更してはならないSVGに使います。バンドルは、リソースのこの指定を`preset.json`に`"inlineFonts": false`として書き込みます。
+**無効にする方法**：文書全体で止めたい場合は `diagramStyle.inlineFonts: false`、特定の SVG だけをバイト単位でそのまま残したい場合（すでに自前でフォントを埋め込み済み、または厳密なチェックサムを保ちたい SVG など）はリソース単位で `svg.inlineFonts: false` を設定します。バンドルではリソース側の指定が `preset.json` に `"inlineFonts": false` として保存されます。
 
-**ライセンス**：埋め込みを行うと、アプリの外に出ることのある画像（HTMLの書き出し、EPUB）の中にフォントファイルが入ります。埋め込むのは画像を表示するときか書き出すときだけで、保存されたリソースのバイト列には書き込みません。また`withhold`は、ライセンス上ほかに渡せないファミリーを除きます。EPUBのライターは`redistributable: false`と指定されたフェイスを、Sandboxは再配布不可と指定されたカスタムファミリーを除きます。postext 1.43以降、`withhold`が指すフォントに代替（`standIn`）を指定できます。オープンなフェイスがそのフォントの名前で埋め込まれ、画像内のテキストは組んだときの幅のままです。
+**ライセンス**：フォントの埋め込みを行うと、HTML 書き出しや EPUB など外部へ配布可能な画像の中にフォントのバイナリデータが含まれます。埋め込みは常に描画・書き出し時にのみ実行され、保存済みのリソースデータ自体を変更することはありません。再配布が許可されない商用フォントなどは `withhold` で除外できます（EPUB ライターは `redistributable: false` の書体を、Sandbox は再配布不可に設定されたカスタムファミリーを自動で除外します）。さらに postext 1.43 以降では、`withhold` と `standIn` を組み合わせることで、メトリクスの近いオープンフォントを元のファミリー名のまま埋め込み、書き出し後のテキスト幅やレイアウト崩れを防げます。
 
 
 ## 楽譜スタイル
 
-`scoreStyle` プロパティ（`ScoreStyleConfig`）は、すべての楽譜の見た目を決めます。対象は記譜ブロック（```` ```abc ````、```` ```musicxml ````、```` ```mei ````、```` ```humdrum ````）と `score` リソースです。楽譜は段の幅で浄書されて段（システム）に分かれ、各段が独立したブロックとして配置されるので、長い楽譜も段や頁をまたいで続きます。形式と Markdown の書き方は[楽譜](/ja/docs/music)を参照してください。
+`scoreStyle` オブジェクト（`ScoreStyleConfig`）は、Markdown の記譜ブロック（```` ```abc ````、```` ```musicxml ````、```` ```mei ````、```` ```humdrum ````）と `score` リソースの両方に適用される楽譜浄書のスタイルを定めます。各楽譜は段幅に合わせて浄書されたうえで段（システム）ごとに分割されるため、長い楽曲も段やページをまたいで自然に流れます。対応フォーマットや Markdown の記法については[楽譜](/ja/docs/music)をご覧ください。
 
 ```ts
 const config: PostextConfig = {
@@ -1056,76 +1072,76 @@ const config: PostextConfig = {
       <td><code>enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>記譜ブロックを楽譜として読みます。オフにするとコードリストです。設定バージョン 20 より前に保存され、本文にこうしたブロックがある文書には <code>false</code> が入ります。</td>
+      <td>記譜ブロックを楽譜として浄書するかどうかを決めます。<code>false</code> にすると通常のコードブロックとして組まれます（設定バージョン 20 より前に保存され、本文に記譜ブロックを含む文書は既定で <code>false</code> が入ります）。</td>
     </tr>
     <tr>
       <td><code>staffSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 6, unit: 'mm' &#125;</code></td>
-      <td>五線の第1線から第5線までの高さ（ラストラル・サイズ）。</td>
+      <td>五線の第1線から第5線までの高さ（ラストラル・サイズ）です。</td>
     </tr>
     <tr>
       <td><code>musicFont</code></td>
       <td><code>'Bravura' | 'Leland' | 'Petaluma' | 'Leipzig' | 'Gootville'</code></td>
       <td><code>'Bravura'</code></td>
-      <td>音符・音部記号・記号の SMuFL フォント。</td>
+      <td>音符、音部記号、強弱記号などの描画に使う SMuFL 音楽フォントです。</td>
     </tr>
     <tr>
       <td><code>textFont</code></td>
       <td><code>string</code></td>
       <td>本文のフォント</td>
-      <td>歌詞、テンポ表示、発想記号のフォント。浄書エンジンの Times より幅の広い語は、元の幅に収まるよう小さく組まれます。</td>
+      <td>歌詞、テンポ標語、発想記号に使う書体です。浄書エンジン既定の Times より字幅の広い語は、元の幅に収まるよう自動で縮小されます。</td>
     </tr>
     <tr>
       <td><code>spacing</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>音符の横の間隔。1より大きいと広がり、1段に入る小節が減ります。</td>
+      <td>音符の横方向の間隔係数です。<code>1</code> より大きくすると間隔が広がり、1段に入る小節数が少なくなります。</td>
     </tr>
     <tr>
       <td><code>barNumbers</code></td>
       <td><code>'none' | 'system' | 'every'</code></td>
       <td><code>'system'</code></td>
-      <td>小節番号を各段の頭に付けるか、全小節に付けるか、付けないか。</td>
+      <td>小節番号の表示方法です。各段の頭に付ける（<code>'system'</code>）、全小節に付ける（<code>'every'</code>）、表示しない（<code>'none'</code>）から選びます。</td>
     </tr>
     <tr>
       <td><code>systemGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 3, unit: 'mm' &#125;</code></td>
-      <td>同じ楽譜の段と段の間隔。</td>
+      <td>同じ楽譜内における連続した段と段の縦方向の間隔です。</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 6, unit: 'pt' &#125;</code></td>
-      <td>本文中の楽譜の上の間隔。</td>
+      <td>インライン配置された楽譜の上のアキです。</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>&#123; value: 6, unit: 'pt' &#125;</code></td>
-      <td>本文中の楽譜の下の間隔。</td>
+      <td>インライン配置された楽譜の下のアキです。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>本文の色</td>
-      <td>記譜とその文字のインク。</td>
+      <td>五線、音符記号、音楽テキストを描画するインキ色です。</td>
     </tr>
     <tr>
       <td><code>minSystemsAtBreak</code></td>
       <td><code>number</code></td>
       <td><code>1</code></td>
-      <td>楽譜が段の下に残す、または次の段へ送る最小の段数。この数の2倍未満の楽譜はまとめて送られます。</td>
+      <td>楽譜を分割するときに段末へ残す、または次段へ送る最小の段数です。この値の2倍未満の段数しかない楽譜は分割せず、まとめて送られます。</td>
     </tr>
   </tbody>
 </table>
 
-名前付き楽譜スタイル（`scoreStyles`、`NamedScoreStyleConfig[]`）は同じ項目に加えて `id` と省略可能な `name` を持ちます。ブロックは `style="…"`、楽譜リソースは `score.styleId` で選びます。名前付きスタイルで未設定の項目は `scoreStyle` から引き継ぎます。
+`scoreStyles`（`NamedScoreStyleConfig[]`）を使うと、同じプロパティに `id` と任意の表示名 `name` を加えた名前付きスタイルを定義できます。記譜ブロックでは `style="…"`、楽譜リソースでは `score.styleId` でスタイルを指定し、省略した項目は `scoreStyle` から引き継がれます。
 
 ## 動画スタイル
 
-`videoStyle`プロパティは、[動画リソース](/ja/docs/document-format-videos#動画)の印刷のされ方（ポスター画像に重ねる再生マークとQRコード、ポスター画像を動画へのリンクにするかどうか）と、HTMLビューアーとEPUBでプレーヤーが提供する機能を設定します。
+`videoStyle` オブジェクトは、[動画リソース](/ja/docs/document-format-videos#動画)を紙面とデジタル版の両方でどう橋渡しするかを設定します。印刷版ではポスター画像の上に載せる再生マーク・QRコード・リンク注釈を制御し、HTML ビューアーや EPUB では埋め込みプレーヤーの操作項目を管理します。
 
 ```ts
 const config: PostextConfig = {
@@ -1151,31 +1167,31 @@ const config: PostextConfig = {
       <td><code>playMark</code></td>
       <td><code>VideoPlayMarkConfig</code></td>
       <td>後述</td>
-      <td>ポスター画像に印刷し、再生できることを示すマーク。</td>
+      <td>ポスター画像に重ねて印刷し、動画であることをひと目で示す再生アイコンです。</td>
     </tr>
     <tr>
       <td><code>qr</code></td>
       <td><code>VideoQrConfig</code></td>
       <td>後述</td>
-      <td>ポスター画像に印刷するQRコード。動画のYouTubeまたはVimeoのページ、あるいはファイルの公開先アドレスを開きます。</td>
+      <td>ポスター画像に印刷する QR コードです。紙面の読者を YouTube・Vimeo ページ、または公開先動画ファイルの URL へ導きます。</td>
     </tr>
     <tr>
       <td><code>linkPoster</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>ポスター画像を動画へのリンクにします。PDFではポスター画像の上にリンク注釈を置き、HTMLとEPUBではポスター画像を表示するすべての場所でそれを<code>&lt;a&gt;</code>で囲みます。</td>
+      <td>ポスター画像自体を動画へのリンクにします。PDF ではポスター上にリンク注釈を配置し、HTML と EPUB ではポスター画像を表示するすべての箇所で <code>&lt;a&gt;</code> 要素で包みます。</td>
     </tr>
     <tr>
       <td><code>html</code></td>
       <td><code>'player'</code> · <code>'poster'</code></td>
       <td><code>'player'</code></td>
-      <td>HTML出力で動画の位置に何を置くかです。プレーヤーか、オーバーレイ付きの印刷用のポスター画像かを選びます。</td>
+      <td>HTML 出力時の表示形態です。インタラクティブな動画プレーヤーを埋め込む（<code>'player'</code>）か、オーバーレイ付きの静止ポスター画像を表示する（<code>'poster'</code>）かを選びます。</td>
     </tr>
     <tr>
       <td><code>player</code></td>
       <td><code>VideoPlayerOptions</code></td>
       <td>後述</td>
-      <td>すべての動画のプレーヤーのオプションです。動画ごとの<code>video.player</code>がその上に重ねられます。</td>
+      <td>文書全体の既定のプレーヤー設定です。動画ごとの <code>video.player</code> で個別に上書きできます。</td>
     </tr>
   </tbody>
 </table>
@@ -1192,14 +1208,14 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>マークを印刷します。</td></tr>
-    <tr><td><code>shape</code></td><td><code>'circle'</code> · <code>'rounded'</code> · <code>'triangle'</code></td><td><code>'circle'</code></td><td>三角形入りの円、三角形入りの角丸長方形（幅は高さの1.45倍）、または背景色で縁取った三角形だけ。</td></tr>
-    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'center'</code></td><td><code>'center'</code>、角（<code>'top-left'</code>、<code>'top-right'</code>、<code>'bottom-left'</code>、<code>'bottom-right'</code>）、または辺の中央（<code>'top'</code>、<code>'bottom'</code>、<code>'left'</code>、<code>'right'</code>）。位置は物理的なもので、右から左の本でも右上の角は右上の角です。</td></tr>
-    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>12mm</code></td><td>マークの高さ。ポスター画像の短い辺の40%を超えることはありません。</td></tr>
-    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>4mm</code></td><td>角や辺に置くときの、ポスター画像の縁からの距離。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>白</td><td>三角形。</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>メインカラー</td><td>背後の円または長方形。三角形だけのときはその縁取り。既定でパレットに連動します。</td></tr>
-    <tr><td><code>backgroundOpacity</code></td><td><code>number</code></td><td><code>0.9</code></td><td>背景の不透明度（0〜1）。</td></tr>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>動画ポスターの上に再生マークを描画します。</td></tr>
+    <tr><td><code>shape</code></td><td><code>'circle'</code> · <code>'rounded'</code> · <code>'triangle'</code></td><td><code>'circle'</code></td><td>マークのシルエットです。三角形入りの正円（<code>'circle'</code>）、三角形入りの角丸長方形（縦横比 1:1.45 の <code>'rounded'</code>）、または <code>background</code> で縁取った三角形単体（<code>'triangle'</code>）から選びます。</td></tr>
+    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'center'</code></td><td>配置位置です。中央（<code>'center'</code>）、四隅（<code>'top-left'</code>・<code>'top-right'</code>・<code>'bottom-left'</code>・<code>'bottom-right'</code>）、または各辺の中央（<code>'top'</code>・<code>'bottom'</code>・<code>'left'</code>・<code>'right'</code>）から選びます。位置は物理座標で固定されているため、右から左に組む本でも <code>'top-right'</code> は右上の角に置かれます。</td></tr>
+    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>12mm</code></td><td>マークの高さです。ポスター画像の短辺の 40% を超えないよう自動で制限されます。</td></tr>
+    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>4mm</code></td><td>角または辺に配置した際の、ポスター外縁からの余白です。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>白</td><td>再生三角形の塗り色です。</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>メインカラー</td><td>背後の円または角丸長方形の塗り色（<code>'triangle'</code> では三角形の縁取り色）です。既定ではパレットに連動します。</td></tr>
+    <tr><td><code>backgroundOpacity</code></td><td><code>number</code></td><td><code>0.9</code></td><td>背景部分の不透明度（<code>0</code>〜<code>1</code>）です。</td></tr>
   </tbody>
 </table>
 
@@ -1215,23 +1231,23 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>コードを印刷します。公開先アドレスのないファイルには付きません。</td></tr>
-    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'bottom-right'</code></td><td>再生マークと同じです。2つには別々の位置を指定してください。</td></tr>
-    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>18mm</code></td><td>クワイエットゾーンを含むコードの1辺。ポスター画像の短い辺の45%を超えることはありません。スマートフォンのカメラが読み取れるのは3分の1ミリメートル以上のモジュールです。30文字のアドレスは29モジュールのコードになるため、18 mmでクワイエットゾーンを2にすると、モジュールは0.55 mmになります。</td></tr>
-    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>ポスター画像の縁からの距離。</td></tr>
-    <tr><td><code>errorCorrection</code></td><td><code>'L'</code> · <code>'M'</code> · <code>'Q'</code> · <code>'H'</code></td><td><code>'M'</code></td><td>コードがどれだけ損傷したり覆われたりしても読み取れるかで、約7%、15%、25%、30%です。コードのモジュール数が変わらない範囲で、自動的に引き上げられます。</td></tr>
-    <tr><td><code>quietZone</code></td><td><code>number</code></td><td><code>2</code></td><td>下地の上でコードの周りに置く明るいモジュールの数（0〜8）。下地がポスター画像から浮き出るため、何もない紙の上で規格が求める4モジュールは必要ありません。</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>黒</td><td>暗いモジュール。明るい下地の上で暗い色にしてください。ほとんどのリーダーは反転したコードを読み取れません。</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>白</td><td>下地。</td></tr>
-    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td><code>1mm</code></td><td>下地の角の半径。</td></tr>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>ポスター上に QR コードを印刷します（公開先 URL を持たないローカル動画ファイルでは自動的に省略されます）。</td></tr>
+    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'bottom-right'</code></td><td><code>playMark.position</code> と同じ物理位置を指定します。再生マークと重ならないよう、別々の位置を選んでください。</td></tr>
+    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>18mm</code></td><td>クワイエットゾーンを含めたコード外枠の1辺の長さです（ポスター短辺の 45% が上限）。スマートフォンのカメラが安定して読み取れるのは1モジュール 0.33 mm 以上です。たとえば 30 文字の URL は 29 モジュール構成になるため、<code>size</code> を 18 mm、<code>quietZone</code> を 2 にすると、1モジュールあたり 0.55 mm となり余裕を持って読み取れます。</td></tr>
+    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>ポスター外縁からの余白です。</td></tr>
+    <tr><td><code>errorCorrection</code></td><td><code>'L'</code> · <code>'M'</code> · <code>'Q'</code> · <code>'H'</code></td><td><code>'M'</code></td><td>汚れや欠損に対する復元能力です（順に約 7%・15%・25%・30%）。同じ QR バージョン（モジュール数）に収まる範囲であれば、エンジンが自動で一段階上のレベルへ引き上げます。</td></tr>
+    <tr><td><code>quietZone</code></td><td><code>number</code></td><td><code>2</code></td><td>下地の上でコード周囲に設ける明るい余白（モジュール単位、<code>0</code>〜<code>8</code>）です。背景の下地によってポスター写真から明確に切り分けられるため、無地の紙面で規格上求められる 4 モジュールよりも狭い 2 モジュールで十分に機能します。</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>黒</td><td>暗いモジュールの色です。ほとんどのカメラリーダーは白黒反転コードを読み取れないため、明るい下地に対して暗い色を保つようにしてください。</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>白</td><td>下地プレートの塗り色です。</td></tr>
+    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td><code>1mm</code></td><td>下地プレートの角丸半径です。</td></tr>
   </tbody>
 </table>
 
-コードはエンジン自身がエンコードし（`encodeQr(text, level)`：バイトモード、UTF-8、バージョン1から40、ペナルティが最も低いマスク）、ベクターとして描きます。Canvasはモジュールの連なりからなる1つのパスを塗り、PDFは1回の`drawSvgPath`、HTMLは`shape-rendering="crispEdges"`を指定した1つの`<path>`で描くため、どの印刷サイズでも鮮明なままです。
+QR コードはエンジン自身がエンコード（`encodeQr(text, level)`：UTF-8 バイトモード、バージョン 1〜40、最小ペナルティマスク選択）を行い、すべてベクターで描画します。Canvas ではモジュール列をまとめた単一パス、PDF では 1 回の `drawSvgPath`、HTML では `shape-rendering="crispEdges"` を付けた単一 `<path>` として出力するため、印刷サイズを問わずエッジがぼやけません。
 
 ### プレーヤーのオプション
 
-`VideoPlayerOptions`は、`videoStyle.player`と各動画の`video.player`で使います。ファイルのHTML5プレーヤーはすべてに従い、YouTubeとVimeoのプレーヤーは埋め込みパラメーターで指定できる範囲で従います。
+`VideoPlayerOptions` は、`videoStyle.player`（文書全体の既定値）と各動画の `video.player`（個別上書き）で使われる設定です。セルフホストの HTML5 動画ファイルはすべての項目に従い、YouTube・Vimeo の埋め込みプレーヤーは各埋め込み API が公開しているパラメーターの範囲で反映されます。
 
 <table>
   <thead>
@@ -1243,26 +1259,28 @@ const config: PostextConfig = {
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>controls</code></td><td><code>true</code></td><td>YouTube、Vimeo、ファイル</td><td>プレーヤーのコントロールを表示します。</td></tr>
-    <tr><td><code>download</code></td><td><code>true</code></td><td>ファイル</td><td>ブラウザーのダウンロードボタンを表示します（オフのときは<code>controlslist="nodownload"</code>）。ボタンを隠すだけで、ファイルを保護するものではありません。YouTubeとVimeoはダウンロードを提供しません。</td></tr>
-    <tr><td><code>fullscreen</code></td><td><code>true</code></td><td>YouTube、Vimeo、ファイル</td><td>全画面表示を提供します（<code>fs=0</code>、iframeの<code>allowfullscreen</code>、<code>nofullscreen</code>）。</td></tr>
-    <tr><td><code>playbackRate</code></td><td><code>true</code></td><td>Vimeo、ファイル</td><td>再生速度のメニューを提供します（<code>speed=0</code>、<code>noplaybackrate</code>）。</td></tr>
-    <tr><td><code>pictureInPicture</code></td><td><code>true</code></td><td>Vimeo、ファイル</td><td>ピクチャー・イン・ピクチャーを提供します（<code>pip=0</code>、<code>disablepictureinpicture</code>）。</td></tr>
-    <tr><td><code>remotePlayback</code></td><td><code>true</code></td><td>ファイル</td><td>別の画面へのキャストを提供します（<code>disableremoteplayback</code>）。</td></tr>
-    <tr><td><code>autoplay</code></td><td><code>false</code></td><td>YouTube、Vimeo、ファイル</td><td>自動で再生を始めます。ブラウザーの要件どおり、常にミュートされます。</td></tr>
-    <tr><td><code>muted</code></td><td><code>false</code></td><td>YouTube、Vimeo、ファイル</td><td>音を消した状態で始めます。</td></tr>
-    <tr><td><code>loop</code></td><td><code>false</code></td><td>YouTube、Vimeo、ファイル</td><td>最後まで再生したら、最初から再び再生します。</td></tr>
-    <tr><td><code>exclusive</code></td><td><code>true</code></td><td>Folio、HTMLビューアー、EPUB（スクリプト実行時）。ファイル</td><td>この動画を再生すると、表示中のほかの動画は一時停止し、一度に1本だけが再生されます。<code>false</code>にすると、ほかの動画と同時に再生されます。ページ上の無音のループ動画を何本も同時に流す場合です（postext 1.18以降）。</td></tr>
-    <tr><td><code>preload</code></td><td><code>'metadata'</code></td><td>ファイル</td><td>再生前にブラウザーが読み込む量です。<code>'none'</code>、<code>'metadata'</code>、<code>'auto'</code>のいずれかです。</td></tr>
-    <tr><td><code>privacy</code></td><td><code>true</code></td><td>YouTube、Vimeo</td><td>プライバシー強化モードの埋め込みです。YouTubeは<code>youtube-nocookie.com</code>から、Vimeoは<code>dnt=1</code>付きで埋め込みます。</td></tr>
+    <tr><td><code>controls</code></td><td><code>true</code></td><td>YouTube、Vimeo、ファイル</td><td>プレーヤー標準の操作コントロールを表示します。</td></tr>
+    <tr><td><code>download</code></td><td><code>true</code></td><td>ファイル</td><td>ブラウザーのダウンロードボタンを表示します（<code>false</code> 時は <code>controlslist="nodownload"</code> を付与。あくまで UI を隠すだけでファイルへのアクセスを制限するものではありません）。YouTube と Vimeo はダウンロード機能を提供しません。</td></tr>
+    <tr><td><code>fullscreen</code></td><td><code>true</code></td><td>YouTube、Vimeo、ファイル</td><td>全画面表示を許可します（<code>fs=0</code>、iframe の <code>allowfullscreen</code>、<code>nofullscreen</code>）。</td></tr>
+    <tr><td><code>playbackRate</code></td><td><code>true</code></td><td>Vimeo、ファイル</td><td>再生速度の切り替えメニューを表示します（<code>speed=0</code>、<code>noplaybackrate</code>）。</td></tr>
+    <tr><td><code>pictureInPicture</code></td><td><code>true</code></td><td>Vimeo、ファイル</td><td>ピクチャー・イン・ピクチャー再生を許可します（<code>pip=0</code>、<code>disablepictureinpicture</code>）。</td></tr>
+    <tr><td><code>remotePlayback</code></td><td><code>true</code></td><td>ファイル</td><td>外部ディスプレイなどへのキャストを許可します（<code>disableremoteplayback</code>）。</td></tr>
+    <tr><td><code>autoplay</code></td><td><code>false</code></td><td>YouTube、Vimeo、ファイル</td><td>自動で再生を開始します（ブラウザーの規約どおり、常にミュート状態で再生されます）。</td></tr>
+    <tr><td><code>muted</code></td><td><code>false</code></td><td>YouTube、Vimeo、ファイル</td><td>消音状態で再生を開始します。</td></tr>
+    <tr><td><code>loop</code></td><td><code>false</code></td><td>YouTube、Vimeo、ファイル</td><td>末尾まで再生したあと、先頭から繰り返し再生します。</td></tr>
+    <tr><td><code>exclusive</code></td><td><code>true</code></td><td>Folio、HTMLビューアー、EPUB（スクリプト実行時）。ファイル</td><td>この動画を再生したとき、表示中のほかの動画を一時停止して同時に1本だけ再生します。<code>false</code> にすると他の動画と並行再生できるため、同じページ上で複数の無音ループ動画を同時に動かしたい場合に向いています（postext 1.18 以降）。</td></tr>
+    <tr><td><code>preload</code></td><td><code>'metadata'</code></td><td>ファイル</td><td>再生開始前にブラウザーへ先読みさせる範囲を指定します（<code>'none'</code>・<code>'metadata'</code>・<code>'auto'</code>）。</td></tr>
+    <tr><td><code>privacy</code></td><td><code>true</code></td><td>YouTube、Vimeo</td><td>プライバシー強化モードで埋め込みます（YouTube は <code>youtube-nocookie.com</code>、Vimeo は <code>dnt=1</code> を使用）。</td></tr>
   </tbody>
 </table>
 
-EPUBはスキーマが認める属性だけを残します。ファイルは<code>controls</code>、<code>autoplay</code>、<code>muted</code>、<code>loop</code>、<code>playsinline</code>、<code>preload</code>付きで再生され、<code>data-pt-alongside</code>の印も残ります。それ以外はリーディングシステムが決めます。
+EPUB 書き出しでは、スキーマが許可する属性（<code>controls</code>・<code>autoplay</code>・<code>muted</code>・<code>loop</code>・<code>playsinline</code>・<code>preload</code>）と <code>data-pt-alongside</code> 属性だけが出力され、残りの UI 振る舞いはリーディングシステム側に委ねられます。
 
-排他的でない動画には、HTML出力で`data-pt-alongside`が付きます。`coordinateVideoPlayback(root)`は、`root`（`renderToHtml`の出力を収める要素）の下のプレーヤーにこの規則を守らせます。排他的な動画を再生すると再生中のほかの動画がすべて一時停止し、同時に再生する動画を再生すると排他的な動画だけが一時停止します。戻り値は監視をやめる関数です。`playsAlongside(el)`と`videosToPause(started, videos, alongside)`は、独自のプレーヤーを持つホストに同じ規則を提供します。[Folio](/ja/docs/document-format-videos#folioのページで再生する動画)では、自動再生でほかの動画と同時に再生する動画（`autoplay`と`exclusive: false`）は、そのページが表示されるたびに無音で始まり、ページがめくられると止まります。何本でも同時に再生され、`loop`を付けると最後まで行ったあと最初から繰り返します。EPUBでは、調整が必要な動画（2本以上で、そのうち少なくとも1本が排他的）を含むページや章が、同じ規則を小さなスクリプト`scripts/videos.js`（公開されている`VIDEO_PLAYBACK_SCRIPT`）として読み込み、パッケージはその文書を`scripted`と宣言します。スクリプトを実行するリーディングシステムでは、その文書の動画がこの規則に従います。ただし、向かいのページは別の文書なので対象外です。スクリプトを実行しないリーディングシステムは、YouTubeやVimeoのプレーヤーと同じく、それぞれの決まりで動画を再生します。
+HTML 出力では、並行再生可能な動画（`exclusive: false`）に `data-pt-alongside` が付与されます。`renderToHtml` の出力を収めた要素に対して `coordinateVideoPlayback(root)` を呼び出すと、この排他ルールが自動で適用されます（排他的な動画を再生すると再生中の他動画がすべて一時停止し、並行再生動画を再生すると排他的な動画のみが一時停止します。戻り値はリスナーを解除する関数です）。独自のプレーヤーコンポーネントを使うホスト向けには、`playsAlongside(el)` と `videosToPause(started, videos, alongside)` も公開されています。
 
-解決関数と既定値の除去関数は、ほかのセクションと同じ形で、型`VideoStyleConfig` / `ResolvedVideoStyleConfig`とともに提供されます。
+[Folio](/ja/docs/document-format-videos#folioのページで再生する動画)では、`autoplay: true` かつ `exclusive: false` の動画はそのページが開かれるたびに無音で自動再生し、ページをめくると停止します（何本でも同時再生でき、`loop` があれば滑らかに繰り返します）。EPUB では、調整が必要な動画群（2本以上あり、そのうち少なくとも1本が排他的）を含む章やページに対して、`postext-epub` が同じ制御スクリプトを `scripts/videos.js`（公開定数 `VIDEO_PLAYBACK_SCRIPT`）として同梱し、スパイン項目に `scripted` を設定します。スクリプト実行に対応したリーディングシステムでは各文書内で排他制御が機能します（ただし見開きの対向ページは別文書のため対象外です）。スクリプトを実行しないリーダーや、YouTube・Vimeo の iframe は、それぞれの環境仕様に従って個別に再生されます。
+
+ほかの設定セクションと同じく、解決関数・既定値除去関数・型定義（`VideoStyleConfig` / `ResolvedVideoStyleConfig`）が公開されています。
 
 ```ts
 import {

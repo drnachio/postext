@@ -3,25 +3,22 @@
 export const metadata = {
   title: 'Integrazione: segni di annotazione',
   sidebarTitle: 'Segni di annotazione',
-  description: 'layoutAnnotations dispone sulle pagine impaginate evidenziazioni, sottolineature, parole barrate, sostituzioni nell’interlinea, segni di inserimento, note a margine e riquadri; paintAnnotations, annotationsSvg e annotationAt li disegnano e li trovano sotto un punto; ANNOTATION_KINDS, le opzioni di ogni tipo e della disposizione, MarkPrimitive e MarkCanvas, i segni su pagine da destra a sinistra e verticali, l’ordine di disegno, l’hit test e quando disporre di nuovo i segni',
+  description: 'Come disporre e disegnare sette tipi di segni editoriali sulle pagine impaginate con layoutAnnotations, paintAnnotations, annotationsSvg e annotationAt, inclusi testi da destra a sinistra, composizione verticale e hit test',
   lang: 'it',
   lastUpdated: '2026-12-07',
   readingTime: '12 min',
   order: 61,
   parent: 'integration',
-  plainSummary: "Questa pagina è per gli sviluppatori. Mostra come disegnare sulle pagine segni di correzione: evidenziazioni, sottolineature, parole barrate, parole nuove scritte sopra la riga, un segno dove va inserito del testo, note a margine e riquadri. I segni seguono le righe, anche su pagine composte da destra a sinistra o in colonne verticali. Si possono disegnare su un canvas o come immagine SVG posata sopra l’immagine di una pagina. Un clic su un segno dice quale è. I segni vanno ricollocati ogni volta che le pagine cambiano.",
+  plainSummary: "Questa guida è dedicata a chi sviluppa applicazioni di revisione o lettura sopra Postext. Mostra come disegnare sulle pagine sette tipi di segni editoriali: evidenziazioni, sottolineature, barrature, sostituzioni in interlinea, segni di inserimento, note a margine e riquadri. I segni seguono esattamente la geometria delle righe, anche nelle pagine arabe da destra a sinistra o in quelle giapponesi verticali. Puoi tracciarli su un canvas, sovrapporli come SVG su un’immagine di pagina e individuare con precisione quale segno si trova sotto un clic.",
 };
 
 # Segni di annotazione
 
-**Sette tipi di segno, disposti nel riferimento del testo, disegnati su un canvas o scritti in SVG.**
+**Sette tipi di segni editoriali, ancorati alla geometria esatta delle righe e pronti per essere disegnati su canvas o esportati in SVG.**
 
-`layoutAnnotations` trasforma le annotazioni dell’applicazione ospite in
-primitive di disegno sul foglio. Legge le righe del documento impaginato,
-così una barratura attraversa le lettere all’altezza della loro metà, una
-sostituzione si scrive nell’interlinea sopra le parole barrate, e la
-bandierina di una nota va nel margine più vicino, collegata alle sue parole
-da una linea tratteggiata.
+`layoutAnnotations` traduce le annotazioni della tua applicazione in primitive grafiche posizionate al millimetro sul foglio. Poiché legge direttamente la struttura delle righe impaginate, la barratura attraversa il testo esattamente a metà occhio medio, le correzioni in sostituzione si adagiano nell’interlinea sopra le parole cancellate e la bandierina di una nota si colloca nel margine più vicino, collegata al brano da un filo tratteggiato.
+
+<Illustration name="GeometryAnchorsMarks" data='{"title":"Livelli di segni, sottolineature e annotazioni su pagine composte","desc":"I segni si associano alle ancore del documento e vengono disegnati sui rettangoli esatti di ogni riga senza alterare l’impaginazione.","caption":"Disegna sottolineature, commenti o segni di correzione sopra la pagina senza ricalcolare il layout.","sourceTitle":"Registro dei segni","anchorLabel":"Mark { id, range, style }","pageTitle":"Livello visivo sulla pagina","hitTestLabel":"interazione del lettore","markLayerLabel":"disegna livello segni"}' />
 
 ```js
 import { layoutAnnotations, paintAnnotations } from 'postext/annotate';
@@ -34,12 +31,7 @@ const shapes = layoutAnnotations(doc, [
 paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 ```
 
-Un segno non sa nulla di chi l’ha fatto né di che fine ha fatto.
-L’applicazione ospite sceglie il tipo, il colore e l’etichetta dai propri
-record: un commento diventa una `note`, una correzione accettata un
-`replace`, un dato da verificare un `highlight` nel colore del suo stato. Gli
-intervalli vengono dalle [ancore](/it/docs/integration-anchors) risolte sul
-testo mostrato.
+Un segno non conosce l’autore che lo ha tracciato né il suo flusso di approvazione. È l’applicazione ospite a decidere tipo, colore ed etichetta in base ai propri dati: un commento diventa una `note`, una correzione approvata un `replace`, un passaggio da verificare un `highlight` con il colore del relativo stato. Gli intervalli provengono dalle [ancore](/it/docs/integration-anchors) risolte sul testo corrente.
 
 ## I tipi
 
@@ -47,96 +39,93 @@ testo mostrato.
   <thead>
     <tr>
       <th>Tipo</th>
-      <th>Disegnato come</th>
-      <th>Usa</th>
+      <th>Resa grafica</th>
+      <th>Campi usati</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>highlight</code></td>
-      <td>Un riempimento traslucido su ogni pezzo dell’intervallo (opacità 0,35, <code>highlightOpacity</code>).</td>
+      <td>Riempimento semitrasparente su ogni segmento dell’intervallo (opacità 0,35, regolabile con <code>highlightOpacity</code>).</td>
       <td><code>range</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>underline</code></td>
-      <td>Una linea sotto la linea di base; su una pagina verticale, una linea laterale a destra della colonna.</td>
+      <td>Linea sotto la linea di base; su una pagina verticale, filetto laterale a destra della colonna.</td>
       <td><code>range</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>strike</code></td>
-      <td>Una linea a metà delle lettere.</td>
+      <td>Linea orizzontale a metà altezza delle lettere minuscole.</td>
       <td><code>range</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>replace</code></td>
-      <td>La barratura, e <code>text</code> scritto sopra le parole barrate su un’etichetta color carta.</td>
+      <td>Barratura sul testo originale e <code>text</code> composto sopra le parole barrate dentro un’etichetta color carta.</td>
       <td><code>range</code>, <code>text</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>insert</code></td>
-      <td>Un segno di inserimento sotto la riga in <code>range.start</code>, e <code>text</code> sopra.</td>
+      <td>Segno di inserimento sotto la riga in corrispondenza di <code>range.start</code>, con <code>text</code> sopra la riga.</td>
       <td><code>range.start</code>, <code>text</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>note</code></td>
-      <td>L’intervallo colorato (opacità 0,18), e una bandierina nel margine con <code>label</code>, unita all’intervallo da una linea tratteggiata.</td>
+      <td>Intervallo velato a colore (opacità 0,18) e bandierina a margine con <code>label</code>, collegata da una linea tratteggiata.</td>
       <td><code>range</code>, <code>label</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>box</code></td>
-      <td>Un contorno attorno a ogni pezzo.</td>
+      <td>Riquadro attorno a ciascun segmento dell’intervallo.</td>
       <td><code>range</code>, <code>color</code></td>
     </tr>
   </tbody>
 </table>
 
-`ANNOTATION_KINDS` elenca i sette nomi, in quest’ordine, e `AnnotationKind`
-è il loro tipo. Un’applicazione ospite che legge i tipi dal proprio database
-li confronta con l’elenco prima di disporre i segni.
+La costante `ANNOTATION_KINDS` esporta i sette nomi nell’ordine riportato qui sopra, e `AnnotationKind` ne rappresenta il tipo TypeScript. Prima di disporre i segni, puoi confrontare i valori letti dal tuo database con questo elenco per scartare o normalizzare eventuali tipi non riconosciuti.
 
-Un’annotazione (`Annotation`) ha questi campi:
+Ogni annotazione (`Annotation`) accetta i seguenti campi:
 
 <table>
   <thead>
     <tr>
       <th>Campo</th>
-      <th>Che cos’è</th>
+      <th>Descrizione</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>id</code></td>
-      <td>L’id dell’applicazione ospite, una stringa. <code>annotationAt</code> risponde con esso, e l’SVG lo scrive sul segno.</td>
+      <td>Identificativo assegnato dall’applicazione ospite (stringa). Viene restituito da <code>annotationAt</code> e scritto come attributo sull’output SVG.</td>
     </tr>
     <tr>
       <td><code>kind</code></td>
-      <td>Uno di <code>ANNOTATION_KINDS</code>.</td>
+      <td>Uno dei sette valori di <code>ANNOTATION_KINDS</code>.</td>
     </tr>
     <tr>
       <td><code>range</code></td>
-      <td>Un <code>TextRange</code> del Markdown del capitolo. Un <code>insert</code> segna il punto <code>range.start</code> e ignora <code>range.end</code>.</td>
+      <td>Un <code>TextRange</code> riferito al Markdown del capitolo. Un segno <code>insert</code> usa soltanto <code>range.start</code> e ignora <code>range.end</code>.</td>
     </tr>
     <tr>
       <td><code>text</code></td>
-      <td><code>replace</code>: il testo nuovo; <code>insert</code>: il testo inserito. Senza di esso, un <code>replace</code> è una barratura e un <code>insert</code> un segno di inserimento da solo. Gli altri tipi lo ignorano.</td>
+      <td>Il testo sostitutivo per <code>replace</code> o aggiunto per <code>insert</code>. Se omesso, <code>replace</code> si comporta come una semplice barratura e <code>insert</code> disegna solo il cuneo. Ignorato dagli altri tipi.</td>
     </tr>
     <tr>
       <td><code>label</code></td>
-      <td><code>note</code>: un’etichetta breve nella sua bandierina (un numero, un’iniziale). Senza di essa la bandierina mostra il numero della nota tra le note del suo margine su quella pagina, contato da 1 nell’ordine dato. Gli altri tipi la ignorano.</td>
+      <td>Etichetta breve nella bandierina di una <code>note</code> (un numero, un’iniziale). Se manca, viene numerata automaticamente da 1 in su tra le note presenti su quel margine della pagina. Ignorata dagli altri tipi.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
-      <td>Un colore CSS. Se manca: quello predefinito del tipo.</td>
+      <td>Qualsiasi colore CSS valido. Se omesso, si usa il colore predefinito del tipo.</td>
     </tr>
     <tr>
       <td><code>chapter</code></td>
-      <td>La posizione nel libro del capitolo in cui sta l’intervallo, per il testo che una storia ha portato da un altro capitolo (vedi <a href="/it/docs/integration-geometry#capitoli-e-libri">Il testo sulla pagina</a>).</td>
+      <td>Indice nel libro del capitolo in cui si trova l’intervallo, utile quando un flusso di testo riunisce contenuti da più capitoli (vedi <a href="/it/docs/integration-geometry#capitoli-e-libri">Il testo sulla pagina</a>).</td>
     </tr>
   </tbody>
 </table>
 
-I colori predefiniti (`DEFAULT_ANNOTATION_COLORS`) hanno ciascuno un
-contrasto di almeno 3:1 sia su carta bianca sia su carta scura (#1e1e1e):
+La mappa `DEFAULT_ANNOTATION_COLORS` assegna a ogni tipo un colore predefinito progettato per garantire un rapporto di contrasto di almeno 3:1 sia su carta bianca sia su carta scura (`#1e1e1e`):
 
 <table>
   <thead>
@@ -156,40 +145,25 @@ contrasto di almeno 3:1 sia su carta bianca sia su carta scura (#1e1e1e):
   </tbody>
 </table>
 
-Un’applicazione ospite che colora i segni per autore o per stato passa
-`color`, e verifica il contrasto dei propri colori con la carta delle sue
-pagine.
+Se la tua applicazione distingue i segni per autore o per stato tramite `color`, assicurati che la tavolozza scelta offra un buon contrasto rispetto allo sfondo delle pagine.
 
 ### Come si disegna ogni tipo
 
-Le misure vengono dall’em del testo segnato, non dall’altezza della riga, che
-cresce con l’interlinea.
+Tutte le proporzioni si basano sul quadratone (`em`) del testo annotato anziché sull’altezza complessiva della riga, così da rimanere coerenti anche con interlinee molto ariose.
 
-- **Barratura**: a metà delle lettere minuscole, 0,27 em sopra la linea di base; su una pagina verticale, giù per il centro della colonna. Il suo spessore è il 7% dell’altezza della riga, almeno 1 px.
-- **Sottolineatura**: 0,13 em sotto la linea di base, spessa il 6% dell’altezza della riga, almeno 1 px. Su una pagina verticale è una linea laterale a destra della colonna, a metà strada tra le lettere e il bordo della riga.
-- **Sostituzione**: la barratura, e il testo nuovo solo sulla prima pagina dell’intervallo, centrato sopra il primo pezzo. Il testo è composto a 0,62 dell’em del testo segnato in `fontFamily`, su un’etichetta del colore `paper` (opacità 0,94) con un filetto sottile nel colore del segno. L’etichetta sta appena sopra le lettere; l’interlinea raramente le lascia abbastanza spazio, quindi può coprire il piede della riga sopra, e l’etichetta lo tiene leggibile.
-- **Inserimento**: un cuneo al piede della riga, con la punta sull’inserimento, dimensionato sull’em del testo; con `text`, un’etichetta sopra la riga come per una sostituzione. La posizione del segno di inserimento è quella che dà [`caretRect`](/it/docs/integration-geometry#un-cursore-caretrect).
-- **Nota**: ogni pezzo dell’intervallo colorato, e sulla prima pagina dell’intervallo una bandierina nel margine. La bandierina è composta in bianco sul colore del segno, peso 600, a 0,78 dell’em del testo più grande che segnano le note di quel margine. La sua linea va dalla bandierina all’inizio dell’intervallo.
-- **Riquadro**: un contorno attorno a ogni pezzo, con un margine interno pari al 6% dell’altezza della riga.
-- **Evidenziazione**: ogni pezzo riempito con opacità `highlightOpacity`.
+- **Barratura**: scorre a metà delle minuscole, 0,27 em sopra la linea di base (oppure lungo l’asse centrale della colonna nelle pagine verticali). Lo spessore è pari al 7% dell’altezza di riga, con un minimo di 1 px.
+- **Sottolineatura**: corre 0,13 em sotto la linea di base, con spessore pari al 6% dell’altezza di riga (minimo 1 px). Nelle pagine verticali diventa un filetto laterale a destra della colonna, a metà tra i glifi e il bordo della riga.
+- **Sostituzione**: disegna la barratura su tutto il passo e colloca la correzione soltanto sulla prima pagina dell’intervallo, centrata sopra il primo segmento. Il testo è composto a 0,62 em in `fontFamily` su un cartiglio color `paper` (opacità 0,94) bordato da un filetto sottile nel colore del segno. Poiché l’interlinea ordinaria raramente basta a ospitare l’etichetta senza toccare i discendenti della riga superiore, il fondo opaco del cartiglio ne preserva sempre la leggibilità.
+- **Inserimento**: traccia un piccolo cuneo al piede della riga con la punta rivolta al punto di inserimento (calcolato con [`caretRect`](/it/docs/integration-geometry#un-cursore-caretrect)); se è presente `text`, aggiunge sopra la riga un cartiglio identico a quello delle sostituzioni.
+- **Nota**: applica una leggera velatura a ogni segmento del brano e, sulla prima pagina dell’intervallo, colloca una bandierina a margine. Il testo della bandierina è bianco su fondo pieno nel colore del segno, peso 600, a 0,78 em rispetto al corpo maggiore tra le note di quel margine, collegato all’inizio del brano da una linea tratteggiata.
+- **Riquadro**: traccia un contorno attorno a ogni segmento, con un respiro interno pari al 6% dell’altezza di riga.
+- **Evidenziazione**: riempie ciascun segmento con opacità `highlightOpacity`.
 
-Le etichette di sostituzioni e inserimenti su una stessa pagina vengono
-allontanate lungo la loro riga, le successive in avanti, così nessuna ne
-copre un’altra. Le bandierine delle note si impilano lungo il margine senza
-sovrapporsi e restano sulla pagina: ognuna è centrata nel suo margine (o
-accostata al bordo della pagina, 2 px all’interno, quando il margine è più
-stretto della bandierina), messa all’altezza del suo intervallo e spinta
-lungo il margine oltre le bandierine che la precedono, poi riportata indietro
-dal piede della pagina se serve. Un’etichetta troppo lunga per un margine
-laterale viene accorciata con i puntini di sospensione, e sostituita dal
-numero della nota quando non ci sta nemmeno una lettera; l’etichetta completa
-resta nell’annotazione perché l’applicazione ospite la mostri altrove. I
-margini sono quelli dell’area del testo della pagina.
+Quando più sostituzioni o inserimenti cadono vicini sulla stessa riga, i loro cartigli vengono scostati in avanti lungo la riga per evitare sovrapposizioni. Allo stesso modo, le bandierine delle note si impilano lungo il margine libero dell’area del testo senza toccarsi né debordare dalla pagina: ciascuna viene centrata nel proprio margine (o accostata a 2 px dal bordo del foglio se il margine è stretto), allineata all’altezza del rispettivo brano, spinta in basso oltre le bandierine che la precedono e infine riportata verso l’alto se rischia di uscire dal piede. Se un’etichetta è troppo lunga per un margine laterale viene troncata con i puntini di sospensione, o sostituita dal numero d’ordine se non entra neppure una lettera; il testo completo rimane comunque nell’oggetto dell’annotazione per mostrarlo in un pannello laterale o in un tooltip.
 
 ## Opzioni di disposizione
 
-`layoutAnnotations(doc, annotations, options)` accetta una
-`AnnotationLayoutOptions`:
+`layoutAnnotations(doc, annotations, options)` accetta un oggetto `AnnotationLayoutOptions`:
 
 <table>
   <thead>
@@ -203,49 +177,46 @@ margini sono quelli dell’area del testo della pagina.
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>'system-ui, sans-serif'</code></td>
-      <td>La famiglia in cui è composto il testo proprio dei segni (sostituzioni, inserimenti, bandierine).</td>
+      <td>Famiglia di caratteri usata per i testi propri dei segni (sostituzioni, inserimenti e bandierine).</td>
     </tr>
     <tr>
       <td><code>measure</code></td>
       <td>Il canvas del browser, nella lingua del documento</td>
-      <td><code>(text, font) =&gt; number | null</code>: la larghezza di un testo in un font CSS, per Node o per un’applicazione ospite con metriche dei font proprie. <code>null</code>, o l’assenza di un canvas, dà una stima di 0,55 em per carattere.</td>
+      <td><code>(text, font) =&gt; number | null</code>: funzione di misurazione della larghezza di una stringa per Node o app con metriche personalizzate. Se restituisce <code>null</code> o in assenza di canvas, stima 0,55 em per carattere.</td>
     </tr>
     <tr>
       <td><code>noteSide</code></td>
       <td><code>'nearest'</code></td>
-      <td>In quale margine va la bandierina di una nota: quello più vicino, o il margine <code>'start'</code> o <code>'end'</code> della riga (sinistro e destro su una pagina da sinistra a destra, destro e sinistro su una pagina da destra a sinistra, di testa e di piede su una verticale).</td>
+      <td>Margine in cui collocare le bandierine delle note: quello più vicino al brano, oppure fisso su <code>'start'</code> o <code>'end'</code> della riga (sinistro/destro nel testo LTR, destro/sinistro in RTL, di testa/di piede in verticale).</td>
     </tr>
     <tr>
       <td><code>highlightOpacity</code></td>
       <td><code>0.35</code></td>
-      <td>L’opacità di un’evidenziazione. Le note conservano la loro tinta.</td>
+      <td>Opacità del riempimento delle evidenziazioni. Non modifica la velatura delle note.</td>
     </tr>
     <tr>
       <td><code>paper</code></td>
       <td><code>'#ffffff'</code></td>
-      <td>Il colore dietro le etichette di sostituzioni e inserimenti. Impostalo sulla carta della pagina su una pagina scura o colorata.</td>
+      <td>Colore di sfondo dei cartigli di sostituzione e inserimento. Impostalo uguale al colore della pagina su fondi scuri o colorati.</td>
     </tr>
     <tr>
       <td><code>ownChapter</code></td>
       <td>nessuno</td>
-      <td>La posizione nel libro del capitolo che <code>doc</code> impagina.</td>
+      <td>Posizione nel libro del capitolo impaginato da <code>doc</code>.</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td>tutte le pagine</td>
-      <td><code>&#123; from, to &#125;</code>, <code>to</code> escluso: solo i segni su queste pagine, per un documento cucito insieme da più capitoli.</td>
+      <td><code>&#123; from, to &#125;</code>, con <code>to</code> escluso: limita il calcolo dei segni a questo intervallo di pagine, utile per documenti che uniscono più capitoli.</td>
     </tr>
   </tbody>
 </table>
 
-Il [visualizzatore](/it/docs/integration-viewer) accetta le stesse opzioni,
-senza `ownChapter` e `pages`, come sua opzione `marks`, e imposta
-`ownChapter` dalla sua opzione `geometry`.
+Il [visualizzatore](/it/docs/integration-viewer) espone le stesse opzioni (a eccezione di `ownChapter` e `pages`) nella propria proprietà `marks`, ricavando automaticamente `ownChapter` dall’opzione `geometry`.
 
 ## Le forme
 
-Ogni annotazione dà una `AnnotationShape` per ogni pagina che raggiunge,
-nell’ordine in cui sono state date le annotazioni:
+Ogni annotazione genera una `AnnotationShape` per ciascuna pagina su cui si estende, mantenendo l’ordine dell’elenco passato in ingresso:
 
 ```js
 {
@@ -256,13 +227,9 @@ nell’ordine in cui sono state date le annotazioni:
 }
 ```
 
-Un segno il cui intervallo non è sulle pagine non dà nessuna forma: un
-intervallo del front matter, delle celle di una tabella, di un capitolo che
-il documento non impagina. Un’applicazione ospite che elenca i propri record
-accanto alle pagine confronta gli id che ha dato con gli id delle forme, e
-mostra quelli mancanti come «non su queste pagine».
+Se l’intervallo di un’annotazione non ricade su nessuna pagina impaginata — per esempio perché appartiene al front matter, a una cella di tabella o a un capitolo escluso da questo `doc` — non viene prodotta alcuna forma. Un’applicazione che affianca alle pagine l’elenco completo dei commenti può confrontare gli ID delle annotazioni con quelli delle forme generate per segnalare le voci «non presenti su queste pagine».
 
-Le primitive (`MarkPrimitive`) sono in px di pagina sul foglio:
+Le primitive grafiche (`MarkPrimitive`) sono espresse in px di pagina sul foglio:
 
 <table>
   <thead>
@@ -282,21 +249,16 @@ Le primitive (`MarkPrimitive`) sono in px di pagina sul foglio:
     </tr>
     <tr>
       <td><code>text</code></td>
-      <td><code>at</code> (il punto della linea di base su cui è allineato il testo), <code>text</code>, <code>font</code> (una forma abbreviata di font CSS), <code>fill</code>, <code>angle</code> (radianti, ruotato attorno ad <code>at</code>), <code>align</code> (<code>'left' | 'center' | 'right'</code>)</td>
+      <td><code>at</code> (punto sulla linea di base), <code>text</code>, <code>font</code> (sintassi abbreviata CSS), <code>fill</code>, <code>angle</code> (radianti, ruotato attorno ad <code>at</code>), <code>align</code> (<code>'left' | 'center' | 'right'</code>)</td>
     </tr>
   </tbody>
 </table>
 
-Un’applicazione ospite può disegnarle con il proprio codice (WebGL, un
-generatore di PDF, una vista nativa) oppure usare uno dei due disegnatori.
+Puoi disegnare queste primitive direttamente con il tuo motore di rendering (WebGL, esportatore PDF, vista nativa) oppure affidarti a uno dei due renderer inclusi nel pacchetto.
 
 ### Su un canvas: `paintAnnotations`
 
-`paintAnnotations(ctx, shapes, { pageIndex, scale })` disegna le forme su un
-contesto 2D la cui origine è l’angolo superiore sinistro della pagina.
-Disegna prima la pagina (`renderPage`, `renderPageToCanvas`), poi i segni.
-Entrambi i renderer lasciano il contesto con la trasformazione identità,
-quindi `scale` è la scala a cui è stata disegnata la pagina:
+`paintAnnotations(ctx, shapes, { pageIndex, scale })` disegna le forme sopra un contesto 2D la cui origine coincide con l’angolo superiore sinistro della pagina. Disegna prima la pagina (`renderPage`, `renderPageToCanvas`) e poi sovrapponi i segni. Poiché entrambi i renderer lasciano il contesto con matrice di trasformazione identità, `scale` deve corrispondere esattamente alla scala usata per la pagina:
 
 ```js
 import { renderPageToCanvas } from 'postext';
@@ -307,18 +269,11 @@ renderPageToCanvas(doc.pages[3], doc, canvas, { scale });
 paintAnnotations(canvas.getContext('2d'), shapes, { pageIndex: 3, scale });
 ```
 
-- `pageIndex` sceglie le forme di una pagina. Senza di esso si disegna ogni forma, a qualunque pagina appartenga: impostalo sempre quando un canvas mostra una sola pagina.
-- `scale` è il numero di px del dispositivo per px di pagina. Predefinito 1.
-- Il contesto viene lasciato com’era (la sua trasformazione, l’alfa, il font e le impostazioni delle linee).
+- `pageIndex`: filtra le forme da disegnare per quella pagina. Se lo ometti, vengono disegnati i segni di tutte le pagine: specificalo sempre quando il canvas mostra una pagina alla volta.
+- `scale`: rapporto tra px fisici del dispositivo e px di pagina (predefinito `1`).
+- Lo stato del contesto (trasformazioni, trasparenza, font e impostazioni di tratto) viene ripristinato al termine del disegno.
 
-Il contesto può essere qualunque cosa abbia i metodi e le proprietà di
-`MarkCanvas`: `save`, `restore`, `beginPath`, `moveTo`, `lineTo`,
-`closePath`, `fill`, `stroke`, `fillText`, `translate`, `rotate`, `scale`,
-`setLineDash`, e `fillStyle`, `strokeStyle`, `lineWidth`, `globalAlpha`,
-`font`, `textAlign`, `lineCap`, `lineJoin`. Vanno bene il
-`CanvasRenderingContext2D` di un browser, un
-`OffscreenCanvasRenderingContext2D` in un worker, un canvas di Node, o un
-oggetto dell’applicazione ospite che registra le chiamate.
+Il contesto accettato non deve essere per forza un canvas DOM: è sufficiente qualsiasi oggetto conforme all’interfaccia `MarkCanvas` (`save`, `restore`, `beginPath`, `moveTo`, `lineTo`, `closePath`, `fill`, `stroke`, `fillText`, `translate`, `rotate`, `scale`, `setLineDash` e le proprietà `fillStyle`, `strokeStyle`, `lineWidth`, `globalAlpha`, `font`, `textAlign`, `lineCap`, `lineJoin`). Funziona quindi con `CanvasRenderingContext2D`, `OffscreenCanvasRenderingContext2D` in un worker, canvas Node o un oggetto fittizio che registra le operazioni.
 
 ### Come SVG sopra un’immagine: `annotationsSvg`
 
@@ -326,175 +281,130 @@ oggetto dell’applicazione ospite che registra le chiamate.
 import { annotationsSvg } from 'postext/annotate';
 
 const svg = annotationsSvg(shapes, doc.pages[0], { pageIndex: 0 });
-overlay.innerHTML = svg; // sopra un <img> della pagina, stesso riquadro
+overlay.innerHTML = svg; // sovrapposto a un <img> della pagina con le stesse dimensioni
 ```
 
 <CodePenExample name="marks-svg" title="Postext · segni di correzione sull’immagine di una pagina" description="Posa come SVG segni di evidenziazione, sostituzione, barratura, inserimento, sottolineatura e nota sull’immagine di una pagina, e trova il segno sotto un clic." height={600} />
 
-`annotationsSvg(shapes, page, options)` accetta le forme, la dimensione della
-pagina (`{ width, height }`, va bene una `VDTPage`) e
-`AnnotationsSvgOptions`, il cui unico campo è `pageIndex`: solo le forme di
-quella pagina. L’SVG ha le dimensioni della pagina e un `viewBox` in px di
-pagina, quindi segue la scala dell’immagine sottostante, e non ha sfondo. Le
-coordinate sono arrotondate a due decimali; id, colori e testi sono
-protetti con escape. Ogni segno è un
-`<g data-annotation="c2" data-kind="replace">`, a cui il CSS può dare stile e
-che gli eventi possono trovare:
+`annotationsSvg(shapes, page, options)` riceve l’elenco delle forme, le dimensioni della pagina (`{ width, height }`, compatibile con qualsiasi `VDTPage`) e l’oggetto `AnnotationsSvgOptions`, il cui unico campo `pageIndex` seleziona le forme della pagina desiderata. L’SVG generato ha sfondo trasparente e un `viewBox` espresso in px di pagina, così scala in automatico insieme all’immagine sottostante. Tutte le coordinate sono arrotondate a due decimali e ogni ID, colore e testo viene opportunamente sottoposto a escape. Ciascun segno è racchiuso in un gruppo `<g data-annotation="c2" data-kind="replace">`, pronto per essere stilizzato via CSS o intercettato dagli eventi del puntatore:
 
 ```css
 .page-overlay svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .page-overlay [data-annotation] { pointer-events: visiblePainted; cursor: pointer; }
 ```
 
-Il testo nell’SVG è composto con gli attributi `font-size`, `font-family` e
-`font-weight`: la pagina che lo mostra deve avere disponibile `fontFamily`,
-come per qualunque testo. È il modo per segnare pagine che il sistema ha già
-come immagini: `postext images` della riga di comando, una cache di pagine,
-un server che produce una pagina per un’e-mail o un rapporto (vedi [Server e
-pipeline](/it/docs/integration-server#immagini-di-pagina-con-i-segni)).
+I testi dentro l’SVG usano gli attributi `font-size`, `font-family` e `font-weight`: assicurati quindi che `fontFamily` sia disponibile anche nella pagina che ospita l’overlay. Questa tecnica è ideale quando hai già renderizzato le pagine come immagini statiche — per esempio con `postext images` da riga di comando, da una cache di anteprime o su un server che genera immagini per e-mail e report (vedi [Server e pipeline](/it/docs/integration-server#immagini-di-pagina-con-i-segni)).
 
 ## Quale segno c’è sotto un punto: `annotationAt`
 
 ```js
 import { annotationAt } from 'postext/annotate';
 
-const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1']: prima quello in cima
+const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1']: il più in alto per primo
 ```
 
-`x` e `y` sono px di pagina sul foglio della pagina `pageIndex` (li dà
-`clientToPage` del visualizzatore). Ogni segno si trova tramite le sue aree
-di clic:
+Le coordinate `x` e `y` sono espresse in px di pagina sul foglio `pageIndex` (puoi ottenerle facilmente con `clientToPage` del visualizzatore). La funzione verifica se il punto ricade nelle aree interattive proprie di ciascun tipo:
 
 <table>
   <thead>
     <tr>
       <th>Tipo</th>
-      <th>Aree di clic</th>
+      <th>Aree sensibili al clic</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>highlight</code>, <code>note</code></td>
-      <td>I pezzi dell’intervallo; per una nota anche la bandierina (non la sua linea).</td>
+      <td>I segmenti del testo annotato; per una nota include anche la bandierina a margine (esclusa la linea tratteggiata).</td>
     </tr>
     <tr>
       <td><code>underline</code>, <code>strike</code>, <code>replace</code></td>
-      <td>I pezzi dell’intervallo, e la linea allargata ad almeno 3 px per lato; per una sostituzione anche l’etichetta.</td>
+      <td>I segmenti dell’intervallo e la linea stessa espansa ad almeno 3 px per lato; per una sostituzione include anche il cartiglio di testo.</td>
     </tr>
     <tr>
       <td><code>insert</code></td>
-      <td>Il cuneo, e l’etichetta quando c’è un testo.</td>
+      <td>Il cuneo di inserimento e l’eventuale cartiglio testuale.</td>
     </tr>
     <tr>
       <td><code>box</code></td>
-      <td>Tutta l’area dentro ogni contorno.</td>
+      <td>L’intera area interna a ciascun riquadro.</td>
     </tr>
   </tbody>
 </table>
 
-Un punto sopra due segni li restituisce entrambi, prima quello in cima. Un
-segno compare una volta sola, per quante delle sue aree contengano il punto. Un punto
-sulle forme di un’altra pagina non dà nulla: la chiamata legge solo le forme
-il cui `pageIndex` è quello dato.
+Se un punto interseca più segni sovrapposti, vengono restituiti tutti dal più superficiale al più profondo; ogni annotazione compare al massimo una volta nell’array risultante, anche se contiene più aree sensibili sotto il puntatore. La ricerca si limita strettamente alle forme appartenenti a `pageIndex`.
 
-Anche gli elementi propri dell’SVG possono ricevere eventi
-(`event.target.closest('[data-annotation]')`), ma sono sottili quanto sono
-disegnati: una barratura è una linea larga uno o due px. `annotationAt` trova
-una barratura in qualunque punto delle sue parole ed è la risposta migliore
-per un puntatore.
+Sebbene sia possibile ascoltare gli eventi DOM direttamente sugli elementi SVG (`event.target.closest('[data-annotation]')`), linee sottili come una barratura o una sottolineatura risultano larghe appena uno o due pixel e difficili da centrare con il mouse. `annotationAt`, invece, rende cliccabile l’intera parola annotata offrendo un’interazione molto più comoda.
 
 ## Ordine di disegno
 
-I segni si disegnano nell’ordine in cui sono date le annotazioni: un segno
-dato dopo si disegna sopra uno dato prima, e `annotationAt` lo restituisce
-per primo. Dentro un segno, le sue primitive si disegnano in ordine; la
-bandierina e la linea di una nota appartengono alla forma della nota, quindi
-si disegnano al posto della nota nell’ordine.
+I segni vengono disegnati esattamente nell’ordine in cui compaiono nell’array passato in ingresso: un’annotazione successiva copre le precedenti e compare prima nei risultati di `annotationAt`. All’interno della stessa forma, le primitive seguono l’ordine naturale di composizione; la bandierina e il tratto di una nota appartengono alla stessa forma e vengono disegnati nella posizione della nota.
 
-- Dai prima evidenziazioni e note (riempimenti) e per ultimi barrature, sostituzioni e inserimenti (linee ed etichette), così un riempimento non copre mai una parola barrata o un’etichetta.
-- Dai per ultimo il record su cui una persona sta lavorando, così sta in cima ed è il primo id che `annotationAt` restituisce.
-- Il visualizzatore disegna, sopra la pagina, prima la selezione, poi i segni, poi i [livelli](/it/docs/integration-viewer#livelli-dellapplicazione-ospite) dell’applicazione ospite.
+Per ottenere la massima leggibilità visiva:
+
+- Passa per prime **evidenziazioni e note** (riempimenti traslucidi) e per ultime **barrature, sostituzioni e inserimenti** (tratti ed etichette), così nessun riempimento andrà mai a velare una correzione.
+- Metti per ultima l’annotazione su cui l’utente sta lavorando in quel momento: resterà sempre in primo piano e sarà il primo ID restituito da `annotationAt`.
+- Il visualizzatore disegna sopra la pagina in tre livelli fissi: prima la selezione corrente, poi i segni di annotazione e infine i [livelli](/it/docs/integration-viewer#livelli-dellapplicazione-ospite) dell’applicazione ospite.
 
 ## Pagine da destra a sinistra e verticali
 
-Nella chiamata non cambia nulla: ogni segno è disposto nel riferimento
-proprio del suo pezzo (il quad che dà
-[`rangeRects`](/it/docs/integration-geometry#dove-si-trova-un-intervallo-rangerects)),
-quindi le stesse annotazioni danno i segni giusti su ogni pagina.
+La firma delle funzioni non cambia: ogni segno viene disposto nel sistema di coordinate locale di ciascun segmento (il quadrilatero restituito da [`rangeRects`](/it/docs/integration-geometry#dove-si-trova-un-intervallo-rangerects)), garantendo automaticamente la resa corretta su qualunque sistema di scrittura.
 
 <table>
   <thead>
     <tr>
       <th>Tipo</th>
-      <th>Da destra a sinistra</th>
+      <th>Da destra a sinistra (RTL)</th>
       <th>Verticale (<code>vertical-rl</code>)</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>highlight</code>, <code>box</code>, tinta di <code>note</code></td>
-      <td>I pezzi, come la riga spezza l’intervallo; una riga a direzione mista dà un pezzo per tratto.</td>
-      <td>I pezzi giù per le colonne.</td>
+      <td><code>highlight</code>, <code>box</code>, velatura di <code>note</code></td>
+      <td>Segmenti suddivisi per riga; le righe bidirezionali generano un segmento per ciascun tratto di direzione.</td>
+      <td>Segmenti orientati dall’alto verso il basso lungo le colonne.</td>
     </tr>
     <tr>
       <td><code>underline</code></td>
       <td>Sotto la linea di base.</td>
-      <td>Una linea laterale a destra della colonna.</td>
+      <td>Filetto laterale lungo il lato destro della colonna.</td>
     </tr>
     <tr>
       <td><code>strike</code></td>
-      <td>A metà delle lettere.</td>
-      <td>Giù per il centro della colonna.</td>
+      <td>A metà altezza delle lettere.</td>
+      <td>Filetto verticale lungo l’asse centrale della colonna.</td>
     </tr>
     <tr>
       <td>Testo di <code>replace</code>, <code>insert</code></td>
-      <td>Sopra la riga, leggibile nel verso giusto, mai capovolto.</td>
-      <td>Diritto, un carattere sotto l’altro, giù per la colonna sul suo lato destro.</td>
+      <td>Sopra la riga, orientato nel verso naturale di lettura, mai capovolto.</td>
+      <td>Diritto, un glifo sotto l’altro, lungo il lato destro della colonna.</td>
     </tr>
     <tr>
       <td>Bandierina di <code>note</code></td>
-      <td>Il margine laterale più vicino; <code>noteSide: 'start'</code> è quello destro.</td>
-      <td>Il margine di testa o di piede, quello più vicino; <code>'start'</code> è quello di testa. Lì un’etichetta non viene accorciata.</td>
+      <td>Margine laterale più vicino; <code>noteSide: 'start'</code> corrisponde al margine destro.</td>
+      <td>Margine di testa o di piede più vicino; <code>'start'</code> corrisponde al margine di testa, dove le etichette non vengono mai troncate.</td>
     </tr>
   </tbody>
 </table>
 
-In una cornice composta ruotata di un angolo, i segni ruotano con essa. La
-ricetta [gli stessi segni su pagine da destra a sinistra e
-verticali](/it/cookbook/marks-on-rtl-and-vertical-pages) posa un unico elenco
-di segni su una pagina araba e su una pagina giapponese verticale.
+All’interno di una cornice di pagina composta ruotata, i segni ruotano solidali con essa. La ricetta [gli stessi segni su pagine da destra a sinistra e verticali](/it/cookbook/marks-on-rtl-and-vertical-pages) mostra uno stesso elenco di annotazioni applicato sia a una pagina araba sia a una pagina giapponese verticale.
 
 ## Tenere aggiornate le forme
 
-Le forme appartengono a una sola impaginazione e a un solo elenco di
-annotazioni. Disponi di nuovo le annotazioni quando:
+Un insieme di `AnnotationShape` è legato a una specifica impaginazione e a una lista precisa di annotazioni. Ricalcola la disposizione in questi casi:
 
-- **Il documento viene impaginato di nuovo**: un testo nuovo, altre impostazioni, un font caricato dopo la prima impaginazione, un’altra dimensione di pagina. Un nuovo `VDTDocument` significa forme nuove, anche quando la pagina che guardi non è cambiata.
-- **L’elenco cambia**: un segno aggiunto, tolto, ricolorato o rietichettato. Disponi l’elenco intero, non solo il segno nuovo: le bandierine di un margine si impilano insieme e le etichette di una pagina si spingono a vicenda, quindi una nota nuova può spostare le altre.
-- **Le opzioni cambiano**: `fontFamily`, `noteSide`, `paper`, `highlightOpacity`, `measure`.
-- **Il font dei segni si carica** dopo una disposizione che ne ha misurato le etichette in un carattere di ripiego.
+- **Il documento viene reimpaginato**: il testo cambia, vengono modificate le impostazioni grafiche, cambia il formato pagina oppure arriva un font in ritardo. Un nuovo `VDTDocument` richiede sempre forme aggiornate, anche se la pagina visibile sembra identica.
+- **L’elenco dei segni cambia**: aggiunta, rimozione, cambio di colore o modifica di un’etichetta. Passa sempre l’intera lista anziché il singolo elemento nuovo, perché le bandierine a margine e i cartigli su riga si spostano reciprocamente per evitare sovrapposizioni.
+- **Cambiano le opzioni di disposizione**: `fontFamily`, `noteSide`, `paper`, `highlightOpacity` o `measure`.
+- **Il font dei segni si carica** dopo un primo passaggio che aveva misurato le etichette usando un carattere di ripiego.
 
-Non cambiano con lo zoom, lo scorrimento o la scala a cui si disegna una
-pagina: sono in px di pagina, e `scale` si dà al momento del disegno.
+Non serve invece ricalcolare nulla quando cambia lo zoom, lo scorrimento o la scala di disegno: le forme sono sempre in px di pagina, e `scale` entra in gioco soltanto al momento del rendering.
 
-Dopo una nuova revisione del testo, l’ordine è: risolvere le ancore sul nuovo
-Markdown (vedi [Ancore e modifiche](/it/docs/integration-anchors)),
-impaginare il documento, poi disporre i segni a partire dagli intervalli
-risolti. Un segno disposto da un vecchio intervallo su una nuova
-impaginazione finisce sulle parole sbagliate. Il
-[visualizzatore](/it/docs/integration-viewer) dispone di nuovo i segni con
-`setDocument` e `setAnnotations`; ha bisogno degli intervalli già risolti.
+Dopo una modifica al testo, segui sempre questo ordine: risolvi le ancore sul nuovo Markdown (vedi [Ancore e modifiche](/it/docs/integration-anchors)), impagina il documento aggiornato e infine disponi i segni a partire dai nuovi intervalli risolti. Calcolare i segni usando vecchi offset su una nuova impaginazione li sposterebbe sulle parole sbagliate. Nel [visualizzatore](/it/docs/integration-viewer), aggiorna entrambi chiamando `setDocument` e `setAnnotations` con gli intervalli già risolti.
 
 ### Costi
 
-`layoutAnnotations` chiede `rangeRects` per ogni segno (`caretRect` per un
-inserimento), quindi il suo costo cresce con il numero dei segni e con la
-dimensione del documento (vedi [Costi](/it/docs/integration-geometry#costi)).
-Poi confronta ogni etichetta con le etichette precedenti della sua pagina, e
-colloca le bandierine di ogni margine. Il disegno costa qualche chiamata al
-canvas per primitiva. Per un elenco lungo su un capitolo lungo, conserva le
-forme finché non avviene uno dei cambiamenti qui sopra, e disponi i segni
-delle pagine visibili quando l’elenco arriva alle centinaia.
+`layoutAnnotations` invoca `rangeRects` per ogni segno (`caretRect` per gli inserimenti), quindi il tempo di calcolo cresce linearmente con il numero di annotazioni e la dimensione del documento (vedi [Costi](/it/docs/integration-geometry#costi)). In seguito controlla eventuali collisioni tra cartigli sulla stessa riga e impila le bandierine nei margini. Il disegno vero e proprio richiede poche chiamate al canvas per primitiva. Su capitoli molto estesi con centinaia di annotazioni, memorizza le forme calcolate finché non cambia il documento o la lista e valuta di filtrare per le sole pagine visibili tramite l’opzione `pages`.
 
 ## Nel Ricettario
 

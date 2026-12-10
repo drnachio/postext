@@ -69,12 +69,13 @@ interface LabelProps {
   color?: ColorKey | "dark" | "mid" | "light" | "faint" | "stroke";
   size?: number;
   bold?: boolean;
+  mono?: boolean;
   anchor?: "start" | "middle" | "end";
   className?: string;
   children: ReactNode;
 }
 
-export function Label({ x, y, color = "dark", size = 10, bold, anchor = "start", className, children }: LabelProps) {
+export function Label({ x, y, color = "dark", size = 10, bold, mono, anchor = "start", className, children }: LabelProps) {
   const fill =
     color === "dark" ? "var(--svg-dark-text)" :
     color === "mid" ? "var(--svg-mid-text)" :
@@ -87,7 +88,8 @@ export function Label({ x, y, color = "dark", size = 10, bold, anchor = "start",
       x={x}
       y={y}
       fontSize={size}
-      fontWeight={bold ? "bold" : "normal"}
+      fontWeight={bold ? 700 : 400}
+      fontFamily={mono ? "var(--font-mono), ui-monospace, SFMono-Regular, monospace" : undefined}
       textAnchor={anchor}
       fill={fill}
       className={className}

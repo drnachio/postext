@@ -3,23 +3,27 @@
 export const metadata = {
   title: '模板页',
   sidebarTitle: '模板页',
-  description: '怎样用Markdown写模板页：以四个冒号开头的页面块指明所用的模板；框和slot属性把内容分到模板的各个框；重复的槽位与模块；内容与模板对不上或盖住另一个框时会给出警告',
+  description: '如何在 Markdown 中编写模板页：用四冒号页面块指定模板、用框和槽位分配内容、使用重复卡片网格与模块，以及处理版面溢出与遮挡警告',
   lang: 'zh',
   lastUpdated: '2026-10-21',
   readingTime: '28分钟',
   order: 39,
-  plainSummary: "有些页面不是一栏连续的正文，而是由一组框拼成，比如课本里的一页：顶上一条标题色带，下面一段课文，再加三个配有照片的彩色方框。Postext把这样的页面叫作模板页。页面的样子由配置中的模板决定，Markdown只说明哪段文字放进哪个框。本页介绍这种Markdown的写法：页面块、框、槽位名、在网格中重复排列的卡片，以及作为模块叠放的块。本页还列出文字与模板对不上时Postext给出的警告。",
+  plainSummary: "并非所有页面都是从头排到尾的单栏正文，像教材、杂志或画册的版面上，往往组合了标题色带、正文栏、彩色知识框和配图。Postext 把这种版面叫作模板页。你只需在配置中定义一次各框的位置、尺寸和样式，再在 Markdown 里按名称把每段内容填入对应的框即可。本页详细讲解模板页的 Markdown 写法，包括页面块、槽位、重复卡片网格和可叠放模块，并说明文字变长、溢出或跨页时版面如何自动调整以及 Postext 会给出哪些警告。",
 };
 
 # 模板页
 
-**模板决定页面的形式；Markdown提供内容，并说明每一部分进哪个框。**
+**模板决定版面的结构与样式，Markdown 负责提供内容并指明每段文字归属哪个框**。
 
-模板页是按模板排出的页面。模板里有命名的框（标题色带、一段课文、一个配有照片的方框）、一起移动的组和装饰，全部定义在配置的`pageTemplates`下。在Markdown里，这一页写成一个页面块，写明所用的模板，并按名称把内容分到各个框。Markdown里从不写位置和尺寸，配置里也从不写正文文字，所以译本就是同一个模板配上另一种语言的文字。
+模板页是按配置中 `pageTemplates` 模板排出的页面。模板里预先规划好各种命名框（如标题色带、正文栏、带配图的知识框）、随内容联动调整位置的组，以及整页的装饰元素；而在 Markdown 中，你只需要开启一个页面块、指定模板名称，再通过槽位名称把对应内容送进各个框。
 
-本页讲的是Markdown，以及页面如何据此排出。模板本身（框、尺寸、样式和装饰）见[配置 › 模板页](/zh/docs/configuration-composed-pages)。没有模板页的文档，排版结果与以前完全相同。
+正因为 Markdown 中不出现任何坐标或尺寸，配置里也不存放正文文字，同一套版面模板无需改动，就能直接套用到不同语言版本或地区版本中。
+
+本页重点介绍模板页的 Markdown 语法与排版机制。关于模板本身的设计（框、尺寸、样式与装饰），请参见[配置 › 模板页](/zh/docs/configuration-composed-pages)。未使用模板页的文档，其排版方式与以往完全一致。
 
 <YouTubeVideo film="composedPages" />
+
+<Illustration name="ComposedPageAnatomy" data='{"title":"模板与Markdown如何组合成模板页","desc":"模板定义框与槽位，Markdown按槽位名称填入内容，Postext据此排成最终页面。","caption":"模板固定各框的几何结构，Markdown只需按槽位名称填入内容。","templateTitle":"1. 模板（配置）","templateSub":"pageTemplates","markdownTitle":"2. 内容（Markdown）","markdownSub":"::::page + :::frame","outputTitle":"3. 模板页成品","outputSub":"已解析的版面几何","slotHeader":"slot: 标题栏","slotMain":"flow（正文框）","slotCard":"slot: 卡片框","slotPhoto":"slot: 图片框","plus":"+","equals":"排成"}' />
 
 ## 页面块
 
@@ -31,7 +35,7 @@ Las personas utilizan :chip[recursos]{style="clave"} que se obtienen de la natur
 ::::
 ```
 
-模板页写成一个*页面块*：以一行**四个冒号**开头，后接`page`和它的属性，以单独一行**同样数目的冒号**结束。页面内部，三个冒号的容器（`:::frame`、`:::callout`、`:::figure`、`:::columns`、`:::paper`）照常开启和关闭，所以单独的`:::`关闭的是其中最内层的那个，不会关闭页面。用五个冒号开头的页面（`:::::page`）用五个冒号结束，这时页面里一行四个冒号只是普通文字。
+模板页写在一个*页面块*内：以一行**四个冒号**加上 `page` 和属性开头，并以单独一行**相同数目的冒号**结束。用四个冒号，是为了与内部的三冒号容器（`:::frame`、`:::callout`、`:::figure`、`:::columns`、`:::paper`）清晰区分开来——这样里面的单独一行 `:::` 只会关闭最内层的容器，而不会意外截断整页。如果你用五个冒号开启页面（`:::::page`），则同样用五个冒号结束，此时页面内部的四冒号行只会被当作普通文字。
 
 <table>
   <thead>
@@ -41,25 +45,25 @@ Las personas utilizan :chip[recursos]{style="clave"} que se obtienen de la natur
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>template="…"</code></td><td>必填。<code>pageTemplates</code>中某一项的id。</td></tr>
-    <tr><td><code>spread</code></td><td>这一页是跨页，由左右相对的两页组成（见<a href="#跨页">跨页</a>）。它必须与模板的<code>spread</code>一致；不一致时以模板为准，并给出<code>spreadMismatch</code>警告。</td></tr>
-    <tr><td><code>id="…"</code>、<code>#id</code></td><td>锚点：指向它的<code>:ref</code>印出模板页所在的页码。</td></tr>
-    <tr><td><code>palette="…"</code></td><td>本页调色板条目的颜色，写成以逗号分隔的<code>条目=#hex</code>对。例如某页的框要用这一课的主题色调，就写<code>palette="tint=#f6c3d0"</code>。框和装饰中所有与调色板关联的颜色都改用这些值，优先于模板的<code>palette</code>。自postext 1.42起。</td></tr>
-    <tr><td>标记，如<code>frontmatter</code></td><td>模板元素在<code>when</code>或<code>unless</code>中指名的属性：书名页上的<code>frontmatter</code>去掉模板在正文页上绘制的页码和色带。单独写出即算设有，带除<code>false</code>以外的任意值也算。见<a href="/zh/docs/configuration-composed-pages#页面标明时才绘制">页面标明时才绘制</a>。自postext 1.50起。</td></tr>
-    <tr><td>其他任何属性</td><td>模板以<code>&#123;attr.name&#125;</code>读取的值，例如逐页选择的背景图：页面上写<code>fondo="banda-retos"</code>，装饰中写<code>resourceId: "&#123;attr.fondo&#125;"</code>。</td></tr>
+    <tr><td><code>template="…"</code></td><td>必填。<code>pageTemplates</code> 中某一项模板的 id。</td></tr>
+    <tr><td><code>spread</code></td><td>将此页标记为左右对开的跨页（详见<a href="#跨页">跨页</a>）。该标记必须与模板的 <code>spread</code> 设置保持一致；若冲突，则以模板为准并触发 <code>spreadMismatch</code> 警告。</td></tr>
+    <tr><td><code>id="…"</code>、<code>#id</code></td><td>为页面设置锚点，指向它的 <code>:ref</code> 交叉引用会输出该模板页所在的页码。</td></tr>
+    <tr><td><code>palette="…"</code></td><td>覆盖当前页的调色板条目，写成逗号分隔的 <code>条目=#hex</code> 键值对。例如写 <code>palette="tint=#f6c3d0"</code>，即可让本单元导言页的所有框换上主题色。框和装饰中所有关联调色板的颜色都会同步更新，优先于模板自身的 <code>palette</code>。自 postext 1.42 起支持。</td></tr>
+    <tr><td>标记，如 <code>frontmatter</code></td><td>用于切换模板中受 <code>when</code> 或 <code>unless</code> 控制的元素：例如在扉页加上 <code>frontmatter</code>，即可隐藏正文页上绘制的页码与装饰色带。仅写属性名或赋予除 <code>false</code> 之外的任意值均视为启用。详见<a href="/zh/docs/configuration-composed-pages#页面标明时才绘制">页面标明时才绘制</a>。自 postext 1.50 起支持。</td></tr>
+    <tr><td>其他任意属性</td><td>传入供模板通过 <code>&#123;attr.name&#125;</code> 读取的自定义值。例如逐页更换背景图时，可在页面块写 <code>fondo="banda-retos"</code>，在装饰配置中写 <code>resourceId: "&#123;attr.fondo&#125;"</code>。</td></tr>
   </tbody>
 </table>
 
-模板页总是从新的一页（或跨页）开始，结束行之后的文字从下一页开始。
+模板页总是另起新页（或新跨页），结束行之后的正文内容则从下一页开始排布。
 
-三个冒号的`:::page{split=…}`是漫画页（见[漫画](/zh/docs/comics)），仍是这个含义。只用三个冒号、却带`template=`的`:::page`仍按漫画页读取，同时`pageFenceLength`警告会提示模板页需要四个冒号。
+三冒号的 `:::page{split=…}` 语法仍专用于漫画页（见[漫画](/zh/docs/comics)）。如果在三冒号的 `:::page` 上写了 `template=`，Postext 仍会按漫画页解析，同时发出 `pageFenceLength` 警告，提醒你模板页需要四个冒号。
 
-缺少开始行或结束行时，解析器会自行恢复，不丢文字：
+万一漏写了开始行或结束行，解析器会温和地自动恢复，绝不丢失正文文字：
 
-- 没有结束的页面一直延续到章末，并在开始行报告为未闭合的容器；
-- 页面尚未结束时又遇到一行`::::page`，会先在那里结束前一页（以同样的方式报告）；
-- 结束行会关闭页面内仍未关闭的框或标注框，并逐一报告；
-- 冒号数目不同的结束行不会结束这一页：它留在文字中，一眼就能看到。
+- 未闭合的页面块会延续至本章末尾，并在起始行报出未闭合容器警告；
+- 若前一页尚未闭合就遇到新的 `::::page`，解析器会先在当前位置闭合前一页并同样报错；
+- 结束页面块时，内部尚未关闭的框或标注框会自动一并闭合，并逐一报告；
+- 冒号数目不匹配的结束行不会闭合当前页，它会留在正文中便于你一眼发现并修正。
 
 ## 框与槽位
 
@@ -71,39 +75,39 @@ Hasta hace pocos años, lo más normal era pagar con dinero en **efectivo**…
 :::
 ```
 
-**槽位**指明一段内容进哪个框：它与模板中某个框的名称对应。`:::frame{slot="…"}`把其中的全部内容送进那个框。框里可以写任何Markdown：段落、列表、标题、行内标签、`::resource`嵌入、`:ref`引用、脚注、`:::columns`和嵌套的标注框。`label`和`title`为框的页签或标题提供文字，与`:::callout`相同；框的外观来自模板给它指定的标注框样式，一段内容也可以指定自己的外观（见[框的外观](#框的外观)）。
+**槽位**（slot）负责把内容精准送进模板中同名的框。用 `:::frame{slot="…"}` 包裹起来的所有内容——段落、列表、标题、行内标签、`::resource` 资源嵌入、`:ref` 引用、脚注、`:::columns` 分栏以及嵌套的标注框——都会进入对应的框。与 `:::callout` 一样，`label` 和 `title` 会填入框的页签或标题；框的视觉样式由模板指定的标注框样式决定，不过单段内容也可以按需覆盖自己的配色外观（见[框的外观](#框的外观)）。
 
-单个块也可以自己写明槽位：
+如果某个框只需放入单个内容块，也可以不必套一层 `:::frame`，直接把 `slot` 写在该块上：
 
 <table>
   <thead>
     <tr>
-      <th style={{ width: '280px' }}>块</th>
+      <th style={{ width: '280px' }}>块类型</th>
       <th>写法</th>
     </tr>
   </thead>
   <tbody>
     <tr><td>标题</td><td><code>## Retos &#123;slot="retos-titulo"&#125;</code></td></tr>
-    <tr><td>资源嵌入</td><td><code>::resource&#123;id="dinero-pago" slot="dinero-fotos"&#125;</code>（两个属性的先后不限）</td></tr>
+    <tr><td>资源嵌入</td><td><code>::resource&#123;id="dinero-pago" slot="dinero-fotos"&#125;</code>（属性顺序不限）</td></tr>
     <tr><td>代码清单</td><td><code>&#96;&#96;&#96;js &#123;slot="codigo"&#125;</code></td></tr>
-    <tr><td>标注框或其他任何容器</td><td><code>:::callout&#123;type="nota" slot="aside"&#125;</code>：整个框进入该槽位</td></tr>
-    <tr><td>插图</td><td><code>:::figure&#123;resource="mapa" slot="mapa"&#125;</code>（见下文）</td></tr>
+    <tr><td>标注框或其他容器</td><td><code>:::callout&#123;type="nota" slot="aside"&#125;</code>（整个容器直接进入该槽位）</td></tr>
+    <tr><td>插图</td><td><code>:::figure&#123;resource="mapa" slot="mapa"&#125;</code>（详见下文）</td></tr>
   </tbody>
 </table>
 
-内容按以下规则分配：
+Postext 按以下规则将页面块内的内容分发到各个框中：
 
-- 槽位相同的几段内容按Markdown中的顺序合在一起；重复的网格除外，在那里每段内容各是一张卡片（见[重复的槽位](#重复的槽位)）。
-- 没有槽位的内容进入模板的**流文框**（标为`flow`的框）。
-- 没有槽位的标题，如果模板里有接收其级别的框（`takes: "h1"`），就先进入那个框；所以课本里一课的标题只需在页首写`# 标题`。
-- 没有槽位的`:::toc`交给设置了`takes: "toc"`的框，前提是模板里有这样的框（见下文“目录排在框里”）。
-- 如果内容写的槽位在模板里没有，它会进入流文框，并给出报告（`slotUnknown`）。
+- 指向同一槽位的多段内容，会按 Markdown 中的书写顺序依次拼接；唯一例外是重复网格，在网格中每段内容会各自生成一张卡片（见[重复的槽位](#重复的槽位)）。
+- 未指定槽位的内容，统一进入模板的**流文框**（即标记了 `flow` 的框）。
+- 未指定槽位的标题，若模板中存在通过 `takes` 接管该级别的框（例如 `takes: "h1"`），会优先送入该框；这样教材每一课的开篇只需在页首写一行 `# 标题` 即可。
+- 未指定槽位的 `:::toc`，若模板中设有 `takes: "toc"` 的框，会自动交由该框排版（见下文“目录排在框里”）。
+- 如果指定了一个模板里不存在的槽位名，内容会回退到流文框，同时触发 `slotUnknown` 警告。
 
-写在模板页之外的`slot`照样会读取，但不起作用。
+写在模板页之外的 `slot` 属性虽会被正常解析，但不会产生实际效果。
 
 ### 重复的槽位
 
-模板把一张卡片画一次，再按页面的需要在网格中排出任意多次（带`repeat`的组，见[配置 › 重复一组框的网格](/zh/docs/configuration-composed-pages#重复一组框的网格)）时，每个指明卡片主槽位的`:::frame`就是一张卡片，按书写顺序排列：
+当模板只定义了一套卡片样板，并希望根据页面实际条目数在网格中自动重复排出多张卡片时（即配置了 `repeat` 的组，见[配置 › 重复一组框的网格](/zh/docs/configuration-composed-pages#重复一组框的网格)），页面里每个指向卡片主槽位的 `:::frame` 都会按书写顺序生成一张卡片：
 
 ```md
 ::::page{template="fotos"}
@@ -127,16 +131,16 @@ Hasta hace pocos años, lo más normal era pagar con dinero en **efectivo**…
 ::::
 ```
 
-- **卡片的成员。** 在卡片这段内容里，指明这组框中另一个框（这里是`pie`，即题注小签）的块或`:::frame`，进入同一张卡片的那个框。其余内容进入卡片的主框。
-- **一个块，一张卡片。** 单独写、不在任何容器里的`::resource{id="…" slot="foto"}`也是一张卡片。
-- **名称。** 卡片从1开始编号：第二张卡片的框是`foto[2]`和`pie[2]`，警告、重排记录和沙盒里都用这些名称。
-- **数量。** 页面上有几段内容，就有几张卡片。有五种动物的西班牙语版和有四种的英语版用同一个模板。设了`repeat.max`的网格最多容纳这么多张；每多出一段就给出`repeatOverflow`，这段内容进入流文框。
+- **卡片内部成员**：在卡片容器内部，任何指向同一卡片组中其他槽位（例如上例中的 `pie` 题注小签）的块或嵌套 `:::frame`，都会填入当前这张卡片对应的框；其余内容则进入卡片的主框。
+- **单块简写**：直接写在容器外、单独一行且指定了主槽位的 `::resource{id="…" slot="foto"}`，同样会独立生成一张卡片。
+- **自动编号名称**：卡片从 1 开始顺序编号。第二张卡片的框名分别为 `foto[2]` 和 `pie[2]`，在警告信息、重排记录和沙盒中都会使用这一名称。
+- **灵活适应数量**：页面上写了多少段，网格就排多少张卡片——即便西班牙语版有五种动物而英语版只有四种，也能共用同一个模板。若模板通过 `repeat.max` 限定了最大张数，超出的部分会触发 `repeatOverflow` 警告并落入流文框。
 
-这组框中的某个框，只有在本页没有任何卡片填它时，才报告为`slotEmpty`。重复的框从不接收标题，也从不是流文框。
+只有当整页没有任何一张卡片填充该组中的某个槽位时，才会报告 `slotEmpty` 警告。重复网格中的框既不接收未指定槽位的标题，也不能充当流文框。
 
 ### 框的外观
 
-一段内容可以采用一种有名称的外观：一组颜色，由配置在`frameLooks`中定义（见[配置 › 框的外观](/zh/docs/configuration-composed-pages#框的外观)）。Markdown指明用哪种外观，配置说明这种外观是什么样子。在网格中，这样每张卡片可以有自己的颜色，而所有卡片仍用同一个模板和同一种样式：
+每一段放入框中的内容，都可以套用配置里 `frameLooks` 定义的命名配色方案（见[配置 › 框的外观](/zh/docs/configuration-composed-pages#框的外观)）。Markdown 只负责点明外观 id，具体配色细节仍完全由配置掌控。在卡片网格中，这意味着所有卡片可以共享同一个模板和基础样式，同时每张卡片又各具色调：
 
 ```md
 ::::page{template="fotos"}
@@ -160,13 +164,13 @@ Hasta hace pocos años, lo más normal era pagar con dinero en **efectivo**…
 ::::
 ```
 
-- **写在哪里。** `look`写在任何`:::frame{slot="…"}`的开始行上。卡片的主内容（这里是第二张照片的框）和嵌在其中的成员（每个题注小签）各自指定自己的外观。
-- **改变什么。** 外观叠加在框的样式和模板自身的颜色之上，只作用于这一段内容：其他卡片保持各自的颜色。接续到另一个框里的文字（串接框、追加页）仍保持这种外观。
-- **未知的id。** `frameLooks`中没有的id会在该属性处给出`lookUnknown`，并附上最接近的id，框保持原来的颜色。
+- **写法位置**：将 `look` 写在任意 `:::frame{slot="…"}` 的起始行上。卡片主框（如上例第二张照片框）及其内部嵌套的成员框（如各个题注小签）可以各自独立指定外观。
+- **作用范围**：`look` 只会覆盖该框基础样式与模板自带的颜色，仅对当前这段内容生效，不影响相邻卡片。如果框内文字后续流转到串接框或追加页，该外观也会一并延续过去。
+- **未知的 id**：如果写了 `frameLooks` 中不存在的 id，该属性处会给出 `lookUnknown` 警告（附带最相近的 id 建议），框则保持原有的默认配色。
 
 ### 页面中的模块
 
-带模块组（`modules: true`，见[配置 › 模块](/zh/docs/configuration-composed-pages#模块)）的页面模板，从`:::module`容器中取得它的各块，按书写顺序上下叠放。块由模块的模板画出，容器里放的是它的文字：
+如果页面模板包含一个模块组（`modules: true`，见[配置 › 模块](/zh/docs/configuration-composed-pages#模块)），你就可以在页面块中使用 `:::module` 容器。每个模块模板自带一套独立完整的视觉组件，Markdown 只需按页面所需的顺序将它们堆叠或排列起来：
 
 ```md
 ::::page{template="tema"}
@@ -193,15 +197,15 @@ Hasta hace pocos años, lo más normal era pagar con dinero en **efectivo**…
 ::::
 ```
 
-- `template`指定一个`role: 'module'`的模板。`name`可以不写：它给这个模块实例命名，于是它的框是`ramas.raiz`、`ramas.izq`。不写时，实例名是`<template>[n]`，即这个模块在本页同一模板的模块中的序号：`arbol[1].raiz`。本页已被占用的名称，或含有空格、`.`、`#`、`[`或`]`的名称，换成这个默认名称（`moduleNameRejected`）。
-- **槽位**：`:::module`里的槽位属于这个模块自己：`slot="raiz"`指向本模块的`raiz`框，所以一页上同一模板的两个模块，文字互不混淆。没有指明槽位的内容进入模块的流文框，标题进入模块中接收其级别（`takes`）的框；两者都没有时，进入页面的流文框。
-- **顺序。** 模块按Markdown的顺序叠放，所以另一页可以把同样的块换个顺序排，或者多放一棵树，而不需要新的模板。
-- **并排。** 模块组是行或网格，或者内部有自己的组（`within`）时，同样的块会并排：两个`:::module{template="aviso"}`后接四个`:::module{template="tarjeta"}`，排成一行两个方框，下面是2 × 2的卡片网格。Markdown仍然只说明有哪些模块、按什么顺序（见[配置 › 模块](/zh/docs/configuration-composed-pages#模块)）。 自 postext 1.51 起，组也可以位于行内，于是方框可以放在一列卡片旁边，行中的模块按 `grow` 和 `shrink` 分享行的空间。
-- 写在页面块之外的`:::module`是一个装着其内容的普通方框。模块里面再套模块是不支持的（`moduleNested`）。
+- **模板与命名**：`template` 必须指向一个配置了 `role: 'module'` 的模板。`name` 为可选属性，用来为当前模块实例指定易读的前缀（如 `ramas.raiz`、`ramas.izq`）。省略 `name` 时，Postext 会按该模块模板在本页出现的次序自动生成 `<template>[n]`（例如 `arbol[1].raiz`）。若名称与本页已有模块重复，或包含空格、`.`、`#`、`[`、`]`，系统会自动回退到默认名称并报出 `moduleNameRejected` 警告。
+- **独立的作用域槽位**：`:::module` 内部的槽位严格归属当前模块实例。`slot="raiz"` 只会填入本模块的 `raiz` 框，因此同一页上出现多个相同模块时彼此内容绝不会混淆。模块内未指定槽位的内容会进入模块的流文框，未指定槽位的标题则进入模块中声明了 `takes` 的框；若模块里都没有，则回退至页面的流文框。
+- **自由调整顺序**：模块完全按照 Markdown 中的书写顺序排布，另一页可以调换同样模块的顺序，或额外增加一棵树形图，而不必为此新建页面模板。
+- **横向排列与混合网格**：只要模板把模块组配置为行、网格或嵌套子组（`within`），完全相同的 Markdown 语法就能排出并排布局——比如先写两个 `:::module{template="aviso"}`，再写四个 `:::module{template="tarjeta"}`，页面就会在上方排出一行两个横幅提示，下方紧跟 2 × 2 卡片网格；而 Markdown 依旧只需说明包含哪些模块以及先后顺序（见[配置 › 模块](/zh/docs/configuration-composed-pages#模块)）。自 postext 1.51 起，组也可以放进横向行内，让提示框与一列卡片并排显示，行中的各个模块按 `grow` 和 `shrink` 分配水平空间。
+- **使用边界**：写在页面块之外的 `:::module` 会退化为普通方框容器。模块内部不允许再嵌套模块（会触发 `moduleNested` 警告）。
 
 ## 示例
 
-课本中的一页，有标题色带、一段带列表的课文，以及三个彩色方框，每个方框旁边配一张照片：
+下面是一页完整的教材版面，包含顶部的标题色带、一段带项目列表的正文，以及三个各自配有照片的彩色知识框：
 
 ```md
 ::::page{template="tema-cajas" fondo="banda-retos"}
@@ -235,27 +239,27 @@ Si necesitas o quieres comprar algo muy caro…
 ::::
 ```
 
-标题进入接收`h1`的框；小标题、段落和列表进入流文框；每个方框和每张照片进入各自槽位对应的框。加泰罗尼亚语版就是同样的这些行换上另一种语言的文字：模板、槽位和照片都不变。
+在这页中，一级标题 `#` 自动进入接收 `h1` 的框；二级小标题、段落和列表进入流文框；每个知识框和每张照片则按槽位精准就位。如果需要制作加泰罗尼亚语版本，只需替换这几行里的文字，模板、槽位名和图片资源全都不必改动。
 
 ## 页面如何排出
 
-模板页单独占一页（对设计元素的`pages`筛选而言，页面角色是`composed`）。模板按页面落在哪一侧来取，所以会套用它的`variants.recto`或`variants.verso`。然后逐个放置并填充各个框，用的是全书其余部分的排版设置：段落样式和标题样式、列表、行内标签、脚注标记，以及框自己的标注框样式。
+每个模板页都会独占一页（对设计元素的 `pages` 筛选条件而言，该页的页面角色为 `composed`）。排版时，Postext 会先根据页面落在奇数页还是偶数页来解析模板，套用对应的 `variants.recto` 或 `variants.verso` 变体，随后逐一放置并填充各个框。框内的文字沿用全书统一的排版规范，包括段落与标题样式、列表、行内标签、脚注标记，以及框自身的标注框样式。
 
 ### 放置框
 
-框放在它的网格单元格里，或者放在`placement`指定的位置（锚点、边和偏移，与设计元素相同）；两者都没有时，放在模板区域的左上角，宽度与区域相同。锚定到另一个框的框（`"to": "#dinero"`）在那个框之后放置，并随它移动：`below`把它挂在那个框下面，`right-of`放在旁边，`top-right`这样的角则把它钉在那个框外框的对应角上。
+框的定位方式有三种：优先放在它所属的网格单元格内；若设置了 `placement`，则按指定的锚点、对齐边和偏移量放置（与设计元素相同）；如果两者都未指定，则默认放置在模板区域左上角，宽度撑满整个区域。若一个框锚定到另一个框（如 `"to": "#dinero"`），Postext 会在目标框确定后再放置它，从而让它随目标框联动：`below` 挂在目标框正下方，`right-of` 紧贴右侧，`top-right` 等角点则精准钉在目标框外框对应的角上。
 
-框的高度可以是固定值（长度或百分比）、`fill`（一直到区域边缘），或默认的`auto`：取它所接收内容的高度，介于`minHeight`和`maxHeight`之间，且不超出区域底边。框比内容高时，内容的位置由`verticalAlign`决定（`top`、`middle`、`bottom`，或用`justify`把空间分到各块之间）。框的标注框样式按框的完整尺寸画出底色、边框、圆角、色条和图标；`:::frame`的`label`印在样式的页签里。
+框的高度可以设为固定值（长度或百分比）、`fill`（延伸至区域底边），或默认的 `auto`（根据接收到的内容自适应高度，受 `minHeight`、`maxHeight` 限制，且不超出区域底边）。当框高大于内容高度时，块在框内的纵向位置由 `verticalAlign` 控制（`top`、`middle`、`bottom`，或用 `justify` 将多余空间均匀分配到各块之间）。框的标注框样式会按框的完整尺寸绘制底色、边框、圆角、色条和图标，`:::frame` 上的 `label` 则印在样式的页签里。
 
 ### 流文框与标题
 
-没有写槽位的内容进入标为`flow`的框；某一级的第一个标题进入用`takes`接收这一级的框。一页中的各个框按其内容在Markdown中首次出现的顺序读取，每个框整体读完：屏幕阅读器、带标签的PDF和流式版式的输出，都会先读完页面开头的正文，再读方框，而不会在正文中间插进去。
+未指定槽位的内容都会汇入标记了 `flow` 的流文框；各级第一个未指定槽位的标题，则会进入通过 `takes` 接管该级别的框。无论模板中框的声明顺序或图层顺序如何，页面在所有输出格式中都严格按照**内容在 Markdown 中首次出现的顺序**来阅读，并且每个框会完整读完再进入下一个。这样一来，读屏软件、带标签的 PDF 和流式电子书都会先读完开篇正文，再依次读入侧边或下方的知识框，不会在正文读到一半时突然插入框内文字。
 
-排在框里的标题保留其级别或标题样式的设计（页签、色带、由设计排出的`{titleText}`），按框的宽度排出，和在页面的栏里一样，框会为设计留出空间；框里的文字缩小时，设计随之缩小，框旋转时，设计也随之旋转。见[标注框与框中的标题](/zh/docs/configuration-headings#标注框与框中的标题)。postext 1.36及以前，这样的标题不带设计。
+排在框里的标题会完整保留其级别或标题样式的设计（页签、色带、由设计排出的 `{titleText}`），按框的实际宽度自动适配，就像在普通正文栏里一样，框也会随之预留空间；如果框内文字缩小，标题设计也同比例缩小；框发生旋转时，标题设计随之旋转（见[标注框与框中的标题](/zh/docs/configuration-headings#标注框与框中的标题)）。在 postext 1.36 及更早版本中，框内标题是不带这些装饰设计的。
 
 ### 目录排在框里
 
-框可以排目录（自postext 1.42起）。给模板一个设置了`takes: "toc"`的框，并在页面块里写`:::toc`；也可以把它写在指定槽位的`:::frame`里：
+自 postext 1.42 起，框内也可以直接排目录。只需在模板里配置一个带 `takes: "toc"` 的框，然后在页面块里写上 `:::toc`（也可以放进指定了对应槽位的 `:::frame` 中）：
 
 ```md
 ::::page{template="contents"}
@@ -265,28 +269,30 @@ Si necesitas o quieres comprar algo muy caro…
 ::::
 ```
 
-框按目录自己的规则排各行，和正文里的目录一样。每一篇有自己的一行，由`toc.parts.design`绘制；条目保留自己的编号、点状前导符和页码标签，并链接到它所列的页面；框不会在条目之间加段间距。`keep`在框里同样有效：设置`overflow.continueIn: "next-page"`时，一个整框放得下的目录块会整块移到新增的页面，比框还高的目录块则在它的块首和`toc.groups.minEntriesAfterHead`个条目之后截断，新增的页面以重复的块首开头（`toc.groups.continuation`）。截断处的标记（`overflow.mark`）和新增页面开头的文字（`overflow.fromMark`），用法与其他框相同。
+目录在框内沿用与正文中相同的排版规则：各“篇”行由 `toc.parts.design` 绘制；每条目录保留各自的编号、点状前导符、页码标签以及跳转链接；框内也不会在条目之间额外增加段间距。
 
-列表上方的标题是普通标题，目录会把它列进去，除非它的标题样式写了`toc: false`，或标题带有`{toc="false"}`，与正文里的做法相同。页面的底色，即整张纸之下的一种颜色或一幅图，属于模板的装饰：它画在各框之下，并在目录新增的每一页上重复。篇与篇之间的分页（`toc.parts.breakBefore`）在能接续的框里起作用（`overflow.continueIn: "next-page"`，或带`next`的框）：即使内容全放得下，框也在除第一篇以外的每一篇之前截断，每一篇都从新增的一页或下一个框开始。不能接续的框会忽略这个分页。自postext 1.43起。
+分组控制属性 `keep` 在框内同样生效。若设置了 `overflow.continueIn: "next-page"`，整个框放得下的目录分组会完整移到追加页；而比单个框还高的分组，会在组首及 `toc.groups.minEntriesAfterHead` 个条目之后断开，并在追加页顶部用 `toc.groups.continuation` 重复组首。截断处的底端标记（`overflow.mark`）与追加页顶端的衔接文字（`overflow.fromMark`），用法与其他框完全一致。
+
+目录上方的标题仍是普通标题，除非其标题样式设了 `toc: false` 或标题本身带有 `{toc="false"}`，否则目录同样会收录它。整页的底色或背景图属于模板装饰，画在所有框之下，并在目录生成的每一张追加页上自动重复。自 postext 1.43 起，若框支持接续（`overflow.continueIn: "next-page"` 或带有 `next` 链），篇前分页（`toc.parts.breakBefore`）也会起作用：即使一页其实放得下全部目录，系统仍会在除第一篇之外的每一篇之前断开，让每篇从新的追加页或下一个框重新开始；不支持接续的框则会忽略该分页设置。
 
 ### 串接框
 
-`next`把一个框装不下的内容送到同一页的另一个框，那个框再送往下一个，就像排版软件里串接的文本框：
+通过 `next` 属性，你可以把一个框装不下的内容无缝接续到同一页的另一个框中，再由那个框送往下一个，就像专业排版软件里的串接文本框：
 
 ```json
 { "name": "columna-1", "flow": true, "next": "columna-2", "height": { "value": 120, "unit": "mm" } },
 { "name": "columna-2", "placement": { "anchor": { "to": "#columna-1", "edge": "right-of" } } }
 ```
 
-文字在两行之间断开，在下一个框中接着排，按那个框的宽度重新断行，不丢也不重复。`overflow.continueIn: "#frame"`的意思相同。
+文字会在两行之间自然断开，在下一个框中按新框的宽度重新断行接排，绝不丢失也不重复任何内容。配置 `overflow.continueIn: "#frame"` 具有完全相同的效果。
 
-框的断开方式与正文相同。标题绝不排在片段的末尾：它跟着它引出的那几行走。在列表的项与项之间断开时，两边各至少留两项（`bodyText.avoidOrphansInLists`或`bodyText.avoidWidowsInLists`关闭时为一项）；在`bodyText.shortListSplit: 'avoid'`下，不超过`bodyText.shortListMaxItems`项的列表不在项与项之间断开。没有哪个断点满足这些条件时，片段在标题或列表之前结束，或者在列表的某一项中间结束。要在这一页之后追加的页上接着排，见[文字接续时](#文字接续时)。
+串接框遵循与正文流相同的断行与避孤寡规则：标题绝不会孤零零地留在框底，它会跟着所引导的开篇几行一起走；列表在项与项之间断开时，前后至少各保留两项（若关闭 `bodyText.avoidOrphansInLists` 或 `bodyText.avoidWidowsInLists` 则至少一项）；在 `bodyText.shortListSplit: 'avoid'` 下，不超过 `bodyText.shortListMaxItems` 项的短列表不会被拆开。如果找不到满足条件的断点，文本会在标题或列表之前截断，或在列表项内部断开。若希望把溢出内容延续到后续新增页面，请参见[文字接续时](#文字接续时)。
 
 ### 推开文字的框
 
-设了`exclude: "push"`的框不让其他框的文字进入自己的矩形：其他框中碰到它的行，在矩形遮住的那一侧缩短，就像正文中文字绕排图片一样。锚定在方框一角并标为`push`的照片，会让方框的文字从它旁边排过。如果方框要为图片留出一条固定的空栏，可以改用`padding`。
+为框设置 `exclude: "push"`，就能阻止其他框的文字进入它的矩形范围——与正文中文字绕排图片类似，碰到它的行会在重叠侧自动缩短。比如把一张标了 `push` 的照片锚定在知识框一角，框内的正文就会顺滑地避开照片排布。如果你希望知识框始终留出一整条空白栏给配图，则更适合直接在框上设置 `padding`。
 
-再加上`"wrap": "contour"`，框就按其中图片的形状推开文字，而不是按它的矩形：抠图插画的Alpha通道，或资源`contour`中的多边形。另一个框的每一行，按形状在它旁边的宽度缩短，所以方框的文字会沿着压在上面的图画的轮廓排，不必逐行手工换行或缩进。推开文字的框里的题注和其他文字仍按各自的外框推开，旋转的框按它的外框推开，形状未知的图片也按它的外框推开，并给出`textWrap`警告（原因为`noContour`）。形状、阈值和间距见[文档格式 › 沿轮廓绕排](/zh/docs/document-format-resources#沿轮廓绕排)。
+在此基础上加上 `"wrap": "contour"`，框就会沿其中图片的实际轮廓（抠图插画的 Alpha 通道，或资源 `contour` 中定义的多边形）而非矩形外框推开文字。相邻框的每一行都会自动贴合图形轮廓调整宽度，无需手工插入换行或缩进。推开文字的框内部的题注或其他文字仍按自身外框推开；旋转过的框以及尚未定义轮廓的图片也会回退到按外框推开，后者还会给出原因为 `noContour` 的 `textWrap` 警告。轮廓形状、阈值与间距设置见[文档格式 › 沿轮廓绕排](/zh/docs/document-format-resources#沿轮廓绕排)。
 
 ```json
 { "name": "drawing", "exclude": "push", "wrap": "contour", "layer": 2,
@@ -295,28 +301,30 @@ Si necesitas o quieres comprar algo muy caro…
 
 ### 装饰、书眉与层
 
-模板的装饰（`decoration`：图片、线条、方框和短文字）在各框的外框确定之后才排放，所以元素可以锚定到某个框（`"to": "#gasto"`）并跟着它走，[连接线](/zh/docs/configuration-composed-pages#连接线)也可以用一条线连起两个框，不管它们的文字把它们推到哪里，线都连在框上。装饰中的文字读取本页自己的属性：页面块上的`fondo="banda-retos"`给出`{attr.fondo}`，例如用`"resourceId": "{attr.fondo}"`逐页选择背景图。书眉和页脚也读取这些属性。模板的`header`或`footer`取代所在章节的设置，`false`把它隐藏，两者都没设时印出所在章节的书眉和页脚。在从右到左或竖排的页面上，框随镜像或旋转后的行文方向排布，装饰则留在纸面上：用起始边或结束边定位的元素（`top-start`，见[元素定位](/zh/docs/configuration-headers-footers#元素定位)）在每个版本里都会留在它的框旁边。
+模板的装饰元素（`decoration`：图片、线条、方框与短文字）会在所有框的最终尺寸与位置确定之后才放置。因此装饰元素可以直接锚定到某个框（`"to": "#gasto"`）并随其移动；[连接线](/zh/docs/configuration-composed-pages#连接线)也能牢牢连住两个框，无论文字增长把它们推到了页面何处。
 
-各框按`layer`的顺序绘制：装饰在第0层，框默认在第1层，层号高的画在层号低的上面，负数层画在装饰下面。`rotate`让框连同其内容绕框的中心旋转任意角度，在画布、PDF、HTML阅读器和固定版式EPUB中都是如此。
+装饰文字与书眉页脚都能读取页面块传入的自定义属性：例如在页面块写 `fondo="banda-retos"`，配置即可通过 `{attr.fondo}` 取值，非常适合用 `"resourceId": "{attr.fondo}"` 为每页指定不同的背景图。模板自身的 `header` 或 `footer` 会覆盖所在章节的设置，设为 `false` 则隐藏，两者都不设时则沿用章节原有的书眉页脚。在从右到左排版或竖排的书籍中，框会跟随镜像或旋转后的行文坐标系排布，而装饰元素仍留在物理纸面坐标系上；借助 `top-start` 等逻辑边定位（见[元素定位](/zh/docs/configuration-headers-footers#元素定位)），元素就能在各种语言版本中始终稳稳守在对应的框旁。
+
+绘制先后由 `layer` 控制：装饰默认位于第 0 层，框默认位于第 1 层；层号越高的越画在上方，负数层则会垫在装饰下面。设置 `rotate` 可让框连同其中内容绕框心旋转任意角度，在画布、PDF、HTML 阅读器和固定版式 EPUB 中均能一致呈现。
 
 ### 放不下的内容
 
-框的内容比框高、既没有可以接续的下一个框、也没有可以接续的页（`overflow.continueIn`）时，全部内容仍保留在文档中，但只显示放得下的部分：其余部分在分页输出中于框底被裁掉，警告[`frameOverflow`](#frameoverflow)会说明裁掉了多少。没有任何框接收的内容（没有流文框，或这一侧缺少某个框）排进正文，放在模板页之后的那一页。
+如果一个框里的内容超出了它的高度，且既没有可接续的 `next` 框，也没有设置跨页接续规则（`overflow.continueIn`），那么完整内容仍会保留在文档模型中，但在分页输出里只显示放得下的部分——多余部分会在框底裁切，并触发 [`frameOverflow`](#frameoverflow) 警告以指明超出的具体高度。至于没有任何框接管的内容（例如模板没有设置流文框，或某一侧的变体省略了某个框），则会顺延排进正文，落在模板页之后的那一页上。
 
 ## 印刷之外：HTML、EPUB与带标签的PDF
 
-所有输出都按Markdown的顺序读模板页，而不是按模板列出框的顺序，也不是按图层绘制的顺序。
+无论模板中框的列表顺序或图层叠加顺序如何，所有非印刷输出格式一律按 **Markdown 中的书写顺序**来读取模板页。
 
-- **流式EPUB**：整页变成一个节（`<section class="pt-composed pt-composed-tema-cajas">`），节的开头是该页的分页标记。每个框是节里的一个块（`<div class="pt-frame pt-frame-dinero">`），放在其内容在Markdown中首次出现的位置；一个框和它的`next`链接续的各框合成一个块，内容接续到追加页上的框也是如此：各个片段拼接起来，在两页之间断开的段落仍是一个段落，追加页的分页标记就放在这个段落里、那一页文字开始的地方。用标注框样式绘制的框保留该样式的方框：底色、边框、内边距、正文文字，`label`作为方框的标题。没有样式的框就是普通的块。装饰（背景图、卡片、设计文字）属于印刷页面，不予输出。
-- **插图的标注**：HTML阅读器和固定版式EPUB把每个画出的标注作为文字写在图片之后，按书写顺序排列（`<div class="pt-figure-label">`，用CSS矩阵旋转），所以读屏软件先读图片的替代文字，再读标注的文字。EPUB中的图片不含这些文字。流式版式的书把其中的简单标注画在图片上，作为叠在图片之上的一个SVG（`pt-label-layer`，采用图片自身的坐标，文字随图片缩放；自postext 1.40起）：粗体或斜体的文字，带所属样式的光晕和底板，并按`rotate`旋转。竖排标注，以及含公式、行内标签或标记的标注，不画进SVG。从右向左书籍中的标注按它们在纸面上的样子来画（自postext 1.42起）：每个词都在印刷版量出的x位置，从右向左文字的词则单独成为一段从右向左的文字，锚定在它的右边缘，浏览器因此能连接它的字母。所有标注都列在图片之后、插图之内：这是一个视觉上隐藏的列表（`pt-figure-labels pt-hidden`），读屏软件只读一遍。没有画出的标注（其锚点不存在）则跟在图片的替代文字之后，如`欧洲地图（马德里）`；中文和日文标注用`（…、…）`，阿拉伯文标注用阿拉伯逗号（،）。
-- **HTML阅读器与固定版式EPUB**：两者都按印刷效果显示套用了模板的页面：每个框在自己的方框里，按`rotate`旋转，内容放不下时裁掉多出的部分，画在较低图层的框之上，装饰位于第0层。标记按阅读顺序列出各框，并用`z-index`按图层顺序绘制，所以辅助技术沿Markdown的顺序朗读，页面外观仍与印刷一致。装饰性图片对辅助技术隐藏（`alt=""`）。装饰所用的字体也在沙盒嵌入EPUB的字体之列；固定版式EPUB缺少其中某个字体时，会给出`missingFont`警告。
-- **带标签的PDF**：结构树按同样的顺序读各框。每个框（或一条框链）是一个`Div`，包含其标题、段落和列表，接续到追加页上的框，各个片段也同属这一个`Div`（在两页之间断开的段落是一个`P`，接续标记是版面工件）；其中每张图片是一个`Figure`，后面跟着一个`Div`，按书写顺序为每个画出的标注放一个`P`。标注的光晕和底板是版面工件（artifact），所以标注的文字只读一遍；装饰同样是版面工件。
+- **流式 EPUB**：整张模板页会输出为一个 `<section class="pt-composed pt-composed-tema-cajas">`，并在节首附上该页的分页标记。每个框渲染为一个 `<div class="pt-frame pt-frame-dinero">`，放在其内容在 Markdown 中首次出现的位置。通过 `next` 串接的框以及延续到追加页的框会合并成同一块——即使一个段落在两页间断开，在流式 EPUB 中仍是一个完整段落，分页标记则精准嵌在下一页文字开始之处。带有标注框样式的框会保留底色、边框、内边距与正文排版，并将 `label` 作为框标题；无样式框则输出为普通块。仅用于印刷的装饰元素（背景图、装饰卡片、设计文字）不会输出。
+- **插图的标注**：在 HTML 阅读器和固定版式 EPUB 中，每个画出的标注都会作为文字按源码顺序紧跟在图片之后（`<div class="pt-figure-label">`，并通过 CSS 矩阵还原旋转），因此读屏软件会先读图片的替代文字，再逐一朗读标注文字；EPUB 携带的图片文件本身并不把这些文字烧录进去。自 postext 1.40 起，流式 EPUB 会把简单标注绘制成叠在图片上方的 SVG 图层（`pt-label-layer`），采用图片自身坐标使文字随图缩放，并保留粗体、斜体、文字光晕、底板及 `rotate` 旋转（竖排标注或含公式、行内标签、标记的标注除外）。自 postext 1.42 起，从右向左书籍中的标注会定位在印刷版实测的 x 坐标处，RTL 词组锚定于自身右边缘以确保浏览器正确连写字母。所有标注还会统一放在图片之后一个视觉隐藏的列表（`pt-figure-labels pt-hidden`）中，确保读屏软件只朗读一遍。未画出的标注（如锚点缺失）会附在图片替代文字末尾，例如 `欧洲地图（马德里）`，中日文使用 `（…、…）`，阿拉伯文使用阿拉伯逗号 `،`。
+- **HTML 阅读器与固定版式 EPUB**：两者都忠实还原印刷版的视觉效果——各框精准落位、按 `rotate` 旋转、溢出裁切、按层号叠加，装饰置于第 0 层。HTML 在 DOM 中按阅读顺序排列各框，同时用 `z-index` 还原图层前后关系，既保证辅助技术顺畅朗读，又不破坏版面视觉。装饰性图片带有 `alt=""` 以便对读屏软件保持静默。装饰用到的字体也会由沙盒一并嵌入 EPUB；若固定版式 EPUB 缺少其中某个字体，系统会给出 `missingFont` 警告。
+- **带标签的 PDF**：结构树同样遵循 Markdown 阅读顺序。每个框（或一条跨页串接的框链）对应一个 `Div`，内含其标题、段落与列表（跨页断开的段落仍是一个 `P`，接续标记则标为版面工件 artifact）。框内的每张图片对应一个 `Figure`，后接一个 `Div`，按书写顺序为每个画出的标注放入一个 `P`。标注的光晕、底板以及整页装饰都标记为版面工件，避免读屏软件重复朗读。
 
-在代码中，插图的标注位于其块的`resourceBlock.labels`：文字、锚点或坐标点、样式和源码范围，另有`layout`（画出的标注的各行、方框、旋转和样式）和`rect`（标注画在哪里，`sourceAt`据此作答）。`composedReadingOrder(composedPaintOrder(page))`按阅读顺序给出一页的装饰和各框。
+在代码层面，插图的标注存储在块的 `resourceBlock.labels` 中，包含文字、锚点或坐标、样式和源码范围，并附带 `layout`（行、框、旋转角度与样式）以及 `rect`（实际绘制位置，供 `sourceAt` 查询）。调用 `composedReadingOrder(composedPaintOrder(page))` 即可按阅读顺序取得一页上的装饰与各框。
 
 ## 警告
 
-这些检查在任何排版之前读取Markdown和配置，所以在你输入时就会出现在检查面板中，也会出现在`postext check`和文档的`contentWarnings`中，每条都带有所涉内容的源码范围（见[配置 › 文档中的警告](/zh/docs/configuration-programmatic-usage#文档中的警告)）。
+以下检查会在排版运行前直接校验 Markdown 与配置，因此你在编辑时就能在检查面板、`postext check` 以及文档的 `contentWarnings` 中看到提示，每条警告都会精准定位到源码范围（见[配置 › 文档中的警告](/zh/docs/configuration-programmatic-usage#文档中的警告)）。
 
 <table>
   <thead>
@@ -329,129 +337,135 @@ Si necesitas o quieres comprar algo muy caro…
   <tbody>
     <tr>
       <td><code>templateUnknown</code></td>
-      <td>页面块指定的模板在<code>pageTemplates</code>中没有对应的项，或者根本没有指定模板。它的槽位不做检查。</td>
-      <td>改正id，或者把这个模板加入配置。</td>
+      <td>页面块没有指定模板，或者指定的 id 在 <code>pageTemplates</code> 中找不到。此时页面内的槽位不做检查。</td>
+      <td>修正模板 id，或在配置中补充该模板。</td>
     </tr>
     <tr>
       <td><code>slotUnknown</code></td>
-      <td>某个<code>slot="…"</code>指定的名称不是该页模板中的任何框（通过<code>extends</code>继承的框和<code>variants</code>页面中的框都算在内）。这段内容进入流文框，警告中写明是哪个框（<code>frame</code>）。</td>
-      <td>改正槽位名，或者在模板中加一个同名的框。</td>
+      <td>某个 <code>slot="…"</code> 指定的名称不匹配该页模板中的任何框（含通过 <code>extends</code> 继承或由 <code>variants</code> 定义的框）。内容会回退到警告中 <code>frame</code> 指明的流文框。</td>
+      <td>修正槽位名称，或在模板中新增同名框。</td>
     </tr>
     <tr>
       <td><code>slotEmpty</code></td>
-      <td>模板中的某个框在这一页上什么也没收到：没有槽位指向它，它不接收标题；如果它是流文框，也没有剩下无槽位的内容。只接收另一个框接续过来的内容（<code>next</code>）的框不报告。前面某页的文章跳转过来的框（<code>overflow.continueIn: 'page:&lt;id&gt;'</code>）也不报告。<code>postext check</code>把它列为提示。</td>
-      <td>为它写上带其槽位的内容，或者在模板中把这个框标为<code>optional: true</code>。</td>
+      <td>模板中的某个框在本页未收到任何内容：没有槽位指向它、不接收标题，且（作为流文框时）也没有剩余的无槽位内容。仅靠 <code>next</code> 串接或跨页跳转（<code>overflow.continueIn: 'page:&lt;id&gt;'</code>）填充的框不会报错。<code>postext check</code> 将其归为提示级别。</td>
+      <td>补充指向该槽位的内容，或在模板中将该框标为 <code>optional: true</code>。</td>
     </tr>
     <tr>
       <td><code>pageFenceLength</code></td>
-      <td>只有三个冒号的<code>:::page</code>带有<code>template=</code>。它仍像以前一样按漫画页读取。</td>
-      <td>用四个冒号开启页面，写成<code>::::page&#123;template="…"&#125;</code>，并用<code>::::</code>结束。</td>
+      <td>三冒号的 <code>:::page</code> 上写了 <code>template=</code>，Postext 仍按漫画页解析它。</td>
+      <td>改用四个冒号开启（<code>::::page&#123;template="…"&#125;</code>）并以 <code>::::</code> 结束。</td>
     </tr>
     <tr>
       <td><code>spreadMismatch</code></td>
-      <td>开头一行的<code>spread</code>与模板的不一致。页面按模板的设定来排（见<a href="#spreadmismatch">spreadMismatch</a>）。</td>
-      <td>跨页模板就在开头一行写上<code>spread</code>，单页模板就去掉它。</td>
+      <td>页面块的 <code>spread</code> 标记与模板自身的 <code>spread</code> 设置不一致。排版时以模板为准（详见<a href="#spreadmismatch">spreadMismatch</a>）。</td>
+      <td>跨页模板请在页面块加上 <code>spread</code>，单页模板请去掉它。</td>
     </tr>
     <tr>
       <td><code>unclosedContainer</code></td>
-      <td>模板页、框或插图始终没有结束（见上文的恢复规则）。检查面板把模板页称为<code>::::page</code>。</td>
-      <td>补上结束行：模板页用与开始行同样数目的冒号，框或插图用<code>:::</code>。</td>
+      <td>模板页、框或插图缺少结束行（见上文的恢复规则）。检查面板会将模板页显示为 <code>::::page</code>。</td>
+      <td>补全对应的结束行：模板页使用相同数目的冒号，框或插图使用 <code>:::</code>。</td>
     </tr>
     <tr>
       <td><code>strayFence</code></td>
-      <td>单行指令（<code>:::toc</code>、<code>:::index</code>、<code>:::pagebreak</code>、<code>:::space</code>等）后面紧跟一行单独的<code>:::</code>，而没有打开的框或文本框可以结束。这些指令没有结束行，所以这一行被丢弃，不会印出。</td>
-      <td>删掉这个<code>:::</code>。</td>
+      <td>单行指令（如 <code>:::toc</code>、<code>:::index</code>、<code>:::pagebreak</code>、<code>:::space</code>）后面紧跟了一行多余的 <code>:::</code>，而此时并没有待闭合的框或容器。系统会直接忽略这行多余的分隔符。</td>
+      <td>删掉这行多余的 <code>:::</code>。</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>
-      <td>重复网格最多容纳<code>repeat.max</code>张卡片，而这一页给了它更多（见<a href="#重复的槽位">重复的槽位</a>）。每多出一张卡片一条，位于它的<code>slot="…"</code>处：这张卡片进入流文框，或排在这一页之后。</td>
-      <td>在模板中调高或去掉<code>max</code>，或者把多出的卡片移到另一页。</td>
+      <td>页面提供的卡片数量超出了重复网格的 <code>repeat.max</code> 上限（见<a href="#重复的槽位">重复的槽位</a>）。每多出一张卡片就会在对应的 <code>slot="…"</code> 处报一次警告，多出的卡片会落入流文框或排在模板页之后。</td>
+      <td>调高或移除模板中的 <code>max</code> 限制，或者把多余卡片移至其他页面。</td>
     </tr>
     <tr>
       <td><code>lookUnknown</code></td>
-      <td><code>:::frame</code>写了<code>look="…"</code>，而没有哪一项<code>frameLooks</code>有这个id（见<a href="#框的外观">框的外观</a>）。框保持它的样式和模板的颜色。警告给出最接近的id（<code>suggestion</code>）。</td>
-      <td>改正id，或者把这种外观加进<code>frameLooks</code>。</td>
+      <td><code>:::frame</code> 写了 <code>look="…"</code>，但 <code>frameLooks</code> 中没有该 id（见<a href="#框的外观">框的外观</a>）。框会保留基础样式与模板配色，警告中的 <code>suggestion</code> 会给出最相近的 id。</td>
+      <td>修正外观 id，或在 <code>frameLooks</code> 中定义它。</td>
     </tr>
     <tr>
       <td><code>moduleUnknown</code></td>
-      <td><code>:::module</code>没有指定模板，指定的模板不是模块，或者这一页的模板没有模块组（<code>reason</code>）。它的内容进入流文框。</td>
-      <td>改正模块的<code>template</code>，或者给这一页的模板加一个<code>modules: true</code>的组。</td>
+      <td><code>:::module</code> 遗漏了 <code>template</code>、指定的模板不是模块，或当前页面模板没有配置模块组（具体见 <code>reason</code>）。内容会回退到流文框。</td>
+      <td>修正模块的 <code>template</code> id，或在页面模板中添加一个带 <code>modules: true</code> 的组。</td>
     </tr>
     <tr>
       <td><code>moduleAsPage</code></td>
-      <td>页面块指定的是模块模板。它的内容排进正文，与未知模板的处理相同。</td>
-      <td>在页面块上指定一个页面模板，把模块作为<code>:::module</code>写在里面。</td>
+      <td>页面块直接引用了一个模块模板。内容会回退到普通正文流，处理方式与未知模板相同。</td>
+      <td>在页面块上指定页面模板，再在内部通过 <code>:::module</code> 使用该模块。</td>
     </tr>
     <tr>
       <td><code>moduleNested</code></td>
-      <td><code>:::module</code>写在另一个模块里面。它的各块归外层模块所有。</td>
-      <td>先结束外层模块，再开始下一个。</td>
+      <td><code>:::module</code> 嵌套在了另一个模块内部。它的内容块会被归并到外层模块中。</td>
+      <td>先闭合外层模块，再开启下一个模块。</td>
     </tr>
     <tr>
       <td><code>moduleNameRejected</code></td>
-      <td>模块的<code>name</code>已被本页的另一个模块使用，或含有空格、<code>.</code>、<code>#</code>、<code>[</code>或<code>]</code>。模块改用<code>used</code>给出的名称（<code>arbol[2]</code>）。</td>
-      <td>给本页的每个模块起一个不重复的名称，只用字母、数字和连字符。</td>
+      <td>模块的 <code>name</code> 与本页其他模块重名，或包含空格、<code>.</code>、<code>#</code>、<code>[</code>、<code>]</code>。模块将改用 <code>used</code> 字段给出的默认名称（如 <code>arbol[2]</code>）。</td>
+      <td>为本页每个模块指定唯一名称，且仅使用字母、数字和连字符。</td>
     </tr>
   </tbody>
 </table>
 
-模块的各条警告和`repeatOverflow`自postext 1.48起提供，`lookUnknown`自postext 1.50起提供；每条警告在模板一侧的情况见[配置 › 重叠、重复与模块的警告](/zh/docs/configuration-composed-pages#重叠重复与模块的警告)。
+模块相关警告和 `repeatOverflow` 自 postext 1.48 起提供，`lookUnknown` 自 postext 1.50 起提供；模板侧对应的检查见[配置 › 重叠、重复与模块的警告](/zh/docs/configuration-composed-pages#重叠重复与模块的警告)。
 
-全书排好之后，这些警告还会带上所涉及的页（`pageIndex`），检查面板和`postext check`在模板、框或槽位以及源码范围旁边给出页码。
+整本书完成排版后，上述每条警告都会自动附带最终的页码（`pageIndex`），检查面板和 `postext check` 会在模板、框或槽位以及源码范围旁一并显示页码。
 
 ### frameOverflow
 
-这条警告来自排版，而不是上面那些读源码的检查：页面排好之后，它才出现在检查面板、`postext check`和文档的`contentWarnings`中。
+不同于上面这些排版前检查，`frameOverflow` 是在**排版完成之后**才触发的警告，它会出现在检查面板、`postext check` 和文档的 `contentWarnings` 中。
 
-**原因**：灌入某个框的内容（通过它的槽位，或进入流文框的内容）比框高，这个框已没有可以接续的`next`框，而[逐级重排](#仍然放不下时)的各个步骤也都没能让它放下。最常见的情况是文字比框能容纳的多：译文比原文长，或者框被固定的`height`或`maxHeight`限住了。放不下的部分在分页输出中于框底被裁掉；它仍留在文档、源码映射和流式EPUB中。警告会给出模板、框、页码、文档的`locale`、被裁掉的高度（`overflowMm`）、`configPath`（该框在配置中的JSON指针，`/pageTemplates/0/frames/2`）、尝试过的步骤（`stepsTried`）、文字和图片最后停留的缩放比例（`scale`、`imageScale`），以及`proposals`，即能让内容放下的修改。
+**原因**：送入某个框的内容（来自指定槽位或无槽位流文）超出了框的高度，该框既没有 `next` 接续框，走完[逐级重排](#仍然放不下时)的所有步骤后依然放不下。最常见的原因是译文比原文更长，或是框被设定了过紧的固定 `height` 或 `maxHeight`。分页输出会在框底裁掉溢出的部分，但完整文字仍保留在文档模型、源码映射和流式 EPUB 中。
 
-**解决**：采用其中一条建议，每条都附有在这一页上算出的取值（见[警告及其建议](#警告及其建议)）。否则就给框更多空间，用`next`把它接到另一个框，缩短文字，或者换一个模板来排这一页。
+这条警告会携带丰富上下文：模板、框名、页码、文档的 `locale`、被裁切的高度（`overflowMm`）、框在配置中的 JSON 指针 `configPath`（如 `/pageTemplates/0/frames/2`）、已尝试的步骤（`stepsTried`）、最终停留的缩放比例（`scale`、`imageScale`），以及可直接采用的修正建议 `proposals`。
 
-空框也会报告。在框都已无可再让的纵向组里，被压到`minHeight`或固定高度以下的框（答题区、图片位）即使完全没有内容，也按被截去的高度算作放不下。给它的修改建议是降低它自己的`minHeight`，或降低同组中内容少于此值的框的`minHeight`；不会去占另一个空框的位置。
+**解决**：最省事的办法是直接采纳其中一条系统算好的建议——每条建议都在当前页上实测验证过（见[警告及其建议](#警告及其建议)）。也可以手动放大框的尺寸、用 `next` 串接到另一个框、精简文案，或者改用更宽松的页面模板。
+
+即便是**空框**也可能触发 `frameOverflow`。如果在紧凑的纵向堆叠组里，某个空框（例如留给学生作答的空白区或预留的图片位）被挤压到低于其 `minHeight` 或固定高度，系统同样会报告被压缩掉的高度。此时建议会提示调低它自身的 `minHeight`，或调低同组中内容少于自身最小高度的兄弟框的 `minHeight`——绝不会去挤占另一个空框的空间。
 
 ### frameContinuationLimit
 
-**原因**：`overflow.continueIn`为`'next-page'`或`'template:<id>'`的框把容纳不下的内容送到追加页，那一页上的框又把剩下的继续往后送，一页接一页，直到这个模板页追加的页数达到上限，即16页（见[文字接续时](#文字接续时)）。剩下的部分在最后一个追加页上于框底被裁掉；它仍留在文档、源码映射和流式EPUB中。警告给出那一页的模板和框、追加的页数（`pages`）、被裁掉的高度（`overflowMm`）、框的`configPath`以及页码。最常见的情况是追加页上接收内容的框比文字小得多。
+**原因**：配置了 `overflow.continueIn` 为 `'next-page'` 或 `'template:<id>'` 的框在将溢出内容送往追加页后仍然放不下，于是不断生成新的追加页，直到触及单个模板页最多连续追加 16 页的安全上限（见[文字接续时](#文字接续时)）。最后一页依然放不下的内容会在框底被裁掉，但完整内容仍保留在文档模型、源码映射和流式 EPUB 中。警告会报告模板、框、追加页数（`pages`）、裁切高度（`overflowMm`）、`configPath` 及页码。常见诱因是追加页模板里接收内容的框远小于实际文字量。
 
-**解决**：给那个框更多空间（加大它的高度，或者用带有更大框的`overflowTemplate`），或者缩短文字。要跨好几页才排得下的方框，通常应该放进正文。
+**解决**：调大接收框的高度（或让 `overflowTemplate` 指向一个框更大的模板），或者精简文字。一般来说，需要跨越好几页才能排完的内容，更适合放进普通正文流中。
 
 ### continueTargetMissing
 
-**原因**：框的`overflow.continueIn`为`'page:<id>'`（见[跳转到后面的页面](#跳转到后面的页面)），而文章所在的页之后没有页面块`::::page{id="<id>"}`：可能是id拼错了，页面块上没有写这个id，规则读取的页面块属性（`'page:{attr.sigue}'`）缺失，或者那个页面块在前面（`before: true`）。其余部分与`'next-page'`一样，排在紧接着追加的一页上。警告给出模板、框、`target`（要找的id）、框的`configPath`以及页码。这个id也可以属于书中靠后章节的某个页面块；只用`buildDocument`单独排版、又没有`laterPageIds`的章节，只认得自己的页面。
+**原因**：框配置了 `overflow.continueIn: 'page:<id>'`（见[跳转到后面的页面](#跳转到后面的页面)），但在当前页**之后**找不到任何带有 `id="<id>"` 的 `::::page` 页面块。常见情况包括 id 拼写有误、目标页面块漏写了 id、`'page:{attr.sigue}'` 读取的页面属性缺失，或目标页面块误放在了当前页之前（`before: true`）。遇到这种情况时，Postext 会退回 `'next-page'` 的做法，直接紧接当前页生成一张追加页来排完剩余内容。警告会提供模板、框、目标 `target` id、`configPath` 及页码。注意目标页也可以位于全书靠后的其他章节；但若仅用 `buildDocument` 单独排版某一章且未传入 `laterPageIds`，则只能识别本章内部的页面。
 
-**解决**：给后面那个页面块加上这个id，或者改正`continueIn`中的名称或它读取的页面块属性。文章之前的页不能接续文章：把那个页面块移到文章之后，或者指定后面的一页。
+**解决**：在后面的某个页面块补上对应的 id，或修正 `continueIn` 中的名称与所引用的页面属性。因为文章只能向后跳转，如果目标页在当前页之前，请把它移到后面，或改指更靠后的页面。
 
 ### frameCovered
 
-**原因**：框的一部分被画在它上面的另一个框盖住（层号更高，或同一层而在模板中排得更后），而那个框在这里是不透明的：照片下面压着的题注，镂空图片下面的页签，被一条色带盖住的方框最后几行。这项检查在页面排好之后、按内容给各框定下的外框进行，所以一页在西班牙语里不被遮挡，在文字更长的版本里可能就被盖住了。框用它的底色（样式的背景或`look.background`、页签、色条）、图片和文字行遮挡别的框；轮廓线什么也不遮挡，让文字沿图片形状绕排的框（`wrap: 'contour'`）也不会用自己的外框遮住文字行。可能被遮住的有：框的文字行、页签和标题、图片和表格。压在图片上的文字不报告：它能不能看清，由对比度检查负责。宽度不到0.3毫米的交叠算作相碰，面积不到1平方毫米的一对框不计。
+**原因**：框的某一部分被画在它上方的另一个框（层号更高，或同一层但在模板中声明更靠后）的不透明区域遮挡住了——比如压在照片底下的题注、躲在镂空插画后面的页签，或者被页脚色带挡住最后几行的知识框。由于这项检查基于排版完成后的实际外框执行，同一套模板在西班牙语版中相安无事，换到篇幅更长的译文版本时就可能发生遮挡。
 
-警告写明模板、框、盖住它的框（`coveredBy`、`coveredByPath`）、被遮住的面积（`overlapMm2`）、最先被盖住的文字（`text`）或图片（`picture`）、语言和页码，并指向被盖住的框的内容。每对框一条警告。
+框在自身底色（样式背景或 `look.background`、页签、色条）、图片和文字行范围内视为不透明；轮廓线不遮挡任何元素，设置了沿轮廓绕排的框（`wrap: 'contour'`）也不会用外框去挡住绕排的文字行。可能被遮挡的对象包括文字行、页签、标题、图片和表格。刻意叠印在图片上的文字不报此警告——它的可读性由对比度检查把关。重叠宽度不足 0.3 毫米或面积小于 1 平方毫米的轻微碰触会直接忽略。
 
-**解决**：每条建议都是数据，与`frameOverflow`的建议相同：
+每对相互遮挡的框对应一条警告，信息包含模板、被遮挡框、遮挡框（`coveredBy`、`coveredByPath`）、遮挡面积（`overlapMm2`）、最先被挡住的文字（`text`）或图片（`picture`）、语言、页码，并定位到被遮挡框的内容源码。
 
-- `layer`：把盖住它的框的`layer`设到被盖住的框之下，只在这样不会转而遮住别的东西时提出；
-- `exclude`：在盖住它的框上设`'push'`，让被盖住的文字绕开它（只在正文的行被压住时提出）；
-- `move`：`frame`、`dxMm`、`dyMm`，即让这对框分开所需的、盖住它的框的最小位移，会在页上试排：只有当移动后的框以及锚定在它上面的框都不碰到其他任何框、也都留在容纳它们的范围之内时才提出。没有哪个方向能分开，或者被盖住的框挂在盖住它的框上时，不提出移动。
+**解决**：与 `frameOverflow` 一样，`frameCovered` 也附带结构化的修复建议：
 
-交叠是有意为之时（一幅有意伸到文字上方的图画），在任一个框上设`overlap: 'allow'`。自postext 1.48起。
+- `layer`：将遮挡框的 `layer` 调到被遮挡框之下——仅在调整后不会转而挡住其他元素时提出；
+- `exclude`：在遮挡框上设置 `'push'`，让被遮挡的正文绕开它——仅在正文行被挡住时提出；
+- `move`：给出 `frame`、`dxMm` 和 `dyMm`，即把遮挡框移开所需的最小位移。该位移会在当前页上试排验证，只有当移动后的框（连同锚定在它上面的元素）既不碰触其他任何框、又稳稳留在容器范围内时才会提出；若无路可移或被遮挡框本身挂在遮挡框上，则不提供此建议。
+
+如果叠压本身就是刻意追求的版面效果（例如插画有意探入文字区域上方），在其中任一框上设置 `overlap: 'allow'` 即可。自 postext 1.48 起支持。
 
 ### frameOutsideArea
 
-**原因**：框超出了容纳它的范围：它的文字超出裁切线，会被裁掉，或者它的底色和图片超出出血线（没有出血时，两者都是裁切线）；或者它的任何部分超出了它锚定在其内部的框或组，例如锚定在卡片内部的一条说明（锚定到`'#card'`的`top-left`，偏移伸进卡片里），被自己的文字推出了卡片的底边。锚定在另一个方框外侧某条边上（`below`、`right-of`）的框从不算在它内部。超出不到0.3毫米的不计。
+**原因**：框的内容超出了允许的边界——文字越过裁切线（会被切掉）、底色或图片越过出血线（未设出血时同样以裁切线为准），或者超出了它所锚定在内的父框或组的范围（例如锚定在 `#card` 内部 `top-left` 的一条说明，因文字变长而顶破了卡片底边）。锚定在另一个框**外侧**某条边上（如 `below`、`right-of`）的框不算在父框内部。超出不足 0.3 毫米的误差会被忽略。
 
-警告给出`past`（`'trim'`、`'bleed'`、`'frame'`或`'group'`）、`target`（那个框或组的名称）、`excessMm`（最大的超出量）、`sides`（每一侧的超出量）、语言和页码。
+警告会报告 `past`（`'trim'`、`'bleed'`、`'frame'` 或 `'group'`）、`target`（父框或组名）、`excessMm`（最大超出量）、`sides`（各边超出量）、语言及页码。
 
-**解决**：建议有：`maxHeight`，即这个框能占的空间（对于底边固定的框不提出，因为降低高度并不能让它回到范围内）；文字框同时还有`continueNextPage`，让放不下的部分接着排；它锚定在其内部的那个框的`minHeight`，加上超出的量；`move`，在它只超出一侧时让它回到范围内的位移，只有移动后不碰到其他框时才提出。有意挂在卡片外面的徽章设`overlap: 'allow'`。自postext 1.48起。
+**解决**：系统给出的建议包括：`maxHeight`（限定在可用空间内，底边固定的框除外，因为减高度无法让它缩回边界内）；文字框还会搭配 `continueNextPage` 让溢出部分自动续排；对父框增加 `minHeight`（补足超出量）；以及 `move`（单边超出时向内回移，同样需验证不碰撞其他框）。若徽章或页签本来就打算悬垂在卡片边缘之外，可为其设置 `overlap: 'allow'`。自 postext 1.48 起支持。
 
 ## 文字变长时
 
-模板页在模板声明的限度之内自行调整。如果一页上的各个框组成一个纵向组，在第一个框里写更长的文字，这个框就会变高来容纳它，下面的框以及锚定在它们上面的照片和装饰随之下移；模板一行也不用改。文字变短，框就回到声明的高度。标了`pin`的框或装饰元素留在模板放置它的地方，用于必须压在画面上的方框。纵向组和横向组怎样分配空间、哪个框先让步，都在模板中设定：见[配置 › 组如何分配空间](/zh/docs/configuration-composed-pages#组如何分配空间)。
+模板页会在模板允许的弹性范围内自动适应文字增减。如果页面上的框组成了纵向组，在第一个框里加入更多文字，它就会顺势增高，下方的框连同锚定在上面的照片和装饰也会随之整体下移——模板配置一行都不用改；文字删减后，框又会回缩到最初声明的高度。标记了 `pin` 的框或装饰则会牢牢钉在模板指定的位置，适合必须紧扣固定背景画面的元素。关于纵向组和横向组如何协商空间以及由谁先让步，请见[配置 › 组如何分配空间](/zh/docs/configuration-composed-pages#组如何分配空间)。
 
-方框排到区域底边、组里再没有框能让出空间时，放不下的那个框按下文的步骤逐级重排；组本身不带来别的警告。
+<Illustration name="ComposedFrameFlow" data='{"title":"串联框流转、重复卡片网格与溢出逐级调整","desc":"模板页的三种机制：用next串联的框、自动排布的重复槽位网格，以及文字放不下时的逐级重排阶梯。","caption":"文字变长时的三种机制：串联框、重复卡片网格与自动逐级重排。","chainTitle":"串联框","chainSub":"next: \"col-2\"","frameA":"col-1","frameB":"col-2","repeatTitle":"重复槽位","repeatSub":"自动网格排布","cardLabel":"卡片","ladderTitle":"逐级重排阶梯","ladderSub":"当内容放不下时","ladderSteps":["向相邻框借出空间","微调框内排版比例","发出待审校警告"]}' />
+
+当所有方框推进到区域底边、组内再没有兄弟框能够让出空间时，放不下的那个框就会沿着下面的逐级重排阶梯依次尝试自救；组本身不会额外产生警告。
 
 ## 仍然放不下时
 
-内容放不下的框会依次尝试模板允许的各种腾出空间的办法，到第一个奏效的为止。每一步都叠加在前面各步之上，顺序如下：
+遇到内容溢出的框，Postext 会按固定顺序依次尝试模板允许的调整措施，直到第一步能够让全部内容安顿下来为止。每一步都会累积在前面各步的结果之上：
 
 <table>
   <thead>
@@ -463,38 +477,38 @@ Si necesitas o quieres comprar algo muy caro…
   <tbody>
     <tr>
       <td><code>free</code></td>
-      <td>框占用空闲的空间。高度随内容而定的框本来就会长进区域和组留给它的空间；高度固定（<code>height</code>）的框如果设了<code>maxHeight</code>，可以长到这个高度。</td>
+      <td>占满可用的空闲空间。高度为 <code>auto</code> 的框本就会自动长进区域和组留出的余量中；固定高度（<code>height</code>）的框如果设了 <code>maxHeight</code>，则会扩展至该上限。</td>
     </tr>
     <tr>
       <td><code>push</code></td>
-      <td>组把它后面的框往下推，设了<code>shrink</code>的框让出空间（见<a href="/zh/docs/configuration-composed-pages#组如何分配空间">组如何分配空间</a>）。</td>
+      <td>向下推动组内后续的框，同时让标有 <code>shrink</code> 的框释放可压缩的空间（见<a href="/zh/docs/configuration-composed-pages#组如何分配空间">组如何分配空间</a>）。</td>
     </tr>
     <tr>
       <td><code>scaleImages</code></td>
-      <td>这个框以及同组其他框中的图片缩小排，每级2.5%，最小到<code>fit.imageMinScale</code>（默认80%），取能让内容放下的最大比例。图片后面的文字随之上移。</td>
+      <td>将本框及同组其他框内的图片按每次 2.5% 的步长缩小，下限为 <code>fit.imageMinScale</code>（默认 80%），取能放下的最大比例；图片下方的文字随之整体上移。</td>
     </tr>
     <tr>
       <td><code>redistribute</code></td>
-      <td>组中的其他框不论是否设了<code>shrink</code>，都让出空间：每个框缩到它的<code>minHeight</code>，但绝不小于它自己的内容所需。在横向组中，它们让出的是宽度，每个框最窄到它自己的文字仍能放下的宽度。</td>
+      <td>向组内其余框回收多余空间（无论它们是否标有 <code>shrink</code>）：每个框都会收缩到其 <code>minHeight</code>，但绝不小于自身内容所需的最小高度。在横向组中则回收宽度，每个框最窄缩至仍能容纳自身文字为止。</td>
     </tr>
     <tr>
       <td><code>shrinkText</code></td>
-      <td>框中的文字缩小排，每级2.5%，最小到<code>fit.minScale</code>（默认90%），取能让它放下的最大比例。字号、行距和间距一起缩小，就像整个框改用小一号的字来排。用<code>next</code>串接的框与同一串中的其他框一起缩小。<code>fit.shrinkText: false</code>让文字保持原来的大小。</td>
+      <td>将框内文字按每次 2.5% 的步长缩小，下限为 <code>fit.minScale</code>（默认 90%），取能放下的最大比例。字号、行距与间距按比例同步缩放；通过 <code>next</code> 串接的多个框作为一个整体共同缩放。若希望保持原字号不变，可设置 <code>fit.shrinkText: false</code>。</td>
     </tr>
     <tr>
       <td><code>continue</code></td>
-      <td>框到另一页上接续（<code>overflow.continueIn: 'next-page'</code>、<code>'template:&lt;id&gt;'</code>或<code>'page:&lt;id&gt;'</code>）：它在底边截断并带上接续标记，其余部分在这一页之后追加的页上接着排（见<a href="#文字接续时">文字接续时</a>）。它的文字和图片恢复原来的大小，因为放不下的部分反正会接着排。这一步不发出警告。</td>
+      <td>将溢出内容送往另一页接续（<code>overflow.continueIn</code> 为 <code>'next-page'</code>、<code>'template:&lt;id&gt;'</code> 或 <code>'page:&lt;id&gt;'</code>）：在框底断开并附接续标记，其余部分在后续追加页上继续排布（见<a href="#文字接续时">文字接续时</a>）。文字与图片均恢复 100% 原比例，因为溢出部分会自动接排。此步骤不发出警告。</td>
     </tr>
   </tbody>
 </table>
 
-能接续到另一页的框会提前走这一步：在`redistribute`之后、`scaleImages`和`shrinkText`之前。跨几页排的文章保持同一个字号，最后一页也不会排得比前面几页小。只有在无法再接续时，它的图片和文字才会缩小：在接续所能追加的最后一页上，或者应该接收其余部分的框一点也接不下时。`fit.preferContinue: false`保持表中的顺序，适用于宁可缩小几个点也不愿多加一页的方框。
+允许跨页接续的框会提前执行 `continue`——位置在 `redistribute` 之后、`scaleImages` 和 `shrinkText` 之前。这样跨越多页的文章就能始终保持统一字号，不至于最后一页字突然变小。只有当确实无法继续接排时（例如已达到最大允许追加页数，或目标框连一行都容不下），才会轮到缩小图片和文字。如果希望像小型注释框那样先微缩几个字号点、实在不行再加页，可以设置 `fit.preferContinue: false`，按上表默认顺序执行。
 
-没有哪一步能让内容放下时，框在底边截断，保留逐级重排达到的缩放比例，排版报告`frameOverflow`。追加页上的框如果收到的内容一点也接不下，就不再往后送（否则会无休止地追加页面）：它同样报告`frameOverflow`，尝试过的步骤中包括`continue`。每一步都把整页重排一遍，所以结果只取决于这一页：同样的输入得到同样的页面，放不下的框按模板中的顺序处理，修改一个模板页不会改变其他任何页面。相关设置见[配置 › 内容放不下时](/zh/docs/configuration-composed-pages#内容放不下时)。
+如果走完所有允许的步骤仍然放不下，框会在底边裁切溢出内容，保留逐级重排达到的最终缩放比例，并报出 `frameOverflow` 警告。如果追加页上的接收框小到连一点内容也接不住，系统会立即停止追加新页（避免陷入无限循环），同样报出 `frameOverflow`，并在 `stepsTried` 中记录 `continue`。由于每一步都会重新排版整张模板页，排版结果完全确定且彼此隔离：相同输入必然得出相同页面，溢出框按模板顺序处理，修改任意一个模板页也不会波及其他页面。更多配置选项见[配置 › 内容放不下时](/zh/docs/configuration-composed-pages#内容放不下时)。
 
 ### 警告及其建议
 
-`frameOverflow`写明页码、模板、框和文档的语言，所以一页西班牙语排得下、加泰罗尼亚语却放不下时，警告会写清楚；它还列出尝试过的步骤。每条建议都是数据`{ kind, path, value }`：`path`是要修改的设置的JSON指针，`value`是根据差额算出的应设值。
+`frameOverflow` 会明确指出页码、模板、框和文档语言——比如一页西班牙语刚刚好、换成加泰罗尼亚语却溢出了，一眼就能定位——并附带所有尝试过的步骤。每条修复建议都是结构化数据 `{ kind, path, value }`，将配置项的 JSON 指针与当前页实测算出的精确数值打包在一起：
 
 <table>
   <thead>
@@ -506,42 +520,42 @@ Si necesitas o quieres comprar algo muy caro…
   <tbody>
     <tr>
       <td><code>allowShrink</code></td>
-      <td>框的<code>fit.minScale</code>：在这一页上试出的、能让内容放下的最大文字比例，每级2.5%，最低到50%。如果这个比例会把一个比框还宽的词断开，提议改给能放下且每个词都完整的、更小比例中最大的那个，并带<code>word: 'whole'</code>；直到50%都无法让它完整时，仍给能放下的最大比例，并带<code>word: 'divided'</code>。设了<code>fit.shrinkText: false</code>时，<code>also</code>会把它打开。</td>
+      <td>将框的 <code>fit.minScale</code> 设为在当前页试算后能放下内容的最大文字比例（按 2.5% 步长试算，最低至 50%）。若该比例会导致比框宽的单词被强行截断，Postext 会继续寻找能保持所有单词完整且能放下的最大比例，并附带 <code>word: 'whole'</code>；若降到 50% 仍无法完整，则保留能放下的最大比例并标为 <code>word: 'divided'</code>。当原配置设了 <code>fit.shrinkText: false</code> 时，<code>also</code> 字段会一并开启文字缩放。</td>
     </tr>
     <tr>
       <td><code>raiseMax</code></td>
-      <td>框的<code>maxHeight</code>：它的高度加上差额，取整毫米。只在这一页确实有空间时提出（会在页上试排确认）。</td>
+      <td>将框的 <code>maxHeight</code> 提高至当前高度加上超出量（取整毫米）。仅在当前页实测确实有余量时提出。</td>
     </tr>
     <tr>
       <td><code>lowerMin</code></td>
-      <td>同组另一个框（<code>frame</code>）的<code>minHeight</code>：这个框处于最小高度，而它的内容用不了那么高；按差额调低，但不低于内容所需。会在页上试排。</td>
+      <td>降低同组另一个框（<code>frame</code>）的 <code>minHeight</code>：仅当该兄弟框正处于最小高度且自身内容实际用不了那么高时提出，按差额调低但绝不低于其内容所需，并在页上试排确认。</td>
     </tr>
     <tr>
       <td><code>continueNextPage</code></td>
-      <td>框的<code>overflow.continueIn</code>，设为<code>'next-page'</code>。</td>
+      <td>将框的 <code>overflow.continueIn</code> 设为 <code>'next-page'</code>。</td>
     </tr>
     <tr>
       <td><code>useTemplate</code></td>
-      <td>书中另一个有同名框、能把内容原样放下的模板，按<code>pageTemplates</code>的顺序在这一页上试出。试排时按构建使用该模板的方式排这一页：它没有对应框的槽位归入它的流文框，并走完它自己的逐级重排；只有没有框放不下、也没有内容接续到其他页面时才提出（自postext 1.39起）。接续时追加的页面不给出这项建议。这是对Markdown的修改：<code>sourceStart</code>和<code>sourceEnd</code>给出页面块中<code>template</code>值的范围。</td>
+      <td>按 <code>pageTemplates</code> 声明顺序测试其他包含同名框的模板，推荐能直接放下本页内容的模板。试排时完整模拟切换后的效果（无对应框的槽位归入流文框，并走完该模板自身的逐级重排），仅当没有任何框溢出或需要接续时才会推荐（自 postext 1.39 起）。追加页不适用此建议。由于这属于对 Markdown 的修改，<code>sourceStart</code> 和 <code>sourceEnd</code> 会直接指向页面块中 <code>template</code> 属性值的位置。</td>
     </tr>
     <tr>
       <td><code>shortenText</code></td>
-      <td>大约要删掉多少字符：放不下的行数乘以框的每行字符数。范围是框的内容。</td>
+      <td>根据溢出截断的行数和框每行可容纳字符数，估算需要精简的字符数量，并定位到框内内容的 Markdown 范围。</td>
     </tr>
   </tbody>
 </table>
 
-`postext check`用文字打印警告及其步骤和建议，`--json`在警告的`data`下带有同样的数据：
+`postext check` 会把警告、尝试步骤和建议排版成可读文本输出；加上 `--json` 参数时，则可在警告的 `data` 字段中取得完整结构化数据：
 
 ```text
 warning frameOverflow (chapters/03.md:12, page 17): Frame "recuadro" of template "tema" (ca) is 4.2 mm short of its content after free space, text down to 90 % — the rest is cut at the frame's foot; to fit: let its text shrink to 85 % (fit.minScale: 0.85); or raise maxHeight to 68 mm; or continue on the next page (overflow.continueIn: "next-page"); or cut about 180 characters (page 17, offset 412)
 ```
 
-检查面板以界面的语言显示同一条目。
+沙盒中的检查面板会以当前界面语言显示同样的信息。
 
 ## 文字接续时
 
-框可以把容纳不下的内容送到模板页之后追加的一页上，或者送到书中后面的某一页。规则由框的`overflow.continueIn`决定：
+与其裁切或缩小文字，框也可以通过 `overflow.continueIn` 把装不下的内容顺延到紧接着追加的新页面，或直接跳转到全书靠后的指定页面：
 
 <table>
   <thead>
@@ -553,19 +567,19 @@ warning frameOverflow (chapters/03.md:12, page 17): Frame "recuadro" of template
   <tbody>
     <tr>
       <td><code>'#frame'</code></td>
-      <td>同一页上的另一个框，与<code>next</code>相同（见<a href="#串接框">串接框</a>）。</td>
+      <td>同一页上的另一个框，作用与 <code>next</code> 相同（见<a href="#串接框">串接框</a>）。</td>
     </tr>
     <tr>
       <td><code>'next-page'</code></td>
-      <td>这一页之后追加的一页上的同一个框，追加页按模板的<code>overflowTemplate</code>来排。没有设置时，追加页是把同一个模板再排一遍，只填这一个框：其他框不占空间（它们的高度随空内容而定，并退出所在的组），所以这个框从靠近页面顶端的地方开始，装饰和书眉沿用这个模板的。</td>
+      <td>紧接当前页新增一张追加页，放入其中同名框内；追加页采用当前模板的 <code>overflowTemplate</code>。若未设置 <code>overflowTemplate</code>，则复用当前模板并只填充这一个框：其余空框自动收拢退出所在的组，使续排内容从靠近页面顶端的位置开始，同时保留模板的装饰与书眉。</td>
     </tr>
     <tr>
       <td><code>'template:&lt;id&gt;'</code></td>
-      <td>那个模板的一页。</td>
+      <td>使用指定模板生成一张新的追加页。</td>
     </tr>
     <tr>
       <td><code>'page:&lt;id&gt;'</code></td>
-      <td>后面的页面块<code>::::page&#123;id="&lt;id&gt;"&#125;</code>中的一个框，跳过中间的各页（见<a href="#跳转到后面的页面">跳转到后面的页面</a>）。</td>
+      <td>直接跳到后面带有 <code>::::page&#123;id="&lt;id&gt;"&#125;</code> 的页面块中的某个框，略过中间各页（见<a href="#跳转到后面的页面">跳转到后面的页面</a>）。</td>
     </tr>
   </tbody>
 </table>
@@ -579,19 +593,19 @@ warning frameOverflow (chapters/03.md:12, page 17): Frame "recuadro" of template
   "frames": [ { "name": "dinero", "style": "caja-azul" } ] }
 ```
 
-接续是[逐级重排](#仍然放不下时)中的一步：框先变高，在组中腾出空间，这些不够时就在底边截断，而不先把图片或文字缩小（除非它的`fit.preferContinue`为`false`）。它的文字和图片保持原来的大小，这一片段以接续标记结束，其余部分从截断的那一行起接着排，按接收它的框的宽度重新断行。内容不丢也不重复，也不发出警告。
+接续是[逐级重排](#仍然放不下时)的一环：框会先尝试在组内增高并腾出空间，仍不够时便在框底优雅断开，而不是先缩小图片或文字（除非 `fit.preferContinue` 设为 `false`）。文字和图片全程保持 100% 原比例，断口末尾印出接续标记，其余内容从断开的下一行起按接收框的宽度重新断行接排——既不丢字，也不重复，更不触发任何警告。
 
-- **哪个框接收。** 在追加页上，内容进入同名的框；模板中没有同名的框时，进入它的流文框；再没有，就进入它第一个还没被占用的框。用`next`串接的文章从串的开头接着排：三个串接的栏中第三栏剩下的内容，进入追加页的第一栏（与串首同名的框，没有则进入流文框），所以接续到自身的正文模板会填满每一页的每一栏。一页上有几个框接续到同一个模板时，如果那个模板为每个框都备有一个框，它们共用一个追加页；否则后面那个框单独占一页。追加页上什么也没收到的框留空。
-- **一次又一次。** 仍然放不下的片段再接着排到下一个追加页：框在那一页上有自己的`overflow.continueIn`时按它来，否则沿用把内容带来的那条规则。一个模板页最多连续追加16页；最后一页上仍放不下的部分被裁掉，并报告为[`frameContinuationLimit`](#framecontinuationlimit)。追加页上的框如果小到一点内容也接不下，就报告`frameOverflow`，而不再追加页面。
-- **在哪里截断。** 与页面上相同：标题跟着它的头几行，列表两边各留两项（见[串接框](#串接框)）。方框一点也放不进这一页时，整个方框连同页签一起接着排：页面上不会留下一个页签和一个接续标记，下面却是空的片段。此时方框在原页面上不占位置；如果它下面的答题区在那里保持不了原有大小，方框就连同答题区一起整体转到后面。
-- **各页保留什么。** 被截断的框先让出它在组中的空间，所以它后面的框保持原来的大小。其余部分在再排一遍的同一个模板上接着排时，纵向组里紧跟在它后面的空框（活动方框下面留给作答的空白：不接收内容的框）随它一起走。它们在本页上不占空间；在追加页上，它们在方框剩下的部分下方保持原来的大小，锚定在它们上面的装饰也一样。那个追加页上的其他框不占空间，它们的装饰也不画出；纵向组保持它的第一个框在模板中的位置，所以方框剩下的部分从纵向组开始的地方排起，避开该页的引题和书眉。
-- **普通的页。** 追加页是书中的页：它们有页码，带有所用模板（或所在章节）的书眉，采用所在一侧的`variants`，页面块的`{attr.x}`也照样传到它们的装饰。设了`spread: true`的追加页模板从下一个偶数页开始，需要时先插一个为奇偶而留的空白页，并占用紧接着的奇数页；`overflowTemplate`为单页模板的跨页，接续到单页上。页面块之后的文字从最后一个追加页的下一页开始。
-- **id。** 第n个追加页上的框是`cp0:<name>~<n>`；接收内容的框，以页面块本身那一页上最先把内容送出的框来命名（`cp0:dinero~1`、`cp0:dinero~2`），所以不论由哪个框接收，选区都保持原来的元素。每个框记下它从哪个框接续而来、又接续到哪个框（`continuedFrom`、`continuesTo`），该页的`VDTPage.composed.continuationOf`是页面块本身那一页的索引，各片段的块带有方框的id加上`-cont-<n>`，与拆分的标注框相同。
-- **重新排版。** 内容接续到别页的模板页，每次构建都连同追加页一起重新排：页面缓存只保留内容不越出本页的页面。
+- **接收框的匹配顺序**：在追加页上，溢出内容优先进入同名框；若模板中没有同名框，则进入其流文框；若连流文框也没有，则进入第一个尚未被占用的框。若内容来自 `next` 串接的多栏（例如三栏中第三栏的末尾），接续时会瞄准串链的**起始框**（即进入追加页的第一栏，或同名框/流文框），从而让自我接续的多栏模板自动填满每一页的每一栏。同一页中有多个框同时向同一模板续排时，只要目标模板为它们各自备有对应框，它们就会共享同一张追加页；否则各自独立占据一页。追加页上未收到内容的框保持留空。
+- **连续多页接续**：若追加页上依然放不下，剩余部分会继续往下一张追加页流转（若追加页上的接收框自己配了 `overflow.continueIn` 则按它的规则，否则沿用之前的规则）。单个模板页最多连续追加 16 页；第 16 页仍放不下的部分会被裁掉并报告 [`frameContinuationLimit`](#framecontinuationlimit)。若追加页上的框小到连一行都接不住，系统会停止加页并报出 `frameOverflow`。
+- **体面的断点**：跨页接续同样遵守正文断行规则——标题不会孤立留在页尾，列表断开时前后至少各留两项（见[串接框](#串接框)）。如果某个方框在原页面上连开篇几行都挤不进去，整个方框会连同页签一起整体移到追加页，避免原页上留下一个孤零零的页签和接续标记、下面却空无一物；此时原页也不会为它留白。若紧跟其后的答题区在原页维持不住原有大小，方框与答题区还会携手一同移至后页。
+- **保留原有结构与几何**：断开的框会先让出它在组内占用的弹性空间，确保后续框维持原有大小。当复用同一模板生成追加页时，纵向组中紧跟在断开框后面的空框（例如活动方框下方预留给学生作答的不接收内容的空白区）会跟着框一起走——它们在原页收拢不占空间，并在追加页上紧贴续排文字下方恢复完整高度，锚定其上的装饰也如常呈现。追加页上其余未用的框则全部收拢并隐藏对应装饰，同时纵向组保持最初声明的顶部起始位置，让续排内容正好从引题和书眉下方落笔。
+- **标准的书籍页面**：追加页与普通书页别无二致——拥有页码、沿用模板或所在章节的书眉、适配所在奇偶页侧的 `variants`，并可读取原页面块传入的 `{attr.x}` 属性。若 `overflowTemplate` 设了 `spread: true`，它会从下一个偶数页开启（必要时先插一张奇偶空白页）并跨占随后的奇数页；反之，若跨页的 `overflowTemplate` 是单页模板，则接续到单页上。页面块结束行之后的普通正文，一律从最后一张追加页的下一页开始。
+- **稳定的 id**：第 *n* 张追加页上的框采用 `cp0:<name>~<n>` 作为 id，沿用最初送出内容的那个框的名称（如 `cp0:dinero~1`、`cp0:dinero~2`），确保选区跨越分页仍保持稳定。每个框都会通过 `continuedFrom` 和 `continuesTo` 记录前后衔接关系，该页的 `VDTPage.composed.continuationOf` 指向起始模板页的索引，各片段中的块则加上 `-cont-<n>` 后缀，与跨页拆分的标注框一致。
+- **重排缓存策略**：由于接续跨越多页，只要模板页触发了跨页接续，每次构建都会连同其追加页一起重新排版；页面缓存仅缓存内容完全不出本页的单页模板页。
 
 ### 跳转到后面的页面
 
-杂志文章在自己的页上排不完时，会跳过别的文章，转到后面的某一页：“转第47页”。`overflow.continueIn: 'page:<id>'`把其余部分送到带有那个`id`的页面块，不论它在本章后面的什么地方：
+杂志或期刊的专题文章在当前版面排不完时，经常需要跳过中间几篇短讯，直接“转第 47 页”继续阅读。设置 `overflow.continueIn: 'page:<id>'`，即可把溢出部分精准送到全书后面带有对应 `id` 的页面块：
 
 ```markdown
 ::::page{template="articulo" sigue="p47"}
@@ -613,16 +627,16 @@ warning frameOverflow (chapters/03.md:12, page 17): Frame "recuadro" of template
     "mark": "转第 {page} 页", "fromMark": "接第 {page} 页" } }
 ```
 
-- **哪一页。** `<id>`可以是`{attr.name}`，从文章所在的页面块读取，这样一个文章模板就能用于每一篇文章，每篇转到哪里由Markdown来写。
-- **哪个框。** 由`'page:<id>#<frame>'`指定的框；没有指定时，进入与送出内容的串首同名的框，没有则进入那一页自身内容留空的第一个框。那一页在其他框中照样排自己的内容。
-- **跳转之后。** 那个框容纳不下的部分，排在跳转页之后追加的页上，从那里起与`'next-page'`相同；在跳转页上找不到空框的文章也到那里接着排。
-- **id与链接。** 跳转页上的框保留自己的id（`cp2:resto`）。送出内容的框的`continuesTo`和接收内容的框的`continuedFrom`把各片段连起来，送出页的重排记录写着“cuerpo continued on page 47”。流式EPUB和带标签的PDF把文章当作一个整体来读。
-- **不在后面的页。** 后面没有哪个页面块带有这个id时，报告[`continueTargetMissing`](#continuetargetmissing)，其余部分排在下一页上。
-- **跳到后面的章节文件。** 每篇文章一个章节文件的杂志，也这样跳转：带有`id`的页面可以在书中靠后的章节里（自postext 1.41起）。送出内容的章节把剩余部分交出，有该页的章节把它排进那一页留空的框里，和处理同一文件内的跳转一样。剩余部分里的脚注、标题和图的编号以及引用，保留各自章节给它们的编号；标记印出的是全书的页码：“转第47页”写的是有该页的章节所印出的页码，中间的章节增减多少页都不受影响。点击从别的章节带来的文字，光标落在这些文字原先所在章节的Markdown里。几篇文章跳到同一页时，按章节的先后占用该页的空框。修改文章，有该页的章节会重新排版；修改中间的章节则不会。带标签的PDF把剩余部分读在它所在的页上，排在该页自身内容之后；流式EPUB则把它读在有该页的章节里。剩余部分按全书正文的排版设置，不按有该页的章节里带样式的小节来排；其中写下的索引标记、锚点或标题，列在有该页的章节排下这些文字的那一页上（索引、目录和引用里都是如此，PDF里作为跳转目标也是），而不是文章开始的那一页（自postext 1.42起）。在沙盒画布上，送出内容的章节的编辑器里的选区和光标，会画在带过去的文字上。
+- **动态指定目标页**：`<id>` 支持使用 `{attr.name}` 占位符读取页面块上的自定义属性，因此整本杂志只需一套文章模板，每篇文章具体跳往哪一页完全由 Markdown 决定。
+- **指定接收框**：写成 `'page:<id>#<frame>'` 可精确投递至目标页的指定框；不加 `#<frame>` 时，会优先匹配送出串首的同名框，或填入目标页自身内容未占用的第一个空框。目标页自身的其他框仍正常排布自身内容。
+- **跳转后再次溢出**：如果跳转过去后目标框仍然装不下（或目标页已无空框），剩余部分会像 `'next-page'` 一样顺延到紧接跳转页之后插入的追加页上。
+- **id 与阅读顺序**：跳转页上的框保留自身原有的 id（如 `cp2:resto`），与送出框之间通过 `continuesTo` 和 `continuedFrom` 互连，送出页的重排记录也会记下“cuerpo continued on page 47”。在流式 EPUB 和带标签的 PDF 中，被拆开的文章依然会被缝合为连贯的一体。
+- **目标缺失回退**：若后面找不到任何带该 id 的页面块，系统会报出 [`continueTargetMissing`](#continuetargetmissing) 警告，并自动将剩余部分排在紧接的下一页上。
+- **跨章节文件跳转**：自 postext 1.41 起，对于每篇文章独立为一个章节文件的杂志项目，跳转同样可以跨越章节。送出章交出溢出内容，含有目标 `id` 的章将其接进对应页的空框，交互体验与同文件跳转毫无二致：正文里的脚注、标题、插图编号及交叉引用仍各自保留原章的编号体系；而“转第 47 页”印出的始终是全书最终的真实页码，哪怕中间章节增减了页数也不会出错。在沙盒中点击跨章带过来的文字，光标会直接落回原文章节的 Markdown；原章编辑器的选区和光标也会直接高亮渲染在这段跨章文字上。多篇文章跳往同一页时，按章节先后依次占用该页空框。修改源文章时，目标章会自动联动重排，中间无关章节则不受打扰。在导出格式中，带标签的 PDF 会在目标页自身内容之后读出接续文字，流式 EPUB 则将其归入接收章。自 postext 1.42 起，这些跨章文字保持全书基础正文的排版样式（不套用目标章的局部样式小节），其中包含的索引标记、锚点或标题也会准确登记在文字实际落脚的那一页上，而不是文章开头的页面。
 
 ### 接续标记
 
-`overflow.mark`设定截断片段末尾的文字：
+`overflow.mark` 用来定制片段断开处底部印出的提示文字：
 
 <table>
   <thead>
@@ -634,28 +648,30 @@ warning frameOverflow (chapters/03.md:12, page 17): Frame "recuadro" of template
   <tbody>
     <tr>
       <td>未设置</td>
-      <td>框样式里的接续文字（其标注框样式的<code>continuesMarker</code>），随文档的语言而定：英语为“Continued”，西班牙语为“Continúa”，加泰罗尼亚语、意大利语和葡萄牙语为“Continua”，法语为“À suivre”，德语为“Wird fortgesetzt”，中文为“接下页”，日语为“次ページへ続く”，阿拉伯语为“يتبع”，希腊语为“Συνεχίζεται”，俄语为“Продолжение на след. стр.”。拆分的表格和拆分的标注框用的也是这些文字。</td>
+      <td>自动使用框所属标注框样式的 <code>continuesMarker</code>，并随文档语言本地化：英语为“Continued”，西班牙语为“Continúa”，加泰罗尼亚语、意大利语和葡萄牙语为“Continua”，法语为“À suivre”，德语为“Wird fortgesetzt”，中文为“接下页”，日语为“次ページへ続く”，阿拉伯语为“يتبع”，希腊语为“Συνεχίζεται”，俄语为“Продолжение на след. стр.”（与跨页表格和标注框的默认用语一致）。</td>
     </tr>
     <tr>
       <td>字符串</td>
-      <td>就用这些文字：<code>"下页接续"</code>。其中的<code>&#123;page&#125;</code>是其余部分所在那一页印出的页码：<code>"转第 &#123;page&#125; 页"</code>。</td>
+      <td>使用自定义文字，如 <code>"下页接续"</code>。其中的 <code>&#123;page&#125;</code> 会被替换为其余部分所在页印出的真实页码，例如 <code>"转第 &#123;page&#125; 页"</code>。</td>
     </tr>
     <tr>
       <td><code>false</code></td>
-      <td>不加标记；片段多容纳一行。</td>
+      <td>不输出任何接续标记，同时框底可以多排一行正文。</td>
     </tr>
   </tbody>
 </table>
 
-标记里可以写`{page}`：其余部分所在那一页印出的页码，杂志常这样写（`mark: "转第 {page} 页"`）。它适用于新增的页（`'next-page'`、`'template:<id>'`），也适用于文章跳到的后面某个页面块（`'page:<id>'`）。页码在各页编号之后填入。
+占位符 `{page}` 既适用于紧接生成的追加页（`'next-page'`、`'template:<id>'`），也适用于远距离跳转的页面块（`'page:<id>'`），系统会在全书页码编定后自动填入。
 
-接续标记排在片段最后一行的下方，用方框的正文字体，对齐和倾斜按样式的`continuesMarkerAlign`和`continuesMarkerItalic`（默认右对齐、斜体）。它属于分页用的附属内容：流式EPUB不输出它，带标签的PDF把它标为版面工件。同一页上用`next`串接的框不带标记。
+接续标记排在片段最后一行的正下方，沿用方框正文字体，对齐方式与是否斜体分别由样式的 `continuesMarkerAlign` 和 `continuesMarkerItalic` 控制（默认右对齐、斜体）。由于它属于分页版面附属物，流式 EPUB 会省略它，带标签的 PDF 会将其标为版面工件。同一页内用 `next` 串接的框不印接续标记。
 
-另一页上的片段开头不带框的页签和标题，与拆分的标注框后面的各部分一样。`overflow.fromMark`设定片段开头的文字，`{page}`是内容来自的那一页的页码：`"接第 {page} 页"`。接收内容的框自己的`fromMark`优先于送出内容的框的；两者都不设置，片段开头就不加文字。设了`repeatTitle: true`的样式在那里重复标题，并加上`continuedSuffix`（“(cont.)”）。两种标记都用方框的正文字体，对齐和倾斜与末尾的标记相同，也都属于分页用的附属内容。
+在下一页或目标页接排的片段顶部，默认不再重复方框的页签与标题，这与跨页拆分的标注框一致。若想在顶部加上“接第几页”的回溯提示，可以设置 `overflow.fromMark`（例如 `"接第 {page} 页"`）。接收框自身的 `fromMark` 优先级高于送出框；两者都不设则不加顶部提示。若样式开启了 `repeatTitle: true`，接排处会重复标题并附带 `continuedSuffix`（如“(cont.)”）。顶部与底部两种标记共用方框的正文字体、对齐和倾斜样式，也同属分页附属内容。
 
 ## 重排记录
 
-每个模板页都留有一份记录，写明排版相对于模板本身的画法改动了什么：哪个框变高、让出了空间或移动了位置，变化了多少，又是哪个框引起的。文字放得进模板的页面不留任何记录。高度为`auto`且没有`minHeight`的框不声明自己的高度：无论文字多长，记录里它都不会“变高”，锚定在它上面的框也不会“移动”（例如杂志的导语和挂在它下面的各栏）。把它在版面上画出的高度设为`minHeight`，两者就都会记录下来。排版食谱的压力测试（C38）则把这样的框与按原文排出的结果相比较。
+每张模板页都会保存一份**重排记录**，如实记下实际排版相对于静态模板发生了哪些变化：哪个框长高了、让出了空间或被推挤位移，幅度是多少毫米，又是被哪个框触发的。文字严丝合缝放进模板的页面不会生成任何记录。
+
+需要注意，高度设为 `auto` 且未设 `minHeight` 的框没有基准高度，因此记录里既不会出现它“变高”，锚定在它下方的框也不会记录“移动”（例如杂志导语和挂在它下面的各栏）。如果希望追踪这类框的伸缩与联动偏移，只需将它在模板中的设计高度填作 `minHeight` 即可。（排版食谱中的压力测试 C38 则是通过对比未扩写原文的基准结果来检验这类框。）
 
 ```text
 dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; ahorro moved down 13.9 mm
@@ -671,56 +687,58 @@ dinero grew 13.9 mm; gasto moved down 13.9 mm; gasto-fotos moved down 13.9 mm; a
   <tbody>
     <tr>
       <td><code>grew</code></td>
-      <td>框比声明的高（<code>axis: 'x'</code>时是比声明的宽）：<code>fromMm</code>是声明的尺寸，<code>toMm</code>是实际得到的尺寸。</td>
+      <td>框比声明得更高（当 <code>axis: 'x'</code> 时为更宽）：<code>fromMm</code> 为声明尺寸，<code>toMm</code> 为最终尺寸。</td>
     </tr>
     <tr>
       <td><code>resized</code></td>
-      <td>框比声明的小：它把空间让给了<code>cause</code>。</td>
+      <td>框缩小到低于声明尺寸，将空间让给了 <code>cause</code>。</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
-      <td>框的上边（<code>axis: 'x'</code>时是左边）移动了，以距纸边的毫米数计；<code>cause</code>是因变高而推动它的那个框。</td>
+      <td>框的上边缘（当 <code>axis: 'x'</code> 时为左边缘）相对纸边的毫米位置发生了位移，由变高推挤它的 <code>cause</code> 引起。</td>
     </tr>
     <tr>
       <td><code>imageScaled</code></td>
-      <td>逐级重排把框中的图片排成<code>scale</code>的比例；需要空间的是组中另一个框时，<code>cause</code>就是那个框。</td>
+      <td>逐级重排将框内图片缩放至 <code>scale</code>；若是被同组另一个需要空间的框波及，<code>cause</code> 会写明那个框。</td>
     </tr>
     <tr>
       <td><code>textScaled</code></td>
-      <td>逐级重排把框中的文字排成<code>scale</code>的比例。</td>
+      <td>逐级重排将框内文字缩放至 <code>scale</code>。</td>
     </tr>
     <tr>
       <td><code>continued</code></td>
-      <td>框的内容在这一页之后追加的页上接着排：<code>toPage</code>是那一页在文档中的索引，<code>toFrame</code>是那一页上接收内容的框的id（<code>cp0:dinero&#126;1</code>）。写成文字是“dinero continued on page 9”，页码用该页印出的页码。</td>
+      <td>框内溢出内容延续到了追加页：<code>toPage</code> 为目标页在文档中的索引，<code>toFrame</code> 为接收框 id（<code>cp0:dinero&#126;1</code>）。可读文本记为“dinero continued on page 9”（使用实际印出的页码）。</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
-      <td>内容放不下：<code>toMm</code>是被截掉的高度，与<code>frameOverflow</code>中的相同。</td>
+      <td>内容仍然溢出：<code>toMm</code> 为框底被裁切的高度，与 <code>frameOverflow</code> 一致。</td>
     </tr>
     <tr>
       <td><code>covered</code></td>
-      <td>框的一部分被<code>cause</code>盖住，即画在它上面的那个框：<code>areaMm2</code>是被遮住的面积，与<code>frameCovered</code>中的相同。写成文字是“card lies under cutout (25.3 mm²)”。自postext 1.48起。</td>
+      <td>框的一部分被画在它上方的 <code>cause</code> 框遮住：<code>areaMm2</code> 为被遮挡面积，与 <code>frameCovered</code> 一致。可读文本记为“card lies under cutout (25.3 mm²)”。自 postext 1.48 起提供。</td>
     </tr>
     <tr>
       <td><code>outside</code></td>
-      <td>框超出<code>past</code>达<code>toMm</code>：<code>past</code>是<code>'trim'</code>、<code>'bleed'</code>或<code>'#name'</code>，即它锚定在其内部的框或组，与<code>frameOutsideArea</code>中的相同。写成文字是“note runs 26 mm past card”。自postext 1.48起。</td>
+      <td>框超出 <code>past</code> 达 <code>toMm</code> 毫米：<code>past</code> 为 <code>'trim'</code>、<code>'bleed'</code> 或所锚定的父框/组 <code>'#name'</code>，与 <code>frameOutsideArea</code> 一致。可读文本记为“note runs 26 mm past card”。自 postext 1.48 起提供。</td>
     </tr>
     <tr>
       <td><code>connectorDropped</code></td>
-      <td>连接线（<code>cause</code>，即它的id）略去了它在<code>frame</code>上的那一端，因为页面上没有显示这个方框：它收拢了，是可选的且为空，是超出本页条目数的卡片，或者是被所在框裁掉的图上的点。这是一条记录，不是警告。写成文字是“connector ramas left out izq (not on the page)”。自postext 1.48起。</td>
+      <td>连接线（<code>cause</code> 为其 id）省略了连向 <code>frame</code> 的那一端，因为该目标框未出现在当前页上（例如已收拢、可选且为空、超出卡片数上限，或落在被裁掉的图片区域外）。这是一条提示记录而非警告，文本记为“connector ramas left out izq (not on the page)”。自 postext 1.48 起提供。</td>
     </tr>
   </tbody>
 </table>
 
-小于半毫米的变化不列出。每个变化只取整一次，精确到0.1毫米，所以一起移动的框读数相同。随框移动的装饰不列出。
+不足 0.5 毫米的微小变动不予记录；所有数值只做一次舍入、精确到 0.1 毫米，确保同步移动的一组框拥有完全一致的偏移读数。随框一起移动的装饰元素不会单独记一笔。
 
-`postext check`在警告之后，为每个有事件的模板页打印一行`reflow`；加上`--json`时，报告中有一个`reflow`数组，每页一项，包括`pageIndex`、`pageLabel`、`template`、`fenceIndex`、`chapter`、`events`和`lines`（用文字写出的事件）。
+`postext check` 会在所有警告之后，为发生过重排事件的每个模板页打印一行 `reflow`；若传入 `--json`，输出报告的 `reflow` 数组会为每页提供完整对象，包含 `pageIndex`、`pageLabel`、`template`、`fenceIndex`、`chapter`、`events` 以及可读文本列表 `lines`。
 
-在代码中，这份记录是`VDTPage.composed.log`；框的`rect`与模板声明的矩形不同时，框在`VDTFrame.declaredRect`中保留声明的矩形。`composedReflowLog(doc)`返回`postext check`打印的那些条目，`describeReflowEvent(event)`把一个事件写成文字；`describeFitStep(step)`和`describeFrameOverflowProposal(proposal)`分别对逐级重排的一步和一条建议做同样的事。文字经逐级重排缩放过的框，其`VDTFrame.scale`小于1：它的块排在放大到`1 / scale`倍的方框里（`frameContentRect(frame)`），再由`frameMatrix(frame)`放到纸面上；它的图片的缩放比例是`VDTFrame.imageScale`。
+在代码中，重排记录保存在 `VDTPage.composed.log`。每当框的位置或大小相对模板发生变化，其原始声明矩形仍保留在 `VDTFrame.declaredRect` 中，与实时 `rect` 并存。工具函数 `composedReflowLog(doc)`、`describeReflowEvent(event)`、`describeFitStep(step)` 和 `describeFrameOverflowProposal(proposal)` 分别用于提取整份记录、以及将单条事件、重排步骤和溢出建议格式化为易读说明。经逐级重排缩放过的框，`VDTFrame.scale` 会小于 1：其内部块实际排在放大为 `1 / scale` 倍的虚拟方框（`frameContentRect(frame)`）中，再通过 `frameMatrix(frame)` 映射回纸面；图片缩放比例则记在 `VDTFrame.imageScale` 上。
 
 ## 跨页
 
-设了`spread: true`的模板是左右相对的两页合成的一整张版面：一条横跨书脊的色带，一条从一侧外边缘延伸到另一侧外边缘的插图带，两边各有几张卡片。页面块用`spread`写明这一点：
+将模板设为 `spread: true`，即可把左右对开的两页合成一整张连贯的跨页画布——无论是横穿书脊的时间轴色带、从左外边延伸到右外边的全景图片带，还是左右对称排布的卡片组都游刃有余。在 Markdown 中，只需在页面块上加上 `spread` 标记即可声明跨页：
+
+<Illustration name="ComposedSpread" data='{"title":"模板跨页的结构解析","desc":"跨页将左右两页合为一个整体版面，出血色带连续跨过书脊，并区分内侧与外侧页边距。","caption":"启用 spread: true 后，左右两页共用同一画布，色带与图形无缝跨过书脊。","verso":"左页（偶数页）","recto":"右页（奇数页）","spine":"书脊","bleedBand":"跨书脊连续出血色带","innerMargin":"书脊安全区","outerMargin":"外侧页边距"}' />
 
 ```md
 ::::page{template="linea-tiempo" spread}
@@ -736,39 +754,43 @@ Con relojes de máquina
 ::::
 ```
 
-- **从哪里开始。** 跨页总是从偶数页开始（从左往右读的书是左页，从右往左读的书是右页），并占用紧接着的奇数页。前面的文字若在偶数页结束，下一页留空（与漫画跨页之前一样，是为奇偶而留的空白页），让两半正好相对。结束行之后的文字从这个奇数页的下一页开始。
-- **一整张版面。** 框排在一张与两页同宽的版面上。`content`区域从一页的外侧页边一直到另一页的外侧页边，两个内侧页边都包含在内；`trim`是并排的两张裁切后的页面；`bleed`在天头、地脚和两侧外边缘加上出血，书脊处从不加。`grid`划分整个宽度：六栏就是每页三栏。从右往左读的书里，这张版面像它的页面一样左右镜像，所以第一栏落在右页上。
-- **订口。** `gutter`是以书脊为中心、宽度为该值的一条带。没有`crossGutter: true`的框要避开它：横跨整条带的框在它中心所在的一侧被截到带的边缘；内侧边缘落进带里的框则整个移出去。`auto`高度按变窄后的宽度来量，页面的重排记录会记下这次改动（`resized`或`moved`，原因为`gutter`）。不设`gutter`时，这条带就是书脊本身，只有明确要求的框才会越过折缝。
-- **跨过书脊。** 设了`crossGutter: true`的框可以跨过书脊。框里的文字只读一次，在框的中心所在的那一页；对面那一页画出框属于自己的一半，在自己的版面边缘截断，这样色带或插图在打开的书上看起来是一整块。带标签的PDF把这一半标为工件（artifact），HTML对辅助技术隐藏它，选择或搜索文字时也只会找到一次。
-- **装饰**在整张版面上排一次，再以同样的方式在书脊处切开：底色、从一页延伸到另一页的卡片、右页上的书眉。锚定在`#框名`上的元素会跟着那个框到它所在的页面。跨页本身就包含奇偶两页，所以不接受`variants`；`header`和`footer`在它的每一页上都和普通页面一样起作用。
+- **起始页侧与奇偶对齐**：跨页永远从偶数页开启（从左往右读的书为左页，从右往左读的书为右页），并顺延占满对面的奇数页。如果前文恰好结束在偶数页，系统会自动插入一页奇偶对齐空白页（与漫画跨页前一致），保证左右两半真正对开。结束行之后的正文从这个奇数页的下一页恢复。
+- **统一的一整张版面**：所有框直接排在合并后的双页宽度画布上。`content` 版心区域从一侧外边距直达另一侧外边距（包含中间两条内侧页边距）；`trim` 为并排的两张裁切页尺寸；`bleed` 仅在天头、地脚和两侧外缘加出血，书脊折缝处绝不加出血。`grid` 网格按整张跨页宽度均分，例如六栏网格会在每页各排三栏。从右往左排版的书籍会自动左右镜像整张版面，因此第 1 栏落在右侧页上。
+- **订口安全避让**：设置 `gutter` 会在书脊正中留出一条不可侵入的保护带。除非框明确声明 `crossGutter: true`，否则都会自动避让这条订口带：横跨整个保护带的框会被裁退到其中心点所在的一侧边缘，仅内侧边擦入保护带的框则会整体外移避开。高度为 `auto` 的框会按收窄后的新宽度重新测量高度，重排记录也会记下这次调整（`resized` 或 `moved`，原因为 `gutter`）。未设置 `gutter` 时，保护带退化为书脊中线本身，同样只有主动声明跨书脊的框才会越过折缝。
+- **跨过书脊**：标有 `crossGutter: true` 的框可以无缝横越书脊。其中文字在阅读顺序中只出现一次，归属于框中心点所在的那一页；而对页则会绘制属于自己的视觉半边，并在自身页边精准裁切，使色带或全景插图在翻开的书页上浑然一体。带标签的 PDF 会将对页这一半标为版面工件（artifact），HTML 会对辅助技术隐藏它，文本选取和全文搜索也只会命中一次。
+- **装饰与书眉**：所有装饰在整张跨页上统一排布一次，再同样沿书脊一分为二——非常适合跨页底图、横跨书脊的卡片或不对称点缀。锚定在 `#框名` 上的装饰元素会跟随该框落在对应页侧。由于跨页天然同时包含奇偶两页，它不使用 `variants`；而 `header` 和 `footer` 会像普通页一样分别作用于左右两半。
 
-在画布上、在沙盒的跨页视图里和在Folio中，两页并排显示。PDF有两页，各自在出血处截断。固定版式EPUB给这两页加上`page-spread-left`和`page-spread-right`以及`rendition:spread-both`，让阅读器在横竖两种方向上都把它们放在一起显示。流式EPUB像读其他模板页一样，按Markdown的顺序读这些框。
+在画布、沙盒跨页视图以及 Folio 中，左右两页会并排呈现。印刷 PDF 会导出两张独立页面，各自在自身外侧出血线裁切。固定版式 EPUB 会为两页加上 `page-spread-left`、`page-spread-right` 以及 `rendition:spread-both`，确保电子书阅读器在横竖屏下都能成对展示。流式 EPUB 则与其他模板页一样，按 Markdown 顺序线性朗读各框。
 
 ### spreadMismatch
 
-**原因**：页面块与模板不一致：页面块写了`spread`而模板只占一页，或者模板是跨页模板（自己设了`spread: true`，或通过`extends`继承）而页面块没写。以模板为准：跨页模板排在左右相对的两页上，其他模板排在一页上。警告给出模板、页面块的标记（`fence`）和模板的标记（`templateSpread`），并指向`spread`属性；页面块没有这个属性时，指向模板名。
+**原因**：页面块与模板对于“是否跨页”的说法不一致——要么单页模板的页面块多写了 `spread`，要么跨页模板（自身设了 `spread: true` 或通过 `extends` 继承）的页面块漏写了 `spread`。排版始终以模板为准：跨页模板排成对开双页，单页模板排成单页。警告会写明模板、页面块标记（`fence`）和模板设置（`templateSpread`），并定位到 `spread` 属性（若页面块漏写，则指向模板名）。
 
-**解决**：让页面块与模板一致：跨页模板就在页面块上写`spread`，单页模板就去掉它，或者换一个模板。
+**解决**：让页面块与模板保持一致——使用跨页模板时在页面块写上 `spread`，使用单页模板时去掉 `spread`，或者换用你本意想选的模板。
 
 ## 迁移文字放在样式里的书
 
-在模板页出现之前做的书，可能把各页的文字放在标题样式里：每页一个隐藏标题，它的书眉把每段文字放到印刷页上原来的位置。*配置中存放的正文*检查会指出这一点。在沙盒中，检查面板里的**把文字移到Markdown**会把每个页面设计变成一个页面模板，框放在文字原来的位置，并把每一页变成一个页面块，文字放进`:::frame`槽位；它会显示每一页的前后对比，并且可以撤销。参见[把文字移到Markdown](/zh/docs/sandbox-composed-pages#把文字移到markdown)。在代码中，`moveTextToMarkdown({ config, chapters, metadata }, options)`做同样的事，返回新的配置、章节和一份报告。
+在模板页功能问世前制作的旧书，有时会把整页文字藏在标题样式里：每页放一个隐藏标题，再用它的书眉设计把各段文字手工摆到印刷页的对应位置上。检查工具中的*配置中存放的正文*一项会自动标出这类页面。
 
-设置`labelsOnPictures: true`（自postext 1.38起）后，设计放在图片上的文字不再变成框，而是成为这张图片的标注：只有一行、不超过四个词、字号不大于正文四分之三（`labelsOnPictures: { maxFontSize }`可设定别的上限），且文字框落在同一设计的某张图片之内。图片离开装饰，变成位于原绘制位置的一个框，框里是一个`:::figure`，每段文字一行`::label`；每段文字成为图片资源的一个锚点，位于设计原来放它的地方（首行基线、对齐方式所指的一侧、文字框的宽度），并按它的样子生成一个标注样式。请在输入中传入书的`resources`：结果会带着锚点把它们返回（`result.resources`）；如果某张位图比设计拉伸覆盖的框小，会给它设置相应的`resolution`，使它排到那个宽度。出现在多页上的图片共用锚点。报告中的`labels`统计图片、标注、锚点和标注样式的数量。书中有可变成标注的文字时，沙盒的对话框会把它作为一个选项提供，默认关闭，需要时再打开。如果设计在图片上方画了装饰（横过地图的标签），而图片下方没有装饰，图片的框就放到层`-1`，位于装饰之下，标签仍在地图之上（自postext 1.40起）。图片下方也有装饰，或装饰盖住图片的某个标注时，框只能占一个层位，无法同时满足两种上下顺序：框留在层0，该页会被标为可能看起来不同的页（`overPicture`）。
+在沙盒中，点击检查面板里的**把文字移到Markdown**，即可把每一页的页面设计自动转换成规范的页面模板（在文字原位生成对应的框），并把各页改写为带 `:::frame` 槽位的 `::::page` 页面块；弹窗中支持逐页对比转换前后效果，且可完整撤销（详见[把文字移到Markdown](/zh/docs/sandbox-composed-pages#把文字移到markdown)）。若在脚本中批量迁移，调用 `moveTextToMarkdown({ config, chapters, metadata }, options)` 可完成同样工作，返回更新后的配置、章节与转换报告。
+
+自 postext 1.38 起，只要传入 `labelsOnPictures: true`，设计中压在图片上方的短文字就不会被拆成独立的框，而是优雅地转化为该图片的原生标注——条件是该文字为单行、不超过四个词、字号不大于正文的四分之三（可通过 `labelsOnPictures: { maxFontSize }` 自定义上限），且文本框完全落在同一设计里的某张图片范围内。转换时，图片会从装饰移入一个装有 `:::figure` 的框，每段文字变成一行 `::label` 并生成对应的图片资源锚点（保留原首行基线、对齐侧和框宽）以及匹配的标注样式。请在输入中传入全书的 `resources`，以便在 `result.resources` 中收回附加了锚点的资源；若某张位图小于设计拉伸覆盖它的框，系统还会为其补上对应的 `resolution` 使其按设计宽度印刷，跨多页复用的图片则共享同一组锚点。报告中的 `labels` 字段会统计转换的图片、标注、锚点与样式数量；在沙盒弹窗中检测到此类文字时，该选项默认关闭，供按需勾选。
+
+自 postext 1.40 起，如果原设计在图片**上方**画了装饰元素（如横贯地图的标签）且图片下方没有任何装饰，Postext 会把图片框放到 `-1` 层，使装饰继续压在图片上方、标签仍浮于地图之上。但如果图片上下两侧都有装饰，或装饰挡住了图片的某个标注，单个图层位无法同时满足两种前后关系——此时框会留在第 0 层，系统也会把这一页标记为可能存在视觉差异的页面（`overPicture`），方便你人工复核。
 
 ## 在代码中使用
 
-`composedPages(blocks)`读取一章解析后的块（`parseMarkdownWithIssues(markdown).blocks`），按顺序为每个页面块返回一个节点，包括：`template`、`spread`、带有每个值源码范围（`attrSources`）的`attrs`、`fenceIndex`（该页面块在章中的序号，各语言相同）、`slots`（每个槽位的块索引，按Markdown中的顺序）、`unassigned`（没有槽位的块），以及整页的源码范围。块在`ContentBlock.slot`中记录它指定的槽位及该值的源码范围；插图是一个`resourceBlock`，其`figure`含有插图的属性和标注，每个标注带有文字、行内片段和指回Markdown的源码映射。`checkComposedSlots(pages, config)`为这些页面返回三种槽位警告。
+调用 `composedPages(blocks)` 传入一章解析后的块数组（`parseMarkdownWithIssues(markdown).blocks`），会按文档顺序为每个页面块返回一个描述节点，其中包含 `template`、`spread`、带每个属性值源码范围（`attrSources`）的 `attrs`、`fenceIndex`（该页面块在本章中的序号，在所有语言译本中保持一致）、`slots`（按槽位名归组且保持 Markdown 顺序的块索引）、`unassigned`（未分配槽位的块索引），以及整页的源码范围。单个块会在 `ContentBlock.slot` 上记录槽位名称及源码范围；插图表现为 `resourceBlock`，其 `figure` 属性公开了属性与标注信息（每条标注含文字、行内片段与回指 Markdown 的源码映射）。将结果与配置传给 `checkComposedSlots(pages, config)`，即可直接运行排版前的槽位检查。
 
-排版之后，模板页的`VDTPage.composed`记录它的模板、所套用的变体、页面块的属性，以及每个框的这些信息：id（`cp0:dinero`，即页面块的序号加框名，各语言相同）、外框、层、旋转、放不下的内容高度（`overflowPx`）、从哪个框接续而来或接续到哪个框、它在配置中的路径（`/pageTemplates/0/frames/2`）以及它的块的id。这些块是`page.floats`和`doc.blocks`中普通的标注框块，带有各自的源码范围，所以在沙盒预览中点击一个未旋转的框，就会跳到它的Markdown。`composedPaintOrder(page)`给出渲染器绘制各框和装饰的顺序，`frameMatrix(frame)`给出框的旋转。
+排版完成后，模板页的 `VDTPage.composed` 会记录已解析的模板、生效的变体、页面块属性以及每个框的详细信息：跨语言一致的稳定 `id`（`cp0:dinero`，由页面块序号与框名拼接）、外框矩形、层号、旋转角度、溢出裁切高度（`overflowPx`）、前后的接续关联、配置 JSON 指针（`/pageTemplates/0/frames/2`）以及所含块的 id。这些框的内容块本身就是 `page.floats` 和 `doc.blocks` 中带完整源码范围的标准标注框块，因此在沙盒预览中点击任意未旋转的框，就能直接跳转到对应的 Markdown 行。渲染顺序与框旋转矩阵可分别通过 `composedPaintOrder(page)` 和 `frameMatrix(frame)` 获取。
 
 ## 来源映射
 
-模板页上画出的每样东西都知道自己写在哪里：编辑器可以从页面上的一点回到Markdown或配置，也可以从Markdown的一段找到它在页面上排成了什么。
+模板页上绘制的每一个元素都能精确追溯到自己的出处——既能从页面上的任意像素跳回对应的 Markdown 或 JSON 配置，也能从一段 Markdown 反查它在成品页面上落在了哪里。
 
-`sourceAt(doc, pageIndex, x, y)`接收排好的页面上的一个点（页面像素，从纸张左上角算起），返回那里的内容，由内向外：每个元素后面跟着包含它的元素。标注框里的一个字会带上它所在的行、段落、框、框所属的组和模板；装饰里的一个词会带上它的设计元素、装饰和模板。每个元素都有`level`、稳定的`id`、`source`，大多还有它在页面上的`rect`（转正的，即旋转框的`rotate`之前的位置）。
+`sourceAt(doc, pageIndex, x, y)` 接收排版页上的一个坐标点（单位为页面像素，从纸张左上角起算），由内向外返回命中链路：点击知识框里的一个字，会依次返回该字、行、段落、框、所属组与模板；点击装饰文字，则返回设计元素、装饰槽位与模板。链路中的每一项都包含 `level`、稳定 `id`、`source`，多数层级还会附带未旋转前的直立 `rect`。
 
-在从右到左或竖排的页面上，框排在页面的行文坐标系里，纸面上看是镜像的或转了四分之一圈；装饰和书眉留在纸面坐标里。`sourceAt`仍然接收纸面上的点，并为框做换算。`rect`位于行文坐标系的元素会带上`flow: true`，`sourceAt`、`elementsForSource`和`findElement`都是如此；`flowRectToPage(page, rect)`给出它在纸面上的框，`flowToPage(page, x, y)`换算其中一点。postext 1.38及以前，在这类页面的框上取纸面点，只能找到模板。
+在从右向左排版或竖排的页面上，框位于页面的行文坐标系中（相对纸面呈镜像或旋转 90 度），而装饰与书眉仍处于物理纸面坐标系。即便如此，`sourceAt` 依然直接接收物理纸面坐标并自动完成框内坐标换算。凡是 `rect` 采用行文坐标系的元素，在 `sourceAt`、`elementsForSource` 和 `findElement` 的返回结果中都会带有 `flow: true`，你可以用 `flowRectToPage(page, rect)` 或 `flowToPage(page, x, y)` 将其转回物理纸面坐标。在 postext 1.38 及更早版本中，点击这类页面的框只能命中模板层。
 
 <table>
   <thead>
@@ -781,28 +803,28 @@ Con relojes de máquina
   <tbody>
     <tr>
       <td><code>markdown</code></td>
-      <td><code>start</code>、<code>end</code>（在章文件中的位置，包括前置元数据）、<code>file</code></td>
-      <td>一个字（若这个字是行内标签、引用或公式，则为整个行内标签、引用或公式）、一行、一个段落或列表项、包住它的标注框</td>
+      <td><code>start</code>、<code>end</code>（章文件内的偏移量，含前置元数据）、<code>file</code></td>
+      <td>单个字（若该字属于行内标签、引用或公式，则为整个行内元素）、行、段落或列表项，以及包裹它的标注框</td>
     </tr>
     <tr>
       <td><code>config</code></td>
-      <td><code>path</code>，一个JSON指针</td>
-      <td>一个框（<code>/pageTemplates/0/frames/2</code>）、一个组、模板、装饰或页眉页脚中的设计元素（<code>/footer/elements/0</code>）及其所在的槽位</td>
+      <td><code>path</code>（JSON 指针）</td>
+      <td>框（<code>/pageTemplates/0/frames/2</code>）、组、模板，或装饰及页眉页脚中的设计元素（<code>/footer/elements/0</code>）及其所在槽位</td>
     </tr>
     <tr>
       <td><code>attr</code></td>
       <td><code>name</code>、<code>start</code>、<code>end</code>、<code>file</code></td>
-      <td>元素通过<code>&#123;attr.x&#125;</code>显示的文字（即页面块中的属性值）、框的页签和标题（其<code>:::frame</code>块的<code>label</code>和<code>title</code>）、由<code>&#123;attr.x&#125;</code>选定的图片</td>
+      <td>通过 <code>&#123;attr.x&#125;</code> 插入的文字（指向页面块上的属性值）、框的页签与标题（来自 <code>:::frame</code> 的 <code>label</code> 和 <code>title</code>），以及通过 <code>&#123;attr.x&#125;</code> 选定的图片</td>
     </tr>
     <tr>
       <td><code>resource</code></td>
       <td><code>resourceId</code>、<code>anchor</code></td>
-      <td>框中或装饰中的图片；标注以<code>resourceId#anchorId</code>的形式带上它的锚点</td>
+      <td>框内或装饰中的图片；插图标注以 <code>resourceId#anchorId</code> 形式标明其锚点</td>
     </tr>
   </tbody>
 </table>
 
-层级由内向外为：`text`、`attr`、`label`、`resource`、`line`、`block`、`box`、`frame`、`group`、`design`、`slot`、`template`。框和模板还带有`content`，即它们包含的Markdown范围：框的槽位内容、整个页面块。`file`是宿主在选项中传入的名称（`{ file: 'tema-1.md' }`，或者对由多章拼接而成的文档，传一个以页码索引为参数的函数）。
+命中链路由内向外的层级依次为：`text`、`attr`、`label`、`resource`、`line`、`block`、`box`、`frame`、`group`、`design`、`slot`、`template`。框与模板层级还附带 `content`，即它们所包含的 Markdown 范围（框的槽位内容或整块页面块）。`file` 则使用宿主在选项中传入的文件名（如 `{ file: 'tema-1.md' }`，或多章合编文档中按页码索引返回文件名的回调函数）。
 
 ```ts
 import { buildDocument, sourceAt, elementsForSource, findElement } from 'postext';
@@ -818,15 +840,13 @@ elementsForSource(doc, 677, 690); // 这段文字涉及的行、块、框、页�
 findElement(doc, 'cp0:dinero');   // 重新排版后的同一个框，带有它的rect
 ```
 
-`elementsForSource(doc, start, end)`反过来查，对这段Markdown涉及的每一行、每个块、框、模板页和设计文字，返回`{ pageIndex, element }`。排到框底之下的行带有`clipped: true`：在页面上被裁掉，在来源映射中仍然保留。在跨页上，跨过书脊、在对页上阅读的那半个框，在`sourceAt`和`elementsForSource`中都以它所显示的块的id作答，并带有`facing: true`。此时`elementsForSource`给每一页返回的框，其`rect`是该页实际画出的那部分，所以从书脊附近开始的色带在两页上都有可以点中的位置。插图的标注在`label`层级作答，带有它的id和锚点，无论它画在图片的什么位置。
+`elementsForSource(doc, start, end)` 支持反向查询，返回与该段 Markdown 相交的所有行、块、框、模板页和设计文字，每项格式为 `{ pageIndex, element }`。超出框底被裁掉的行仍保留在源码映射中，并带有 `clipped: true` 标记。在跨页中，越过书脊在对页显示的那半个框，在 `sourceAt` 和 `elementsForSource` 中均会以所显示块的 id 响应并标记 `facing: true`；此时 `elementsForSource` 返回的 `rect` 是该半边在当前页实际绘制的区域，确保横跨书脊的色带在左右两页上都能被正常点选。插图的标注无论落在图片何处，一律在 `label` 层级返回其 id 与锚点。
 
-**稳定的id。** 模板页是`cp<n>`，`n`是它的页面块在本章中的序号；框是`cp<n>:<框名>`（在后面页面上接续的第k段内容加`~<k>`），框中的块是`cp<n>:<框名>-c0`、`-c1`……，组是`cp<n>:group:<组名>`，装饰或页眉页脚中的元素是`cp<n>:decoration:<id>`、`cp<n>:header:<id>`、`cp<n>:footer:<id>`，插图的标注是`cp<n>:<槽位>:label:<锚点>`。这些id都不依赖位置，也不依赖文字，所以无论怎样重新排版，在本章的任何语言版本中都相同：编辑之后选区依然有效，在译本中也能找到同一个框。`findElement(doc, id)`可以重新找到该元素。
-
-**目录条目。** `:::toc`的每一行在`tocEntry.headingSource`中记录它所列标题在本章Markdown正文中的位置（不计前置元数据，与大纲的计法相同）；`sourceAt`在该行的块上以`heading`给出。
-
-**只重排一页。** 每个模板页的排版结果按它所读取的内容保存：模板、该页的Markdown、样式和字体、语言、页面落在奇数页还是偶数页，以及纸张的几何尺寸。之后的排版再次遇到同一页时（下一轮排版、本章别处的一次编辑、同一worker中再次分页），会直接沿用。在某一页内编辑，或修改它的页面块上的属性，只重排这一页；修改模板则重排所有使用该模板的页面。含有脚注、交叉引用、文献引用或目录的页面每次都重新排版，因为它印出的内容取决于书的其余部分。跨页也每次都重新排版：它的两页是同一张纸。`VDTComposedPage.layoutKey`是一页中各个框的键；`composedPagePaintKey(page)`再加上框周围的内容（页眉页脚、装饰、页码），宿主只要键不变，就可以保留已经画好的像素。沙盒的画布正是这样做的：在某一页上编辑，只重画这一页。
+- **稳定的 id**：每个模板页元素的 id 都完全独立于坐标与具体文字。模板页为 `cp<n>`（`n` 为页面块在本章中的序号）；框为 `cp<n>:<框名>`（跨页接续的第 *k* 段加上 `~<k>`）；框内块为 `cp<n>:<框名>-c0`、`-c1`……；组为 `cp<n>:group:<组名>`；装饰与页眉页脚元素为 `cp<n>:decoration:<id>`、`cp<n>:header:<id>`、`cp<n>:footer:<id>`；插图标注则为 `cp<n>:<槽位>:label:<锚点>`。正因为这些 id 在重排和不同语言版本间恒定不变，编辑后界面选区依然牢靠，工具也能通过 `findElement(doc, id)` 在任意译本中找到对应的框。
+- **目录条目**：`:::toc` 的每一行都在 `tocEntry.headingSource` 中记录所列标题在本章正文（不含前置元数据，与大纲一致）中的偏移位置，`sourceAt` 也会在该行的块上以 `heading` 字段暴露该位置。
+- **单页级重排缓存**：Postext 会将每张模板页的排版结果按其所有依赖输入（模板定义、该页 Markdown、样式与字体、语言、奇偶页侧以及纸张几何尺寸）建立缓存键。后续重排、编辑其他章节或在同一个 worker 中重新分页时，未变动的模板页会直接命中缓存。只编辑某一页内部或其页面块属性，仅需重排这一页；只有修改模板定义本身，才会触发所有套用该模板的页面重排。不过，含有脚注、交叉引用、文献引用或目录的页面因依赖全书其余部分，每次都会重新排版；跨页也因为左右两页同属一张纸而每次重排。`VDTComposedPage.layoutKey` 仅标识各框本身的排版，`composedPagePaintKey(page)` 则进一步涵盖周边的书眉页脚、装饰与页码——只要键值未变，宿主应用就能直接复用缓存的页面像素。沙盒画布正是凭借这一机制，做到编辑单页时只重绘那一页。
 
 ## 漫画页
 
-漫画页（`:::page{split}`）是一种模板页，它的框由分割生成：每个分格一个，带有稳定标识`cm<n>:<名称>`，斜切格子有多边形轮廓，可通过`box`使用标注框样式，文字格中可以灌入Markdown。见[漫画 › 漫画页与模板页](/zh/docs/comics#漫画页与模板页)。
+本质上，漫画页（`:::page{split}`）就是一种由分格切割自动生成框的模板页：每个分格对应一个框，拥有稳定 id `cm<n>:<名称>`，支持斜切分格的多边形轮廓、通过 `box` 套用标注框样式，并可在文字格中自由灌入 Markdown。详见[漫画 › 漫画页与模板页](/zh/docs/comics#漫画页与模板页)。
 

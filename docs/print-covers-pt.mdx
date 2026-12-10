@@ -3,43 +3,47 @@
 export const metadata = {
   title: 'Capas para impressão',
   sidebarTitle: 'Capas para impressão',
-  description: 'As versões impressas de um livro, cada uma com sua encadernação, seu ISBN e sua lombada; perfis de encadernação e de papel da gráfica; a folha de capa com orelhas, sobrecapa, capa dura e guardas; o projeto e os acabamentos da capa; seu texto em Markdown; e a capa a partir do Sandbox, da linha de comando e do código',
+  description: 'Edições impressas com encadernação, ISBN e lombada calculada; perfis de encadernação e papel da gráfica; folha de capa com orelhas, sobrecapa, capa dura e guardas; projeto gráfico, acabamentos e texto em Markdown; modelos de impressão sob demanda; e exportação pelo Sandbox, linha de comando e código',
   lang: 'pt',
   lastUpdated: '2026-12-04',
   readingTime: '21 min',
   order: 42,
-  plainSummary: 'Esta página trata da capa de um livro impresso: a folha que envolve as páginas, com a contracapa, a lombada e a capa, e às vezes orelhas, uma sobrecapa ou guardas. Um livro pode ser impresso em várias versões, como uma brochura e uma capa dura, e cada versão tem a sua própria encadernação e o seu próprio ISBN. O Postext calcula a largura da lombada a partir do número de páginas e do papel e monta a folha no tamanho de que a gráfica precisa, com a sangria e as marcas de dobra. O projeto da capa fica nas configurações e os textos num documento Markdown, e o título e o autor vêm dos próprios dados do livro. A página mostra como fazer tudo isso no Sandbox, pela linha de comando e no código.',
+  plainSummary: 'Esta página explica como projetar e exportar capas prontas para a gráfica, cobrindo contracapa, lombada, capa, orelhas, sobrecapa, revestimento de capa dura e guardas. Um mesmo livro pode ter várias edições impressas — como brochura e capa dura —, cada qual com sua encadernação, seu ISBN e sua própria largura de lombada. O Postext calcula a lombada automaticamente pelo número de páginas e pela espessura do papel, monta a folha aberta com sangria e marcas de dobra, e puxa título e autor direto dos metadados da obra. Você pode ajustar tudo visualmente no Sandbox, automatizar pela linha de comando ou integrar o fluxo pelo código.',
 };
 
 # Capas para impressão
 
-**As versões impressas de um livro ficam nas configurações `production`; o projeto da capa é a configuração `cover`; o texto dela é um documento Markdown do livro.**
+**As edições impressas de um livro ficam em `production`; o projeto visual da capa vive em `cover`; e os textos da capa vão em um arquivo Markdown ao lado dos capítulos.**
 
-As páginas de um livro são uma coisa, e a folha que as envolve é outra. A folha de capa é mais larga que duas páginas: leva lado a lado a contracapa, a lombada e a capa, às vezes orelhas, e muda a cada reimpressão que altera o número de páginas ou o papel. O Postext a monta a partir de três partes do livro:
+Diagramar o miolo de um livro é uma etapa; preparar a folha que o envolve para a gráfica é uma geometria à parte. A folha de capa é bem mais larga do que duas páginas abertas: ela reúne, lado a lado, a contracapa, a lombada e a capa — além de orelhas, sobrecapa ou dobras de revestimento, conforme o acabamento. E, a cada revisão que acrescenta um caderno ou troca a gramatura do papel, a largura total da folha muda junto.
 
-- **A produção**: as versões em que o livro é impresso (uma brochura, uma capa dura), cada uma com sua encadernação, seu ISBN e sua lombada. Ela pertence ao livro, não ao projeto gráfico, e nada na diagramação das páginas a lê.
-- **O projeto da capa**: fundos, imagens, blocos, logotipos, caixas de texto e acabamentos, posicionados nos painéis da folha. Faz parte do projeto gráfico e vale para todas as versões do livro e para os livros de uma coleção.
-- **O texto da capa**: um documento Markdown com um bloco por painel. A capa e a lombada que ele deixa vazias recebem, a cada montagem, o título, o subtítulo e o autor dos metadados do livro, e assim um título corrigido chega à capa sem precisar ser copiado.
+Para que você não precise recalcular tudo a cada ajuste no miolo, o Postext organiza a capa em três camadas independentes:
 
-A partir dessas três partes, a capa é diagramada pelo mesmo motor das páginas, e o PDF vai para a gráfica com a sangria e as marcas de dobra da folha.
+- **Produção (`production`)**: define as edições físicas em que o livro será impresso (brochura, capa dura, impressão sob demanda), cada qual com sua encadernação, seu ISBN e sua lombada. Essa camada pertence à ficha técnica de produção da obra e não interfere na diagramação das páginas.
+- **Projeto da capa (`cover`)**: reúne fundos, ilustrações, faixas de cor, formas, logotipos, caixas de texto e acabamentos ancorados aos painéis da folha. Por viver na camada de design, o mesmo projeto pode vestir várias edições do livro — ou toda uma coleção.
+- **Texto da capa**: é um arquivo Markdown próprio, com um bloco por painel. Se você deixar a capa frontal ou a lombada vazias, o motor preenche ambas automaticamente a cada compilação com o título, o subtítulo e o autor dos metadados do livro. Assim, qualquer correção de última hora no título chega à capa sem risco de esquecimento.
+
+Com essas três peças combinadas, o mesmo motor tipográfico do miolo diagrama a capa e entrega um PDF pronto para a gráfica, já com sangria e marcas de dobra.
+
+<Illustration name="PrintCoverSpread" data='{"title":"Anatomia de uma folha de capa pronta para a gráfica","desc":"Uma folha aberta inclui sangria externa, orelhas, contracapa com ISBN, lombada calculada pelo número de páginas e capa frontal.","caption":"O Postext calcula a largura exata da lombada pelo número de páginas e papel, e gera a folha completa com marcas.","bleed":"Sangria externa (3–5 mm) e marcas de vinco","backFlap":"Orelha traseira","backCover":"Contracapa","spine":"Lombada","spineFormula":"lombada = folhas × espessura do papel + folga","frontCover":"Capa","frontFlap":"Orelha frontal","isbn":"ISBN"}' />
 
 <YouTubeVideo film="printCovers" />
 
 ## Uma capa, passo a passo
 
-A ordem que leva de um livro a uma folha para a gráfica. Cada passo tem a sua seção mais abaixo.
+Este é o caminho completo do miolo diagramado até a folha de capa pronta para impressão. Cada etapa é detalhada nas seções seguintes:
 
-1. **Dê ao livro o seu papel.** `folio.paper` recebe a gramatura e o volume (bulk) do papel em que as páginas são impressas. A lombada é calculada a partir dele, e um papel errado dá uma lombada errada.
-2. **Adicione uma versão.** Uma entrada em `production.versions` com um `id`, um `name` e um `binding`: `perfect` para uma brochura colada, `case-flat` para uma capa dura. O `isbn` dela imprime o código de barras, e `flaps: true` acrescenta orelhas, ou uma sobrecapa numa capa dura.
-3. **Veja a folha.** `postext cover book.postext -o cover.pdf`, ou o painel Capa do Sandbox, a monta. O título, o subtítulo e o autor já estão na capa e na lombada, lidos do front matter do primeiro capítulo do livro.
-4. **Escreva os textos.** O texto da contracapa e as orelhas vão no Markdown da capa, um `:::frame{slot="…"}` por painel. Uma capa ou uma lombada que devam dizer outra coisa também recebem um quadro.
-5. **Faça o projeto.** Os fundos, a imagem e os itens posicionados nos painéis vão em `cover`. Um texto que precisa de um lugar próprio num painel recebe uma caixa de texto.
-6. **Acrescente os acabamentos** que a gráfica aplica depois das tintas: verniz, hot stamping, relevo.
-7. **Leia as verificações**, corrija o que elas apontam e envie o PDF. Quando a gráfica informar medidas próprias, coloque-as num perfil de encadernação e faça a folha de novo.
+1. **Defina o papel do miolo.** Informe em `folio.paper` a gramatura e o volume (*bulk*) do papel em que o livro será impresso. É daí que sai o cálculo da lombada — se o papel estiver errado, a lombada também ficará.
+2. **Adicione uma versão impressa.** Crie uma entrada em `production.versions` com `id`, `name` e `binding` (`perfect` para brochura colada, `case-flat` para capa dura). Informe o `isbn` para gerar o código de barras e ative `flaps: true` se quiser orelhas na brochura ou uma sobrecapa na capa dura.
+3. **Visualize a folha aberta.** Rode `postext cover book.postext -o cover.pdf` ou abra o painel **Capa** no Sandbox. Título, subtítulo e autor já aparecem na capa e na lombada, puxados do front matter do primeiro capítulo.
+4. **Redija os textos da capa.** Escreva a sinopse da contracapa e os textos das orelhas no Markdown da capa, usando um bloco `:::frame{slot="…"}` para cada painel. Só crie um quadro para a capa frontal ou para a lombada se quiser substituir o texto vindo dos metadados.
+5. **Monte o projeto gráfico.** Posicione fundos, ilustrações, faixas e caixas de texto personalizadas em `cover`.
+6. **Aplique os acabamentos.** Configure os tratamentos pós-impressão feitos pela gráfica, como verniz localizado, hot stamping ou relevo.
+7. **Confira as verificações.** Resolva eventuais alertas e exporte o PDF. Quando a gráfica enviar as tolerâncias exatas de encadernação, salve-as em um perfil próprio e gere a folha novamente.
 
 ## Versões de um livro
 
-Uma versão é o livro tal como uma encadernação o faz. Um romance publicado em brochura e em capa dura tem duas versões sobre as mesmas páginas: cada uma tem a sua encadernação, o seu ISBN e a sua folha de capa.
+Cada versão representa uma edição física do livro. Um romance publicado simultaneamente em brochura e em capa dura compartilha exatamente o mesmo miolo entre duas entradas de `production.versions` — mas cada edição carrega sua própria encadernação, seu ISBN e sua folha de capa.
 
 ```ts
 import type { PostextConfig } from 'postext';
@@ -61,20 +65,20 @@ const config: PostextConfig = {
 };
 ```
 
-Cada versão indica a encadernação pelo id de um perfil ou traz o próprio perfil. Os campos:
+Cada versão aponta para um perfil de encadernação pelo `id` ou traz o perfil embutido na própria configuração:
 
-- `id` e `name`: como a versão é escolhida (o `--print-version` da linha de comando) e exibida.
-- `binding`: um perfil de encadernação (veja abaixo).
-- `isbn`: o ISBN desta versão, ISBN-10 ou ISBN-13, com ou sem hifens. Cada encadernação de um livro tem o seu. Um ISBN válido é impresso como código de barras na contracapa da folha mais externa: a sobrecapa de uma capa dura que tenha uma; senão, o revestimento ou a capa da brochura.
-- `isbnAddOn`: cinco dígitos impressos depois do código de barras. Na Espanha ele não leva preço: a agência do ISBN só o permite começando por 9, para uso próprio da editora (`90000` significa sem preço).
-- `workIsbn`: o ISBN da obra completa, para um volume de uma coleção ou de uma obra em vários volumes. O código de barras leva o `isbn` do volume; este é impresso como texto ao lado. Na sua falta, é o `isbn` da coleção que se imprime ali.
-- `flaps`: numa brochura, orelhas; numa capa dura, uma sobrecapa.
-- `caseMaterial`: numa capa dura, `printed` (a capa impressa e laminada sobre o papelão, o padrão) ou `cloth` (tecido gravado, em geral sob uma sobrecapa).
-- `overrides`: medidas em mm que esta versão define para si por cima das do perfil, quando a gráfica pede uma canaleta diferente para este livro.
-- `spineOverride`: a lombada em mm tal como a gráfica a informa, no lugar da calculada.
-- `spineText`: como o texto corre na lombada: `direction` de cima para baixo (`topToBottom`, como fixa a ISO 6357 e o padrão, que se lê direito com o livro deitado de capa para cima) ou de baixo para cima (`bottomToTop`, o costume espanhol mais antigo, e o padrão de um livro numa língua escrita em cirílico, desde o postext 1.100), e `minSpine`, a lombada mais estreita que ainda recebe texto (6 mm por padrão). O sentido de cima para baixo é o padrão desde o postext 1.93; no 1.92, sem `direction`, o texto subia, e por isso um livro feito naquela versão que deva manter a lombada de baixo para cima indica `bottomToTop`.
+- `id` e `name`: identificador usado na linha de comando (`--print-version`) e rótulo exibido na interface.
+- `binding`: o perfil de encadernação (veja [Perfis de encadernação](#perfis-de-encadernação)).
+- `isbn`: o ISBN desta edição (ISBN-10 ou ISBN-13, com ou sem hifens), já que cada tipo de encadernação pede um registro distinto. Quando válido, o Postext gera automaticamente o código de barras na contracapa da folha mais externa — a sobrecapa na capa dura, se houver, ou o revestimento e a capa da brochura.
+- `isbnAddOn`: código suplementar opcional de cinco dígitos impresso ao lado do EAN-13. Na Espanha, ele não indica preço de venda: a agência do ISBN só permite códigos iniciados por `9` para controle interno da editora (`90000` significa "sem preço").
+- `workIsbn`: o ISBN da obra completa, usado em volumes de uma coleção ou obra em vários tomos. O código de barras codifica o `isbn` do volume individual, enquanto `workIsbn` é impresso em texto ao lado dele (se omitido, o motor recorre a `production.collection.isbn`).
+- `flaps`: ativa as orelhas em uma brochura ou acrescenta uma sobrecapa em uma capa dura.
+- `caseMaterial`: em livros de capa dura, define `printed` (papel impresso e laminado sobre o papelão, padrão) ou `cloth` (revestimento em tecido gravado, normalmente sob uma sobrecapa).
+- `overrides`: ajustes em milímetros aplicados apenas a esta versão por cima do perfil, úteis quando a gráfica pede uma canaleta diferente para um título específico.
+- `spineOverride`: largura exata da lombada em milímetros informada pela gráfica, substituindo o cálculo automático.
+- `spineText`: controla a composição do texto na lombada: `direction` define se o texto corre de cima para baixo (`topToBottom`, padrão da norma ISO 6357 e padrão do Postext desde a versão 1.93, legível com o livro deitado de capa para cima) ou de baixo para cima (`bottomToTop`, costume editorial espanhol mais antigo e padrão para livros em alfabeto cirílico desde o postext 1.100); `minSpine` define a largura mínima de lombada que ainda comporta texto (6 mm por padrão). Livros criados no postext 1.92, onde lombadas sem `direction` subiam, devem declarar `bottomToTop` caso precisem preservar a orientação antiga.
 
-`production.collection` indica a coleção ou a obra em vários volumes a que o livro pertence:
+Use `production.collection` para vincular o livro a uma coleção ou obra em vários volumes:
 
 ```ts
 production: {
@@ -91,28 +95,28 @@ production: {
 },
 ```
 
-- `name`: o nome da coleção.
-- `isbn`: o ISBN da obra completa, impresso como texto ao lado do código de barras de uma versão que não indica um `workIsbn` próprio.
-- `catalogue`: os títulos da coleção em ordem, cada um com `id`, `title` e, se quiser, uma imagem em `resource` (em geral a sua capa). `::catalogue` no texto da capa os compõe como linhas, e um item `catalogue` do projeto como imagens, nas guardas ou na contracapa.
-- `volume`: o `id` da entrada do catálogo que é este livro, destacada onde quer que o catálogo seja composto. As verificações da configuração informam um `volume` que não indica nenhuma entrada.
+- `name`: nome da coleção.
+- `isbn`: ISBN da obra completa, impresso ao lado do código de barras sempre que uma versão omitir `workIsbn`.
+- `catalogue`: lista ordenada dos títulos da coleção, cada um com `id`, `title` e, opcionalmente, uma imagem de capa em `resource`. Insira `::catalogue` no Markdown da capa para compô-los em lista, ou posicione um elemento visual `catalogue` para exibir uma grade de miniaturas nas guardas ou na contracapa.
+- `volume`: o `id` da entrada do catálogo correspondente a este livro, que recebe destaque automático onde o catálogo for exibido. Se `volume` não apontar para nenhum item existente, a verificação da configuração emite um alerta.
 
 ### Perfis de encadernação
 
-Um perfil de encadernação descreve como uma gráfica encaderna: um tipo, as suas medidas e o que ela consegue fazer. O Postext traz um perfil genérico por tipo, com cadernos de 16 páginas:
+Um perfil de encadernação traduz as especificações mecânicas de uma gráfica: o tipo de acabamento, suas tolerâncias e os limites físicos da máquina. O Postext já traz um perfil genérico para cada grande estilo, considerando cadernos de 16 páginas:
 
 <table>
   <thead>
     <tr><th>Id</th><th>Tipo</th><th>O que é</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>perfect</code></td><td><code>perfect</code></td><td>Uma brochura colada na lombada (PUR ou hot melt). Aceita lombadas de 3 a 50 mm.</td></tr>
-    <tr><td><code>sewn-softcover</code></td><td><code>sewnSoftcover</code></td><td>Uma brochura com cadernos costurados.</td></tr>
-    <tr><td><code>case-flat</code></td><td><code>caseFlat</code></td><td>Uma capa dura com lombada reta.</td></tr>
-    <tr><td><code>case-round</code></td><td><code>caseRound</code></td><td>Uma capa dura com lombada redonda.</td></tr>
+    <tr><td><code>perfect</code></td><td><code>perfect</code></td><td>Brochura colada na lombada (PUR ou hot melt). Aceita lombadas de 3 a 50 mm.</td></tr>
+    <tr><td><code>sewn-softcover</code></td><td><code>sewnSoftcover</code></td><td>Brochura com cadernos costurados.</td></tr>
+    <tr><td><code>case-flat</code></td><td><code>caseFlat</code></td><td>Capa dura com lombada reta (quadrada).</td></tr>
+    <tr><td><code>case-round</code></td><td><code>caseRound</code></td><td>Capa dura com lombada arredondada (redonda).</td></tr>
   </tbody>
 </table>
 
-As medidas desses perfis vêm das especificações publicadas por gráficas e encadernadoras; onde elas divergem, vale o valor que a maioria dá. São um ponto de partida. As medidas de uma gráfica vão num perfil do livro, em `production.bindings`, que viaja com o livro para que um pacote aberto em outro lugar ainda o encontre:
+Esses valores padrão refletem manuais técnicos publicados por gráficas e encadernadoras; nos pontos em que as práticas variam, adotou-se a convenção mais difundida. Use-os como ponto de partida e, assim que fechar a ficha técnica com a sua gráfica, salve as medidas reais em um perfil dentro de `production.bindings` — assim o perfil viaja junto com o pacote do livro para onde quer que ele seja aberto:
 
 ```ts
 production: {
@@ -130,58 +134,58 @@ production: {
 ```
 
 - `style`: `perfect`, `sewnSoftcover`, `caseFlat` ou `caseRound`.
-- `signature`: páginas por caderno. Para a lombada, o número de páginas é arredondado para cima até cadernos inteiros, e a verificação diz quantas páginas em branco isso acrescenta.
-- `measures`: as que faltam ficam com os valores padrão do tipo.
-- `accepts`: o menor e o maior formato (`trim.min`, `trim.max`, cada um com `width` e `height` em mm) e a lombada mais fina e a mais grossa (`spine.min`, `spine.max`) que a gráfica consegue encadernar. Um livro fora desses limites recebe uma verificação em vez de uma capa que ninguém consegue encadernar.
+- `signature`: número de páginas por caderno. No cálculo da lombada, o total de páginas do miolo é arredondado para cima até completar cadernos inteiros, e a verificação informa quantas páginas em branco esse fechamento acrescenta.
+- `measures`: medidas personalizadas; qualquer campo omitido herda o padrão do respectivo `style`.
+- `accepts`: limites mínimo e máximo de formato (`trim.min`, `trim.max`, cada um com `width` e `height` em mm) e de lombada (`spine.min`, `spine.max`) que a linha de produção suporta. Se o livro ultrapassar essas fronteiras, você recebe um aviso antes de enviar um arquivo impossível de encadernar.
 
-Toda medida é em mm e pode ser escrita de três maneiras, para que um perfil sirva a qualquer formato:
+Todas as medidas são expressas em milímetros e aceitam três formatos para que o mesmo perfil atenda a diferentes formatos de livro:
 
-- **Um número**: igual para qualquer formato (uma seixa de 3 mm).
-- **Faixas**: uma lista de `{ upTo: { width, height }, mm }`. Vale a primeira faixa em cujo `upTo` o formato cabe, e a última, sem `upTo`, para qualquer formato maior. Uma gráfica que engrossa o papelão nos livros grandes escreve assim.
-- **Uma proporção do formato**: `{ ratio, of, min, max }`, uma razão da largura (`width`, o padrão) ou da altura (`height`) do formato, mantida entre `min` e `max`. As orelhas costumam ser escritas assim.
+- **Número fixo**: aplica o mesmo valor a qualquer formato (por exemplo, uma seixa de 3 mm).
+- **Faixas por formato**: lista de objetos `{ upTo: { width, height }, mm }`. Aplica-se a primeira faixa cujo `upTo` comporte o formato do livro, e a última entrada (sem `upTo`) cobre formatos maiores — útil quando a gráfica usa papelão mais espesso em livros grandes.
+- **Proporção do formato**: `{ ratio, of, min, max }`, calculada como fração da largura (`width`, padrão) ou da altura (`height`) do livro, respeitando os limites `min` e `max`. Muito comum para dimensionar orelhas.
 
 <table>
   <thead>
     <tr><th>Medida</th><th>Vale para</th><th>O que é</th><th>Padrão</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>spineAllowance</code></td><td>todas</td><td>Somada à espessura das páginas: cola, costura e, numa brochura, o cartão da capa em volta.</td><td>0,5</td></tr>
-    <tr><td><code>bleed</code></td><td>brochura</td><td>Sangria em volta da folha de capa.</td><td>3</td></tr>
-    <tr><td><code>hingeScore</code></td><td>brochura</td><td>Distância dos vincos da dobradiça a cada dobra da lombada (0: vincada só na lombada).</td><td>6</td></tr>
-    <tr><td><code>flapWidth</code></td><td>brochura</td><td>Largura de cada orelha.</td><td>2/3 da largura, no mínimo 65</td></tr>
-    <tr><td><code>flapFoldInset</code></td><td>brochura</td><td>Quanto cada painel da capa fica mais estreito que o formato, para que a orelha dobre logo antes do corte da frente.</td><td>2</td></tr>
-    <tr><td><code>board</code></td><td>capa dura</td><td>Espessura do papelão.</td><td>2 até 150 × 230, 2,5 até 216 × 280, 3 acima</td></tr>
-    <tr><td><code>square</code></td><td>capa dura</td><td>Seixa: quanto o papelão passa das páginas no pé, na cabeça e no corte da frente.</td><td>3</td></tr>
-    <tr><td><code>joint</code></td><td>capa dura</td><td>A canaleta entre cada papelão e a lombada.</td><td>7</td></tr>
-    <tr><td><code>turnIn</code></td><td>capa dura</td><td>A dobra do revestimento em volta do papelão.</td><td>15</td></tr>
-    <tr><td><code>boardSetback</code></td><td>capa dura</td><td>Quanto cada papelão é cortado mais estreito que o formato do lado da lombada, antes de somar a seixa no corte da frente.</td><td>7</td></tr>
-    <tr><td><code>caseSpineAllowance</code></td><td>capa dura</td><td>Somada às páginas e aos dois papelões para a largura do papelão da lombada.</td><td>0</td></tr>
-    <tr><td><code>roundSpineAllowance</code></td><td>capa dura redonda</td><td>Somada à lombada reta da capa para o arredondamento.</td><td>3</td></tr>
-    <tr><td><code>jacketFoldAllowance</code></td><td>sobrecapa</td><td>Largura extra em cada dobra do lado do corte da frente, para o papelão que ela envolve.</td><td>3</td></tr>
-    <tr><td><code>jacketFlapWidth</code></td><td>sobrecapa</td><td>Largura de cada orelha da sobrecapa.</td><td>2/3 da largura, no mínimo 80</td></tr>
-    <tr><td><code>jacketBleed</code></td><td>sobrecapa</td><td>Sangria em volta da sobrecapa.</td><td>3</td></tr>
-    <tr><td><code>endpaperGlueStrip</code></td><td>guardas</td><td>Faixa de cola ao longo da dobra, colada às páginas.</td><td>5</td></tr>
-    <tr><td><code>endpaperBleed</code></td><td>guardas</td><td>Sangria na cabeça, no pé e no corte da frente (nenhuma na dobra).</td><td>3</td></tr>
-    <tr><td><code>safeMargin</code></td><td>todas</td><td>Espaço sem texto do lado de dentro de cada dobra, vinco, canaleta e corte.</td><td>5</td></tr>
-    <tr><td><code>designMargin</code></td><td>todas</td><td>Até onde, além do corte, o projeto é desenhado antes que uma sangria espelhada assuma (veja abaixo).</td><td>5</td></tr>
+    <tr><td><code>spineAllowance</code></td><td>todas</td><td>Folga somada à espessura do miolo: cola, costura e, na brochura, a espessura da própria cartolina da capa ao dobrar.</td><td>0,5</td></tr>
+    <tr><td><code>bleed</code></td><td>brochura</td><td>Sangria externa ao redor de toda a folha de capa.</td><td>3</td></tr>
+    <tr><td><code>hingeScore</code></td><td>brochura</td><td>Distância dos vincos da dobradiça a partir de cada dobra da lombada (<code>0</code> para vincar apenas a lombada).</td><td>6</td></tr>
+    <tr><td><code>flapWidth</code></td><td>brochura</td><td>Largura de cada orelha.</td><td>2/3 da largura, mínimo de 65</td></tr>
+    <tr><td><code>flapFoldInset</code></td><td>brochura</td><td>Recuo na largura do painel da capa em relação ao formato final, para que a orelha dobre antes do corte da frente sem sobressair.</td><td>2</td></tr>
+    <tr><td><code>board</code></td><td>capa dura</td><td>Espessura do papelão das capas.</td><td>2 até 150 × 230, 2,5 até 216 × 280, 3 acima</td></tr>
+    <tr><td><code>square</code></td><td>capa dura</td><td>Seixa: quanto o papelão ultrapassa o miolo na cabeça, no pé e no corte da frente.</td><td>3</td></tr>
+    <tr><td><code>joint</code></td><td>capa dura</td><td>Canaleta entre o papelão da capa e a lombada.</td><td>7</td></tr>
+    <tr><td><code>turnIn</code></td><td>capa dura</td><td>Dobra do revestimento virada para dentro do papelão.</td><td>15</td></tr>
+    <tr><td><code>boardSetback</code></td><td>capa dura</td><td>Recuo de corte do papelão no lado da lombada em relação ao formato do miolo, antes de somar a seixa no corte da frente.</td><td>7</td></tr>
+    <tr><td><code>caseSpineAllowance</code></td><td>capa dura</td><td>Folga adicional somada ao miolo e aos dois papelões para calcular a largura da lombada rígida.</td><td>0</td></tr>
+    <tr><td><code>roundSpineAllowance</code></td><td>capa dura redonda</td><td>Folga somada à lombada reta da capa para compensar o arredondamento.</td><td>3</td></tr>
+    <tr><td><code>jacketFoldAllowance</code></td><td>sobrecapa</td><td>Largura extra em cada dobra no corte da frente para acomodar a espessura do papelão que a sobrecapa envolve.</td><td>3</td></tr>
+    <tr><td><code>jacketFlapWidth</code></td><td>sobrecapa</td><td>Largura de cada orelha da sobrecapa.</td><td>2/3 da largura, mínimo de 80</td></tr>
+    <tr><td><code>jacketBleed</code></td><td>sobrecapa</td><td>Sangria externa ao redor da sobrecapa.</td><td>3</td></tr>
+    <tr><td><code>endpaperGlueStrip</code></td><td>guardas</td><td>Faixa de cola ao longo da dobra que fixa a guarda ao primeiro ou ao último caderno.</td><td>5</td></tr>
+    <tr><td><code>endpaperBleed</code></td><td>guardas</td><td>Sangria na cabeça, no pé e no corte da frente (nunca na dobra).</td><td>3</td></tr>
+    <tr><td><code>safeMargin</code></td><td>todas</td><td>Margem de segurança sem texto do lado interno de cada dobra, vinco, canaleta e corte.</td><td>5</td></tr>
+    <tr><td><code>designMargin</code></td><td>todas</td><td>Distância além do corte em que a arte continua sendo desenhada antes de a sangria espelhada assumir (veja abaixo).</td><td>5</td></tr>
   </tbody>
 </table>
 
 ### O papel e a lombada
 
-A lombada é a espessura das páginas mais a folga da encadernação. Uma folha (duas páginas) tem a espessura da gramatura do papel vezes o seu volume (bulk), em micrômetros: 90 g/m² com volume 1,3 dão uma folha de 0,117 mm. As páginas são o livro tal como foi diagramado, arredondado para cima até cadernos inteiros. Cada página conta com o seu próprio papel: o papel do livro é `folio.paper`, e uma sequência de páginas em outro papel (um bloco `:::paper`, um caderno de pranchas em papel cuchê) conta com o seu, pela mesma regra que o [Folio](/pt/docs/configuration-html-folio-epub) usa para mostrar o livro.
+A lombada corresponde à espessura total do miolo somada à folga da encadernação. Cada folha (duas páginas) tem sua espessura calculada multiplicando a gramatura pelo volume (*bulk*) em micrômetros: um papel de 90 g/m² com volume 1,3 resulta em uma folha de 0,117 mm. O cálculo considera o miolo exatamente como foi paginado, arredondado para cima até fechar cadernos inteiros. E mais: cada trecho do livro usa o seu próprio papel — o papel principal vem de `folio.paper`, enquanto cadernos diferenciados (como um bloco `:::paper` ou um caderno de pranchas em papel cuchê) contribuem com a espessura do papel configurado neles, seguindo a mesma regra que o [Folio](/pt/docs/configuration-html-folio-epub) adota na visualização 3D.
 
-Assim, a lombada acompanha o livro. Quando uma edição acrescenta um caderno, a lombada cresce, a folha se alarga e todo elemento posicionado na capa ou na contracapa se desloca com o seu painel. Quando a gráfica mede um boneco e informa um número, `spineOverride` o define, e a verificação registra os dois valores. Uma lombada abaixo de `spineText.minSpine` não leva texto.
+Dessa forma, a lombada acompanha as mudanças do texto. Se uma revisão acrescenta um caderno novo, a lombada engrossa, a folha aberta se alarga e todos os elementos ancorados na capa ou na contracapa acompanham seus respectivos painéis. Caso a gráfica meça um boneco físico e informe uma largura diferente, basta informá-la em `spineOverride` — a verificação passa a exibir tanto o valor calculado quanto o valor adotado. Lombadas mais estreitas que `spineText.minSpine` permanecem em branco.
 
-Um papel do livro também pode ser guardado como perfil, em `production.papers`: o papel que o Folio conhece (`type`, `grammage`, `bulk`, o acabamento e o tom) com `id`, `name`, o fornecedor (`supplier`) e o nome comercial (`commercialName`).
+Você também pode catalogar papéis em perfis reutilizáveis dentro de `production.papers`, combinando os atributos que o Folio já conhece (`type`, `grammage`, `bulk`, acabamento e tom) com `id`, `name`, fornecedor (`supplier`) e nome comercial (`commercialName`).
 
 ### Perfis de um livro para outro
 
-Os perfis de encadernação e de papel passam de um livro para outro, e de uma pessoa para outra, como um arquivo `.postext-production.json`. `exportProductionProfiles(papers, bindings)` grava um, e `importProductionProfiles(data)` o lê de volta, com os problemas das entradas que deixou de fora. O painel Capa do Sandbox tem as duas coisas como botões.
+Perfis de encadernação e de papel podem ser compartilhados entre livros e equipes através de arquivos `.postext-production.json`. A função `exportProductionProfiles(papers, bindings)` gera o arquivo, e `importProductionProfiles(data)` o importa de volta apontando eventuais entradas ignoradas. No painel **Capa** do Sandbox, essas duas ações estão disponíveis em botões dedicados.
 
 ## A folha e seus painéis
 
-A folha é feita de painéis, chamados zonas, lado a lado, cada um correspondendo ao que essa parte da folha vira depois de dobrada:
+A folha aberta é dividida em painéis contíguos — chamados **zonas** — dispostos lado a lado na ordem exata em que aparecerão depois de dobrados:
 
 <table>
   <thead>
@@ -195,13 +199,13 @@ A folha é feita de painéis, chamados zonas, lado a lado, cada um correspondend
   </tbody>
 </table>
 
-Uma versão em brochura tem uma folha, a sua capa. Uma capa dura tem o revestimento, uma sobrecapa quando `flaps` está ativo e uma guarda da frente e outra de trás. Num livro composto da direita para a esquerda (ou encadernado à direita: um livro chinês ou japonês vertical, ou com `page.binding: 'right'`), a folha é espelhada: a capa fica à esquerda e a contracapa à direita. Num livro vertical, o texto de cada zona é composto em linhas verticais; o da lombada desce por ela sem girar, por isso `spineText.direction` não se aplica.
+Uma edição em brochura gera uma única folha (sua capa). Já uma capa dura gera o revestimento do papelão, uma sobrecapa opcional (quando `flaps` está ativo) e duas guardas — uma frontal e outra traseira. Em livros compostos da direita para a esquerda ou encadernados pela borda direita (como livros verticais em chinês ou japonês, ou qualquer edição com `page.binding: 'right'`), a folha é espelhada: a capa vai para a esquerda e a contracapa para a direita. Em livros verticais, o texto de cada zona corre em linhas verticais; na lombada, desce naturalmente sem rotação, razão pela qual `spineText.direction` não se aplica.
 
-Cada zona tem dentro dela uma área de segurança, `safeMargin` para dentro de cada dobra e de cada corte, e a lombada tem a sua margem própria, mais estreita, no sentido da largura. O Sandbox desenha as dobras, os vincos e as áreas de segurança sobre a folha; o PDF desenha marcas de dobra na área de informações, fora da sangria.
+Cada zona delimita internamente uma área de segurança definida por `safeMargin` a partir de dobras e cortes; a lombada conta com sua própria margem interna, mais estreita, no sentido da largura. No Sandbox, dobras, vincos e áreas de segurança são exibidos diretamente sobre a folha; no PDF exportado, as marcas de dobra são desenhadas na área de informações, fora da sangria.
 
 ## O projeto da capa
 
-A configuração `cover` é o projeto da capa. Como o resto do projeto gráfico, ela não diz o que a capa diz, só como ela é, e não altera a diagramação das páginas:
+A configuração `cover` define a identidade visual da capa. Como no restante do projeto gráfico, ela determina apenas a aparência — nunca o conteúdo textual nem a diagramação do miolo:
 
 ```ts
 cover: {
@@ -214,19 +218,19 @@ cover: {
 },
 ```
 
-- `background`: o fundo da folha inteira.
-- `image`: um recurso bitmap ou SVG do livro que preenche a folha inteira (`area: 'sheet'`, o padrão) ou só a capa (`'front'`), recortado para cobri-la em torno de `focus` (em frações da imagem).
-- `zones`: um fundo por zona, por cima do fundo da folha e da sua imagem.
-- `verticalAlign`: onde fica o texto de cada zona: `top` (o padrão), `middle` ou `bottom`. O texto da lombada fica sempre centralizado na largura dela.
-- `barcodeMagnification`: o tamanho do código de barras em relação ao nominal, de 0,8 a 2 (padrão 1). Abaixo de 0,8, ele fica em 0,8 e a verificação avisa.
-- `barcode`: onde fica o código de barras: `zone` (por omissão `back`), `edge`, o ponto da área segura da zona a que se fixa esse mesmo ponto dele (por omissão `bottom-right`, o canto junto à lombada e ao pé), e `x`, `y` para o mover a partir daí, em mm. `{ edge: 'bottom-left', y: -30 }` coloca-o junto ao corte, 30 mm acima do pé, em qualquer formato. Num livro encadernado pela direita, as bordas leem-se como a folha fica: a quarta capa fica à direita da lombada, por isso o canto junto à lombada é `bottom-left`. Um lugar que sai da área segura da zona é mantido, e a verificação avisa.
-- `mirrorMargin`: a sangria espelhada (veja abaixo).
+- `background`: cor de fundo aplicada à folha inteira.
+- `image`: recurso bitmap ou SVG do livro que cobre toda a folha (`area: 'sheet'`, padrão) ou apenas a capa frontal (`'front'`), recortado para preencher a área ao redor de `focus` (em frações da imagem).
+- `zones`: fundos individuais por zona, desenhados sobre o fundo geral e a imagem da folha.
+- `verticalAlign`: alinhamento vertical do texto em cada zona (`top`, padrão; `middle` ou `bottom`). Na lombada, o texto é sempre centralizado na largura.
+- `barcodeMagnification`: fator de ampliação do código de barras em relação ao tamanho nominal, de `0.8` a `2` (padrão `1`). Valores menores que `0.8` são ajustados para `0.8` com um alerta nas verificações.
+- `barcode`: posicionamento do código de barras: `zone` (`back` por padrão), `edge` (ponto da área de segurança da zona ao qual o mesmo ponto do código de barras é ancorado — por padrão `bottom-right`, junto à lombada e ao pé) e deslocamentos `x` e `y` em milímetros a partir dessa âncora. Assim, `{ edge: 'bottom-left', y: -30 }` posiciona o código junto ao corte da frente, 30 mm acima do pé, em qualquer formato de livro. Em edições encadernadas pela direita, as bordas acompanham o espelhamento da folha: a contracapa fica à direita da lombada, de modo que o canto junto à lombada passa a ser `bottom-left`. Se o código ultrapassar a área de segurança da zona, a posição é mantida e a verificação emite um aviso.
+- `mirrorMargin`: configura a sangria espelhada (veja [Sangria espelhada](#sangria-espelhada)).
 
 ### Elementos, efeitos e logotipos
 
-Sobre os fundos, o projeto posiciona três listas de itens, cada uma desenhada de trás para a frente: `elements` sob o texto, `effects` sobre ele e `logos` por cima de tudo. Um item é uma imagem (`kind: 'image'` com um `resourceId`), um bloco de cor (`'box'`), uma forma de cor (`'shape'`) ou o catálogo da coleção (`'catalogue'`, mais abaixo), e tem um `id` de letras, algarismos, `-` e `_`.
+Acima dos fundos, o projeto posiciona três camadas de elementos visuais, sempre desenhadas de trás para a frente: `elements` (atrás do texto), `effects` (acima do texto) e `logos` (no topo de tudo). Cada item pode ser uma imagem (`kind: 'image'` com `resourceId`), um bloco de cor (`'box'`), uma forma vetorial (`'shape'`) ou a grade de títulos da coleção (`'catalogue'`, detalhada adiante), identificado por um `id` composto de letras, dígitos, `-` e `_`.
 
-Um item é posicionado pela zona em que está, e por isso se desloca com ela quando a lombada cresce ou a encadernação muda:
+Como cada item é ancorado à zona em que reside, ele acompanha o painel quando a lombada engrossa ou quando o tipo de encadernação muda:
 
 ```ts
 elements: [
@@ -240,20 +244,20 @@ logos: [{ id: 'publisher', kind: 'image', zone: 'spine', x: 1, y: 205, width: 8,
   resourceId: 'logo', clearance: 2 }],
 ```
 
-- `zone`, `x`, `y`, `width`, `height`: a sua caixa, em mm a partir do canto superior esquerdo da zona. Pode sair da zona, passar para as vizinhas ou entrar na sangria.
-- `basis`: o tamanho da zona quando o item foi posicionado. Se agora a zona tem outro tamanho, porque o formato do livro mudou ou a lombada cresceu, o item acompanha: um bloco ou uma forma em cada eixo, uma imagem por igual em torno do centro, mantendo as proporções. Sem `basis`, o item fica como foi posicionado.
-- `to`: um bloco ou uma forma que atravessa zonas, como uma faixa da contracapa à capa: a borda direita, em mm a partir da esquerda da zona onde termina (`to.zone`, `to.x`), e a largura dessa zona quando foi posicionado (`to.basis`). Cada borda passa então a acompanhar a sua própria zona.
-- `color` e `opacity`: a cor de um bloco ou de uma forma e a opacidade de qualquer item (de 0 a 1). Uma imagem mantém a sua própria transparência.
-- `fit`: como uma imagem preenche a caixa: inteira dentro dela (`contain`, o padrão) ou cobrindo-a, recortada (`cover`).
-- `path`: uma forma desenhada por nós, em frações da caixa (0, 0 o canto superior esquerdo; 1, 1 o inferior direito), de modo que a forma estica com a caixa. Cada parte tem os seus `nodes` e é fechada (`closed`) ou aberta; um nó tem `x` e `y` e as alças da curva que chega a ele (`in`) e da que sai dele (`out`).
-- `outline`: polígonos fechados em frações da caixa, decalcados de uma imagem, para um véu ou um acabamento com a forma dela.
-- `clip`: uma imagem recortada num contorno, para que apareça só dentro da forma da própria ilustração.
-- `bleed`: além da margem de projeto de uma sangria espelhada, `mirror` (o padrão) dobra o item para fora junto com o fundo; `own` o pinta como está, por cima da dobra.
-- `clearance` (logotipos): a área de proteção em mm em volta do logotipo, onde nada mais deve entrar.
+- `zone`, `x`, `y`, `width`, `height`: caixa delimitadora do item em milímetros, medida a partir do canto superior esquerdo da zona. Pode avançar além dos limites da zona, invadir painéis vizinhos ou estender-se até a sangria.
+- `basis`: dimensões de referência da zona no momento em que o item foi desenhado. Se a zona mudar de tamanho porque o formato do livro foi alterado ou a lombada cresceu, o item escala junto: blocos e formas acompanham cada eixo independentemente; imagens escalam proporcionalmente a partir do centro. Sem `basis`, o item mantém suas medidas absolutas.
+- `to`: estende um bloco ou forma por múltiplos painéis — como uma faixa contínua da contracapa à capa — indicando onde a borda direita termina em milímetros a partir da esquerda da zona de destino (`to.zone`, `to.x`) e a largura original dessa zona (`to.basis`). Assim, cada extremidade da faixa acompanha sua própria zona.
+- `color` e `opacity`: cor de preenchimento para blocos e formas, e opacidade geral de qualquer item (entre `0` e `1`). Imagens preservam seu próprio canal alfa.
+- `fit`: modo de preenchimento de uma imagem dentro da caixa: inteira sem cortes (`contain`, padrão) ou cobrindo toda a caixa com recorte (`cover`).
+- `path`: traçado vetorial personalizado em coordenadas normalizadas da caixa — `(0, 0)` no canto superior esquerdo e `(1, 1)` no inferior direito — de modo que o desenho acompanhe o redimensionamento da caixa. Cada subcaminho reúne seus `nodes` e indica se é fechado (`closed`) ou aberto; cada nó traz `x`, `y` e as alças de Bézier de entrada (`in`) e saída (`out`).
+- `outline`: polígonos fechados em frações da caixa, extraídos da silhueta de uma imagem, úteis para aplicar um efeito translúcido ou um acabamento no contorno exato da arte.
+- `clip`: recorta uma imagem pelo seu contorno, fazendo-a aparecer apenas dentro da própria silhueta da ilustração.
+- `bleed`: comportamento além da margem de projeto em uma sangria espelhada: `mirror` (padrão) dobra e espelha o item junto com o fundo; `own` mantém a pintura original avançando sobre a dobra.
+- `clearance` (apenas em `logos`): área de respiro em milímetros ao redor do logotipo, que deve permanecer livre de outros elementos.
 
-Um bloco ou uma forma também pode levar os efeitos que um estilo de box das páginas não desenha: `radius` para cantos arredondados em mm, `stroke` para uma borda (`color` e `width` em mm), `gradient` para um degradê da sua cor até `to` num ângulo `angle` em graus (0: da esquerda para a direita; 90: de cima para baixo), e `shadow` (`color`, `opacity`, o deslocamento `x` e `y` em mm e a suavidade, `blur`). Um degradê ou uma sombra transforma o item numa imagem à parte, desenhada na resolução do PDF.
+Blocos e formas também oferecem recursos gráficos além dos estilos de caixa do miolo: `radius` para cantos arredondados em mm; `stroke` para contorno (`color` e `width` em mm); `gradient` para degradê da cor principal até `to` no ângulo `angle` em graus (`0`: esquerda para direita; `90`: cima para baixo); e `shadow` (`color`, `opacity`, deslocamento `x` e `y` em mm e suavidade `blur`). Itens com degradê ou sombra são rasterizados separadamente na resolução final do PDF.
 
-Um item `catalogue` dispõe as imagens dos títulos da coleção numa grade dentro da sua caixa, para mostrar a série numa guarda sem posicionar cada capa à mão:
+Já um item do tipo `catalogue` organiza automaticamente as capas da coleção em uma grade dentro da caixa, facilitando exibir toda a série em uma guarda sem posicionar cada miniatura à mão:
 
 ```ts
 elements: [
@@ -262,21 +266,21 @@ elements: [
 ],
 ```
 
-- `columns`: imagens por linha da grade (por padrão, todos os títulos numa linha).
-- `gap`: o espaço entre as imagens, em mm (3 por padrão).
-- `first` e `last`: o primeiro e o último título mostrados, pela sua posição no catálogo contando a partir de 1, para dividir um catálogo longo entre duas páginas (por padrão, todos).
-- `fit`: cada imagem cobre a sua célula, recortada (`cover`, aqui o padrão), ou cabe inteira nela (`contain`).
-- `stroke` e `radius`: a borda que contorna o título do próprio livro (`collection.volume`). Sem `stroke`, ele não é destacado.
+- `columns`: número de imagens por linha da grade (por padrão, todos os títulos cabem em uma única fileira).
+- `gap`: espaçamento entre as miniaturas, em milímetros (`3` por padrão).
+- `first` e `last`: primeiro e último título exibidos, pela posição no catálogo a partir de `1` — prático para dividir uma coleção extensa entre duas folhas (por padrão, exibe todos).
+- `fit`: define se cada miniatura preenche toda a célula com recorte (`cover`, padrão aqui) ou cabe inteira sem cortar (`contain`).
+- `stroke` e `radius`: moldura aplicada ao título correspondente ao livro atual (`collection.volume`). Sem `stroke`, o volume atual não recebe destaque.
 
-Um título sem `resource` deixa a sua célula vazia, e uma coleção sem catálogo não desenha nada. Com um `basis`, as células acompanham a escala da zona como o item.
+Títulos sem `resource` deixam sua célula vazia; se a coleção não tiver catálogo definido, nada é desenhado. Quando `basis` está presente, as células acompanham a escala da zona junto com a caixa.
 
 ### Sangria espelhada
 
-A arte de uma capa costuma parar no corte, e a dobra de uma capa dura vai 15 mm além dele, em volta do papelão. Com `mirrorMargin`, o projeto é desenhado essa quantidade de mm além do corte (no mínimo 2), e daí em diante o fundo e os elementos são espelhados até a borda da folha. Assim, a dobra e a sangria continuam a imagem em vez de mostrar uma faixa em branco. O `designMargin` de um perfil dá a margem que uma gráfica espera. Um elemento marcado com `bleed: 'own'` não é espelhado.
+Muitas artes de capa chegam exatamente até a linha de corte, mas uma capa dura exige cerca de 15 mm de revestimento extra dobrado para dentro do papelão. Com `mirrorMargin`, o Postext desenha o projeto até essa distância além do corte (no mínimo 2 mm) e, a partir daí, espelha o fundo e os elementos até a borda externa da folha — preenchendo a sangria e a dobra com continuidade visual em vez de uma faixa branca. O campo `designMargin` do perfil indica a margem mínima esperada pela gráfica, e qualquer item marcado com `bleed: 'own'` escapa do espelhamento.
 
 ### Caixas de texto
 
-Cada zona é um quadro de texto. `textBoxes` acrescenta quadros posicionados à mão, para uma citação na capa, uma linha no pé da lombada ou uma legenda sobre uma imagem:
+Por padrão, cada zona já atua como um quadro de texto único. Use `textBoxes` quando precisar adicionar quadros posicionados livremente — por exemplo, para um destaque editorial na capa, uma assinatura no pé da lombada ou uma legenda sobre uma fotografia:
 
 ```ts
 textBoxes: [
@@ -285,12 +289,12 @@ textBoxes: [
 ],
 ```
 
-- `name`: letras, algarismos, `-` e `_`, e não o nome de uma zona. O Markdown da capa preenche a caixa por esse nome.
-- `rect`: o seu lugar na folha, em mm a partir do canto da sangria.
-- `rotate`: `-90` gira o texto um quarto de volta para que ele suba pela lombada, `90` para que desça.
+- `name`: identificador composto de letras, dígitos, `-` e `_`, diferente dos nomes reservados das zonas. É por esse nome que o Markdown da capa preenche a caixa.
+- `rect`: posição e tamanho na folha em milímetros, contados a partir do canto superior esquerdo da área de sangria.
+- `rotate`: `-90` gira o texto um quarto de volta no sentido anti-horário para que suba pela lombada; `90` faz o texto descer.
 - `verticalAlign`: `top`, `middle` ou `bottom`.
 
-Uma caixa de texto é um quadro da página da capa, com as capacidades dos [quadros de uma página composta](/pt/docs/composed-pages) (desde o postext 1.93): vários textos numa zona, cada um posicionado em relação a uma zona ou a outra caixa, texto que passa de uma caixa para a seguinte, caixas que crescem com o texto e texto que se reduz para caber.
+Desde o postext 1.93, cada caixa de texto funciona como um quadro pleno da página da capa, herdando todos os recursos dos [quadros de uma página composta](/pt/docs/composed-pages): múltiplos textos na mesma zona, ancoragem relativa a zonas ou a outras caixas, encadeamento de texto entre caixas, expansão automática de altura e redução gradual do corpo para encaixar sobras.
 
 ```ts
 textBoxes: [
@@ -300,16 +304,16 @@ textBoxes: [
 ],
 ```
 
-- `anchor`: posiciona a caixa em relação a uma zona (a sua área segura) ou a outra caixa de texto, como [um quadro ancorado a outro](/pt/docs/composed-pages#posicionar-os-blocos). `to` a nomeia e `edge` dá o ponto: numa zona, um de `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`, que fixa ali o mesmo ponto da caixa; numa caixa, também `below`, `above`, `right-of`, `left-of`. `x` e `y` a deslocam, em mm. De `rect` lê-se então só o tamanho. Uma caixa pendurada sob outra que cresce desce com ela, e uma caixa ancorada pelo pé cresce para cima.
-- `next`: a caixa de texto em que o texto continua quando esta se enche, cortado entre linhas, como nos [quadros encadeados](/pt/docs/composed-pages#encadear-blocos). Essa caixa não recebe texto próprio do Markdown.
-- `maxHeight`: a caixa cresce com o texto até esta altura, em mm, antes de o texto se reduzir. Não numa caixa girada. Uma caixa com `next` não cresce: passa o resto do texto à seguinte.
-- `fit`: `shrinkText: false` mantém o texto no seu tamanho; `minScale` (`0.9` por padrão) é quanto ele pode se reduzir quando ainda não cabe, o último degrau da [escada de ajuste](/pt/docs/composed-pages#quando-ainda-assim-não-cabe).
+- `anchor`: posiciona a caixa em relação à área de segurança de uma zona ou a outra caixa de texto, da mesma forma que [um quadro ancorado a outro](/pt/docs/composed-pages#posicionar-os-blocos). `to` indica o alvo e `edge` o ponto de referência: em uma zona, aceita `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom` ou `bottom-right` (alinhando o ponto correspondente da caixa); em outra caixa, aceita também `below`, `above`, `right-of` e `left-of`. Os deslocamentos `x` e `y` são dados em milímetros, e `rect` passa a fornecer apenas largura e altura. Caixas penduradas abaixo de uma caixa expansível descem junto com ela; caixas ancoradas pela base crescem para cima.
+- `next`: indica a caixa seguinte que recebe o texto excedente, dividido entre linhas como nos [quadros encadeados](/pt/docs/composed-pages#encadear-blocos). A caixa de destino não recebe texto próprio do Markdown.
+- `maxHeight`: altura máxima em milímetros até onde a caixa pode crescer com o conteúdo antes de passar a reduzir o texto (não se aplica a caixas giradas nem a caixas com `next`, que escoam o excesso para a próxima caixa).
+- `fit`: `shrinkText: false` desativa a redução de corpo; `minScale` (`0.9` por padrão) define o fator mínimo de redução caso o texto ainda transborde, atuando como último degrau da [escada de ajuste](/pt/docs/composed-pages#quando-ainda-assim-não-cabe).
 
-Uma caixa girada, e uma caixa ancorada a uma girada, fica onde a âncora a coloca, no seu próprio tamanho.
+Caixas giradas — e quaisquer caixas ancoradas a uma caixa girada — permanecem fixas na posição da âncora com suas próprias dimensões.
 
 ### Acabamentos e chapas técnicas
 
-`finishes` são o que a gráfica acrescenta depois das tintas, cada um sobre uma forma do projeto:
+Em `finishes` você declara os tratamentos pós-impressão que a gráfica aplica após as tintas de impressão, sempre associados a uma forma do projeto:
 
 ```ts
 finishes: [
@@ -319,16 +323,16 @@ finishes: [
 ],
 ```
 
-- `process`: `varnish` (verniz) ou `foil` (hot stamping), impressos numa chapa de cor especial própria (uma tinta com [acabamento](/pt/docs/special-inks-die-cuts#acabamentos)); ou `emboss` ou `deboss`, um clichê de relevo ou de baixo-relevo.
-- `ink`: a cor especial do verniz ou do hot stamping. Por padrão, um verniz é `Varnish` e um hot stamping é `Gold foil`.
-- `sheen`: `gloss` (o padrão), `satin`, `matte` ou `softTouch`.
-- `shape`: o que o acabamento cobre: uma caixa própria (`{ box }`, posicionada como um elemento), a forma de um elemento, efeito ou logotipo (`{ element: id }`; o contorno de uma imagem quando o recurso tem um), ou um contorno salvo numa caixa própria (`{ outline, box }`).
+- `process`: `varnish` (verniz) ou `foil` (hot stamping), exportados em uma chapa de cor especial dedicada (uma tinta com [acabamento](/pt/docs/special-inks-die-cuts#acabamentos)); ou `emboss` e `deboss`, para clichês de alto-relevo ou baixo-relevo.
+- `ink`: nome da cor especial para verniz ou hot stamping. Os padrões são `Varnish` e `Gold foil`.
+- `sheen`: brilho do acabamento — `gloss` (padrão), `satin`, `matte` ou `softTouch`.
+- `shape`: geometria onde o acabamento será aplicado: uma caixa própria (`{ box }`, posicionada como um elemento), a forma de um elemento, efeito ou logotipo existente (`{ element: id }`, usando o contorno recortado da imagem quando houver), ou um contorno personalizado em caixa própria (`{ outline, box }`).
 
-Um relevo ou um baixo-relevo não imprime nada. A sua forma vai para a gráfica numa chapa técnica, ao lado da [linha de faca](/pt/docs/special-inks-die-cuts#a-linha-de-faca-no-pdf): uma `Separation` chamada `Emboss` ou `Deboss`, que o preflight lista e que nenhuma prova pinta. A encadernadora faz o clichê a partir dela.
+Relevos (`emboss` e `deboss`) não depositam tinta no papel. Suas formas seguem para a gráfica em uma chapa técnica ao lado da [linha de faca](/pt/docs/special-inks-die-cuts#a-linha-de-faca-no-pdf): uma separação (`Separation`) nomeada `Emboss` ou `Deboss`, listada no preflight e oculta em provas de impressão comuns, servindo de matriz para a encadernadora gravar o clichê.
 
 ### Um projeto para cada folha
 
-Uma capa dura é feita de várias folhas, e por padrão todas usam o projeto `cover` do livro. `sheets` dá a uma folha um projeto próprio, que substitui o do livro nessa folha:
+Uma edição em capa dura envolve múltiplas folhas físicas. Por padrão, todas compartilham a configuração principal de `cover`, mas `sheets` permite atribuir um projeto exclusivo a qualquer uma delas:
 
 ```ts
 cover: {
@@ -347,18 +351,18 @@ cover: {
 },
 ```
 
-As folhas se chamam:
+Os nomes válidos para cada folha são:
 
-- `case`: o revestimento de uma capa dura, como um tecido com hot stamping sob uma sobrecapa impressa.
+- `case`: o revestimento da capa dura (ideal para um tecido com hot stamping sob uma sobrecapa ilustrada).
 - `jacket`: a sobrecapa.
-- `endpapers`: as duas guardas; `endpaperFront` e `endpaperBack`: uma delas, com prioridade sobre `endpapers`.
-- `cover`: a capa de uma brochura, ou o revestimento de uma capa dura que não tem projeto `case`.
+- `endpapers`: aplica-se às duas guardas; `endpaperFront` e `endpaperBack` configuram apenas a guarda frontal ou traseira, tendo precedência sobre `endpapers`.
+- `cover`: a capa da brochura, ou o revestimento da capa dura quando não há projeto específico em `case`.
 
-Cada um é um projeto completo, com todos os campos de `cover` exceto `sheets`, e não herda nada do projeto do livro: no exemplo, o revestimento não mostra a imagem da sobrecapa. Uma folha sem projeto próprio usa o do livro.
+Cada entrada em `sheets` é um projeto completo — aceita todas as chaves de `cover`, exceto `sheets` — e **não herda** propriedades do projeto principal: no exemplo acima, o revestimento `case` ignora a imagem definida para a sobrecapa. Qualquer folha sem projeto próprio continua usando o `cover` do livro.
 
 ## O texto da capa
 
-O texto da capa é um documento Markdown do livro, guardado ao lado dos capítulos. Cada bloco preenche uma zona ou uma caixa de texto pelo nome:
+Os textos da capa ficam em um documento Markdown próprio do livro, guardado ao lado dos capítulos. Cada bloco `:::frame` direciona o conteúdo para uma zona ou caixa de texto pelo nome:
 
 ```md
 :::frame{slot="back"}
@@ -378,11 +382,11 @@ Uma cidade que guarda os seus livros debaixo da terra, e a menina que os lê em 
 :::
 ```
 
-O texto é composto com a tipografia do livro: os seus estilos de parágrafo, estilos de caractere e fontes. Seis estilos de parágrafo são próprios da capa: `cover-title`, `cover-subtitle`, `cover-author` e `cover-spine`, e para o catálogo da coleção (mais abaixo) `cover-catalogue` e `cover-catalogue-current`.
+Os textos da capa compartilham a tipografia do livro — fontes, estilos de parágrafo e estilos de caractere. Além deles, há seis estilos de parágrafo específicos para a capa: `cover-title`, `cover-subtitle`, `cover-author` e `cover-spine`, além de `cover-catalogue` e `cover-catalogue-current` para listar os volumes da coleção (veja abaixo).
 
 ### O título, o autor e a lombada
 
-A capa e a lombada que o Markdown deixa vazias recebem, a cada montagem, o texto dos metadados do livro, o `title`, o `subtitle` e o `author` do front matter do primeiro capítulo; ele nunca é copiado para o texto da capa. A capa leva os três, um parágrafo cada, em `cover-title`, `cover-subtitle` e `cover-author`. A lombada leva o título e o autor numa só linha, com um ponto médio entre eles, em `cover-spine`.
+Sempre que você deixa os painéis `front` ou `spine` sem quadro correspondente no Markdown, o motor puxa automaticamente `title`, `subtitle` e `author` do front matter do primeiro capítulo a cada compilação, sem duplicar esses dados no arquivo de texto da capa. Na capa frontal, eles entram como três parágrafos sucessivos estilizados com `cover-title`, `cover-subtitle` e `cover-author`. Na lombada, título e autor aparecem em linha única separados por um ponto médio (`·`), usando `cover-spine`.
 
 <table>
   <thead>
@@ -392,14 +396,14 @@ A capa e a lombada que o Markdown deixa vazias recebem, a cada montagem, o texto
     <tr><td><code>cover-title</code></td><td>2,4 vezes o corpo do texto, em negrito, centralizado</td></tr>
     <tr><td><code>cover-subtitle</code></td><td>1,4 vezes o corpo do texto, centralizado</td></tr>
     <tr><td><code>cover-author</code></td><td>1,2 vezes o corpo do texto, centralizado</td></tr>
-    <tr><td><code>cover-spine</code></td><td>O corpo do texto, centralizado</td></tr>
-    <tr><td><code>cover-catalogue</code>, <code>cover-catalogue-current</code></td><td>O corpo do texto, alinhado à esquerda; o título do próprio livro em negrito</td></tr>
+    <tr><td><code>cover-spine</code></td><td>Mesmo corpo do texto, centralizado</td></tr>
+    <tr><td><code>cover-catalogue</code>, <code>cover-catalogue-current</code></td><td>Mesmo corpo do texto, alinhado à esquerda; o título do livro atual em negrito</td></tr>
   </tbody>
 </table>
 
-Nenhum deles é hifenizado. Um estilo de parágrafo do livro com um desses ids muda os campos que define e conserva os demais: um `cover-title` que indica só uma fonte e uma cor mantém o tamanho e a centralização.
+Nenhum desses estilos aplica hifenização. Se você declarar no projeto do livro um estilo de parágrafo com um desses identificadores, apenas as propriedades informadas são sobrescritas e as demais preservam o padrão: um `cover-title` que define só fonte e cor mantém o tamanho de 2,4× e o alinhamento centralizado.
 
-Um quadro `front` ou `spine` substitui o texto dos metadados pelo seu. O texto do quadro é texto comum da capa; indique o estilo em que ele é composto, ou ele é composto como texto corrido:
+Para escrever um texto diferente dos metadados na capa frontal ou na lombada, basta declarar um quadro `front` ou `spine`. Como ali o texto é tratado como corpo comum da capa, lembre-se de aplicar explicitamente o estilo desejado (senão ele herdará o estilo de texto corrido):
 
 ```md
 :::frame{slot="spine"}
@@ -409,15 +413,15 @@ Postext · Open Source MIT License
 :::
 ```
 
-Um quadro `front` ou `spine` vazio deixa esse painel sem texto. No Sandbox, a chave **texto próprio** de cada um dos dois campos grava esse quadro, a partir do texto e dos estilos que os metadados dão.
+Se preferir deixar a capa frontal ou a lombada completamente sem texto, declare um quadro vazio (`:::frame{slot="front"}` fechado imediatamente por `:::`). No Sandbox, a chave **texto próprio** de cada um desses dois campos cria o quadro automaticamente já preenchido com o texto e os estilos vindos dos metadados.
 
-Um quadro para um espaço que a folha não tem (uma orelha numa folha sem orelhas, uma contracapa numa guarda) fica de fora, e a verificação avisa; um segundo quadro para o mesmo espaço também fica de fora. Escreva o texto da capa como parágrafos com estilos de parágrafo: um título `#` recebe o projeto que o livro dá aos títulos de capítulo.
+Quadros direcionados a espaços inexistentes na folha atual (como uma orelha em uma edição sem orelhas, ou a contracapa em uma guarda) são ignorados com aviso na verificação; o mesmo vale para um segundo quadro apontando para o mesmo espaço. Prefira compor títulos da capa como parágrafos com estilo próprio — usar `#` aplicaria o desenho configurado para aberturas de capítulo do miolo.
 
-Um só texto de capa serve a todas as versões e a todas as folhas. Um livro em vários idiomas pode dar a cada idioma o seu.
+Um único arquivo de texto de capa atende a todas as edições e folhas do livro. Em obras multilíngues, cada idioma pode manter seu próprio texto de capa.
 
 ### Um texto para uma só folha
 
-Um quadro que indica uma folha com `sheet` é diagramado só nessa folha, e ali ocupa o seu espaço no lugar de um quadro que não indica nenhuma. Assim, uma capa dura sob sobrecapa pode levar na frente só o nome da coleção, enquanto a capa da sobrecapa mantém o título dos metadados:
+Quando um quadro inclui o atributo `sheet`, ele é composto apenas na folha indicada, substituindo o quadro genérico (sem `sheet`) naquela folha. Isso permite, por exemplo, estampar apenas o nome da coleção na frente do revestimento de uma capa dura enquanto a sobrecapa exibe o título completo dos metadados:
 
 ```md
 :::frame{slot="front" sheet="case"}
@@ -429,11 +433,11 @@ Um quadro que indica uma folha com `sheet` é diagramado só nessa folha, e ali 
 :::
 ```
 
-`sheet` aceita os nomes de `cover.sheets`, um ou vários separados por espaços (`sheet="case jacket"`). Um quadro para `cover` chega também ao revestimento de uma capa dura, que responde tanto a `case` quanto a `cover`, enquanto um para `case` chega só ao revestimento; um para `endpapers` chega às duas guardas. Um quadro vazio para uma folha, fechado logo em seguida (`:::frame{slot="back" sheet="case"}` seguido de `:::`), deixa essa zona em branco nessa folha: tira o espaço do quadro comum a todas as folhas e não coloca nada nele. Na capa ou na lombada, também impede o título que os metadados colocariam ali. Um nome que não é de nenhuma folha é informado (`coverFrameSheetUnknown`), e um quadro que não indica nenhuma outra folha fica de fora.
+O atributo `sheet` aceita qualquer nome válido de `cover.sheets`, isolado ou em lista separada por espaços (`sheet="case jacket"`). Quadros destinados a `cover` também aparecem no revestimento da capa dura (que responde tanto a `case` quanto a `cover`), ao passo que quadros com `sheet="case"` afetam exclusivamente o revestimento; `endpapers` abrange as duas guardas. Um quadro vazio vinculado a uma folha (`:::frame{slot="back" sheet="case"}` fechado logo abaixo por `:::`) suprime o conteúdo nessa folha específica, impedindo que o quadro compartilhado — ou o título automático dos metadados na capa e na lombada — seja impresso ali. Nomes de folha inválidos geram o aviso `coverFrameSheetUnknown`, e o quadro é ignorado caso não aponte para nenhuma outra folha válida.
 
 ### O catálogo da coleção
 
-`::catalogue`, numa linha própria dentro de um quadro, compõe em ordem os títulos de `production.collection.catalogue`, um parágrafo cada: o número, um espaço de meio quadratim e o título. Os títulos vão em `cover-catalogue`, no corpo do texto e alinhados à esquerda, e o do próprio livro (`collection.volume`) em `cover-catalogue-current`, em negrito.
+A diretiva `::catalogue`, colocada em uma linha isolada dentro de um quadro, compõe em sequência os títulos cadastrados em `production.collection.catalogue` — um parágrafo por obra, trazendo o número, um espaço de meio quadratim e o título. A lista usa o estilo `cover-catalogue` (corpo do texto, alinhado à esquerda) e destaca o livro atual (`collection.volume`) em negrito com `cover-catalogue-current`.
 
 ```md
 :::frame{slot="flyleaf" sheet="endpaperFront"}
@@ -447,14 +451,14 @@ Um quadro que indica uma folha com `sheet` é diagramado só nessa folha, e ali 
 :::
 ```
 
-- `numbers`: o estilo de contador dos números: `1` (o padrão), `01`, `I`, `i`, `A`, `a`, ou `none` para títulos sem número.
-- `first` e `last`: o primeiro e o último título compostos, pela sua posição contando a partir de 1, para dividir uma lista longa entre as duas guardas. Cada título mantém o número da sua posição na lista completa.
+- `numbers`: formato de numeração dos itens — `1` (padrão), `01`, `I`, `i`, `A`, `a`, ou `none` para omitir os números.
+- `first` e `last`: faixa de títulos exibida pela posição na lista a partir de `1`, útil para repartir catálogos extensos entre a guarda da frente e a de trás mantendo a numeração original da série.
 
-Um livro cuja coleção não tem catálogo não recebe nada no seu lugar.
+Se o livro não pertencer a uma coleção com catálogo cadastrado, a diretiva não produz saída.
 
 ## Impressão sob demanda
 
-O Postext traz perfis de encadernação prontos para três plataformas de impressão sob demanda. Cada um contém as regras da plataforma: como ela mede a lombada, quantas páginas aceita, onde o texto pode ficar e, na KDP, a caixa do código de barras e as regras da página de venda do livro. Uma versão que indica um desses perfis tem a capa montada no modelo da plataforma, sem nenhuma medida para copiar:
+O Postext oferece perfis de encadernação prontos para as três principais plataformas de impressão sob demanda. Cada perfil já traz as especificações da plataforma — cálculo de lombada, limites de páginas, zonas seguras e, no caso da KDP, reserva de espaço para o código de barras e validação da página de venda. Basta apontar uma versão para um desses perfis e o gabarito da capa é montado sem precisar copiar nenhuma medida:
 
 ```ts
 production: {
@@ -467,61 +471,61 @@ production: {
     <tr><th>Perfis</th><th>Lombada</th><th>Páginas</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>kdp-paperback-white</code>, <code>-cream</code>, <code>-groundwood</code>, <code>-standard-color</code>, <code>-premium-color</code></td><td>Páginas × a espessura por página informada pela KDP (branco 0,002252 in, creme 0,0025 in, papel jornal 0,00235 in, cor padrão 0,002252 in, cor premium 0,002347 in).</td><td>24–828 em branco e em cor premium, 24–776 em creme, 24–812 em papel jornal, 72–600 em cor padrão.</td></tr>
-    <tr><td><code>kdp-hardcover-white</code>, <code>-cream</code>, <code>-premium-color</code></td><td>Páginas × a espessura por página, mais 4,8 mm dos papelões. Cada papelão tem 5 mm a mais de largura e 6 mm a mais de altura que o formato, com 15 mm de dobra.</td><td>75–550.</td></tr>
-    <tr><td><code>ingramspark-paperback-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>Uma estimativa a partir das páginas por polegada do papel (444 no creme, 512 no branco de 50 lb, 377 no branco de 70 lb): a IngramSpark não publica fórmula.</td><td>18–1.050 em creme, 18–1.200 em branco, 18–900 em branco de 70 lb.</td></tr>
-    <tr><td><code>ingramspark-hardcover-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>A mesma estimativa mais os papelões.</td><td>18–840.</td></tr>
-    <tr><td><code>lulu-paperback</code></td><td>Páginas ÷ 444 + 0,06 in.</td><td>Qualquer número.</td></tr>
-    <tr><td><code>lulu-casewrap</code></td><td>A tabela da Lulu por número de páginas, de 0,25 in até 84 páginas a 2,0625 in até 800.</td><td>24–800.</td></tr>
+    <tr><td><code>kdp-paperback-white</code>, <code>-cream</code>, <code>-groundwood</code>, <code>-standard-color</code>, <code>-premium-color</code></td><td>Páginas × espessura por página informada pela KDP (branco 0,002252 in, creme 0,0025 in, papel jornal 0,00235 in, cor padrão 0,002252 in, cor premium 0,002347 in).</td><td>24–828 em branco e cor premium, 24–776 em creme, 24–812 em papel jornal, 72–600 em cor padrão.</td></tr>
+    <tr><td><code>kdp-hardcover-white</code>, <code>-cream</code>, <code>-premium-color</code></td><td>Páginas × espessura por página, mais 4,8 mm dos papelões. Cada papelão acrescenta 5 mm na largura e 6 mm na altura em relação ao formato do miolo, com dobra de 15 mm.</td><td>75–550.</td></tr>
+    <tr><td><code>ingramspark-paperback-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>Estimativa baseada nas páginas por polegada de cada papel (444 no creme, 512 no branco 50 lb, 377 no branco 70 lb), já que a IngramSpark não divulga fórmula oficial.</td><td>18–1.050 em creme, 18–1.200 em branco, 18–900 em branco 70 lb.</td></tr>
+    <tr><td><code>ingramspark-hardcover-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>A mesma estimativa somada à espessura dos papelões.</td><td>18–840.</td></tr>
+    <tr><td><code>lulu-paperback</code></td><td>Páginas ÷ 444 + 0,06 in.</td><td>Qualquer quantidade.</td></tr>
+    <tr><td><code>lulu-casewrap</code></td><td>Tabela oficial da Lulu por contagem de páginas, de 0,25 in (até 84 páginas) a 2,0625 in (até 800 páginas).</td><td>24–800.</td></tr>
   </tbody>
 </table>
 
-Os valores vêm das páginas de ajuda de cada plataforma, consultadas em dezembro de 2026. As plataformas mudam esses valores de vez em quando, e o modelo da própria plataforma sempre prevalece. O número de páginas só é arredondado para o par seguinte, então nenhuma página em branco é acrescentada para completar cadernos.
+Esses parâmetros foram extraídos das páginas oficiais de ajuda de cada serviço em dezembro de 2026. Como as plataformas revisam essas tabelas periodicamente, o gabarito gerado pela própria plataforma tem sempre a palavra final. Na impressão sob demanda, a contagem de páginas é arredondada apenas para o número par seguinte — nenhuma página em branco extra é inserida para fechar cadernos.
 
-As verificações seguem as regras da plataforma:
+As verificações acompanham as restrições de cada serviço:
 
-- **Páginas fora da faixa**: um livro com menos ou mais páginas do que o perfil aceita (`accepts.pages`) recebe `pagesOutOfRange`.
-- **Sem texto na lombada de livros finos**: a KDP não aceita texto na lombada abaixo de 79 páginas, e a IngramSpark abaixo de 48 (`spineText.minPages`). A lombada fica em branco, e a verificação `spineTextTooFewPages` diz o motivo. O `spineText.minPages` da própria versão prevalece sobre o do perfil.
-- **Uma lombada estimada**: nos perfis da IngramSpark, a verificação `spineEstimated` informa a largura usada. Baixe o modelo da plataforma e, se a lombada dele for diferente, escreva-a no `spineOverride` da versão.
+- **Páginas fora da faixa**: livros abaixo do mínimo ou acima do máximo aceitos por `accepts.pages` disparam `pagesOutOfRange`.
+- **Lombada sem texto em livros finos**: a KDP proíbe texto na lombada abaixo de 79 páginas, e a IngramSpark abaixo de 48 (`spineText.minPages`). A lombada fica vazia e o alerta `spineTextTooFewPages` explica o motivo. Se você definir `spineText.minPages` diretamente na versão, ele prevalece sobre o valor do perfil.
+- **Lombada estimada**: nos perfis da IngramSpark, o aviso `spineEstimated` informa a largura adotada no cálculo. Baixe o gabarito da plataforma e, caso haja divergência, informe o valor oficial em `spineOverride`.
 
 ### A caixa do código de barras
 
-A KDP imprime o próprio código de barras numa caixa branca na contracapa, de 2 × 1,2 in, a 0,25 in da dobra da lombada e do pé (numa capa dura, a 0,25 in da canaleta). O `barcodeBox` do perfil a descreve: `width`, `height`, `fromSpine` e `fromFoot`, em mm, medidos a partir da borda da contracapa junto à lombada e do pé, de modo que num livro da direita para a esquerda ela fica do outro lado. O `barcodeBy` da versão diz quem a preenche:
+A KDP imprime automaticamente o código de barras dentro de uma caixa branca reservada na contracapa — de 2 × 1,2 in, posicionada a 0,25 in da dobra da lombada e do pé (ou a 0,25 in da canaleta, na capa dura). O campo `barcodeBox` do perfil descreve essa área (`width`, `height`, `fromSpine` e `fromFoot`, em mm, medidos a partir da borda da contracapa junto à lombada e ao pé), invertendo-a automaticamente em livros compostos da direita para a esquerda. A propriedade `barcodeBy` da versão determina quem preenche o espaço:
 
-- `'book'`: o código de barras do próprio livro, a partir do `isbn` da versão, vai na caixa. É o padrão quando a versão tem ISBN.
-- `'printer'`: a caixa fica livre para o código de barras da plataforma. É o padrão sem ISBN.
+- `'book'`: imprime o código de barras gerado a partir do `isbn` da versão (padrão quando há um ISBN cadastrado).
+- `'printer'`: mantém a caixa vazia para que a plataforma aplique seu próprio código (padrão quando não há ISBN).
 
-Nos dois casos, o quadro de texto da contracapa termina acima da caixa, e o que o projeto colocar dentro dela (uma imagem, um bloco, um logotipo, uma caixa de texto) é informado como `coverBarcodeZoneBusy`, porque a caixa branca da plataforma vai cobri-lo.
+Em ambos os cenários, o quadro de texto da contracapa recua para terminar acima dessa reserva, e qualquer item visual colocado dentro dela (imagem, faixa, logotipo ou caixa de texto) dispara o alerta `coverBarcodeZoneBusy`, avisando que a caixa branca da plataforma vai cobri-lo.
 
 ### Campos do perfil para uma plataforma
 
-Um perfil do próprio livro pode ter as mesmas regras. Elas são opcionais, e a cópia de um perfil embutido as mantém:
+Perfis personalizados do próprio livro podem incluir exatamente os mesmos controles (todos opcionais; duplicar um perfil embutido preserva esses campos):
 
-- `pageCaliper`: a espessura de uma página, em mm. Quando definido, a lombada é páginas × esse valor, e o papel do livro não entra no cálculo.
-- `spineTable`: a lombada por número de páginas, uma lista de `{ upToPages, mm }`. Vale a primeira faixa em que o número de páginas cabe, e a última serve para qualquer número acima dela.
-- `spineEstimated`: a lombada é uma estimativa, e a verificação avisa.
-- `spineText`: `minPages` e `minSpine`, a regra da plataforma para o texto da lombada; a da versão prevalece sobre ela.
-- `accepts.pages`: o número mínimo (`min`) e máximo (`max`) de páginas, depois do arredondamento.
-- `barcodeBox`: a caixa descrita acima.
-- `measures.spineSafe`: a distância entre o texto e as dobras da lombada, quando a plataforma dá um número (KDP: 0,0625 in). Sem ele, a margem de segurança depende da largura da lombada.
-- `measures.hingeClear`: uma faixa ao lado da lombada mantida sem texto (capa dura da KDP: 10 mm).
-- `listing`: as regras da plataforma para a página de venda, descritas abaixo.
+- `pageCaliper`: espessura fixa de uma página, em mm. Quando definido, a lombada é calculada por `páginas × pageCaliper`, ignorando o papel do livro.
+- `spineTable`: tabela de lombada por número de páginas no formato `{ upToPages, mm }[]`. Usa-se a primeira faixa que comporta o livro, e a última entrada vale para qualquer quantidade superior.
+- `spineEstimated`: sinaliza que a lombada é uma estimativa, gerando um aviso nas verificações.
+- `spineText`: `minPages` e `minSpine` com os limites da plataforma para texto na lombada (a configuração da versão tem prioridade).
+- `accepts.pages`: limites mínimo (`min`) e máximo (`max`) de páginas após o arredondamento.
+- `barcodeBox`: área reservada de código de barras descrita acima.
+- `measures.spineSafe`: margem de segurança entre o texto da lombada e suas dobras quando a plataforma fixa um número (KDP: 0,0625 in). Sem ela, a margem acompanha proporcionalmente a largura da lombada.
+- `measures.hingeClear`: faixa mantida livre de texto ao lado da lombada (capa dura da KDP: 10 mm).
+- `listing`: critérios de validação da página de venda na loja, detalhados a seguir.
 
 ### As medidas da folha, as guias e uma prova
 
-A seção **Folha** do painel Capa mostra as medidas da folha como uma calculadora de impressão sob demanda: o número de páginas, a folha inteira, a lombada e cada painel, em milímetros, polegadas ou pixels a 300 dpi. **Mostrar guias** desenha sobre a folha o corte, as dobras e as bordas dos painéis, as áreas de segurança e a caixa do código de barras, cada grupo com a sua chave, para conferir o projeto com o modelo da plataforma sem abrir o editor. Uma quinta chave, **Borda da sangria**, desenha a borda externa da folha, onde a sangria termina. Fica desligada até ser ativada, então a folha e a prova mostram os outros quatro grupos, a menos que ela seja pedida.
+No Sandbox, a seção **Folha** do painel **Capa** funciona como uma calculadora de impressão sob demanda: exibe o total de páginas, as dimensões da folha aberta, a largura da lombada e as medidas exatas de cada painel em milímetros, polegadas ou pixels a 300 dpi. A opção **Mostrar guias** sobrepõe à visualização o corte, dobras e bordas dos painéis, áreas de segurança e a caixa do código de barras, com chaves individuais para cada grupo — ideal para conferir o alinhamento com o gabarito da plataforma sem sair do editor. Uma quinta chave, **Borda da sangria**, marca o limite externo da folha onde termina a sangria; ela começa desligada para não poluir a tela, exibindo por padrão apenas os outros quatro grupos até que seja ativada.
 
-**Prova PNG**, em **Arquivos para a gráfica**, grava a folha inteira a 300 dpi com as guias ativadas desenhadas por cima. Coloque-a ao lado do modelo da plataforma para comparar. A linha de comando grava a mesma prova com `--guides`:
+Em **Arquivos para a gráfica**, o botão **Prova PNG** exporta a folha inteira a 300 dpi com as guias ativas desenhadas por cima, pronta para sobrepor ao gabarito da plataforma. Pela linha de comando, `--guides` gera a mesma prova:
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
 
-Com `--bleed-guide` a prova traz também a borda da sangria.
+Acrescente `--bleed-guide` se quiser incluir também a linha externa da sangria.
 
 ### A página de venda
 
-Os perfis da KDP também verificam a página de venda do livro na loja, que vem do front matter do primeiro capítulo:
+Os perfis da KDP também auditam os metadados da página de venda na loja, lidos diretamente do front matter do primeiro capítulo:
 
 ```yaml
 ---
@@ -535,77 +539,77 @@ description: <p>On an island with one road and one light, the keeper has gone mi
 ---
 ```
 
-`keywords` é uma lista, ou uma linha só, dividida em `;` (ou em `,` quando não tem `;`). `description` é texto com algumas etiquetas HTML. As verificações apontam:
+`keywords` aceita uma lista YAML ou uma linha única separada por `;` (ou `,` quando não há `;`). Já `description` aceita texto com um subconjunto seguro de tags HTML. O validador aponta:
 
-- Mais palavras-chave do que a plataforma aceita (KDP: 7) e uma palavra-chave acima do tamanho em bytes UTF-8 (KDP: 50). Uma letra acentuada ocupa dois bytes, e um caractere chinês ou japonês, três.
-- Uma palavra-chave que repete outra (para a loja, plural e maiúsculas não fazem diferença), uma que só repete palavras do título ou do autor, e uma com uma promessa ou o nome de um programa que a plataforma não permite (`bestseller`, `#1`, `Kindle Unlimited`…).
-- Uma descrição acima do tamanho (KDP: 4.000 caracteres, etiquetas incluídas), uma etiqueta que a plataforma não aceita (a KDP aceita `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) e um endereço da web ou de e-mail.
+- Excesso de palavras-chave acima do limite da plataforma (KDP: 7) ou termos acima do teto em bytes UTF-8 (KDP: 50 bytes — lembre que letras acentuadas ocupam 2 bytes e caracteres chineses ou japoneses, 3 bytes).
+- Palavras-chave duplicadas (a loja ignora maiúsculas e plurais), termos que apenas repetem palavras do título ou do autor, e expressões promocionais ou nomes de programas proibidos pela loja (`bestseller`, `#1`, `Kindle Unlimited`…).
+- Sinopse (`description`) acima do limite de caracteres (KDP: 4.000 caracteres contando as tags), uso de tags HTML não autorizadas (a KDP aceita apenas `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) ou inclusão de URLs e endereços de e-mail.
 
-A seção **Página de venda** do painel Capa mostra as palavras-chave com o tamanho em bytes, e a descrição com o que o celular mostra antes do link **Ler mais**. As palavras-chave também vão para o EPUB, cada uma num `dc:subject`. Um perfil do livro pode ter as suas próprias regras em `listing`: `platform` (o nome que as verificações usam), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) e `bannedTerms`.
+No painel **Capa** do Sandbox, a seção **Página de venda** exibe cada palavra-chave com sua contagem em bytes e mostra a descrição exatamente até o ponto de corte do botão **Ler mais** nos celulares. As palavras-chave também alimentam o EPUB gerado, gravadas em elementos `dc:subject`. Em um perfil personalizado, você pode configurar suas próprias regras em `listing`: `platform` (nome exibido nos avisos), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) e `bannedTerms`.
 
-A IngramSpark e a Lulu também publicam regras para a página de venda, e `postext/production` as guarda em `INGRAM_LISTING` e `LULU_LISTING`. A IngramSpark conta as palavras-chave como uma única linha separada por ponto e vírgula, de no máximo 500 caracteres (`keywords.maxLineChars`), e aceita uma descrição completa de 4.000 bytes (`description.maxBytes`) com as etiquetas `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` e `ul`. A Lulu aceita palavras-chave com menos de 50 caracteres (`keywords.maxChars`: 49), uma descrição de pelo menos 50 caracteres sem contar os espaços (`description.minChars`) e nenhuma etiqueta HTML. Os números foram lidos nas páginas de ajuda de cada plataforma em dezembro de 2026. Os perfis embutidos da IngramSpark e da Lulu não trazem essas regras, de modo que um livro que já era verificado recebe as mesmas verificações: coloque-as no `listing` de um perfil do livro, ou peça-as pelo código com `listingRulesOf(profile)`.
+O módulo `postext/production` também exporta as regras publicadas pela IngramSpark e pela Lulu em `INGRAM_LISTING` e `LULU_LISTING`. A IngramSpark soma todas as palavras-chave em uma linha única separada por ponto e vírgula, com limite de 500 caracteres (`keywords.maxLineChars`), e permite descrições de até 4.000 bytes (`description.maxBytes`) com as tags `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` e `ul`. A Lulu aceita palavras-chave com menos de 50 caracteres (`keywords.maxChars`: 49), exige descrições com pelo menos 50 caracteres descontando os espaços (`description.minChars`) e proíbe qualquer tag HTML. Esses valores também foram consultados nas centrais de ajuda em dezembro de 2026. Os perfis embutidos da IngramSpark e da Lulu deixam essas validações desativadas por padrão para não quebrar livros antigos já verificados — se quiser aplicá-las, copie-as para o campo `listing` de um perfil do livro ou consulte-as no código via `listingRulesOf(profile)`.
 
 ## As verificações
 
-A montagem de uma capa informa o que não conseguiu fazer como foi pedido. O Sandbox mostra esses avisos em **Verificações**, no painel Capa, a linha de comando os imprime, e `buildCover` os devolve em `issues`:
+Sempre que o motor encontra algo impossível de compor como solicitado, ele registra um aviso específico. No Sandbox, esses alertas aparecem em **Verificações**, dentro do painel **Capa**; na linha de comando, são impressos no terminal; e no código, `buildCover` os retorna em `issues`:
 
 <table>
   <thead>
     <tr><th>Tipo</th><th>O que aconteceu</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>bindingProfileMissing</code></td><td>A versão indica um perfil de encadernação que o livro não tem.</td></tr>
-    <tr><td><code>profileOutOfRange</code></td><td>O formato ou a lombada estão fora do que o <code>accepts</code> do perfil permite.</td></tr>
-    <tr><td><code>isbnInvalid</code>, <code>coverIsbnInvalid</code></td><td>O ISBN não é válido: o comprimento ou o dígito verificador estão errados. A capa fica sem código de barras.</td></tr>
-    <tr><td><code>spineOverridden</code></td><td>A lombada foi definida à mão; são informadas a largura calculada e a usada.</td></tr>
-    <tr><td><code>signatureBlanks</code></td><td>O arredondamento para cadernos inteiros acrescenta páginas em branco.</td></tr>
-    <tr><td><code>spineTooThinForText</code></td><td>A lombada é mais estreita que <code>minSpine</code> e não leva texto. Numa capa dura, conta a lombada do revestimento, dois papelões mais larga que as páginas.</td></tr>
-    <tr><td><code>coverTextBoxName</code></td><td>Uma caixa de texto tem um nome que a capa não aceita.</td></tr>
-    <tr><td><code>coverTextBoxAnchor</code>, <code>coverTextBoxNext</code></td><td>Uma caixa de texto está ancorada a algo que a folha não tem, a si mesma, num ciclo ou a um ponto que uma zona não tem, e fica no seu <code>rect</code>; ou o seu texto continua em nenhuma outra caixa, ou volta para a própria cadeia, e para ali.</td></tr>
-    <tr><td><code>coverSlotUnknown</code>, <code>coverSlotRepeated</code></td><td>O texto da capa preenche um espaço que a folha não tem, ou o mesmo espaço duas vezes.</td></tr>
-    <tr><td><code>coverFrameSheetUnknown</code></td><td>Um quadro do texto da capa indica uma folha que não existe (<code>sheet="…"</code>).</td></tr>
-    <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>A sangria espelhada deixou de fora imagens que não conseguiu ler, ou parou antes da borda da folha.</td></tr>
-    <tr><td><code>coverClipSkipped</code></td><td>As imagens recortadas num contorno foram desenhadas inteiras.</td></tr>
-    <tr><td><code>coverBarcodeSize</code></td><td>O código de barras foi pedido abaixo de 80 % e fica em 80 %.</td></tr>
-    <tr><td><code>coverBarcodeOutside</code></td><td>O código de barras sai da área segura da sua zona (<code>cover.barcode</code>): pode ser cortado ou cair numa dobra. Fica onde foi colocado.</td></tr>
-    <tr><td><code>pagesOutOfRange</code></td><td>O número de páginas está fora do que o <code>accepts.pages</code> do perfil permite.</td></tr>
-    <tr><td><code>spineTextTooFewPages</code></td><td>O livro tem menos páginas do que pede a regra da plataforma para texto na lombada (<code>spineText.minPages</code>): a lombada fica em branco.</td></tr>
-    <tr><td><code>spineEstimated</code></td><td>A lombada do perfil é uma estimativa: compare-a com o modelo da plataforma.</td></tr>
-    <tr><td><code>coverBarcodeZoneBusy</code></td><td>Há itens do projeto dentro da caixa do código de barras da plataforma, que vai cobri-los.</td></tr>
-    <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>As palavras-chave da página de venda violam as regras da plataforma (<a href="#a-página-de-venda">A página de venda</a>).</td></tr>
-    <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>A descrição da página de venda é longa demais, usa uma etiqueta que a plataforma não aceita ou contém um endereço.</td></tr>
-    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>Numa plataforma que conta assim: uma palavra-chave acima do seu tamanho em caracteres, as palavras-chave numa linha acima do tamanho dela, uma descrição acima do seu tamanho em bytes ou abaixo do comprimento mínimo.</td></tr>
-    <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>O livro não tem essa versão, ou a versão não tem essa folha.</td></tr>
+    <tr><td><code>bindingProfileMissing</code></td><td>A versão faz referência a um perfil de encadernação ausente no livro.</td></tr>
+    <tr><td><code>profileOutOfRange</code></td><td>O formato ou a lombada ultrapassam os limites definidos em <code>accepts</code> no perfil.</td></tr>
+    <tr><td><code>isbnInvalid</code>, <code>coverIsbnInvalid</code></td><td>O ISBN informado é inválido (tamanho ou dígito verificador incorreto). A capa é gerada sem código de barras.</td></tr>
+    <tr><td><code>spineOverridden</code></td><td>A largura da lombada foi forçada manualmente; o aviso informa tanto a medida calculada quanto a medida adotada.</td></tr>
+    <tr><td><code>signatureBlanks</code></td><td>O arredondamento para cadernos inteiros acrescentou páginas em branco ao final.</td></tr>
+    <tr><td><code>spineTooThinForText</code></td><td>A lombada ficou mais estreita que <code>minSpine</code> e permanece sem texto. Em capas duras, vale a lombada do revestimento (somando os dois papelões ao miolo).</td></tr>
+    <tr><td><code>coverTextBoxName</code></td><td>Uma caixa de texto recebeu um identificador inválido ou reservado pela capa.</td></tr>
+    <tr><td><code>coverTextBoxAnchor</code>, <code>coverTextBoxNext</code></td><td>Uma caixa de texto está ancorada a um alvo inexistente, a si própria, em referência circular ou a uma borda inválida (permanecendo em seu <code>rect</code>); ou aponta <code>next</code> para uma caixa inexistente ou cíclica, interrompendo a cadeia ali.</td></tr>
+    <tr><td><code>coverSlotUnknown</code>, <code>coverSlotRepeated</code></td><td>O Markdown da capa tenta preencher um espaço que não existe na folha atual ou repete o mesmo espaço duas vezes.</td></tr>
+    <tr><td><code>coverFrameSheetUnknown</code></td><td>Um quadro no Markdown da capa referencia uma folha desconhecida (<code>sheet="…"</code>).</td></tr>
+    <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>A sangria espelhada ignorou imagens ilegíveis ou foi interrompida antes da borda externa da folha.</td></tr>
+    <tr><td><code>coverClipSkipped</code></td><td>Imagens com recorte de contorno foram desenhadas inteiras sem máscara.</td></tr>
+    <tr><td><code>coverBarcodeSize</code></td><td>O código de barras pediu ampliação abaixo de 80 % e foi ajustado para o mínimo de 80 %.</td></tr>
+    <tr><td><code>coverBarcodeOutside</code></td><td>O código de barras extrapolou a área de segurança da zona (<code>cover.barcode</code>), correndo risco de corte ou dobra; sua posição foi mantida.</td></tr>
+    <tr><td><code>pagesOutOfRange</code></td><td>O total de páginas está fora da faixa aceita por <code>accepts.pages</code> no perfil.</td></tr>
+    <tr><td><code>spineTextTooFewPages</code></td><td>O livro tem menos páginas que o mínimo exigido pela plataforma para estampar a lombada (<code>spineText.minPages</code>), deixando-a em branco.</td></tr>
+    <tr><td><code>spineEstimated</code></td><td>A lombada foi estimada pelo perfil: confira com o gabarito oficial da plataforma.</td></tr>
+    <tr><td><code>coverBarcodeZoneBusy</code></td><td>Há elementos do projeto dentro da reserva de código de barras da plataforma, que serão encobertos pela caixa branca.</td></tr>
+    <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>As palavras-chave da página de venda infringem regras da plataforma (<a href="#a-página-de-venda">A página de venda</a>).</td></tr>
+    <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>A descrição da página de venda excede o limite, usa uma tag HTML proibida ou contém um endereço de web/e-mail.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>Em plataformas que validam essas métricas: palavra-chave além do limite de caracteres, linha única de palavras-chave longa demais, descrição acima do limite em bytes ou abaixo do mínimo exigido.</td></tr>
+    <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>A versão solicitada não existe no livro, ou a folha pedida não pertence a essa versão.</td></tr>
   </tbody>
 </table>
 
-As verificações da configuração também leem `production` e `cover` como qualquer outra configuração: uma chave desconhecida, um valor do tipo errado ou um ISBN inválido é informado com o seu caminho. Cada projeto de `cover.sheets` é lido como o da própria capa, e também são informados um nome de folha que não é nenhum dos seis, `columns`, `first` e `last` de um item de catálogo que não são inteiros a partir de 1, um `gap` negativo e um `collection.volume` que não indica nenhum título do catálogo.
+Além disso, o validador de configuração verifica `production` e `cover` com o mesmo rigor do restante do projeto: chaves desconhecidas, tipos incompatíveis e ISBNs inválidos são apontados com seu caminho exato. Cada folha em `cover.sheets` passa pelas mesmas checagens do projeto principal, incluindo nomes de folha inválidos fora dos seis reconhecidos, valores `columns`, `first` e `last` em itens de catálogo que não sejam inteiros a partir de `1`, `gap` negativo e `collection.volume` sem correspondência no catálogo.
 
-O PDF da capa passa pelo mesmo [preflight](/pt/docs/configuration-pdf-output) que o do livro: resolução das imagens, preto, carga de tinta, os acabamentos e as chapas técnicas.
+O PDF gerado para a capa passa exatamente pelo mesmo [preflight](/pt/docs/configuration-pdf-output) do miolo: resolução de imagens, uso de preto, carga máxima de tinta, acabamentos e chapas técnicas.
 
 ## No Sandbox
 
-O painel **Capa**, na barra lateral, reúne as versões impressas e a sua capa:
+O painel **Capa**, na barra lateral, concentra todas as ferramentas visuais de produção e design da capa:
 
-- **Versões**: **Adicionar brochura** ou **Adicionar capa dura**, e depois, para cada versão, o nome, a encadernação, o ISBN, o complemento e o ISBN da obra, as orelhas ou a sobrecapa, o revestimento de uma capa dura, a lombada da gráfica, o sentido do texto da lombada e a lombada mais estreita que o recebe. **Medidas desta versão** substitui as do perfil só para esta versão.
-- **Folha**: qual folha aparece (capa ou revestimento, sobrecapa, guarda da frente ou de trás), com as suas páginas, a lombada, o tamanho e cada painel em milímetros, polegadas ou pixels, e **Mostrar guias** com uma chave por grupo de guias. Nas folhas de uma capa dura, **Projeto desta folha** escolhe entre o projeto da capa do livro e um projeto próprio (`cover.sheets`), para as duas guardas ou para uma só. Um projeto próprio começa como cópia do projeto do livro.
-- **Textos**: um editor de Markdown por zona e por caixa de texto. A capa e a lombada mostram o que recebem do front matter do primeiro capítulo até que **texto próprio** seja ativado, e a partir daí guardam o texto de um quadro, como os demais. No revestimento, na sobrecapa e nas guardas de uma capa dura, **texto só para esta folha** grava o campo como um quadro para essa folha (`sheet="…"`), que ali fica no lugar do texto compartilhado. Uma caixa que recebe o resto do texto de outra indica isso em vez de mostrar um editor.
-- **Projeto na folha**: **Editar na folha** transforma a folha no editor do projeto. Caixas de texto, blocos de cor, véus, catálogos, imagens, logotipos e acabamentos são acrescentados pela barra dele, arrastados e redimensionados na folha, e se encaixam nas dobras, nas áreas de segurança e uns nos outros (Alt desliga o encaixe). As setas movem o item selecionado 1 mm, ou 10 mm com Shift. **Camadas** lista os itens sob o texto, as caixas de texto, os itens sobre o texto, os logotipos e os acabamentos, e os ordena. Os campos do item selecionado definem o lugar, a cor, a opacidade, como uma imagem preenche a caixa, o raio dos cantos, a borda, o degradê e a sombra, o que ele faz além de uma sangria espelhada, se acompanha o tamanho do painel, e o traçado, o contorno ou o recorte. Renomear uma caixa de texto leva junto o texto dela no Markdown da capa. Uma caixa de texto selecionada pode ser ancorada a uma zona ou a outra caixa (**Ancorada em**, o ponto e o deslocamento), continuar o texto em outra caixa (**O texto continua em**), crescer com o texto até uma altura e reduzir o texto até um tamanho mínimo.
-- **Coleção**: o nome e o ISBN da coleção, e o seu **Catálogo**: os títulos em ordem, cada um com o seu id e a sua imagem, e **Este livro no catálogo** para o título que é este livro (`collection.volume`).
-- **Arquivos para a gráfica**: **Baixar PDF da folha**, gravado com as configurações de PDF do livro (espaço de cor, perfil de saída, PDF/X); **Baixar a capa** como imagem; e **Prova PNG**, a folha inteira com as guias.
-- **Página de venda**: num perfil de plataforma com regras para a página de venda, as palavras-chave e a descrição do front matter.
-- **Verificações**: as verificações acima.
-- **Perfis de gráfica**: perfis de encadernação copiados de um embutido e ajustados às medidas de uma gráfica, cada medida em milímetros, como proporção do formato ou por faixas de tamanho do formato, com o valor que dá para este livro; perfis de papel com fornecedor e nome comercial; e **Exportar perfis** e **Importar perfis** para o arquivo `.postext-production.json`.
+- **Versões**: botões **Adicionar brochura** e **Adicionar capa dura**, seguidos pelos campos de cada edição — nome, perfil de encadernação, ISBN, código suplementar, ISBN da obra, orelhas ou sobrecapa, material do revestimento, lombada informada pela gráfica, sentido do texto da lombada e largura mínima para lombada. Em **Medidas desta versão**, você ajusta tolerâncias pontuais acima do perfil.
+- **Folha**: seletor da folha exibida (capa ou revestimento, sobrecapa, guarda frontal ou traseira), exibindo contagem de páginas, lombada e medidas de cada painel em milímetros, polegadas ou pixels, junto com **Mostrar guias** e chaves por família de guias. Nas folhas de uma capa dura, **Projeto desta folha** alterna entre o projeto geral do livro e um projeto exclusivo (`cover.sheets`) — começando como uma cópia do projeto principal.
+- **Textos**: editor Markdown dedicado para cada zona e caixa de texto. Capa e lombada exibem o texto herdado do front matter do primeiro capítulo até você ativar **texto próprio**, quando passam a salvar um quadro independente. Nas folhas de capa dura (revestimento, sobrecapa e guardas), **texto só para esta folha** grava um quadro específico (`sheet="…"`) substituindo o texto compartilhado. Caixas que recebem continuação de texto via `next` exibem um aviso de encadeamento em vez de um editor próprio.
+- **Projeto na folha**: ao ativar **Editar na folha**, a pré-visualização vira um editor interativo. Adicione caixas de texto, blocos de cor, formas, catálogos, imagens, logotipos e acabamentos pela barra superior; arraste e redimensione diretamente na folha com encaixe magnético em dobras, áreas de segurança e outros itens (segure `Alt` para desativar o encaixe, ou mova 1 mm com as setas e 10 mm com `Shift` + setas). **Camadas** organiza a ordem de empilhamento entre elementos atrás do texto, caixas de texto, efeitos acima do texto, logotipos e acabamentos. O inspetor do item selecionado controla posição, cor, opacidade, ajuste de imagem, cantos arredondados, borda, degradê, sombra, sangria espelhada, escala proporcional (`basis`) e traçado/contorno/recorte. Renomear uma caixa de texto atualiza automaticamente seu identificador no Markdown da capa. Caixas de texto também oferecem ancoragem (**Ancorada em**), encadeamento (**O texto continua em**), altura máxima expansível e redução automática de corpo.
+- **Coleção**: define nome e ISBN da série, organiza o **Catálogo** (títulos em ordem com `id` e capa) e marca **Este livro no catálogo** (`collection.volume`).
+- **Arquivos para a gráfica**: **Baixar PDF da folha** (aplicando espaço de cor, perfil ICC de saída e padrão PDF/X do livro), **Baixar a capa** como imagem isolada e **Prova PNG** da folha completa com guias.
+- **Página de venda**: quando o perfil inclui regras de loja, audita em tempo real palavras-chave e descrição lidas do front matter.
+- **Verificações**: lista interativa dos alertas da capa.
+- **Perfis de gráfica**: permite clonar perfis embutidos e ajustá-los com valores fixos, proporções ou faixas por formato (mostrando o resultado calculado para o livro atual), cadastrar papéis com fornecedor e nome comercial, e usar **Exportar perfis** e **Importar perfis** via `.postext-production.json`.
 
-Enquanto o painel Capa está aberto, a visualização Canvas mostra a folha no lugar das páginas: abrir o painel seleciona o Canvas, e escolher outra visualização (PDF, Folio, HTML, EPUB) fecha o painel e volta ao livro.
+Enquanto o painel **Capa** permanece aberto, a visualização **Canvas** exibe a folha de capa em vez do miolo; ao abrir o painel, o Sandbox muda para o Canvas automaticamente e, se você alternar para PDF, Folio, HTML ou EPUB, o painel é fechado e devolve você ao livro.
 
-O grupo **Projeto da capa** do painel Design reúne os fundos, a imagem, o alinhamento do texto das zonas, o tamanho e o lugar do código de barras (zona, ponto, deslocamento horizontal e vertical) e a sangria espelhada. Toda mudança no painel Capa é um passo do histórico de desfazer.
+O grupo **Projeto da capa** dentro do painel **Design** concentra os ajustes globais de aparência: fundos, imagem principal, alinhamento vertical das zonas, tamanho e ancoragem do código de barras e sangria espelhada. Todas as alterações no painel **Capa** integram normalmente o histórico de desfazer/refazer.
 
-As imagens de uma capa costumam chegar como arquivos de impressão. O painel Recursos lê um PDF, ou um arquivo do Illustrator salvo com compatibilidade com PDF, como uma imagem por página a 300 ppi com fundo transparente, e arquivos TIFF e PSD no tamanho original. Um arquivo EPS não é lido: o painel pede que ele seja salvo como PDF.
+Como arquivos de capa costumam vir direto do estúdio de design, o painel **Recursos** aceita PDFs (e arquivos do Adobe Illustrator salvos com compatibilidade PDF) — convertendo cada página em imagem a 300 ppi com fundo transparente — além de arquivos TIFF e PSD em resolução original. Arquivos EPS não são importados diretamente: o painel orienta salvá-los como PDF.
 
 ## Pela linha de comando
 
-`postext cover` compõe uma folha de uma versão:
+O subcomando `postext cover` gera a folha pronta de qualquer versão impressa:
 
 ```bash
 postext cover book.postext -o cover.pdf
@@ -613,11 +617,11 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` escolhe a versão (a primeira, por padrão), `--sheet` a folha (`cover`, `jacket`, `endpaper-front` ou `endpaper-back`). Um caminho terminado em `.png`, `.jpg` ou `.webp`, ou `--format`, pinta um painel em vez do PDF: a capa, a menos que `--zone` indique outro (`back`, `spine`, `flapFront`, `flapBack` ou `sheet` para a folha inteira). As opções de PDF (`--color-space`, `--pdfx`, `--profile` e as demais) valem como em `postext pdf`. Com `--json`, o resultado traz uma entrada `cover` com a versão, a folha e as suas medidas em mm (`widthMm`, `heightMm`, `spineMm`), para comparar a lombada calculada com a da gráfica. `--guides` pinta a folha inteira no `--dpi` indicado com o corte, as dobras, as áreas de segurança e a caixa do código de barras, como prova. `--bleed-guide` pinta essa prova também com a borda da sangria. Veja [Linha de comando](/pt/docs/command-line).
+Use `--print-version` para escolher a edição (a primeira da lista por padrão) e `--sheet` para selecionar a folha (`cover`, `jacket`, `endpaper-front` ou `endpaper-back`). Se o caminho de saída terminar em `.png`, `.jpg` ou `.webp` (ou se você passar `--format`), o comando exporta uma imagem rasterizada em vez de PDF — mostrando por padrão a capa frontal, a menos que `--zone` selecione outro painel (`back`, `spine`, `flapFront`, `flapBack` ou `sheet` para a folha inteira). As mesmas opções de PDF de `postext pdf` (`--color-space`, `--pdfx`, `--profile` etc.) continuam válidas aqui. Com `--json`, a saída inclui um objeto `cover` com versão, folha e dimensões exatas em milímetros (`widthMm`, `heightMm`, `spineMm`), facilitando conferir a lombada calculada contra a da gráfica. A flag `--guides` exporta a folha aberta na resolução `--dpi` com linhas de corte, dobras, áreas de segurança e código de barras; `--bleed-guide` adiciona também a borda externa da sangria. Veja mais em [Linha de comando](/pt/docs/command-line).
 
 ## No código
 
-`postext/production` reúne toda a cadeia da capa. `buildCover` recebe a configuração do livro, uma versão, as páginas diagramadas (para a lombada), o Markdown da capa, os metadados e os recursos, e devolve a capa como um documento de uma página:
+O ponto de entrada `postext/production` expõe toda a cadeia programática de capas. A função `buildCover` recebe a configuração do livro, o identificador da versão, as páginas já diagramadas (para calcular a lombada), o Markdown da capa, os metadados e os recursos, devolvendo um documento Postext de página única pronto para renderizar:
 
 ```ts
 import { buildDocument } from 'postext';
@@ -643,30 +647,30 @@ const pdf = await renderToPdf([doc], {
 });
 ```
 
-`cover.sheet` dá o tamanho e as zonas da folha em mm, `cover.sheets` todas as folhas da versão com a sua lombada, e `cover.issues` as verificações. `pages` também pode ser um número de páginas, todas no papel do livro.
+O retorno traz dimensões e zonas da folha em `cover.sheet`, todas as folhas da versão com a lombada em `cover.sheets` e eventuais alertas em `cover.issues`. No parâmetro `pages`, você também pode passar diretamente um número inteiro de páginas caso todas usem o papel padrão do livro.
 
-O resto do módulo expõe cada etapa:
+O restante do módulo disponibiliza funções granulares para cada etapa:
 
-- **ISBN**: `parseIsbn` lê e confere um ISBN, `isbnBarcodeSvg` desenha o código de barras EAN-13 com complemento, e `ean13CheckDigit` e `isbnCaption` fazem o resto.
-- **Medidas e folhas**: `resolveBindingMeasures` calcula as medidas de um perfil para um formato, `resolveLength` uma medida, `checkProfileAccepts` os limites; `spineFromRuns`, `pageRunsOf`, `signaturePages` e `leafMm` a lombada; `softcoverSheet`, `caseSheet`, `jacketSheet` e `endpaperSheet` cada folha, e `versionSheets` as de uma versão.
-- **O projeto**: `coverPage` compõe o modelo de página de uma folha, `coverSource` o Markdown a partir do qual ela é diagramada, `coverZoneBox` a caixa de uma zona, `placeCoverElement` e `coverElementRect` o lugar de um item, `basicShape`, `pathData` e `flattenCoverPath` as suas formas; `coverSheetNames` e `coverDesignFor` o projeto que uma folha usa, e `withCatalogue` e `expandCatalogueText` as imagens e as linhas do catálogo.
-- **Perfis e configurações**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` e `readProductionConfig`, que lê um bloco `production` de dados não confiáveis e informa o que descartou.
-- **Folio**: `folioOfBook` dá as configurações do Folio com a encadernação da primeira versão, e `productionFolioBinding` e `folioVersionOf` as de uma versão escolhida.
-- **Impressão sob demanda**: `versionSheets(…).spine.source`, que uma capa construída traz em `cover.sheets.spine.source`, diz de onde veio a lombada: `'override'` (o `spineOverride` da versão), `'estimate'` (um perfil com `spineEstimated`), `'pageCaliper'`, `'spineTable'` ou `'paper'` (o papel do livro). `isPrintOnDemandProfile` diz se um perfil é de uma plataforma: um embutido, ou uma cópia do livro com outro id, reconhecida pelos campos de plataforma que ela mantém (`pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` ou `listing`). `coverGuideShapes` dá as guias de uma folha em mm e `paintGuides` as desenha num canvas. Os grupos são `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`). Uma chamada que não nomeia nenhum recebe `DEFAULT_GUIDE_FAMILIES`, os quatro primeiros: `bleed`, a borda externa da folha, só é desenhada quando pedida. `lintListing` verifica uma página de venda com as regras de um perfil, e `listingReading` devolve o que essas verificações contaram: cada palavra-chave com os seus bytes, os seus caracteres e os seus limites, a descrição com as suas contagens e a parte que aparece antes do corte, e cada verificação sobre uma palavra-chave com o `index` dessa palavra.
+- **ISBN**: `parseIsbn` valida e interpreta um ISBN; `isbnBarcodeSvg` gera o código de barras EAN-13 com suplemento; `ean13CheckDigit` e `isbnCaption` cuidam do dígito verificador e da legenda.
+- **Medidas e folhas**: `resolveBindingMeasures` calcula as medidas de um perfil para um formato; `resolveLength` resolve uma medida individual; `checkProfileAccepts` valida limites de formato e lombada; `spineFromRuns`, `pageRunsOf`, `signaturePages` e `leafMm` calculam a lombada; `softcoverSheet`, `caseSheet`, `jacketSheet` e `endpaperSheet` montam cada folha individualmente; e `versionSheets` retorna todas as folhas de uma versão.
+- **Projeto gráfico**: `coverPage` constrói o modelo de página da folha; `coverSource` gera o Markdown intermediário da capa; `coverZoneBox` calcula a geometria de uma zona; `placeCoverElement` e `coverElementRect` posicionam elementos; `basicShape`, `pathData` e `flattenCoverPath` tratam formas vetoriais; `coverSheetNames` e `coverDesignFor` resolvem o projeto aplicável a cada folha; e `withCatalogue` e `expandCatalogueText` montam miniaturas e linhas do catálogo.
+- **Perfis e configuração**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` e `readProductionConfig` (que sanitiza um bloco `production` não confiável e relata entradas descartadas).
+- **Folio**: `folioOfBook` gera a configuração do Folio usando a encadernação da primeira versão; `productionFolioBinding` e `folioVersionOf` retornam os dados de uma versão específica.
+- **Impressão sob demanda**: `versionSheets(…).spine.source` (também presente em `cover.sheets.spine.source`) revela a origem da largura da lombada: `'override'` (`spineOverride`), `'estimate'` (perfil com `spineEstimated`), `'pageCaliper'`, `'spineTable'` ou `'paper'` (papel do miolo). `isPrintOnDemandProfile` identifica perfis de plataforma — seja um embutido ou uma cópia customizada que preserve `pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` ou `listing`. Para desenhar provas visuais, `coverGuideShapes` retorna as guias em milímetros e `paintGuides` as renderiza em um canvas, usando as famílias `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`) — por padrão aplica-se `DEFAULT_GUIDE_FAMILIES` (as quatro primeiras, omitindo `bleed` a menos que solicitada). Por fim, `lintListing` valida metadados da página de venda e `listingReading` devolve métricas detalhadas (contagem de bytes e caracteres por palavra-chave, limites, texto visível antes do corte na descrição e `index` de cada palavra-chave com aviso).
 
 ## Num arquivo `.postext`
 
-Um pacote leva as configurações `production` e `cover` na sua configuração e o texto da capa como `cover.md`, ao lado dos capítulos. Um idioma com texto de capa próprio o leva como `cover/<language>.md`. `openBundle` (de `postext/bundle`) o devolve como `coverMarkdown`, e `createBundle` o recebe da mesma forma. Veja [Pacotes](/pt/docs/configuration-bundles).
+Dentro de um pacote `.postext`, as configurações `production` e `cover` acompanham o arquivo de configuração principal, e o texto da capa é salvo como `cover.md` ao lado dos capítulos. Edições com textos de capa específicos por idioma guardam cada variante em `cover/<language>.md`. As funções `openBundle` e `createBundle` (de `postext/bundle`) lêem e gravam esse conteúdo na propriedade `coverMarkdown`. Confira [Pacotes](/pt/docs/configuration-bundles).
 
 ## Folio e EPUB
 
-A visualização Folio encaderna o livro como a sua primeira versão: uma brochura colada ou costurada como brochura, uma capa dura como capa dura, com a lombada da capa pintada na lombada do livro. Um EPUB gravado pela linha de comando ou pelo Sandbox usa a capa impressa como imagem de capa quando o livro tem uma versão impressa e não indica outra.
+Na visualização **Folio**, o livro adota automaticamente a encadernação da primeira versão cadastrada: brochura colada ou costurada vira brochura 3D; capa dura vira capa dura 3D, já aplicando a lombada calculada na lombada física do modelo. Ao gerar um EPUB pelo Sandbox ou pela linha de comando, a capa frontal da edição impressa também serve automaticamente como imagem de capa digital caso o livro não defina outra.
 
-No Sandbox, a vista Folio também imprime a frente e o verso da capa nas capas do livro, então ele aparece fechado sobre a capa e se abre a partir dela. Um livro cujas primeira e última páginas são as suas capas (`binding.cover: 'pages'`) as mantém.
+No Sandbox, o Folio também renderiza a capa frontal e a contracapa diretamente sobre o modelo 3D, mostrando o volume fechado antes de você abri-lo. Livros que já trazem a capa na primeira e na última página do miolo (`binding.cover: 'pages'`) mantêm esse comportamento.
 
 ## Limites
 
-- A lombada conta as páginas tal como foram diagramadas. Se as páginas de um livro mudam depois de feita a capa, a capa precisa ser feita de novo; a lombada e todos os painéis se ajustam sozinhos.
-- As medidas padrão são um ponto de partida tirado de especificações publicadas. Peça as medidas à gráfica e guarde-as num perfil.
-- Só são gravados o PDF e os formatos de imagem. Um pacote IDML da folha de capa, não.
-- Um título `#` no texto da capa recebe o projeto dos títulos de capítulo do livro; componha os títulos da capa com estilos de parágrafo.
+- A lombada é calculada sobre as páginas já diagramadas. Sempre que uma edição alterar o número de páginas do miolo, gere a capa novamente — a lombada e todos os painéis serão ajustados de forma automática.
+- Os perfis genéricos partem de médias publicadas pelo mercado gráfico. Antes de fechar arquivo com a gráfica, peça as medidas reais de produção e salve-as em um perfil próprio.
+- As saídas suportadas para capas são PDF e formatos de imagem; não há exportação da folha aberta em pacote IDML.
+- Títulos escritos com `#` no Markdown da capa herdam o estilo visual dos títulos de capítulo do miolo — prefira usar parágrafos com estilos de capa próprios.

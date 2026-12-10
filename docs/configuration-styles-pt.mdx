@@ -3,21 +3,25 @@
 export const metadata = {
   title: 'Configuração: estilos e partes',
   sidebarTitle: 'Estilos e partes',
-  description: 'Como definir estilos nomeados para parágrafos, chips, destaques, listagens de código e títulos, e como configurar as páginas que abrem cada parte',
+  description: 'Como criar estilos reutilizáveis para parágrafos, chips, caracteres, destaques, listagens de código e títulos, além de configurar páginas divisórias de partes e estilos de capítulo.',
   lang: 'pt',
   lastUpdated: '2026-11-10',
   readingTime: '48 min',
   order: 15,
   parent: 'configuration',
-  plainSummary: "Esta página reúne os estilos nomeados, que você define uma vez e usa muitas. Um estilo de parágrafo define um tipo de texto, como uma bibliografia ou um glossário. Um estilo de chip desenha uma pequena caixa com texto dentro da linha, e um estilo de destaque, uma faixa de cor atrás de uma frase ou uma linha por baixo dela ou atravessando-a; um estilo de caractere compõe algumas palavras em outra fonte, outro corpo ou outra cor, e pode nomear um estilo de destaque que as acompanhe. As listagens de código têm fonte, caixa e cores próprias. A página também explica as páginas que abrem cada parte do livro e os estilos dos títulos especiais. Os boxes têm uma página própria.",
+  plainSummary: "Esta página reúne os estilos nomeados que você define uma única vez na configuração para reaproveitar por todo o livro. Com eles, você formata blocos de parágrafos (como bibliografias e glossários), caixinhas em linha (chips), trechos de caracteres com tipografia própria, faixas ou traços de destaque e listagens de código. Também mostramos como configurar páginas divisórias para abrir cada parte da obra e como variar a diagramação entre capítulos ou seções especiais, como prefácios, dedicatórias e apêndices. Assim, você isola na configuração tudo o que foge da mancha gráfica principal, mantendo o Markdown limpo e semântico. Já os boxes têm uma página dedicada à parte.",
 };
 
 # Configuração: estilos e partes
 
+<Illustration name="CalloutAnatomy" data='{"title":"Estilos nomeados para boxes, chips, caracteres e parágrafos","desc":"Defina estilos uma só vez na configuração e aplique-os no Markdown com :chip, :span ou :::paragraphs.","caption":"Separe a intenção semântica no Markdown do visual definido na sua configuração.","calloutTitle":"Boxe com estilo próprio","accentBar":"Borda, fundo e margem interna","headerTab":"Rótulo opcional","bodyCopy":"Tipografia herdada ou própria","inlineTitle":"Estilos nomeados em ação","chipLabel":"Chips e bancos de palavras","spanLabel":"Trechos com estilo de caractere","paraStyleLabel":"Blocos de parágrafos formatados"}' />
+
 
 ## Estilos de parágrafo
 
-A propriedade `paragraphStyles` declara estilos nomeados que um documento aplica a uma sequência de parágrafos com um contêiner `:::paragraphs{style="…"}`: bibliografias, glossários, notas, qualquer bloco de entradas que peça fonte, peso, inclinação, tamanho, entrelinha, maiúsculas, versaletes ou recuo deslocado próprios. Todos os campos tipográficos são opcionais e, quando não são definidos, herdam o valor do texto do corpo; por isso, um estilo só declara o que difere do texto corrido.
+A propriedade `paragraphStyles` define estilos nomeados que você aplica a sequências de parágrafos com o contêiner `:::paragraphs{style="…"}`. É o recurso ideal para bibliografias, glossários, epígrafes, rubricas ou qualquer bloco que peça fonte, peso, inclinação, corpo, entrelinha, versaletes ou recuo deslocado próprios.
+
+Como todos os campos tipográficos são opcionais e herdam os valores do texto do corpo, você só precisa declarar o que realmente muda em relação ao texto corrido.
 
 ```ts
 const config: PostextConfig = {
@@ -66,61 +70,61 @@ Bringhurst, R. (2004). *The Elements of Typographic Style*. Hartley & Marks.
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nome legível, só para interfaces de edição.</td>
+      <td>Nome amigável exibido apenas na interface de edição.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>fonte do texto do corpo</td>
-      <td>Família tipográfica. Os pesos dela são <code>fontWeight</code> / <code>boldFontWeight</code>, abaixo (os do texto do corpo quando não definidos).</td>
+      <td>Família tipográfica do estilo. Os pesos vêm de <code>fontWeight</code> e <code>boldFontWeight</code> abaixo (ou do texto do corpo, se omitidos).</td>
     </tr>
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
       <td>os da sua família</td>
-      <td>Os algarismos do estilo: <code>'lining-tabular'</code> para uma lista de datas ou horários. Sem definir, o estilo recebe os algarismos do corpo do texto junto com a família; um estilo que nomeia a própria <code>fontFamily</code> compõe os dessa fonte. Veja [Estilos de algarismos](/pt/docs/configuration-fonts-colors-viewers#estilos-de-algarismos).</td>
+      <td>Estilo dos algarismos: por exemplo, <code>'lining-tabular'</code> para listas de datas ou horários. Se omitido, o estilo herda os algarismos do texto principal junto com a família; se definir sua própria <code>fontFamily</code>, usa os algarismos padrão dessa fonte. Veja [Estilos de algarismos](/pt/docs/configuration-fonts-colors-viewers#estilos-de-algarismos).</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>tamanho do texto do corpo</td>
-      <td>Tamanho da fonte.</td>
+      <td>Tamanho (corpo) da fonte.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>entrelinha do texto do corpo</td>
-      <td>Entrelinha. <code>em</code>/<code>rem</code> são relativos ao tamanho de fonte do próprio estilo; por isso, um <code>1.5em</code> herdado diminui junto com um tamanho menor.</td>
+      <td>Entrelinha. Unidades em <code>em</code>/<code>rem</code> são relativas ao tamanho de fonte do próprio estilo — assim, um <code>1.5em</code> herdado encolhe proporcionalmente quando o corpo é menor.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>cor do texto do corpo</td>
-      <td>Cor do texto. Os trechos em negrito e itálico mantêm as cores de ênfase do texto do corpo, a menos que <code>boldColor</code> / <code>italicColor</code> definam as do estilo.</td>
+      <td>Cor do texto. Trechos em negrito e itálico mantêm as cores de ênfase do texto do corpo, a menos que <code>boldColor</code> ou <code>italicColor</code> sejam definidos no estilo.</td>
     </tr>
     <tr>
       <td><code>textAlign</code></td>
       <td><code>'left' | 'justify' | 'center' | 'right' | 'start' | 'end'</code></td>
       <td>alinhamento do texto do corpo</td>
-      <td>Alinhamento horizontal. <code>'center'</code> e <code>'right'</code> compõem todas as linhas em bandeira pelo outro lado: uma dedicatória, um bloco de assinatura. Num parágrafo da direita para a esquerda, <code>'left'</code> é o lado inicial, a direita.</td>
+      <td>Alinhamento horizontal. <code>'center'</code> e <code>'right'</code> compõem todas as linhas em bandeira pelo lado oposto — ideal para dedicatórias ou blocos de assinatura. Em parágrafos da direita para a esquerda, <code>'left'</code> corresponde ao lado inicial (a direita).</td>
     </tr>
     <tr>
       <td><code>boldColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>bodyText.boldColor</code></td>
-      <td>Cor dos trechos em negrito (uma lista de autores com os nomes na cor da casa).</td>
+      <td>Cor dos trechos em negrito (útil, por exemplo, em listas de autores com os nomes na cor do projeto).</td>
     </tr>
     <tr>
       <td><code>italicColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>bodyText.italicColor</code></td>
-      <td>Cor dos trechos em itálico (<code>*…*</code>); num estilo <code>italic</code>, dos trechos que ficam em redondo. Não acompanha <code>color</code>: um estilo colorido cujos itálicos devam ficar na cor dele define os dois.</td>
+      <td>Cor dos trechos em itálico (<code>*…*</code>); em um estilo marcado como <code>italic</code>, aplica-se aos trechos que voltam ao redondo. Não acompanha <code>color</code> automaticamente: se você quiser o itálico na mesma cor do estilo, defina ambos os campos.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td><code>bodyText.fontWeight</code></td>
-      <td>Peso do texto regular (100–900): uma pergunta em seminegrito numa folha de exercícios, uma epígrafe em light.</td>
+      <td>Peso do texto regular (100–900): por exemplo, seminegrito para enunciados de exercícios ou light para epígrafes.</td>
     </tr>
     <tr>
       <td><code>boldFontWeight</code></td>
@@ -132,126 +136,126 @@ Bringhurst, R. (2004). *The Elements of Typographic Style*. Hartley & Marks.
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compõe os parágrafos em itálico: rubricas de teatro, uma epígrafe. Um trecho em itálico <code>*…*</code> dentro deles fica em redondo, como numa citação em bloco.</td>
+      <td>Compõe todos os parágrafos em itálico, como em rubricas de teatro ou epígrafes. Trechos com <code>*…*</code> dentro deles voltam ao redondo, exatamente como nas citações em bloco.</td>
     </tr>
     <tr>
       <td><code>smallCaps</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compõe os parágrafos em versaletes: minúsculas como maiúsculas a 70% do tamanho, maiúsculas no tamanho cheio, desenhadas da mesma forma em todos os renderizadores (veja <a href="/pt/docs/document-format-inline#versaletes">Versaletes</a>): uma lista de personagens, as entradas de um glossário.</td>
+      <td>Compõe os parágrafos em versaletes: minúsculas desenhadas como maiúsculas a 70% do tamanho e maiúsculas no tamanho cheio, com traçado consistente em todos os renderizadores (veja <a href="/pt/docs/document-format-inline#versaletes">Versaletes</a>) — ideal para listas de personagens ou entradas de glossário.</td>
     </tr>
     <tr>
       <td><code>hyphenation</code></td>
       <td><code>boolean</code></td>
       <td>hifenização do texto do corpo</td>
-      <td>Hifeniza quando justificado (usa o idioma do documento).</td>
+      <td>Ativa a hifenização quando o parágrafo é justificado (seguindo o idioma do documento).</td>
     </tr>
     <tr>
       <td><code>indent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Recuo de todas as linhas a partir da borda esquerda da coluna (ou do boxe em que os parágrafos estão); <code>em</code> é o tamanho do próprio estilo. Os recuos de primeira linha e deslocado são medidos a partir dele; por isso, um verso recuado pode deixar a continuação pendente mais para dentro que o próprio início: <code>indent: 1.5em</code> com <code>hangingIndent: 2.5em</code> põe o verso a 1,5 em e a continuação a 4 em. Um valor negativo conta como <code>0</code>.</td>
+      <td>Recuo aplicado a todas as linhas a partir da borda esquerda da coluna (ou do boxe onde os parágrafos estão); <code>em</code> refere-se ao corpo do próprio estilo. Os recuos de primeira linha e deslocado são medidos a partir dele — assim, em poesia, <code>indent: 1.5em</code> com <code>hangingIndent: 2.5em</code> coloca o início do verso a 1,5 em e a continuação a 4 em. Valores negativos contam como <code>0</code>.</td>
     </tr>
     <tr>
       <td><code>endIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Recuo de todas as linhas a partir do lado final (a direita de uma linha horizontal, o pé de uma vertical); <code>em</code> é o tamanho do próprio estilo. Com <code>textAlign: 'end'</code>, coloca uma linha alguns caracteres acima do pé, o 地からN字上げ da data ou da assinatura de uma carta japonesa. Desde o postext 1.16.</td>
+      <td>Recuo aplicado a todas as linhas a partir do lado final (a direita em linhas horizontais, a base em verticais); <code>em</code> refere-se ao corpo do próprio estilo. Combinado com <code>textAlign: 'end'</code>, posiciona uma linha alguns caracteres antes do fim, reproduzindo o recuo tradicional (地からN字上げ) em datas ou assinaturas de cartas japonesas. Desde o postext 1.16.</td>
     </tr>
     <tr>
       <td><code>firstLineIndent</code></td>
       <td><code>Dimension</code></td>
       <td>recuo de primeira linha do texto do corpo</td>
-      <td>Recuo da primeira linha, a partir de <code>indent</code>. Com um <code>hangingIndent</code> diferente de zero só se aplica quando o próprio estilo o define: a primeira linha começa em <code>indent + firstLineIndent</code> e as seguintes em <code>indent + hangingIndent</code>, de modo que um verso pode começar recuado 1 em e deixar a continuação pendente a 3 em. Quando é herdado do corpo, cede ao recuo deslocado, e a primeira linha começa em <code>indent</code>, como até o postext 1.22 (numa configuração salva antes dessa versão, um valor explícito num estilo assim é descartado).</td>
+      <td>Recuo da primeira linha, medido a partir de <code>indent</code>. Quando há um <code>hangingIndent</code> diferente de zero, só se aplica se for declarado no próprio estilo: a primeira linha começa em <code>indent + firstLineIndent</code> e as seguintes em <code>indent + hangingIndent</code>, permitindo versos recuados com continuação ainda mais interna. Se for apenas herdado do texto do corpo, cede lugar ao recuo deslocado e a primeira linha começa em <code>indent</code>, como ocorria até o postext 1.22 (em configurações salvas antes dessa versão, esse valor explícito é descartado).</td>
     </tr>
     <tr>
       <td><code>hangingIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Recuo aplicado a todas as linhas menos a primeira, a partir de <code>indent</code> — a forma clássica de uma bibliografia ou de um glossário, e a continuação de um verso. A primeira linha começa em <code>indent</code>, ou no <code>firstLineIndent</code> do próprio estilo quando ele o define.</td>
+      <td>Recuo aplicado a todas as linhas exceto a primeira, a partir de <code>indent</code> — o formato clássico de bibliografias, glossários e quebras de versos longos. A primeira linha começa em <code>indent</code>, ou no <code>firstLineIndent</code> próprio do estilo, se definido.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espaço vertical entre parágrafos consecutivos dentro do contêiner. <code>0</code> deixa as entradas encostadas.</td>
+      <td>Espaço vertical entre parágrafos consecutivos dentro do contêiner. Com <code>0</code>, as entradas ficam encostadas.</td>
     </tr>
     <tr>
       <td><code>marginTop</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espaço acima do primeiro parágrafo do contêiner. Funde-se com o espaçamento já pendente e desaparece no topo de uma coluna, como qualquer outra margem.</td>
+      <td>Espaço acima do primeiro parágrafo do contêiner. Ele se funde com o espaçamento já pendente e desaparece no topo de uma coluna, como qualquer margem.</td>
     </tr>
     <tr>
       <td><code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Espaço mínimo abaixo do último parágrafo do contêiner. Como ele se combina com o espaço do bloco seguinte ao contêiner é definido por <code>bodyText.paragraphContainerSpacing</code>.</td>
+      <td>Espaço mínimo abaixo do último parágrafo do contêiner. A forma como ele se combina com o espaço do bloco seguinte é regida por <code>bodyText.paragraphContainerSpacing</code>.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Devolve o fluxo à grade de linhas de base embaixo do contêiner, sendo o espaço abaixo um mínimo. <code>false</code> mantém o espaço exato: o texto depois do contêiner fica fora da grade até o próximo bloco que se ajusta a ela (um título, o fim de uma lista, uma fórmula em destaque), para um documento que corre fora da grade ou um grupo com entrelinha própria. Dentro de um boxe, que não tem grade, não muda nada.</td>
+      <td>Devolve o fluxo à grade de linhas de base após o contêiner, tratando o espaço inferior como mínimo. Com <code>false</code>, mantém a distância exata: o texto seguinte corre fora da grade até o próximo bloco que se ajusta a ela (um título, fim de lista ou fórmula destacada) — útil em livros fora da grade ou grupos com entrelinha própria. Dentro de um boxe, que não tem grade, não faz diferença.</td>
     </tr>
     <tr>
       <td><code>snapTopToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Começa o primeiro parágrafo do contêiner numa linha da grade, seja qual for o fim do bloco anterior; <code>marginTop</code> passa a ser um mínimo. Desligado, o parágrafo começa onde o bloco anterior o deixou. No Sandbox: <strong>Começar numa linha da grade</strong>.</td>
+      <td>Alinha o primeiro parágrafo do contêiner a uma linha da grade, independentemente de onde terminou o bloco anterior; <code>marginTop</code> passa a atuar como mínimo. Desligado, o parágrafo começa exatamente onde o bloco anterior parou. No Sandbox: <strong>Começar numa linha da grade</strong>.</td>
     </tr>
     <tr>
       <td><code>containerSpacing</code></td>
       <td><code>'collapse' | 'add'</code></td>
       <td>não definido</td>
-      <td>A regra do espaço sob os contêineres deste estilo, no texto corrido e dentro de um boxe: um dos dois valores de <code>bodyText.paragraphContainerSpacing</code>, para os contêineres que indicam o estilo. Não definido: seguem o documento. Com <code>'add'</code>, os grupos do estilo terminam no espaço do próprio estilo, sem acrescentar uma linha de espaçamento entre parágrafos, enquanto o resto do documento mantém <code>'collapse'</code>. Desde o postext 1.28.</td>
+      <td>Define a regra de espaçamento sob os contêineres deste estilo, no texto corrido e dentro de boxes: aceita os mesmos valores de <code>bodyText.paragraphContainerSpacing</code>. Se omitido, segue a regra do documento. Com <code>'add'</code>, os grupos desse estilo encerram no próprio espaço, sem acrescentar uma linha de espaçamento entre parágrafos, enquanto o restante do livro mantém <code>'collapse'</code>. Desde o postext 1.28.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>Caixa das letras dos parágrafos: <code>'uppercase'</code> os compõe em maiúsculas (uma lista de personagens, uma linha de rubrica), incluindo as palavras de um chip e o rótulo de um <code>:ref</code>. Cada letra é trocada por uma única maiúscula, para que o mapa de origem do editor continue um para um: uma letra cuja maiúscula é mais longa (<code>ß</code>) fica como foi escrita. As fórmulas matemáticas não são alteradas, e um cabeço que lê o parágrafo como marca (<code>&#123;firstMark.<em>style</em>&#125;</code>) recebe o texto como foi escrito; o <code>textTransform</code> próprio de um texto de design o compõe em maiúsculas.</td>
+      <td>Caixa das letras: <code>'uppercase'</code> compõe os parágrafos em maiúsculas (como elencos ou rubricas), incluindo palavras em chips e o rótulo de <code>:ref</code>. Cada letra é convertida em uma única maiúscula para preservar o mapeamento 1:1 com o original — letras cuja maiúscula se expande (<code>ß</code>) ficam como foram escritas. Fórmulas matemáticas não mudam, e cabeços que leem o parágrafo como marca (<code>&#123;firstMark.<em>style</em>&#125;</code>) recebem o texto original; para deixá-lo em maiúsculas no cabeço, use o <code>textTransform</code> do próprio texto de design.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Tracking depois de cada letra dos parágrafos, como o <code>letter-spacing</code> do CSS: um valor positivo abre as letras (um título de página em maiúsculas, <code>&#123; value: 0.015, unit: 'em' &#125;</code> para +15/1000 em), um negativo aperta um tamanho grande. Um valor em <code>em</code> é relativo ao <code>fontSize</code> do próprio estilo. Entra na medição das linhas; por isso, um parágrafo com tracking quebra onde caem as palavras alargadas; as linhas justificadas esticam os espaços entre palavras por cima dele, e uma linha curta que a composição aperta (<code>bodyText.maxRuntTracking</code>) toma o tracking a partir deste valor. Canvas, HTML, PDF e EPUB o pintam igual, e uma exportação para o Word o escreve como o espaçamento de caracteres do estilo. Palavras de uma escrita ligada (árabe, siríaco, n'ko) ficam sem espaçamento e geram <code>joiningScriptLetterSpacing</code>. Desde o postext 1.37.</td>
+      <td>Tracking adicionado após cada letra, equivalente ao <code>letter-spacing</code> do CSS: valores positivos abrem as letras (como <code>&#123; value: 0.015, unit: 'em' &#125;</code> para +15/1000 em em títulos em caixa alta), enquanto valores negativos apertam corpos grandes. Em <code>em</code>, é relativo ao <code>fontSize</code> do estilo. Entra na medição das linhas, ajustando as quebras; linhas justificadas distribuem os espaços entre palavras por cima desse valor, e linhas curtas comprimidas (<code>bodyText.maxRuntTracking</code>) partem dele. Canvas, HTML, PDF e EPUB pintam de forma idêntica, e a exportação para Word grava o valor como espaçamento de caracteres do estilo. Palavras de escritas cursivas ligadas (árabe, siríaco, n'ko) ficam sem espaçamento extra e emitem <code>joiningScriptLetterSpacing</code>. Desde o postext 1.37.</td>
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
       <td><code>'normal' | 'keep-all'</code></td>
       <td><code>cjk.wordBreak</code></td>
-      <td>Onde as linhas dos parágrafos quebram entre caracteres chineses, japoneses e coreanos (veja <code>cjk.wordBreak</code>): <code>'keep-all'</code> para uma cartilha em kana com espaços entre frases citada num livro de prosa comum, <code>'normal'</code> para o contrário. Vale para um parágrafo desse texto e para os caracteres que um parágrafo em escrita latina cita. Desde o postext 1.16.</td>
+      <td>Define onde ocorrem quebras de linha entre caracteres chineses, japoneses e coreanos (veja <code>cjk.wordBreak</code>): use <code>'keep-all'</code> para citar uma cartilha em kana com espaços entre frases em um livro comum, ou <code>'normal'</code> para o caso inverso. Vale tanto para parágrafos inteiros nesses idiomas quanto para citações CJK em parágrafos latinos. Desde o postext 1.16.</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code></td>
       <td><code>boolean</code></td>
       <td>não definido</td>
-      <td>Se a <a href="/pt/docs/configuration-notes-references#numeração-de-linhas">numeração de linhas</a> conta as linhas dos parágrafos. Não definido: são contadas quando <code>lineNumbers.count</code> é <code>'all'</code>, e num poema composto no estilo quando se contam versos. <code>true</code>: são contadas também com <code>'verse'</code>, e dentro de um boxe, cujo texto de outro modo nunca é contado. <code>false</code>: nunca são contadas. Desde o postext 1.23.</td>
+      <td>Define se a <a href="/pt/docs/configuration-notes-references#numeração-de-linhas">numeração de linhas</a> contabiliza as linhas destes parágrafos. Se omitido, entram na contagem quando <code>lineNumbers.count</code> for <code>'all'</code>, ou com <code>'verse'</code> em um poema composto no estilo. Com <code>true</code>, contam também com <code>'verse'</code> e até dentro de boxes (cujo texto normalmente fica de fora). Com <code>false</code>, nunca são contadas. Desde o postext 1.23.</td>
     </tr>
     <tr>
       <td><code>tabStops</code></td>
       <td><code>TabStop[]</code></td>
       <td><code>bodyText.tabStops</code></td>
-      <td>Paradas de tabulação dos parágrafos do estilo (veja <a href="/pt/docs/configuration-text#paradas-de-tabulação">Paradas de tabulação</a>), medidas a partir do <code>indent</code> do estilo. Um caractere de tabulação no texto deles é uma tabulação quando o estilo tem paradas ou um intervalo, próprios ou do corpo. Sem valor: as do corpo; uma lista vazia não define nenhuma. Desde o postext 1.23.</td>
+      <td>Paradas de tabulação dos parágrafos do estilo (veja <a href="/pt/docs/configuration-text#paradas-de-tabulação">Paradas de tabulação</a>), medidas a partir do <code>indent</code> do estilo. Um caractere de tabulação só avança quando há paradas ou intervalo definidos (no estilo ou no corpo). Se omitido, herda as do corpo; uma lista vazia desativa todas. Desde o postext 1.23.</td>
     </tr>
     <tr>
       <td><code>tabInterval</code></td>
       <td><code>Dimension</code></td>
       <td><code>bodyText.tabInterval</code></td>
-      <td>Paradas padrão depois da última de <code>tabStops</code>. Sem valor: o intervalo do corpo. Desde o postext 1.23.</td>
+      <td>Paradas padrão após a última entrada de <code>tabStops</code>. Se omitido, herda o intervalo do corpo. Desde o postext 1.23.</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>ParagraphDropCap</code></td>
       <td>nenhuma</td>
-      <td>Uma capitular que abre o primeiro parágrafo de cada grupo <code>:::paragraphs</code> no estilo, ou todos os parágrafos com <code>each: true</code> (veja <a href="/pt/docs/configuration-text#capitulares">Capitulares</a>). <code>&#123;dropcap=false&#125;</code> na abertura de um grupo a desliga, e <code>&#123;dropcap=2&#125;</code> define quantas linhas ela ocupa. Desde o postext 1.23.</td>
+      <td>Adiciona uma capitular no primeiro parágrafo de cada grupo <code>:::paragraphs</code> deste estilo — ou em todos os parágrafos com <code>each: true</code> (veja <a href="/pt/docs/configuration-text#capitulares">Capitulares</a>). Você pode desligá-la pontualmente com <code>&#123;dropcap=false&#125;</code> na abertura do bloco ou definir a altura em linhas com <code>&#123;dropcap=2&#125;</code>. Desde o postext 1.23.</td>
     </tr>
   </tbody>
 </table>
 
-Uma peça de teatro compõe as rubricas em itálico e a lista de personagens em versaletes:
+Em uma peça de teatro, você pode compor as rubricas em itálico e o elenco em versaletes centralizados:
 
 ```ts
 paragraphStyles: [
@@ -266,9 +270,9 @@ Elsinore. A platform before the castle. *Francisco* at his post.
 :::
 ```
 
-A rubrica sai em itálico e o nome dentro dela em redondo; os pesos, `italic` e `smallCaps` de um estilo também valem dentro dos boxes.
+A rubrica sai em itálico, mas o nome destacado com `*Francisco*` volta automaticamente ao redondo. Os pesos, `italic` e `smallCaps` do estilo também funcionam da mesma forma dentro de boxes.
 
-Um livro de poesia recua alguns versos e pendura a continuação de um verso longo demais para a medida mais fundo que o próprio verso. `indent` recua todas as linhas do parágrafo, e o recuo deslocado conta a partir dali:
+Em um livro de poesia, alguns versos começam recuados, enquanto qualquer verso longo demais para a medida dobra para uma continuação mais funda. Como `hangingIndent` é contado a partir de `indent`, você alinha todas as continuações facilmente:
 
 ```ts
 paragraphStyles: [
@@ -277,9 +281,9 @@ paragraphStyles: [
 ],
 ```
 
-Um verso em `verse-indented` começa a 1,5 em e a continuação dele a 4 em, na altura das continuações dos versos em `verse`. Sem `indent`, um estilo pode recuar a primeira linha ou pendurar as outras, não as duas coisas: `firstLineIndent` é ignorado assim que `hangingIndent` é definido.
+Qualquer verso em `verse-indented` começa a 1,5 em e leva sua continuação para 4 em — exatamente na mesma prumada das continuações de `verse`. Vale notar que, sem um `indent` explícito (ou um `firstLineIndent` declarado no próprio estilo), o `firstLineIndent` herdado do texto do corpo é ignorado assim que `hangingIndent` é definido.
 
-Um cardápio põe cada preço rente ao fim da medida, atrás de uma linha de pontos:
+Para compor um cardápio ou uma tabela de preços, basta combinar uma parada de tabulação no fim da linha com uma linha de pontos:
 
 ```ts
 paragraphStyles: [
@@ -300,23 +304,27 @@ Pargo grelhado com erva-doce e limão :tab 21,00
 :::
 ```
 
-Os pontos de todas as linhas terminam a meio em do preço (`leaderGap`). Um prato longo demais para a linha quebra, e a última linha dele mantém a linha de pontos e o preço; quando o preço não cabe ao lado da última palavra, essa palavra desce com ele.
+Os pontos param a meio em do preço (`leaderGap`). Se o nome de um prato for longo demais para uma linha só, ele quebra naturalmente e mantém a linha de pontos e o preço na última linha — puxando a última palavra para baixo com o preço caso não haja espaço para os dois na mesma linha.
 
 ### O contêiner `:::paragraphs`
 
-Uma linha `:::paragraphs{style="<id>"}` abre o contêiner e uma linha só com `:::` o fecha; cada parágrafo entre as duas recebe o estilo indicado, enquanto títulos, listas e outros blocos lá dentro mantêm o estilo de sempre. Os contêineres podem ficar aninhados dentro de outros contêineres delimitados. Um id de `style` desconhecido não é erro: os parágrafos saem como texto do corpo comum, e o Sandbox aponta o id.
+Envolva qualquer sequência de parágrafos entre uma linha de abertura `:::paragraphs{style="<id>"}` e uma linha final apenas com `:::`. Cada parágrafo dentro do bloco recebe o estilo indicado, enquanto títulos, listas e outros blocos mantêm sua formatação normal. Você também pode aninhar contêineres dentro de outros blocos delimitados. Se referenciar um `style` desconhecido, a diagramação não falha: os parágrafos saem como texto comum do corpo, e o Sandbox sinaliza o identificador ausente.
 
-A linha de abertura também aceita `align` (`start`, `end`, `left`, `right`, `center`, `justify`), `indent` e `endIndent` (números sem unidade são em), com ou sem estilo: com estilo, eles o substituem; sem, valem sobre o estilo do contêiner que o envolve, ou sobre o estilo de texto onde a linha de abertura está (o texto do corpo, uma parte, uma seção com estilo ou um boxe). `:::paragraphs{align=end}` compõe um bloco encostado no fim da linha (地付き) e `:::paragraphs{align=end endIndent=1}`, um caractere antes do fim. Desde o postext 1.16.
+A linha de abertura também aceita ajustes pontuais — `align` (`start`, `end`, `left`, `right`, `center`, `justify`), `indent` e `endIndent` (números sem unidade são lidos em `em`) — com ou sem um `style` associado. Com estilo, esses atributos sobrescrevem os valores do estilo; sem ele, sobrepõem-se ao estilo do contêiner externo ou do texto onde o bloco está inserido (texto do corpo, parte, seção com estilo ou boxe). Assim, `:::paragraphs{align=end}` encosta o bloco no fim da linha (地付き) e `:::paragraphs{align=end endIndent=1}` recua um caractere antes da borda. Desde o postext 1.16.
 
-Dentro do contêiner, o fluxo sai da grade de linhas de base (uma entrada de 7 pt com entrelinha de 1,2 em não cabe numa grade de 8 pt/1,5 em), e o último parágrafo devolve o fluxo à grade (a grade prevalece; o espaço abaixo é um mínimo, a mesma convenção que os títulos seguem). As entradas se dividem entre colunas e páginas como os parágrafos do texto do corpo, com a mesma proteção contra órfãs e viúvas; um título logo antes do contêiner fica junto do primeiro parágrafo dele.
+**Grade de linhas de base e paginação.** Dentro de um contêiner com estilo, o fluxo sai temporariamente da grade de linhas de base — uma entrada bibliográfica de 7 pt com entrelinha de 1,2 em não se encaixa em uma grade de 8 pt / 1,5 em — e o último parágrafo devolve o fluxo à grade ao fechar o bloco. Assim como nos títulos, a grade prevalece e o espaço inferior configurado funciona como mínimo. As entradas se dividem entre colunas e páginas com a mesma proteção contra órfãs e viúvas do texto corrido, e qualquer título logo antes do contêiner permanece unido ao primeiro parágrafo dele.
 
-O espaço embaixo do contêiner é o maior entre o `spaceBetween` e o `marginBottom` do estilo e o espaçamento entre parágrafos do texto em volta (uma linha quando `bodyText.paragraphSpacing` está ativado), e ele se funde com o espaço que o bloco seguinte guarda acima de si, como faz o espaço entre dois parágrafos do texto do corpo: um título depois de uma bibliografia fica à distância do próprio `marginTop` abaixo da última entrada (ou do espaço do estilo, quando este é maior), e um parágrafo depois de um grupo de entradas mais apertadas mantém o espaçamento entre parágrafos do texto. O fluxo volta à grade primeiro embaixo do texto, e o que esse ajuste não cobriu é levado adiante em linhas inteiras da grade, para que o texto depois do contêiner caia na grade. Até o postext 1.4, o espaço do estilo era colocado embaixo da última linha antes do ajuste, o espaço superior do bloco seguinte era somado embaixo dele, e o espaçamento entre parágrafos ficava de fora; `bodyText.paragraphContainerSpacing: 'add'` mantém essa regra, e as configurações salvas antes dela são lidas com ela. Um estilo com `snapToGrid: false` não se ajusta à grade: o texto depois do contêiner fica exatamente à distância definida, fora da grade até o próximo bloco que se ajusta. Um contêiner que fecha com uma lista é composto como na 1.4 em qualquer das duas regras: a lista mantém o próprio espaço abaixo, e `marginBottom` vem depois desse espaço, fundindo-se com o do bloco seguinte.
+**Espaçamento abaixo do contêiner.** Por padrão (`'collapse'`), o espaço abaixo de um contêiner corresponde ao maior valor entre três: o `spaceBetween` do estilo, seu `marginBottom` e o espaçamento entre parágrafos do texto ao redor (uma linha quando `bodyText.paragraphSpacing` está ativo). Esse espaço então se funde com a margem superior do bloco seguinte, exatamente como entre dois parágrafos comuns — assim, um título após uma bibliografia respeita o próprio `marginTop` (a menos que o espaço da bibliografia seja maior), e um parágrafo comum mantém o espaçamento habitual do texto.
 
-Um estilo pode definir a regra dos próprios contêineres com `containerSpacing`: `'add'` no estilo de um número em destaque (um dado em corpo grande) ou de uma lista de referências encerra os grupos dele com o espaço do próprio estilo, no texto e dentro de um boxe, enquanto os outros contêineres do documento mantêm `'collapse'`; `'collapse'` em um estilo faz o inverso em um documento que usa `'add'`. Um contêiner que não indica estilo segue o documento.
+Logo após a última linha, o fluxo primeiro retorna à grade de linhas de base; qualquer diferença de espaço que esse ajuste não absorver é arredondada em linhas inteiras da grade para que o texto seguinte pouse perfeitamente nela. Três recursos permitem ajustar esse comportamento:
 
-Dentro de um `:::callout`, o contêiner aplica as margens do estilo dele da mesma maneira: `marginTop` e `marginBottom` se fundem com o espaçamento dos blocos em volta (uma margem negativa os aproxima), e um contêiner que abre o boxe não recebe margem superior, como no topo de uma coluna. Um boxe não tem grade de linhas de base à qual voltar; por isso, o espaço abaixo do último parágrafo é o maior entre `marginBottom`, `spaceBetween` e o espaçamento entre parágrafos do próprio boxe (o `body.paragraphSpacing` dele, uma linha do texto; fica de fora com `paragraphContainerSpacing: 'add'`), ou a margem superior do bloco seguinte, quando esta é maior ainda; um `marginBottom` negativo puxa o bloco seguinte para cima. (Até o postext 1.4, um contêiner dentro de um boxe ignorava as duas margens.)
+- **Espaçamento aditivo (`'add'`).** Até o postext 1.4, o espaço inferior do contêiner era aplicado logo abaixo da última linha antes do ajuste à grade, a margem superior do bloco seguinte era somada sobre ele, e o espaçamento entre parágrafos do corpo ficava de fora. Defina `bodyText.paragraphContainerSpacing: 'add'` para manter esse modelo (configurações salvas antes da 1.4 carregam com ele automaticamente). Contêineres terminados em uma lista sempre seguem a regra da 1.4 em qualquer um dos modos: a lista preserva seu espaço inferior próprio, seguido do `marginBottom` fundido ao do bloco seguinte.
+- **Sobrescrita por estilo (`containerSpacing`).** Defina `containerSpacing` em um estilo específico para misturar os dois modos no mesmo livro — por exemplo, `'add'` em um número de destaque ou em uma lista de referências para que terminem exatamente com sua própria margem (no texto e em boxes) enquanto o resto do documento usa `'collapse'`, ou `'collapse'` dentro de um documento `'add'`. Contêineres sem estilo seguem a regra geral do documento.
+- **Continuar fora da grade (`snapToGrid: false`).** Desativa o retorno à grade após o contêiner, posicionando o bloco seguinte exatamente na distância configurada e mantendo o texto fora da grade até o próximo elemento que se alinhe a ela.
 
-Dentro de um boxe, os campos tipográficos que um estilo deixa sem definir vêm do boxe (desde o postext 1.52): a fonte, o tamanho, a entrelinha, os pesos e a cor que o estilo deixa para o texto são os do texto do boxe, assim `:::paragraphs{style="centred"}` com um estilo que só define `textAlign: 'center'` é composto na sem serifa de um boxe e na serifada de outro. Os campos que o estilo define permanecem. `bodyText.paragraphStylesInBoxes: 'document'` mantém o texto do documento, como até o postext 1.51.
+**Dentro de boxes.** Dentro de um `:::callout`, `marginTop` e `marginBottom` se fundem com os blocos vizinhos da mesma forma (margens negativas aproximam os blocos), e um contêiner que abre o boxe descarta sua margem superior, exatamente como no topo de uma coluna. Como boxes não possuem grade de linhas de base, o espaço após o último parágrafo é simplesmente o maior entre `marginBottom`, `spaceBetween`, o `body.paragraphSpacing` do boxe (omitido sob `'add'`) e a margem superior do bloco seguinte — salvo quando um `marginBottom` negativo puxa o bloco seguinte para cima. (Até o postext 1.4, contêineres dentro de boxes ignoravam ambas as margens.)
+
+Desde o postext 1.52, os campos tipográficos deixados sem definição em um estilo de parágrafo passam a herdar do texto do próprio boxe em vez do texto do documento. Isso permite que um único estilo com `textAlign: 'center'` se adapte automaticamente a um boxe sem serifa em um capítulo e a um boxe serifado em outro, mantendo fixo apenas o que o estilo declarou. Se preferir manter o comportamento anterior à 1.52 (puxando sempre do corpo do documento), defina `bodyText.paragraphStylesInBoxes: 'document'`.
 
 ```ts
 const resolved = resolveParagraphStylesConfig(config.paragraphStyles, resolvedBodyText);
@@ -329,7 +337,9 @@ const minimal  = stripParagraphStylesDefaults(config.paragraphStyles);
 
 ## Estilos de chip
 
-A propriedade `chipStyles` declara os estilos nomeados do `:chip[text]{style="…"}` em linha: as caixinhas arredondadas e coloridas de um banco de palavras, de uma tecla, de uma etiqueta (a sintaxe e as regras de quebra de linha estão na referência do formato do documento). Um estilo, `chip`, vem por padrão (fundo azul-claro com um fio fino na cor principal, cantos levemente arredondados, texto igual ao das palavras em volta); por isso, `:chip[…]` funciona sem nenhuma configuração; declarar `chipStyles` substitui essa lista padrão. Um chip sem `style`, ou com um id que nenhum estilo declara, recebe o primeiro estilo (o Sandbox aponta o id desconhecido).
+A propriedade `chipStyles` declara os estilos nomeados da marcação em linha `:chip[texto]{style="…"}` — aquelas caixinhas arredondadas e coloridas usadas para bancos de palavras, teclas de atalho ou etiquetas (a sintaxe e as regras de quebra de linha estão na referência do formato do documento).
+
+Um estilo padrão chamado `chip` já vem embutido (fundo azul-claro, fio fino na cor principal, cantos levemente arredondados e texto igual ao do parágrafo), fazendo com que `:chip[…]` funcione mesmo sem configuração. Ao declarar `chipStyles`, você substitui essa lista padrão; qualquer chip sem `style` — ou com um identificador inexistente — passa a usar o primeiro estilo da lista, enquanto o Sandbox sinaliza o id desconhecido.
 
 ```ts
 const config: PostextConfig = {
@@ -373,118 +383,120 @@ Press :chip[Ctrl]{style="key"} + :chip[C]{style="key"}.
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nome legível, só para interfaces de edição.</td>
+      <td>Nome amigável exibido apenas na interface de edição.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Pinta o fundo da caixa.</td>
+      <td>Ativa ou desativa o preenchimento de fundo da caixa.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#e8eef7</code></td>
-      <td>Fundo da caixa (pode ser ligado à paleta).</td>
+      <td>Cor de fundo da caixa (pode ser vinculada à paleta).</td>
     </tr>
     <tr>
       <td><code>borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td>cor principal da paleta</td>
-      <td>Cor do contorno.</td>
+      <td>Cor do contorno da caixa.</td>
     </tr>
     <tr>
       <td><code>borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5pt</code></td>
-      <td>Espessura do contorno; <code>0</code> não desenha nenhum. O contorno é traçado por dentro da borda da caixa.</td>
+      <td>Espessura do contorno; <code>0</code> remove a borda. O fio é traçado pelo lado de dentro da caixa.</td>
     </tr>
     <tr>
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>Raio dos cantos, limitado à metade da altura da caixa (um valor grande gera uma pílula).</td>
+      <td>Raio dos cantos, limitado à metade da altura da caixa (valores altos produzem formato de pílula).</td>
     </tr>
     <tr>
       <td><code>paddingX</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.3em</code></td>
-      <td>Espaço entre o contorno e o texto, à esquerda e à direita. Faz parte do avanço do chip.</td>
+      <td>Folga interna à esquerda e à direita do texto; entra no cálculo de largura (avanço) do chip.</td>
     </tr>
     <tr>
       <td><code>paddingY</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.1em</code></td>
-      <td>Espaço acima e abaixo da faixa do texto. É pintado fora da caixa da linha: nunca muda a altura da linha.</td>
+      <td>Folga interna acima e abaixo da faixa do texto. É pintada fora da caixa da linha, portanto nunca altera a entrelinha.</td>
     </tr>
     <tr>
       <td><code>paddingTop</code>, <code>paddingBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>paddingY</code></td>
-      <td>Espaço acima ou abaixo da faixa do texto, cada um no lugar de <code>paddingY</code>. A faixa vai de 0,8 em acima da linha de base a 0,25 em abaixo dela; por isso, o meio dela fica 0,275 em acima da linha de base, mais baixo que o meio de uma maiúscula (cerca de 0,35 em na maioria das fontes): uma maiúscula ou um algarismo num chip redondo (<code>borderRadius: 1em</code>) parece alto. Um espaço superior maior que o inferior em duas vezes a diferença o centraliza: <code>paddingTop: 0.2em</code> com <code>paddingBottom: 0.05em</code> para uma fonte cujas maiúsculas têm 0,7 em de altura.</td>
+      <td>Folga individual acima ou abaixo da faixa do texto, substituindo <code>paddingY</code>. Como a faixa vai de 0,8 em acima a 0,25 em abaixo da linha de base, seu centro geométrico fica 0,275 em acima da linha de base — um pouco mais baixo que o centro de uma maiúscula (cerca de 0,35 em na maioria das fontes). Por isso, uma letra maiúscula ou algarismo dentro de um chip circular (<code>borderRadius: 1em</code>) tende a parecer deslocado para cima; para centralizá-lo, deixe a folga superior maior que a inferior pelo dobro da diferença (por exemplo, <code>paddingTop: 0.2em</code> e <code>paddingBottom: 0.05em</code> quando as maiúsculas têm 0,7 em de altura).</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>texto em volta</td>
-      <td>Família do texto do chip. Os pesos seguem o texto em volta.</td>
+      <td>Família tipográfica do chip. Os pesos seguem o texto ao redor.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>texto em volta</td>
-      <td>Tamanho do texto do chip; <code>em</code> é relativo ao texto em volta.</td>
+      <td>Tamanho da fonte do chip; valores em <code>em</code> são relativos ao texto ao redor.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>texto em volta</td>
-      <td>Cor do texto do chip. Sem definir, os trechos em negrito e itálico mantêm as cores de ênfase.</td>
+      <td>Cor do texto do chip. Se omitida, trechos em negrito e itálico preservam as cores de ênfase.</td>
     </tr>
     <tr>
       <td><code>bold</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compõe o texto do chip em negrito, além da marcação própria.</td>
+      <td>Compõe o texto do chip em negrito, somando-se a qualquer marcação interna.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compõe o texto do chip em itálico, além da marcação própria.</td>
+      <td>Compõe o texto do chip em itálico, somando-se a qualquer marcação interna.</td>
     </tr>
     <tr>
       <td><code>gap</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.25em</code></td>
-      <td>Espaço mínimo mantido entre a caixa e uma palavra ou chip vizinho através de um espaço entre palavras; um espaço mais estreito é completado dentro do avanço do chip; por isso, a justificação nunca o consome. Nada é acrescentado na borda de uma linha nem junto a uma pontuação colada.</td>
+      <td>Distância mínima preservada entre a caixa do chip e uma palavra ou chip vizinho quando há um espaço entre eles. Se o espaço normal da linha ficar mais estreito, o restante é compensado no avanço do chip, garantindo que a justificação nunca o esmague. Não se aplica nas extremidades da linha nem junto a pontuação colada.</td>
     </tr>
     <tr>
       <td><code>dotted</code></td>
       <td><code>&#123; spacing?, size? &#125;</code></td>
       <td>—</td>
-      <td>Pinta as letras do chip como fileiras de pontos para cobrir, como faz o <a href="/pt/docs/configuration-headers-footers#marcas-em-linha-e-contornos"><code>dotted</code></a> de um texto de design, com os comprimentos em em relativos ao texto do chip. Sem fundo, sem contorno e sem espaçamento interno, o chip vira uma palavra pontilhada na linha: <code>:chip[gato]&#123;style="dots"&#125;</code>.</td>
+      <td>Desenha as letras do chip como pontilhados caligráficos para o aluno cobrir, exatamente como o <a href="/pt/docs/configuration-headers-footers#marcas-em-linha-e-contornos"><code>dotted</code></a> dos textos de design, com medidas em <code>em</code> relativas ao texto do chip. Sem fundo, contorno nem padding, o chip vira uma palavra pontilhada no meio da linha: <code>:chip[gato]&#123;style="dots"&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>underline</code></td>
       <td><code>'solid' | 'dotted' | 'dashed'</code></td>
       <td>—</td>
-      <td>Desenha o contorno só como uma linha sob o texto, com a espessura de <code>borderWidth</code> e a cor de <code>borderColor</code>, em vez de em volta da caixa: uma lacuna para escrever. Sem definir, o contorno inteiro.</td>
+      <td>Em vez de contornar toda a caixa, traça apenas uma linha sob o texto com a espessura de <code>borderWidth</code> e a cor de <code>borderColor</code> — ideal para lacunas de preenchimento. Se omitido, desenha o contorno completo.</td>
     </tr>
     <tr>
       <td><code>minWidth</code></td>
       <td><code>Dimension</code></td>
       <td>—</td>
-      <td>A largura mínima da caixa, incluindo contorno e espaçamento interno; um texto mais curto fica centralizado nela. As lacunas dos exercícios e os quadradinhos para marcar a usam. Sem definir, a caixa tem a largura do texto.</td>
+      <td>Largura mínima da caixa, já somando contorno e folgas horizontais; textos menores ficam centralizados dentro dela. Muito usada em lacunas de exercícios e caixas de seleção. Se omitida, o chip acompanha a largura do texto.</td>
     </tr>
   </tbody>
 </table>
 
-As medidas em em da caixa (`paddingX`, `paddingY`, `borderRadius`, `borderWidth`, `gap`) são relativas ao tamanho de fonte do próprio chip. A caixa é uma faixa de 0,8 em acima e 0,25 em abaixo da linha de base, aumentada por `paddingY` e pelo contorno; ela é pintada fora da caixa da linha e nunca muda a entrelinha; por isso, a grade de linhas de base se mantém. Quando a caixa fica mais alta que o passo das linhas, um chip pode encostar num chip da linha de cima ou de baixo: o Sandbox lista um aviso “Chips encostam na linha vizinha” quando dois chips em linhas diferentes se sobrepõem, com a sobreposição em pontos, para que você possa reduzir `paddingY`, o contorno ou `fontSize`. Um chip alto sem chip acima ou abaixo dele não é sinalizado.
+As dimensões em `em` da caixa (`paddingX`, `paddingY`, `borderRadius`, `borderWidth`, `gap`) são relativas ao corpo do próprio chip. A caixa cobre uma faixa de 0,8 em acima e 0,25 em abaixo da linha de base (acrescida de `paddingY` e da borda) e é pintada fora da altura da linha — por isso, nunca empurra a entrelinha e preserva a grade de linhas de base.
 
-Um chip com o atributo `field` é um campo de formulário preenchível no PDF e um campo de formulário do InDesign na exportação IDML. Seu estilo dá ao campo a aparência, e `minWidth` o espaço para digitar (veja [Saída em PDF › Campos de formulário](/pt/docs/configuration-pdf-output#campos-de-formulário)).
+Se a caixa ficar mais alta do que o passo da grade e dois chips em linhas vizinhas se encostarem, o Sandbox emite o aviso “Chips encostam na linha vizinha” informando a sobreposição em pontos, para que você reduza `paddingY`, a espessura do contorno ou `fontSize`. Um chip alto sem vizinho diretamente acima ou abaixo não gera aviso.
 
-No VDT, um chip é um segmento de linha de `kind: 'chip'` cujo campo `chip` leva os trechos de texto (cada um com a string de fonte e a largura), a geometria da caixa (`boxWidth`, `ascent`, `descent`, `paddingX`, `borderWidth`, `borderRadius`, as margens de espaçamento) e as cores; o `text` do segmento é um marcador de um caractere; por isso, os deslocamentos em texto simples e os mapas de origem contam um chip como um caractere.
+Quando recebe o atributo `field`, o chip se transforma em um campo de formulário preenchível no PDF e em um campo de formulário do InDesign na exportação IDML — com a aparência vinda do estilo e a área de digitação definida por `minWidth` (veja [Saída em PDF › Campos de formulário](/pt/docs/configuration-pdf-output#campos-de-formulário)).
+
+Na VDT, o chip corresponde a um segmento de linha com `kind: 'chip'`: o campo `chip` reúne os trechos de texto (com string de fonte e largura), a geometria da caixa (`boxWidth`, `ascent`, `descent`, `paddingX`, `borderWidth`, `borderRadius` e folgas) e as cores. Já o `text` do segmento traz um caractere marcador único, fazendo com que deslocamentos de texto puro e mapas de origem contem cada chip como um caractere.
 
 ```ts
 const resolved = resolveChipStylesConfig(config.chipStyles);
@@ -500,7 +512,9 @@ const style = pickChipStyle(resolved, 'key');
 
 ## Estilos de caractere
 
-A propriedade `characterStyles` declara os visuais nomeados de um trecho de palavras. Um trecho recebe um deles com a diretiva `:span`, `:span[algumas palavras]{style="id"}`, que é a única forma de dar a um trecho um visual nomeado. Um estilo de caractere define o texto: uma fonte (família, corpo, peso, inclinação), uma cor, um espaçamento entre letras, maiúsculas ou versaletes. Uma faixa por trás das palavras, ou uma linha por baixo delas ou atravessando-as, pertence a um [estilo de destaque](#estilos-de-destaque), que o estilo de caractere nomeia com `mark`. Ao contrário de um chip, um trecho com estilo quebra entre linhas e é hifenizado como o texto em volta. Nenhum estilo vem por padrão, e um livro não tem nenhum até declará-los. Um trecho cujo id nenhum estilo declara é composto como o texto em volta, e o painel Verificações o assinala (*Estilo de caractere desconhecido*).
+A propriedade `characterStyles` declara visuais nomeados para trechos de palavras dentro do texto, aplicados exclusivamente pela diretiva `:span[algumas palavras]{style="id"}`. Um estilo de caractere controla a tipografia do texto — família, corpo, peso, itálico, cor, espaçamento entre letras, maiúsculas ou versaletes — e também pode apontar para um [estilo de destaque](#estilos-de-destaque) via `mark` para desenhar uma faixa colorida atrás das palavras ou uma linha por baixo ou através delas.
+
+Ao contrário de um chip, um trecho com `:span` quebra normalmente entre linhas e aceita hifenização como o restante do parágrafo. Nenhum estilo de caractere vem pré-definido; um id desconhecido é composto com a aparência do texto ao redor e sinalizado no painel Verificações (*Estilo de caractere desconhecido*).
 
 ```ts
 const config: PostextConfig = {
@@ -535,7 +549,7 @@ const config: PostextConfig = {
 The :span[first line of treatment]{style="marker"} is :span[metformin]{style="drug"}, never :span[insulin first]{style="wrong"}.
 ```
 
-Propriedades (as não definidas mantêm as do texto):
+Propriedades disponíveis (campos omitidos herdam os do texto ao redor):
 
 <table>
   <thead>
@@ -551,31 +565,31 @@ Propriedades (as não definidas mantêm as do texto):
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obrigatório</td>
-      <td>Identificador escrito na diretiva: <code>:span[…]&#123;style="id"&#125;</code>. Letras, algarismos, <code>-</code> e <code>_</code>.</td>
+      <td>Identificador usado na diretiva: <code>:span[…]&#123;style="id"&#125;</code>. Aceita letras, dígitos, <code>-</code> e <code>_</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nome legível, só para interfaces de edição.</td>
+      <td>Nome amigável exibido apenas na interface de edição.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td>a do texto</td>
-      <td>Família do trecho.</td>
+      <td>Família tipográfica do trecho.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td>o do texto</td>
-      <td>Corpo do trecho; <code>em</code> é relativo ao texto em volta. Um corpo maior nunca muda a entrelinha: as linhas mantêm a sua grade, então um corpo muito maior pode encostar na linha de cima.</td>
+      <td>Corpo do trecho; <code>em</code> é relativo ao texto ao redor. Um corpo maior nunca altera a entrelinha — as linhas permanecem na grade, portanto um tamanho muito maior pode encostar na linha superior.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code></td>
       <td><code>number</code></td>
       <td>o do texto</td>
-      <td>Peso das palavras regulares do trecho (100–900, arredondado à centena); as palavras em negrito mantêm o negrito.</td>
+      <td>Peso das palavras regulares do trecho (100–900, arredondado à centena); palavras em negrito internas mantêm o peso de negrito.</td>
     </tr>
     <tr>
       <td><code>italic</code></td>
@@ -587,44 +601,41 @@ Propriedades (as não definidas mantêm as do texto):
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>a do texto</td>
-      <td>Cor do trecho, incluindo as palavras em negrito e itálico. É só pintura: nunca muda a composição. Um destaque que define a sua própria cor de texto (o <code>mark</code> do estilo, ou um <code>:mark[…]</code> em volta do trecho) prevalece sobre ela.</td>
+      <td>Cor do trecho, incluindo palavras em negrito e itálico. É puramente visual e não afeta quebras de linha. Se um estilo de destaque (via <code>mark</code> ou um <code>:mark[…]</code> externo) definir sua própria cor de texto, ele prevalece.</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td>nenhum</td>
-      <td>Espaçamento acrescentado depois de cada caractere do trecho (<code>em</code> do texto em volta; negativo aperta). É medido com o trecho, então a linha quebra onde ele é pintado.</td>
+      <td>Tracking adicionado após cada caractere do trecho (<code>em</code> relativo ao texto ao redor; valores negativos apertam). Entra no cálculo da linha, garantindo que as quebras reflitam a largura real pintada.</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td><code>uppercase</code> compõe o trecho em maiúsculas segundo as regras do idioma em que ele está (um <em>i</em> turco passa a <em>İ</em>, as maiúsculas gregas perdem o acento). O original mantém as suas letras: a busca e o mapa de origem o leem como foi escrito, e o PDF dá às maiúsculas a palavra escrita como texto (<code>/ActualText</code>), então ao copiá-las você obtém as palavras como foram digitadas. O HTML e o EPUB trazem as próprias maiúsculas.</td>
+      <td><code>uppercase</code> converte o trecho para maiúsculas seguindo as regras do idioma em uso (por exemplo, o <em>i</em> turco vira <em>İ</em> e maiúsculas gregas perdem o acento). O texto original fica preservado: busca e mapa de origem leem a grafia original, e o PDF anexa <code>/ActualText</code> para que copiar e colar devolva o que foi digitado. HTML e EPUB trazem os caracteres já em maiúsculas.</td>
     </tr>
     <tr>
       <td><code>smallCaps</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Compõe o trecho em versaletes, como faz <code>:smallcaps[…]</code>.</td>
+      <td>Compõe o trecho em versaletes, exatamente como <code>:smallcaps[…]</code>.</td>
     </tr>
     <tr>
       <td><code>mark</code></td>
       <td><code>string</code></td>
       <td>nenhum</td>
-      <td>O id de um <a href="#estilos-de-destaque">estilo de destaque</a> desenhado com o trecho: a sua faixa, a sua linha, a sua cor de texto. Um id que nenhum estilo de destaque declara é descartado, e o trecho fica sem destaque.</td>
+      <td>Id de um <a href="#estilos-de-destaque">estilo de destaque</a> desenhado junto com o trecho (faixa, linha e cor do texto). Se o id não existir, é ignorado e o trecho fica sem destaque.</td>
     </tr>
   </tbody>
 </table>
 
-**Um mecanismo para cada coisa.** Um estilo de caractere define as letras; um estilo de destaque desenha o que vai com elas, uma faixa ou uma linha, do mesmo modo que para `:mark[…]`. Um sublinhado simples continua a ser `:underline[…]`, um tachado simples `~~…~~` e um destaque simples `:mark[…]`; um estilo de caractere serve para um visual que o livro nomeia e reutiliza. A forma de colchetes e barras que outras ferramentas usam (`[palavras]|id|`) não é sintaxe do Postext: fica como texto, tal como foi escrita.
+- **Cada mecanismo no seu papel.** O estilo de caractere cuida das letras; o estilo de destaque desenha faixas ou traços com o mesmo motor de `:mark[…]`. Para formatações pontuais, continue usando `:underline[…]`, `~~…~~` e `:mark[…]`; reserve estilos de caractere para padrões semânticos recorrentes no livro. A sintaxe com colchetes e barras de outras ferramentas (`[palavras]|id|`) não faz parte do Postext e sai impressa literalmente.
+- **Aninhamento.** Um trecho pode conter outras marcações em linha (`:span[a **bold** word]{style="marker"}`, links, referências cruzadas ou fórmulas) e até outros trechos aninhados — nesse caso, prevalece o estilo mais interno (`:span[a :span[b]{style="drug"} c]{style="marker"}`). Um trecho não pode atravessar a fronteira de um parágrafo.
+- **Onde funciona.** Parágrafos, itens de lista, citações, boxes, notas de rodapé, legendas, notas, células de tabela e títulos (quando `headings.inlineMarks` está ativo). Cabeços, sumário e entradas do índice remissivo removem o estilo e usam o texto simples. Em composição vertical (livros chineses e japoneses verticais), o trecho acompanha o fluxo normal e eventual linha de destaque corre à direita dos caracteres como uma linha lateral.
+- **Saídas.** Canvas, PDF, HTML e exportações vetoriais (SVG, IDML) desenham o destaque associado com a mesma geometria de `:mark[…]`. O EPUB gera uma classe CSS por estilo (`pt-cs-<id>`) com fonte, corpo, peso, inclinação, cor, tracking e versaletes, omitindo destaques como já faz com `:mark[…]`. A exportação para Word cria estilos de caractere chamados *Postext Style: …* (convertendo faixas em sombreamento e linhas no sublinhado ou tachado correspondente do Word), e a importação reconhece de volta tanto estilos com o mesmo nome quanto *Postext Style: …* em qualquer idioma do site.
 
-**Aninhamento.** Um trecho pode conter outras marcas em linha (`:span[a **bold** word]{style="marker"}`, um link, uma referência, uma fórmula) e outros trechos: vale o estilo mais interno (`:span[a :span[b]{style="drug"} c]{style="marker"}`). Um trecho não pode atravessar um parágrafo.
-
-**Onde.** Parágrafos, itens de lista, citações, boxes, notas de rodapé, legendas, notas e células de tabela, e títulos enquanto `headings.inlineMarks` estiver ativado. Os cabeços, o sumário e as entradas do índice remissivo recebem as palavras sem o estilo. Numa página vertical (livros chineses e japoneses compostos na vertical) o trecho é composto como o texto em volta, e a linha do seu destaque corre à direita dos caracteres, como uma linha lateral.
-
-**Saída.** O canvas, o PDF, o HTML e as saídas vetoriais (SVG, IDML) desenham o destaque que um estilo nomeia com a mesma geometria de qualquer `:mark[…]`. O EPUB compõe cada estilo como uma classe (`pt-cs-<id>`) com a sua fonte, corpo, peso, inclinação, cor, espaçamento entre letras e versaletes; não desenha nenhum destaque, assim como não desenha nenhum `:mark[…]`. Uma exportação para Word transforma cada estilo num estilo de caractere do Word chamado *Postext Style: …*, com a faixa do destaque como sombreamento e a sua linha como o sublinhado mais próximo do Word ou um tachado, e uma importação do Word associa de volta a um estilo do livro um estilo de caractere com o mesmo nome dele, ou *Postext Style: …* em qualquer um dos idiomas do site.
-
-Na VDT, um segmento com estilo leva `charStyle: { id, style }` (o trecho e o id do estilo); a sua fonte e o seu espaçamento entre letras já estão em `fontString` e `tracking`, a sua cor em `color`, e um segmento que o estilo compôs em maiúsculas traz o texto escrito em `sourceText`.
+Na VDT, segmentos estilizados carregam `charStyle: { id, style }`; a fonte e o espaçamento resolvidos já aparecem em `fontString` e `tracking`, a cor em `color` e o texto original de segmentos em maiúsculas fica guardado em `sourceText`.
 
 ```ts
 const resolved = resolveCharacterStylesConfig(config.characterStyles, new Set(['pen', 'struck']));
@@ -639,7 +650,9 @@ const style = pickCharacterStyle(resolved, 'drug');
 
 ## Estilos de destaque
 
-A propriedade `markStyles` declara os estilos nomeados do `:mark[texto]{style="…"}` em linha (e dos destaques que os estilos de caractere nomeiam com `mark`): a faixa colorida atrás de uma frase, e uma linha por baixo dela ou atravessando-a, como um livro didático destaca suas palavras-chave (a sintaxe e suas regras de quebra de linha estão na referência do formato de documento). Um estilo, `mark`, vem por padrão (uma faixa amarelo-clara que passa um pouco da frase, com as pontas retas e o texto na própria cor); por isso, `:mark[…]` funciona sem nenhuma configuração; declarar `markStyles` substitui essa lista. Uma marca sem `style`, ou com um id que nenhum estilo declara, usa o primeiro estilo (o Sandbox aponta o id desconhecido).
+A propriedade `markStyles` declara estilos nomeados para a marcação em linha `:mark[texto]{style="…"}` (e também para os destaques referenciados via `mark` em estilos de caractere). Você pode compor desde uma faixa colorida atrás da frase — como o marca-texto de um livro didático — até linhas por baixo ou através das palavras (a sintaxe e as regras de quebra constam na referência do formato de documento).
+
+Um estilo chamado `mark` vem embutido por padrão (faixa amarelo-clara que avança um pouco além das letras, pontas retas e texto na cor original), permitindo usar `:mark[…]` sem configurar nada. Ao declarar `markStyles`, você substitui essa lista padrão; marcações sem `style` ou com um id desconhecido adotam o primeiro estilo da lista, e o Sandbox aponta o identificador inválido.
 
 ```ts
 const config: PostextConfig = {
@@ -675,19 +688,19 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>obrigatório</td>
-      <td>Identificador referido por <code>:mark[…]&#123;style="…"&#125;</code>.</td>
+      <td>Identificador referenciado por <code>:mark[…]&#123;style="…"&#125;</code>.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nome legível, só para a interface do editor.</td>
+      <td>Nome amigável exibido apenas na interface de edição.</td>
     </tr>
     <tr>
       <td><code>background</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fff0a0</code></td>
-      <td>Cor da faixa (vinculável à paleta).</td>
+      <td>Cor da faixa (pode ser vinculada à paleta).</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -699,60 +712,60 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Raio das duas pontas da faixa, limitado à metade da altura dela. Pontas retas são a norma na impressão. Até o postext 1.51 o padrão era <code>0.2em</code>; uma configuração salva nessa época cujo texto tenha alguma marca é lida com <code>0.2em</code> escrito em cada estilo que não indique raio.</td>
+      <td>Raio das duas pontas da faixa, limitado à metade da altura dela. Pontas retas são a norma em impressão. Até o postext 1.51 o padrão era <code>0.2em</code>; configurações salvas antes disso cujo texto contenha alguma marca carregam com <code>0.2em</code> nos estilos sem raio explícito.</td>
     </tr>
     <tr>
       <td><code>paddingX</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.15em</code></td>
-      <td>Quanto a faixa passa da primeira e da última letra da frase, entrando no espaço ao lado.</td>
+      <td>Quanto a faixa avança antes da primeira e depois da última letra, entrando no espaço lateral.</td>
     </tr>
     <tr>
       <td><code>paddingY</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.05em</code></td>
-      <td>Espaço acima e abaixo da faixa do texto.</td>
+      <td>Folga acima e abaixo da faixa de texto.</td>
     </tr>
     <tr>
       <td><code>paddingTop</code>, <code>paddingBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>paddingY</code></td>
-      <td>Espaço acima e abaixo, cada um no lugar de <code>paddingY</code>. Qualquer um dos dois pode ser negativo: um <code>paddingTop</code> negativo baixa a borda superior da faixa para dentro das letras (cerca de <code>-0.35em</code> cobre a metade inferior delas, como um traço de marca-texto), e um <code>paddingBottom</code> negativo sobe a borda inferior acima dos descendentes. Uma faixa que fica sem altura não é desenhada.</td>
+      <td>Folga acima ou abaixo no lugar de <code>paddingY</code>. Ambos aceitam valores negativos: um <code>paddingTop</code> negativo abaixa a borda superior para dentro das letras (cerca de <code>-0.35em</code> cobre apenas a metade inferior, lembrando um marca-texto manual), e um <code>paddingBottom</code> negativo sobe a borda inferior acima dos descendentes. Se a altura resultar zero ou negativa, a faixa não é desenhada.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Pinta a faixa. <code>false</code> deixa ao estilo a sua linha e a sua cor de texto, para uma marca que só sublinha ou tacha.</td>
+      <td>Pinta a faixa de fundo. Com <code>false</code>, mantém apenas a linha e a cor do texto — perfeito para um destaque apenas sublinhado ou tachado.</td>
     </tr>
     <tr>
       <td><code>opacity</code></td>
       <td><code>number</code></td>
       <td><code>100</code></td>
-      <td>A opacidade da faixa, em porcentagem (de 0 a 100). A faixa é pintada atrás do texto, então as letras mantêm a sua cor. Veja a nota sobre transparência abaixo.</td>
+      <td>Opacidade da faixa em porcentagem (0 a 100). Como a faixa é pintada atrás do texto, as letras preservam sua nitidez e cor. Veja a nota sobre transparência abaixo.</td>
     </tr>
     <tr>
       <td><code>rough</code></td>
       <td><code>number</code></td>
       <td><code>0</code></td>
-      <td>De 0 a 100: <code>0</code> dá uma faixa limpa; com valores mais altos as bordas superior e inferior ondulam e as pontas são cortadas na diagonal, como um marca-texto passado à mão. A ondulação segue uma semente tirada da marca e do seu lugar, então é a mesma em cada composição, no canvas, no PDF, no HTML e nas saídas vetoriais. O Word desenha uma faixa limpa.</td>
+      <td>De 0 a 100: <code>0</code> produz uma faixa geométrica limpa; valores maiores ondulam as bordas superior e inferior e chanfram as pontas, simulando um marca-texto passado à mão. A ondulação usa uma semente determinística derivada da marca e de sua posição, permanecendo idêntica em toda composição (canvas, PDF, HTML e vetores). No Word, sai como faixa limpa.</td>
     </tr>
     <tr>
       <td><code>line</code></td>
       <td><code>MarkLineConfig</code></td>
       <td>nenhuma</td>
-      <td>Uma linha desenhada com a marca, por baixo das palavras ou atravessando-as (abaixo).</td>
+      <td>Linha desenhada junto com o destaque, sob as palavras ou atravessando-as (veja a tabela abaixo).</td>
     </tr>
     <tr>
       <td><code>decorationBreak</code></td>
       <td><code>'slice' | 'clone'</code></td>
       <td><code>'slice'</code></td>
-      <td>Como a faixa de uma frase que passa para outra linha é cortada, como <code>box-decoration-break</code> em CSS. <code>'slice'</code>: uma só faixa, reta onde a linha quebra, com o recuo e os cantos arredondados só no início e no fim verdadeiros da frase. <code>'clone'</code>: cada pedaço de linha recebe uma faixa inteira, com <code>paddingX</code> e os cantos nas duas pontas, para um título composto sobre uma faixa de cor cortada por linha. A composição é a mesma nos dois casos.</td>
+      <td>Define como a faixa se comporta quando o trecho marcado quebra entre linhas (equivalente a <code>box-decoration-break</code> no CSS). Com <code>'slice'</code>, trata-se de uma faixa contínua cortada reto nas quebras, mantendo recuo e cantos arredondados apenas no início e no fim reais da frase. Com <code>'clone'</code>, cada pedaço de linha recebe sua própria faixa fechada, com <code>paddingX</code> e cantos nas duas pontas — ideal para títulos sobre tarjas coloridas por linha. A quebra de texto não muda entre os dois modos.</td>
     </tr>
   </tbody>
 </table>
 
-`line` (as medidas em em se referem ao tamanho do texto marcado):
+Opções de `line` (medidas em `em` são relativas ao tamanho do texto marcado):
 
 <table>
   <thead>
@@ -768,13 +781,13 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>position</code></td>
       <td><code>'under' | 'through'</code></td>
       <td><code>'under'</code></td>
-      <td>Por baixo das palavras, onde a fonte põe o seu sublinhado, ou atravessando-as, onde põe o seu tachado. No texto chinês e japonês, uma linha que atravessa corre pelo eixo central do quadratim; numa página vertical, uma linha por baixo corre à direita dos caracteres, como uma linha lateral.</td>
+      <td>Sob as palavras (na altura do sublinhado da fonte) ou atravessando-as (na altura do tachado). Em chinês e japonês, a linha atravessada corre pelo eixo central do quadratim; em páginas verticais, a linha sublinhada corre à direita dos caracteres como linha lateral.</td>
     </tr>
     <tr>
       <td><code>style</code></td>
       <td><code>'solid' | 'double' | 'dotted' | 'dashed' | 'wavy'</code></td>
       <td><code>'solid'</code></td>
-      <td>Como a linha é desenhada. Uma linha dupla afasta o segundo traço das letras; os pontos, os traços e as ondas são dimensionados a partir da espessura e do tamanho do texto.</td>
+      <td>Traçado da linha. O estilo duplo afasta o segundo fio das letras; pontos, traços e ondas são proporcionais à espessura e ao tamanho do texto.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -786,32 +799,34 @@ The sun warms the sea and :mark[water rises into the air as vapour].
       <td><code>thickness</code></td>
       <td><code>Dimension</code></td>
       <td>a da fonte</td>
-      <td>Largura do traço; sem definir, a espessura de sublinhado ou de tachado da própria fonte.</td>
+      <td>Espessura do traço; se omitida, usa a espessura padrão de sublinhado ou tachado da própria fonte.</td>
     </tr>
   </tbody>
 </table>
 
-A linha continua por baixo dos espaços entre as palavras da frase e para na sua última letra onde a frase passa para a linha seguinte. São as mesmas linhas que `:underline[…]` e `~~…~~` desenham, então uma linha de marca fica onde essas ficam.
+A linha corre continuamente sob os espaços internos da frase e termina na última letra antes de uma quebra de linha. Como usa o mesmo desenho de `:underline[…]` e `~~…~~`, os traços alinham perfeitamente com o texto sublinhado ou tachado comum.
 
-**Transparência.** Uma faixa com menos de 100 % de opacidade é translúcida no canvas, no HTML, num PDF digital e num PDF/X-4, que admitem transparência. Um PDF/X-1a não admite nenhuma: ali a faixa é composta como sai impressa sobre papel branco, um tom da sua cor, na chapa da sua própria tinta quando é uma cor especial. A exportação para Word e as saídas vetoriais (SVG, IDML) a compõem do mesmo modo, sobre branco; numa página colorida ou sobre uma imagem, esse tom difere da faixa translúcida.
+**Transparência.** Faixas com menos de 100 % de opacidade permanecem translúcidas no canvas, no HTML, em PDFs digitais e em PDF/X-4. Como o padrão PDF/X-1a não aceita transparência real, neles a faixa é achatada como se impressa sobre papel branco — uma retícula da sua cor, na chapa da tinta correspondente quando for cor especial. A exportação para Word e os formatos vetoriais (SVG, IDML) aplicam o mesmo achatamento sobre branco; em fundos coloridos ou sobre imagens, portanto, a aparência pode diferir ligeiramente da faixa translúcida.
 
-As medidas em em (`paddingX`, `paddingY`, `paddingTop`, `paddingBottom`, `borderRadius`) se referem ao tamanho do texto marcado. A faixa não ocupa espaço: o texto é composto como sem a marca, a faixa é pintada por baixo e o espaçamento interno dela avança pelos espaços entre palavras e pelo espaço entre as linhas. No VDT, os segmentos das palavras marcadas trazem um `mark` (`{ style, id, start?, end?, from?, to? }`) e cada linha guarda suas faixas em `highlights` (`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`, relativas ao `bbox.x` e à linha de base da linha), que os renderizadores de canvas, PDF e HTML pintam antes do texto da linha; as linhas vão para os `marks` da linha, marcadas com `markLine`, e são pintadas depois dele.
+As medidas em `em` (`paddingX`, `paddingY`, `paddingTop`, `paddingBottom`, `borderRadius`) referem-se ao tamanho do texto marcado. A faixa não ocupa espaço tipográfico: o texto é diagramado normalmente e a faixa é pintada por trás, avançando pelos espaços entre palavras e pelo vão entre linhas. Na VDT, os segmentos marcados carregam um campo `mark` (`{ style, id, start?, end?, from?, to? }`); cada linha guarda suas faixas em `highlights` (`{ x, y, width, height, color, radiusLeft, radiusRight, opacity?, rough?, seed? }`, relativos a `bbox.x` e à linha de base), pintadas antes do texto por canvas, PDF e HTML, enquanto os traços seguem em `marks` (com `markLine`) para serem pintados depois.
 
 ```ts
 const resolved = resolveMarkStylesConfig(config.markStyles);
-// => the built-in `mark` style when unset; every field filled
+// => devolve o estilo embutido `mark` quando não definido; todos os campos preenchidos
 
 const minimal  = stripMarkStylesDefaults(config.markStyles);
-// => undefined for the built-in default; static defaults dropped
+// => undefined para o padrão embutido; padrões estáticos descartados
 
 const style = pickMarkStyle(resolved, 'key');
-// => the `key` style, else the first one
+// => devolve o estilo `key`, ou o primeiro caso não exista
 ```
 
 
 ## Listagens de código
 
-A propriedade `codeStyle` define a aparência das listagens de código: os blocos delimitados por ```` ``` ```` e `~~~` no texto (veja [Formato do documento › Blocos de código](/pt/docs/document-format#blocos-de-código)) e o código em linha quando ele pede uma fonte de código. Uma listagem é composta linha a linha como foi escrita, numa fonte monoespaçada, dentro de uma caixa: nenhuma linha é hifenizada nem justificada, cada espaço mantém a largura, e uma tabulação avança até a parada seguinte. A caixa vem do mesmo mecanismo de um `:::callout`, de modo que uma listagem se divide entre linhas através de colunas e páginas, cada parte numa caixa própria, e um bloco de código dentro de um boxe é uma caixa aninhada nele. Todas as propriedades são opcionais. Desde o postext 1.23.
+A propriedade `codeStyle` define a aparência das listagens de código: os blocos delimitados por ```` ``` ```` ou `~~~` no capítulo (veja [Formato do documento › Blocos de código](/pt/docs/document-format#blocos-de-código)) e também o código em linha quando você opta por destacá-lo em fonte monoespaçada.
+
+Cada listagem é composta linha a linha exatamente como foi escrita, em fonte monoespaçada e dentro de uma caixa própria: não há hifenização nem justificação, todos os espaços preservam sua largura fixa e tabulações avançam até a próxima parada. Como a caixa utiliza o mesmo mecanismo de `:::callout`, listagens longas se dividem naturalmente entre colunas e páginas (cada parte dentro de sua própria caixa), e um bloco de código dentro de um boxe funciona como uma caixa aninhada. Todas as propriedades são opcionais. Desde o postext 1.23.
 
 ```ts
 const config: PostextConfig = {
@@ -847,55 +862,55 @@ const config: PostextConfig = {
       <td><code>blocks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Lê os blocos delimitados como blocos de código. Com <code>false</code>, as linhas delimitadoras e as linhas entre elas são lidas como Markdown, como fazia o postext 1.22; uma configuração salva antes da 1.23 cujo texto tenha um bloco de código é lida com esse valor (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>).</td>
+      <td>Interpreta blocos delimitados como listagens de código. Com <code>false</code>, as cercas e o conteúdo entre elas são lidos como Markdown comum, como ocorria no postext 1.22; configurações salvas antes da 1.23 cujo texto possua algum bloco delimitado carregam com esse valor (veja <a href="/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior">Pacotes gravados pelo postext 1.4 ou anterior</a>).</td>
     </tr>
     <tr>
       <td><code>indentedCode</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Lê também como listagem uma sequência de linhas recuadas quatro colunas (quatro espaços, ou uma tabulação), depois de uma linha em branco; cada linha perde quatro colunas. Desativado por padrão: os textos do Postext costumam recuar com espaços, e os itens de lista aninhados leem os espaços iniciais.</td>
+      <td>Reconhece também como código qualquer sequência de linhas recuadas por quatro colunas (quatro espaços ou uma tabulação) após uma linha em branco, removendo essas quatro colunas de recuo. Fica desativado por padrão porque textos no Postext costumam usar espaços para recuo e listas aninhadas dependem dos espaços iniciais.</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
       <td><code>string</code></td>
       <td><code>'Source Code Pro'</code></td>
-      <td>A fonte do código. Uma fonte monoespaçada mantém as colunas alinhadas; para comentários em chinês ou japonês, use uma com kanji (BIZ UDGothic), cujos caracteres de largura total ocupam duas células.</td>
+      <td>Família tipográfica do código. Uma fonte monoespaçada mantém as colunas alinhadas; para comentários em chinês ou japonês, prefira uma fonte com kanji (como BIZ UDGothic), na qual caracteres de largura total ocupam exatamente duas células.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.85em</code></td>
-      <td><code>em</code> é o tamanho do corpo.</td>
+      <td>Tamanho da fonte; valores em <code>em</code> são relativos ao corpo do texto.</td>
     </tr>
     <tr>
       <td><code>fontWeight</code> / <code>boldFontWeight</code></td>
       <td><code>number</code></td>
       <td><code>400</code> / <code>700</code></td>
-      <td>Os pesos do código e dos elementos em negrito.</td>
+      <td>Pesos do texto regular e dos tokens em negrito dentro do código.</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>Dimension</code></td>
       <td>a linha da grade do corpo</td>
-      <td>A entrelinha das linhas de código; <code>em</code> é o tamanho do código. Sem definir, as linhas assentam na grade de linhas de base.</td>
+      <td>Entrelinha do bloco de código; valores em <code>em</code> são relativos ao tamanho do próprio código. Se omitida, as linhas assentam sobre a grade de linhas de base.</td>
     </tr>
     <tr>
       <td><code>snapToGrid</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>O texto depois de uma listagem volta à grade de linhas de base; <code>false</code> mantém o <code>marginBottom</code> exato, como o de um boxe.</td>
+      <td>Devolve o texto seguinte à grade de linhas de base; com <code>false</code>, preserva o <code>marginBottom</code> exato, como nos boxes.</td>
     </tr>
     <tr>
       <td><code>color</code></td>
       <td><code>ColorValue</code></td>
       <td>a cor do corpo</td>
-      <td>A cor do código, que os elementos sem cor própria mantêm.</td>
+      <td>Cor padrão do código, aplicada a todos os elementos sem cor específica.</td>
     </tr>
     <tr>
       <td><code>backgroundEnabled</code> / <code>background</code></td>
       <td><code>boolean</code> / <code>ColorValue</code></td>
       <td><code>true</code> / <code>#f4f4f4</code></td>
-      <td>Preenchimento da caixa.</td>
+      <td>Ativa e define o preenchimento de fundo da caixa.</td>
     </tr>
     <tr>
       <td><code>border</code></td>
@@ -907,140 +922,140 @@ const config: PostextConfig = {
       <td><code>borderRadius</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>Cantos arredondados; cada parte de uma listagem dividida os mantém, como uma caixa dividida.</td>
+      <td>Raio dos cantos arredondados; cada parte de uma listagem dividida preserva os cantos, como em um boxe dividido.</td>
     </tr>
     <tr>
       <td><code>padding</code></td>
       <td><code>&#123; top, right, bottom, left &#125;</code></td>
       <td><code>0.6em</code> cada um</td>
-      <td><code>em</code> é o tamanho do código.</td>
+      <td>Margens internas da caixa; valores em <code>em</code> são relativos ao tamanho do código.</td>
     </tr>
     <tr>
       <td><code>marginTop</code> / <code>marginBottom</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.75em</code></td>
-      <td>O espaço acima e abaixo da caixa.</td>
+      <td>Espaçamento externo acima e abaixo da caixa.</td>
     </tr>
     <tr>
       <td><code>span</code></td>
       <td><code>'column' | 'page'</code></td>
       <td><code>'column'</code></td>
-      <td>Uma listagem da largura da página atravessa todas as colunas de uma página de várias colunas, como um boxe <code>span: 'page'</code>. Um bloco de código define o próprio valor com <code>span=page</code>.</td>
+      <td>Uma listagem com <code>'page'</code> atravessa todas as colunas em layouts multicoluna, exatamente como um boxe <code>span: 'page'</code>. Blocos individuais podem definir isso com <code>span=page</code>.</td>
     </tr>
     <tr>
       <td><code>tabSize</code></td>
       <td><code>number</code></td>
       <td><code>4</code></td>
-      <td>Uma tabulação avança até o múltiplo seguinte deste número de células de caractere (um caractere de largura total conta como dois). Continua sendo uma tabulação: o texto copiado a mantém.</td>
+      <td>Faz cada tabulação avançar até o próximo múltiplo deste número de células (caracteres de largura total contam como dois). O caractere de tabulação continua íntegro ao copiar o texto.</td>
     </tr>
     <tr>
       <td><code>overflow</code></td>
       <td><code>'wrap' | 'shrink' | 'clip'</code></td>
       <td><code>'wrap'</code></td>
-      <td>Uma linha mais larga que a caixa. <code>'wrap'</code>: ela quebra depois do último espaço ou sinal de pontuação que cabe (entre dois caracteres quando nenhum cabe), e o resto continua abaixo, recuado <code>wrapIndent</code> células, atrás de <code>wrapMarker</code>; uma parte de uma listagem dividida nunca começa com um resto assim quando outro corte é possível. <code>'shrink'</code>: a listagem inteira é composta menor até caber a linha mais larga, no máximo até <code>minFontScale</code>, e o que ainda não cabe é partido. <code>'clip'</code>: a linha para na borda interna da caixa; os caracteres que passam dela não são impressos. Cada caso gera um aviso <code>codeOverflow</code>.</td>
+      <td>O que fazer quando uma linha ultrapassa a largura da caixa. <code>'wrap'</code>: quebra após o último espaço ou sinal de pontuação que couber (ou entre dois caracteres, se nenhum couber) e joga o restante para baixo com recuo de <code>wrapIndent</code> células após <code>wrapMarker</code>; ao dividir a caixa entre páginas, evita começar a nova parte por uma continuação de linha sempre que outro corte for possível. <code>'shrink'</code>: reduz o corpo da listagem inteira até caber a linha mais longa (respeitando o limite <code>minFontScale</code>), quebrando apenas o que ainda exceder. <code>'clip'</code>: corta a linha rente à borda interna da caixa, sem imprimir o excedente. Todos os casos emitem um aviso <code>codeOverflow</code>.</td>
     </tr>
     <tr>
       <td><code>wrapIndent</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>O recuo do resto de uma linha partida, em células de caractere.</td>
+      <td>Recuo da continuação de uma linha quebrada, medido em células de caractere.</td>
     </tr>
     <tr>
       <td><code>wrapMarker</code></td>
       <td><code>string</code></td>
       <td><code>'»'</code></td>
-      <td>Composto nesse recuo, na cor dos números de linha; não faz parte do texto (as cópias o deixam de fora, um PDF marcado o pinta como artefato). <code>''</code> não põe nenhum. <code>↪</code> falta na maioria das fontes de código, onde sai como uma caixa vazia.</td>
+      <td>Símbolo desenhado nesse recuo, na cor dos números de linha; não faz parte do texto (não entra ao copiar e vira artefato em PDFs etiquetados). Use <code>''</code> para omitir. Evite <code>↪</code>, pois falta na maioria das fontes de código e aparece como um quadrado vazio.</td>
     </tr>
     <tr>
       <td><code>minFontScale</code></td>
       <td><code>number</code></td>
       <td><code>0.8</code></td>
-      <td>Com <code>'shrink'</code>, a menor fração de <code>fontSize</code> em que uma listagem é composta.</td>
+      <td>No modo <code>'shrink'</code>, menor fração de <code>fontSize</code> até onde a listagem pode ser reduzida.</td>
     </tr>
     <tr>
       <td><code>lineNumbers</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Numera as linhas de todas as listagens, numa margem antes do código. Um bloco de código define a própria numeração com <code>lineNumbers</code>, <code>lineNumbers=false</code> e <code>start=N</code>. O resto de uma linha partida não leva número. Os números são compostos ao lado do texto, não dentro dele: o visualizador HTML os esconde da seleção e das tecnologias assistivas, e um PDF marcado os pinta como artefatos.</td>
+      <td>Exibe numeração de linha em uma margem à esquerda do código. Blocos individuais podem ligar ou ajustar com <code>lineNumbers</code>, <code>lineNumbers=false</code> e <code>start=N</code>. Continuações de linhas quebradas não recebem número. Como os números são desenhados fora do fluxo textual, o visualizador HTML os oculta da seleção e de leitores de tela, e o PDF etiquetado os marca como artefatos.</td>
     </tr>
     <tr>
       <td><code>lineNumberColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#8a8a8a</code></td>
-      <td>A cor dos números (e da marca de continuação).</td>
+      <td>Cor dos números de linha e do marcador de continuação.</td>
     </tr>
     <tr>
       <td><code>lineNumberGap</code></td>
       <td><code>Dimension</code></td>
       <td><code>1em</code></td>
-      <td>O espaço entre o número mais largo e o código; <code>em</code> é o tamanho do código.</td>
+      <td>Distância entre o dígito mais largo da numeração e o início do código; <code>em</code> é relativo ao tamanho do código.</td>
     </tr>
     <tr>
       <td><code>highlightBackground</code></td>
       <td><code>ColorValue</code></td>
       <td><code>#fff4c2</code></td>
-      <td>A faixa atrás das linhas que um bloco de código indica com <code>highlight="3,5-7"</code>, de lado a lado da caixa.</td>
+      <td>Cor da faixa de ponta a ponta atrás das linhas destacadas com <code>highlight="3,5-7"</code> no bloco de código.</td>
     </tr>
     <tr>
       <td><code>keepTogether</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Como o de um estilo de boxe: <code>false</code> divide entre linhas uma listagem mais alta que o espaço restante; <code>true</code> a passa inteira, e só a divide quando ela é mais alta que uma coluna.</td>
+      <td>Mesmo comportamento dos boxes: <code>false</code> divide entre linhas listagens maiores que o espaço disponível; <code>true</code> move o bloco inteiro para a próxima coluna e só divide se ele for maior que uma coluna inteira.</td>
     </tr>
     <tr>
       <td><code>splitMinLines</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>
-      <td>O mínimo de linhas de cada lado de uma divisão, para que nenhuma parte fique com uma linha só.</td>
+      <td>Número mínimo de linhas preservado em cada lado de uma divisão, evitando partes com uma linha isolada.</td>
     </tr>
     <tr>
       <td><code>repeatTitle</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Repete o título no topo de cada parte, com o sufixo “(cont.)” do idioma do documento.</td>
+      <td>Repete o título no topo de cada parte continuada, acrescentando o sufixo “(cont.)” no idioma do documento.</td>
     </tr>
     <tr>
       <td><code>continuesMarkerEnabled</code> / <code>continuesMarker</code></td>
       <td><code>boolean</code> / <code>string</code></td>
       <td><code>false</code> / “Continua”</td>
-      <td>Um indicador sob a última linha de uma parte que prossegue.</td>
+      <td>Exibe um aviso sob a última linha da parte antes da quebra.</td>
     </tr>
     <tr>
       <td><code>titleStyle</code></td>
       <td><code>CalloutTitleStyleConfig</code></td>
-      <td>a fonte do código, em negrito, a 0,9 do tamanho dela</td>
-      <td>A linha de título que o <code>title</code> de um bloco de código imprime (veja os campos em <a href="/pt/docs/configuration-callouts#estilos-de-boxe">Estilos de boxe</a>).</td>
+      <td>fonte do código, negrito, 0,9× o tamanho</td>
+      <td>Estilo da linha de título exibida quando o bloco traz o atributo <code>title</code> (veja os campos em <a href="/pt/docs/configuration-callouts#estilos-de-boxe">Estilos de boxe</a>).</td>
     </tr>
     <tr>
       <td><code>label</code></td>
       <td><code>CalloutLabelConfig</code></td>
       <td>nenhum</td>
-      <td>Quando definido, o título é impresso numa aba de rótulo na borda superior da caixa (na fonte e no tamanho do código, a menos que o rótulo indique outros).</td>
+      <td>Quando definido, exibe o título em uma aba de rótulo na borda superior da caixa (usando fonte e tamanho do código, salvo indicação própria).</td>
     </tr>
     <tr>
       <td><code>highlight</code></td>
       <td><code>'builtin' | 'none'</code></td>
       <td><code>'builtin'</code></td>
-      <td>Colore os elementos com o tokenizador integrado (e com qualquer realçador registrado); <code>'none'</code> compõe todas as listagens em <code>color</code>.</td>
+      <td>Aplica coloração de sintaxe usando o tokenizador embutido (e qualquer realçador externo registrado); <code>'none'</code> compõe todo o código na cor uniforme <code>color</code>.</td>
     </tr>
     <tr>
       <td><code>tokens</code></td>
       <td><code>Partial&lt;Record&lt;CodeTokenKind, &#123; color?, bold?, italic? &#125;&gt;&gt;</code></td>
-      <td>uma paleta discreta</td>
-      <td>A aparência de cada tipo de elemento, mesclada tipo a tipo sobre os padrões (veja abaixo). Uma cor vinculada à paleta acompanha <code>colorPalette</code> e a paleta de uma parte.</td>
+      <td>paleta discreta</td>
+      <td>Aparência de cada categoria de token, mesclada tipo a tipo sobre os padrões (veja a tabela abaixo). Cores vinculadas à paleta acompanham <code>colorPalette</code> e substituições de paleta das partes.</td>
     </tr>
     <tr>
       <td><code>inline</code></td>
       <td><code>InlineCodeStyleConfig</code></td>
       <td>não definido</td>
-      <td>O código em linha numa fonte de código (veja abaixo). Sem definir, o código em linha é composto na fonte do texto, como antes da 1.23.</td>
+      <td>Estilização do código em linha em fonte monoespaçada (veja abaixo). Se omitido, o código em linha continua usando a fonte do texto corrido, como antes da 1.23.</td>
     </tr>
   </tbody>
 </table>
 
 ### Coloração de sintaxe
 
-Um pequeno tokenizador integrado ao motor identifica os elementos de `js` e `ts` (`javascript`, `jsx`, `typescript`, `tsx`), `json`, `python`, `bash` (`sh`, `zsh`, `shell`), `console` (uma sessão de terminal), `css`, `html` e `xml` (`svg`), `markdown` e `sql`; uma listagem em qualquer outra linguagem, ou sem linguagem, é composta em `color`. Ele lê a listagem inteira, de modo que um comentário ou uma string que ocupa várias linhas continua sendo um só elemento. Numa listagem `console`, uma linha que abre com um prompt (`$ `, `% `, `# `, `> `, `>>> `, `PS …> `) é o que o usuário digitou (`prompt`), e todas as outras linhas são o que os programas imprimiram (`output`).
+O motor inclui um tokenizador leve para `js` e `ts` (`javascript`, `jsx`, `typescript`, `tsx`), `json`, `python`, `bash` (`sh`, `zsh`, `shell`), `console` (sessões de terminal), `css`, `html` e `xml` (`svg`), `markdown` e `sql`; outras linguagens (ou blocos sem linguagem declarada) saem na cor padrão `color`. O tokenizador analisa o bloco inteiro de uma vez, mantendo intactos comentários e strings que se estendam por várias linhas. Em blocos `console`, qualquer linha iniciada por um prompt (`$ `, `% `, `# `, `> `, `>>> `, `PS …> `) é classificada como entrada do usuário (`prompt`), e as demais linhas como saída do programa (`output`).
 
 <table>
   <thead>
@@ -1051,22 +1066,22 @@ Um pequeno tokenizador integrado ao motor identifica os elementos de `js` e `ts`
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>keyword</code></td><td><code>#8b2c8f</code></td><td>Palavras reservadas: <code>const</code>, <code>def</code>, <code>if</code>, <code>SELECT</code>, o nome de uma tag HTML, uma regra @ do CSS.</td></tr>
-    <tr><td><code>string</code></td><td><code>#3d7a2a</code></td><td>Strings, template literals, valores de atributo.</td></tr>
-    <tr><td><code>number</code></td><td><code>#985f00</code></td><td>Números e constantes (<code>true</code>, <code>None</code>, <code>null</code>), cores, entidades.</td></tr>
+    <tr><td><code>keyword</code></td><td><code>#8b2c8f</code></td><td>Palavras reservadas: <code>const</code>, <code>def</code>, <code>if</code>, <code>SELECT</code>, nomes de tags HTML e regras <code>@</code> do CSS.</td></tr>
+    <tr><td><code>string</code></td><td><code>#3d7a2a</code></td><td>Strings, template literals e valores de atributos.</td></tr>
+    <tr><td><code>number</code></td><td><code>#985f00</code></td><td>Números, constantes literais (<code>true</code>, <code>None</code>, <code>null</code>), cores e entidades.</td></tr>
     <tr><td><code>comment</code></td><td><code>#7a7f87</code>, itálico</td><td>Comentários.</td></tr>
-    <tr><td><code>function</code></td><td><code>#2b5fb4</code></td><td>Um nome seguido de parêntese; os comandos embutidos do shell.</td></tr>
-    <tr><td><code>type</code></td><td><code>#99540a</code></td><td>Tipos e nomes de classe com maiúscula inicial, seletores CSS.</td></tr>
-    <tr><td><code>operator</code></td><td>a cor do código</td><td>Operadores, pipes e redirecionamentos do shell.</td></tr>
-    <tr><td><code>punctuation</code></td><td>a cor do código</td><td>Parênteses, colchetes e chaves, separadores.</td></tr>
-    <tr><td><code>variable</code></td><td><code>#b23b2e</code></td><td>Variáveis do shell, chaves JSON, propriedades CSS, atributos HTML, <code>self</code>.</td></tr>
-    <tr><td><code>meta</code></td><td><code>#985f00</code></td><td>Decoradores, opções de linha de comando (<code>-l</code>, <code>--all</code>), um doctype.</td></tr>
-    <tr><td><code>prompt</code></td><td>a cor do código, em negrito</td><td>A linha digitada de uma sessão de terminal.</td></tr>
-    <tr><td><code>output</code></td><td><code>#5c6168</code></td><td>O que os programas imprimiram.</td></tr>
+    <tr><td><code>function</code></td><td><code>#2b5fb4</code></td><td>Nomes seguidos de parênteses e comandos embutidos de shell.</td></tr>
+    <tr><td><code>type</code></td><td><code>#99540a</code></td><td>Tipos, nomes de classes com inicial maiúscula e seletores CSS.</td></tr>
+    <tr><td><code>operator</code></td><td>a cor do código</td><td>Operadores, pipes e redirecionamentos de shell.</td></tr>
+    <tr><td><code>punctuation</code></td><td>a cor do código</td><td>Parênteses, colchetes, chaves e separadores.</td></tr>
+    <tr><td><code>variable</code></td><td><code>#b23b2e</code></td><td>Variáveis de shell, chaves JSON, propriedades CSS, atributos HTML e <code>self</code>.</td></tr>
+    <tr><td><code>meta</code></td><td><code>#985f00</code></td><td>Decoradores, flags de linha de comando (<code>-l</code>, <code>--all</code>) e declarações doctype.</td></tr>
+    <tr><td><code>prompt</code></td><td>a cor do código, em negrito</td><td>Linha digitada em uma sessão de terminal.</td></tr>
+    <tr><td><code>output</code></td><td><code>#5c6168</code></td><td>Saída impressa pelos programas.</td></tr>
   </tbody>
 </table>
 
-Um aplicativo hospedeiro conecta o próprio realçador (Shiki, Prism, highlight.js) com `registerCodeHighlighter`. As configurações são dados serializáveis; por isso, a função é registrada no motor, não escrita em `codeStyle`:
+Se o seu aplicativo já usa um realçador completo (como Shiki, Prism ou highlight.js), conecte-o com `registerCodeHighlighter`. Como a configuração do livro precisa permanecer serializável, a função é registrada diretamente no motor, fora de `codeStyle`:
 
 ```ts
 import { registerCodeHighlighter } from 'postext';
@@ -1078,11 +1093,11 @@ registerCodeHighlighter('rust', (code) => code.split('\n').map((line) => [
 registerCodeHighlighter('*', null); // remove o registrado para todas as linguagens
 ```
 
-Um realçador registrado para uma linguagem tem precedência sobre um registrado para `'*'`, que tem precedência sobre o tokenizador integrado. Um trecho indica um tipo de elemento em `token` (colorido por `tokens`) ou uma `color` própria (um hex CSS). Um realçador que devolve `undefined`, lança um erro ou devolve linhas que, unidas, não formam as da listagem é ignorado. A diagramação consulta o registro ao compor uma listagem: registre antes de construir o documento e, num Web Worker (o Sandbox diagrama num), registre dentro do worker.
+Um realçador registrado para uma linguagem específica tem prioridade sobre um coringa `'*'`, que por sua vez prevalece sobre o tokenizador embutido. Cada trecho pode informar uma categoria em `token` (estilizada por `tokens`) ou uma `color` direta em hex CSS. Se a função retornar `undefined`, lançar exceção ou produzir texto que não recomponha exatamente as linhas originais, o motor a ignora e recorre ao padrão. A diagramação consulta esse registro no momento da composição: registre antes de montar o documento — e, se rodar em um Web Worker (como faz o Sandbox), registre dentro do próprio worker.
 
 ### Código em linha
 
-`codeStyle.inline` compõe o texto entre acentos graves numa fonte de código, dentro de uma caixa como a de um chip. Uma linha pode quebrar o código num espaço ou depois de um hífen entre uma letra ou um algarismo e uma letra: a caixa é cortada em duas e nada é acrescentado. Os espaços do código mantêm a largura da fonte de código, e a justificação da linha não os estica. Sem definir, o código em linha mantém a fonte do texto.
+`codeStyle.inline` formata trechos entre crases com fonte monoespaçada, dentro de uma caixinha semelhante a um chip. O trecho pode quebrar de linha em espaços ou após um hífen entre letra/algarismo e letra — nesses casos, a caixa é repartida ao meio sem adicionar hífens extras. Os espaços internos preservam a largura da fonte de código e não são esticados pela justificação da linha. Se omitido, o código em linha continua usando a fonte do texto corrido.
 
 <table>
   <thead>
@@ -1094,28 +1109,30 @@ Um realçador registrado para uma linguagem tem precedência sobre um registrado
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td><code>codeStyle.fontFamily</code></td><td>A fonte.</td></tr>
-    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>0.9em</code></td><td><code>em</code> é o tamanho do texto em volta.</td></tr>
-    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>a do texto</td><td></td></tr>
-    <tr><td><code>bold</code> / <code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Somam-se às marcas do próprio texto (o código dentro de negrito sai em negrito).</td></tr>
-    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>nenhum</td><td>Um preenchimento atrás do trecho.</td></tr>
-    <tr><td><code>borderColor</code> / <code>borderWidth</code></td><td><code>ColorValue</code> / <code>Dimension</code></td><td>nenhum / <code>0.5pt</code></td><td>Um contorno.</td></tr>
-    <tr><td><code>borderRadius</code></td><td><code>Dimension</code></td><td><code>0.2em</code></td><td><code>em</code> é o tamanho do trecho.</td></tr>
-    <tr><td><code>paddingX</code> / <code>paddingY</code></td><td><code>Dimension</code></td><td><code>0.2em</code> com preenchimento ou contorno, senão <code>0</code> / <code>0.1em</code></td><td>Espaço dentro do preenchimento; o espaçamento vertical é pintado fora da caixa da linha.</td></tr>
-    <tr><td><code>otherScripts</code></td><td><code>'text' | 'code'</code></td><td><code>'text'</code></td><td>A fonte dos caracteres árabes, hebraicos e CJK do código: a do texto (<code>'text'</code>), porque poucas fontes de código os têm, ou a de código (<code>'code'</code>), se os tiver.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td><code>codeStyle.fontFamily</code></td><td>Família tipográfica.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>0.9em</code></td><td>Tamanho da fonte (<code>em</code> relativo ao texto ao redor).</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>a do texto</td><td>Cor do texto.</td></tr>
+    <tr><td><code>bold</code> / <code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Somam-se à formatação do texto ao redor (código dentro de um trecho em negrito sai em negrito).</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>nenhum</td><td>Cor de fundo atrás do trecho.</td></tr>
+    <tr><td><code>borderColor</code> / <code>borderWidth</code></td><td><code>ColorValue</code> / <code>Dimension</code></td><td>nenhum / <code>0.5pt</code></td><td>Cor e espessura do contorno.</td></tr>
+    <tr><td><code>borderRadius</code></td><td><code>Dimension</code></td><td><code>0.2em</code></td><td>Raio dos cantos (<code>em</code> relativo ao tamanho do trecho).</td></tr>
+    <tr><td><code>paddingX</code> / <code>paddingY</code></td><td><code>Dimension</code></td><td><code>0.2em</code> com fundo ou contorno, senão <code>0</code> / <code>0.1em</code></td><td>Folga interna; o espaçamento vertical é pintado fora da altura da linha.</td></tr>
+    <tr><td><code>otherScripts</code></td><td><code>'text' | 'code'</code></td><td><code>'text'</code></td><td>Define qual fonte desenha caracteres árabes, hebraicos e CJK dentro do código: a do texto (<code>'text'</code>), já que poucas fontes monoespaçadas os incluem, ou a de código (<code>'code'</code>), caso ela possua esses glifos.</td></tr>
   </tbody>
 </table>
 
 ### Como uma listagem é composta
 
-- **Uma linha para cada linha de origem.** As linhas são construídas a partir dos avanços da própria fonte de código, não pelo algoritmo de quebra de parágrafos: os espaços mantêm a largura, uma sequência deles é mantida, e os espaços iniciais recuam. Uma listagem num livro da direita para a esquerda é lida da esquerda para a direita, com as linhas compostas a partir do lado oposto da caixa, como uma citação da esquerda para a direita, e os números na margem à esquerda delas. Num livro vertical, uma listagem segue o fluxo vertical (o texto latino dela girado de lado, como o texto vertical o compõe) e não leva números de linha.
-- **Divisão.** Uma listagem mais alta que o espaço restante se divide entre linhas através de colunas e páginas, cada parte emoldurada como uma caixa própria, sem nunca deixar menos de `splitMinLines` linhas de um lado; o resto de uma linha partida fica com ela quando outro corte é possível.
-- **Saídas.** O canvas, o visualizador HTML e o PDF pintam as linhas e a caixa como foram diagramadas. O visualizador HTML mantém os espaços (`white-space: pre`), de modo que uma seleção copia a listagem com o recuo e uma quebra de linha depois de cada linha de origem, sem números nem marcas de continuação. Um PDF marcado compõe cada listagem como um parágrafo que contém um elemento `Code`, com glifos de espaço reais, e os números e as marcas de continuação como artefatos. O EPUB refluível escreve `<pre><code class="language-…">` com as cores dos elementos e uma folha de estilos derivada de `codeStyle`; o EPUB de layout fixo é o impresso.
-- **Fontes.** O Sandbox e `configFontFamilies` carregam a fonte de código quando o texto tem um bloco de código (ou a configuração tem uma seção `codeStyle`), nos pesos regular e negrito, em redondo e itálico; o PDF incorpora as fontes que as linhas usam.
+- **Uma linha de saída para cada linha do original.** As linhas são montadas a partir dos avanços da própria fonte monoespaçada, sem passar pelo algoritmo de quebra de parágrafos: todos os espaços mantêm largura fixa, espaços consecutivos são preservados e a indentação inicial é respeitada. Em livros da direita para a esquerda, o código continua sendo lido da esquerda para a direita (ancorado na borda oposta da caixa, como uma citação LTR), com a numeração à esquerda das linhas. Em livros verticais, a listagem acompanha o fluxo vertical (com o texto latino rotacionado de lado, como no restante da página) e não exibe números de linha.
+- **Divisão entre páginas.** Listagens mais altas que o espaço restante da coluna se dividem entre linhas através de colunas e páginas, emoldurando cada parte como uma caixa própria e respeitando o mínimo de `splitMinLines` linhas por parte. Quando há outro corte possível, uma linha quebrada permanece junto da sua continuação.
+- **Saídas.** Canvas, visualizador HTML e PDF pintam linhas e caixas exatamente como foram diagramadas. O visualizador HTML preserva os espaços (`white-space: pre`), permitindo copiar o bloco com indentação e quebras de linha intactas — sem incluir números de linha nem marcadores de continuação. Em PDFs etiquetados, cada listagem vira um parágrafo com elemento `Code` e glifos de espaço reais, marcando numeração e símbolos de continuação como artefatos. O EPUB refluível gera `<pre><code class="language-…">` com cores de sintaxe e folha de estilos derivada de `codeStyle`; já o EPUB de layout fixo reproduz a edição impressa.
+- **Fontes.** O Sandbox e `configFontFamilies` carregam automaticamente a fonte de código nos pesos regular e negrito (redondo e itálico) sempre que houver um bloco de código no texto ou uma seção `codeStyle` na configuração; o PDF incorpora apenas as fontes efetivamente usadas nas linhas.
 
 ## Partes
 
-A propriedade `parts` configura as páginas divisórias de parte que um documento abre com um contêiner `:::part{number="…" title="…"}`: a página “Parte I — Fundamentos” que agrupa uma sequência de capítulos. Uma parte sempre ocupa uma página própria: o contêiner quebra para uma página nova da paridade configurada, transforma-a em uma página de coluna única cuja área do corpo vem de `parts.margins`, aplica o design de abertura sobre a página inteira e quebra de novo depois do delimitador de fechamento, para que o capítulo seguinte (com o próprio `breakBefore.parity`) comece limpo. Com as configurações padrão de H1, isso dá a clássica página de parte em página ímpar, o verso em branco e o capítulo na página ímpar seguinte.
+A propriedade `parts` configura as páginas divisórias que você abre no documento com o contêiner `:::part{number="…" title="…"}` — por exemplo, uma página “Parte I — Fundamentos” para agrupar uma sequência de capítulos.
+
+Uma parte sempre ocupa uma página exclusiva: o contêiner salta para uma nova página na paridade configurada, aplica um layout de coluna única com área de texto definida por `parts.margins`, desenha o projeto visual da abertura sobre toda a página e faz uma nova quebra após o delimitador de fechamento para que o capítulo seguinte comece limpo (respeitando seu próprio `breakBefore.parity`). Com os padrões de H1, você obtém a composição editorial clássica: página de parte em página ímpar, verso em branco e capítulo abrindo na página ímpar seguinte.
 
 ```ts
 const config: PostextConfig = {
@@ -1166,94 +1183,96 @@ const config: PostextConfig = {
       <td><code>page</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se um <code>:::part</code> abre uma página divisória. Com <code>false</code>, nenhuma página é aberta e o corpo do delimitador não é composto: o número, o título e a paleta da parte valem a partir do conteúdo seguinte, sem quebra própria. Uso típico: <code>htmlViewer.overrides.parts.page: false</code>, uma edição para tela sem divisórias de seção.</td>
+      <td>Define se <code>:::part</code> cria uma página divisória. Com <code>false</code>, nenhuma página é aberta e o conteúdo interno do bloco não é composto: número, título e paleta da parte passam a valer a partir do conteúdo seguinte, sem quebra própria. Muito útil em <code>htmlViewer.overrides.parts.page: false</code> para edições digitais sem folhas divisórias.</td>
     </tr>
     <tr>
       <td><code>breakBefore.parity</code></td>
       <td><code>HeadingBreakParity</code></td>
       <td><code>'odd'</code></td>
-      <td>Paridade da página em que a parte começa. Mesmos valores e mesmas regras de posse das páginas em branco que o <a href="/pt/docs/configuration-headings#quebra-antes">breakBefore</a> dos títulos: uma página em branco inserida para alcançar a paridade pertence à parte (o <code>{'{partTitle}'}</code> dela já resolve para a nova parte); o separador obrigatório de <code>'always-*'</code> pertence ao conteúdo anterior.</td>
+      <td>Paridade da página em que a parte abre. Segue os mesmos valores e regras de posse das páginas em branco de <a href="/pt/docs/configuration-headings#quebra-antes">breakBefore</a> dos títulos: uma página em branco inserida para alcançar a paridade pertence à parte (seu <code>{'{partTitle}'}</code> já resolve para a nova parte), enquanto a página separadora forçada por <code>'always-*'</code> pertence ao conteúdo anterior.</td>
     </tr>
     <tr>
       <td><code>breakAfter.enabled</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Leva o conteúdo depois do delimitador de fechamento para uma página nova. Com <code>false</code>, ele continua na coluna única da página da parte.</td>
+      <td>Empurra o conteúdo após o delimitador de fechamento para uma página nova. Com <code>false</code>, ele continua na coluna única da própria página da parte.</td>
     </tr>
     <tr>
       <td><code>breakAfter.parity</code></td>
       <td><code>HeadingBreakParity</code></td>
       <td><code>'any'</code></td>
-      <td>Paridade dessa página nova. Deixe em <code>'any'</code> e deixe que o próprio <code>breakBefore.parity</code> do capítulo seguinte decida se vem um verso em branco. A quebra é aplicada quando o bloco seguinte é colocado, de modo que uma parte que fecha o documento não deixa uma página vazia no fim.</td>
+      <td>Paridade dessa página seguinte. Mantenha <code>'any'</code> para deixar que o <code>breakBefore.parity</code> do próximo capítulo decida se haverá verso em branco. A quebra só ocorre quando há um bloco depois, evitando páginas vazias no fim do livro caso uma parte encerre o documento.</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
       <td>margens da página</td>
-      <td>Área do corpo da página da parte: a coluna única em que fluem os blocos dentro do delimitador. Cada lado herda a margem da página quando não definido; <code>mirror</code> troca interna/externa nas páginas pares, exatamente como as margens da página.</td>
+      <td>Área útil da página da parte — a coluna única onde fluem os blocos internos do contêiner. Cada lado omitido herda a margem correspondente da página; <code>mirror</code> espelha interna/externa em páginas pares normalmente.</td>
     </tr>
     <tr>
       <td><code>design</code></td>
       <td><code>DesignSlot</code></td>
       <td>vazio</td>
-      <td>Design da abertura. O contêiner dele é a <strong>caixa de refile</strong> da página, de modo que as âncoras de contêiner e as âncoras <code>'page'</code> coincidem e <code>'bleed'</code> vai até a sangria quando as marcas de corte estão ativadas. É puramente decorativo: nunca reserva espaço no corpo; aumente <code>margins.top</code> para manter o corpo livre dele. Quando vazio, um texto padrão <code>{'{number} {titleText}'}</code> na tipografia do H1 é gerado no canto superior esquerdo da área do corpo, com o <code>numberSeparator</code> do H1 entre o número e o título.</td>
+      <td>Projeto gráfico da abertura. Seu contêiner é a <strong>caixa de refile</strong> da página: âncoras de contêiner e <code>'page'</code> coincidem, e <code>'bleed'</code> alcança a sangria quando as marcas de corte estão ativas. Como o design é decorativo e não reserva espaço no corpo, aumente <code>margins.top</code> para que o texto não o sobreponha. Se deixado vazio, o motor gera um título padrão <code>{'{number} {titleText}'}</code> na tipografia de H1 no canto superior esquerdo da mancha, usando o <code>numberSeparator</code> de H1.</td>
     </tr>
     <tr>
       <td><code>versoDesign</code></td>
       <td><code>DesignSlot</code></td>
       <td>vazio</td>
-      <td>Design do verso em branco que vem depois de uma página de parte (o verso da folha divisória): mesmo contêiner e mesmos marcadores de substituição que <code>design</code>. Deixe vazio para um verso liso. Só é pintado quando a página depois da página da parte fica em branco, o que exige uma quebra com paridade: veja <a href="#o-design-do-verso">O design do verso</a> abaixo.</td>
+      <td>Projeto gráfico aplicado ao verso em branco da folha divisória, usando o mesmo contêiner e marcadores de substituição de <code>design</code>. Deixe vazio para um verso liso. Só é pintado quando a página seguinte fica vazia, o que exige quebra com paridade (veja <a href="#o-design-do-verso">O design do verso</a>).</td>
     </tr>
     <tr>
       <td><code>bodyStyle.fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>color</code>, <code>textAlign</code></td>
       <td>como em <code>bodyText</code></td>
       <td>herdam <code>bodyText</code></td>
-      <td>Tipografia dos parágrafos, citações e itens de lista dentro do delimitador. Os pesos, as cores de ênfase e a hifenização vêm do texto do corpo.</td>
+      <td>Tipografia de parágrafos, citações e listas dentro do contêiner. Pesos, cores de ênfase e hifenização continuam vindo do texto do corpo.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.bulletColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>unorderedLists.color</code></td>
-      <td>Cor dos marcadores das listas não numeradas dentro da parte.</td>
+      <td>Cor dos marcadores de listas não ordenadas dentro da parte.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.numberColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>orderedLists.color</code></td>
-      <td>Cor dos números das listas numeradas dentro da parte. Os números são sempre compostos no peso negrito do corpo, para que uma lista de capítulos se leia como um sumário.</td>
+      <td>Cor dos números das listas ordenadas dentro da parte. A numeração é sempre composta no peso negrito do corpo para que um sumário de parte ganhe destaque de leitura.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.unorderedLists</code></td>
       <td><code>UnorderedListsConfig</code></td>
       <td>—</td>
-      <td>Substituições parciais aplicadas por cima do <code>unorderedLists</code> do documento dentro da parte, depois de <code>bulletColor</code>. Os valores gerais da lista se propagam para os níveis que os herdavam; as entradas de <code>levels</code> valem só para o nível correspondente.</td>
+      <td>Sobrescritas parciais aplicadas sobre o <code>unorderedLists</code> do documento dentro da parte (após <code>bulletColor</code>). Configurações gerais propagam aos níveis que as herdavam; entradas em <code>levels</code> afetam apenas o nível indicado.</td>
     </tr>
     <tr>
       <td><code>bodyStyle.orderedLists</code></td>
       <td><code>OrderedListsConfig</code></td>
       <td>—</td>
-      <td>Substituições parciais aplicadas por cima do <code>orderedLists</code> do documento dentro da parte, depois de <code>numberColor</code> e do peso negrito; por exemplo, um <code>separator</code> <code>'•'</code> com <code>separatorFontFamily</code> e <code>separatorColor</code> próprios para a lista de capítulos de uma abertura de parte.</td>
+      <td>Sobrescritas parciais aplicadas sobre o <code>orderedLists</code> do documento dentro da parte (após <code>numberColor</code> e o peso negrito) — por exemplo, um <code>separator</code> <code>'•'</code> com <code>separatorFontFamily</code> e <code>separatorColor</code> próprios para listar os capítulos da parte.</td>
     </tr>
   </tbody>
 </table>
 
 ### Marcadores do design de parte
 
-O slot de design resolve o conjunto de marcadores de título com os valores da própria parte: `{titleText}` é o `title` da linha de abertura; `{number}`, o `number` exatamente como foi escrito; `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}`, `{numberAlphaLower}` o reformatam (o número é lido como decimal, como algarismo romano ou como numerais chineses, com ou sem as palavras que o envolvem: `"IV"`, `"iv"`, `"4"`, `"４"`, `"四"`, `"卷四"` e `"第四卷"` dão todos `{numberDecimal}` = `4`) e resultam em `''` para qualquer outra coisa. Também estão disponíveis `{partTitle}` / `{partNumber}`, `{chapterTitle}` / `{chapterNumber}` (o capítulo anterior à parte), `{pageNumber}`, `{totalPages}`, `{bookTotalPages}` e os marcadores de metadados. `{attr.<key>}` lê os atributos do H1 do capítulo atual.
+O slot de design resolve o mesmo conjunto de marcadores de título usando os dados da parte: `{titleText}` traz o `title` da abertura e `{number}` traz o `number` literal. Já `{numberDecimal}`, `{numberRoman}`, `{numberRomanLower}`, `{numberAlpha}` e `{numberAlphaLower}` reformatam o valor sempre que ele puder ser lido como número decimal, romano ou numeral chinês (com ou sem palavras ao redor — `"IV"`, `"iv"`, `"4"`, `"４"`, `"四"`, `"卷四"` e `"第四卷"` produzem todos `{numberDecimal}` = `4`), retornando `''` nos demais casos.
+
+Também ficam disponíveis `{partTitle}`, `{partNumber}`, `{chapterTitle}`, `{chapterNumber}` (referente ao capítulo anterior à parte), `{pageNumber}`, `{totalPages}`, `{bookTotalPages}`, marcadores de metadados e `{attr.<key>}` (que lê atributos do H1 do capítulo atual).
 
 ### O design do verso
 
-`versoDesign` decora a página logo depois de uma página de parte quando essa página não tem conteúdo: o verso da folha divisória. A parte sozinha nunca deixa essa página em branco. `breakAfter.parity` tem `'any'` como padrão; por isso, o conteúdo depois da linha de fechamento começa na página seguinte, a menos que algo peça uma paridade:
+`versoDesign` decora a página imediatamente após a página de abertura da parte — o verso da folha divisória — sempre que essa página ficar sem conteúdo. Como o padrão de `breakAfter.parity` é `'any'`, o conteúdo seguinte normalmente ocupa esse verso, a menos que alguma regra force paridade:
 
-- **O título do capítulo seguinte.** O `breakBefore` padrão do H1 é `'always-odd'`, e `'odd'` faz o mesmo depois de uma página de parte em página ímpar: o capítulo passa para a próxima página ímpar e o verso fica em branco. O design do verso é pintado.
-- **`parts.breakAfter: { enabled: true, parity: 'odd' }`.** A própria parte pede a próxima página ímpar, faça o que fizer o título seguinte. Use quando os capítulos puderem abrir em qualquer lado (`breakBefore.parity: 'any'`, ou `breakBefore.enabled: false`).
+- **O título do próximo capítulo.** O `breakBefore` padrão de H1 é `'always-odd'`, e `'odd'` produz o mesmo efeito após uma abertura em página ímpar: o capítulo salta para a próxima página ímpar, deixando o verso em branco para receber `versoDesign`.
+- **`parts.breakAfter: { enabled: true, parity: 'odd' }`.** A própria parte exige que o conteúdo seguinte comece em página ímpar, independentemente da regra do título. Use esta opção se seus capítulos puderem abrir em qualquer página (`breakBefore.parity: 'any'` ou `breakBefore.enabled: false`).
 
-Sem nenhum dos dois, o capítulo abre no verso e nenhum design de verso é desenhado. Com `breakAfter.enabled: false`, o conteúdo continua na própria página de parte. O verso usa a paleta da parte; por isso, um `palette="band=#…"` na linha de abertura também muda a cor dele.
+Sem uma dessas condições, o capítulo abre direto no verso e nenhum design de verso é desenhado; já com `breakAfter.enabled: false`, o texto continua na própria página da parte. O verso compartilha a paleta da parte, então um `palette="band=#…"` na abertura também altera sua cor.
 
 ```ts
 parts: {
   breakBefore: { parity: 'odd' },
-  breakAfter: { enabled: true, parity: 'odd' },   // sempre um verso em branco para pintar
+  breakAfter: { enabled: true, parity: 'odd' },   // garante sempre um verso em branco para decorar
   versoDesign: {
     elements: [{
       kind: 'box', id: 'field',
@@ -1264,25 +1283,32 @@ parts: {
 }
 ```
 
-**Uma parte que fecha o capítulo.** Num livro diagramado capítulo a capítulo (o Sandbox, `buildBundle`), um contêiner `:::part` pode ser um capítulo inteiro, ou o fim de um. A página de parte é então a última página do capítulo, e o capítulo seguinte assume o que a parte ainda deve: aplica `breakAfter` antes do primeiro bloco e pinta `versoDesign` na primeira página dele quando essa página fica em branco. As páginas saem como sairiam com o livro inteiro num só documento. Depois da linha de fechamento só podem vir diretivas que não posicionam nada (`:::numbering`, `:::space`); qualquer outra coisa é conteúdo do capítulo, que então faz a quebra por conta própria. Um capítulo vazio logo depois da parte é uma página própria: essa página é o verso. Um aplicativo hospedeiro que diagrama os capítulos por conta própria obtém isso de `continuationAfter()`, que informa `afterPartPage: true` para um capítulo que termina com uma parte; repasse esse valor na `continuation` do capítulo seguinte.
+**Quando uma parte encerra um capítulo.** Em projetos compostos capítulo a capítulo (como o Sandbox ou `buildBundle`), um `:::part` pode constituir um capítulo inteiro ou aparecer no final dele. Nesse caso, a página da parte fecha o capítulo atual e o capítulo seguinte assume as pendências: aplica `breakAfter` antes de seu primeiro bloco e pinta `versoDesign` na sua primeira página caso ela fique em branco — produzindo exatamente a mesma paginação de um documento único.
+
+Após o `:::` de fechamento só podem aparecer diretivas sem posicionamento (`:::numbering`, `:::space`); qualquer outro conteúdo pertence ao capítulo e dispara a quebra por conta própria. Um capítulo completamente vazio logo após a parte gera uma página própria que funciona como o verso. Aplicações hospedeiras que compõem capítulos isoladamente recebem essa sinalização via `continuationAfter()`, que retorna `afterPartPage: true` quando um capítulo termina em parte — basta repassar esse valor em `continuation` ao próximo capítulo.
 
 ### O contêiner `:::part`
 
-Uma linha `:::part{number="…" title="…"}` abre a parte e um `:::` sozinho a fecha; os dois atributos são opcionais (o padrão é `''`). Os blocos entre eles (normalmente a lista de capítulos) correm na coluna única da página de parte com `bodyStyle`, a partir de `margins.top`; um corpo mais longo que a página continua em páginas comuns. A página é classificada como `role: 'part'` (`VDTPage.partInfo` traz o número e o título), de modo que os elementos de cabeçalho e rodapé podem visá-la ou pulá-la com `pages: 'part'` / `pages: 'body'`; o renderizador de PDF acrescenta a parte aos marcadores do PDF, acima dos capítulos dela. Um corpo vazio (`:::part{…}` seguido diretamente de `:::`) é o caso comum e ainda assim produz a página; duas partes seguidas nunca dividem uma página. Um `:::part` aninhado em outra parte é incorporado à parte externa.
+Uma linha `:::part{number="…" title="…"}` abre a parte e um `:::` isolado a fecha; ambos os atributos são opcionais (padrão `''`). Os blocos internos — geralmente a lista de capítulos da parte — correm em coluna única com `bodyStyle`, a partir de `margins.top`, estendendo-se para páginas comuns se ultrapassarem uma página. A página divisória recebe `role: 'part'` (com número e título em `VDTPage.partInfo`), permitindo que cabeçalhos e rodapés a incluam ou excluam com `pages: 'part'` ou `pages: 'body'`. Na exportação em PDF, a parte entra nos marcadores (bookmarks) acima dos seus capítulos. Um bloco vazio (`:::part{…}` seguido logo por `:::`) é o uso mais comum e gera normalmente a folha divisória; duas partes seguidas nunca dividem a mesma página, e um `:::part` aninhado dentro de outro é incorporado à parte externa.
 
-Mais dois atributos agem sobre os capítulos da parte. `style="<id>"` compõe esses capítulos em um dos estilos de capítulo do livro (veja *Uma parte em um estilo de capítulo*, mais abaixo). `page=false` (também `no`, `0` ou `off`) não imprime a página de parte desta parte, como `parts.page: false` faz com todas: o corpo do contêiner não é composto, e o número, o título, a paleta e o estilo da parte valem a partir do conteúdo seguinte, sem quebra própria. Serve para uma parte que segue sem página divisória, como as páginas finais de um livro cujas outras partes têm uma. O atributo só pode tirar a página: quando `parts.page` é `false`, nenhuma linha `:::part` abre uma.
+Outros dois atributos atuam sobre os capítulos seguintes:
 
-Um terceiro atributo, `palette="<id>=<hex>[, <id>=<hex>…]"`, dá à parte cores próprias: na página de parte e em todas as páginas que vêm depois dela, até a parte seguinte, cada cor de design (cabeçalho, rodapé, faixa de abertura, designs de parte e de verso) vinculada a um desses ids de paleta usa o valor da parte em vez do valor da paleta do documento. É assim que as seções de um livro mudam a cor da aba do canto, do ponto do cabeço e da faixa de abertura de capítulo sem um segundo design: `:::part{number="II" title="…" palette="band=#f6c297"}`. O fluxo de texto acompanha: nessas mesmas páginas, toda cor do fluxo igual ao valor base de uma entrada de paleta substituída — títulos, cores de negrito, itálico e referências, marcadores e números de lista, rótulos e barras de legenda, texto, fios e preenchimentos de tabela (cabeçalho, corpo, linhas alternadas e o preenchimento próprio de uma célula), boxes (fundo, borda, faixa, título) e chips (preenchimento, contorno e texto) — usa o valor da parte; assim, um `headings.levels[1].color` vinculado a `band` compõe os títulos de cada seção na cor dela. As amostras de cor no texto mantêm a cor escrita nelas. Os pares são separados por vírgulas, ponto e vírgula ou espaços, `=` ou `:` une id e cor, e o `#` é opcional. Uma parte continua valendo depois da linha de fechamento: `{partTitle}`, `{partNumber}` e a paleta acompanham o fluxo nos capítulos seguintes e (por meio de `continuation.part`, que `continuationAfter()` informa) nos capítulos diagramados separadamente, de modo que o segundo capítulo de uma seção mostra a seção nos cabeços exatamente como o primeiro.
+- **`style="<id>"`**: compõe os capítulos da parte usando um dos estilos de capítulo do livro (veja *Uma parte em um estilo de capítulo*, abaixo).
+- **`page=false`** (aceita também `no`, `0` ou `off`): suprime a página divisória apenas desta parte, como `parts.page: false` faz globalmente. O conteúdo interno do contêiner não é composto, mas número, título, paleta e estilo da parte passam a valer a partir do bloco seguinte, sem quebra de página. Útil para seções finais sem folha de abertura em um livro onde as demais partes têm página divisória. Este atributo só pode desativar a página: se `parts.page` for `false`, nenhuma diretiva `:::part` gera página.
 
-Duas entradas da paleta podem ter o mesmo valor base e ainda assim receber valores diferentes numa parte, quando a parte substitui uma e não a outra ou dá a elas cores diferentes. O valor sozinho não diz de qual entrada veio uma cor do fluxo; por isso, cada cor do fluxo é comparada com as configurações de onde ela pode vir e usa o valor a que essas configurações estão vinculadas. Distinguem-se:
+O terceiro atributo, **`palette="<id>=<hex>[, <id>=<hex>…]"`**, atribui cores próprias à parte. Da página da parte em diante (até a parte seguinte), toda cor de design (cabeçalho, rodapé, faixa de abertura, design de parte e de verso) vinculada a um desses ids usa a cor da parte em vez da paleta do documento. É assim que cada seção do livro troca a cor da aba lateral, do filete ou da faixa de capítulo sem precisar duplicar o design: `:::part{number="II" title="…" palette="band=#f6c297"}`.
 
-- as cores do texto de um bloco: a cor do texto, as cores de negrito, itálico e referências, o marcador de lista (um marcador ou um número) e o separador depois de um número. Com `bodyText.color` vinculado a `ink` e `bodyText.boldColor` vinculado a `accent`, ambos `#1a1a1a`, uma parte com `palette="accent=#b8413d"` muda a cor dos trechos em negrito e deixa o texto como está; se for `unorderedLists.color` o vinculado a `accent`, muda a cor dos marcadores e deixa o texto dos itens;
-- cada nível de título, e cada estilo de título que define uma cor;
-- o texto de uma linha do sumário, o número dela, o número de página e o subtítulo;
-- em cada estilo de boxe, os preenchimentos (fundo, faixa, aba do rótulo), a borda, os fios (do marcador e do rótulo) e o texto (título, ícone, glifo do marcador, rótulo);
-- cada cor de cada estilo de tabela, de chip e de legenda. Um estilo de tabela nomeado é distinto de `tableStyle`, e o estilo de legenda de um tipo de recurso é distinto de `captionStyle`. O preenchimento próprio de uma célula segue o próprio vínculo.
+O fluxo do texto acompanha a troca: nessas mesmas páginas, toda cor igual ao valor base de uma entrada substituída — títulos, cores de negrito, itálico e referências, marcadores e números de lista, rótulos e barras de legenda, textos, fios e preenchimentos de tabela (cabeçalho, corpo, linhas zebradas e preenchimento individual de células), boxes (fundo, borda, faixa, título) e chips (fundo, contorno e texto) — passa a usar a cor da parte. Assim, um `headings.levels[1].color` ligado a `band` pinta automaticamente os títulos na cor de cada seção, enquanto amostras de cor explícitas no texto preservam seu valor original. Os pares podem ser separados por vírgula, ponto e vírgula ou espaço, ligando id e cor por `=` ou `:` (com `#` opcional). A parte segue ativa após o fechamento do bloco: `{partTitle}`, `{partNumber}` e a paleta continuam válidos nos capítulos seguintes e, em composições por capítulo, são propagados via `continuation.part` retornado por `continuationAfter()`.
 
-Ainda resta um caso decidido pelo valor: configurações em lugares diferentes que definem a mesma cor de um bloco. `bodyText.color`, `bodyText.blockquote.color`, o `color` de um estilo de parágrafo e o `body.color` de um estilo de boxe definem todos a cor do texto de um bloco, por exemplo. Quando duas delas se vinculam a entradas com o mesmo valor base e a parte as separa, a cor usa a substituição (a última escrita, quando as duas são substituídas). Dê a essas entradas valores base próprios.
+**Desambiguando entradas de paleta com o mesmo valor base.** Duas entradas da paleta podem compartilhar a mesma cor inicial e ainda assim receber cores diferentes dentro de uma parte, caso a parte substitua apenas uma delas ou dê valores distintos a cada uma. Como a cor isolada não revela de qual entrada veio, o motor compara cada cor do fluxo com as configurações de origem para aplicar o vínculo correto, distinguindo:
+
+- as cores do texto de um bloco: cor principal, negrito, itálico, referências, marcador ou número de lista e separador pós-número. Se `bodyText.color` estiver ligado a `ink` e `bodyText.boldColor` a `accent` (ambos `#1a1a1a`), uma parte com `palette="accent=#b8413d"` altera apenas os negritos; se `unorderedLists.color` estiver ligado a `accent`, altera apenas os marcadores;
+- cada nível de título e cada estilo de título com cor própria;
+- texto, número, número de página e subtítulo das linhas do sumário;
+- em cada estilo de boxe: preenchimentos (fundo, faixa, aba do rótulo), borda, fios (marcador e rótulo) e textos (título, ícone, glifo e rótulo);
+- cada cor de cada estilo de tabela, chip e legenda (um estilo de tabela nomeado é distinto de `tableStyle`, e a legenda de um tipo de recurso é distinta de `captionStyle`; o preenchimento próprio de uma célula segue seu vínculo direto).
+
+Resta apenas um caso decidido pelo valor: configurações diferentes que definem o mesmo papel de cor de bloco — por exemplo, `bodyText.color`, `bodyText.blockquote.color`, o `color` de um estilo de parágrafo e o `body.color` de um estilo de boxe. Se duas delas apontarem para entradas com o mesmo valor base e a parte as separar, prevalece a substituição (ou a última declarada, se ambas forem substituídas). Para evitar ambiguidade, dê valores base distintos a essas entradas.
 
 ```ts
 const resolved = resolvePartsConfig(config.parts, resolvedPage, resolvedBodyText, resolvedUnorderedLists, resolvedOrderedLists);
@@ -1295,7 +1321,12 @@ const minimal = stripPartsDefaults(config.parts);
 
 ## Estilos de título
 
-A propriedade `headingStyles` declara estilos nomeados que um documento aplica a um título com `# Title {style="<id>"}`. Um estilo faz duas coisas. Substitui a tipografia, o design e a numeração do nível do título (qualquer campo de uma entrada de nível exceto `level`: fonte, corpo, cor, `breakBefore`, `span`, `advancedDesign`, `textTransform`, `hidden`, `numberingTemplate`…) e rege a **seção** que o título abre: as páginas dela, até o próximo título do mesmo nível ou de um nível superior (de qualquer nível com `sectionEnd: 'heading'`), usam os cabeços, a geometria de página, a tipografia do corpo e a paleta do estilo. É assim que os elementos pré-textuais de um livro (um prefácio numa única coluna larga, com fólios em algarismos romanos e faixas azuis) convivem com um manual em duas colunas e numeração decimal sem uma segunda configuração.
+A propriedade `headingStyles` declara estilos nomeados aplicáveis a qualquer título com `# Título {style="<id>"}`. Cada estilo atua em duas frentes:
+
+1. **Substitui a aparência e a numeração do nível**: você pode sobrescrever qualquer campo da entrada do nível (exceto `level`), como fonte, corpo, cor, `breakBefore`, `span`, `advancedDesign`, `textTransform`, `hidden`, `numberingTemplate` e afins.
+2. **Rege a seção aberta pelo título**: até o próximo título do mesmo nível ou superior (ou de qualquer nível, quando `sectionEnd: 'heading'`), todas as páginas herdam cabeços, margens, colunas, tipografia do corpo e paleta definidos pelo estilo.
+
+É assim que você compõe os elementos pré-textuais — por exemplo, um prefácio em coluna única larga, com fólios em algarismos romanos e faixas azuis — dentro de um manual técnico em duas colunas e numeração decimal, tudo na mesma configuração.
 
 ```ts
 const config: PostextConfig = {
@@ -1334,84 +1365,84 @@ const config: PostextConfig = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>Identificador referenciado por <code>{'{style="…"}'}</code> numa linha de título. Um id desconhecido deixa o título como está.</td>
+      <td>Identificador referenciado por <code>{'{style="…"}'}</code> na linha do título. Um id desconhecido mantém o título com a formatação padrão.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
       <td><code>string</code></td>
       <td><code>id</code></td>
-      <td>Nome legível (só na interface do editor).</td>
+      <td>Nome amigável exibido apenas na interface do editor.</td>
     </tr>
     <tr>
       <td><code>numbered</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se o título conta: avança o contador do nível (os números do <code>numberingTemplate</code>, o <code>{'{h1}'}</code> dos números de recursos), o ordinal de capítulo por trás de <code>{'{chapterNumber}'}</code> e o número impresso no sumário. <code>false</code> para um prefácio, uma lista de autores, um índice: o primeiro capítulo numerado depois deles continua sendo o capítulo 1, e <code>{'{chapterNumber}'}</code> fica vazio nas páginas deles.</td>
+      <td>Define se o título entra na contagem: avança o contador do nível (usado por <code>numberingTemplate</code> e pelo <code>{'{h1}'}</code> de recursos), o ordinal de <code>{'{chapterNumber}'}</code> e o número exibido no sumário. Use <code>false</code> em prefácios, listas de autores ou índices — assim, o primeiro capítulo numerado depois deles continua sendo o capítulo 1, e <code>{'{chapterNumber}'}</code> fica vazio nessas páginas.</td>
     </tr>
     <tr>
       <td><code>toc</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se <code>:::toc</code> lista o título. Um título substitui isso com <code>{'{toc="false"}'}</code> / <code>{'{toc="true"}'}</code>.</td>
+      <td>Define se <code>:::toc</code> inclui o título. Títulos individuais podem sobrescrever isso com <code>{'{toc="false"}'}</code> ou <code>{'{toc="true"}'}</code>.</td>
     </tr>
     <tr>
       <td><code>runningChapter</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Se um título de nível 1 deste estilo passa a ser o capítulo corrente: o capítulo que <code>{'{chapterTitle}'}</code>, <code>{'{chapterNumber}'}</code>, <code>{'{attr.<key>}'}</code> e as formas <code>…AtTop</code> deles indicam na página dele e nas seguintes. <code>false</code> para uma prancha, um mapa ou uma capa composta como H1 dentro de um capítulo: os cabeços passam por cima dele, inclusive na página dele, e continuam indicando o capítulo que ele interrompe; ele também não define nenhuma palavra-guia <code>h1</code>. O título continua contando quando <code>numbered</code> (o design dele lê o próprio <code>{'{chapterNumber}'}</code>) e continua listado por <code>:::toc</code> quando <code>toc</code>. Com <code>toc: false</code> também, não recebe marcador no PDF: a prancha de um capítulo na página antes da abertura deixa os marcadores para os capítulos. Títulos de outros níveis ignoram esta opção. Com o padrão, as páginas depois de uma prancha imprimem o título da prancha. Um prefácio ou um prólogo com <code>numbered: false</code> continua sendo um capítulo próprio e mantém o padrão. A opção muda apenas qual capítulo os marcadores indicam: o estilo continua abrindo uma seção própria, como todo estilo de título; por isso, até o próximo título de nível 1 as páginas usam os slots de cabeço, as margens, as colunas, o estilo do corpo e a paleta do estilo da prancha (os do documento quando o estilo não define nenhum), e não os de uma seção com estilo aberta pelo capítulo interrompido. Num livro diagramado capítulo a capítulo, os cabeços não passam de um arquivo de capítulo para o seguinte; por isso, uma prancha que abre um arquivo mostra os marcadores de capítulo vazios até o primeiro título de capítulo do arquivo.</td>
+      <td>Define se um título de nível 1 deste estilo se torna o capítulo corrente referenciado por <code>{'{chapterTitle}'}</code>, <code>{'{chapterNumber}'}</code>, <code>{'{attr.<key>}'}</code> e suas variantes <code>…AtTop</code> nesta página e nas seguintes. Use <code>false</code> para pranchas, mapas ou aberturas inseridas como H1 dentro de um capítulo: os cabeços ignoram esse título (inclusive na própria página) e seguem exibindo o capítulo interrompido, sem definir palavra-guia <code>h1</code>. Se <code>numbered</code> estiver ativo, a contagem continua avançando (e o design próprio lê seu <code>{'{chapterNumber}'}</code>); se <code>toc</code> estiver ativo, ele continua no sumário (desative <code>toc: false</code> se também quiser omiti-lo dos marcadores do PDF). Títulos de outros níveis ignoram esta opção. Note que apenas os marcadores de capítulo mudam — o estilo ainda abre uma seção própria para cabeços, margens, colunas, <code>bodyStyle</code> e paleta até o próximo H1 (e, em livros diagramados capítulo a capítulo, uma prancha abrindo um arquivo de capítulo deixa os marcadores de capítulo vazios até o primeiro título de capítulo real).</td>
     </tr>
     <tr>
       <td><code>sectionEnd</code></td>
       <td><code>'level' | 'heading'</code></td>
       <td><code>'level'</code></td>
-      <td>Onde termina a seção que o estilo abre. <code>'level'</code>: no próximo título do mesmo nível ou de um nível superior. <code>'heading'</code>: no próximo título de qualquer nível. Uma capa ou uma folha de rosto composta como o único título de nível 1 do livro, com os capítulos no nível 2, usa <code>'heading'</code>: os seus cabeços (muitas vezes vazios), margens, colunas, estilo do corpo e paleta param no primeiro capítulo em vez de cobrir o livro inteiro. O design, a numeração e o capítulo corrente do próprio título não mudam. Veja o exemplo abaixo desta tabela. Desde o postext 1.45.</td>
+      <td>Onde termina a seção aberta pelo estilo. Com <code>'level'</code>, encerra no próximo título do mesmo nível ou superior. Com <code>'heading'</code>, encerra no próximo título de qualquer nível — indispensável quando uma capa ou folha de rosto é o único título de nível 1 do livro e os capítulos estão no nível 2, evitando que cabeços vazios e margens especiais cubram a obra inteira. Design, numeração e capítulo corrente do próprio título não mudam (veja o exemplo abaixo). Desde o postext 1.45.</td>
     </tr>
     <tr>
       <td>campos do nível</td>
       <td>como em <code>headings.levels[]</code></td>
       <td>os valores do nível</td>
-      <td><code>fontFamily</code>, <code>figureStyle</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>marginTop</code>, <code>marginBottom</code>, <code>snapToGrid</code>, <code>regainGrid</code>, <code>snapTopToGrid</code>, <code>numberSeparator</code>, <code>numberPosition</code>, <code>breakBefore</code>, <code>span</code>, <code>spanBreak</code>, <code>advancedDesign</code>, <code>textTransform</code>, <code>letterSpacing</code>, <code>lineSpan</code>, <code>indent</code>, <code>firstLineIndent</code>, <code>jidori</code>, <code>dropCap</code>, <code>hidden</code>: cada um que for definido substitui o valor do nível do título para os títulos deste estilo (<code>dropCap: false</code> tira a capitular do nível). <code>breakBefore</code> é mesclado campo a campo sobre o do nível: um estilo que só define <code>parity</code> mantém o <code>enabled</code> do nível, e um que só define <code>enabled: true</code> mantém a paridade do nível (até o postext 1.4, o campo ausente vinha do padrão sem quebra). Um <code>figureStyle</code> definido aqui vale para a família do nível em que o estilo é usado (veja [Estilos de algarismos](/pt/docs/configuration-fonts-colors-viewers#estilos-de-algarismos)).</td>
+      <td><code>fontFamily</code>, <code>figureStyle</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>marginTop</code>, <code>marginBottom</code>, <code>snapToGrid</code>, <code>regainGrid</code>, <code>snapTopToGrid</code>, <code>numberSeparator</code>, <code>numberPosition</code>, <code>breakBefore</code>, <code>span</code>, <code>spanBreak</code>, <code>advancedDesign</code>, <code>textTransform</code>, <code>letterSpacing</code>, <code>lineSpan</code>, <code>indent</code>, <code>firstLineIndent</code>, <code>jidori</code>, <code>dropCap</code>, <code>hidden</code>: qualquer campo definido substitui o valor do nível (<code>dropCap: false</code> remove a capitular do nível). <code>breakBefore</code> é mesclado campo a campo sobre o nível: definir só <code>parity</code> preserva <code>enabled</code> do nível, e definir só <code>enabled: true</code> preserva a paridade (até o postext 1.4, campos ausentes vinham do padrão sem quebra). Um <code>figureStyle</code> aqui definido aplica-se à família do nível em uso (veja [Estilos de algarismos](/pt/docs/configuration-fonts-colors-viewers#estilos-de-algarismos)).</td>
     </tr>
     <tr>
       <td><code>numberingTemplate</code></td>
       <td><code>string</code></td>
       <td>o do nível</td>
-      <td>Modelo com que os títulos do estilo são numerados, no lugar do modelo do nível (os mesmos tokens de <a href="/pt/docs/configuration-headings#valores-por-nível"><code>levels[].numberingTemplate</code></a>). O contador continua sendo o do nível: um estilo de apêndice com <code>'Appendix {'{1:A}'}'</code> depois de cinco capítulos imprimiria <em>Appendix F</em>; por isso, reinicie a contagem com <code>{'{startAt=1}'}</code> no primeiro apêndice. <code>''</code> não imprime número, mas o título continua contando: nem mesmo o ordinal de capítulo que o sumário e <code>{'{chapterNumber}'}</code> mostram para um título de nível 1 sem modelo. O número aparece no fluxo, no <code>{'{number}'}</code> do design do estilo, no sumário e em <code>{'{chapterNumber}'}</code>.</td>
+      <td>Modelo de numeração no lugar do modelo do nível (aceita os mesmos tokens de <a href="/pt/docs/configuration-headings#valores-por-nível"><code>levels[].numberingTemplate</code></a>). Como o contador compartilhado continua sendo o do nível, um estilo de apêndice com <code>'Appendix {'{1:A}'}'</code> após cinco capítulos imprimiria <em>Appendix F</em> — reinicie a contagem com <code>{'{startAt=1}'}</code> no primeiro apêndice. Usar <code>''</code> suprime qualquer número impresso (inclusive no sumário e em <code>{'{chapterNumber}'}</code> para H1), embora o título continue avançando o contador.</td>
     </tr>
     <tr>
       <td><code>header</code>, <code>footer</code></td>
       <td><code>DesignSlot</code></td>
       <td>os do documento</td>
-      <td>Cabeços das páginas da seção, que substituem <code>header</code> / <code>footer</code> ali (os filtros <code>parity</code> e <code>pages</code> dos elementos continuam valendo). Um slot vazio os remove.</td>
+      <td>Substituem <code>header</code> e <code>footer</code> nas páginas da seção (os filtros <code>parity</code> e <code>pages</code> dos elementos continuam ativos). Um slot vazio remove os cabeços.</td>
     </tr>
     <tr>
       <td><code>margins</code></td>
       <td><code>PageMargins</code></td>
       <td>margens da página</td>
-      <td>Área do corpo das páginas da seção; cada lado herda a margem da página quando não definido, <code>mirror</code> inclusive. Vale nas páginas que a seção abre: combine com <code>breakBefore</code>.</td>
+      <td>Área útil das páginas da seção; lados omitidos herdam as margens do documento (incluindo <code>mirror</code>). Vale nas páginas abertas pela seção — combine com <code>breakBefore</code>.</td>
     </tr>
     <tr>
       <td><code>layout</code></td>
       <td><code>LayoutConfig</code></td>
       <td><code>layout</code></td>
-      <td>Disposição de colunas das páginas da seção (<code>layoutType</code>, <code>gutterWidth</code>…): uma única coluna larga para um prefácio composto num livro de duas colunas. O <code>columnRule</code> dele é desenhado nas páginas da seção, e cada campo que ele deixa sem valor usa o valor de <code>layout.columnRule</code> do documento; por isso, uma seção que só muda as colunas mantém o fio do documento (veja <a href="/pt/docs/configuration-page-layout#fio-entre-colunas">Fio entre colunas</a>).</td>
+      <td>Configuração de colunas das páginas da seção (<code>layoutType</code>, <code>gutterWidth</code>…), como uma coluna única larga para o prefácio de um livro em duas colunas. Campos omitidos em <code>columnRule</code> herdam os de <code>layout.columnRule</code> do documento (veja <a href="/pt/docs/configuration-page-layout#fio-entre-colunas">Fio entre colunas</a>).</td>
     </tr>
     <tr>
       <td><code>bodyStyle</code></td>
       <td><code>PartsBodyStyleConfig</code></td>
       <td>herda <code>bodyText</code></td>
-      <td>Tipografia dos parágrafos, citações e listas da seção: os mesmos campos de <a href="#partes">parts.bodyStyle</a>.</td>
+      <td>Tipografia de parágrafos, citações e listas da seção: aceita os mesmos campos de <a href="#partes">parts.bodyStyle</a>.</td>
     </tr>
     <tr>
       <td><code>palette</code></td>
       <td><code>Record&lt;string, string&gt;</code></td>
       <td><code>{'{}'}</code></td>
-      <td>Substituições de paleta (id → hex) para as páginas da seção, por cima das da parte atual: o mesmo mecanismo do atributo <code>palette</code> de uma parte, e com o mesmo alcance. Vale não só para os slots de design dessas páginas (cabeços, a faixa de abertura, toda cor vinculada a um id substituído), mas também para o fluxo de texto, pelo valor: toda cor do fluxo igual ao valor base de uma entrada substituída — títulos, cores de negrito, itálico e referências, marcadores e números de lista, rótulos e barras de legenda, texto, fios e preenchimentos de tabela, boxes (fundo, borda, faixa, título) e chips (preenchimento, contorno e texto) — usa o valor da seção, como acontece numa parte, incluindo a regra para duas entradas com o mesmo valor base (veja <a href="#o-contêiner-part">O contêiner <code>:::part</code></a>). As amostras de cor no texto mantêm a cor escrita nelas. A cor da página também acompanha: quando <code>page.backgroundColor</code> está vinculada a uma entrada substituída (ou, sem vínculo, tem o valor base dela), as páginas da seção são pintadas com o valor da seção, e assim as páginas de economia de um jornal saem em salmão enquanto as demais ficam brancas. Desde o postext 1.18. Uma cor de página vinculada a uma entrada segue só essa entrada: outra entrada com o mesmo valor base que a seção sobrescreva deixa o papel como está (desde o postext 1.82.1).</td>
+      <td>Substituições de paleta (id → hex) para as páginas da seção, aplicadas por cima da parte atual com o mesmo alcance do atributo <code>palette</code> de uma parte. Afeta tanto os slots de design (cabeços, faixa de abertura, cores vinculadas ao id) quanto as cores do fluxo de texto que coincidam com o valor base — títulos, negritos, itálicos, referências, marcadores e números de lista, legendas, tabelas, boxes e chips — seguindo as mesmas regras de desambiguação (veja <a href="#o-contêiner-part">O contêiner <code>:::part</code></a>), enquanto amostras explícitas no texto mantêm sua cor. Se <code>page.backgroundColor</code> estiver vinculada a uma entrada substituída (ou, sem vínculo, tiver o mesmo valor base), o papel da seção também muda de cor — como as páginas salmão de economia em um jornal (desde o postext 1.18; a partir da 1.82.1, uma cor de página explicitamente vinculada segue apenas sua própria entrada, ignorando outras com o mesmo valor base).</td>
     </tr>
   </tbody>
 </table>
 
-A seção fecha no próximo título do mesmo nível ou de um nível superior: um `#` sem estilo depois de um com estilo volta aos cabeços e à geometria do documento; um com estilo abre a própria seção. As páginas que a seção deixou em branco por paridade pertencem a ela, como acontece com os títulos de capítulo. Com `sectionEnd: 'heading'` a seção fecha no próximo título de qualquer nível, e é disso que precisa uma capa composta como o único título de nível 1 do livro:
+A seção se encerra ao encontrar o próximo título do mesmo nível ou de nível superior: um `#` sem estilo restaura os cabeços e a geometria do documento, enquanto um `#` com estilo inicia sua própria seção. Páginas em branco inseridas por paridade na abertura pertencem à nova seção, como nos títulos de capítulo. Já com `sectionEnd: 'heading'`, a seção termina no próximo título de qualquer nível — ideal para uma capa definida como o único H1 da obra:
 
 ```ts
 headingStyles: [
@@ -1427,20 +1458,22 @@ headingStyles: [
 …
 ```
 
-A página da capa não imprime cabeços, e a partir de *A sala da lanterna* as páginas voltam a usar o cabeçalho e o rodapé do documento. Com o valor padrão, `'level'`, a seção da capa duraria até o próximo título de nível 1, que este livro não tem, e nenhuma das suas páginas teria cabeço.
+A página de capa não imprime cabeços e, logo em *A sala da lanterna*, o livro retoma o cabeçalho e o rodapé padrão. Com o valor padrão `'level'`, a seção da capa se estenderia até o próximo H1 inexistente e deixaria todo o livro sem cabeços.
 
-**Uma quebra de página não substitui a quebra do próprio título.** Um estilo herda o `breakBefore` do nível (o padrão do nível 1 é `{ enabled: true, parity: 'always-odd' }`), e um título o aplica onde quer que esteja, inclusive logo depois de um `:::pagebreak`. A quebra de página abre uma página nova, e o título ainda pede o lado dele na página dupla. Com `parity: 'odd'`, uma quebra que cai num verso é seguida de uma página em branco, e o título abre na próxima página ímpar. Com `'always-odd'` vem também a página em branco separadora, e a quebra de página não muda nada, já que o título abriria essa página de qualquer jeito. Um estilo que deve começar na página aberta por uma quebra manual, como uma página de sumário depois da folha de rosto, desliga a própria quebra:
+**Quebras de página manuais não substituem o `breakBefore` do título.** Todo estilo herda o `breakBefore` do seu nível (no nível 1, o padrão é `{ enabled: true, parity: 'always-odd' }`), e o título o executa mesmo quando aparece logo depois de um `:::pagebreak`. Primeiro a quebra manual abre uma página nova; em seguida, o título verifica se caiu no lado certo do fólio duplo — com `parity: 'odd'`, uma quebra que caia no verso ganha uma página em branco antes da abertura ímpar, e com `'always-odd'` vem também a separadora obrigatória. Se quiser que um título comece exatamente na página aberta por uma quebra manual (como um sumário após a folha de rosto), desative o `breakBefore` do estilo:
 
 ```ts
 headingStyles: [
-  // Começa onde o texto o põe: na página que o `:::pagebreak` anterior abriu.
+  // Começa exatamente na página aberta pelo `:::pagebreak` anterior.
   { id: 'contents', numbered: false, toc: false, breakBefore: { enabled: false } },
 ],
 ```
 
-Para ter uma página própria sem escolher lado, use `breakBefore: { parity: 'any' }` e deixe de fora o `:::pagebreak`.
+Para iniciar em uma página própria sem restringir paridade, use `breakBefore: { parity: 'any' }` e dispense o `:::pagebreak`.
 
-**A que seção uma página pertence.** Cabeços e paleta são escolhidos por página, não por título. Uma página fica com a seção em vigor depois da última mudança de seção nela: onde uma seção termina e outra começa na mesma página (duas letras curtas de um dicionário, por exemplo), a página leva os cabeços e a paleta da segunda; onde uma seção com estilo termina no meio da página num título sem estilo, a página volta aos do documento. `{chapterTitle}` segue a mesma regra: uma página onde dois capítulos se encontram mostra o título do segundo. As páginas em branco seguem a regra dos [títulos de capítulo](/pt/docs/configuration-headings#a-quem-pertencem-as-páginas-em-branco): uma página em branco de paridade (`blankForParity`) pertence à seção que abre depois dela, e a separadora que uma quebra `'always-odd'` / `'always-even'` acrescenta (`blankForForce`) pertence à seção anterior. Uma divisória de parte fecha a seção aberta.
+**A qual seção pertence cada página.** Cabeços e paleta são definidos por página, não por título. A página adota a seção vigente após a última transição ocorrida nela: se uma seção termina e outra abre na mesma página (como duas letras curtas de um dicionário), valem os cabeços e a paleta da segunda; se uma seção com estilo termina no meio da página em um título sem estilo, a página volta à configuração do documento. O marcador `{chapterTitle}` segue a mesma lógica: havendo dois capítulos na mesma página, exibe o título do segundo.
+
+As páginas em branco seguem a regra dos [títulos de capítulo](/pt/docs/configuration-headings#a-quem-pertencem-as-páginas-em-branco): uma folha inserida para acertar paridade (`blankForParity`) pertence à seção que abre depois dela, ao passo que a separadora obrigatória de `'always-odd'` / `'always-even'` (`blankForForce`) pertence à seção anterior. Divisórias de parte encerram qualquer seção aberta.
 
 ```md
 # A {style="letter"}
@@ -1452,9 +1485,9 @@ Aardvark, abacus.
 Babble, badger… (runs on to the next page)
 ```
 
-As duas letras começam na página 1; por isso, a página 1 usa os cabeços da seção `B`: uma aba lateral definida no cabeçalho do estilo mostra “B” ali, e nenhuma página leva a aba de “A”. Dê a cada seção uma página própria (`breakBefore`) quando todas precisarem da própria aba.
+Como as duas letras começam na página 1, ela recebe os cabeços da seção `B` — uma aba lateral definida no estilo exibe “B”, e nenhuma página exibirá a aba de “A”. Se cada seção precisar de sua própria aba, dê a todas uma quebra de página com `breakBefore`.
 
-Apêndices com letras depois de capítulos numerados, e uma página de dedicatória que o sumário e os marcadores do PDF listam, mas que a página não titula:
+Você também pode combinar apêndices alfabéticos após capítulos numerados e uma página de dedicatória que apareça no sumário e nos marcadores do PDF sem imprimir título visível:
 
 ```ts
 headingStyles: [
@@ -1477,7 +1510,7 @@ For M., who read every draft.
 # Raw data {style="appendix"}
 ```
 
-Com `numberingTemplate: '{1}.'` no nível 1, os capítulos imprimem *1.*, *2.*…, e os apêndices *Appendix A* e *Appendix B*. A dedicatória abre a própria página (pelo `breakBefore` do nível), imprime só o parágrafo dela e ainda aparece como *Dedication* em `:::toc`, nos cabeços com `{chapterTitle}` e nos marcadores do PDF; acrescente `toc: false` ao estilo para tirá-la do sumário. Uma prancha ou um mapa composto como H1 no meio de um capítulo pede o contrário da dedicatória: um estilo com `runningChapter: false` (em geral com `numbered: false` e `toc: false`) mantém os cabeços no capítulo que ele interrompe.
+Com `numberingTemplate: '{1}.'` no nível 1, os capítulos saem como *1.*, *2.*…, e os apêndices como *Appendix A* e *Appendix B*. A dedicatória abre página própria (pelo `breakBefore` do nível), imprime apenas seu texto e continua constando como *Dedication* em `:::toc`, em `{chapterTitle}` e nos marcadores do PDF (acrescente `toc: false` se quiser retirá-la do sumário). Já uma prancha ou mapa inserido como H1 no meio de um capítulo faz o oposto: usar `runningChapter: false` (geralmente com `numbered: false` e `toc: false`) mantém os cabeços apontando para o capítulo que ele interrompeu.
 
 ```ts
 const resolved = resolveHeadingStylesConfig(config.headingStyles, resolvedPage, resolvedBodyText, resolvedUnorderedLists, resolvedOrderedLists);
@@ -1489,13 +1522,13 @@ const minimal = stripHeadingStylesDefaults(config.headingStyles);
 
 ## Estilos de capítulo
 
-Um livro cujos capítulos não são todos iguais (apêndices em duas colunas e com letra menor, uma parte impressa em outra cor, um glossário com os seus próprios cabeços) declara **estilos de capítulo**, e um capítulo adota um deles nomeando-o no seu front matter:
+Quando nem todos os capítulos de um livro compartilham a mesma diagramação — apêndices em duas colunas com corpo menor, uma parte impressa em outra cor ou um glossário com cabeços próprios —, você declara **estilos de capítulo** em `chapterStyles` e os atribui pelo front matter de cada capítulo:
 
 ```ts
 interface ChapterStyleConfig {
-  id: string;              // O que o front matter de um capítulo nomeia.
-  name?: string;           // Um nome para exibi-lo.
-  config: ConfigOverride;  // Os ajustes que ele muda.
+  id: string;              // Identificador referenciado no front matter do capítulo.
+  name?: string;           // Nome exibido na interface.
+  config: ConfigOverride;  // Campos da configuração que este estilo altera.
 }
 ```
 
@@ -1521,17 +1554,20 @@ chapterStyle: appendix
 # Appendix A
 ```
 
-O `config` de um estilo é combinado sobre a configuração do livro como a camada de um idioma (veja `mergeConfigLayers`): os objetos, chave a chave; uma cor ou uma medida, por inteiro; as listas de estilos, entrada a entrada pelo `id`; e `null` retira um valor do livro. Assim, as colunas e as margens, a tipografia e os estilos de parágrafo, de título e de caixa, as cores e as tintas, os cabeços e o formato dos fólios podem mudar de um capítulo para outro, e o que o estilo não nomeia continua sendo do livro. O que o livro inteiro compartilha continua sendo do livro: de `page`, o tamanho, a resolução, as marcas de corte e a encadernação; e também o idioma e a direção da escrita, os algarismos, as fontes registradas e a de símbolos, os tipos de recurso, a produção gráfica, a geração do PDF, os visualizadores e as verificações. Um estilo que defina algum deles é ignorado nesse ponto, e os avisos de configuração o apontam com `chapterStyleBookSetting`. No Sandbox, uma alteração em um desses ajustes feita enquanto se edita um estilo vai para o livro.
+O objeto `config` de um estilo de capítulo é aplicado sobre a configuração do livro exatamente como uma camada de idioma (veja `mergeConfigLayers`): objetos são mesclados chave a chave; cores e dimensões substituem o valor inteiro; listas de estilos são mescladas entrada a entrada pelo `id`; e `null` remove um ajuste herdado do livro.
 
-A numeração das páginas, os contadores, as notas e o sumário continuam correndo pelo capítulo como em qualquer outro. Todas as saídas o leem: o canvas, o PDF, o EPUB, o HTML e um pacote diagramado com `buildBundle`, e também um capítulo diagramado sozinho com `buildDocument`, porque o motor aplica o estilo que o texto dele nomeia. Num livro, só o front matter do primeiro capítulo é o do livro; o de um capítulo posterior é apagado, exceto a linha `chapterStyle:`. O `{style="…"}` de um título continua se somando ao estilo do capítulo, para uma seção.
+Com isso, colunas, margens, tipografia, estilos de parágrafo/título/boxe, cores, tintas, cabeços e formato de fólios podem variar livremente de capítulo para capítulo, mantendo todo o resto herdado do livro. Permanecem globais apenas as definições compartilhadas pela obra inteira: formato e resolução da página, marcas de corte e encadernação em `page`, além de idioma, direção da escrita, algarismos, fontes registradas, fonte de símbolos, tipos de recurso, produção gráfica, geração de PDF, visualizadores e verificações. Se um estilo tentar definir qualquer um desses campos globais, o ajuste é ignorado com o aviso `chapterStyleBookSetting` (no Sandbox, editá-los altera diretamente o livro).
 
-A exportação para Word também o lê. No documento diagramado, cada capítulo é uma seção do Word com as margens, as colunas e a numeração de páginas do seu estilo, e cada estilo de parágrafo ou de caractere cujo texto o estilo de capítulo muda ganha uma versão própria, com o nome dele (*Normal (Appendix)*), que uma ida e volta pelo Word preserva; as linhas `chapterStyle:` e as linhas `:::part` voltam do Word como estavam. O documento semântico mantém a sua página A4 simples e só nomeia à parte os estilos que o projeto simples ainda compõe de outro modo. No Sandbox, o visualizador HTML que lê o livro inteiro também compõe cada capítulo no seu estilo. Um programa que compõe um livro inteiro como um só documento diz onde fica cada capítulo (`content.chapters`): o motor compõe juntos os capítulos de um mesmo estilo, e os do estilo seguinte a partir de uma página nova.
+**Fluxo editorial e exportações.** Numeração de páginas, contadores, notas e sumário seguem contínuos ao longo de todos os capítulos. Todas as saídas respeitam o estilo: canvas, PDF, EPUB, HTML, pacotes compilados com `buildBundle` e até capítulos compilados isoladamente com `buildDocument` (pois o motor lê a linha `chapterStyle:` no front matter). Em um livro completo, apenas o front matter do primeiro capítulo configura o livro; nos demais capítulos, ele é descartado, preservando apenas `chapterStyle:`. Qualquer `{style="…"}` em um título dentro do capítulo continua se somando por cima do estilo do capítulo.
 
-No Sandbox, o menu de estilo de capítulo no alto do painel Design (ao lado da chave de idiomas, num livro em vários idiomas) escolhe o que o painel edita: o livro ou um de seus estilos. Com um estilo escolhido, o painel o mostra sobre o livro, e o que você muda fica guardado no estilo como a diferença dele em relação ao livro; uma linha abaixo do menu renomeia o estilo, o exclui e volta ao livro, e **Novo estilo de capítulo**, no menu, cria um novo. Um capítulo recebe um estilo pelo menu dele no painel Capítulos, que escreve a linha `chapterStyle:` por ele; a entrada do capítulo mostra o nome do estilo. Enquanto um estilo é editado, um campo que o estilo define leva a marca dele, cujo menu recupera o valor do livro ou faz do valor do estilo o do livro. Em um livro em vários idiomas, os estilos ficam guardados na camada que o painel edita: os ajustes de todos os idiomas ou a edição na tela. Um capítulo composto no estilo da sua parte mostra esse estilo na própria linha, e o primeiro item do menu dele diz “Estilo da parte: …”.
+- **Word**: na exportação diagramada, cada capítulo vira uma seção do Word com suas próprias margens, colunas e numeração; estilos de parágrafo ou caractere alterados pelo estilo de capítulo ganham variantes nomeadas (como *Normal (Appendix)*), preservando as diretivas `chapterStyle:` e `:::part` em idas e vindas pelo Word. Na exportação semântica, mantém-se a página A4 uniforme, separando apenas os estilos que o projeto simples já compõe de forma distinta.
+- **Livros inteiros e visualizador HTML**: no Sandbox, o visualizador HTML para o livro inteiro respeita o estilo de cada capítulo. Ao compor um livro inteiro como documento único informando `content.chapters`, o motor agrupa capítulos consecutivos do mesmo estilo e inicia uma página nova sempre que o estilo muda.
+
+**Edição no Sandbox.** No topo do painel **Design** (ao lado do seletor de idioma em livros multilíngues), um menu permite alternar entre editar o livro ou um de seus estilos de capítulo. Com um estilo selecionado, o painel exibe o resultado sobreposto ao livro e grava apenas as diferenças; abaixo do menu ficam as ações para renomear, excluir ou voltar ao livro, além da opção **Novo estilo de capítulo**. No painel **Capítulos**, o menu de cada capítulo escreve a linha `chapterStyle:` automaticamente e exibe o nome do estilo na entrada. Campos modificados pelo estilo recebem um marcador próprio que permite restaurar o valor do livro ou promovê-lo a padrão do livro. Em livros multilíngues, os estilos são salvos na camada ativa no painel (todos os idiomas ou a edição atual), e capítulos que herdam o estilo da sua parte exibem “Estilo da parte: …” no topo do menu.
 
 ### Uma parte em um estilo de capítulo
 
-Uma parte pode compor todos os seus capítulos em um estilo: a linha `:::part` o nomeia com `style`, e o capítulo que essa linha abre e todos os que vêm depois, até a parte seguinte, são compostos nele.
+Uma parte inteira pode aplicar um estilo de capítulo a todos os seus capítulos de uma só vez: basta incluir `style` na linha `:::part` para que o capítulo aberto por ela e todos os seguintes (até a próxima parte) adotem esse estilo.
 
 ```markdown
 :::part{number="IV" title="Apêndices" style="appendix"}
@@ -1540,4 +1576,6 @@ Uma parte pode compor todos os seus capítulos em um estilo: a linha `:::part` o
 # Apêndice A
 ```
 
-O `chapterStyle:` do próprio capítulo prevalece sobre o da parte, e uma parte que não nomeia estilo compõe seus capítulos com os ajustes do livro. A linha `:::part` vai no começo do capítulo que abre a parte, antes do título dele: se ela nomeia um estilo depois que o texto do capítulo já começou, gera um aviso `partStyleMidChapter`, e o estilo começa no capítulo seguinte. Um capítulo composto sozinho recebe o estilo da sua parte pela continuação (`continuation.part.style`, que `continuationAfter()` retorna), assim como o título e a paleta da parte. Um estilo que `chapterStyles` não tem, nomeado por `chapterStyle:` ou por uma parte, gera um aviso `chapterStyleUnknown`, e o capítulo é composto com os ajustes do livro. A linha `::section{style="…"}` do postext 1.78, que trocava de estilo dentro de um capítulo, não é mais lida: o texto dela continua no capítulo, com as configurações do capítulo, e a linha gera um aviso `partStyleMidChapter`; transforme esse texto num capítulo próprio em uma parte com esse estilo, ou dê a ele `chapterStyle:`.
+Um `chapterStyle:` declarado no próprio capítulo prevalece sobre o da parte, e uma parte sem `style` usa os ajustes padrão do livro. Posicione `:::part` sempre no início do capítulo que abre a parte, antes do título: colocá-la depois que o texto já começou gera o aviso `partStyleMidChapter` e adia a troca de estilo para o capítulo seguinte.
+
+Em composições capítulo a capítulo, o capítulo recebe o estilo da parte por meio de `continuation.part.style` (fornecido por `continuationAfter()`), junto com o título e a paleta da parte. Referenciar um estilo ausente em `chapterStyles` emite `chapterStyleUnknown` e recorre à configuração do livro. Por fim, a antiga diretiva `::section{style="…"}` do postext 1.78 não é mais aceita para trocar de estilo no meio de um capítulo — seu texto continua no capítulo atual e gera `partStyleMidChapter`; divida o trecho em um capítulo próprio com `chapterStyle:` ou dentro de uma parte com esse estilo.

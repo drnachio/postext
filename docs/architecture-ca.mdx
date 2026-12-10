@@ -3,35 +3,36 @@
 export const metadata = {
   title: 'Arquitectura de Postext',
   sidebarTitle: 'Arquitectura',
-  description: "Com és per dins el motor de composició tipogràfica Postext: els conceptes bàsics, l'arbre del document, el ritme vertical, els backends i el rendiment",
+  description: "Com funciona per dins el motor de composició tipogràfica Postext: conceptes fonamentals, l'arbre del document, el ritme vertical, els backends i el rendiment",
   lang: 'ca',
   lastUpdated: '2026-12-07',
   readingTime: '30 min',
   order: 2,
-  plainSummary: "Aquesta pàgina explica com funciona Postext per dins, i està escrita per a programadors. Primer, Postext mesura cada paraula sense dibuixar res a la pantalla, i per això és molt ràpid. Després calcula on va cada línia, cada imatge i cada columna, i desa aquest pla a la memòria. Al final dibuixa les pàgines acabades en forma de pàgina web, d'imatge en un canvas o de fitxer PDF. Si canvies una paraula, torna a compondre les pàgines i aprofita les mesures dels paràgrafs que no han canviat. La pàgina següent explica, pas a pas, com es col·loquen les línies i les imatges.",
+  plainSummary: "Aquesta guia explica com funciona Postext per dins, pensada sobretot per a qui desenvolupa o integra el motor. Primer, Postext mesura cada paraula sense dibuixar res a la pantalla, i és per això que treballa tan de pressa. Després calcula la posició exacta de cada línia, imatge i columna, i desa aquest plànol complet a la memòria. Al final renderitza les pàgines en format web, sobre un canvas, en PDF o en EPUB. Si canvies una paraula, torna a compondre les pàgines aprofitant les mesures dels paràgrafs que no s'han mogut.",
 };
 
 # Arquitectura de Postext
 
-Si has treballat amb React, ja coneixes el truc fonamental. React construeix un DOM virtual a la memòria, el compara amb l'anterior i només llavors toca el DOM real del navegador. Postext fa exactament el mateix, però en lloc de components d'interfície construeix un arbre de **pàgines, columnes, blocs de text i caixes delimitadores**. Tota la geometria d'un document de moltes pàgines i moltes columnes es calcula abans de renderitzar un sol píxel. Cada paràgraf, encapçalament, imatge, nota a peu de pàgina i cita destacada queda col·locat en coordenades exactes, d'acord amb regles tipogràfiques centenàries que CSS senzillament no pot expressar.
+Si has treballat mai amb React, el principi fonamental et resultarà familiar. React construeix un DOM virtual a la memòria, el compara amb l'anterior i només llavors toca el DOM real del navegador. Postext aplica la mateixa idea, però en lloc de components d'interfície construeix un arbre de **pàgines, columnes, blocs de text i caixes delimitadores**.
 
-Tot això és possible gràcies a [`@chenglou/pretext`](https://github.com/chenglou/pretext), una biblioteca que mesura text sense el DOM, entre 300 i 600 vegades més ràpida que el *reflow* del navegador. Si vols conèixer la història que hi ha darrere del projecte (una dècada d'intents fallits, el coll d'ampolla que els frenava tots i la biblioteca que finalment el va eliminar), consulta la [Introducció](/ca/docs/introduction).
+Tota la geometria d'un document de moltes pàgines i moltes columnes es calcula abans de dibuixar un sol píxel. Cada paràgraf, encapçalament, imatge, nota a peu de pàgina i cita destacada queda situat en coordenades exactes, d'acord amb regles tipogràfiques centenàries que CSS simplement no pot expressar.
+
+Això és possible gràcies a [`@chenglou/pretext`](https://github.com/chenglou/pretext), una biblioteca que mesura el text al marge del DOM, entre 300 i 600 vegades més de pressa que el *reflow* del navegador. Si vols conèixer la història del projecte —una dècada d'intents fallits, el coll d'ampolla que els frenava tots i la biblioteca que finalment el va resoldre—, passa per la [Introducció](/ca/docs/introduction).
 
 ## La idea central
 
-Pensa en un document de 74 pàgines a dues columnes. Un informe anual, potser, o un llibre de text densament il·lustrat. El passes a Postext i el motor construeix tota la composició a la memòria: cada pàgina, cada columna, i la posició exacta i les dimensions en píxels de cada paràgraf. Vols saber què hi ha a la pàgina 72, columna 2? La resposta ja hi és, sense renderitzar res. El motor ja ha decidit on partir cada paràgraf, on col·locar cada imatge, com evitar vídues i òrfenes, i com alinear les línies de base entre columnes adjacents.
+Imagina un document de 74 pàgines a dues columnes: un informe anual, per exemple, o un llibre de text densament il·lustrat. El passes a Postext i el motor en construeix tota la composició a la memòria: cada pàgina, cada columna, i la posició exacta i les dimensions en píxels de cada paràgraf. Vols saber què cau a la pàgina 72, columna 2? La resposta ja és a punt, sense haver renderitzat res. El motor ja ha decidit on partir cada paràgraf, on situar cada imatge, com evitar vídues i òrfenes, i com alinear les línies de base entre columnes contigües.
 
-I aquí ve l'important.
+I aquí hi ha la clau.
 
-Les regles tipogràfiques són profundament i desesperadament interdependents. Corregeixes una vídua a la pàgina 5 (aquella línia solitària encallada al peu d'una columna) fent-la tornar a la columna anterior. Perfecte. Però aquest canvi escurça la columna de la pàgina 5, cosa que desplaça contingut cap endavant i podria crear una òrfena a la pàgina 6: una línia empesa a una columna nova, separada de la resta del paràgraf. Per arribar a *detectar* que has creat un problema nou, necessites la composició completa del document disponible per inspeccionar-la. I per *corregir-lo* sense crear-ne un altre en un altre lloc, necessites poder ajustar, tornar a mesurar i tornar a verificar-ho tot.
+Les regles tipogràfiques estan inextricablement lligades entre si. Si corregeixes una vídua a la pàgina 5 —aquella línia solitària encallada al capdamunt o al peu d'una columna— fent-la recular a la columna anterior, l'escurces; això desplaça el flux cap endavant i pot crear una òrfena a la pàgina 6, amb una sola línia empesa a una columna nova, separada de la resta del paràgraf. Només per *detectar* que has provocat un problema nou necessites tenir disponible la composició completa del document. I per *resoldre'l* sense obrir-ne un altre més avall, has de poder ajustar, tornar a mesurar i verificar-ho tot de nou.
 
-Aquesta és la filosofia de "primer calcular-ho tot, després renderitzar". No és un truc de rendiment. És l'única manera d'aplicar les desenes de regles tipogràfiques interconnectades que els tipògrafs professionals fan servir des de fa segles.
+Aquesta és la filosofia de «primer calcular-ho tot, després renderitzar». No és cap drecera de rendiment: és l'única manera d'aplicar de debò les desenes de regles tipogràfiques interconnectades que els tipògrafs fan servir des de fa segles.
 
 
 ## Conceptes fonamentals
 
-Glossari ràpid. La resta del document dona per sabuts aquests termes: torna aquí si se te n'oblida
-algun.
+Un glossari breu per situar-nos. La resta del document dona per sabuts aquests termes, així que torna-hi sempre que et calgui refrescar-ne algun.
 
 <table>
   <thead>
@@ -43,67 +44,67 @@ algun.
   <tbody>
     <tr>
       <td><strong>VDT</strong></td>
-      <td>Virtual Document Tree (Arbre Virtual del Document). Estructura de dades mutable que representa el document complet a la memòria: pàgines, columnes, blocs, segments en línia i caixes delimitadores. Anàleg al DOM virtual, però aplicat a la geometria de composició del document.</td>
+      <td><em>Virtual Document Tree</em> (Arbre Virtual del Document). Estructura de dades mutable que representa el document sencer a la memòria: pàgines, columnes, blocs, segments en línia i caixes delimitadores. És l'equivalent al DOM virtual, però aplicat a la geometria editorial.</td>
     </tr>
     <tr>
       <td><strong>Page</strong></td>
-      <td>Àrea rectangular de mida fixa. El motor treballa amb pàgines des del començament. Un document és una seqüència ordenada de pàgines.</td>
+      <td>Àrea rectangular de mida fixa. El motor treballa amb pàgines des del primer moment: un document és una seqüència ordenada de pàgines.</td>
     </tr>
     <tr>
       <td><strong>Column</strong></td>
-      <td>Subdivisió vertical d'una pàgina. Les columnes tenen una amplada fixa i una alçada màxima. El text flueix d'una columna a la següent, i després a la pàgina següent.</td>
+      <td>Subdivisió vertical d'una pàgina, amb una amplada fixa i una alçada màxima. El text flueix d'una columna a la següent i, quan s'acaba la pàgina, salta a la pàgina següent.</td>
     </tr>
     <tr>
       <td><strong>Block</strong></td>
-      <td>Unitat de contingut que ocupa espai vertical en una columna: paràgraf, encapçalament, imatge, taula, cita, cita destacada o àrea de notes a peu de pàgina.</td>
+      <td>Unitat de contingut que ocupa espai vertical en una columna: un paràgraf, un encapçalament, una imatge, una taula, una cita, una cita destacada o una àrea de notes a peu de pàgina.</td>
     </tr>
     <tr>
       <td><strong>Line</strong></td>
-      <td>Línia de text mesurada dins d'un bloc, generada per Pretext. Cada línia té una caixa delimitadora i una posició de línia de base.</td>
+      <td>Línia de text mesurada dins d'un bloc, generada per Pretext. Cada línia duu una caixa delimitadora i la posició de la seva línia de base.</td>
     </tr>
     <tr>
       <td><strong>Bounding Box</strong></td>
-      <td>{'{'}  <code>x, y, width, height</code>  {'}'} en píxels, relatiu a l'origen de la pàgina. Cada node del VDT en conté una.</td>
+      <td>{'{'}  <code>x, y, width, height</code>  {'}'} en píxels, relatiu a l'origen de la pàgina. Cada node del VDT en té una.</td>
     </tr>
     <tr>
       <td><strong>Resource</strong></td>
-      <td>Element no textual vinculat al text per id: un mapa de bits, un SVG, una taula o un vídeo (<code>Resource</code>, amb <code>kind: 'bitmap' | 'svg' | 'table' | 'video'</code>). Els recursos es numeren per tipus (Figura 1, Taula 2.1…) a la primera referència i floten fins a una banda a la part superior o inferior d'una pàgina propera a aquesta referència.</td>
+      <td>Element no textual vinculat al text per id: un mapa de bits, un SVG, una taula o un vídeo (<code>Resource</code>, amb <code>kind: 'bitmap' | 'svg' | 'table' | 'video'</code>). Els recursos es numeren per tipus (Figura 1, Taula 2.1…) a la primera referència i floten cap a una banda superior o inferior d'una pàgina propera.</td>
     </tr>
     <tr>
       <td><strong>Note</strong></td>
-      <td>Nota a peu de pàgina o de final de capítol, escrita al Markdown com una crida <code>[^id]</code> i una definició <code>[^id]:</code> (vegeu <a href="/ca/docs/document-format-notes-references#notes-a-peu-de-pàgina">Notes a peu de pàgina</a>). Les notes al marge, i la llista <code>PostextNote</code> que accepta el model de contingut, no estan implementades: el motor no llegeix <code>notes</code>.</td>
+      <td>Nota a peu de pàgina o de final de capítol, escrita al Markdown amb una crida <code>[^id]</code> i una definició <code>[^id]:</code> (vegeu <a href="/ca/docs/document-format-notes-references#notes-a-peu-de-pàgina">Notes a peu de pàgina</a>). Les notes al marge, igual que la llista <code>PostextNote</code> que encara accepta el model de contingut, no estan implementades: el motor no llegeix <code>notes</code>.</td>
     </tr>
     <tr>
       <td><strong>Baseline Grid</strong></td>
-      <td>La retícula vertical que surt de l'interlineat del text de cos (per exemple, 24px per a 16px/1,5). Cada línia de base del text de cos hauria de caure en un múltiple d'aquest valor, de manera que les línies queden alineades d'una columna a l'altra i entre pàgines afrontades.</td>
+      <td>La retícula vertical que marca l'interlineat del text de cos (per exemple, 24px per a 16px/1,5). Cada línia de base del cos hauria de caure en un múltiple d'aquest pas, de manera que les línies s'alineïn entre columnes veïnes i pàgines afrontades.</td>
     </tr>
     <tr>
       <td><strong>Badness</strong></td>
-      <td>Quant s'allunyen els espais entre paraules d'una línia justificada de la seva amplada natural: la raó d'ajust al quadrat, amb un màxim de 10000. És el cost base del tall de línies de Knuth-Plass.</td>
+      <td>Fins a quin punt els espais entre paraules d'una línia justificada s'allunyen de la seva amplada natural: és la raó d'ajust al quadrat, amb un sostre de 10000. Serveix de cost base per al tall de línies de Knuth-Plass.</td>
     </tr>
     <tr>
       <td><strong>Demerits</strong></td>
-      <td>El cost total d'un tall de línia candidat a Knuth-Plass: <em>badness</em> més penalitzacions (partició de mots, una última línia curta, desajust de classe de <em>fitness</em>). L'algorisme tria el conjunt de talls amb el total més baix. El punt on un paràgraf es parteix entre dues columnes es tria de la mateixa manera: s'imposa la suma més baixa dels costos de vídua, d'òrfena i de <em>slack</em>.</td>
+      <td>El cost total d'un tall de línia candidat a Knuth-Plass: la <em>badness</em> més les penalitzacions (partició de mots, última línia curta, canvi brusc de classe de <em>fitness</em>). L'algorisme tria el conjunt de talls amb el total més baix. El punt on un paràgraf es parteix entre dues columnes es decideix igual: guanya la suma més baixa de costos de vídua, d'òrfena i de <em>slack</em>.</td>
     </tr>
     <tr>
       <td><strong>Fitness Class</strong></td>
-      <td>Una categoria aproximada que indica si una línia queda atapeïda o fluixa. Dues línies seguides de classes molt diferents (una d'atapeïda al costat d'una de molt fluixa) reben un demèrit extra, cosa que fa més uniforme la textura del paràgraf.</td>
+      <td>Categoria aproximada que indica si una línia ha quedat atapeïda o fluixa. Dues línies seguides de classes molt allunyades —una de molt estreta al costat d'una de molt oberta— reben un demèrit extra, fet que dona una textura més uniforme al paràgraf.</td>
     </tr>
     <tr>
       <td><strong>Slack</strong></td>
-      <td>Línies que queden buides al final d'una columna quan un paràgraf s'hi parteix o passa sencer a la següent. Un cost quadràtic de <em>slack</em> (ponderat per <code>slackWeight</code>) es contraposa a les penalitzacions de vídua i d'òrfena quan el motor tria la partició.</td>
+      <td>Les línies que queden buides al peu d'una columna quan un paràgraf s'hi parteix o passa sencer a la següent. Un cost quadràtic de <em>slack</em> (ponderat per <code>slackWeight</code>) fa contrapès a les penalitzacions de vídua i d'òrfena quan el motor tria el punt de tall.</td>
     </tr>
     <tr>
       <td><strong>Backend</strong></td>
-      <td>Destinació de renderitzat que fa servir el VDT acabat. Actualment n'hi ha quatre: <strong>canvas</strong> (previsualització en mapa de bits), <strong>HTML</strong> (lectura en pantalla amb el DOM), <strong>PDF</strong> (sortida a punt per imprimir, amb <code>postext-pdf</code>) i <strong>EPUB</strong> (<code>postext-epub</code>, el llibre en format de llibre electrònic). Tots quatre renderitzen a partir de la mateixa mesura (el mòdul de mesura basat en Pretext). El visor 3D <code>postext-folio</code> pinta les fulles amb el backend de canvas.</td>
+      <td>Destinació de renderitzat que llegeix el VDT acabat. Actualment n'hi ha quatre: <strong>canvas</strong> (previsualització en mapa de bits), <strong>HTML</strong> (lectura en pantalla amb el DOM), <strong>PDF</strong> (sortida a punt per a impremta, amb <code>postext-pdf</code>) i <strong>EPUB</strong> (<code>postext-epub</code>, llibre electrònic). Tots quatre parteixen de la mateixa mesura (el mòdul basat en Pretext). El visor 3D <code>postext-folio</code> pinta les fulles mitjançant el backend de canvas.</td>
     </tr>
     <tr>
       <td><strong>Placement Pass</strong></td>
-      <td>La passada de col·locació: un recorregut del contingut, del primer bloc a l'últim, que construeix un VDT sencer. Analitza el contingut, el mesura a través de la memòria cau, col·loca text, flotants i caixes, i aplica les regles de tall i de cohesió.</td>
+      <td>La passada de col·locació: un recorregut sencer del contingut, del primer bloc a l'últim, que construeix un VDT complet. Analitza el contingut, el mesura passant per la memòria cau, situa text, flotants i caixes, i aplica les regles de tall i de cohesió.</td>
     </tr>
     <tr>
       <td><strong>Round</strong></td>
-      <td>Una ronda: una nova execució de la passada de col·locació amb indicacions de l'anterior, com ara un topall de banda, palanques d'equilibratge o etiquetes de pàgina i números de nota ja fixats. Cada mena de ronda té el seu propi límit (vegeu <a href="/ca/docs/architecture-layout-pipeline#el-controlador-de-la-passada">El controlador de la passada</a>).</td>
+      <td>Una ronda: una nova execució de la passada de col·locació aprofitant indicacions de l'anterior, com ara un topall de banda, palanques d'equilibratge o etiquetes de pàgina i números de nota ja fixats. Cada mena de ronda té un límit propi (vegeu <a href="/ca/docs/architecture-layout-pipeline#el-controlador-de-la-passada">El controlador de la passada</a>).</td>
     </tr>
   </tbody>
 </table>
@@ -113,13 +114,13 @@ algun.
 
 <Illustration name="SystemArchitecture" data='{"title": "Arquitectura del sistema Postext", "desc": "El Markdown enriquit i PostextConfig entren a l’analitzador. La passada de col·locació mesura el text amb Pretext i omple l’Arbre Virtual del Document; buildDocument torna a executar la passada amb indicacions fins que la maquetació s’estabilitza. Un backend renderitza el VDT acabat en HTML o PDF.", "caption": "Analitzador → passada de col·locació ↔ Pretext → VDT → backend → sortida.", "markdown": "Markdown enriquit", "configTitle": "PostextConfig", "configSubtitle": "(columnes, regles, espaiat)", "engine": "Motor de composició", "parser": "Analitzador", "pass1": "Markdown → blocs", "vdtLine1": "Arbre Virtual del", "vdtLine2": "Document (VDT)", "vdtAttr1": "una passada l’omple in situ", "vdtAttr2": "pàgines > columnes > blocs", "vdtAttr3": "cada node té bbox", "vdtAttr4": "un arbre nou a cada passada", "pretext": "Pretext", "pretextSubtitle": "mesura de text", "passesTitle": "Passada de col·locació (recorre el contingut)", "passes": [{"num": "Mesurar", "name": "línies, a través de la memòria cau"}, {"num": "Col·locar", "name": "blocs en columnes i pàgines"}, {"num": "Flotants", "name": "recursos a les bandes de la pàgina"}, {"num": "Tallar", "name": "paràgrafs al final de la columna"}, {"num": "Mantenir", "name": "encapçalaments i llistes amb el text"}, {"num": "Ajustar", "name": "el flux, de tornada a la retícula"}], "convergence": "repetir\u00a0amb indicacions", "backend": "Backend", "backendSubtitle": "(interfície unificada)", "backendItems": ["Canvas / Navegador", "PDF", "EPUB"], "output": "HTML / PDF", "outputSubtitle": "sortida renderitzada"}' />
 
-**Aquest és el recorregut del teu contingut a través del motor:**
+**Així recorre el teu contingut el motor**:
 
-1. L'**analitzador** (*parser*) llegeix el Markdown enriquit i el converteix en una llista plana de blocs de contingut tipats: contingut i estructura, encara sense posicions.
-2. Una **passada de col·locació** recorre aquesta llista una vegada i construeix el VDT. Mesura cada bloc amb Pretext a l'amplada de la columna on està a punt d'entrar, col·loca text, flotants i caixes en pàgines i columnes, i aplica sobre la marxa les regles de tall i de cohesió.
-3. El **controlador** (`buildDocument`) torna a executar la passada quan una decisió necessita el resultat d'una composició sencera: un índex general que imprimeix números de pàgina, una caixa a amplada de pàgina que ha de deixar anivellades les columnes de sobre, una columna que ha quedat curta. Cada repetició rep indicacions de la passada anterior, i cada mena de repetició té el seu propi límit.
-4. El **VDT final** és la geometria completa de la composició: cada element coneix el número de pàgina, la columna assignada, la posició i la caixa delimitadora. El document està completament "compost" abans de renderitzar res.
-5. Un **backend** recorre el VDT acabat i el renderitza al format de destinació: un mapa de bits sobre un canvas, un arbre DOM d'elements HTML posicionats, un document PDF amb fonts incrustades o un EPUB. El mateix VDT serveix per als quatre; triar un backend és només una decisió de sortida.
+1. L'**analitzador** (*parser*) llegeix el Markdown enriquit i el converteix en una llista plana de blocs de contingut tipats: estructura i text, encara sense cap coordenada.
+2. Una **passada de col·locació** recorre aquesta llista una vegada i basteix el VDT. Mesura cada bloc amb Pretext a l'amplada exacta de la columna on està a punt d'entrar, situa text, flotants i caixes en pàgines i columnes, i aplica sobre la marxa les regles de tall i de cohesió.
+3. El **controlador** (`buildDocument`) repeteix la passada sempre que una decisió depengui del resultat d'una composició sencera: un índex general que imprimeix números de pàgina, una caixa a amplada de pàgina que ha d'anivellar les columnes de sobre o una columna que ha quedat curta. Cada repetició aprofita indicacions de la passada anterior, i cada mena de ronda té un límit propi.
+4. El **VDT final** conté la geometria completa del document: cada element sap en quina pàgina cau, quina columna ocupa, on es troba i quina caixa delimitadora té. El llibre queda completament compost abans de pintar res.
+5. Un **backend** recorre aquest VDT acabat i el tradueix al format de sortida: un mapa de bits sobre un canvas, un arbre DOM d'elements HTML posicionats, un PDF amb les fonts incrustades o un EPUB. El mateix VDT serveix per als quatre; triar el format és només una decisió final.
 
 
 ## Capa d'entrada
@@ -138,7 +139,7 @@ interface PostextContent {
   metadata?: DocumentMetadata; // títol, subtítol, autoria, data de publicació, …
   resources?: Resource[];      // bitmaps, SVG, taules, vídeos — referenciats per id
   notes?: PostextNote[];       // no es llegeix: les notes a peu de pàgina s'escriuen com a [^id] al markdown
-  continuation?: LayoutContinuation; // comptadors i números de pàgina que vénen de capítols anteriors
+  continuation?: LayoutContinuation; // comptadors i números de pàgina que venen de capítols anteriors
   outline?: OutlineEntry[];    // els encapçalaments del llibre amb la seva pàgina, per a :::toc / :::index
   citations?: CitationContext; // la part de les cites del llibre que correspon a aquest capítol
   laterPageIds?: Record<string, number>; // blocs de pàgina de capítols posteriors on pot continuar una història
@@ -163,10 +164,13 @@ interface Resource {
 }
 ```
 
-Els **recursos** contenen les dades visuals: peus, text alternatiu i un contingut específic segons el `kind`. Els continguts binaris (mapes de bits, SVG) es desen *a part*: el recurs només en guarda un `fileId`, i el renderitzador el resol en el moment de dibuixar (el Sandbox desa els bytes a IndexedDB). Les taules són l'excepció: el seu `TableModel` (una retícula de cel·les amb fusions i alineació) va dins del recurs, perquè són dades estructurades, no bytes.
-Les **notes** s'escriuen al Markdown: una crida `[^id]` on se cita la nota i una definició `[^id]:`, en un paràgraf propi en qualsevol lloc del capítol. El motor les numera en l'ordre en què se citen per primera vegada i compon cadascuna al peu de la columna que conté la línia que la cita, sota un filet curt, o després del darrer bloc del capítol amb `footnotes.placement: 'chapterEnd'` (vegeu [Notes a peu de pàgina](/ca/docs/document-format-notes-references#notes-a-peu-de-pàgina) i [Configuració → Notes a peu de pàgina](/ca/docs/configuration-notes-references#notes-a-peu-de-pàgina)). El model de contingut continua acceptant un array `notes`, però cap etapa del pipeline no el llegeix.
+Els **recursos** guarden les dades visuals: peus, text alternatiu i un contingut específic segons el `kind`. Els binaris (mapes de bits i SVG) s'emmagatzemen *a part*: el recurs només n'anota el `fileId`, i el renderitzador el resol a l'hora de dibuixar (al Sandbox, per exemple, els bytes es desen a IndexedDB). Les taules són l'única excepció: el seu `TableModel` —una retícula de cel·les amb fusions i alineacions— viatja dins del mateix recurs, perquè són dades estructurades i no pas bytes.
 
-Aquesta separació és una decisió de disseny deliberada, i és més important del que sembla. El Markdown s'encarrega de l'*ordre de lectura* i de l'*estructura semàntica*: què va primer, què és un encapçalament, on se cita una nota a peu de pàgina i què diu. L'array de recursos s'encarrega de les *dades visuals*: dimensions de les imatges, text dels peus, cel·les de les taules. Si es mantenen separats, el mateix Markdown es pot compondre de maneres completament diferents només canviant la configuració. Una maquetació acadèmica a dues columnes i un article de blog a una sola columna poden compartir el mateix contingut d'origen. I el motor pot prendre decisions de col·locació (com ara endarrerir una imatge a la columna següent perquè aquí no hi cap) sense tocar mai el teu contingut original.
+Les **notes** s'escriuen directament al Markdown: una crida `[^id]` allà on se cita la nota i la definició `[^id]:` en un paràgraf propi, a qualsevol punt del capítol. El motor les numera en l'ordre de primera citació i compon cadascuna al peu de la columna que conté la crida, sota un filet curt —o al final del capítol si `footnotes.placement: 'chapterEnd'` (vegeu [Notes a peu de pàgina](/ca/docs/document-format-notes-references#notes-a-peu-de-pàgina) i [Configuració → Notes a peu de pàgina](/ca/docs/configuration-notes-references#notes-a-peu-de-pàgina)). Tot i que el model de contingut encara accepta un array `notes`, cap etapa del pipeline no el llegeix.
+
+Separar text i recursos és una decisió de disseny molt conscient, i té més conseqüències de les que sembla. El Markdown defineix l'*ordre de lectura* i l'*estructura semàntica*: què va primer, què és un encapçalament, on entra una nota i què diu. L'array de recursos aporta les *dades visuals*: mides d'imatges, peus, cel·les de taula.
+
+Gràcies a aquesta separació, el mateix Markdown pot adoptar composicions radicalment diferents només canviant la configuració: un article acadèmic a dues columnes i una entrada de blog a una columna comparteixen exactament el mateix origen. A més, el motor pot prendre decisions de col·locació —com ara endarrerir una figura a la columna següent perquè aquí no hi cap— sense tocar mai el text original.
 
 ```typescript
 // Exemple: un article senzill amb una figura referenciada
@@ -196,7 +200,9 @@ a Itàlia el 1465 i a França el 1470.
 };
 ```
 
-Els recursos es vinculen al text per id, i **n'hi ha prou de fer-hi referència per incorporar-los**. El `:ref{id="imprenta"}` en línia fa dues feines alhora: renderitza el número calculat del recurs al text corregut ("Fig. 1") i, a la primera referència en ordre de lectura, fa *flotar* el recurs a la pàgina, amb una banda reservada a la part superior o inferior prop d'aquesta referència, exactament com ho faria un tipògraf d'impremta. La figura no es col·loca mai una segona vegada. Per al recurs ocasional que ha de quedar en un punt exacte del flux, `::resource{id="…"}` en una línia pròpia és una inserció de bloc opcional: només es renderitza en línia quan el `placement.position` resolt del recurs és `'here'` (cosa que l'exclou del flotament); per a un recurs flotant es tracta simplement com una referència més. L'autor no ha de pensar mai en la col·locació: se n'encarrega el motor.
+Els recursos es vinculen al text per id, i **n'hi ha prou de citar-los per incorporar-los**. El marcador `:ref{id="imprenta"}` en línia fa dues feines alhora: imprimeix el número calculat del recurs dins del text corregut («Fig. 1») i, a la primera referència en ordre de lectura, fa *flotar* el recurs cap a una banda reservada a la part superior o inferior d'una pàgina propera, tal com faria un tipògraf d'impremta. La figura no es col·loca mai una segona vegada.
+
+Quan un recurs concret ha d'aparèixer en un punt exacte del flux, hi ha la inserció de bloc opcional `::resource{id="…"}` en una línia pròpia. Només s'insereix en línia si el `placement.position` resolt del recurs és `'here'` (cosa que el treu del flotament); si el recurs és flotant, compta simplement com una referència més. Així, qui escriu no s'ha de preocupar de la col·locació: se n'ocupa el motor.
 
 <Illustration name="ReferenceResolution" data='{"title": "Resolució de referències", "desc": "Un text en Markdown fa referència a una figura en línia amb :ref{id=imprenta}. L’array de recursos aporta el contingut real per ID. El motor resol la referència, renderitza el número calculat al text i fa flotar la figura fins a una banda a la part superior de la pàgina.", "caption": "Les referències del Markdown només són noms. El motor les busca entre els recursos, les numera i fa flotar la figura a prop de la referència.", "markdownTitle": "markdown", "markdownLine1": "# L’art de la tipografia", "markdownLine2": "tipus mòbils, mostrats a", "markdownLine3": ":ref{id=imprenta} …", "resourcesTitle": "resources[]", "resourceLine": "{ id: &#39;imprenta&#39;, kind: &#39;bitmap&#39;, … }", "notesTitle": "::resource{id=…}", "noteLine": "inserció opcional per a placement &#39;here&#39;", "resolveLabel": "resoldre", "outputTitle": "pàgina composta", "outputFigure": "[ Figura 1 — desplaçada a una banda ]", "outputFootnote": "…mostrats a la Fig. 1…"}' />
 
@@ -243,24 +249,26 @@ Els recursos es vinculen al text per id, i **n'hi ha prou de fer-hi referència 
 
 ### Estratègia d'anàlisi
 
-L'anàlisi és, deliberadament, el pas més simple de tot el pipeline. Hi entra Markdown i en surt una llista plana de blocs de contingut tipats (`ContentBlock`, a `packages/postext/src/parse/`): un encapçalament, un paràgraf amb els seus trams en línia, un element de llista, una directiva. El resultat es memoritza (`parseMarkdownMemo`), de manera que les passades d'una mateixa composició analitzen el text una sola vegada, i una composició posterior del mateix text tampoc no el torna a analitzar. Les referències a recursos es resolen contra l'array `resources[]` per ID a l'inici de cada passada de col·locació. Les definicions de notes a peu de pàgina (paràgrafs que comencen per `[^id]:`) també surten del flux en aquest punt i es desen per id per a les crides que les citen; l'array `notes[]` no es llegeix.
+L'anàlisi és, expressament, el pas més senzill de tot el pipeline. Hi entra Markdown i en surt una llista plana de blocs de contingut tipats (`ContentBlock`, a `packages/postext/src/parse/`): un encapçalament, un paràgraf amb els seus trams en línia, un element de llista o una directiva.
 
-Imagina-t'ho com un inventari: "hi ha un encapçalament, després un paràgraf de 200 paraules, després una referència a una figura, després un altre paràgraf." Sense mesures, sense posicions, sense cap decisió de composició. Un `VDTBlock` només existeix quan la passada de col·locació ha mesurat un bloc i li ha donat un lloc.
+El resultat es memoritza (`parseMarkdownMemo`), de manera que les diverses passades d'una mateixa composició només analitzen el text una vegada, i una composició posterior del mateix Markdown tampoc no repeteix la feina. Les referències a recursos es resolen contra `resources[]` per id a l'inici de cada passada de col·locació. Les definicions de notes a peu de pàgina (paràgrafs que comencen per `[^id]:`) també surten del flux en aquest punt i es desen per id per atendre les crides que les citen; l'array `notes[]` no es llegeix.
+
+Pensa-hi com un inventari: «primer ve un encapçalament, després un paràgraf de 200 paraules, després una referència a una figura, després un altre paràgraf». Encara no hi ha mesures, ni coordenades, ni decisions de maquetació. Un `VDTBlock` només neix quan la passada de col·locació mesura un bloc i li assigna un lloc.
 
 
 ## Arbre Virtual del Document (VDT)
 
-Suposa que demanes a un tipògraf professional que compongui un llibre sencer, però, en lloc de pàgines impreses, et lliura un full de càlcul. Cada fila és un element. Cada cel·la és una mesura precisa: "l'encapçalament és a (40, 30), el primer paràgraf comença a (40, 78) i fa 144px d'alçada, la imatge va a la part superior de la columna 2 a la pàgina 3..." Aquest full de càlcul és el VDT.
+Imagina que encarregues a un tipògraf professional que compongui un llibre sencer, però en lloc de les pàgines impreses et lliura un full de càlcul. Cada fila és un element i cada cel·la és una mesura exacta: «l'encapçalament va a (40, 30), el primer paràgraf comença a (40, 78) i fa 144px d'alçada, la imatge puja a la columna 2 de la pàgina 3…». Aquest full de càlcul és el VDT.
 
-L'Arbre Virtual del Document és l'estructura de dades central de Postext: un arbre mutable, que es modifica in situ, i que representa cada pàgina, columna, bloc i línia, cadascun amb una caixa delimitadora precisa. Un cop `buildDocument` retorna, el VDT *és* la resposta. Pots consultar "què hi ha a la pàgina 72, columna 2?" sense renderitzar un sol píxel.
+L'Arbre Virtual del Document és l'estructura central de Postext: un arbre mutable, modificat in situ, que recull cada pàgina, columna, bloc i línia amb la seva caixa delimitadora precisa. Un cop `buildDocument` retorna, el VDT *és* la composició. Pots preguntar-li «què hi ha a la pàgina 72, columna 2?» sense haver dibuixat ni un píxel.
 
 ### Per què mutable
 
-És el mateix enfocament que fan servir els pipelines de renderitzat dels motors de jocs, on sistemes successius actualitzen un estat mutable compartit del món en un bucle tancat. I per la mateixa raó.
+És el mateix patró que fan servir els pipelines de renderitzat dels motors de videojocs, on diversos sistemes actualitzen un estat mutable compartit en un bucle tancat. I per exactament el mateix motiu.
 
-Una passada de col·locació omple l'arbre in situ. Obre una pàgina, hi afegeix columnes, resta l'alçada de cada bloc de l'`availableHeight` de la columna on va a parar i tanca les columnes d'una banda allà on una caixa a amplada de pàgina la talla. Un llibre té milers de blocs, i un arbre immutable (com el DOM virtual de React) crearia un objecte nou a cadascun d'aquests passos. Per això els nodes són objectes plans i la passada hi escriu directament.
+Una passada de col·locació basteix l'arbre in situ: obre una pàgina, hi afegeix columnes, resta l'alçada de cada bloc de l'`availableHeight` de la columna corresponent i tanca les columnes d'una banda allà on una caixa a amplada de pàgina la talla. Un llibre té milers de blocs; un arbre immutable com el DOM virtual de React hauria d'assignar un objecte nou a cadascun d'aquests passos. Per això els nodes són objectes plans i la passada hi escriu directament.
 
-Una passada acabada no es retoca. Quan `buildDocument` necessita un altre intent (un topall de banda, una palanca d'equilibratge), torna a executar la passada a partir del contingut i obté un arbre nou. L'arbre de la passada anterior queda com estava, de manera que el controlador pot comparar-los, quedar-se el millor o agafar unes pàgines de cadascun. La memòria cau de mesura fa que la repetició sigui assumible: si el text, les fonts i l'amplada d'un paràgraf no han canviat, el paràgraf es llegeix de la memòria cau en lloc de tornar-se a mesurar.
+Ara bé, una passada acabada no es retoca mai. Quan `buildDocument` necessita provar una altra volta —un topall de banda o una palanca d'equilibratge—, torna a llançar la passada des del contingut i obté un arbre nou. L'arbre anterior queda intacte, cosa que permet al controlador comparar-los, triar el millor o combinar pàgines de l'un i de l'altre. La memòria cau de mesura fa que repetir la passada sigui lleuger: si el text, les fonts i l'amplada d'un paràgraf no han canviat, les seves línies surten directament de la cau sense tornar-se a mesurar.
 
 ### Estructura
 
@@ -279,7 +287,7 @@ interface VDTDocument {
   blocks: VDTBlock[];         // vista plana dels mateixos objectes bloc
   config: ResolvedConfig;     // cada subconfiguració resolta a no opcional
   baselineGrid: number;       // increment de línia de base en px (p. ex. 24 per a 16px/1.5)
-  converged: boolean;         // cada segment d'equilibrat ha acabat a ras o sense palanques
+  converged: boolean;         // cada segment d'equilibratge ha acabat a ras o sense palanques
   iterationCount: number;     // passades de col·locació darrere d'aquesta composició (vegeu El controlador de la passada)
   metadata: DocumentMetadata;
 }
@@ -324,7 +332,7 @@ interface VDTBlock {
   columnIndex: number;
   dirty: boolean;             // no es fa servir: es neteja en col·locar el bloc i no el llegeix res
   snappedToGrid: boolean;     // el flux ha tornat a la retícula de base sota aquest bloc
-  balancing?: VDTBalancing;   // les palanques d'equilibrat de columnes aplicades a aquest bloc
+  balancing?: VDTBalancing;   // les palanques d'equilibratge de columnes aplicades a aquest bloc
 }
 
 // Una línia de text mesurada
@@ -369,70 +377,70 @@ interface BoundingBox {
 }
 ```
 
-Alguns d'aquests camps mereixen una nota:
+Alguns d'aquests camps mereixen una aclaració:
 
-- **`isLastLine`** determina el renderitzat justificat: les últimes línies es renderitzen en bandera encara que el paràgraf estigui justificat, excepte les últimes línies *massa plenes*, en què els espais entre paraules es comprimeixen perquè la línia càpiga a l'amplada (com l'ajust del *glue* de TeX).
-- **`sourceStart`/`sourceEnd` i `plainStart`/`plainEnd`** relacionen cada línia amb el Markdown original i amb el text pla del bloc; serveixen per sincronitzar el cursor i la selecció en integracions amb editors.
-- **`VDTResourceTableLayout`** (amb les entrades `VDTResourceTableCell`) conté la geometria completa d'una taula composta: les vores x de les columnes, les vores y de les files i el rectangle de cada cel·la amb les línies de contingut mesurades, de manera que tots els backends dibuixen la mateixa taula.
-- **`dirty` i `snappedToGrid`** s'escriuen quan es col·loca un bloc i no els llegeix cap etapa ni cap backend. `dirty` comença a `true` en un bloc nou i passa a `false` quan el bloc es col·loca; el motor no fa cap seguiment de canvis sobre l'arbre, torna a executar la passada de col·locació (vegeu [El controlador de la passada](/ca/docs/architecture-layout-pipeline#el-controlador-de-la-passada)). `snappedToGrid` val `true` a la primera part d'un bloc de text després del qual el flux torna a la retícula (vegeu [Sistema de ritme vertical](#sistema-de-ritme-vertical)).
-- **`balancing`** indica quines palanques d'equilibratge de columnes han mogut o estirat el bloc; un bloc que l'equilibratge ha deixat com estava no en té (vegeu [Equilibratge de columnes](/ca/docs/architecture-layout-pipeline#equilibratge-de-columnes)).
-- **`computePageTextExtent(page)`** és una petita funció auxiliar pública que retorna l'espai vertical que el text ocupa realment en una pàgina (inclosos els peus dels flotants). Les capes de depuració la fan servir perquè les línies de la retícula de base cobreixin només el text real, i no el final buit de la pàgina.
+- **`isLastLine`** governa el renderitzat justificat: l'última línia d'un paràgraf es pinta en bandera encara que el paràgraf estigui justificat, excepte quan queda *massa plena*, cas en què els espais entre paraules es comprimeixen perquè càpiga a la mesura (com l'ajust del *glue* de TeX).
+- **`sourceStart`/`sourceEnd` i `plainStart`/`plainEnd`** enllacen cada línia amb el Markdown d'origen i amb el text pla del bloc; serveixen per sincronitzar el cursor i la selecció quan s'integra Postext amb un editor.
+- **`VDTResourceTableLayout`** (amb les entrades `VDTResourceTableCell`) recull la geometria completa d'una taula composta: les vores x de les columnes, les vores y de les files i el rectangle de cada cel·la amb les seves línies mesurades, perquè tots els backends dibuixin exactament la mateixa taula.
+- **`dirty` i `snappedToGrid`** s'escriuen en col·locar el bloc i no els llegeix cap etapa ni cap backend. `dirty` neix a `true` i passa a `false` tan bon punt el bloc queda situat: el motor no rastreja canvis sobre l'arbre, sinó que torna a executar la passada de col·locació (vegeu [El controlador de la passada](/ca/docs/architecture-layout-pipeline#el-controlador-de-la-passada)). `snappedToGrid` val `true` a la primera part d'un bloc de text després del qual el flux recupera la retícula (vegeu [Sistema de ritme vertical](#sistema-de-ritme-vertical)).
+- **`balancing`** registra quines palanques d'equilibratge de columnes han mogut o estirat el bloc; si l'equilibratge no l'ha tocat, el camp no hi és (vegeu [Equilibratge de columnes](/ca/docs/architecture-layout-pipeline#equilibratge-de-columnes)).
+- **`computePageTextExtent(page)`** és una funció auxiliar pública que retorna l'espai vertical real que ocupa el text d'una pàgina (inclosos els peus dels flotants). Les capes de depuració la fan servir perquè les guies de la retícula de base cobreixin només el text i no el marge buit del peu de pàgina.
 
 
 ## Sistema de ritme vertical
 
-Agafa un llibre ben compost i posa'l a contrallum. Les línies de la pàgina esquerra s'alineen amb les de la dreta. La línia de base de la línia 5 a la columna 1 és exactament a la mateixa posició vertical que la línia de base de la línia 5 a la columna 2. Això és el ritme vertical, i és una de les primeres coses que un ull entrenat comprova quan avalua la qualitat tipogràfica. També és un dels trets que diferencien Postext.
+Agafa un llibre ben editat i mira'l a contrallum: les línies de la pàgina esquerra encaixen exactament amb les de la dreta, i la línia de base de la cinquena línia de la columna 1 és a la mateixa altura que la de la columna 2. Això és el ritme vertical, una de les primeres coses que un ull tipogràfic busca en avaluar una composició, i un dels trets distintius de Postext.
 
-Quan les dues columnes només contenen text de cos de la mateixa mida, l'alineació és trivial: cada línia té la mateixa alçada, així que les línies de base s'alineen de manera natural. El repte apareix quan una columna conté un encapçalament amb un cos de lletra més gran, una imatge amb una alçada qualsevol en píxels o espaiat extra al voltant d'una cita. Aquests elements "trenquen" la retícula: el contingut de sota es desplaça una distància que no és múltiple de l'increment de línia de base, i de sobte les línies de base d'aquesta columna ja no coincideixen amb les de la columna del costat. L'harmonia visual desapareix.
+Mentre dues columnes només tinguin text de cos de la mateixa mida, l'alineació surt sola: totes les línies fan la mateixa alçada. El problema comença quan en una columna apareix un encapçalament de cos més gran, una imatge d'alçada arbitrària o l'espaiat extra d'una cita. Aquests blocs «trenquen» la retícula: el text que ve darrere es desplaça una distància que no és múltiple de l'interlineat, i de cop les línies de base deixen de coincidir amb les de la columna del costat. L'harmonia de la pàgina s'esvaeix.
 
-L'objectiu és recuperar-la: les línies de base del text de cos en columnes adjacents s'han d'alinear horitzontalment, fins i tot quan hi ha encapçalaments, imatges o altres elements amb alçades no estàndard en una columna però no en l'altra.
+L'objectiu és recuperar-la de seguida: les línies de base del cos en columnes contigües han de tornar a quedar alineades, encara que una columna contingui encapçalaments, imatges o altres elements d'alçada no estàndard i la del costat no.
 
 ### Retícula de línies de base
 
-Tot depèn d'un sol nombre. El document defineix un valor `baselineGrid` que surt de l'interlineat del text de cos: per exemple, un text de cos de `16px` amb un `line-height` de `1.5` dona una retícula de línies de base de `24px`. Cada línia de base del text de cos hauria de caure en un múltiple d'aquest valor. Aquest és el contracte.
+Tot gira entorn d'un sol valor. El document defineix `baselineGrid` a partir de l'interlineat del text de cos: un cos de `16px` amb un `line-height` de `1.5`, per exemple, genera una retícula de `24px`. Tota línia de base del text de cos ha de caure en un múltiple d'aquest pas. Aquest és el contracte.
 
 ### Elements que trenquen la retícula
 
-Alguns elements trenquen la retícula perquè la seva alçada no és múltiple de `baselineGrid`:
+Alguns blocs trenquen la retícula perquè la seva alçada total no és múltiple de `baselineGrid`:
 
-- **Encapçalaments:** cos de lletra més gran, interlineat diferent
-- **Imatges:** alçada qualsevol en píxels
-- **Taules:** alçada variable
-- **Cites:** poden fer servir un cos de lletra o un farciment diferent
-- **Àrees de notes a peu de pàgina:** les notes a peu de pàgina d'una columna i el filet que les separa; l'àrea de text de la columna acaba just a sobre
+- **Encapçalaments**: cos més gran i interlineat diferent.
+- **Imatges**: alçada arbitrària en píxels.
+- **Taules**: alçada variable segons el contingut.
+- **Cites**: sovint fan servir un altre cos de lletra o farciment.
+- **Àrees de notes a peu de pàgina**: les notes d'una columna i el filet que les separa; l'àrea de text de la columna acaba just a sobre.
 
 ### Com torna el flux a la retícula
 
 <Illustration name="VerticalRhythm" data='{"title": "Alineació del ritme vertical", "desc": "La columna 1 conté un encapçalament que trenca la retícula de línies de base en 12 píxels. En col·locar l’encapçalament, el motor arrodoneix l’alçada usada a la columna fins a la línia de retícula següent, cosa que afegeix 12 píxels sota l’encapçalament, de manera que la línia de cos següent torna a caure sobre la retícula. La columna 2 continua alineada.", "caption": "En col·locar un element que trenca la retícula, l’espai de sota s’arrodoneix cap amunt fins a la retícula, i així les línies de base de les columnes queden alineades.", "column1": "Columna 1", "column2": "Columna 2", "bodyLine": "Línia de cos", "bodyBaseline": "Línia de cos (base: 24px)", "heading": "Encapçalament (36px)", "adjustment": "+12px d’ajust", "backOnGrid": "Cos (torna a la retícula)", "aligned": "alineat", "legendTitle": "Ajust a la retícula, en col·locar", "legendSteps": ["1. Compondre el bloc: primer les línies i després l’espai de sota (marginBottom)", "2. Arrodonir l’alçada usada a la columna fins a la línia de retícula següent", "3. El bloc següent comença allà; per tant, l’espai de sota és un mínim", "4. snapToGrid: false manté l’espai exacte fins al bloc següent que s’ajusti"]}' />
 
-La retícula es manté en el moment de col·locar, bloc a bloc. Cap passada posterior no recorre les columnes buscant desviacions. Les línies de cos fan una línia de retícula d'alçada, de manera que un tram de text de cos que comença sobre la retícula s'hi manté. Quan la passada de col·locació ha compost un bloc que pot sortir de la retícula, arrodoneix l'alçada ocupada a la columna fins a la línia de retícula següent abans de començar el bloc següent. Els blocs que s'ajusten així són:
+La retícula es preserva sobre la marxa, bloc a bloc: no hi ha cap passada posterior que repassi les columnes cercant desviacions. Com que cada línia de text de cos mesura exactament un pas de retícula, un tram de cos que hi arrenca ja no en surt. Quan la passada de col·locació acaba de situar un bloc que pot haver-ne sortit, arrodoneix l'alçada consumida a la columna fins a la línia de retícula següent abans d'obrir el bloc que ve darrere. Els blocs que s'ajusten així són:
 
-- l'últim encapçalament d'una sèrie d'encapçalaments (els encapçalaments consecutius van l'un darrere l'altre sense ajust, i l'últim torna a alinear el text que ve després);
+- l'últim encapçalament d'una sèrie d'encapçalaments (els encapçalaments seguits s'apilen sense ajust, i l'últim reencaixa el text posterior);
 - l'últim element d'una llista, sigui quin sigui l'espaiat entre elements;
 - una fórmula destacada;
-- un requadre, un llistat de codi i una figura o taula inserida en línia;
+- un requadre, un bloc de codi i una figura o taula inserida en línia;
 - l'últim paràgraf d'un contenidor `:::paragraphs` i un poema `:::verse`, que tenen interlineat propi.
 
-L'espai sota el bloc (`marginBottom`) es compta abans de l'arrodoniment, de manera que el marge és un mínim i la retícula decideix la resta. A la figura, la columna 1 conté un encapçalament de 36px d'alçada sobre una retícula de 24px, sense marge inferior. La part de baix de l'encapçalament queda 12px més avall d'una línia de retícula, l'ajust hi afegeix 12px, i la línia de cos següent comença sobre la retícula, a la mateixa altura que la línia del costat a la columna 2. Amb un `marginBottom` de 16px, la part de baix quedaria a 52px, i l'ajust l'arrodoniria fins a 72px.
+El marge inferior (`marginBottom`) se suma abans d'arrodonir, així que actua com un mínim i la retícula aporta la diferència. A la il·lustració, la columna 1 conté un encapçalament de 36px sobre una retícula de 24px, sense marge inferior: el peu de l'encapçalament cau 12px per sota d'una línia de retícula, l'ajust hi afegeix 12px i la línia de cos següent torna a coincidir amb la columna 2. Si hi hagués un `marginBottom` de 16px, el peu arribaria a 52px i l'ajust l'arrodoniria fins a 72px.
 
-Les bandes de flotants mantenen la retícula a la seva manera, tal com es descriu a l'[Etapa 4](/ca/docs/architecture-layout-pipeline#etapa-4-collocació-de-recursos): una banda superior s'arrodoneix cap amunt fins a un nombre enter de línies de retícula, i un flotant inferior es col·loca de manera que l'última línia de base del peu quedi sobre la retícula. L'equilibratge de columnes afegeix l'espai en línies de retícula senceres, de manera que també la respecta.
+Les bandes de flotants preserven la retícula a la seva manera, tal com detalla l'[Etapa 4](/ca/docs/architecture-layout-pipeline#etapa-4-collocació-de-recursos): una banda superior s'arrodoneix cap amunt fins a un nombre enter de passos de retícula, i un flotant inferior se situa perquè l'última línia de base del seu peu caigui sobre la retícula. L'equilibratge de columnes afegeix espai en línies de retícula senceres, de manera que tampoc no la trenca.
 
-No es compara mai una columna amb una altra. Cada columna comença sobre la retícula i cada ajust hi torna, de manera que les línies de columnes del costat, i de pàgines afrontades, coincideixen sense necessitat d'una segona passada.
+Mai no cal comparar una columna amb una altra. Com que cada columna arrenca sobre la retícula i cada ajust hi torna, les línies de columnes contigües i de pàgines afrontades coincideixen per construcció, sense cap segona passada.
 
-**Desactivar-ho.** `snapToGrid: false` conserva, en canvi, l'espai exacte sota un bloc. Es pot fixar a `headings` (per a tots els nivells, per a un nivell o per a un estil d'encapçalament), en un estil de paràgraf, en un estil de requadre i a `codeStyle`. El text que ve després d'un bloc així pot quedar fora de la retícula fins al bloc següent que s'hi ajusti. El text de dins d'un requadre segueix l'interlineat propi del requadre i no té retícula.
+**Desactivar-ho**. Si fixes `snapToGrid: false`, es conserva l'espai exacte sota el bloc. Es pot configurar a `headings` (per a tots els nivells, un nivell concret o un estil d'encapçalament), en un estil de paràgraf, en un estil de requadre i a `codeStyle`. El text posterior pot quedar fora de la retícula fins al bloc següent que sí que s'hi ajusti. Dins d'un requadre, el text segueix l'interlineat propi del requadre i no s'ajusta a la retícula de la pàgina.
 
 
 ## Interfície del backend
 
-Hi ha una única font de veritat per a la mesura del text (el mòdul de mesura basat en les mètriques de font del canvas de Pretext), i tots els backends renderitzen a partir del VDT acabat que aquest mòdul produeix.
+Hi ha una única font de veritat per mesurar el text —el mòdul de mesura basat en les mètriques de font del canvas de Pretext—, i tots els backends dibuixen a partir del VDT que aquest mòdul produeix.
 
-És una decisió deliberada, i respon a una raó fonamental: **la manera com mesures el text ha de coincidir exactament amb la manera com el renderitzes.** Suposa que la mesura fes servir les mètriques de font del canvas, però un backend de renderitzat fes servir una biblioteca de PDF amb taules de *kerning* lleugerament diferents. La composició no coincidiria amb la sortida. Línies que el motor ha mesurat i que cabien en 320px podrien desbordar o quedar curtes en renderitzar-les. Cada píxel de desviació és una mentida. Si es mesura una sola vegada i es renderitza sempre des de la geometria resultant, els backends no poden discrepar: els salts de línia, les alçades de columna i la col·locació de recursos queden congelats al VDT abans que s'executi cap backend.
+Això respon a una regla innegociable: **la manera com mesures el text ha de coincidir exactament amb la manera com el renderitzes**. Imagina que la mesura usés les mètriques del canvas, però un backend de PDF emprés una biblioteca amb taules de *kerning* lleugerament diferents: la composició deixaria de correspondre a la sortida. Línies que cabien en 320px desbordarien o quedarien curtes en imprimir-les. Cada píxel de diferència és una incoherència. Mesurar una sola vegada i renderitzar sempre des d'aquesta geometria impedeix que els backends discrepin: els salts de línia, les alçades de columna i els flotants queden segellats al VDT abans d'invocar cap backend.
 
-Per això el backend de PDF, per exemple, no torna a mesurar el text: rep un VDT acabat i en converteix les coordenades en píxels a punts PDF. Les mètriques del canvas són la font de veritat; el PDF només és un mitjà de transport. Els usuaris de `renderToPdf` (del paquet `postext-pdf`) passen el mateix VDT que passarien a `renderToCanvas` o `renderToHtml`, i es garanteix que les tres sortides coincideixen.
+Per això el backend de PDF no torna a mesurar mai el text: pren un VDT acabat i en tradueix les coordenades en píxels a punts PDF. Les mètriques del canvas són la font de veritat; el PDF només és un vehicle de sortida. Qui crida `renderToPdf` (de `postext-pdf`) hi passa exactament el mateix VDT que passaria a `renderToCanvas` o `renderToHtml`, amb la garantia que totes tres sortides coincideixen.
 
 ### Superfície d'API
 
-Els backends són funcions simples que treballen sobre `VDTDocument`, no una jerarquia de classes. No hi ha cap interfície `PostextBackend`: només els punts d'entrada de renderitzat de cada sortida i les funcions auxiliars que necessita:
+Els backends no formen cap jerarquia de classes ni implementen una interfície `PostextBackend`: són funcions directes que reben un `VDTDocument`, acompanyades de les funcions auxiliars que necessita cada sortida:
 
 ```typescript
 // Canvas (des de 'postext')
@@ -459,9 +467,15 @@ renderToEpub(docs, options): Promise<Uint8Array>;
 renderToScorm(docs, options): Promise<Uint8Array>;
 ```
 
-Com que els continguts binaris dels recursos es desen a part, cada backend resol els `fileId` a la seva manera. El backend de canvas manté un registre de `CanvasImageSource` descodificats: l'aplicació amfitriona registra cada mapa de bits o SVG una sola vegada amb `registerResourceImage(fileId, image)`, i el renderitzador el consulta en dibuixar. El backend HTML accepta un resolutor `resourceImageUrl(fileId)` entre les opcions i genera etiquetes `<img>` que apunten a les URL (object URLs, data URIs, rutes de CDN) que retorni l'aplicació amfitriona. El backend PDF rep un proveïdor `resourceBytes` i incrusta els bytes reals; l'escriptor EPUB també en rep un i desa cada imatge una sola vegada com a fitxer del llibre. Un recurs de vídeo es dibuixa com la seva imatge de portada, que és un mapa de bits com qualsevol altre; el backend HTML també accepta un resolutor `resourceVideoUrl(fileId)` per als fitxers de vídeo que reprodueix, i l'escriptor EPUB desa aquests fitxers a `media/`. El backend PDF dibuixa la marca de reproducció i el codi QR com a traçats vectorials sobre la portada i, amb `video.linkPoster` activat, hi superposa una anotació d'enllaç URI que obre `video.link`; en un PDF etiquetat, l'enllaç s'associa a la `Figure` de la portada, amb un text alternatiu que comença pel nom del tipus (*Vídeo: …*). Els recursos de taula no necessiten res d'això: el seu model va dins del recurs, i tots els backends dibuixen les cel·les a partir de la geometria de taula del VDT.
+Com que els continguts binaris dels recursos es desen a part, cada backend resol els `fileId` a la seva manera:
 
-`renderToHtmlIndexed` mereix un comentari: a més de la cadena HTML completa, retorna un desglossament per pàgina i per bloc (`HtmlRenderIndex`) perquè qui el crida el pugui comparar amb un renderitzat anterior i actualitzar només els subarbres del DOM amb un HTML que hagi canviat de debò. És el camí que fa servir la previsualització en viu del Sandbox.
+- **Canvas**: manté un registre de `CanvasImageSource` descodificats. L'aplicació amfitriona registra cada mapa de bits o SVG una sola vegada amb `registerResourceImage(fileId, image)`, i el renderitzador el consulta quan dibuixa.
+- **HTML**: accepta un resolutor `resourceImageUrl(fileId)` a les opcions i genera etiquetes `<img>` que apunten a les URL que retorni l'aplicació amfitriona (object URLs, data URIs o rutes de CDN).
+- **PDF i EPUB**: reben un proveïdor `resourceBytes`; el backend PDF hi incrusta els bytes reals i l'escriptor EPUB desa cada imatge una sola vegada dins del paquet del llibre.
+- **Vídeos**: a la pàgina es dibuixen amb la seva imatge de portada, com qualsevol mapa de bits. El backend HTML accepta a més un resolutor `resourceVideoUrl(fileId)` per reproduir els fitxers de vídeo, i l'escriptor EPUB els desa a `media/`. El backend PDF pinta la icona de reproducció i el codi QR en traçats vectorials sobre la portada; amb `video.linkPoster` activat, hi superposa una anotació d'enllaç URI cap a `video.link` (i en un PDF etiquetat, l'enllaç s'associa a la `Figure` de la portada amb un text alternatiu encapçalat pel nom del tipus, *Vídeo: …*).
+- **Taules**: no necessiten cap resolutor extern. El seu model viatja dins del recurs, i tots els backends dibuixen les cel·les directament a partir de la geometria de taula del VDT.
+
+Val la pena destacar `renderToHtmlIndexed`: a més de la cadena HTML completa, retorna un desglossament per pàgina i per bloc (`HtmlRenderIndex`) perquè qui el crida el compari amb el renderitzat anterior i actualitzi al DOM només els subarbres que han canviat de debò. És el mecanisme que impulsa la previsualització en viu del Sandbox.
 
 ### Backends
 
@@ -520,93 +534,64 @@ Com que els continguts binaris dels recursos es desen a part, cada backend resol
   </tbody>
 </table>
 
-Els quatre backends i el visor Folio fan servir el mateix `VDTDocument`. La separació entre `postext` (que exporta els backends de canvas i HTML) i `postext-pdf` (que exporta el backend de PDF) és només una qüestió de dependències: el PDF necessita `pdf-lib` i `@pdf-lib/fontkit`, i la majoria d'integracions web no els fan servir. Instal·la `postext-pdf` només quan vulguis generar PDF. `postext-epub` és un paquet a part per la mateixa raó, i només cal per a llibres electrònics; `postext-scorm` s'hi basa i empaqueta el contingut de l'escriptor EPUB per a les plataformes d'aprenentatge, de manera que no compta com un backend propi. La línia d'ordres no és un cinquè backend: `postext-cli` executa aquests mateixos generadors on no hi ha navegador. Els fitxers de Word són al seu costat (`postext/word`): `semanticDocx` escriu els capítols en Markdown i els seus estils en un `.docx`, sense composició; `formattedDocx` escriu les pàgines de la mateixa cadena de `VDTDocument` d'on surt el PDF, i `applyDocxEdits` torna al Markdown les correccions fetes en qualsevol dels dos; `readDocx` amb `wordToPostext` llegeixen com a Markdown qualsevol altre fitxer de Word.
+Els quatre backends i el visor Folio treballen sobre el mateix `VDTDocument`. Separar `postext` (canvas i HTML) de `postext-pdf` (PDF) respon només a les dependències: generar PDF requereix `pdf-lib` i `@pdf-lib/fontkit`, dues biblioteques que la majoria d'integracions web no necessiten, així que només instal·les `postext-pdf` quan vols sortida en PDF.
 
-**On s'executa la composició:** el motor mesura el text en un canvas, de manera que funciona allà on en tingui un. En un navegador, el pipeline es pot executar al fil principal (`buildDocument`) o dins d'un Web Worker propi (`createLayoutWorker`, de `postext/worker`). El worker és la integració recomanada per a aplicacions amb interfície d'usuari, perquè manté la mesura i les passades de col·locació fora del fil principal, admet la cancel·lació *last-wins* amb `AbortSignal` i té la seva pròpia memòria cau de mesura i de rasterització de fórmules, de manera que les recomposicions successives continuen sent barates. Consulta [Configuració → Executar la composició en un Web Worker](/ca/docs/configuration-programmatic-usage#executar-la-composició-en-un-web-worker) per al patró d'integració complet. Fora del navegador, la [línia d'ordres](/ca/docs/command-line) executa el mateix pipeline amb Skia en lloc del canvas del navegador, de manera que un llibre es reparteix en les mateixes pàgines en un terminal, en un script o en un servidor de compilació.
+El mateix passa amb `postext-epub` per als llibres electrònics. Al damunt hi ha `postext-scorm`, que empaqueta la sortida de l'escriptor EPUB per a plataformes d'aprenentatge (i per tant no compta com un backend independent), i `postext-cli`, que tampoc no és un cinquè backend sinó la manera d'executar aquests mateixos generadors fora del navegador.
+
+Al seu costat hi ha el mòdul de Word (`postext/word`): `semanticDocx` bolca els capítols en Markdown i els seus estils en un `.docx` sense passar per la composició; `formattedDocx` escriu les pàgines sortides de la mateixa cadena de `VDTDocument` que alimenta el PDF, i `applyDocxEdits` retorna al Markdown les correccions fetes en qualsevol dels dos. Per al camí invers, `readDocx` juntament amb `wordToPostext` llegeixen qualsevol altre fitxer de Word com a Markdown.
+
+**On s'executa la composició**: el motor mesura el text sobre un canvas, així que pot córrer allà on en disposi d'un. Al navegador, el pipeline es pot executar al fil principal (`buildDocument`) o dins d'un Web Worker dedicat (`createLayoutWorker`, des de `postext/worker`). En aplicacions amb interfície d'usuari, el worker és l'opció recomanada: treu la mesura i les passades del fil principal, admet cancel·lació *last-wins* amb `AbortSignal` i manté la seva pròpia memòria cau de mesura i de rasterització de fórmules perquè les recomposicions siguin ràpides (vegeu [Configuració → Executar la composició en un Web Worker](/ca/docs/configuration-programmatic-usage#executar-la-composició-en-un-web-worker)).
+
+Fora del navegador, la [línia d'ordres](/ca/docs/command-line) executa exactament el mateix pipeline sobre Skia en lloc del canvas del navegador, de manera que un llibre es pagina igual en un terminal, en un script o en un servidor de compilació.
 
 
 ## Estratègia de rendiment
 
-Entre una eina lenta i una que sembla màgica hi ha un factor de 10. Una composició de 500ms vol dir que l'usuari nota una sotragada cada vegada que canvia una paraula. Una composició de 50ms sembla instantània, com si el document sempre hagués estat allà. Aquest factor no s'aconsegueix amb pedaços a posteriori: cal tenir-lo en compte en el disseny des del primer dia.
+Entre una eina pesant i una que se sent màgica hi ha un factor de 10. Una composició de 500ms provoca una sotragada cada cop que canvies una paraula; una de 50ms sembla instantània, com si la pàgina sempre hagués estat allà. Aquesta diferència no s'aconsegueix a còpia de pedaços al final: s'ha d'incorporar al disseny des del primer dia.
 
-Pensa en el que ha de fer el motor: milers de blocs de text repartits en centenars de pàgines, que es tornen a compondre a cada edició, i diverses vegades quan la composició necessita les seves rondes. Els motors de jocs tenen un problema de la mateixa mena (processar milers d'objectes, com geometria, física, il·luminació o IA, 60 vegades per segon) i el resolen evitant repetir feina que ja han fet. Postext ho aplica al que més li costa, que és mesurar text.
+Pensa en la càrrega de feina del motor: milers de blocs de text escampats en centenars de pàgines, que es tornen a compondre a cada edició —i sovint diverses vegades seguides per completar les rondes d'equilibratge i referències. Els motors de videojocs resolen un problema anàleg (processar milers d'objectes de geometria, física, llum o IA 60 vegades per segon) evitant repetir feina ja feta. Postext aplica aquest principi a l'operació més costosa de totes: mesurar text.
 
 ### Principis
 
-1. **Càlcul en memòria.** Tot el VDT cap en memòria. Durant la composició no es llegeix el
-   DOM; el DOM només es toca al final, en el renderitzat.
+1. **Càlcul en memòria**. Tot el VDT cap a la memòria. Mentre compon, el motor no llegeix mai el DOM; només el toca al final, en renderitzar.
 
-2. **Passades senceres sobre mesures en memòria cau.** Quan es repeteix la passada de col·locació,
-   no es busca què ha canviat: es torna a col·locar el document des del primer bloc. Això és assumible
-   perquè la mesura, que és la part costosa, es desa a la memòria cau per paràgraf (principi 5). Si una
-   passada no canvia res del text, les fonts o l'amplada d'un paràgraf, en llegeix les línies de la memòria cau.
+2. **Passades senceres sobre mesures en memòria cau**. Quan cal repetir la passada de col·locació, el motor no calcula un *diff* parcial: torna a col·locar el document des del primer bloc. Ho pot fer perquè la feina cara —mesurar— es desa a la memòria cau per paràgraf (principi 5). Si el text, les fonts i l'amplada d'un paràgraf no han canviat, les seves línies es recuperen directament de la cau.
 
-3. **Rondes limitades.** Cada mena de repetició té un límit fix (vegeu
-   [El controlador de la passada](/ca/docs/architecture-layout-pipeline#el-controlador-de-la-passada)), i l'equilibratge de columnes en té un
-   per document, a més d'un per segment, de manera que un llibre de molts capítols no pot gastar passades
-   sense fi. El cost d'una composició es pot mesurar passada a passada: `BuildDocumentOptions.onPass` informa
-   de cada passada i del temps que ha trigat.
+3. **Rondes limitades**. Cada mena de repetició té un topall fix (vegeu [El controlador de la passada](/ca/docs/architecture-layout-pipeline#el-controlador-de-la-passada)), i l'equilibratge de columnes imposa un límit per document a més del límit per segment, de manera que un llibre amb desenes de capítols no pot consumir passades indefinidament. Si vols mesurar el cost real passada a passada, `BuildDocumentOptions.onPass` informa de cada passada i del temps invertit.
 
+4. **Velocitat de Pretext**. Com que mesura el text entre 300 i 600 vegades més de pressa que el DOM, el motor es pot permetre mesurar de manera especulativa —provant amplades de columna alternatives, punts de partició de mots o ajustos d'espaiat— sense encallar el fil principal.
 
-4. **Velocitat de Pretext.** Com que mesura el text entre 300 i 600 vegades més de pressa que el DOM,
-   el motor es pot permetre tornar a mesurar text de manera especulativa (provant diferents amplades de columna,
-   punts de partició de mots, ajustos de l'espaiat entre lletres) sense bloquejar el fil principal.
+5. **Memòria cau de mesura per capes**. El mòdul de mesura (`packages/postext/src/measure/`) manté una cau explícita indexada pel text, les fonts, l'amplada i totes les opcions que incideixen en la composició, per sobre de la cau pròpia de `prepare()` de Pretext i d'una cau bàsica d'amplades. Tornar a mesurar un paràgraf intacte es redueix a una consulta en un mapa. Quan canvien les cares d'una família tipogràfica, el motor invalida les amplades d'aquella família i la cau de Pretext, i la cau de mesura descarta a la consulta següent els blocs compostos amb aquella família (cada bloc desa la generació amb què es va calcular). Així, les amplades de glif queden al dia després de carregar fonts sense que l'aplicació amfitriona hagi de fer res; si vols buidar-ho tot manualment, hi ha `clearMeasurementCache()`.
 
-5. **Memòria cau de mesura per capes.** El mòdul de mesura (`packages/postext/src/measure/`) manté
-   una memòria cau de mesura explícita, amb una clau que inclou el text, les fonts, l'amplada i totes les
-   opcions que afecten la composició, per sobre de la memòria cau pròpia de `prepare()` de Pretext i d'una
-   memòria cau bàsica d'amplades de text. Tornar a mesurar un paràgraf sense canvis costa una consulta a un mapa.
-   Quan canvien les cares d'una família, el motor descarta les amplades d'aquella família i la
-   memòria cau de Pretext, i una memòria cau de mesura descarta, a la consulta següent, els blocs compostos
-   en aquella família (cada bloc guarda la generació amb què es va omplir), de manera que les
-   amplades de glif són correctes després de la càrrega de fonts sense que l'aplicació amfitriona hagi de
-   cridar res; `clearMeasurementCache()` descarta totes les famílies.
+6. **Tall de línies optimitzat al camí crític**. La gestió dels nodes actius de Knuth-Plass es va reescriure per guanyar velocitat: el conjunt actiu es compacta in situ a mesura que els nodes es retiren, i els candidats es dedupliquen per parell `(línia, classe de fitness)` per conservar només el de menys demèrits. El resultat és idèntic —els mateixos talls—, però calculat més de pressa. A més, el paquet inclou el mateix algorisme escrit en Rust (`rust/crates/linebreak`) i compilat a WebAssembly: executa la mateixa aritmètica en el mateix ordre, entre dues i tres vegades més ràpid, tan bon punt el mòdul queda compilat. Al fil principal es compila en segon pla; mentrestant (o allà on WebAssembly no estigui disponible o estigui bloquejat) respon la versió en TypeScript. Pots avançar la compilació amb `initLineBreaker()`, o forçar la versió en TypeScript amb `useWasmLineBreaker(false)`.
 
-6. **Tall de línies en el codi més crític.** La gestió dels nodes actius de Knuth-Plass es va
-   reescriure per guanyar velocitat: el conjunt actiu es compacta in situ a mesura que els nodes es
-   retiren, i els candidats es dedupliquen per (línia, classe de *fitness*), de manera que només
-   sobreviu el node amb menys demèrits per clau. Els resultats de l'algorisme són idèntics:
-   els mateixos conjunts de talls, calculats més de pressa. El mateix algorisme també està escrit en
-   Rust (`rust/crates/linebreak`) i compilat a WebAssembly, incrustat al paquet: fa la mateixa
-   aritmètica en el mateix ordre, de dues a tres vegades més de pressa, i respon allà on el mòdul
-   s'ha compilat. Al fil principal d'una pàgina es compila en segon pla, i fins aleshores, o on
-   WebAssembly falta o està bloquejat, respon el de TypeScript. `initLineBreaker()` avança la
-   compilació; `useWasmLineBreaker(false)` deixa tots els paràgrafs en el de TypeScript.
+7. **Composicions fora del fil principal**. El punt d'entrada `postext/worker` executa tot el pipeline dins d'un Web Worker propi. El fil principal hi envia `{ content, config }` i un `AbortSignal`; el worker registra les fonts (transferides com a `ArrayBuffer`), executa les passades de col·locació i torna el `VDTDocument` enllestit. Les construccions entren d'una en una, per ordre. Si s'avorta el senyal d'una construcció, s'atura de manera cooperativa —el worker executa `buildDocumentAsync`, que comprova un hook de cancel·lació a cada bloc i entre passades i llança `BuildCancelledError`— o es treu de la cua si encara no havia arrencat. Un editor pot cancel·lar la composició anterior a cada pulsació perquè qui escriu no esperi mai un resultat caducat. El worker també conserva la seva cau persistent de mesura i una cau de rasterització de fórmules indexada pel contingut, així que els objectes `MathRender` clonats estructuralment passen d'una composició a l'altra sense tornar-se a rasteritzar.
 
-7. **Composicions fora del fil principal.** El punt d'entrada `postext/worker` executa tot el pipeline
-   dins d'un Web Worker propi. El fil principal envia `{ content, config }` i un
-   `AbortSignal`; el worker registra les fonts (transferides com a `ArrayBuffer`), executa les passades
-   de col·locació i retorna el `VDTDocument` acabat. Les construccions s'executen d'una en una, en l'ordre en què es demanen. Avortar el senyal d'una l'atura de manera cooperativa (el worker executa `buildDocumentAsync`, que consulta un hook de cancel·lació una vegada per bloc i entre passades i llança `BuildCancelledError`), o la treu de la cua si encara no ha començat. Un editor avorta la construcció del text anterior quan arriba una pulsació, de manera que qui escriu no ha d'esperar mai una composició obsoleta. El worker també manté la seva pròpia memòria cau persistent
-   de mesura i una memòria cau de rasterització de fórmules indexada pel contingut, de manera que els
-   objectes `MathRender` clonats estructuralment es conserven d'una composició a l'altra sense tornar-se a rasteritzar.
-
-8. **VDT amb doble accés.** L'arbre (`pages > columns > blocks`) dona un accés jeràrquic per a
-   la feina que es fa pàgina per pàgina o columna per columna (l'equilibratge de columnes mesura l'espai buit
-   al peu de cada columna). Un array pla paral·lel, `blocks[]`, dona accés directe a qualsevol bloc, sigui on
-   sigui (la ronda de números de nota hi llegeix la crida que ha imprès cada nota). Totes dues vistes
-   fan referència als mateixos objectes bloc (no hi ha duplicació, només dues maneres de recórrer les
-   mateixes dades).
+8. **VDT amb doble accés**. L'arbre (`pages > columns > blocks`) ofereix accés jeràrquic per a les operacions que treballen per pàgina o per columna (per exemple, l'equilibratge mesura l'espai lliure al peu de cada columna). En paral·lel, l'array pla `blocks[]` dona accés directe a qualsevol bloc sense recórrer l'arbre (la ronda de números de nota hi consulta quina crida ha obert cada nota). Totes dues vistes apunten als mateixos objectes bloc: cap duplicació, només dos punts d'entrada a les mateixes dades.
 
 ### Tornar a compondre
 
-Quan canvia el contingut o la configuració (una pulsació de tecla, una altra mida de pàgina), l'aplicació amfitriona torna a cridar `buildDocument` i obté un document nou. Dues coses es conserven d'una composició a la següent: la mesura i, en un document que s'està editant, la composició anterior.
+Quan canvien el contingut o la configuració —una tecla premuda, una altra mida de pàgina—, l'aplicació amfitriona torna a cridar `buildDocument` i rep un document nou. Dues peces sobreviuen d'una composició a la següent: les mesures i, mentre s'edita un document, la composició anterior.
 
-**Cintes.** `createLayoutTapes(options?)` retorna unes `LayoutTapes`, els punts de control de la composició d'un document. Passa-les com a `BuildDocumentOptions.tapes` a cada composició d'aquest document. Després d'una edició, cada passada de col·locació comença al seu últim punt de control anterior al bloc editat i s'atura on la seva composició torna a coincidir amb l'anterior; les pàgines posteriors a aquest punt es prenen amb les seves posicions al Markdown desplaçades. El document és el mateix que dona una composició sense cintes. Amb `options.restBelowPages`, un document amb menys pàgines que aquest valor es compon sense cintes fins que hi torna a arribar, perquè en un capítol curt enregistrar-les costa més del que estalvia. `tapes.stats` indica on va començar cada passada de l'última composició i per què no va poder començar abans. Unes cintes serveixen un sol document, el contingut, la configuració i els recursos del qual no s'han de modificar in situ entre composicions. El worker de composició en guarda unes, per a la composició el `tapesKey` de la qual anomena el capítol que s'està editant, i envia només les pàgines que han canviat.
+**Cintes**. `createLayoutTapes(options?)` retorna unes `LayoutTapes`, els punts de control de la composició d'un document. Passa-les a `BuildDocumentOptions.tapes` en cada recomposició d'aquell document. Després d'una edició, cada passada arrenca des de l'últim punt de control anterior al bloc modificat i s'atura tan bon punt la composició torna a encaixar amb l'anterior; les pàgines que venen darrere es reaprofiten ajustant-ne les posicions dins del Markdown. El resultat és idèntic al d'una composició sencera sense cintes.
 
-**Només per pintar.** `BuildDocumentOptions.warnings: false` deixa fora les comprovacions que només donen avisos de contingut: referències i marques que el text anomena malament, línies i paraules que surten de la seva mida, cares i caràcters que falten a les fonts. El `contentWarnings` del document queda buit i les seves pàgines són les mateixes. El `build` sencer que `createLayoutAhead` fa per a un Retorn o una unió l'usa, perquè els avisos arriben amb el `build` del worker del mateix text.
+Si configures `options.restBelowPages`, els documents amb menys pàgines que aquest llindar es componen sense cintes fins que el superen, perquè en un capítol curt enregistrar-les costa més del que estalvia. `tapes.stats` explica on ha arrencat cada passada de l'última composició i per què no ha pogut començar més endavant. Unes cintes corresponen a un sol document, i no n'has de mutar in situ el contingut, la configuració ni els recursos entre composicions. El worker de composició manté cintes pròpies per a cada composició identificada per `tapesKey` (el capítol en edició) i envia només les pàgines modificades.
 
-**Mesura.** Crea una `MeasurementCache` una sola vegada amb `createMeasurementCache()` i passa-la com a tercer argument de cada crida a `buildDocument`. Si el text, les fonts, l'amplada i les opcions de partició d'un paràgraf no han canviat, el paràgraf es llegeix de la memòria cau, de manera que un editor que compon el document a cada pulsació només mesura el paràgraf on s'està escrivint. Les línies que es llegeixen de la memòria cau hi comparteixen els segments de paraula, de manera que el codi que canviï un segment d'un document compost (el color, per exemple) posa una còpia a `segments` de la línia en lloc d'escriure sobre el que hi ha trobat. Un canvi de mida de pàgina o de nombre de columnes canvia les amplades, i aquests paràgrafs es tornen a mesurar; els resultats de `prepare()` de Pretext continuen sent vàlids, perquè depenen de la font i del text i no de l'amplada, de manera que només s'executa l'aritmètica barata de `layout()`. L'anàlisi també es memoritza. També es conserven les pàgines compostes: una pàgina composta
-amb la plantilla, el Markdown, els estils i les fonts sense canvis es reutilitza de la composició
-anterior (`composed/pageMemo.ts`), de manera que una edició en una pàgina d'un capítol de pàgines
-compostes només torna a compondre aquella pàgina. Una pàgina amb una nota a peu de pàgina, una
-referència creuada, una cita, un índex general o alfabètic o una tira de còmic es compon sempre de
-nou.
+**Només per pintar**. `BuildDocumentOptions.warnings: false` omet les comprovacions que únicament generen avisos de contingut: referències i marques mal escrites, línies o paraules que desborden, cares o caràcters absents a les fonts. El camp `contentWarnings` queda buit, però les pàgines resultants són idèntiques. La construcció completa que fa `createLayoutAhead` per a un Retorn o una unió activa aquesta opció, ja que els avisos ja arriben amb la construcció del worker sobre el mateix text.
 
-Per a un editor en viu, `createLayoutWorker` (de `postext/worker`) fa tot això fora del fil principal: el worker té una memòria cau de mesura que dura tant com el worker, i un `build()` més nou cancel·la el que està en curs. Vegeu [Configuració → Memòria cau de mesures](/ca/docs/configuration-programmatic-usage#memòria-cau-de-mesures) i [Executar la composició en un Web Worker](/ca/docs/configuration-programmatic-usage#executar-la-composició-en-un-web-worker).
+**Mesura**. Crea una `MeasurementCache` una sola vegada amb `createMeasurementCache()` i passa-la com a tercer argument a cada crida de `buildDocument`. Si el text, les fonts, l'amplada i les opcions de partició d'un paràgraf no han variat, el paràgraf es llegeix de la cau: un editor que recompon a cada pulsació només mesura el paràgraf on s'està escrivint. Les línies recuperades de la cau comparteixen els segments de paraula, així que qualsevol codi que vulgui alterar un segment d'un document compost (canviar-ne el color, per exemple) ha de posar una còpia a `segments` en lloc de mutar l'original.
+
+Si canvien la mida de pàgina o el nombre de columnes, canvien les amplades i els paràgrafs s'han de tornar a mesurar; així i tot, els resultats de `prepare()` de Pretext continuen vigents —depenen de la font i del text, no de l'amplada— i només cal repetir l'aritmètica barata de `layout()`. L'anàlisi del Markdown també es memoritza. Igualment es reaprofiten les pàgines compostes: si la plantilla, el Markdown, els estils i les fonts d'una pàgina composta no han canviat, es recupera directament de la composició anterior (`composed/pageMemo.ts`), de manera que editar una pàgina només recompon aquella pàgina (les pàgines que contenen notes a peu de pàgina, referències creuades, cites, índexs o tires de còmic es recomponen sempre).
+
+Per a un editor en viu, `createLayoutWorker` (de `postext/worker`) empaqueta tot això fora del fil principal: manté la cau de mesura durant tota la vida del worker i cancel·la qualsevol `build()` en curs quan n'arriba un de més recent. Consulta [Configuració → Memòria cau de mesures](/ca/docs/configuration-programmatic-usage#memòria-cau-de-mesures) i [Executar la composició en un Web Worker](/ca/docs/configuration-programmatic-usage#executar-la-composició-en-un-web-worker).
 
 ### Benchmarks
 
-Hi ha tres benchmarks a `packages/postext/src/__bench__/`. `pnpm test` no els executa; `pnpm bench`, executat a `packages/postext`, sí. `chapter.bench.test.ts` compon un capítol de la mida d'un capítol de llibre de text (quaranta seccions d'encapçalaments, paràgrafs i llistes) cinc vegades amb una memòria cau de mesura buida (en fred) i cinc vegades amb una de ja plena (en calent), i informa de totes dues medianes i del nombre de passades. `cjkChapter.bench.test.ts` compon el capítol 1 de 红楼梦 i compta els caràcters enviats a `measureText`, per garantir que el compositor CJK manté un cost lineal respecte de la longitud del paràgraf. `composedPage.bench.test.ts` mesura un capítol de vint pàgines compostes: una composició en fred, una recomposició sense canvis, el canvi d'un atribut d'una pàgina i una edició dins d'un dels seus marcs, cadascuna amb la memòria de pàgines compostes i sense.
+Al directori `packages/postext/src/__bench__/` hi ha tres benchmarks. `pnpm test` no els executa; per llançar-los, executa `pnpm bench` dins de `packages/postext`:
+
+- **`chapter.bench.test.ts`**: compon un capítol de la mida d'un llibre de text (quaranta seccions d'encapçalaments, paràgrafs i llistes) cinc vegades amb la cau buida (en fred) i cinc vegades amb la cau plena (en calent), i informa de totes dues medianes i del nombre de passades.
+- **`cjkChapter.bench.test.ts`**: compon el capítol 1 de 红楼梦 i compta els caràcters enviats a `measureText` per verificar que el compositor CJK conserva un cost lineal respecte a la longitud del paràgraf.
+- **`composedPage.bench.test.ts`**: mesura un capítol de vint pàgines compostes en quatre escenaris (en fred, recomposició intacta, canvi d'atribut d'una pàgina i edició dins d'un marc), comparant el resultat amb la memòria de pàgines compostes i sense.
 
 ```typescript
 // De packages/postext/src/__bench__/chapter.bench.test.ts
@@ -623,10 +608,11 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 // [bench] chapter: … pages, … passes (… ms), iterationCount=…; cold median … ms, warm median … ms (5 rounds)
 ```
 
-Un advertiment, per honestedat: a Node no hi ha canvas, de manera que els benchmarks simulen la mesura del text i els temps absoluts no són els del navegador. La proporció entre fred i calent i el nombre de passades sí que són els del navegador, i una regressió en qualsevol dels dos es detecta aquí abans que al Sandbox. Els benchmarks del capítol i de les pàgines compostes informen de xifres i no fan fallar la compilació; el xinès comprova que els caràcters mesurats es mantenen per sota del triple de la longitud del paràgraf més llarg. Cap no s'executa a la CI: les regressions es detecten comparant les xifres entre execucions quan canvia una part crítica del codi (com es va fer amb la reescriptura dels nodes actius de Knuth-Plass). Encara cap compilació no falla per un temps més lent: una pèrdua de velocitat es detecta mesurant i en la revisió.
+Un matís important: a Node no hi ha canvas, de manera que aquests benchmarks simulen la mesura del text i els temps absoluts no equivalen als del navegador. En canvi, la proporció entre fred i calent i el nombre de passades sí que reprodueixen el comportament real, i permeten caçar regressions abans d'obrir el Sandbox. Els benchmarks del capítol i de les pàgines compostes només imprimeixen xifres; el del capítol xinès comprova a més que els caràcters mesurats no superin el triple de la longitud del paràgraf més llarg. Cap no s'executa a la CI ni fa fallar una compilació per rendiment: les pèrdues de velocitat es detecten comparant mesures abans i després de tocar una part crítica del codi (com es va fer en reescriure els nodes actius de Knuth-Plass).
 
+Un quart benchmark mesura llibres sencers amb mesura real del text (sobre Skia, tal com treballa la CLI). En executar `bun scripts/bench-layout.ts --runs 3 --stages <book>` dins de `packages/postext-cli`, compon un llibre en fred capítol per capítol i imprimeix el temps de cada execució, la memòria, un hash de les pàgines i el pes de cada etapa: mesura, partició de línies, col·locació i feina posterior a les passades.
 
-Un quart benchmark mesura llibres sencers amb mesura real del text (Skia, com mesura la CLI). `bun scripts/bench-layout.ts --runs 3 --stages <book>`, llançat a `packages/postext-cli`, compon un llibre en fred, capítol a capítol, i imprimeix el temps de cada execució, la memòria, un hash de les pàgines i la part de cada etapa: mesura, partició de línies, col·locació i la feina posterior a les passades. El flux Layout timing l'executa sobre cinc llibres de mostra en un runner de GitHub després de cada versió i escriu la taula al resum de l'execució; informa i no fa fallar res. Cada execució compon també el commit anterior al push en el mateix runner, per torns amb el nou: dos runners difereixen en més del que estalvien gairebé tots els canvis, de manera que la diferència que cal llegir és la de dins d'una execució. Aquests són els seus números per a la 1.88.1 (16 de novembre de 2026, mediana de tres execucions, un fil); les tres últimes columnes són parts de l'execució.
+El flux *Layout timing* executa aquest benchmark sobre cinc llibres de mostra en un runner de GitHub després de cada versió i publica la taula al resum de l'execució, sense bloquejar el procés. Com que dos runners diferents poden variar més que la majoria d'optimitzacions, cada execució compon alternativament el commit anterior i el nou dins del mateix runner: la comparació fiable és sempre la diferència dins d'una mateixa execució. A continuació tens els resultats de la versió 1.88.1 (16 de novembre de 2026, mediana de tres execucions en un sol fil); les tres últimes columnes indiquen el percentatge del temps total:
 
 <table>
   <thead>
@@ -696,20 +682,18 @@ Un quart benchmark mesura llibres sencers amb mesura real del text (Skia, com me
 
 ## Fora d'abast
 
-Cadascun d'aquests límits és una decisió conscient: el motor ja és prou complex per si
-sol, i assumir responsabilitats que corresponen a altres eines seria la manera més ràpida de no
-acabar mai.
+Cadascun d'aquests límits respon a una decisió deliberada: el motor ja assumeix un domini prou complex per si sol, i carregar-hi responsabilitats pròpies d'altres eines seria la via més directa per diluir-ne el focus.
 
-- **Edició WYSIWYG.** Postext és un motor de composició, no un editor. Hi entra contingut i en surt geometria. Construir una interfície d'edició interactiva (gestió del cursor, selecció, desfer i refer, gestió de l'entrada) és un problema completament diferent. Postext pot servir com a backend de renderitzat per a un editor, però no proporciona capacitats d'edició per si mateix.
-- **Embolcall de CSS column-count.** Postext substitueix la composició en columnes de CSS; no l'embolcalla. Calcula des de zero una geometria amb posicions precises, perquè l'algorisme de columnes del navegador no permet controlar la col·locació dels recursos, evitar vídues i òrfenes ni aplicar regles tipogràfiques entre columnes. Precisament per això existeix Postext.
-- **Gestió de punts de ruptura responsius.** Postext calcula la composició per a una mida de pàgina donada. Qui el fa servir decideix quan s'ha de tornar a compondre (quan canvia la mida de la finestra, quan canvia l'orientació). Postext no gestiona punts de ruptura, *media queries* ni decisions de disseny responsiu: això és cosa teva.
-- **Edició col·laborativa en temps real.** Postext és un càlcul de composició sense estat (hi entra contingut i en surt geometria), no un sistema de documents col·laboratiu amb resolució de conflictes, transformacions operacionals ni coneixement de diversos usuaris.
-- **Fitxers de font.** El paquet `postext` carrega les fonts, però no les inclou. Abans de la primera composició, `prepareFonts` carrega totes les cares que necessiten una configuració i el seu text, i si el conjunt de fonts no ha pogut proporcionar alguna cara, apareix entre els avisos del document com a `fontFallback`. Els fitxers els proporciona qui integra el motor: una regla `@font-face` a la pàgina, o una funció `resolve` que diu on és cada cara. Vegeu [Configuració → Carregar les fonts abans de compondre](/ca/docs/configuration-programmatic-usage#carregar-les-fonts-abans-de-compondre).
+- **Edició WYSIWYG**. Postext és un motor de composició, no un editor: hi entra contingut i en surt geometria. Construir una interfície interactiva (cursor, selecció, desfer i refer, gestió de l'entrada) és un problema d'una altra naturalesa. Postext pot fer de motor de renderitzat darrere d'un editor, però no inclou funcions d'edició pròpies.
+- **Embolcall de CSS `column-count`**. Postext substitueix les columnes de CSS; no les embolcalla. Calcula tota la geometria des de zero perquè l'algorisme de columnes del navegador no deixa controlar el flotament de recursos, evitar vídues i òrfenes ni aplicar regles tipogràfiques entre columnes. Precisament per cobrir aquest buit existeix Postext.
+- **Gestió de punts de ruptura responsius**. Postext compon per a una mida de pàgina concreta. L'aplicació que l'integra decideix quan cal tornar a compondre (per exemple, en redimensionar la finestra o girar la pantalla). Els punts de ruptura, les *media queries* i la lògica responsiva queden a les teves mans.
+- **Edició col·laborativa en temps real**. El motor fa un càlcul de composició sense estat (contingut → geometria); no és un sistema col·laboratiu amb resolució de conflictes, transformacions operacionals ni gestió de diversos usuaris simultanis.
+- **Fitxers de font**. El paquet `postext` carrega les fonts, però no les distribueix. Abans de la primera composició, `prepareFonts` carrega totes les cares requerides per la configuració i el text; si el conjunt de fonts no en troba alguna, ho comunica als avisos del document amb `fontFallback`. Els fitxers els aporta qui integra el motor, ja sigui amb regles `@font-face` a la pàgina o amb una funció `resolve` que indiqui on es troba cada cara. Vegeu [Configuració → Carregar les fonts abans de compondre](/ca/docs/configuration-programmatic-usage#carregar-les-fonts-abans-de-compondre).
 
 
 ## Apèndix: relació amb els tipus existents
 
-Així es relacionen els tipus principals definits a `packages/postext/src/types.ts` amb l'arquitectura descrita més amunt:
+Aquesta taula resumeix com encaixen els tipus principals de `packages/postext/src/types.ts` dins l'arquitectura que acabes de llegir:
 
 <table>
   <thead>
@@ -721,36 +705,36 @@ Així es relacionen els tipus principals definits a `packages/postext/src/types.
   <tbody>
     <tr>
       <td><code>PostextContent</code></td>
-      <td>Punt d'entrada: l'entrada al motor (estructuració del contingut)</td>
+      <td>Punt d'entrada del contingut al motor (estructuració del contingut).</td>
     </tr>
     <tr>
       <td><code>PostextConfig</code></td>
-      <td>Controla totes les etapes de la passada de col·locació i les rondes que l'envolten</td>
+      <td>Governa totes les etapes de la passada de col·locació i les rondes que l'envolten.</td>
     </tr>
     <tr>
       <td><code>Resource</code></td>
-      <td>Recurs tipat: mapa de bits, SVG, taula o vídeo. Es converteix en un <code>ResolvedResourceBlock</code> durant la mesura i en un <code>VDTBlock</code> en línia de tipus <code>'resource'</code> (col·locació <code>'here'</code>) o en un flotant en una banda de la pàgina (col·locació de recursos)</td>
+      <td>Recurs tipat: mapa de bits, SVG, taula o vídeo. Durant la mesura passa a <code>ResolvedResourceBlock</code> i, en col·locar-se, esdevé un <code>VDTBlock</code> en línia de tipus <code>'resource'</code> (amb col·locació <code>'here'</code>) o un flotant dins d'una banda de la pàgina.</td>
     </tr>
     <tr>
       <td><code>ResourceType</code></td>
-      <td>Determina la numeració per tipus, les etiquetes dels peus, els textos de les referències i el flotament per defecte (estructuració del contingut, col·locació de recursos)</td>
+      <td>Defineix la numeració per tipus, les etiquetes dels peus, el text de les referències i el flotament per defecte (estructuració del contingut i col·locació de recursos).</td>
     </tr>
     <tr>
       <td><code>ResourcePlacement</code></td>
-      <td>Substitució del flotament per recurs: <code>position</code> (<code>'auto'</code> / <code>'top'</code> / <code>'bottom'</code> / <code>'here'</code>) i <code>span</code> (<code>'column'</code> / <code>'page'</code> / <code>'side'</code>), més <code>rotate</code>, <code>width</code>, <code>align</code>, <code>columns</code>, <code>captionSide</code>, <code>shrink</code>, <code>minScale</code>, <code>captionMeasure</code>, <code>wrap</code>, <code>wrapGap</code> i <code>citingPage</code>; cada camp que falta agafa el valor del <code>defaultPlacement</code> del tipus, i tot es resol durant la col·locació de recursos</td>
+      <td>Sobreescriptura del flotament per a un recurs concret: <code>position</code> (<code>'auto'</code> / <code>'top'</code> / <code>'bottom'</code> / <code>'here'</code>) i <code>span</code> (<code>'column'</code> / <code>'page'</code> / <code>'side'</code>), a més de <code>rotate</code>, <code>width</code>, <code>align</code>, <code>columns</code>, <code>captionSide</code>, <code>shrink</code>, <code>minScale</code>, <code>captionMeasure</code>, <code>wrap</code>, <code>wrapGap</code> i <code>citingPage</code>. Qualsevol camp omès hereta el valor de <code>defaultPlacement</code> del tipus, i tot es resol en col·locar els recursos.</td>
     </tr>
     <tr>
       <td><code>PostextNote</code></td>
-      <td>El motor no la llegeix. Les notes a peu de pàgina s'escriuen al Markdown (<code>[^id]</code>) i es componen al peu de la columna que les cita o després del capítol; les notes al marge no estan implementades</td>
+      <td>El motor no el llegeix. Les notes a peu de pàgina s'escriuen al Markdown (<code>[^id]</code>) i es componen al peu de la columna que les cita o al final del capítol; les notes al marge no estan implementades.</td>
     </tr>
     <tr>
       <td><code>PostextResource</code></td>
-      <td><strong>Obsolet.</strong> El recurs del model de contingut heretat, conservat només fins que l'última referència del renderitzador (<code>VDTBlock.resource</code>) migri al model <code>Resource</code></td>
+      <td><strong>Obsolet</strong>. Tipus heretat de l'antic model de contingut, conservat només fins que l'última referència del renderitzador (<code>VDTBlock.resource</code>) migri definitivament a <code>Resource</code>.</td>
     </tr>
   </tbody>
 </table>
 
 ### On viuen els tipus del VDT
 
-Els tipus del VDT (`VDTDocument`, `VDTPage`, `VDTColumn`, `VDTBlock`, `VDTLine`, `VDTLineSegment`, `ResolvedResourceBlock`, `VDTResourceTableLayout`, `BoundingBox` i companyia) són a `packages/postext/src/vdt.ts`, juntament amb les funcions de creació (`createVDTDocument`, `createVDTPage`, `createVDTBlock`, …) i `computePageTextExtent`. No hi ha cap mòdul separat d'interfície de backend: els punts d'entrada de renderitzat descrits a [Interfície del backend](#interfície-del-backend) s'exporten directament des de `postext` (canvas, HTML), `postext-pdf` (PDF) i `postext-epub` (EPUB).
+Els tipus del VDT (`VDTDocument`, `VDTPage`, `VDTColumn`, `VDTBlock`, `VDTLine`, `VDTLineSegment`, `ResolvedResourceBlock`, `VDTResourceTableLayout`, `BoundingBox` i companyia) resideixen a `packages/postext/src/vdt.ts`, juntament amb les funcions constructores (`createVDTDocument`, `createVDTPage`, `createVDTBlock`, …) i `computePageTextExtent`. No existeix cap mòdul separat d'interfície de backend: els punts d'entrada descrits a [Interfície del backend](#interfície-del-backend) s'exporten directament des de `postext` (canvas i HTML), `postext-pdf` (PDF) i `postext-epub` (EPUB).
 

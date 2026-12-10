@@ -3,31 +3,23 @@
 export const metadata = {
   title: "Línia d'ordres: postext en un terminal, un script o un agent",
   sidebarTitle: "Línia d'ordres",
-  description: "Un sol executable autònom, per a macOS, Linux i Windows, que converteix un llibre .postext, una carpeta de llibre o fitxers Markdown solts en PDF, HTML, EPUB, imatges de pàgina i Word. També crea paquets i revisa llibres, i pot respondre en JSON per a scripts i agents, i paquets de Python i Rust el fan servir des del codi",
+  description: "Un únic executable autònom per a macOS, Linux i Windows que transforma fitxers .postext, carpetes de projecte o Markdown solt en PDF, HTML, EPUB, Word, IDML i imatges de pàgina. També empaqueta i revisa llibres, ofereix sortida JSON per a scripts i agents, i disposa de biblioteques oficials per a Python i Rust.",
   lang: 'ca',
   lastUpdated: '2026-11-27',
   readingTime: '14 min',
   order: 54,
-  plainSummary: "Aquesta pàgina és per a qui vol fer llibres amb Postext des d'un terminal en lloc del web. Baixes un sol fitxer per al teu ordinador i l'executes, sense instal·lar res més. Li dones el teu llibre, o uns quants fitxers de text, i en fa un PDF, una pàgina web, un llibre electrònic, imatges de les pàgines o un document de Word. També pot revisar un llibre per trobar-hi problemes i reunir tots els fitxers del llibre en un de sol. També el poden fer servir altres programes i els assistents d'intel·ligència artificial, perquè pot respondre en un format que llegeixen sense dificultat.",
+  plainSummary: "Aquesta guia explica com treballar amb Postext des del terminal en lloc d'utilitzar el navegador. Només cal descarregar un únic executable per al teu sistema operatiu, sense dependències ni configuracions prèvies. A partir d'un llibre o de fitxers Markdown solts, l'eina genera PDF llestos per a impremta, pàgines HTML, llibres EPUB, documents de Word, paquets d'InDesign o imatges de cada pàgina. També revisa la maquetació per detectar errors i empaqueta tots els recursos del projecte en un sol fitxer. A més, pot retornar tots els resultats en JSON perquè scripts i agents d'intel·ligència artificial hi puguin operar directament.",
 };
 
 # Línia d'ordres
 
-**`postext` compon el teu llibre des d'un terminal, un script o un agent.**
+**`postext` maqueta el teu llibre des d'un terminal, un script o un agent.**
 
-Al [Sandbox](/ca/sandbox) escrius i dissenyes un llibre mentre el veus. La línia
-d'ordres agafa el mateix llibre i en genera els fitxers sense navegador: un
-PDF a punt per a impremta, les pàgines en HTML, un EPUB, la imatge d'una pàgina
-o de totes, un document de Word. També crea i desfà paquets
-`.postext`, importa documents de Word, descriu un llibre i el revisa per
-trobar-hi problemes.
+Al [Sandbox](/ca/sandbox) escrius i dissenyes el llibre amb vista prèvia immediata. La línia d'ordres fa exactament la mateixa feina sense necessitat de navegador: agafa el projecte i en genera un PDF a punt per a impremta, pàgines HTML, un EPUB, un document de Word, un paquet d'InDesign o imatges de qualsevol pàgina. També empaqueta i desempaqueta fitxers `.postext`, importa documents de Word i d'InDesign, descriu l'estructura del llibre i el revisa de dalt a baix per detectar possibles problemes.
 
-És **un sol executable autònom** per sistema. A dins hi ha el motor de postext,
-els generadors de PDF, EPUB, HTML i Word, el pintor de pàgines (Skia), HarfBuzz
-per a l'àrab i altres escriptures complexes, els perfils ICC d'impremta i les
-fonts per defecte (EB Garamond i Open Sans). No cal instal·lar cap entorn
-d'execució, paquet ni biblioteca, i la maquetació és la mateixa del Sandbox: el
-mateix llibre es reparteix en les mateixes pàgines.
+Es distribueix com **un sol executable autònom** per a cada sistema operatiu. A dins ja hi porta el motor de Postext, els generadors de PDF, EPUB, HTML, Word i IDML, el renderitzador de pàgines (Skia), HarfBuzz per a l'àrab i altres escriptures complexes, els perfils ICC d'impremta i les tipografies per defecte (EB Garamond i Open Sans). No has d'instal·lar cap entorn d'execució ni cap biblioteca addicional, i el resultat és idèntic al del Sandbox: el mateix contingut dona exactament la mateixa paginació.
+
+<Illustration name="CliPipeline" data='{"title":"Flux de treball amb la línia d’ordres de Postext","desc":"Des d’una carpeta de projecte, la CLI permet generar sortides, passar comprovacions automàtiques i auditar mètriques en CI.","caption":"Integra la maquetació i la revisió de qualitat al teu terminal o als teus pipelines de CI/CD.","inputTitle":"El teu projecte","inputSub":"carpeta o .postext","commands":[{"cmd":"postext build","role":"Genera PDF, HTML, EPUB o paquet"},{"cmd":"postext check","role":"Detecta desbordaments, vídues i avisos"},{"cmd":"postext inspect","role":"Inspecciona pàgines, fonts i mètriques"}],"outputsTitle":"Sortides verificades","outputsSub":"Llestes per publicar"}' />
 
 ## Com obtenir-lo
 
@@ -44,14 +36,11 @@ scoop bucket add postext https://github.com/drnachio/scoop-postext
 scoop install postext
 ```
 
-Tots dos instal·len l'executable de la darrera versió com a ordre `postext`,
-comprovat amb la seva suma de verificació, i `brew upgrade postext` o
-`scoop update postext` porten la següent. Sense gestor de paquets, baixa tu
-mateix el fitxer.
+Tots dos gestors instal·len la darrera versió verificada amb la seva suma de comprovació i la deixen disponible com a ordre `postext`. Quan surti una actualització, només hauràs d'executar `brew upgrade postext` o `scoop update postext`. Si prefereixes no fer servir cap gestor de paquets, pots descarregar el binari directament.
 
 Cada versió de Postext publica els executables a la
 [GitHub Release](https://github.com/drnachio/postext/releases/latest)
-corresponent, amb les sumes de verificació (`SHA256SUMS`) i un `readme.txt`:
+corresponent, acompanyats del fitxer de sumes de verificació (`SHA256SUMS`) i d'un `readme.txt`:
 
 <table>
   <thead>
@@ -59,17 +48,17 @@ corresponent, amb les sumes de verificació (`SHA256SUMS`) i un `readme.txt`:
   </thead>
   <tbody>
     <tr><td><code>postext-macos-arm64</code></td><td>macOS amb Apple silicon (M1 i posteriors)</td></tr>
-    <tr><td><code>postext-macos-x64</code></td><td>macOS amb Intel</td></tr>
+    <tr><td><code>postext-macos-x64</code></td><td>macOS amb processador Intel</td></tr>
     <tr><td><code>postext-linux-x64</code></td><td>Linux x86-64 amb glibc (Debian, Ubuntu, Fedora…)</td></tr>
     <tr><td><code>postext-linux-arm64</code></td><td>Linux ARM64 amb glibc (Raspberry Pi OS de 64 bits, servidors ARM al núvol)</td></tr>
-    <tr><td><code>postext-linux-x64-musl</code></td><td>Linux x86-64 amb musl (Alpine; executa abans <code>apk add libstdc++ libgcc</code>)</td></tr>
+    <tr><td><code>postext-linux-x64-musl</code></td><td>Linux x86-64 amb musl (Alpine; instal·la abans <code>apk add libstdc++ libgcc</code>)</td></tr>
     <tr><td><code>postext-windows-x64.exe</code></td><td>Windows x64</td></tr>
   </tbody>
 </table>
 
-Cada fitxer pesa entre 115 i 140 MB. L'enllaç
-`https://github.com/drnachio/postext/releases/latest/download/<file>` sempre
-dona el més recent.
+Cada fitxer ocupa entre 115 i 140 MB. L'URL
+`https://github.com/drnachio/postext/releases/latest/download/<file>` apunta
+sempre a la darrera versió publicada.
 
 A Linux o macOS:
 
@@ -79,50 +68,40 @@ chmod +x postext
 ./postext
 ```
 
-Mou-lo a una carpeta del teu `PATH` (`/usr/local/bin`, `~/.local/bin`) per
-executar-lo com a `postext` des de qualsevol lloc. macOS posa en quarantena els
-fitxers baixats amb un navegador; treu-li la marca de quarantena una sola vegada:
+Mou l'executable a una carpeta del teu `PATH` (`/usr/local/bin` o `~/.local/bin`) per poder cridar `postext` des de qualsevol directori. A macOS, els fitxers baixats des d'un navegador queden marcats en quarantena; només cal retirar-la una vegada:
 
 ```bash
 xattr -d com.apple.quarantine postext-macos-arm64
 ```
 
-A Windows, al PowerShell:
+A Windows, des del PowerShell:
 
 ```powershell
 Invoke-WebRequest https://github.com/drnachio/postext/releases/latest/download/postext-windows-x64.exe -OutFile postext.exe
 .\postext.exe
 ```
 
-Si tens Node.js instal·lat, `npx postext-cli` baixa d'npm l'executable del teu
-sistema i l'executa, i `npm install -g postext-cli` el deixa instal·lat com a
-ordre `postext`.
+Si ja tens Node.js instal·lat, `npx postext-cli` baixa des d'npm el binari corresponent al teu sistema i l'executa al moment; si el vols deixar instal·lat globalment com a ordre `postext`, executa `npm install -g postext-cli`.
 
-Sense arguments, `postext` mostra l'ajuda; `postext help <command>` llista les
-opcions d'una ordre.
+Si executes `postext` sense arguments, veuràs el resum d'ajuda general; `postext help <command>` detalla les opcions de cada subordre.
 
-Per cridar-lo des d'un programa, `pip install postext` (Python) i `cargo add postext` (Rust) embolcallen aquest mateix executable i el baixen el primer cop que es fan servir: vegeu [Python](#python) i [Rust](#rust) més avall.
+Per integrar la CLI dins dels teus programes, `pip install postext` (Python) i `cargo add postext` (Rust) embolcallen aquest mateix executable i el baixen automàticament el primer cop que els crides. En trobaràs tots els detalls a [Python](#python) i [Rust](#rust).
 
 ## Un primer llibre
 
-Tres fitxers Markdown en una carpeta ja són un llibre: un capítol per fitxer,
-per ordre alfabètic del nom:
+No necessites cap estructura complexa per començar: tres fitxers Markdown dins d'una carpeta ja constitueixen un llibre, amb un capítol per fitxer ordenat alfabèticament pel nom:
 
 ```bash
 postext pdf chapters/ --name "Field notes" -o field-notes.pdf
 ```
 
-El frontmatter del primer capítol dona al llibre el títol i l'autor, i els
-valors per defecte del motor fan la resta: dues columnes, una retícula de
-línies de base, text justificat i amb partició de mots, capçaleres. Afegeix-hi
-una configuració i imatges quan les necessitis:
+El frontmatter del primer capítol aporta el títol i l'autoria, i els valors per defecte del motor s'encarreguen de la resta: dues columnes, retícula de línies de base, text justificat amb partició de mots i capçaleres. Quan vulguis personalitzar el disseny o incloure-hi imatges, només cal afegir-hi les opcions corresponents:
 
 ```bash
 postext pdf chapters/ --config design.json --resources pictures/ -o field-notes.pdf
 ```
 
-Un llibre fet al Sandbox (**Llibres → Baixar (.postext)**) funciona tal com
-està:
+Qualsevol llibre exportat des del Sandbox (**Llibres → Baixar (.postext)**) funciona directament, sense cap preparació prèvia:
 
 ```bash
 postext pdf my-book.postext -o my-book.pdf
@@ -131,30 +110,17 @@ postext image my-book.postext --page 1 -o cover.png
 
 ## Què pot ser un llibre
 
-Totes les ordres que llegeixen un llibre accepten qualsevol d'aquestes formes:
+Totes les ordres que llegeixen un llibre accepten qualsevol d'aquestes tres entrades:
 
-- **Un fitxer `.postext`**: el paquet que el Sandbox exporta i obre (vegeu
-  [Paquets](/ca/docs/configuration-bundles#paquets-fitxers-postext)).
-- **Una carpeta de llibre**: un paquet desempaquetat, amb el `preset.json`,
-  els capítols, els recursos i les fonts. És el que lliura la skill per a
-  agents, i `postext unpack` en crea una.
-- **Markdown solt**: un o més fitxers `.md`, un capítol per fitxer en l'ordre
-  en què els dones, o una carpeta amb fitxers `.md`, que es prenen per ordre
-  de nom (`01-intro.md`, `02-method.md`…). Amb aquests fitxers:
-  - `--config design.json`: la configuració, sigui un objecte de configuració
-    sol o un `preset.json` sencer;
-  - `--resources pictures/`: les imatges, cadascuna una figura amb el nom del
-    fitxer sense l'extensió (`map.png` és `::resource{id="map"}`); si a la
-    carpeta hi ha un `resources.json`, les descriu aquest fitxer (ids, tipus,
-    peus, text alternatiu), amb la mateixa forma que els `resources` d'un
-    `preset.json`;
-  - `--fonts fonts/`: fitxers de fonts que porta el llibre (TTF, OTF, WOFF2),
-    amb el nom de família que indiquen les taules de cada fitxer;
+- **Un fitxer `.postext`**: el paquet autocontingut que exporta i obre el Sandbox (consulta [Paquets](/ca/docs/configuration-bundles#paquets-fitxers-postext)).
+- **Una carpeta de projecte**: el mateix paquet desempaquetat, amb `preset.json`, els capítols, els recursos i les fonts. És el format que entrega la skill per a agents i el que genera `postext unpack`.
+- **Fitxers Markdown solts**: un o més fitxers `.md` (cada fitxer és un capítol, en l'ordre en què els passes) o una carpeta amb fitxers `.md` presos per ordre alfabètic (`01-intro.md`, `02-method.md`…). En aquest mode pots complementar el contingut amb:
+  - `--config design.json`: la configuració del disseny, tant si és un objecte de configuració sol com un `preset.json` complet.
+  - `--resources pictures/`: carpeta d'imatges; cada fitxer passa a ser una figura identificada pel seu nom sense extensió (`map.png` correspon a `::resource{id="map"}`). Si la carpeta conté un `resources.json`, aquest fitxer en descriu els identificadors, tipus, peus i textos alternatius, amb el mateix format que el camp `resources` d'un `preset.json`.
+  - `--fonts fonts/`: fitxers tipogràfics del projecte (TTF, OTF o WOFF2), registrats amb el nom de família indicat a les taules internes de cada font.
   - `--name "Title"`: el nom del llibre.
 
-`--config` també funciona amb un paquet o una carpeta: es combina amb la
-configuració pròpia del llibre i hi té prioritat. Un paquet en diverses llengües
-es llegeix en la llengua principal, tret que `--locale` en demani una altra (`--locale en`).
+L'opció `--config` també es pot aplicar sobre un paquet `.postext` o una carpeta de projecte: es combina amb la configuració existent i hi té prioritat. En un llibre multilingüe es carrega l'edició principal per defecte, llevat que especifiquis una altra llengua amb `--locale` (per exemple, `--locale en`).
 
 ## Ordres
 
@@ -163,29 +129,27 @@ es llegeix en la llengua principal, tret que `--locale` en demani una altra (`--
     <tr><th>Ordre</th><th>Què fa</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>pdf</code></td><td>El PDF, amb marcadors, enllaços, fonts incrustades i, per defecte, etiquetat per a l'accessibilitat (PDF/UA); PDF/X i CMYK per a impremta.</td></tr>
-    <tr><td><code>html</code></td><td>Les pàgines en HTML amb text real: un fitxer autònom, o una carpeta amb <code>index.html</code> i <code>assets/</code>.</td></tr>
-    <tr><td><code>epub</code></td><td>Un llibre EPUB 3, amb pàgines fixes com les impreses o amb text adaptable.</td></tr>
-    <tr><td><code>cover</code></td><td>La coberta per a impremta d'una de les versions del llibre: el plec sencer com a PDF, o una de les seves zones com a imatge.</td></tr>
-    <tr><td><code>image</code></td><td>Una pàgina com a imatge PNG, JPEG o WebP.</td></tr>
-    <tr><td><code>images</code></td><td>Totes les pàgines, o un interval, com a imatges en una carpeta.</td></tr>
-    <tr><td><code>docx</code></td><td>Els capítols com un document de Word: semàntic (només el contingut, en estils de Word senzills), maquetat (el mateix text editable amb el disseny del llibre) o facsímil de pàgines (cada línia en un quadre de text fix).</td></tr>
-    <tr><td><code>idml</code></td><td>Les pàgines com un paquet d'InDesign (IDML), per acabar-les a InDesign.</td></tr>
-    <tr><td><code>import-docx</code></td><td>Les correccions fetes en un fitxer de Word exportat, de tornada al llibre; qualsevol altre document de Word, com a llibre nou (una carpeta o un <code>.postext</code>).</td></tr>
-    <tr><td><code>import-idml</code></td><td>Un document d'InDesign desat com a IDML, o un paquet d'InDesign comprimit, com a llibre nou (una carpeta o un <code>.postext</code>).</td></tr>
-    <tr><td><code>design</code></td><td>El disseny d'un llibre (algunes de les seves parts, o totes) com a fitxer de disseny, un <code>.postext</code> sense capítols.</td></tr>
-    <tr><td><code>join</code></td><td>Els capítols d'un altre <code>.postext</code> (una part del llibre feta a part) units al llibre, cadascun al seu número.</td></tr>
-    <tr><td><code>pack</code></td><td>Una carpeta de llibre o Markdown solt com un sol fitxer <code>.postext</code>.</td></tr>
-    <tr><td><code>unpack</code></td><td>Un fitxer <code>.postext</code> com a carpeta.</td></tr>
-    <tr><td><code>info</code></td><td>Els capítols, les llengües, els recursos i les fonts del llibre, i amb <code>--pages</code> el nombre de pàgines.</td></tr>
-    <tr><td><code>check</code></td><td>Compon el llibre i informa de cada problema; per a impremta, el preflight.</td></tr>
-    <tr><td><code>build</code></td><td>Compon el llibre una vegada i escriu diverses de les sortides anteriors; amb <code>--watch</code> es queda en marxa i el torna a generar cada vegada que deses.</td></tr>
+    <tr><td><code>pdf</code></td><td>Genera el PDF amb marcadors, enllaços, fonts incrustades i estructura etiquetada d'accessibilitat (PDF/UA) per defecte; també admet PDF/X i CMYK per a impremta.</td></tr>
+    <tr><td><code>html</code></td><td>Exporta les pàgines en HTML amb text seleccionable: en un sol fitxer autònom o en una carpeta amb <code>index.html</code> i <code>assets/</code>.</td></tr>
+    <tr><td><code>epub</code></td><td>Crea un llibre electrònic EPUB 3, tant en maquetació fixa fidel a l'edició impresa com en format fluid adaptable.</td></tr>
+    <tr><td><code>cover</code></td><td>Genera la coberta d'impremta d'una versió del llibre: el plec complet en PDF o qualsevol de les seves zones en imatge.</td></tr>
+    <tr><td><code>image</code></td><td>Renderitza una sola pàgina com a imatge PNG, JPEG o WebP.</td></tr>
+    <tr><td><code>images</code></td><td>Renderitza totes les pàgines —o un interval concret— com a imatges dins d'una carpeta.</td></tr>
+    <tr><td><code>docx</code></td><td>Exporta els capítols a Word en tres variants: semàntica (només contingut amb estils senzills), maquetada (text editable amb el disseny del llibre) o facsímil de pàgines (cada línia en un quadre de text fix).</td></tr>
+    <tr><td><code>idml</code></td><td>Exporta les pàgines en format InDesign Markup (IDML) per fer-hi els acabats finals a InDesign.</td></tr>
+    <tr><td><code>import-docx</code></td><td>Reincorpora al llibre les correccions fetes sobre un Word exportat, o converteix qualsevol altre document de Word en un llibre nou (carpeta o <code>.postext</code>).</td></tr>
+    <tr><td><code>import-idml</code></td><td>Importa un document IDML o un paquet comprimit d'InDesign i el converteix en un llibre nou (carpeta o <code>.postext</code>).</td></tr>
+    <tr><td><code>design</code></td><td>Extreu el disseny d'un llibre (sencer o per parts) en un fitxer de disseny <code>.postext</code> sense capítols.</td></tr>
+    <tr><td><code>join</code></td><td>Integra en un llibre els capítols procedents d'un altre <code>.postext</code>, col·locant cadascun en el seu número corresponent.</td></tr>
+    <tr><td><code>pack</code></td><td>Empaqueta una carpeta de projecte o fitxers Markdown solts en un únic fitxer <code>.postext</code>.</td></tr>
+    <tr><td><code>unpack</code></td><td>Desempaqueta un fitxer <code>.postext</code> en una carpeta editable.</td></tr>
+    <tr><td><code>info</code></td><td>Mostra els capítols, les llengües, els recursos i les fonts del llibre; amb <code>--pages</code>, també el recompte de pàgines.</td></tr>
+    <tr><td><code>check</code></td><td>Maqueta el llibre i n'informa de cada error o avís; en projectes d'impremta, passa també el preflight.</td></tr>
+    <tr><td><code>build</code></td><td>Maqueta el llibre una sola vegada i genera diverses sortides alhora; amb <code>--watch</code>, queda actiu i recompila automàticament cada vegada que deses.</td></tr>
   </tbody>
 </table>
 
-Cada ordre escriu a la carpeta des d'on l'executes, amb el nom de l'entrada,
-tret que indiquis una altra ruta amb `-o` (`images` escriu dins de `pages/`). `-o -` escriu una única sortida a la sortida
-estàndard.
+Si no indiques cap destí amb `-o`, cada ordre desa el resultat a la carpeta actual prenent el nom del fitxer d'entrada (`images` crea una carpeta `pages/`). Per enviar una única sortida directament a la sortida estàndard, fes servir `-o -`.
 
 ### pdf
 
@@ -195,22 +159,20 @@ postext pdf book/ --pdfx x4 --profile fogra51 -o book-print.pdf
 postext pdf book/ --color-space grayscale --no-outlines
 ```
 
-El PDF segueix els paràmetres del mateix llibre (vegeu
+El PDF adopta la configuració pròpia del llibre (consulta
 [Generació de PDF](/ca/docs/configuration-fonts-colors-viewers#generació-de-pdf-configuració) i
-[Producció per a impremta](/ca/docs/configuration-fonts-colors-viewers#producció-per-a-impremta-configuració));
-aquestes opcions els canvien només per a una execució:
+[Producció per a impremta](/ca/docs/configuration-fonts-colors-viewers#producció-per-a-impremta-configuració)), però pots sobreescriure aquests paràmetres per a una execució concreta:
 
-- `--pdfx none|x1a|x4`: l'estàndard PDF/X per a una impremta.
-- `--profile NAME|FILE`: el perfil ICC de sortida, pel nom (`fogra39`,
-  `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26` i els
-  altres perfils dels paràmetres d'impremta) o un fitxer `.icc`.
-- `--color-space rgb|cmyk|grayscale`.
-- `--accessible` / `--no-accessible`: l'estructura etiquetada per als lectors
-  de pantalla.
-- `--no-outlines`: deixa fora els marcadors.
-- `--page-negative`: pàgines en negatiu, per a alguns fluxos d'impremta.
-- `--die-line page|none`: la línia de troquel d'un llibre amb troquels, en una planxa pròpia
-  (`page`, per defecte) o fora del fitxer (`none`); vegeu
+- `--pdfx none|x1a|x4`: estàndard PDF/X requerit per la impremta.
+- `--profile NAME|FILE`: perfil ICC de sortida, ja sigui pel seu nom (`fogra39`,
+  `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26` i la resta de
+  perfils d'impremta) o indicant un fitxer `.icc`.
+- `--color-space rgb|cmyk|grayscale`: espai de color del PDF.
+- `--accessible` / `--no-accessible`: activa o desactiva l'estructura etiquetada per a lectors de pantalla.
+- `--no-outlines`: omet els marcadors del PDF.
+- `--page-negative`: genera pàgines en negatiu per als fluxos d'impremta que ho demanin.
+- `--die-line page|none`: inclou la línia de troquel d'un llibre amb troquels en una planxa pròpia
+  (`page`, per defecte) o la deixa fora del fitxer (`none`); consulta
   [La línia de troquel al PDF](/ca/docs/special-inks-die-cuts#la-línia-de-troquel-al-pdf).
 
 ### html
@@ -220,15 +182,9 @@ postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
 ```
 
-Una ruta acabada en `.html` dona un sol fitxer amb les imatges i les fonts a
-dins, fàcil d'enviar. Qualsevol altra ruta és una carpeta: `index.html` al
-costat d'`assets/`, que conté les imatges, les fonts i els vídeos allotjats al
-llibre. `--assets embed|folder` imposa una de les dues formes sigui quina sigui
-la ruta. Les pàgines són la maquetació impresa, mostrada a mida de pantalla:
-l'una al costat de l'altra (`--mode multi`, per defecte) o l'una sota l'altra
-(`--mode single`). Les fonts marcades `redistributable: false` es mencionen pel
-nom, però no es copien. Si la família indica un `fallback`, se n'escriuen en lloc
-seu les cares d'aquesta família oberta, amb el nom de la família original (des de postext 1.43).
+Si la ruta acaba en `.html`, obtens un únic fitxer autònom amb les imatges i les fonts incrustades, ideal per compartir-lo fàcilment. Qualsevol altra ruta es tracta com una carpeta on es crea `index.html` al costat d'`assets/` (amb les imatges, les fonts i els vídeos del llibre). L'opció `--assets embed|folder` et permet forçar un dels dos formats independentment de la ruta.
+
+Les pàgines reprodueixen la maquetació impresa a mida de pantalla: en parelles o graella (`--mode multi`, per defecte) o l'una sota l'altra (`--mode single`). Les fonts marcades amb `redistributable: false` es referencien pel nom però no es copien. Si la família defineix un `fallback`, se n'incrusten les variants d'aquesta família oberta conservant el nom de la família original (des de postext 1.43).
 
 ### epub
 
@@ -238,16 +194,12 @@ postext epub book.postext --layout reflowable --cover cover.jpg
 postext epub book.postext --layout reflowable --optimize-images --marketplace co.uk
 ```
 
-`--layout fixed` (per defecte) conserva cada pàgina com la impresa, amb text
-seleccionable; `--layout reflowable` deixa que el sistema de lectura torni a
-compondre el text per a la pantalla (vegeu
-[Llibres EPUB](/ca/docs/configuration-html-folio-epub#llibres-epub-postext-epub)). La coberta
-és la imatge que indiquis amb `--cover`; sense aquesta opció, la coberta del plec imprès
-quan el llibre té una versió impresa, i si no, la miniatura del llibre. Les metadades
-del paquet (títol, autors, llengua, identificador) surten del frontmatter del
-primer capítol, com al Sandbox. Les fonts marcades `redistributable: false` no es copien; una família que indica un `fallback` s'incrusta amb les cares d'aquesta família oberta, però amb el nom original (des de postext 1.43).
+Amb `--layout fixed` (per defecte), cada pàgina conserva fidelment la maquetació impresa amb text seleccionable; amb `--layout reflowable`, el dispositiu de lectura adapta el text a la pantalla (consulta
+[Llibres EPUB](/ca/docs/configuration-html-folio-epub#llibres-epub-postext-epub)).
 
-`--optimize-images`, `--max-image-side`, `--image-quality` i `--convert-webp` substitueixen `epubGeneration.images` del llibre en una execució, i `--marketplace` la seva botiga (des de postext 1.115). Després d'escriure, l'ordre mostra el pes del fitxer, els fitxers més pesants i la tarifa de lliurament de KDP amb la regalia que deixa cada preu de venda (vegeu [Imatges més lleugeres i tarifa de lliurament](/ca/docs/configuration-html-folio-epub#imatges-més-lleugeres-i-tarifa-de-lliurament)); amb `--json`, el mateix informe va a `report` de la sortida.
+La coberta surt de la imatge indicada amb `--cover`; si no n'especifiques cap, s'agafa la coberta del plec imprès (si el llibre té versió d'impremta) o, altrament, la miniatura del llibre. Les metadades del paquet (títol, autoria, llengua, identificador) s'extreuen del frontmatter del primer capítol, exactament com al Sandbox. Les fonts amb `redistributable: false` no es copien; si una família declara un `fallback`, s'incrusten les variants d'aquesta família oberta sota el nom original (des de postext 1.43).
+
+Les opcions `--optimize-images`, `--max-image-side`, `--image-quality` i `--convert-webp` sobreescriuen `epubGeneration.images` per a una execució concreta, mentre que `--marketplace` en defineix la botiga (des de postext 1.115). En acabar, l'ordre informa del pes total del fitxer, dels recursos més pesants i de la tarifa de lliurament de KDP juntament amb els drets d'autor nets per a cada preu de venda (consulta [Imatges més lleugeres i tarifa de lliurament](/ca/docs/configuration-html-folio-epub#imatges-més-lleugeres-i-tarifa-de-lliurament)). Amb `--json`, aquest informe apareix dins del camp `report`.
 
 ### cover
 
@@ -257,31 +209,16 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-El plec de coberta d'una de les versions impreses del llibre (la seva configuració
-`production`): contracoberta, llom i coberta, i les solapes, a la mida que donen
-l'enquadernació i les pàgines del llibre, amb la sang i les marques de plegat,
-compost amb el disseny de coberta del llibre i el seu Markdown de coberta. El
-títol, l'autor i el llom surten de les metadades del llibre allà on el Markdown de
-la coberta no els posa. Vegeu [Cobertes per a impremta](/ca/docs/print-covers).
+Genera el plec de coberta d'una de les versions impreses del llibre (definides a `production`): contracoberta, llom, coberta i solapes, calculats a mida segons l'enquadernació i el nombre de pàgines, amb la sang i les marques de plegat. El contingut combina el disseny i el Markdown de coberta del projecte, i pren automàticament el títol, l'autoria i el text del llom de les metadades del llibre sempre que no s'hagin definit explícitament. Consulta [Cobertes per a impremta](/ca/docs/print-covers).
 
-- `--print-version ID`: la versió (`production.versions[].id`; la primera per
-  defecte). No és `--version`, que imprimeix la versió del programa.
-- `--sheet cover|jacket|endpaper-front|endpaper-back`: el plec (`cover` per defecte).
-- Un camí que acaba en `.png`, `.jpg` o `.webp`, o `--format`, pinta una zona en
-  lloc d'escriure el PDF: la coberta, tret que `--zone` anomeni `back`, `spine`,
-  `flapFront`, `flapBack` o `sheet` per al plec sencer. `--dpi` i `--quality`
-  funcionen com a `image`.
-- `--guides`, amb un camí d'imatge: el plec sencer com a prova, amb el tall, els
-  plegats, les àrees segures i la caixa del codi de barres dibuixats a sobre, a
-  `--dpi`.
-- `--bleed-guide`, amb un camí d'imatge: la mateixa prova amb la vora del sang, la
-  vora exterior del plec, dibuixada a més. Amb `--guides` tot sol no es dibuixa.
-- Les opcions de `pdf` (`--pdfx`, `--profile`, `--color-space`…) s'apliquen al PDF.
+- `--print-version ID`: selecciona la versió impresa (`production.versions[].id`; per defecte, la primera). No la confonguis amb `--version`, que mostra la versió del programa.
+- `--sheet cover|jacket|endpaper-front|endpaper-back`: tria el plec (`cover` per defecte).
+- Una ruta acabada en `.png`, `.jpg` o `.webp` —o l'opció `--format`— renderitza una zona com a imatge en lloc de generar el PDF: per defecte pinta la coberta frontal, llevat que especifiquis `--zone` amb `back`, `spine`, `flapFront`, `flapBack` o `sheet` (el plec sencer). `--dpi` i `--quality` funcionen igual que a `image`.
+- `--guides` (amb sortida d'imatge): genera una prova del plec sencer amb les línies de tall, els plecs, les àrees de seguretat i la caixa del codi de barres dibuixades al damunt, a la resolució de `--dpi`.
+- `--bleed-guide` (amb sortida d'imatge): afegeix a la prova anterior la vora de la sang (el perímetre exterior del plec), que no es dibuixa amb `--guides` tot sol.
+- Totes les opcions de `pdf` (`--pdfx`, `--profile`, `--color-space`…) també s'apliquen quan la sortida és un PDF.
 
-Les revisions de la coberta (un llom massa prim per portar text, pàgines en blanc
-afegides pels plecs, un ISBN que no és vàlid, un nombre de pàgines fora de
-l'interval d'una plataforma d'impressió sota demanda, les paraules clau i la
-descripció de la fitxa de venda) s'imprimeixen com a avisos.
+Les comprovacions de coberta —un llom massa prim per portar text, pàgines en blanc afegides per completar plecs, un ISBN invàlid, un recompte de pàgines fora dels límits d'una plataforma d'impressió sota demanda, o avisos sobre les paraules clau i la descripció comercial— es mostren directament com a avisos.
 
 ### image i images
 
@@ -292,24 +229,13 @@ postext images book.postext -o pages/ --dpi 100
 postext images book.postext --pages 1-10,iv -f webp --pattern "{chapter}-{label}"
 ```
 
-Les pàgines s'indiquen **pel número imprès** (`12`, `iv`, un interval `7-9`)
-o **per la posició** al llibre, amb `#` (`#1` és la primera pàgina,
-porti el número que porti; `#10-#20`; `#30-`, fins al final). `--pages`
-accepta una llista separada per comes. Les pàgines es pinten com a la pestanya
-Canvas del Sandbox, de manera que una imatge mostra la pàgina exactament com
-s'ha compost, sense passar per un PDF.
+Pots indicar les pàgines **pel seu número imprès** (`12`, `iv`, o un interval com `7-9`) o **per la seva posició física** dins del llibre, precedida de `#` (`#1` és sempre la primera pàgina, porti la numeració que porti; `#10-#20`; `#30-` fins al final). L'opció `--pages` admet llistes separades per comes. Cada pàgina es renderitza igual que a la pestanya Canvas del Sandbox, sense passar per cap PDF intermedi, de manera que veus exactament la maquetació final.
 
-- `--format png|jpeg|webp` (o l'extensió de `-o`), `--quality 1-100` per a
-  JPEG i WebP.
-- `--dpi`: la resolució, 150 per defecte; amb 72–100 n'hi ha prou per llegir
-  una pàgina, 300 per a impremta.
-- `--pattern`: els noms de fitxer d'`images`, a partir de `{n}` (la posició;
-  `{n:03}` l'emplena fins a tres xifres), `{label}` (el número imprès) i
-  `{chapter}`; per defecte, `page-{n:03}`.
-- `--print-preview`: la pàgina tal com la reproduirà la impremta, convertida
-  amb el perfil de sortida i amb el tall i la sang dibuixats.
-- `--jobs N`: quantes imatges es codifiquen alhora (per defecte, tantes com
-  processadors té l'ordinador).
+- `--format png|jpeg|webp` (o inferit de l'extensió de `-o`) i `--quality 1-100` per a JPEG i WebP.
+- `--dpi`: resolució en ppp (150 per defecte); entre 72 i 100 n'hi ha prou per revisar a pantalla, i 300 és la referència per a impremta.
+- `--pattern`: plantilla de nom per als fitxers d'`images`, amb `{n}` (posició física; `{n:03}` l'emplena a tres xifres), `{label}` (número imprès) i `{chapter}`; el valor per defecte és `page-{n:03}`.
+- `--print-preview`: simula la reproducció en impremta, aplicant el perfil ICC de sortida i dibuixant les marques de tall i la sang.
+- `--jobs N`: nombre d'imatges que es codifiquen en paral·lel (per defecte, tantes com nuclis té l'ordinador).
 
 ### docx i import-docx
 
@@ -322,102 +248,32 @@ postext import-docx book.docx book/
 postext import-docx manuscript.docx -o manuscript/ --locale es --report
 ```
 
-`docx` escriu els documents de Word que exporta el Sandbox (vegeu
-[Sandbox › Documents de Word](/ca/docs/sandbox-books-saving#documents-de-word))
-i un tercer. `--variant formatted`, el valor per defecte, construeix un document
-editable a partir del Markdown, amb els títols, les llistes, les notes al peu,
-les taules, les equacions i les seccions propis de Word, compost amb el disseny
-del llibre fins on Word ho permet i amb les fonts del llibre incrustades
-(`--no-embed-fonts` només les anomena); el que no té estructura a Word viatja
-com a font en controls de contingut *Postext Source*. `--variant semantic`
-escriu el mateix text com a contingut sol: un document senzill (A4, una columna,
-Arial) en estils de Word que diuen què és cada part, sense res del disseny de la
-pàgina i sense fonts incrustades. Cap dels dos no necessita compondre; tots dos
-s'obren a Word i a Google Docs, i tots dos tornen amb `import-docx`.
-`--variant facsimile` compon el llibre com ho fa `pdf` i escriu cada pàgina com
-una secció de Word, amb cada línia en un quadre de text fix i les fonts
-incrustades: un fitxer per mirar la composició al Word d'escriptori, no per
-editar ni per a Google Docs. Una família que el llibre no pot cedir
-(`redistributable: false` a `customFonts`) es deixa fora i hi entra
-l'alternativa oberta, com a l'EPUB; una font la llicència de la qual prohibeix
-incrustar-la, una amb contorns PostScript i una font variable es notifiquen i
-només s'anomenen. A `build`, `--docx FITXER` escriu el mateix fitxer, amb
-`--docx-variant` i `--no-docx-fonts`. Des de postext 1.68; `--template` ja no
-s'aplica a `docx` ni a `build`.
+L'ordre `docx` genera els mateixos documents de Word que exporta el Sandbox (consulta
+[Sandbox › Documents de Word](/ca/docs/sandbox-books-saving#documents-de-word)) i hi afegeix una tercera variant per a revisió visual:
 
-Amb un llibre després del fitxer, `import-docx` recupera les correccions fetes
-en un document que `docx` va exportar des d'aquest llibre. Llegeix el mapa que
-porta el fitxer, compara el text amb la còpia dels capítols feta a l'exportació
-i combina cada correcció amb el llibre tal com és ara: els fitxers de capítol
-d'una carpeta, d'un `.postext` o de Markdown solt, i el text dels recursos
-(peus, notes, text alternatiu, cel·les de taula) a `preset.json`, o al
-`resources.json` de `--resources DIR` si és Markdown solt. En un llibre amb
-diverses llengües, `--locale` indica l'edició des de la qual es va exportar el
-fitxer, i la correcció del text d'un recurs va al bloc `localized` d'aquella
-edició. Cada correcció es notifica en una línia pròpia:
+- **`--variant formatted`** (per defecte): construeix un document editable a partir del Markdown —amb títols, llistes, notes al peu, taules, equacions i seccions natives de Word—, reproduint el disseny del llibre fins on Word ho permet i incrustant-hi les fonts (`--no-embed-fonts` només les referencia pel nom). Els elements sense equivalent directe a Word viatgen preservats com a codi font dins de controls de contingut *Postext Source*.
+- **`--variant semantic`**: exporta únicament l'estructura i el contingut en un document net (A4, una columna, Arial), amb estils semàntics de Word, sense maquetació de pàgina ni fonts incrustades. Ni `formatted` ni `semantic` necessiten maquetar el llibre: tots dos s'obren a Word i a Google Docs, i tots dos es poden reimportar amb `import-docx`.
+- **`--variant facsimile`**: maqueta el llibre com fa `pdf` i converteix cada pàgina en una secció de Word on cada línia viu dins d'un quadre de text fix amb les fonts incrustades. Serveix per inspeccionar la composició al Word d'escriptori, no per editar-hi ni per obrir-lo a Google Docs.
 
-- `applied`, amb el fitxer i la línia on ha anat;
-- `conflict`: el text també ha canviat al llibre des de l'exportació, el
-  capítol o el recurs ja no existeix, o dues correccions es superposen;
-- `rejected`: text que genera el mateix llibre (números, etiquetes de peu, el
-  que un estil de citació escriu a partir de la bibliografia) o un format que
-  travessa el marcatge de Postext.
+Les famílies tipogràfiques marcades com a no redistribuïbles (`redistributable: false` a `customFonts`) no s'incrusten i es substitueixen per la seva alternativa oberta, com passa a l'EPUB. Si una font prohibeix la incrustació per llicència, té contorns PostScript o és una font variable, se'n notifica l'avís i només queda referenciada pel nom. A `build`, `--docx FITXER` genera el mateix document i admet `--docx-variant` i `--no-docx-fonts`. (Disponible des de postext 1.68; `--template` ja no s'aplica a `docx` ni a `build`.)
 
-Una correcció dins d'una cita hi torna quan cau en una part que va escriure
-l'autor: el localitzador, o les paraules abans o després de l'obra. A
-`[vegeu també @simmons1991, 346–47]`, un interval de pàgines corregit a
-`346–48` a Word queda `[vegeu també @simmons1991, 346–48]`. La línia anomena
-la cita (`citation simmons1991: locator "7" → "8"`). Un canvi en el nom de
-l'autor, el títol o *Ibid.* es rebutja, i una part que s'imprimeix d'una altra
-manera que com està escrita (`346--47` imprès `346–47`) es rebutja amb el seu
-lloc al llibre, per canviar-la allà.
+**Tornar correccions des de Word o Google Docs**. Quan passes un llibre com a segon argument, `import-docx` recupera les correccions fetes sobre un fitxer que `docx` havia exportat d'aquest mateix projecte. Llegeix el mapa intern del document, compara el text rebut amb la còpia original dels capítols i fusiona cada canvi sobre l'estat actual del llibre: tant als fitxers de capítol (d'una carpeta, d'un `.postext` o de Markdown solt) com als textos dels recursos (peus, notes, textos alternatius i cel·les de taula) a `preset.json`, o a `resources.json` dins de `--resources DIR` si treballes amb Markdown solt. En un llibre multilingüe, `--locale` indica l'edició d'origen i dirigeix les correccions de recursos al bloc `localized` corresponent.
 
-Els canvis amb control de canvis es prenen com a acceptats, i els comentaris
-s'enumeren amb l'autor i el lloc, però no s'escriuen. El codi de sortida és 3
-si una correcció no s'ha aplicat. `--dry-run` (`-n`) imprimeix l'informe i un
-diff unificat de cada fitxer que canviaria, i no escriu res. Cada fitxer
-s'escriu al costat del seu destí i es reanomena a sobre, de manera que una
-execució interrompuda no deixa mai mig capítol; un fitxer de capítol que ha
-canviat mentre s'executava la importació es deixa com està, amb un avís
-`docx.fileChanged`. `-o` no va amb un llibre. Amb `--json`, la resposta porta
-`variant` (l'exportació que és el fitxer: `formatted`, `semantic` o
-`facsimile`), `writer` (el generador que anomenen les seves propietats),
-`exportId`, `edits` (cadascuna amb `status`, `reason`, `kind`, `before`,
-`after` i `at`, i dins d'una cita `citation` i `citationPart`), `comments`,
-`files` i, en una prova en sec, `diff`.
+Cada correcció es detalla en una línia pròpia de l'informe:
 
-Un fitxer editat a Google Docs i baixat com a `.docx` també torna. Docs no hi
-desa el mapa ni la còpia dels capítols; la importació torna a escriure el mapa a
-partir del llibre, i ho diu a l'informe. Com que aquest fitxer no porta cap
-còpia del text exportat, es compara amb el llibre tal com és ara. Si el llibre
-ha canviat des de l'exportació, l'informe n'avisa, i un canvi fet mentrestant al
-llibre pot aparèixer com una edició que el desfà. Importa un fitxer de Docs al
-llibre del qual es va exportar, abans de canviar aquest llibre; un fitxer desat
-per Word conserva el mapa i es combina amb els canvis posteriors del llibre.
-Docs també elimina el marcador ocult d'un text que se substitueix sencer (un
-títol, una cel·la de taula, un peu, el títol d'un requadre, una nota al peu). La
-importació troba aquest text pel lloc que ocupa entre els seus veïns, de manera
-que un títol continua sent un títol i un peu va al seu recurs. Quan això no es
-pot decidir, per exemple perquè també s'ha escrit un paràgraf al costat i res no
-els distingeix, l'informe mostra una supressió i una addició en lloc seu.
-Importar el mateix fitxer una segona vegada no porta res.
+- `applied`: canvi aplicat, amb el fitxer i la línia exactes.
+- `conflict`: el mateix fragment també ha canviat al llibre des de l'exportació, el capítol o el recurs ja no existeix, o dues correccions se superposen.
+- `rejected`: text generat automàticament pel llibre (números, etiquetes de peu, contingut produït per l'estil bibliogràfic) o un canvi de format que travessa el marcatge de Postext.
 
-Sense cap llibre, `import-docx` converteix qualsevol document de Word en un
-llibre nou: crea un capítol a cada títol de nivell 1 (amb `--no-split`, un de
-sol), converteix les imatges i les taules en recursos, i amb `--report`
-imprimeix l'informe de qualitat que mostra el Sandbox (estils en ús, format
-directe, numeració escrita a mà…). `--template` indica una plantilla
-d'importació (un `.json` desat des del Sandbox o un `.docx` que en contingui
-una).
+Les correccions dins d'una cita bibliogràfica s'incorporen sempre que afectin parts escrites per l'autor, com ara el localitzador o els textos anteriors i posteriors a la referència. Per exemple, a `[vegeu també @simmons1991, 346–47]`, corregir l'interval a `346–48` a Word deixa `[vegeu també @simmons1991, 346–48]` i queda registrat com `citation simmons1991: locator "7" → "8"`. En canvi, es rebutja qualsevol modificació del nom de l'autor, del títol o d'*Ibid.*, i també els fragments que s'imprimeixen diferent de com estan escrits (`346--47` imprès com `346–47`), indicant-ne la ubicació perquè els puguis ajustar directament al Markdown.
 
-L'espaiat entre caràcters és una propietat de l'estil, no del text, i per això no
-apareix al Markdown. `docx` escriu el `letterSpacing` dels estils de paràgraf, dels estils de títol
-i dels nivells de títol com a espaiat entre caràcters de l'estil de Word, i `import-docx`
-el torna a llegir en em de la mida de l'estil: l'assigna com a `letterSpacing` als estils del llibre
-que encara no en tenen (els estils de paràgraf i de títol del fitxer de `--config` als quals
-corresponen els estils de Word, i els nivells de títol), i no toca els espaiats que el
-llibre ja defineix. Amb `--json`, `styleTracking` enumera el que s'ha aplicat (`applied`) i el que
-s'ha deixat (`skipped`). Des de postext 1.39.
+Els canvis del control de canvis s'apliquen com si fossin acceptats, mentre que els comentaris es llisten amb l'autoria i la ubicació però no s'escriuen al llibre. Si queda alguna correcció sense aplicar, el codi de sortida és `3`. Amb `--dry-run` (`-n`), l'ordre mostra l'informe i el diff unificat de cada fitxer sense modificar res al disc. Quan escriu, ho fa de manera atòmica (crea un fitxer temporal al costat del destí i el reanomena a sobre) perquè una interrupció no deixi mai un capítol a mig escriure; si detecta que un fitxer ha canviat mentre s'executava la importació, el deixa intacte amb un avís `docx.fileChanged`. L'opció `-o` no s'utilitza en fusionar sobre un llibre existent. Amb `--json`, la sortida inclou `variant` (`formatted`, `semantic` o `facsimile`), `writer` (el generador registrat a les propietats del fitxer), `exportId`, `edits` (cadascuna amb `status`, `reason`, `kind`, `before`, `after` i `at`, més `citation` i `citationPart` dins d'una cita), `comments`, `files` i, amb `--dry-run`, `diff`.
+
+Els documents editats a Google Docs i baixats com a `.docx` també es poden reimportar. Com que Docs no conserva el mapa intern ni la còpia dels capítols, `import-docx` reconstrueix el mapa a partir del llibre i ho indica a l'informe. En faltar la còpia original, la comparació es fa contra l'estat actual del llibre: si el projecte ha canviat mentrestant, l'informe n'avisa perquè una edició prèvia podria aparèixer com un canvi invertit. Convé, per tant, importar el fitxer de Google Docs abans de modificar el llibre; els fitxers desats amb Word sí que preserven el mapa i es fusionen amb canvis posteriors. A més, Docs elimina el marcador ocult quan se substitueix tot un bloc sencer (un títol, una cel·la de taula, un peu, el títol d'un requadre o una nota al peu); la importació el relocalitza pels seus veïns perquè un títol continuï sent un títol i un peu vagi al seu recurs. Només en casos ambigus —per exemple, si també s'hi ha afegit un paràgraf contigu indistingible— l'informe mostra una supressió seguida d'una addició. Tornar a importar el mateix fitxer no aplica cap canvi addicional.
+
+**Importar un Word nou com a llibre**. Si no indiques cap llibre de destí, `import-docx` converteix qualsevol document de Word en un projecte nou: obre un capítol a cada títol de nivell 1 (o crea un únic capítol amb `--no-split`), transforma imatges i taules en recursos i, amb `--report`, imprimeix el mateix informe de qualitat del Sandbox (estils utilitzats, format directe, numeració manual…). Amb `--template` pots aplicar una plantilla d'importació (un `.json` exportat des del Sandbox o un `.docx` que n'inclogui una).
+
+Pel que fa a l'interlletratge (`letterSpacing`), com que és una propietat d'estil i no del text, no apareix al Markdown. `docx` exporta el `letterSpacing` dels estils de paràgraf, dels estils de títol i dels nivells de títol com a espaiat entre caràcters de l'estil de Word, i `import-docx` el torna a llegir en `em` relatius al cos de l'estil: l'assigna als estils del llibre que encara no en defineixen cap (els estils de paràgraf i títol del fitxer `--config` que coincideixin amb els de Word, i els nivells de títol) sense sobreescriure els valors ja definits. Amb `--json`, `styleTracking` detalla el que s'ha aplicat (`applied`) i el que s'ha omès (`skipped`). (Des de postext 1.39.)
 
 ### idml
 
@@ -427,30 +283,15 @@ postext idml book.postext -o book.idml --images link
 postext idml book/ -o out/book.idml --lines reflow --fonts
 ```
 
-`idml` compon el llibre com ho fa `pdf` i escriu les pàgines com un paquet
-d'InDesign Markup, per acabar-lo a InDesign: les pàgines en plecs a banda i
-banda del llom en un llibre amb marges de pàgines enfrontades (una pàgina per
-plec en qualsevol altre), filets, requadres, traçats i imatges com a elements
-de pàgina, les taules com a taules d'InDesign, el text de cada marc d'una
-pàgina composta com un marc de text amb la seva pròpia història (els marcs
-encadenats amb `next` en comparteixen una), els estils de requadre com a
-estils de paràgraf i els colors CMYK d'autor com a mostres. Els xips amb camp
-de formulari passen a ser camps de formulari d'InDesign. `--lines keep` (el
-valor per defecte) acaba cada línia on la va acabar Postext, de manera que
-InDesign mostra les mateixes línies que el PDF; `--lines reflow` deixa els
-paràgrafs al compositor d'InDesign, i els salts de línia poden variar.
-El text corrent de les pàgines compostes en columnes va en un sol article, enllaçat per un marc per columna, que l'importador llegeix com a llibre de flux; `--text frames` escriu en canvi un marc i un article per bloc (des de postext 1.85.0). `--spreads facing` o `--spreads single` aparella les pàgines, o no, diguin el que diguin els marges.
-`--images link` deixa les imatges al costat del fitxer, a `Links/`, en lloc de
-dins. `--fonts` escriu els fitxers de font de les variants usades al costat
-del paquet, a `Document fonts/`, on InDesign els troba per a aquell document;
-necessita que `-o` anomeni un fitxer, i una família que el llibre no pot
-redistribuir es deixa fora amb un avís. El que el paquet no pot portar tal com
-és al llibre (els punts d'èmfasi del text vertical, el marc arrodonit d'una taula) es notifica com
-a avís `idml.*`. El generador és el paquet `postext-idml`: vegeu [Ús
-programàtic › Paquets
-d'InDesign](/ca/docs/configuration-programmatic-usage#paquets-dindesign-postext-idml).
-A `build`, `--idml FITXER` escriu el mateix paquet, amb `--idml-images`, `--idml-lines`, `--idml-spreads`, `--idml-text` i `--idml-fonts`.
-Des de postext 1.71; `--lines` i `--fonts`, des de 1.76, i `--spreads`, des de 1.78.
+`idml` maqueta el llibre exactament com ho fa `pdf` i n'exporta les pàgines en un paquet InDesign Markup llest per als acabats finals a InDesign. Les pàgines s'organitzen en plecs enfrontats quan el llibre té marges de pàgines enfrontades (o una pàgina per plec en la resta de casos), i tots els filets, requadres, traçats i imatges es traslladen com a elements nadius de pàgina. Les taules es converteixen en taules d'InDesign, els marcs de pàgina composta passen a ser marcs de text amb la seva història (els marcs encadenats amb `next` en comparteixen una), els estils de requadre es mapejen a estils de paràgraf, els colors CMYK d'autor entren com a mostres i els xips amb camp de formulari es transformen en camps de formulari d'InDesign.
+
+- `--lines keep` (per defecte) fixa cada salt de línia exactament on el va posar Postext perquè InDesign mostri les mateixes línies que el PDF; `--lines reflow` cedeix la partició de línies al compositor d'InDesign, cosa que pot fer variar els salts.
+- El text seguit de les pàgines en columnes s'agrupa en una sola història enllaçada mitjançant un marc per columna (de manera que l'importador el reconeix com un llibre de flux); `--text frames` escriu, en canvi, un marc i una història independents per bloc (des de postext 1.85.0).
+- `--spreads facing` o `--spreads single` força pàgines enfrontades o individuals independentment dels marges configurats.
+- `--images link` desa les imatges en una carpeta `Links/` al costat del fitxer, en lloc d'incrustar-les a dins.
+- `--fonts` copia les variants tipogràfiques utilitzades en una carpeta `Document fonts/` al costat del paquet perquè InDesign les carregui automàticament; requereix que `-o` apunti a un fitxer i exclou amb un avís qualsevol família no redistribuïble.
+
+Els detalls que IDML no pot representar amb fidelitat absoluta —com els punts d'èmfasi del text vertical o el marc arrodonit d'una taula— es notifiquen amb un avís `idml.*`. El generador pertany al paquet `postext-idml` (consulta [Ús programàtic › Paquets d'InDesign](/ca/docs/configuration-programmatic-usage#paquets-dindesign-postext-idml)). A `build`, `--idml FITXER` genera el mateix paquet i accepta `--idml-images`, `--idml-lines`, `--idml-spreads`, `--idml-text` i `--idml-fonts`. (Disponible des de postext 1.71; `--lines` i `--fonts` des de 1.76, i `--spreads` des de 1.78.)
 
 ### import-idml
 
@@ -462,9 +303,15 @@ postext import-idml package.zip -o book.postext
 postext import-idml package.zip --document Book/Book.idml -o book/
 ```
 
-`import-idml` llegeix un paquet d'InDesign Markup i escriu un llibre nou, en una carpeta o en un `.postext`: els capítols en Markdown, la configuració que donen els estils i les pàgines del document, i les seves imatges i taules com a recursos. Un `.indd` no es llegeix: desa'l abans des d'InDesign com a InDesign Markup. `--layout pages` segueix el document pàgina a pàgina amb pàgines compostes, cada marc on era; `--layout flow` escriu un llibre de text seguit, en ordre de lectura i amb els estils del document, perquè Postext el torni a compondre; `auto` (el valor per defecte) en tria un i diu per què. El fitxer també pot ser un paquet d'InDesign comprimit, la carpeta que fa **File › Package** amb **Include IDML** marcat, enviada com un sol `.zip`: l'ordre n'importa l'IDML amb les imatges de la seva carpeta `Links/` i posa al llibre els fitxers de font de la seva carpeta `Document fonts/`. Si el zip conté diversos documents IDML, `--document` anomena el que s'importa pel seu camí dins del zip (`--document Book/Book.idml`); sense aquesta opció, l'ordre els enumera. Un paquet que només conté l'`.indd` es rebutja, amb la manera d'obtenir l'IDML. Les imatges enllaçades es llegeixen primer de `--links`, després del paquet i després de la carpeta del fitxer i del seu `Links/`, i les que no es troben s'enumeren. També s'enumeren les fonts que anomena el document: un `.idml` sol no porta fitxers de font, de manera que cal donar-los amb `--font-dir` en generar el llibre. Amb un paquet, una font que es trobi a `--font-dir` entra al llibre en lloc del fitxer del paquet. Una col·lecció de fonts (`.ttc`, `.otc`), al paquet o a `--font-dir`, se separa en cares soltes, i només hi entren les cares que fa servir el llibre (des de postext 1.83).
+`import-idml` llegeix un document InDesign Markup i el converteix en un llibre nou (carpeta o `.postext`): extreu els capítols en Markdown, dedueix la configuració a partir dels estils i les pàgines del document i converteix imatges i taules en recursos. Els fitxers `.indd` no es poden llegir directament: desa'ls abans des d'InDesign en format IDML.
 
-Un llibre exportat des de Postext torna amb les mateixes línies. Un document fet a InDesign es llegeix amb pèrdues: l'ordre imprimeix el veredicte (`faithful`, `approximate` o `lossy`), els recomptes i el que s'ha perdut o aproximat; `--report` hi afegeix les notes i com s'ha llegit cada estil de paràgraf, i `--json` ho porta tot com a dades. `--hidden`, `--pasteboard` i `--non-printing` llegeixen també les capes i els objectes ocults, la taula de muntatge i els objectes no imprimibles; `--conditions all` llegeix tot el text condicional, `--changes reject` llegeix els canvis registrats com si s'haguessin rebutjat i `--no-masters` deixa fora els elements de les pàgines mestres. `--name` i `--locale` donen el títol i la llengua. L'importador és `idmlToPostext`, del paquet `postext-idml`: vegeu [Ús programàtic › Paquets d'InDesign](/ca/docs/configuration-programmatic-usage#paquets-dindesign-postext-idml). La importació copia el document tal com és; per portar un llibre que hagis de conservar, amb les regles de maquetació deduïdes, fes servir en lloc seu la skill per a agents (vegeu [InDesign: importar, exportar i portar](/ca/docs/indesign)).
+- `--layout pages` reprodueix el document pàgina a pàgina amb pàgines compostes, mantenint cada marc al seu lloc; `--layout flow` genera un llibre de text seguit en ordre de lectura amb els estils del document perquè Postext el torni a maquetar; `auto` (per defecte) tria la millor opció i n'explica el motiu.
+- També accepta un paquet comprimit d'InDesign (la carpeta generada amb **File › Package** i **Include IDML** activat, en format `.zip`): importa l'IDML, les imatges de `Links/` i les fonts de `Document fonts/`. Si el `.zip` conté diversos documents IDML, indica quin vols amb `--document` (`--document Book/Book.idml`); sense aquesta opció, l'ordre els llista tots. Un paquet que només inclogui l'`.indd` es rebutja explicant com exportar-ne l'IDML.
+- Les imatges enllaçades es busquen per ordre a `--links`, dins del paquet i a la carpeta del fitxer (i el seu `Links/`), i s'enumeren les que no es trobin. També es llisten les fonts declarades: com que un `.idml` solt no conté binaris tipogràfics, passa'ls amb `--font-dir` quan generis el llibre. Si una font existeix tant al paquet com a `--font-dir`, preval la de `--font-dir`. Les col·leccions de fonts (`.ttc`, `.otc`) es separen en variants individuals i només s'incorporen al llibre les que realment es fan servir (des de postext 1.83).
+
+Un llibre exportat prèviament des de Postext retorna conservant exactament les mateixes línies. En canvi, un document creat des de zero a InDesign pot tenir aproximacions o pèrdues: l'ordre mostra un veredicte (`faithful`, `approximate` o `lossy`), els recomptes i la llista d'elements aproximats o perduts; `--report` hi afegeix les notes i el mapeig de cada estil de paràgraf, i `--json` retorna tota aquesta informació estructurada.
+
+Amb `--hidden`, `--pasteboard` i `--non-printing` pots incloure capes i objectes ocults, la taula de muntatge i elements no imprimibles; `--conditions all` conserva tot el text condicional, `--changes reject` llegeix els canvis registrats com si s'haguessin rebutjat i `--no-masters` descarta els elements de les pàgines mestres. `--name` i `--locale` fixen el títol i la llengua del llibre. L'importador és `idmlToPostext`, del paquet `postext-idml` (consulta [Ús programàtic › Paquets d'InDesign](/ca/docs/configuration-programmatic-usage#paquets-dindesign-postext-idml)). Tingues en compte que aquesta ordre trasllada el document tal com és; si vols migrar una obra per mantenir-la a llarg termini deduint-ne les regles de maquetació, fes servir la skill per a agents (consulta [InDesign: importar, exportar i portar](/ca/docs/indesign)).
 
 ### design
 
@@ -474,11 +321,11 @@ postext design book/ --parts page,text,headings -o type.postext
 postext pdf other/ --design novel.postext -o other.pdf
 ```
 
-Un fitxer de disseny guarda el disseny d'un llibre i res del seu text: els ajustos de les parts demanades (els grups del tauler Disseny, vegeu [Fitxers de disseny](/ca/docs/configuration-bundles#fitxers-de-disseny)) amb els fitxers de font i el perfil de color que anomenen. Una font marcada com a no redistribuïble no hi viatja. `--parts` en pren només algunes parts, separades per comes; `--design-name`, `--id` i `--description` donen nom al disseny. El mateix llibre dona sempre els mateixos bytes.
+Un fitxer de disseny emmagatzema l'aspecte visual d'un llibre sense cap fragment del seu text: els paràmetres dels blocs demanats (els grups del tauler Disseny; consulta [Fitxers de disseny](/ca/docs/configuration-bundles#fitxers-de-disseny)) juntament amb els fitxers de font i el perfil de color que referencien. Les fonts marcades com a no redistribuïbles queden excloses. Amb `--parts` tries només determinats grups separats per comes, i amb `--design-name`, `--id` i `--description` en personalitzes les metadades. La sortida és determinista: el mateix llibre genera sempre exactament els mateixos bytes.
 
-`--design FITXER`, una opció de totes les ordres que llegeixen un llibre, posa el llibre en un fitxer de disseny o en el disseny d'un altre llibre, abans de `--config` i `--set`: els ajustos de les seves parts substitueixen els del llibre, els estils amb nom es combinen per id i les fonts del disseny se sumen a les del llibre. `--design-parts` en pren només algunes parts. El tauler Disseny del Sandbox importa i exporta els mateixos fitxers.
+L'opció `--design FITXER` —disponible a totes les ordres que llegeixen un llibre— aplica un fitxer de disseny o el disseny d'un altre llibre abans de `--config` i `--set`: els paràmetres de les seves parts substitueixen els del llibre, els estils amb nom es fusionen per identificador i les fonts del disseny se sumen a les del projecte. `--design-parts` en limita l'abast a parts concretes. El tauler Disseny del Sandbox importa i exporta exactament aquest mateix format.
 
-`--composition ETIQUETA`, també una opció de totes les ordres que llegeixen un llibre, posa les regles de composició de la tradició d'una llengua després de `--design` (des de postext 1.80): `es`, `en-US` (o `en`), `en-GB`, `fr` o `de`, o `auto` per a la llengua del llibre. Les regles de la convenció substitueixen les del llibre i les altres tornen als seus valors per defecte; la tipografia es queda com està. Vegeu [Convencions de composició](/ca/docs/configuration-text#convencions-de-composició).
+De manera similar, `--composition ETIQUETA` (des de postext 1.80) aplica les convencions tipogràfiques d'una tradició editorial després de `--design`: `es`, `en-US` (o `en`), `en-GB`, `fr`, `de` o `auto` (segons la llengua del llibre). Les regles de la convenció sobreescriuen les del llibre, la resta tornen al seu valor per defecte i la tipografia queda intacta. Consulta [Convencions de composició](/ca/docs/configuration-text#convencions-de-composició).
 
 ```bash
 postext pdf book/ --composition auto -o book.pdf
@@ -493,14 +340,9 @@ postext pack 01.md 02.md --name "Notes" --config design.json --resources img/ -o
 postext unpack my-book.postext -o my-book/
 ```
 
-`pack` comprimeix en zip una carpeta de llibre tal com està, o construeix un
-paquet a partir de Markdown solt. La mateixa entrada dona sempre els mateixos
-bytes, de manera que es poden comparar paquets o calcular-ne el hash. Per al
-Markdown solt, `--id`, `--description` i `--thumbnail FILE` (una imatge de
-coberta) fixen l'id, la descripció i la miniatura del paquet; per defecte l'id
-és un slug del nom. Una carpeta conserva el que diu el seu `preset.json`. Un llibre que no indica coberta rep la primera pàgina com a coberta (`thumbnail.jpg`, 1024 px al costat llarg), la imatge que un gestor de fitxers pot mostrar per al fitxer; `--no-auto-thumbnail` l'omet.
-`unpack` es nega a escriure en una carpeta que no sigui buida, tret que hi
-afegeixis `--force`.
+`pack` empaqueta una carpeta de projecte en un sol fitxer `.postext` (format zip), o crea el paquet des de zero a partir de fitxers Markdown solts. La sortida és determinista —la mateixa entrada produeix sempre els mateixos bytes—, cosa que facilita comparar paquets o verificar-ne el hash.
+
+Quan empaquetes Markdown solt, `--id`, `--description` i `--thumbnail FILE` (imatge de coberta) defineixen l'identificador, la descripció i la miniatura del paquet (per defecte, l'id és un slug del nom); en canvi, una carpeta de projecte conserva els valors del seu `preset.json`. Si el llibre no té coberta pròpia, se li genera automàticament una miniatura a partir de la primera pàgina (`thumbnail.jpg`, 1024 px al costat llarg) perquè el gestor de fitxers la pugui previsualitzar; `--no-auto-thumbnail` desactiva aquest comportament. Per seguretat, `unpack` no escriu mai en una carpeta que ja contingui fitxers, tret que passis `--force`.
 
 ### join
 
@@ -511,11 +353,13 @@ postext join book.postext part.postext --chapters "replace,add:5,skip" --rename 
 postext join book/ part.postext -o joined.postext --json
 ```
 
-`join` porta a un llibre els capítols d'un altre `.postext` (des de postext 1.99): un mòdul convertit en un altre ordinador, uns quants capítols maquetats a part, un capítol corregit i exportat de nou. Cada capítol de la part conserva el número que li dona la maquetació: el `{startAt=N}` del seu títol de nivell 1 o, si no en té, un més que el capítol numerat anterior (un estil de títol amb `numbered: false` no compta). Per defecte, un capítol substitueix el capítol del llibre que té el mateix número, al fitxer d'aquell capítol, i si no n'hi ha cap s'afegeix al seu lloc, en un fitxer amb el nom del seu número (`chapters/05-wrist-and-hand.md`). Un capítol sense títol numerat queda fora.
+`join` incorpora a un llibre els capítols procedents d'un altre fitxer `.postext` (des de postext 1.99). És ideal per integrar mòduls maquetats en una altra màquina, capítols preparats per separat o un capítol revisat i reexportat. Cada capítol importat manté el número que li correspon segons la maquetació: el `{startAt=N}` del seu títol de nivell 1 o, si no en porta, el següent número respecte del capítol numerat anterior (els estils de títol amb `numbered: false` no computen). Per defecte, si ja existeix un capítol amb aquell número al llibre, el substitueix en el mateix fitxer; si no existeix, s'afegeix al lloc corresponent amb un nom basat en el seu número (`chapters/05-wrist-and-hand.md`). Els capítols sense títol numerat queden exclosos.
 
-`--chapters` indica què passa amb cada capítol de la part, per ordre: `add`, `add:N`, `replace`, `replace:N` o `skip`. `--dry-run` mostra els capítols del llibre amb els seus números, què passaria amb cada capítol de la part i els recursos que es canviarien de nom, i no escriu res; amb `--json`, el mateix surt com a dades. Una tria que no encaixa (un número que el llibre ja té, una substitució sense cap capítol amb aquest número) atura l'ordre amb un error, i no s'escriu res.
+Amb `--chapters` pots decidir l'acció exacta per a cada capítol importat, per ordre: `add`, `add:N`, `replace`, `replace:N` o `skip`. L'opció `--dry-run` llista els capítols actuals del llibre, detalla què passaria amb cada capítol entrant i mostra quins recursos es reanomenarien sense tocar cap fitxer; amb `--json`, obtens aquest pla com a dades estructurades. Si alguna acció no quadra —un número duplicat o un `replace` sobre un capítol inexistent—, l'ordre s'atura amb error i no modifica res.
 
-Els recursos que fan servir els capítols arriben amb els seus fitxers. Si un es diu com un recurs que el llibre continua fent servir (en un altre capítol, en el seu disseny o en un altre recurs), se li canvia el nom, a `fig-1-1-2` per defecte o a l'id que indiqui `--rename OLD=NEW`, i amb ell cada referència que li fan els capítols i els recursos amb què arriba; un fitxer de la part que cauria sobre un altre fitxer del llibre pren un nom lliure al costat. El disseny continua essent el del llibre: només s'afegeixen, amb els seus fitxers, les famílies tipogràfiques que li falten. El llibre s'edita al seu lloc: una carpeta rep només els fitxers que escriu la unió, i un `.postext` es torna a escriure amb tota la resta com estava (les altres edicions, les cobertes i les maquetacions desades). `-o` escriu el resultat en un altre lloc, com a `.postext` o com a carpeta. `--locale` tria a quina edició d'un llibre en diverses llengües s'uneixen els capítols. El Sandbox fa el mateix des del tauler Text (vegeu [Afegir capítols d'un altre llibre](/ca/docs/sandbox-books-saving#afegir-capítols-dun-altre-llibre)).
+Els recursos utilitzats pels capítols importats s'incorporen amb els seus fitxers. Quan un identificador coincideix amb un recurs que el llibre continua fent servir (en un altre capítol, en el disseny o dins d'un altre recurs), s'evita la col·lisió reanomenant-lo (`fig-1-1-2` per defecte, o l'id definit amb `--rename OLD=NEW`) i actualitzant-ne totes les referències entrants; si hi ha col·lisió de nom de fitxer, es tria automàticament un nom lliure al costat. El disseny del llibre es manté intacte: només s'hi afegeixen les famílies tipogràfiques que hi faltaven.
+
+Per defecte la unió modifica el llibre al seu lloc: una carpeta només rep els fitxers afectats, i un `.postext` es reescriu preservant totes les altres edicions, cobertes i maquetacions desades. Amb `-o` pots escriure el resultat en un destí nou (`.postext` o carpeta), i amb `--locale` esculls a quina edició d'un llibre multilingüe s'incorporen els capítols. El Sandbox ofereix exactament la mateixa operació des del tauler Text (consulta [Afegir capítols d'un altre llibre](/ca/docs/sandbox-books-saving#afegir-capítols-dun-altre-llibre)).
 
 ### info i check
 
@@ -525,30 +369,22 @@ postext check book.postext
 postext check chapters/ --strict --json
 ```
 
-`info` llista els capítols (títol, paraules, fitxer i, amb `--pages`, les
-pàgines), els recursos i cada família tipogràfica amb la procedència
-(el llibre, una carpeta, l'executable, la memòria cau de baixades o la font de
-reserva). Si el llibre indica on comença (`start` a `preset.json`: un extracte que s'obre a la pàgina 58, al capítol 4), també ho mostra, i totes les ordres componen el llibre a partir d'aquest punt.
+`info` resumeix l'estructura del llibre: capítols (títol, recompte de paraules, fitxer i, amb `--pages`, pàgines), recursos i famílies tipogràfiques indicant d'on prové cadascuna (el llibre, una carpeta local, l'executable, la memòria cau de baixades o la font de reserva). Si el projecte defineix un punt d'inici (`start` a `preset.json`, per exemple un extracte que arrenca a la pàgina 58 del capítol 4), `info` ho mostra i totes les ordres maqueten el llibre a partir d'aquest punt.
 
-`check` compon el llibre i informa del mateix que mostra el tauler Revisió
-del Sandbox: Markdown que no es tanca, recursos, directives i estils
-desconeguts, requadres que la maquetació ha hagut de forçar, fonts que falten,
-paràmetres que el motor ha hagut de substituir i, en un llibre preparat per a
-impremta (o amb `--preflight`), el preflight: imatges de baixa resolució,
-filets fins, text petit en diverses tintes, tinta per sobre del límit, text a
-prop del tall. També llista el text que no es llegeix bé sobre el fons
-(`contrast`), un cop per parell de colors, amb la ràtio en pantalla i, per a
-impremta, sobre el paper del perfil de sortida. Cada problema indica el fitxer
-del capítol, la línia i la pàgina. El codi de sortida és 3 quan troba un error, o qualsevol avís si hi ha
-`--strict`.
+`check` maqueta el llibre i mostra el mateix diagnòstic que el tauler Revisió del Sandbox: blocs Markdown sense tancar, recursos, directives o estils desconeguts, requadres forçats per la maquetació, fonts que falten i paràmetres que el motor ha hagut de substituir. Si el llibre està configurat per a impremta (o passes `--preflight`), també executa les comprovacions de preflight: imatges amb poca resolució, filets massa fins, text petit en múltiples tintes, excés de cobertura de tinta i text massa a prop del tall. A més, detecta problemes de llegibilitat (`contrast`) un cop per parell de colors, informant de la ràtio en pantalla i —en edició impresa— sobre el paper del perfil de sortida. Cada avís indica el fitxer, la línia i la pàgina. El codi de sortida és `3` si hi ha errors, o també davant de qualsevol avís quan actives `--strict`.
 
-També avisa quan els textos dels dissenys de la configuració contenen text del
-llibre en lloc de marcadors (`contentInConfig`), un cop per estil de títol,
-capçalera o disseny de part, amb el camí de cada text: passa aquest text al
-Markdown, o afegeix el títol o el nom de l'editorial a
-`checks.contentInConfig.allow`.
+També t'avisa (`contentInConfig`) si les plantilles de disseny de la configuració contenen text literal del llibre en lloc de marcadors dinàmics (un cop per estil de títol, capçalera o disseny de part, amb la ruta de cada text). Per resoldre-ho, trasllada aquest text al Markdown o bé afegeix el títol o el nom de l'editorial a `checks.contentInConfig.allow`.
 
-En un llibre amb plantilles de pàgina, `check` també informa del text que no cap al marc (`frameOverflow`, amb els passos que ha provat l'escala de reajustament i els canvis que ho arreglarien), d'una història que ocupa més pàgines de les que un marc pot afegir (`frameContinuationLimit`), d'un salt a una pàgina que no ve a continuació (`continueTargetMissing`), dels rètols de figura que no es poden dibuixar o que se superposen (`labelAnchorUnknown`, `anchorUnlabelled`, `labelOverflow`, `labelOverlap`), dels marcs que queden amagats sota uns altres marcs o que sobrepassen la seva vora (`frameCovered`, `frameOutsideArea`), de més targetes de les que cap en una retícula (`repeatOverflow`) i dels mòduls que una pàgina no pot compondre (`moduleUnknown`, `moduleAsPage`, `moduleNested`, `moduleNameRejected`). Després dels avisos imprimeix una línia `reflow` per cada pàgina composta amb esdeveniments, i `--json` inclou com a dades els passos, les propostes i el registre de reajustament. Vegeu [Pàgines compostes › Avisos](/ca/docs/composed-pages#avisos) i [Registre de reajustament](/ca/docs/composed-pages#registre-de-reajustament).
+En llibres amb pàgines compostes, `check` afegeix diagnòstics específics per a les plantilles de pàgina:
+
+- text que desborda un marc (`frameOverflow`, amb els passos provats per l'escala de reajustament i els canvis suggerits per corregir-ho);
+- històries que necessiten més pàgines addicionals de les permeses (`frameContinuationLimit`) o salts cap a una pàgina que no ve tot seguit (`continueTargetMissing`);
+- rètols de figura que no es poden dibuixar o se superposen (`labelAnchorUnknown`, `anchorUnlabelled`, `labelOverflow`, `labelOverlap`);
+- marcs tapats per altres marcs o fora dels seus límits (`frameCovered`, `frameOutsideArea`);
+- més targetes de les que caben en una retícula (`repeatOverflow`);
+- mòduls que no es poden compondre en una pàgina (`moduleUnknown`, `moduleAsPage`, `moduleNested`, `moduleNameRejected`).
+
+Després dels avisos, imprimeix una línia `reflow` per cada pàgina composta que hagi registrat esdeveniments; amb `--json`, tots els passos, propostes i el registre de reajustament arriben com a dades estructurades. Consulta [Pàgines compostes › Avisos](/ca/docs/composed-pages#avisos) i [Registre de reajustament](/ca/docs/composed-pages#registre-de-reajustament).
 
 ### build i --watch
 
@@ -557,13 +393,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build` compon el llibre una vegada i escriu totes les sortides que indiquis
-(`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`), amb les opcions de cada
-ordre. `--watch` es queda en marxa: quan canvia un capítol, la configuració o
-una imatge, torna a compondre el llibre amb les fonts i el motor encara
-carregats, normalment en una fracció de segon per capítol, i torna a escriure
-les sortides. Si en desar el llibre queda trencat, imprimeix l'error i conserva els
-últims fitxers bons.
+`build` maqueta el llibre una sola vegada i escriu simultàniament totes les sortides que demanis (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`), respectant les opcions pròpies de cada format. Si hi afegeixes `--watch`, el procés es queda escoltant canvis als capítols, la configuració o les imatges: com que les fonts i el motor ja són en memòria, torna a compondre i regenerar les sortides normalment en una fracció de segon per capítol. Si deses un canvi amb algun error, imprimeix el missatge al terminal i conserva intactes els últims fitxers vàlids.
 
 ## Opcions per a qualsevol llibre
 
@@ -572,76 +402,47 @@ les sortides. Si en desar el llibre queda trencat, imprimeix l'error i conserva 
     <tr><th>Opció</th><th>Què fa</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>--locale TAG</code></td><td>La llengua en què es llegeix un llibre en diverses llengües (<code>es</code>, <code>en</code>, <code>pt-BR</code>…).</td></tr>
-    <tr><td><code>--chapters LIST</code></td><td>Compon només alguns capítols: <code>2</code>, <code>1,3-5</code>, <code>4-</code>. És més ràpid en un llibre llarg; les pàgines es numeren a partir de la primera pàgina d'aquests capítols.</td></tr>
-    <tr><td><code>--set PATH=VALUE</code></td><td>Canvia un paràmetre per a aquesta execució, indicat com una ruta amb punts: <code>--set page.dpi=150</code>, <code>--set bodyText.fontFamily=Lora</code>, <code>--set headings.levels.0.italic=true</code>. El valor es llegeix com a JSON quan és possible (números, true i false, objectes) i, si no, com a text. Es pot repetir.</td></tr>
-    <tr><td><code>--config FILE</code></td><td>Una configuració (o un <code>preset.json</code>) per a Markdown solt, o que es combina amb la del llibre i hi té prioritat.</td></tr>
-    <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>Posa el llibre en el disseny d'un fitxer de disseny (de <code>postext design</code> o del Sandbox) o del <code>.postext</code> d'un altre llibre, abans de <code>--config</code> i <code>--set</code>. <code>--design-parts LLISTA</code> en pren només algunes parts.</td></tr>
-    <tr><td><code>--composition TAG</code></td><td>Posa les regles de composició de la tradició d'una llengua (<code>es</code>, <code>en-US</code>, <code>en-GB</code>, <code>fr</code>, <code>de</code>; <code>auto</code>: la llengua del llibre) després de <code>--design</code>. Des de postext 1.80.</td></tr>
-    <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>Combina un fitxer de mots que no es divideixen amb les llistes del llibre per a aquesta execució, després de <code>--config</code> i abans de <code>--set</code>. Llegeix els mateixos fitxers que Importa del Sandbox (<a href="/ca/docs/configuration-language#mots-que-no-es-divideixen">mots que no es divideixen</a>): una llista senzilla, els blocs <code>{'\\hyphenation{…}'}</code> d'un fitxer TeX o JSON. Una llista senzilla va a la llista de <code>LANG</code>, o a la de totes les llengües si no se n'indica cap; un objecte JSON omple una llista per llengua, i la seva clau <code>"*"</code> és la de totes les llengües. Repetible. Des de postext 1.81.</td></tr>
-    <tr><td><code>--resources DIR</code>, <code>--fonts DIR</code>, <code>--name TEXT</code></td><td>Imatges, fonts i títol per a Markdown solt.</td></tr>
-    <tr><td><code>--font-dir DIR</code></td><td>Una carpeta on buscar les fonts que el llibre no porta. Es pot repetir.</td></tr>
-    <tr><td><code>--offline</code></td><td>No baixa mai fonts.</td></tr>
-    <tr><td><code>--cache-dir DIR</code></td><td>On es desen les fonts baixades.</td></tr>
-    <tr><td><code>--threads N|auto</code></td><td>Compon els capítols en <code>N</code> fils (<code>auto</code>: els que demanen l’extensió del llibre i els nuclis de la màquina). Les pàgines són les mateixes que amb un sol fil, que és el valor per defecte. Des de postext 1.89.</td></tr>
+    <tr><td><code>--locale TAG</code></td><td>Selecciona l'edició lingüística d'un llibre multilingüe (<code>es</code>, <code>en</code>, <code>pt-BR</code>…).</td></tr>
+    <tr><td><code>--chapters LIST</code></td><td>Maqueta només els capítols indicats (<code>2</code>, <code>1,3-5</code>, <code>4-</code>). Accelera molt les proves en llibres llargs; la numeració comença a la primera pàgina d'aquests capítols.</td></tr>
+    <tr><td><code>--set PATH=VALUE</code></td><td>Modifica un paràmetre només per a aquesta execució mitjançant una ruta separada per punts: <code>--set page.dpi=150</code>, <code>--set bodyText.fontFamily=Lora</code>, <code>--set headings.levels.0.italic=true</code>. El valor s'interpreta com a JSON sempre que és vàlid (números, booleans, objectes) i, si no, com a text. Admet repeticions.</td></tr>
+    <tr><td><code>--config FILE</code></td><td>Aporta una configuració (o un <code>preset.json</code>) per a Markdown solt, o la fusiona amb prioritat sobre la del llibre.</td></tr>
+    <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>Aplica el disseny d'un fitxer de disseny (creat amb <code>postext design</code> o al Sandbox) o del <code>.postext</code> d'un altre llibre abans de <code>--config</code> i <code>--set</code>. <code>--design-parts LLISTA</code> en restringeix les parts.</td></tr>
+    <tr><td><code>--composition TAG</code></td><td>Aplica les regles de composició d'una tradició lingüística (<code>es</code>, <code>en-US</code>, <code>en-GB</code>, <code>fr</code>, <code>de</code>; <code>auto</code> pren la llengua del llibre) després de <code>--design</code>. Des de postext 1.80.</td></tr>
+    <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>Fusiona un fitxer de mots que no es divideixen amb les llistes del llibre per a aquesta execució, després de <code>--config</code> i abans de <code>--set</code>. Admet els mateixos formats que Importa al Sandbox (<a href="/ca/docs/configuration-language#mots-que-no-es-divideixen">mots que no es divideixen</a>): una llista plana, blocs <code>{'\\hyphenation{…}'}</code> d'un fitxer TeX o JSON. Una llista plana s'assigna a <code>LANG</code> (o a totes les llengües si s'omet); un objecte JSON omple cada llengua segons la clau, amb <code>"*"</code> per a totes les llengües. Admet repeticions. Des de postext 1.81.</td></tr>
+    <tr><td><code>--resources DIR</code>, <code>--fonts DIR</code>, <code>--name TEXT</code></td><td>Indiquen imatges, fonts i títol quan l'entrada és Markdown solt.</td></tr>
+    <tr><td><code>--font-dir DIR</code></td><td>Afegeix una carpeta on cercar fonts que el llibre no inclou. Admet repeticions.</td></tr>
+    <tr><td><code>--offline</code></td><td>Impedeix qualsevol baixada de fonts des d'internet.</td></tr>
+    <tr><td><code>--cache-dir DIR</code></td><td>Defineix la carpeta de memòria cau per a les fonts baixades.</td></tr>
+    <tr><td><code>--threads N|auto</code></td><td>Maqueta els capítols en paral·lel amb <code>N</code> fils (<code>auto</code> s'ajusta a l'extensió del llibre i als nuclis disponibles). El resultat és idèntic al d'un sol fil, que és el valor per defecte. Des de postext 1.89.</td></tr>
   </tbody>
 </table>
 
-I per a qualsevol ordre: `--json`, `--quiet` (`-q`, només errors), `--verbose`
-(el progrés i tots els avisos), `--no-color`, `--help` (`-h`), `--version` (`-v`).
+A més, totes les ordres accepten les opcions globals: `--json`, `--quiet` (`-q`, només mostra errors), `--verbose` (progrés i tots els avisos), `--no-color`, `--help` (`-h`) i `--version` (`-v`).
 
 ## Fonts
 
-Un llibre que porta les seves fonts (un paquet, o `--fonts` amb Markdown solt)
-es compon amb aquestes fonts i cap altra. Per a cada família que esmenta la
-configuració i que el llibre no porta, `postext` busca, per aquest ordre:
+Si un llibre porta les seves pròpies fonts (dins d'un paquet o passades amb `--fonts` en Markdown solt), `postext` les utilitza exclusivament. Per a qualsevol altra família referenciada a la configuració, segueix aquest ordre de cerca:
 
-1. a les carpetes indicades amb `--font-dir`;
-2. entre les fonts compilades dins de l'executable: EB Garamond i Open Sans,
-   les del motor per defecte;
-3. a la memòria cau de baixades;
-4. a [Google Fonts](https://fonts.google.com), que dona fitxers TrueType
-   estàtics complets, o a [Fontsource](https://fontsource.org) si Google
-   Fonts no té la família (Commit Mono, FiraGO); es desen a la memòria cau,
-   així que cada família es baixa una sola vegada.
+1. les carpetes indicades amb `--font-dir`;
+2. les fonts integrades dins l'executable: EB Garamond i Open Sans (les tipografies per defecte del motor);
+3. la memòria cau local de baixades;
+4. [Google Fonts](https://fonts.google.com) —que proporciona fitxers TrueType estàtics complets— o [Fontsource](https://fontsource.org) per a famílies que no són a Google Fonts (com Commit Mono o FiraGO). Cada família es desa a la memòria cau i només es baixa una vegada.
 
-Un pes que la família no té es compon amb la font que triaria un navegador
-(la selecció de fonts de CSS: per sobre de 500, primer les més pesants; per sota
-de 400, primer les més lleugeres; així, en una família amb 400 i 700, el 600 es
-compon amb el 700, i el 550 també). Una inclinació que la família no té es
-compon amb la rodona. En tots dos casos la font es fa servir tal com és, tant a
-les imatges de pàgina com al PDF: una família de retolació amb un sol pes fa
-servir les mateixes lletres per a la negreta, i una família sense cursiva, la rodona.
+Quan la configuració demana un pes que la família no ofereix, `postext` aplica la mateixa regla de selecció que els navegadors (l'algorisme de CSS: per sobre de 500 busca primer els pesos més gruixuts; per sota de 400, els més fins; així, si una família només té 400 i 700, tant 600 com 550 es componen amb el 700). Si falta la cursiva, es fa servir la rodona. En tots dos casos s'utilitza el glif real sense deformacions sintètiques, tant en imatges com en PDF: una font de retolació d'un sol pes manté les mateixes lletres en negreta, i una família sense cursiva es mostra en rodona.
 
-Es baixen els pesos que esmenta la configuració: rodona, negreta i les cursives
-corresponents per a cada família, i qualsevol altre pes que indiqui un paràmetre,
-inclòs el de la negreta (`bodyText.boldFontWeight: 600` demana la font de pes 600). Si
-no s'ha pogut carregar un pes que la família sí que té (sense connexió i
-sense fitxer a la memòria cau, una baixada fallida, una carpeta de fonts sense
-el fitxer), el text es compon amb la font de la família que triaria la
-mateixa regla, i `postext check` en dona un avís `fontFallback`: les línies es poden
-tallar d'una altra manera que al Sandbox.
+L'eina baixa automàticament els pesos requerits per la configuració: rodona, negreta, les seves cursives i qualsevol pes addicional declarat (per exemple, `bodyText.boldFontWeight: 600` demana el pes 600). Si no es pot carregar un pes que la família sí que té —per exemple, en mode sense connexió i sense memòria cau, per una fallada de xarxa o perquè falta el fitxer en una carpeta local—, s'aplica la substitució de pes i `postext check` emet un avís `fontFallback`, advertint que els salts de línia poden variar respecte del Sandbox.
 
-Un caràcter per al qual una font no té glif es dibuixa amb una altra font. `postext check` llegeix la taula `cmap` de cada font que carrega i mostra aquests caràcters un cop per font per a tot el llibre com a avís `glyphFallback`; amb `--json`, el seu `data` porta els caràcters i quants són.
+Si un caràcter no existeix a la font principal, es dibuixa amb una font de reserva. `postext check` inspecciona la taula `cmap` de cada font carregada i agrupa aquests caràcters un cop per font en tot el llibre amb l'avís `glyphFallback`; amb `--json`, el camp `data` detalla els caràcters afectats i el seu recompte.
 
-La memòria cau és `~/.cache/postext` (`%LOCALAPPDATA%\postext\cache` a
-Windows); `POSTEXT_CACHE_DIR` o `--cache-dir` la canvien de lloc. `--offline`
-s'estalvia la baixada. Una família que no es troba enlloc es compon en EB
-Garamond, però conserva el nom, de manera que la maquetació i el PDF continuen
-coincidint, i un avís `missingFont` en dona el nom. `postext info` mostra d'on ha
-sortit cada família.
+La memòria cau es desa a `~/.cache/postext` (`%LOCALAPPDATA%\postext\cache` a Windows), però la pots reubicar amb `POSTEXT_CACHE_DIR` o `--cache-dir`. Amb `--offline` evites qualsevol connexió. Si una família no es troba enlloc, es compon amb EB Garamond conservant-ne el nom original perquè la maquetació i el PDF continuïn coincidint, i s'emet un avís `missingFont`. Amb `postext info` pots comprovar la procedència exacta de cada família.
 
-Un paquet que no inclou els fitxers d'una família amb llicència pot indicar-ne una família oberta d'amplada semblant (`fallback` a les `fonts` del manifest, des de postext 1.42). Llavors `postext` busca aquesta família seguint els passos anteriors i compon les cares que el llibre no porta amb les variants del mateix pes i inclinació de la família oberta, però amb el nom de la família amb llicència. Així la maquetació s'assembla a la que s'obtindria amb els fitxers, i `postext check` no en dona cap avís `missingFont`. D'una família que el llibre porta només en part, del `fallback` només se'n pren la inclinació que hi falta. El PDF incrusta la cara oberta.
+Un paquet que no pugui distribuir els fitxers d'una família amb llicència pot declarar-ne una alternativa oberta de mètrica semblant (`fallback` dins de `fonts` al manifest, des de postext 1.42). En aquest cas, `postext` localitza aquesta família oberta seguint l'ordre habitual i cobreix les variants absents amb el mateix pes i inclinació, mantenint el nom original. Així el resultat s'acosta molt al disseny original sense disparar avisos `missingFont`. Si el llibre inclou només algunes variants de la família, del `fallback` només s'agafen les que falten. Al PDF s'incrusta la variant oberta.
 
 ## Per a scripts i agents
 
-La línia d'ordres està pensada perquè la facin servir altres programes, també
-els agents de programació.
+La CLI està dissenyada des del primer moment per integrar-se en pipelines automàtics, scripts i agents de programació:
 
-- **`--json`** imprimeix un objecte JSON a la sortida estàndard quan l'ordre
-  acaba; tots els missatges van a la sortida d'error estàndard. L'informe
-  llista el que s'ha escrit, les pàgines, cada avís amb l'origen i quant
-  ha durat cada pas (en mil·lisegons):
+- **Sortida estructurada amb `--json`**: imprimeix un únic objecte JSON per la sortida estàndard en acabar, mentre els missatges de progrés van a la sortida d'error estàndard. L'informe recull les sortides generades, les pàgines, els avisos amb ubicació exacta i els temps de cada fase (en mil·lisegons):
 
 ```json
 {
@@ -664,33 +465,16 @@ els agents de programació.
 }
 ```
 
-- **Codis de sortida**: `0` fet, `1` error, `2` ús incorrecte (una opció
-  desconeguda, una entrada que falta), `3` `check` ha trobat errors (o avisos
-  amb `--strict`), o `import-docx` ha deixat fora una correcció de Word.
-- **Cap pregunta.** No espera mai que l'usuari escrigui res; si la carpeta no
-  és buida, la rebutja en lloc de preguntar què cal fer.
-- **Sortida estàndard**: `-o -` hi escriu un PDF, una imatge o un paquet, per
-  passar-lo a una altra ordre amb una canonada.
-- **Velocitat.** L'executable arrenca en unes quantes centèsimes de segon. Un
-  llibre curt es converteix en un PDF o en la imatge d'una pàgina en molt menys
-  d'un segon; un de llarg triga el que en trigui la maquetació (una novel·la
-  il·lustrada de 140 pàgines, uns deu segons). Per mirar unes quantes pàgines
-  d'un llibre llarg, combina `--chapters` amb `image` o `images --pages`. Per
-  treballar en un llibre al llarg de molts canvis, deixa en marxa
-  `postext build --watch` i llegeix-ne les sortides.
+- **Codis de sortida clars**: `0` tot correcte; `1` error d'execució; `2` ús incorrecte (opció desconeguda o entrada absent); `3` `check` ha detectat errors (o avisos amb `--strict`), o bé `import-docx` ha deixat alguna correcció sense aplicar.
+- **Execució no interactiva**: no s'atura mai a fer preguntes; si una carpeta de destí no és buida, avorta l'operació en lloc de demanar confirmació.
+- **Fluxos per canonada (`stdout`)**: `-o -` envia directament un PDF, una imatge o un paquet a la sortida estàndard per encadenar-lo amb altres eines.
+- **Ràpida des del primer segon**: l'executable arrenca en poques centèsimes de segon. Un llibre curt genera un PDF o una imatge en menys d'un segon; un de llarg depèn de la maquetació (una novel·la il·lustrada de 140 pàgines triga uns deu segons). Per inspeccionar ràpidament algunes pàgines d'una obra extensa, combina `--chapters` amb `image` o `images --pages`. Si estàs iterant sobre un projecte, mantén actiu `postext build --watch` i llegeix-ne els fitxers actualitzats.
 
-La [skill per a agents](/ca/docs/skill) fa servir la línia d'ordres per pintar
-les pàgines en què treballa i per revisar un port.
+La [skill per a agents](/ca/docs/skill) utilitza aquesta mateixa línia d'ordres per renderitzar les pàgines que edita i validar cada migració.
 
 ## Python
 
-`pip install postext` converteix la línia d'ordres en una biblioteca de Python.
-El paquet és Python pur, sense dependències, i la seva versió és la de postext.
-La primera vegada que executa una ordre baixa l'executable del teu sistema de la
-GitHub Release d'aquesta versió, el comprova amb `SHA256SUMS` i el desa a la
-memòria cau de més amunt, a `bin/<versió>/`. Si `POSTEXT_BIN` apunta a un
-executable que ja tens (de Homebrew, d'Scoop o compilat per tu), no es baixa
-res.
+Amb `pip install postext` tens tota la CLI disponible com a biblioteca de Python. És un paquet en Python pur, sense dependències externes, versionat en paral·lel a Postext. La primera vegada que l'executes, baixa l'executable adequat per al teu sistema des de la GitHub Release corresponent, el verifica contra `SHA256SUMS` i el desa a `bin/<versió>/` dins de la memòria cau. Si la variable d'entorn `POSTEXT_BIN` ja apunta a un binari local (de Homebrew, Scoop o compilat per tu), no baixa res.
 
 ```python
 import postext
@@ -703,41 +487,17 @@ for warning in report.warnings:
 pdf = postext.pdf_bytes(open("book.postext", "rb").read())
 ```
 
-- **Una funció per ordre**: `pdf`, `html`, `epub`, `image`, `images`, `docx`,
-  `idml`, `import_docx`, `import_idml`, `design`, `pack`, `unpack`, `info`,
-  `check` i `build`. Les opcions conserven el nom, amb guions baixos
-  (`color_space`, `font_dirs`, `dry_run`). `set` rep un diccionari, `config` un
-  fitxer o un diccionari, `chapters` un número, una llista, un `range` o
-  `"1,3-5"`. Tota funció que llegeix un llibre admet `design=`, un fitxer de
-  disseny com a camí o com a bytes, `design_parts=`, una llista o
-  `"page,text"`, i `composition=`, una etiqueta de llengua o `"auto"`.
-- **Informes com a objectes.** Cada funció executa la seva ordre amb `--json` i
-  retorna l'informe: `outputs`, `pages`, `timings` i `warnings`, cada avís un
-  `Diagnostic` amb `kind`, `severity`, `message`, `at` i `page`. `info` hi
-  afegeix `chapters`, `resources` i `fonts`; `check`, `passed`, `error_count` i
-  `warning_count`; `design`, `name` i `parts`; `import_idml`, `layout`,
-  `reason`, `chapters`, `quality`, `fonts`, `missing_links` i `package`.
-- **Errors com a excepcions.** Una fallada llança `PostextError`; una opció
-  equivocada, `UsageError`. Quan `check` troba errors llança `ProblemsFound`,
-  el `report` del qual els enumera; amb `raise_on_problems=False` retorna
-  l'informe.
-- **Bytes.** Un llibre es pot donar com els bytes d'un paquet `.postext`. Amb
-  `out="-"` el fitxer torna a `report.content`; `pdf_bytes`, `html_bytes`,
-  `epub_bytes`, `image_bytes`, `docx_bytes`, `idml_bytes`, `pack_bytes` i
-  `design_bytes` el retornen directament.
-- `postext.Postext(binary, cwd=…, timeout=…)` fa servir un executable concret,
-  i `python -m postext …` és la mateixa línia d'ordres.
+- **Una funció per a cada ordre**: `pdf`, `html`, `epub`, `image`, `images`, `docx`, `idml`, `import_docx`, `import_idml`, `design`, `pack`, `unpack`, `info`, `check` i `build`. Les opcions mantenen el mateix nom en format `snake_case` (`color_space`, `font_dirs`, `dry_run`). `set` accepta un diccionari, `config` una ruta o un diccionari, i `chapters` un enter, una llista, un `range` o una cadena com `"1,3-5"`. Totes les funcions que llegeixen un llibre admeten `design=` (ruta o bytes), `design_parts=` (llista o `"page,text"`) i `composition=` (etiqueta de llengua o `"auto"`).
+- **Informes tipats com a objectes**: cada funció invoca la subordre amb `--json` i retorna un informe amb `outputs`, `pages`, `timings` i `warnings` (on cada element és un `Diagnostic` amb `kind`, `severity`, `message`, `at` i `page`). `info` hi afegeix `chapters`, `resources` i `fonts`; `check`, `passed`, `error_count` i `warning_count`; `design`, `name` i `parts`; i `import_idml`, `layout`, `reason`, `chapters`, `quality`, `fonts`, `missing_links` i `package`.
+- **Gestió d'errors amb excepcions**: qualsevol error llança `PostextError`, i una crida mal formada, `UsageError`. Quan `check` detecta problemes, llança `ProblemsFound` (amb l'informe accessible a `report`); si passes `raise_on_problems=False`, retorna l'informe sense llançar l'excepció.
+- **Treball en memòria amb bytes**: pots passar un paquet `.postext` directament com a bytes. Amb `out="-"`, el resultat queda a `report.content`; i les funcions `pdf_bytes`, `html_bytes`, `epub_bytes`, `image_bytes`, `docx_bytes`, `idml_bytes`, `pack_bytes` i `design_bytes` retornen els bytes directament.
+- Amb `postext.Postext(binary, cwd=…, timeout=…)` pots instanciar un client amb un binari, directori de treball i temps límit concrets; `python -m postext …` actua exactament com la CLI.
 
-Cada crida torna a engegar l'executable. El
-[README](https://github.com/drnachio/postext/tree/main/packages/postext-python) del paquet recull totes les opcions.
+Cada crida llança un procés de l'executable. Trobaràs la referència completa al [README](https://github.com/drnachio/postext/tree/main/packages/postext-python) del paquet.
 
 ## Rust
 
-`cargo add postext` fa el mateix en Rust. La versió del crate és la de
-postext, baixa el mateix executable a la mateixa memòria cau el primer cop que
-el necessita (mai en compilar, de manera que les compilacions sense connexió
-funcionen) i també llegeix `POSTEXT_BIN`, així que el paquet de Python i el
-crate de Rust comparteixen una sola baixada en un mateix ordinador.
+`cargo add postext` porta la mateixa experiència a Rust. El crate comparteix número de versió amb Postext, descarrega el binari a la mateixa memòria cau la primera vegada que s'executa (mai durant la compilació, de manera que les compilacions sense xarxa funcionen sense obstacles) i també respecta `POSTEXT_BIN`. Així, si utilitzes Python i Rust al mateix ordinador, tots dos comparteixen una única còpia de l'executable.
 
 ```rust
 let report = postext::pdf("book.postext").out("book.pdf").set("page.dpi", 300).locale("es").run()?;
@@ -749,40 +509,18 @@ for warning in &report.warnings {
 let pdf = postext::pdf(std::fs::read("book.postext")?).bytes()?;
 ```
 
-- **Un constructor per ordre**: `pdf`, `html`, `epub`, `image`, `images`,
-  `docx`, `idml`, `import_docx`, `import_idml`, `design`, `pack`, `unpack`,
-  `info`, `check` i `build`. Les opcions són mètodes amb el mateix nom, amb
-  guions baixos (`color_space`, `font_dir`, `dry_run`). `set` rep qualsevol
-  valor JSON, `config_json` un `serde_json::Value`, `chapters` un nombre, un
-  interval, una llista o `"1,3-5"`. `run()` retorna l'informe i `bytes()`,
-  el fitxer.
-- **Informes amb tipus**: `Report` amb `outputs`, `pages`, `timings` i
-  `warnings`, i `InfoReport`, `CheckReport`, `DesignReport` i
-  `ImportIdmlReport` amb els camps de les seves ordres; `raw` conserva el JSON
-  sencer.
-- **Un sol tipus d'error**: `postext::Error` és `Failed`, `Usage`,
-  `ProblemsFound` (amb l'informe; `allow_problems()` el retorna en lloc seu),
-  `BinaryNotFound`, `InvalidArgument`, `Timeout` o `Io`.
-- `postext::Postext::with_binary(camí)` fa servir un executable concret, amb
-  la seva pròpia carpeta, entorn i temps límit. Sense la funció `download`,
-  activa per defecte, el crate no baixa mai res.
+- **Un builder per a cada ordre**: `pdf`, `html`, `epub`, `image`, `images`, `docx`, `idml`, `import_docx`, `import_idml`, `design`, `pack`, `unpack`, `info`, `check` i `build`. Les opcions s'encadenen com a mètodes en `snake_case` (`color_space`, `font_dir`, `dry_run`). `set` accepta qualsevol valor serialitzable en JSON, `config_json` un `serde_json::Value` i `chapters` un número, un interval, una llista o `"1,3-5"`. Crida `.run()` per obtenir l'informe o `.bytes()` per rebre el fitxer en memòria.
+- **Informes fortament tipats**: `Report` exposa `outputs`, `pages`, `timings` i `warnings`, mentre que `InfoReport`, `CheckReport`, `DesignReport` i `ImportIdmlReport` inclouen els camps propis de cada subordre; `raw` conserva el JSON original intacte.
+- **Un únic tipus d'error**: `postext::Error` cobreix les variants `Failed`, `Usage`, `ProblemsFound` (que adjunta l'informe; `.allow_problems()` el retorna en lloc de fallar), `BinaryNotFound`, `InvalidArgument`, `Timeout` i `Io`.
+- Amb `postext::Postext::with_binary(camí)` pots configurar un executable concret juntament amb la carpeta de treball, l'entorn i el temps límit. Si desactives la feature `download` (activa per defecte), el crate no fa mai baixades de xarxa.
 
-El [README](https://github.com/drnachio/postext/tree/main/packages/postext-rust)
-del crate i la seva [documentació de l'API](https://docs.rs/postext) recullen
-totes les opcions.
+Consulta totes les opcions al [README](https://github.com/drnachio/postext/tree/main/packages/postext-rust) del crate i a la seva [documentació de l'API](https://docs.rs/postext).
 
 ## Com està fet
 
-La línia d'ordres és el paquet `postext-cli` del
-[repositori](https://github.com/drnachio/postext/tree/main/packages/postext-cli).
-[Bun](https://bun.sh) el compila, juntament amb el motor i els generadors, en un
-executable per sistema, i [Skia](https://skia.org) (a través de
-`@napi-rs/canvas`) mesura i pinta el text, com fa el canvas del navegador al
-Sandbox. Les il·lustracions SVG que contenen un mapa de bits (un PNG o un JPEG incrustat com a URI de dades, que és com `pdftocairo -svg` escriu les il·lustracions retallades d'un PDF) les dibuixa [resvg](https://github.com/linebender/resvg), perquè el renderitzador d'SVG de Skia omet aquestes imatges. A cada versió, els executables es construeixen, s'executen a Linux,
-Alpine, macOS i Windows i s'adjunten a la GitHub Release; npm rep
-`postext-cli` i un paquet `postext-cli-<system>` per executable.
+La línia d'ordres correspon al paquet `postext-cli` del [repositori](https://github.com/drnachio/postext/tree/main/packages/postext-cli). Es compila amb [Bun](https://bun.sh) —empaquetant el motor i tots els generadors en un sol binari per plataforma— i utilitza [Skia](https://skia.org) (a través de `@napi-rs/canvas`) per mesurar i pintar el text de manera equivalent al canvas del navegador al Sandbox. Quan una il·lustració SVG conté un mapa de bits incrustat com a URI de dades (un PNG o JPEG, tal com `pdftocairo -svg` exporta les il·lustracions retallades d'un PDF), la renderització recau en [resvg](https://github.com/linebender/resvg), ja que el motor SVG de Skia omet aquestes imatges. A cada llançament, els binaris es compilen i es verifiquen a Linux, Alpine, macOS i Windows abans de publicar-se a la GitHub Release; a npm s'hi publiquen `postext-cli` i un paquet `postext-cli-<system>` per a cada plataforma.
 
-Per executar-lo des d'una còpia del repositori:
+Si vols executar-lo o compilar-lo directament des d'una còpia local del repositori:
 
 ```bash
 pnpm install
@@ -790,30 +528,11 @@ pnpm --filter postext-cli start pdf book.postext
 pnpm --filter postext-cli build:bin --current
 ```
 
-`start` l'executa des del codi font; `build:bin` escriu l'executable
-d'aquest ordinador a `packages/postext-cli/bin/`.
+`start` executa la CLI des del codi font; `build:bin` genera l'executable per a la teva màquina a `packages/postext-cli/bin/`.
 
 ## Diferències amb el Sandbox
 
-- **L'HTML** és la maquetació impresa mostrada a mida de pantalla. La pestanya
-  HTML del Sandbox torna a compondre el text per a la finestra.
-- **`--chapters`** compon els capítols per separat: la numeració de
-  pàgines torna a començar, mentre que el Sandbox continua la numeració del
-  llibre.
-- **Les fonts** surten del llibre, de les teves carpetes, de l'executable, de
-  Google Fonts o de Fontsource (per a una família que Google Fonts no té), mai
-  de les fonts instal·lades a l'ordinador, així que un llibre surt igual a
-  qualsevol màquina.
-- **La llengua del text** és, en un navegador, la del mateix document
-  (`bodyText.shapingLanguage: 'document'`, el valor per defecte des de postext
-  1.30). El canvas de Skia accepta una llengua, però conforma el text sense
-  tenir-la en compte, així que la línia d'ordres mesura les formes de la
-  llengua per defecte de cada font i compon sempre els llibres amb
-  `shapingLanguage: 'host'`, digui el que digui la configuració; el PDF i
-  les imatges de pàgina pinten aquestes mateixes formes. Si la font d'un
-  llibre té formes pròpies per a una llengua (una `l·l` catalana, un `fi` turc,
-  les xifres d'una font xinesa en un llibre anglès), aquí es compon amb les
-  formes per defecte. El que `'document'` mesura d'una altra manera (les parts
-  d'una paraula partida a final de línia, una paraula de dreta a esquerra, un
-  text de disseny) es mesura aquí com ho mesura `'host'`, així que una línia
-  es pot partir per una altra paraula que al Sandbox.
+- **Sortida HTML**: la CLI exporta la maquetació impresa escalada per a pantalla, mentre que la pestanya HTML del Sandbox torna a compondre el text en format fluid per adaptar-lo a la finestra.
+- **Selecció amb `--chapters`**: compon els capítols demanats com un bloc independent, de manera que la numeració de pàgines recomença des del principi; al Sandbox, en canvi, la numeració segueix el conjunt del llibre.
+- **Origen de les fonts**: les tipografies provenen únicament del llibre, de les teves carpetes (`--fonts` / `--font-dir`), de l'executable, de Google Fonts o de Fontsource —mai de les fonts del sistema operatiu—, cosa que garanteix que el llibre surti idèntic a qualsevol ordinador.
+- **Llengua de conformació (`shapingLanguage`)**: en un navegador, Postext aplica per defecte la llengua del document (`bodyText.shapingLanguage: 'document'`, des de postext 1.30). Tot i que el canvas de Skia admet indicar una llengua, conforma el text sense tenir-la en compte; per això, la línia d'ordres mesura sempre les formes per defecte de cada font i treballa en mode `shapingLanguage: 'host'`, independentment del que indiqui la configuració. Tant el PDF com les imatges de pàgina reprodueixen exactament aquestes formes. Si una font defineix formes locals específiques d'una llengua (una `l·l` catalana, un `fi` turc o les xifres d'una font xinesa en un llibre anglès), a la CLI s'usaran les formes per defecte. Com que determinades mesures varien entre `'document'` i `'host'` (les parts d'un mot partit a final de línia, paraules de dreta a esquerra o textos de disseny), algun salt de línia pot diferir puntualment respecte del Sandbox.

@@ -3,46 +3,50 @@
 export const metadata = {
   title: 'WebMCP：在沙盒里工作的智能体',
   sidebarTitle: 'WebMCP',
-  description: '浏览器里的AI智能体借助沙盒的71个WebMCP工具能做什么：查看页面、修改任何设置、编辑文字、添加图片、表格和字体、运行检查、导出文件，以及每个工具怎样调用，附真实的参数和回答',
+  description: '浏览器里的 AI 智能体如何借助沙盒的 71 个 WebMCP 工具开展工作：看页面、调版式、改文稿、添图片表格与字体、跑排版检查、导出成品，附真实参数与返回示例',
   lang: 'zh',
   lastUpdated: '2026-11-27',
   readingTime: '9分钟',
   order: 55,
-  plainSummary: "本页写给想让AI助手替自己在沙盒里处理一本书的人。沙盒打开时，会交给助手一套工具，用来查看任意一页、修改设计、编辑文字、添加图片和表格、找出问题和保存文件。你用自己的话提出要求，比如“把字稍微放大一点，再看看书是不是还能排在40页以内”，助手就去使用这些工具，并把页面给你看。一切都留在你的浏览器里。本页说明怎样接入助手、它能做什么，以及每个工具怎样调用。",
+  plainSummary: "想让 AI 助手直接在浏览器沙盒里帮你处理整本书吗？只要打开沙盒，页面就会自动把一整套工具交给助手，让它能查看任意一页、调整版面设计、修改正文、添加图片和表格、排查排版警告并导出成品。你只需用日常语言说出想法——例如“把正文字号稍微放大一点，同时把全书控制在 40 页以内”——助手就会调用这些工具反复验证并把结果展示给你看。所有数据都留在你自己的浏览器本地。本页将说明如何连接助手、它能承担哪些任务，以及每个工具的调用方式。",
 };
 
 # WebMCP
 
-**浏览器里的智能体直接处理沙盒中打开的书：看页面，改页面，再看一遍。**
+**浏览器里的智能体可以直接操作沙盒中打开的书**：看页面，改版式，再回看效果。
 
-[沙盒](/zh/docs/sandbox)通过[WebMCP](https://webmachinelearning.github.io/webmcp/)把专门的工具交给智能体。WebMCP是一项Web标准草案，让网页可以把工具交给浏览器所连接的AI模型。有了这些工具，智能体不必在界面上一下一下地点：它读这本书，要一张第12页的图像，把`bodyText.fontSize`设为10.5 pt，看到这一章从18页变成了19页，再把值改回去。你凭眼睛做的事，它也照样做，用的是你的书，在你的浏览器里。
+以往让 AI 助手改版面，往往只能口头给建议，还得人手去点界面；现在，[沙盒](/zh/docs/sandbox)通过 [WebMCP](https://webmachinelearning.github.io/webmcp/)（一项让网页向浏览器内置 AI 模型开放工具的 Web 标准草案），直接把专业排版工具交到智能体手里。
 
-以`sandbox_`开头的工具共有71个，沙盒显示在屏幕上时注册；另有8个网站工具`site_*`，postext.dev的每一页上都有。本页按你会请智能体做的事情给它们分类，并给出每个工具的调用方式。
+有了这些工具，智能体不再需要摸索页面按钮：它能读懂你的书稿，渲染出一张第 12 页的截图，把 `bodyText.fontSize` 调成 `10.5pt`，观察这一章是不是从 18 页变成了 19 页，不合适再把参数改回来。你在界面上用眼睛判断和手动微调的事，它都能代劳——而且全程处理的就是你正在编辑的那本书，所有操作都在你的浏览器本地完成。
+
+沙盒显示在屏幕上时，会注册 71 个以 `sandbox_` 开头的专属工具；此外，postext.dev 的每一个页面上还常驻着 8 个网站工具（`site_*`）。下面将按实际工作需求梳理这些工具的用法与调用示例。
+
+<Illustration name="WebMcpArchitecture" data='{"title":"AI智能体如何通过WebMCP与Postext交互","desc":"智能体直接在网页上发现结构化工具，查阅文档或在沙盒中操作图书，并获取干净的JSON结果。","caption":"WebMCP把浏览器变成AI智能体与Postext排版引擎之间安全直连的桥梁。","agentTitle":"AI智能体","agentSub":"运行于浏览器中","toolsTitle":"WebMCP工具","tools":["search_docs / get_doc","open_sandbox / inspect","check_layout / export"],"siteTitle":"网站与沙盒","siteSub":"实时Postext引擎","reqLabel":"调用","resLabel":"JSON"}' />
 
 ## 接入智能体
 
 ### 在支持WebMCP的浏览器中
 
-沙盒挂载时把这些工具注册到`document.modelContext`，离开沙盒时收回。浏览器向其提供页面工具的智能体会在那里找到它们。Postext这边不需要安装或设置任何东西。
+沙盒挂载时会自动把工具注册到 `document.modelContext`，离开沙盒时再自动注销。只要浏览器支持将网页工具透传给 AI 智能体，智能体就能立刻发现并使用它们——在 Postext 这边无需任何额外安装或配置。
 
-WebMCP还是草案。Chrome以来源试用的方式提供它，也可以通过`chrome://flags/#enable-webmcp-testing`标志开启。工具随页面而变：在首页或文档中，智能体拿到的是`site_*`工具；沙盒一出现在屏幕上，71个`sandbox_*`工具也随之出现。
+目前 WebMCP 仍处于标准草案阶段。Chrome 已通过 Origin Trial（来源试用）提供支持，也可以在 `chrome://flags/#enable-webmcp-testing` 中手动开启。注册的工具会随当前页面动态切换：在首页或文档页，智能体看到的是 `site_*` 工具；一旦进入沙盒视图，71 个 `sandbox_*` 工具便会随即就绪。
 
 ### 在其他浏览器中：`window.postextWebMcp`
 
-无论有没有WebMCP，页面都会把同样的工具放在`window.postextWebMcp`上。凡是能在页面中运行脚本的智能体都可以使用它们：Puppeteer或Playwright这类自动化工具、驱动浏览器并执行脚本的MCP服务器（Chrome DevTools MCP）、浏览器扩展，或者在开发者控制台里操作的你：
+即使浏览器尚未支持 WebMCP，页面依然会把完全同一套工具挂载在 `window.postextWebMcp` 上。无论你是用 Puppeteer、Playwright 写自动化脚本，还是通过 Chrome DevTools MCP 驱动浏览器，抑或借助浏览器扩展、甚至直接在开发者控制台调试，都可以直接调用：
 
 ```js
-// 这个页面上有哪些工具
+// 查看当前页面注册了哪些工具
 postextWebMcp.listTools().map((t) => t.name);
 
-// 运行一个工具：先给名称，再给一个装着参数的对象
+// 调用工具：依次传入工具名称与参数对象
 await postextWebMcp.executeTool('sandbox_get_state', {});
 await postextWebMcp.executeTool('sandbox_set_config', {
   changes: [{ path: 'bodyText.fontSize', value: '10.5pt' }],
 });
 ```
 
-在Puppeteer脚本里做同样的事，把一页保存为图片：
+下面是一段 Puppeteer 脚本示例，演示如何打开沙盒并将第 1 页导出为 PNG 图片：
 
 ```js
 import fs from 'node:fs';
@@ -62,11 +66,11 @@ fs.writeFileSync('page-1.png', Buffer.from(picture.data, 'base64'));
 await browser.close();
 ```
 
-新建的浏览器配置文件有自己的存储，所以打开的是示例书，而不是你的项目。要处理你自己的书，请使用你当初制作这些书的那个浏览器。
+需要留意的是，新建的无痕或独立浏览器配置文件拥有各自的本地存储，打开后只能看到示例书而看不到你的项目。若要处理你自己的书稿，请使用当初创建这些项目的那个浏览器配置文件。
 
 ### 回答的格式
 
-工具用一个JSON对象回答：要么是`ok: true`加上所要的内容，要么是`ok: false`加上一个`error`，说明哪里不对、应该改为怎样请求：
+所有工具都返回一个结构清晰的 JSON 对象：成功时返回 `ok: true` 及所需结果；失败时返回 `ok: false` 与具体的 `error` 信息，明确指出哪里不合规以及正确的写法：
 
 ```json
 {
@@ -75,18 +79,18 @@ await browser.close();
 }
 ```
 
-参数在任何操作开始之前就按工具的模式（schema）校验，所以拼错的参数会被拒绝，回答里附有正确参数的列表。返回图片的工具（`sandbox_render_page`）按MCP的格式回答，即`{ content: [...] }`：先是一个文本部分，用JSON描述各页，然后每页一个图像部分，以base64编码。
+引擎在执行任何实际操作之前，都会先依据工具的 Schema 校验入参——因此拼错参数名或传错类型会被立刻拦截，并在返回结果中附带合法参数列表。至于返回图像的工具（`sandbox_render_page`），则遵循标准的 MCP 响应结构 `{ content: [...] }`：第一部分是用 JSON 描述各页信息的文本段，随后每页对应一个以 base64 编码的图像段。
 
 ## 工作循环
 
-每个修改书的工具都会等排版跟上之后才回答，并告诉你每一章排成了多少页。因此下一次看到的总是新的页面，智能体可以像设计者那样工作：
+每一个会改动书稿或版式的工具，都会等到排版引擎重新算完版面后才返回结果，并在返回值里明确列出各章最新的页数变化。这意味着智能体紧接着看到的永远是最新页面，能够像专业排版师一样循环推进：
 
-1. **看清现状**：`sandbox_get_state`给出这本书、各章及其页数、屏幕上的章和页，以及打开的面板。
-2. **查看**：`sandbox_render_page`绘制一页，`sandbox_inspect_pages`把它描述成数据，`sandbox_get_warnings`列出检查发现的问题。
-3. **修改**：`sandbox_set_config`、`sandbox_edit_text`、`sandbox_save_resource`……
-4. **再看一遍**，然后保留修改或者撤回。
+1. **摸清现状**：用 `sandbox_get_state` 读取全书信息、各章与页数、当前屏幕显示的章和页，以及打开的侧面板。
+2. **审视版面**：用 `sandbox_render_page` 输出页面图像，用 `sandbox_inspect_pages` 读取版面结构数据，再用 `sandbox_get_warnings` 排查排版检查警告。
+3. **动手调整**：调用 `sandbox_set_config`、`sandbox_edit_text`、`sandbox_save_resource` 等工具实施修改。
+4. **复核结果**：重新看一遍页面与页数变化，决定保留调整还是撤销重来。
 
-无论屏幕上是哪个查看器，页面都会为工具单独排版和绘制，所以你在读第2章的时候，智能体可以去看第7章。
+这套工具链会在后台为智能体独立排版和出图，不受你屏幕上当前查看器的影响——哪怕你正在专注审阅第 2 章，智能体也能同时去检查和微调第 7 章。
 
 ## 可以请智能体做的事及其做法
 
@@ -113,32 +117,34 @@ await browser.close();
 }
 ```
 
-`ready: false`时会附带`waitingFor`，说明原因（比如书还在加载）。沙盒在等你回应时，会出现`question`和`notice`，见[询问与提示](#询问与提示)。
+当 `ready: false` 时，返回对象会附带 `waitingFor` 字段说明等待原因（例如书稿仍在加载）；若沙盒正在等待用户确认某项操作，则会出现 `question` 和 `notice`，详见[询问与提示](#询问与提示)。
 
-凡是接受`chapter`的工具，都可以用这一章在书中的位置（从1开始）、标题或id来指定。省略时，指的是屏幕上的那一章。
+凡是接受 `chapter` 参数的工具，都支持按章节序号（从 1 开始）、章节标题或章节 id 来指定；如果省略不传，则默认针对屏幕上当前打开的那一章。
 
 ### 查看一页
 
-**图像**。比如“给我看第3章的开头”，或者“第24、25页这个跨页看起来怎么样？”：
+**查看页面图像**。无论是想“看看第 3 章开篇版式”，还是“确认第 24、25 页组成的对开跨页好不好看”，都可以直接让智能体渲染图像：
 
 ```jsonc
-// sandbox_render_page：一个跨页，每页宽1200 px
+// sandbox_render_page：输出一个对开跨页，单页宽度 1200 px
 { "chapter": 3, "page": 24, "count": 2, "width": 1200 }
 ```
 
-`page`是印在页面上的页码；`position`是这一页在本章各页中的位置（从1开始），用于没有页码的页面。两者都不给时，就是屏幕上的那一页。`crop`放大页面的一部分，用从左上角算起、占页面宽度和高度的比例来表示，便于近距离判断字形和间距：
+其中，`page` 指印在页脚或书眉上的实际页码；若遇到无页码的前辅文或空白页，可用 `position` 按本章第几页（从 1 开始）来定位。两者都不传时，默认渲染屏幕上当前所在的页面。
+
+如果需要近距离审视字距、行距或标点细节，可以用 `crop` 放大局部区域——坐标与宽高均以从左上角算起的页面比例表示：
 
 ```jsonc
-// sandbox_render_page：放大右下角的四分之一
+// sandbox_render_page：放大右下角四分之一区域
 { "chapter": 3, "page": 24, "crop": { "x": 0.5, "y": 0.5, "width": 0.5, "height": 0.5 }, "width": 1600 }
 ```
 
-`printPreview: true`绘制印刷特性文件的软打样，带成品线、出血线和安全区参考线；`trimmed: true`去掉带裁切线的那圈边缘。
+此外，开启 `printPreview: true` 可按印刷特性文件生成软打样效果，并叠加成品线、出血线与安全区参考线；加上 `trimmed: true` 则会裁掉带裁切线的边缘留白。
 
-**同一页的数据**。比如“这一页哪些行排得太松？”“第二栏排满了吗？”：
+**读取版面数据**。光看截图有时不够精确，如果想知道“这一页哪几行两端对齐排得太松？”或者“第二栏到底排满没有？”，可以让智能体直接读取结构化版面数据：
 
 ```jsonc
-// sandbox_inspect_pages：不给页码时，本章每页一行
+// sandbox_inspect_pages：不指定页码时，返回本章每一页的概览
 { "chapter": 1 }
 ```
 
@@ -152,22 +158,22 @@ await browser.close();
 }
 ```
 
-给出`page`或`position`时，它会列出这一页上的每个块：类型、所在栏、文字、行数、以连字符结尾的行、两端对齐的松散行及其空格的宽度、它在页面上的框，另外还有每一栏排了多满（`fill: 0.99`）。
+一旦传入具体的 `page` 或 `position`，工具就会详尽列出该页上的每一个块：类型、所在栏、文本内容、行数、连字符断词行、两端对齐后过松的行及其词间距宽度、块在页内的矩形边界，以及每一栏的充实度（例如 `fill: 0.99`）。
 
-**某一点上是什么**。智能体在图像里看到什么东西时，就用裁切时同样的比例去问那是什么：
+**探测页面上的某一点**。当智能体在图像上发现某处可疑元素时，可以用与 `crop` 相同的页面比例坐标直接询问“这里是什么”：
 
 ```jsonc
 // sandbox_inspect_point
 { "chapter": 3, "page": 24, "x": 0.71, "y": 0.42 }
 ```
 
-回答给出那里的块、Markdown源文本中对应的行号和列号（以及那个词）、链接及其通往的页面、资源的表格单元格或题注。加上`select: true`时，它还会做点击所做的事：打开正文面板，把光标放在那个位置（`word: true`选中那个词，`to`一直选到第二个点）。
+返回结果会准确给出该位置的排版块、在 Markdown 源文本中的行号与列号（以及对应词语）、超链接与目标页码、所属资源的表格单元格或题注。加上 `select: true` 时，还能模拟鼠标点击效果：自动打开正文面板并把光标定位到此处（`word: true` 选中该词，传 `to` 则连续选中到第二个点）。
 
-回答中还会给出`elements`：该点上的各个元素，由内到外排列，顺序与在页面上单击选中、再次单击或按Esc向外升级的顺序一致（字符、所在段落、包着它的方框、模板页中的框、框组、页面及其模板；或者设计元素及其槽位）。每个元素都带有稳定的id、来源（Markdown中的一段范围、配置路径、属性或资源），以及它在沙盒所示路径（`path`）中的名称。配合`select: true`，`level`（`block`、`frame`、`template`、`design`…）会像用户那样选中其中之一：内容模式下选中它的Markdown，版面设计模式下打开它的框、样式或模板。`sandbox_get_state`会在`pageSelection`中报告当前选中的元素。
+返回结果中还包含一个 `elements` 数组，按由内到外的层级列出落在该点上的全部元素——顺序与你在画布上单击选中、再按 Esc 或继续点击逐层向外选中完全一致（字符 → 所在段落 → 包裹它的方框 → 模板页中的框 → 框组 → 页面及其模板，或设计元素及其槽位）。每个元素都附带稳定的 `id`、来源位置（Markdown 范围、配置路径、属性或资源），以及沙盒面包屑路径（`path`）中的对应名称。配合 `select: true` 和 `level`（`block`、`frame`、`template`、`design` 等），智能体就能像人一样精确选中任意层级：内容模式下定位到它的 Markdown 源码，版面设计模式下则直接打开它的框、样式或页面模板。`sandbox_get_state` 也会通过 `pageSelection` 字段报告当前选中的元素。
 
 ### 修改设计
 
-[配置](/zh/docs/configuration)中的任何设置都可以按路径修改。智能体起初很少知道路径，所以先去查找：
+[配置](/zh/docs/configuration)里的每一项参数都能按路径读写。智能体不需要死记路径名称，动手前可以先搜索：
 
 ```jsonc
 // sandbox_find_setting
@@ -185,14 +191,14 @@ await browser.close();
 }
 ```
 
-`sandbox_get_config`读取一项设置或一整个部分：`set`是书里保存的值，`effective`是补上默认值之后的实际值，从中也能看到这个部分的每一项设置。
+找到路径后，用 `sandbox_get_config` 读取单项设置或整段配置：`set` 表示书里显式保存的取值，`effective` 则是补全默认值后实际生效的取值，借此也能把该分区的全部可选配置项一览无余。
 
 ```jsonc
 // sandbox_get_config
 { "path": "headings.levels[level=2]" }
 ```
 
-路径用列表项之间的区别来指明其中某一项：`headings.levels[level=2].fontSize`、`header.elements[id=titleOdd].italic`、`calloutStyles[id=note].title`。接着，`sandbox_set_config`在一次调用中修改任意多项设置：
+对于数组类配置，路径支持通过字段值精准定位具体项，例如 `headings.levels[level=2].fontSize`、`header.elements[id=titleOdd].italic` 或 `calloutStyles[id=note].title`。接着调用 `sandbox_set_config`，就能在一次请求中批量修改多项配置：
 
 ```jsonc
 // sandbox_set_config
@@ -206,7 +212,7 @@ await browser.close();
 }
 ```
 
-长度可以写成`"2.5cm"`、`{ "value": 2.5, "unit": "cm" }`，或者以该设置的单位计的数字；颜色写成`"#1f3a5f"`。值为`null`时删除这项设置，设计本身的值随之恢复。回答告诉你怎样判断这次修改，以及怎样撤回：
+长度值支持三种写法：带单位字符串（`"2.5cm"`）、对象（`{ "value": 2.5, "unit": "cm" }`），或者直接传按该项默认单位计量的数字；颜色写成十六进制（`"#1f3a5f"`）；如果传入 `null`，则会清除书稿的覆盖值，退回到设计方案的默认值。返回结果会清晰交代改动效果，并贴心地附上撤销所需的信息：
 
 ```json
 {
@@ -229,13 +235,15 @@ await browser.close();
 }
 ```
 
-`from`是修改前保存的值（这里是`null`，即书没有设置它），所以拿`from`作为值再调用一次，就能撤销这次修改。`followed`列出依赖这项设置、随它一起变动的其他设置。引擎解析出的结果与所要求的不同时（碰到了限度，或者这项设置取决于另一项），会出现`note`；形状不对的值，或者引擎无法解析的配置，会被拒绝，什么都不改。
+其中 `from` 记录的是改前保存的旧值（此例为 `null`，说明此前书稿未单独覆写），因此只需拿 `from` 再调一次就能精准还原；`followed` 则列出随本次改动而联动变化的相关设置（比如正文字号调大后，依赖它的题注与表格字号也跟着变化）。当引擎解析出的结果与请求值不完全一致时（例如触及上下限或受制于另一项设置），返回值里会出现 `note` 说明；而格式错误的值或无法解析的配置会被直接拒绝，不会留下半成品改动。
 
-每次调用都是沙盒历史中的一步：`sandbox_undo`可以撤回它，就像Cmd/Ctrl+Z撤回在版面设计面板里做的修改一样。
+每次调用都会记为沙盒撤销栈中的一步：随时调用 `sandbox_undo` 即可撤回，就像你在版面设计面板里按下 Cmd/Ctrl+Z 一样。
 
-改动较大时，`patch`把一个对象合并进配置（对象合并，`null`删除，列表整个替换），`replace`则用一整份配置取代书的配置，比如导出的`postext-config.json`。`sandbox_reset_to_original`加上`part: "config"`，会恢复这本书最初的设计。
+如果要做大范围配置调整，还可以用 `patch` 合并一个配置片段（对象逐键合并、`null` 删除、列表整体替换），或用 `replace` 直接整份替换全书配置（例如导入导出的 `postext-config.json`）。而 `sandbox_reset_to_original` 加上 `part: "config"` 则能一键恢复这本书最初的默认设计。
 
-多语言的书有一份每个版本都读取的通用设置，每个版本另外保留自己设置的字段（见[通用设置与各语言覆盖](/zh/docs/configuration-bundles#通用设置与各语言覆盖)）。`sandbox_get_config`和`sandbox_set_config`接受`scope`：`"all"`读写通用设置，`"edition"`读写屏幕上的版本。省略时，沿用版面设计面板当前所在的范围。在这样的书里，`sandbox_get_config`的回答带有`scope`和`ownFields`，后者是屏幕上的版本自行设置的路径：
+**多语言版本图书的配置范围**
+
+多语言图书有一份各语言版本共享的通用设置，同时每个版本又可以保留自己单独覆写的字段（见[通用设置与各语言覆盖](/zh/docs/configuration-bundles#通用设置与各语言覆盖)）。`sandbox_get_config` 和 `sandbox_set_config` 都支持 `scope` 参数：`"all"` 读写通用设置，`"edition"` 读写当前屏幕上的语言版本，省略时则沿用版面设计面板当前选中的范围。在多语言图书中，`sandbox_get_config` 的返回结果还会带出 `scope` 与 `ownFields`（列出当前版本单独覆写的路径）：
 
 ```jsonc
 // sandbox_set_config
@@ -246,30 +254,28 @@ await browser.close();
 { "ok": true, "scope": "all", "keptBy": ["ar"], "changed": [ … ] }
 ```
 
-写入通用设置，会作用于所有没有自行设置该字段的版本。`keptBy`列出自行设置了该字段、因而保留自己取值的语言。要连它们一起改，就逐个打开（`sandbox_open_book`加上`language`），以`scope: "edition"`写入该路径：与通用值相同的取值不再属于该版本自己。在只有一种语言的书里，`scope: "all"`会被拒绝，因为它的所有设置都是自己的。
+写入通用设置会影响所有尚未单独覆写该字段的语言版本；至于已经单独设过值的语言，则会列在 `keptBy` 中并继续保留各自的取值。如果希望把它们也统一起来，可以逐一切换打开各语言版本（`sandbox_open_book` 传入 `language`），再以 `scope: "edition"` 写入相同值——一旦取值与通用设置一致，它就不再属于该版本的单独覆写。注意在单语言图书中传 `scope: "all"` 会被拒绝，因为单语言图书的所有设置都只属于自己。
 
-其他修改设计的工具不接受`scope`：它们写入版面设计面板当前所在的范围。这些工具是带`action: "pointer"`的`sandbox_edit_labels`、带`guides`的`sandbox_set_view`、`sandbox_rename_design_item`、`sandbox_remove_design_item`、`sandbox_chapter_styles`、`sandbox_frames_to_grid`、`sandbox_extract_module`、`sandbox_create_module`、`sandbox_insert_module`、`sandbox_rename_module`、`sandbox_merge_styles`、`sandbox_language_defaults`、`sandbox_print_profile`、`sandbox_save_layout_as_template`和`sandbox_apply_proposal`。面板处在所有语言上时，改动写入通用设置，屏幕上的版本也随之采用，即使它原先在那里有自己的取值；版本的语言仍属于它自己。在多语言的书里，这些工具的回答带有`scope`。
+其余调整版面设计的专用工具不接收 `scope` 参数，而是直接写入版面设计面板当前所在的范围。这些工具包括：带 `action: "pointer"` 的 `sandbox_edit_labels`、带 `guides` 的 `sandbox_set_view`、`sandbox_rename_design_item`、`sandbox_remove_design_item`、`sandbox_chapter_styles`、`sandbox_frames_to_grid`、`sandbox_extract_module`、`sandbox_create_module`、`sandbox_insert_module`、`sandbox_rename_module`、`sandbox_merge_styles`、`sandbox_language_defaults`、`sandbox_print_profile`、`sandbox_save_layout_as_template` 以及 `sandbox_apply_proposal`。只要面板当前处于“所有语言”范围，修改就会写入通用设置，屏幕上的当前版本也会随之采用新值（即使它之前设过自己的值）；而属于语言本身的专属设置仍归各版本自己所有。在多语言图书中，这些工具的返回值同样会注明 `scope`。
 
-各章外观不尽相同的书有[章样式](/zh/docs/configuration-styles#章样式)。`sandbox_chapter_styles`列出这些样式、每个样式改变的设置和采用它的章，并说明每章的样式从哪里来：前置元数据（`chapter`）、章开头的`:::part`行（`part`）或所属的篇（`partBefore`）。它还可以新建、重命名和删除样式。`sandbox_get_config`和`sandbox_set_config`接受`chapterStyle`：带上它就读写该样式的设置，与版面设计面板选中该样式时一样。全书共用的路径（`page.width`、`locale`、字体、印制）写入全书，`notes`会说明。`sandbox_set_chapter_style`写入章的`chapterStyle:`行，为章指定样式；`style: null`去掉这一行。要让一篇的所有章采用同一个样式，用`sandbox_edit_text`在该篇的`:::part`行写上`style="…"`。
+**章样式、字体与样式库管理**
 
-字体也是设置：`sandbox_list_fonts`加上`search: "Garamond"`在开放字体目录中查找字族，把字族名写进某个`fontFamily`设置，字体就会加载。
-
-标注框样式有自己的样式库：`sandbox_frame_styles`列出每种样式在书中用到的地方（模板框、模板页、各章的`:::callout`标注框），以及它建议合并的相近样式，与“版面设计 › 标注框 › 框样式库”相同。`sandbox_merge_styles`接受`groups`（`{ keep, merge }`）或`all: true`，把每个写着被合并样式的框和标记改成保留的样式；加上`lookOnly: true`时，位置不同的框的样式也参与比较。这样的样式会只保留自己的位置，并基于保留样式（`extends`），它的框不会移动，回答在`keptForTheirPlace`中列出它；设为`keepPlaces: false`时则完全合并，这些框会移动。
-回答中的`undoSteps`给出步数：每个被改写的章节一步，样式一步；`sandbox_undo`会先撤回样式，再撤回各章。
-
-给有名称的条目改名或删除它，改动的不止它自己的条目，所以这些操作有专门的工具，做法与设计面板相同。`sandbox_rename_design_item`给样式、外观、页面模板、模板的框或组，或者漫画的气泡样式、角色、分格样式换一个 id。所有指名该条目的地方都会跟着改：`:::callout`与`::::page`块、页面的槽名、图片的锚点与`::label`行、使用该样式的表格和乐谱，以及角色表。`sandbox_remove_design_item`像面板那样删除条目：基于被删框样式的样式接过它的外观，用了调色板颜色的设置保留那个颜色，但不再链接调色板。`sandbox_language_defaults`列出设计 › 文字中的中文、日文或阿拉伯文默认值，`apply: true`则应用它们。`sandbox_print_profile`上传或删除印刷部分的自定义 ICC 配置文件。`sandbox_save_layout_as_template`把一张已排好的组合页变成新的页面模板。把`layout.bitmapResolution`设为`"file"`时，还会读取每个已有图片文件里记录的分辨率。
+- **章样式**：如果书里不同章节需要不同外观，可以使用[章样式](/zh/docs/configuration-styles#章样式)。`sandbox_chapter_styles` 会列出所有章样式、每个样式改动了哪些设置、各由哪些章采用，以及每章的样式来源——来自章首前置元数据（`chapter`）、章开头的 `:::part` 行（`part`）或前面所属的篇（`partBefore`）；它也支持新建、重命名和删除章样式。向 `sandbox_get_config` 和 `sandbox_set_config` 传入 `chapterStyle`，即可像在版面设计面板选中该样式时那样读写它的设置（全书级路径如 `page.width`、`locale`、字体和印制设置仍会写入全书，并在 `notes` 中说明）。调用 `sandbox_set_chapter_style` 可以为某章写入 `chapterStyle:` 行（传 `style: null` 移除）；若想让整篇下的所有章共用同一个样式，用 `sandbox_edit_text` 在该篇的 `:::part` 行加上 `style="…"` 即可。
+- **字体搜索与加载**：字体同样属于配置项。用 `sandbox_list_fonts` 传入 `search: "Garamond"` 即可检索开放字体目录，把查到的字族名写入任意 `fontFamily` 设置后，字体便会自动加载。
+- **框样式库与合并**：`sandbox_frame_styles` 会列出每种标注框样式在全书的使用位置（模板框、模板页、各章的 `:::callout`），并智能建议可以合并的相似样式，功能与“版面设计 › 标注框 › 框样式库”完全一致。`sandbox_merge_styles` 接受 `groups`（`{ keep, merge }`）或 `all: true`，把所有引用被合并样式的框和标记统一改为保留样式；加上 `lookOnly: true` 时，连位置不同但外观相近的样式也会纳入比对——被合并的样式会改为继承保留样式（`extends`）并仅保留自身位置信息，页面上的框不会发生位移，返回值会在 `keptForTheirPlace` 中列出这些样式；若传 `keepPlaces: false` 则彻底合并，框会随之移动。返回结果中的 `undoSteps` 会标明总步数（每个被改写的章节各占一步，样式更新占一步），调用 `sandbox_undo` 时会先撤回样式，再依次撤回各章改动。
+- **重命名、删除与杂项设计工具**：修改设计条目名称或删除条目往往牵一发而动全身，因此沙盒提供了与设计面板同款的联动工具：`sandbox_rename_design_item` 可更改框样式、外观、页面模板、模板框/组或漫画气泡/角色/分格样式的 id，并同步更新全书所有引用点（`:::callout` 与 `::::page` 块、页面槽位名、图片锚点与 `::label` 行、表格与乐谱样式以及角色表）；`sandbox_remove_design_item` 会妥善清理依赖关系（继承自被删框样式的子样式会接过其外观，引用调色板的设置会保留实际色号并断开调色板关联）；`sandbox_language_defaults` 可列出设计 › 文字中的中文、日文或阿拉伯文排版默认建议，传入 `apply: true` 即可一键应用；`sandbox_print_profile` 用于上传或删除自定义印刷 ICC 配置文件；`sandbox_save_layout_as_template` 能把排好的组合页存为新的页面模板；而将 `layout.bitmapResolution` 设为 `"file"` 时，则会重新读取各已有图片文件自身记录的分辨率。
 
 ### 编辑文字
 
-每一章的文字都是带有Postext扩展的Markdown（见[文档格式](/zh/docs/document-format)）。智能体带着行号读取文字，找到要改的段落，再按原文精确替换：
+每一章的正文都是带有 Postext 扩展语法的 Markdown（见[文档格式](/zh/docs/document-format)）。智能体可以先带行号读取源码、定位到要改的段落，再按原文精确替换：
 
 ```jsonc
-// sandbox_read_text：第2章的第40到80行
+// sandbox_read_text：读取第 2 章的第 40 到 80 行
 { "chapter": 2, "fromLine": 40, "toLine": 80 }
 ```
 
 ```jsonc
-// sandbox_search_text：一段文字出现在哪里，在哪一页
+// sandbox_search_text：查找某段文字出现在哪几章、哪几页
 { "query": "基线网格", "pages": true }
 ```
 
@@ -284,40 +290,40 @@ await browser.close();
 }
 ```
 
-除非设置了`all`，每个`find`都必须与源文本完全一致，并且只出现一次。这些修改要么全部生效，要么一条也不生效：找不到的段落会被拒绝，回答建议重新读一遍这一章。整个调用在`sandbox_undo_text`看来是一步，用它即可撤回（`redo: true`再恢复）。`sandbox_write_text`替换整章，内容来自`markdown`或一个`.md`文件。
+除非明确设置了 `all`，否则每个 `find` 都必须与源文本一字不差且仅出现一次。整组替换具有原子性——要么全部生效，要么一条也不改：只要有一处匹配不到，整次请求就会被拒绝，并在报错里建议重新读取这一章。整个调用在 `sandbox_undo_text` 中记为一步，可随时撤回（传入 `redo: true` 恢复）。若要整章重写，可以用 `sandbox_write_text` 直接传入 `markdown` 字符串或 `.md` 文件。
 
-要对一章或整本书做贯穿全文的修改，`sandbox_replace_text`做的事与正文面板查找栏里的“全部替换”相同，选项也相同（`matchCase`、`wholeWord`、`ignoreAccents`、`regex`）。加上`dryRun`时，它列出每一处替换前后的文字，不做任何修改。在正则模式下，替换内容识别`$1`、`$<name>`、`$&`、`$$`、`\n`、`\t`和`\\`，其他内容原样写入。替换一旦执行，在历史记录中算一步，可用`sandbox_undo`撤回。`sandbox_search_text`接受同样的选项，找到的结果与查找栏相同。
+如果需要对单章或全书执行批量查找替换，`sandbox_replace_text` 的能力与正文面板查找栏的“全部替换”完全一致，支持同样的选项（`matchCase`、`wholeWord`、`ignoreAccents`、`regex`）。先加上 `dryRun: true` 试跑一次，就能预览每一处替换前后的上下文而不改动书稿；在正则模式下，替换串支持 `$1`、`$<name>`、`$&`、`$$`、`\n`、`\t` 和 `\\`，其余字符按字面写入。正式执行后会在历史记录中记为一步，可用 `sandbox_undo` 撤回。`sandbox_search_text` 也接收相同的检索选项，结果与界面查找栏一致。
 
 ```jsonc
-// sandbox_replace_text：把全书的小数点换成逗号，先预览
+// sandbox_replace_text：先预览把全书的小数点换成逗号的效果
 { "query": "(\\d)\\.(\\d)", "replace": "$1,$2", "regex": true, "scope": "book", "dryRun": true }
 ```
 
-要在文字中给你指出某个位置，`sandbox_select_text`会打开正文面板并选中那段文字（按`text`、`line`或`offset`定位），效果和点击检查面板里的一条结果相同。
+当智能体想把你的注意力引到文稿中的某处时，可以调用 `sandbox_select_text`——它会打开正文面板并按 `text`、`line` 或 `offset` 高亮选中那段文字，效果与点击检查面板里的某条定位链接完全相同。
 
 ### 整理章节
 
-`sandbox_manage_chapters`可以添加、重命名、移动、拆分、合并和显示章节：
+`sandbox_manage_chapters` 可以添加、重命名、移动、拆分、合并以及显示章节：
 
 ```jsonc
-// 在第三个位置添加一章
+// 在第 3 个位置插入新的一章
 { "action": "add", "title": "尾声", "markdown": "# 尾声\n\n全书完。\n", "position": 3 }
 
-// 在某段文字开始的地方把一章拆开
+// 从某段文字之前把一章拆成两章
 { "action": "split", "chapter": "开篇", "before": "## 第二部分" }
 
-// 每个一级标题拆成一章
+// 按每个一级标题拆分为独立章节
 { "action": "split_at_headings", "chapter": 1 }
 ```
 
-`sandbox_remove_chapter`删除一章，删除后无法撤销。
+删除章节则使用 `sandbox_remove_chapter`——注意这项操作不可撤销。
 
 ### 添加图片、表格、视频和字体
 
-`sandbox_save_resource`添加或修改资源，和资源面板的做法一样。文件可以通过`url`提供（页面能够获取的`https:`地址，或者`data:` URL），也可以用`base64`提供：
+`sandbox_save_resource` 用来新增或更新图书资源，功能与资源面板一致。图片与文件既可以通过 `url` 提供（浏览器页面可拉取的 `https:` 地址或 `data:` URL），也可以直接用 `base64` 传入：
 
 ```jsonc
-// 一张带题注和替代文字的图片
+// 添加一张带题注与替代文本的插图
 {
   "id": "harbour",
   "image": { "url": "https://example.org/harbour.jpg" },
@@ -328,7 +334,7 @@ await browser.close();
 ```
 
 ```jsonc
-// 由几行文字组成的表格，第一行是表头
+// 添加一张由二维数组生成的表格（第一行为表头）
 {
   "id": "prices",
   "caption": "1850年的物价",
@@ -337,29 +343,27 @@ await browser.close();
 ```
 
 ```jsonc
-// YouTube视频：它的封面、画面尺寸和标题会自动获取
+// 添加一条 YouTube 视频：封面、画幅比例与标题会自动获取
 { "id": "interview", "video": { "url": "https://www.youtube.com/watch?v=…" }, "caption": "工作中的作者" }
 ```
 
-回答给出保存下来的记录，以及安放它的那一行`::resource{id="prices"}`，智能体随后用`sandbox_edit_text`把这一行写进文字。对已有的`id`，调用只改动它给出的部分：题注、表格的单元格、安放位置、图片的安全区。`newId`给资源改名，默认同时改掉书中对它的所有引用。`sandbox_list_resources`列出全部资源；给出`id`时，返回其中一个的完整内容（表格的单元格及其格式、SVG的源代码）。
+保存成功后，返回值会给出资源记录以及现成的插入标记（例如 `::resource{id="prices"}`），智能体随后只需用 `sandbox_edit_text` 把这一行写入正文即可。如果传入的 `id` 已经存在，调用只会局部更新本次给出的字段（比如只改题注、表格单元格、浮动位置或图片安全区）；传入 `newId` 则能重命名资源，并默认同步更新全书对它的所有引用。要查看资源清单，用 `sandbox_list_resources` 即可；如果同时指定 `id`，还会返回该资源的完整细节（包括表格单元格与格式、SVG 源码等）。
 
-图片的裁切写在 `marks.crop` 中（`{ x, y, width, height }`，与安全区一样是整张图的比例；
-`null` 恢复显示整张图）：适用于位图、SVG 和视频的封面图，回答会指出超出裁切范围的安全区。
-`placement.pin`（`{ page, column?, slot }`，`page` 为 0 到 3）手动放置浮动体，`null`
-则让它回到自动放置；工具说明解释了为何不推荐固定位置，并改为推荐 `position`、
-`citingPage`、`keepTogether` 和 `shrink`（见[文档格式 › 不推荐手动放置浮动体](/zh/docs/document-format-resources#不推荐手动放置浮动体)）。
+**图片裁切、浮动位置与地图锚点**
 
-图片的`marks`也包含它的锚点。对地图或示意图来说，锚点就是其`::label`行所在的位置：一个`id`，`x`和`y`（整张图片的比例），以及放在那里的标注所沿用的标注字段（`style`、`align`、`verticalAlign`、`rotate`、`width`、`writingMode`）。若版面设计中没有某个标注样式，回答会注明；资源的新标记算历史中的一步（`sandbox_undo`回答`kind: "resource"`）。对SVG，`marks.svgSymbols`（`idPrefix`、`className`）会在其所指的每个元素上添加一个避让区，叠加到调用给出的或图片已有的区域上（自postext 1.43起）。
+- **图片裁切**：写在 `marks.crop` 中（`{ x, y, width, height }`，与安全区一样以整图比例表示；传 `null` 恢复原图），支持位图、SVG 及视频封面图；若有安全区落到裁切范围之外，返回值会主动提醒。
+- **浮动位置提示**：`placement.pin`（`{ page, column?, slot }`，`page` 为 0 到 3）用于手动钉死浮动体位置，传 `null` 则交回自动排版。工具说明里解释了为何不推荐手动固定，并建议优先采用 `position`、`citingPage`、`keepTogether` 和 `shrink` 等语义化选项（见[文档格式 › 不推荐手动放置浮动体](/zh/docs/document-format-resources#不推荐手动放置浮动体)）。
+- **标注锚点与 SVG 避让区**：图片的 `marks` 还保存着标注锚点信息。对地图或结构示意图而言，每个锚点正是其 `::label` 标注行的落点，包含 `id`、比例坐标 `x` 与 `y`，以及默认沿用的标注样式字段（`style`、`align`、`verticalAlign`、`rotate`、`width`、`writingMode`）。如果所填样式名在当前设计里不存在，返回值会明确提示；更新资源标记同样计入撤销历史（`sandbox_undo` 返回 `kind: "resource"`）。对于 SVG 图片，`marks.svgSymbols`（`idPrefix`、`className`）还会自动为匹配的每个图形元素添加避让区，叠加到已有或新传入的避让区之上（自 postext 1.43 起支持）。
 
 ```jsonc
-// 一张地图的两个锚点及其标注样式
+// 为地图定义两个标注锚点与样式
 { "id": "map", "marks": { "anchors": [
   { "id": "albar", "x": 0.19, "y": 0.41, "style": "city", "verticalAlign": "bottom" },
   { "id": "senne", "x": 0.22, "y": 0.54, "style": "river", "rotate": 68 }
 ] } }
 ```
 
-上传到书里的字体通过`sandbox_save_font`处理：
+上传自定义字体文件则通过 `sandbox_save_font` 完成：
 
 ```json
 { "action": "add", "family": "My Serif", "weight": 700, "style": "italic", "file": { "url": "https://example.org/MySerif-BoldItalic.woff2" } }
@@ -368,11 +372,11 @@ await browser.close();
 ### 检查这本书
 
 ```jsonc
-// sandbox_get_warnings：所有章
+// sandbox_get_warnings：检查全书所有章节
 { "scope": "book" }
 ```
 
-回答的内容就是检查面板所显示的，适用于任意一章或整本书，不管屏幕上显示的是什么：缺少的字体和图片、引擎读不懂的标记、放不下的设计元素、相对于背景太淡的文字、松散行、段首孤行、内容放不下的框，以及印前检查。每条警告都带有类别、章、行号和偏移量、所在页，以及它涉及的设置或资源：
+返回的内容与检查面板中看到的完全一致，且不限于当前打开的章节——缺字缺图、引擎无法识别的标记、放不下的版面设计元素、文字与背景对比度过低、松散行、段首孤行、溢出的标注框以及印前检查问题都会悉数列出。每条警告都标明了类别、所属章节、源码行号与偏移量、所在页码，以及关联的配置路径或资源 id：
 
 ```json
 {
@@ -391,54 +395,56 @@ await browser.close();
 }
 ```
 
-智能体可以从一条警告跳到它所在的位置（`sandbox_select_text`加上`offset`和`toOffset`，或者用`sandbox_go_to_page`），查看那一页，然后修改文字或设置。`category`可以缩小列表的范围；书很长时，`scope: "book"`要把每一章都排一遍，需要一段时间。
+智能体可以顺着警告直接跳到问题现场（用 `sandbox_select_text` 传入 `offset` 和 `toOffset`，或用 `sandbox_go_to_page` 翻到对应页），核实画面后再动手改文字或调参数。如果只想看某类警告，可以用 `category` 过滤；注意当书稿很长时，`scope: "book"` 需要逐章排完一遍，会花上一点时间。
 
-带有多个版本的书（示例的文件包，或由它导入的项目），其模板页检查在每种语言中同样有：`sandbox_get_composed_checks`会排出每个版本，按语言、章、页和框列出检查，与检查面板的“模板页”一节相同，用`language`可只看其中一个（postext 1.40起）。`sandbox_get_warnings`仍只检查屏幕上语言的某一章。
+如果是一本包含多个语言版本的书（例如示例文件包或导入的多语项目），各个语言版本都有自己独立的模板页检查：`sandbox_get_composed_checks` 会依次排出每个版本，按语言、章、页和框列出检查结果（与检查面板的“模板页”分区一致），传入 `language` 则只看其中一种语言（自 postext 1.40 起提供）。而 `sandbox_get_warnings` 仍只检查当前屏幕上所在语言的章节。
 
 ### 指给你看
 
-智能体改了什么，你都看得见。要把你的目光引到某处：
+智能体在幕后做的每一处修改，都可以直接呈现在你的界面上，甚至把你的视线精准引导到某一页、某一行或某个选项：
 
 ```jsonc
-// sandbox_set_view：Canvas，对页显示，标出稀松行和基线网格
+// sandbox_set_view：切到 Canvas 对页视图，并开启松散行与基线网格辅助线
 { "viewer": "canvas", "pages": "spread", "fit": "height", "guides": { "looseLines": true, "baselineGrid": true } }
 ```
 
 ```jsonc
-// sandbox_go_to_page：某张图所在的位置
+// sandbox_go_to_page：直接跳到某张插图所在的页面
 { "anchor": "harbour" }
 ```
 
-`sandbox_set_view`还能选择查看器（`canvas`、`pdf`、`folio`、`html`、`epub`、`scorm`，分别对应Canvas、PDF、书页、HTML、EPUB和SCORM标签页）、内容模式或版面设计模式（`mode`）、侧面板、单章或整本书、缩放、阅读字号、印刷预览、Canvas的模切线（`dieLines`）和特种油墨显示方式（`finishes`：`flat`、`sheen`或`map`）以及版面设计面板中的组或其中的某个分区（`settingsSection`），在SCORM标签页上还能选择内容（`scormLayout`）、版本（`scormVersion`）以及包中收入的章和节（`scormPick`，用标签页`contents`中的id）。`sandbox_go_to_page`按`step`、`page`、`position`、一段`text`、一个`anchor`或EPUB的`contents`条目翻页。`sandbox_run_viewer`按下工具栏上的按钮：`regenerate`重新生成PDF、EPUB或SCORM包并等它完成，`print`打开打印对话框，由你确认，`check`像**印刷检查**那样读回屏幕上的PDF，并返回结论、各项内容和发现的问题，`download`保存PDF、EPUB或一个新生成的SCORM包，`play_video`和`stop_video`播放和停止页面上的视频。
+- **切换界面与视图**（`sandbox_set_view`）：可以切换查看器（`canvas`、`pdf`、`folio`、`html`、`epub`、`scorm`，分别对应 Canvas、PDF、书页、HTML、EPUB 和 SCORM 标签页）、切换“内容/版面设计”模式（`mode`）、开关侧面板、切换单章或整书预览、调整缩放与阅读字号、开启印刷预览，或在 Canvas 中控制模切线（`dieLines`）与特种油墨显示模式（`finishes`：`flat`、`sheen`、`map`），甚至直接打开版面设计面板的某个分组或具体分区（`settingsSection`）。切换到 SCORM 标签页时，还能指定版式（`scormLayout`）、版本（`scormVersion`）以及要打包收入的章节（`scormPick`，对应标签页 `contents` 中的 id）。
+- **翻页与跳转**（`sandbox_go_to_page`）：支持按 `step`、`page`、`position`、一段 `text`、一个 `anchor` 或 EPUB 的 `contents` 目录项精确翻页。
+- **触发工具栏动作**（`sandbox_run_viewer`）：等效于点击预览器工具栏上的按钮——`regenerate` 重新生成 PDF、EPUB 或 SCORM 包并等待完成；`print` 弹出打印对话框等你确认；`check` 对当前屏幕上的 PDF 运行一遍**印刷检查**，返回结论、各项明细与发现的问题；`download` 触发下载 PDF、EPUB 或新生成的 SCORM 包；`play_video` 和 `stop_video` 则用来播放或暂停页面里的视频。
 
 ### 漫画页
 
-`sandbox_inspect_comic`给出漫画页的分格、分格线和对白框及其位置；`sandbox_edit_comic`完成人用指针所做的那些编辑，并写进源文本：
+`sandbox_inspect_comic` 会列出漫画页的分格、分格线、对白框及其坐标；`sandbox_edit_comic` 则能完成你在画布上用鼠标拖动指针做的那些微调，并直接把新坐标写回 Markdown 源文本：
 
 ```jsonc
-// 把对白框的中心移到它所在分格画面中的某一点，单位为百分比
+// 把第 2 个对白框的中心移到所在分格画面的指定百分比坐标处
 { "comic": 1, "action": "move_balloon", "balloon": 2, "at": { "x": 30, "y": 18 } }
 
-// 把第一条分格线移到它所在格子的45%处
+// 把第 1 条分格线移动到所在格子的 45% 位置
 { "comic": 1, "action": "move_splitter", "splitter": 1, "start": 45 }
 ```
 
-对白框落在人脸上或伸出分格时，回答会给出警告。格式见[漫画](/zh/docs/comics)。
+如果对白框不小心压住了人物面部或超出了分格边框，返回结果里还会附带警告提示。语法详见[漫画](/zh/docs/comics)。
 
 ### 书、文件和Word
 
-- **打开和保存书**。`sandbox_list_books`列出示例书和你的项目；`sandbox_open_book`打开其中一本（`{ "kind": "sample", "id": "postext-guide", "language": "es" }`）；`sandbox_save_book`加上`action: "copy_current"`把屏幕上的书保存为你自己的项目，加上`new_blank`则新建一本空书。对于项目，`add_language`加上`language`（`"fr"`、`"zh-Hant"`）会把屏幕上的语言复制成该语言的新版本并打开它，`rename`加上`thisLanguageOnly: true`只给屏幕上的语言命名；`set_cover`和`remove_cover`为它设置或去掉封面。
-- **导出**。`sandbox_export`写出`pdf`、`epub`、`postext`、`docx`、`idml`、`markdown`或`config`。默认由浏览器下载文件；加上`deliver: "data"`时，PDF、EPUB、Word文件或IDML包以base64编码返回给智能体。对于`idml`，`idmlLines`（`keep`或`reflow`）、`idmlSpreads`（`facing`或`single`）、`idmlImages`（`embed`或`link`）和`idmlFonts`对应导出对话框的各个选项；选了链接图片或字体时，文件是一个`.zip`。对于`docx`，`variant`选择`formatted`（默认：可编辑的文字，套用书的设计，嵌入字体）或`semantic`（只有内容，用朴素的Word样式）：
+- **打开与保存书籍**：`sandbox_list_books` 列出内置示例书与你的本地项目；`sandbox_open_book` 打开指定书籍（如 `{ "kind": "sample", "id": "postext-guide", "language": "es" }`）；`sandbox_save_book` 传 `action: "copy_current"` 把当前书另存为你的个人项目，传 `new_blank` 则新建一本空白书。在已有项目中，`add_language` 配合 `language`（如 `"fr"`、`"zh-Hant"`）会把当前语言版本复制为新语言版本并打开它；`rename` 加上 `thisLanguageOnly: true` 仅重命名当前语言版本；`set_cover` 和 `remove_cover` 则用来设置或移除封面。
+- **导出成品**：`sandbox_export` 支持导出 `pdf`、`epub`、`postext`、`docx`、`idml`、`markdown` 或 `config`。默认通过浏览器下载；如果加上 `deliver: "data"`，PDF、EPUB、Word 或 IDML 文件会以 base64 字符串直接返回给智能体。导出 `idml` 时，`idmlLines`（`keep` 或 `reflow`）、`idmlSpreads`（`facing` 或 `single`）、`idmlImages`（`embed` 或 `link`）与 `idmlFonts` 对应导出弹窗中的各项设置（若选择链接图片或字体，输出结果为 `.zip` 压缩包）。导出 `docx` 时，`variant` 可选 `formatted`（默认：可编辑文档，套用全书版式并嵌入字体）或 `semantic`（纯结构内容，使用朴素 Word 样式）：
 
   ```json
   { "format": "pdf", "scope": "book", "deliver": "data" }
   ```
 
-- **从书库面板写出一本书**：`sandbox_export`加上`format`（`pdf`、`epub`或`html`）和`book: { "kind": "project", "id": "…", "language": "en" }`，会像该行的 **下载为 …** 一样写出一个项目（postext 1.81 起）：整本书、该语言，与屏幕上的书分开排版；屏幕上的书会先保存并保持原样。不带`book`的`html`写出屏幕上的项目。返回结果给出文件、页数、写出的语言和警告；`epubLayout`选择EPUB的呈现方式。
-- **导入`.postext`文件**用`sandbox_import_book`（加上`inspect: true`只报告文件里有哪些语言，并不导入）。
-- **并入另一个 `.postext` 的章节**（单独制作的书的一部分）用 `sandbox_import_chapters`。每章保留排版给出的编号（`{startAt=N}`，没有时为前一个编号章节的下一个编号）：替换书中同编号的章节，或在相应位置加入。`inspect: true` 不做任何更改，只回答对每章的建议，以及名称冲突的资源和各自将采用的名称；`chapters` 和 `renames` 可以更改。设计仍是本书的。
-- <strong>从InDesign文档做一本书</strong>用`sandbox_import_idml`。加上`dryRun: true`时它什么都不创建，回答`.idml`的内容和导入报告：将采用的排版方式及理由、结论、发现的问题、这本书需要的字体，以及仍缺少的链接图片。`layout`选择`pages`或`flow`，`links`交上链接的图片，每张按其`fileName`匹配。`file`也可以是压缩成zip的InDesign打包文件：其中链接的图片和字体放入书中（`linksFromPackage`、`fontsFromPackage`）；打包文件中有多个IDML时，`document`指定要导入哪一个（回答中的`documents`列出它们）。
-- **导入Word书稿**用`sandbox_import_word`。先加上`dryRun: true`运行一次：它什么都不改，回答质量报告、每种Word样式会转换成什么，以及将会生成的章节和资源。然后修正对应关系，再正式运行：
+- **从书库面板直接导出项目**：向 `sandbox_export` 传入 `format`（`pdf`、`epub` 或 `html`）以及 `book: { "kind": "project", "id": "…", "language": "en" }`，即可像点击书库列表里的 **下载为 …** 一样，在后台独立排出指定项目的整本书并导出，而不会打断屏幕上正在编辑的书（屏幕上的书会先保存并保持原样）；不传 `book` 的 `html` 导出则针对当前屏幕项目。返回结果包含文件数据、页数、导出的语言以及警告列表；`epubLayout` 可选择 EPUB 的排版模式（postext 1.81 起支持）。
+- **导入 `.postext` 工程包**：使用 `sandbox_import_book`；加上 `inspect: true` 时仅探测文件内包含哪些语言版本，不执行导入。
+- **合并另一本 `.postext` 中的章节**：从单独制作的工程包合入章节时使用 `sandbox_import_chapters`。每章都会保留原排版设定的章号（`{startAt=N}`，若未设则承接上一编号章节递推）：遇到同编号章节则替换，否则插入到对应位置。先传 `inspect: true` 可只读预检，返回每章的处理建议以及冲突资源的重命名方案（可通过 `chapters` 和 `renames` 手动调整）；导入后沿用当前本书的版面设计。
+- <strong>从 InDesign 文档成书</strong>：使用 `sandbox_import_idml`。先加上 `dryRun: true` 试运行，它不会创建任何项目，而是返回一份详细的 `.idml` 解析与导入报告：建议采用的排版方式及原因、评估结论、潜在问题、所需字体清单以及仍缺失的链接图片。正式导入时用 `layout` 选择 `pages` 或 `flow`，用 `links` 补全链接图片（按 `fileName` 自动匹配）。`file` 也支持直接传入压缩成 `.zip` 的 InDesign 打包文件，包里的链接图片与字体会自动收入书中（`linksFromPackage`、`fontsFromPackage`）；如果打包文件内含多个 `.idml` 文档，可通过 `document` 指定导入哪一个（试运行返回的 `documents` 会列出全部候选）。
+- **导入 Word 书稿**：使用 `sandbox_import_word`。建议先带 `dryRun: true` 跑一遍预检：它不会修改任何内容，只返回书稿质量报告、每种 Word 样式的默认映射去向，以及预期拆出的章节与资源清单。随后根据报告微调 `mapping` 映射关系，再正式导入：
 
   ```json
   {
@@ -449,73 +455,78 @@ await browser.close();
   }
   ```
 
-  `characterSpacing`（有内容可采用时默认开启；postext 1.40起）会把所用Word样式的字符间距按em写入它们所对应的书中段落样式、标题样式、标题级别和标注框标题，书中已设间距的除外。试运行会在`characterSpacing`下列出。
+  在有可用数据时默认开启 `characterSpacing`（postext 1.40 起）：它会自动把 Word 样式里的字距按 `em` 写入对应段落样式、标题样式、标题级别与标注框标题（书中已显式设过字距的除外），并在试运行的 `characterSpacing` 字段中列出。借助 `sandbox_word_templates`，智能体还可以列出、读取、保存和删除常用的 Word 样式映射模板。
 
-  `sandbox_word_templates`列出、读取、保存和删除Word导入已保存的对应关系。
-
-- **带回校改**：在从书导出的Word文件中做的校改，用`sandbox_apply_word_edits`带回书中。加上`dryRun: true`时它不做任何改动，逐条列出找到的修改，标明`applied`、`conflict`（同一段文字导出后在书中也改过，或已不存在）或`rejected`（编号、标签等书自己生成的文字）并附原因，同时列出在Word中留下的批注。不加时，应用的修改作为一步写入各章和资源，`sandbox_undo`可整体撤销。`sandbox_import_word`会拒绝这样的文件，并指向这个工具。postext 1.68起。
-
-- **设计**：`sandbox_list_designs`列出版面设计面板的图库（已保存的设计、沙盒内置的设计和示例书的设计）及其部分。`sandbox_save_design`保存一本书的设计，`sandbox_try_design`在屏幕上的书中试用一种设计，`sandbox_end_design_trial`保留或放弃它（放弃只恢复设计替换掉的内容），`sandbox_apply_design`直接应用或作为章节样式应用，`sandbox_import_design`和`sandbox_export_design`读写设计文件，`sandbox_delete_design`删除已保存的设计。它们都接受`parts`（版面设计面板的分组），并返回正文用到而设计缺少的样式。
+- **带回 Word 校改**：如果把书导出成 `.docx` 发给审校人员修改，再用 `sandbox_apply_word_edits` 把校改带回书稿。先带 `dryRun: true` 预检，它会逐条列出识别到的修订并标注状态——`applied`（可应用）、`conflict`（导出后书内对应段落已被改过或已删去）或 `rejected`（自动生成的编号、标签等不可回写文字，附原因），同时把 Word 里的批注一并带出。正式执行时，所有可应用的修改会作为一步打包写入各章和资源，可用 `sandbox_undo` 一键撤回。如果误拿这类导出再校改的文件去调 `sandbox_import_word`，系统会自动拒绝并引导改用本工具（postext 1.68 起支持）。
+- **设计方案库**：`sandbox_list_designs` 列出设计面板图库中的全部方案（个人保存的设计、沙盒内置设计与示例书设计）及其分区；`sandbox_save_design` 保存当前书的设计；`sandbox_try_design` 在当前书上预览试用某种设计，随后用 `sandbox_end_design_trial` 决定保留或放弃（放弃时仅还原被替换的部分）；`sandbox_apply_design` 直接应用设计或作为章样式应用；`sandbox_import_design` 与 `sandbox_export_design` 读写设计文件；`sandbox_delete_design` 删除已保存的设计。这些工具都支持通过 `parts` 选择仅应用版面设计面板中的部分分组，并在返回时指出正文用到了哪些设计中缺失的样式。
 
 ### 印刷封面
 
-印刷版本和封面的设计都是设置：`sandbox_set_config`写入`production.versions`、`production.collection`和`cover`（`cover.textBoxes`、`cover.elements`、`cover.finishes`、`cover.sheets`等）。其余部分由六个工具读取、写入和导出，和封面面板的做法一样：
+印刷版本与封面的基础配置同样通过 `sandbox_set_config` 写入 `production.versions`、`production.collection` 和 `cover`（如 `cover.textBoxes`、`cover.elements`、`cover.finishes`、`cover.sheets` 等）。其余日常封面编辑与导出工作，则交由以下六个专用工具完成，效果与封面面板完全同步：
 
-- `sandbox_cover_get`读取一个版本（`version`，默认第一个）的封面及其一张版面（`sheet`：`cover`、`jacket`、`endpaperFront`或`endpaperBack`）：各个版本，版面的尺寸和书脊（mm）以及它们所依据的页数，每个区域的矩形，封面文字所填的槽位及各自的文字（以及`sheetText`，即封壳、护封或环衬单独拥有的文字），绘制该版面所用的设计（`design.uses`：`book`或它在`cover.sheets`中自己设计的名称；`design.choices`：它可以采用的自己的设计），设计中放在版面上的项目，丛书（`collection`），以及检查结果。
-- `sandbox_cover_write_text`按名称写入一个槽位（区域或文本框）的Markdown；`text: null`去掉它，封面和书脊恢复为元数据中的书名、副标题和作者。同一份文字供所有版本和版面使用；加上`thisSheetOnly: true`，文字只写给某个封壳、护封或环衬，并在那里取代共用的文字。它是撤销历史中的一步。
-- `sandbox_cover_export`把版面写成交给印厂的PDF（`format: "pdf"`，带印前检查的结果），把一个区域写成JPEG（`format: "jpeg"`、`zone`、`longSide`），或把整张版面写成画有参考线的300 DPI校样（`format: "proof"`，`guides`：`trim`、`folds`、`safe`、`barcode`，以及`bleed`，即版面的出血边缘，只在指定时才画），由浏览器下载，或者加上`deliver: "data"`以base64编码返回。
-- `sandbox_cover_sheet_design`选择精装书的一张版面用哪个设计绘制，和“本版面的设计”的做法一样：`design: "book"`（全书的封面设计）、`"own"`（封壳或护封自己的设计，或仅本环衬的设计）或`"endpapers"`（前后环衬共用一个设计），新设计从全书设计的副本开始。随后`patch`修改该设计的字段（`background`、`image`、`elements`、`textBoxes`等；`null`去掉一个字段）。它是撤销历史中的一步。
-- `sandbox_cover_set_collection`写入本书所属的丛书：`name`、`isbn`、`catalogue`（按顺序排列的书目，每项为`{ id, title, resource? }`，整个列表一次替换）和`volume`（书目中代表本书的id，`null`表示没有）。未传的字段保持不变。封面文字中的`::catalogue`把书目排成列表，类型为`catalogue`的封面元素则排出它们的图片。它是撤销历史中的一步。
-- `sandbox_cover_text_box`按`name`添加或修改绘制该版面所用设计中的文本框：其`rect`、锚定到某个区域或另一个框的`anchor`（`to`、`edge`、`x`、`y`）、文字续排到的框（`next`）、可增高到的高度（`maxHeight`）、文字如何缩小（`fit`）、`rotate`和`verticalAlign`；`null`删除一个字段，`remove: true`删除该框。返回该框、它在版面上的位置和检查结果。是撤销历史中的一步。
+- `sandbox_cover_get`：读取某个印刷版本（`version`，默认第一个）的封面及指定印张版面（`sheet`：`cover`、`jacket`、`endpaperFront` 或 `endpaperBack`），返回全部版本信息、版面尺寸与书脊厚度（mm）及其所依据的页数、各区域矩形坐标、封面槽位及填充文字（含 `sheetText`，即封壳、护封或环衬各自覆盖的文字）、当前版面使用的设计（`design.uses` 为全书设计 `book` 或 `cover.sheets` 中的独立设计名；`design.choices` 为可选独立设计）、版面上的设计元素、所属丛书（`collection`）以及检查结果。
+- `sandbox_cover_write_text`：按槽位名称写入封面区域或文本框的 Markdown 内容；传入 `text: null` 则清空覆写，让封面与书脊重新读取元数据里的书名、副标题和作者。默认所有版本与版面共用同一份文字；加上 `thisSheetOnly: true` 可只写入某个封壳、护封或环衬并覆盖共用文字。该操作计入撤销历史。
+- `sandbox_cover_export`：导出交付印厂的印刷 PDF（`format: "pdf"`，附带印前检查结果）、将指定区域导出为 JPEG（`format: "jpeg"`、指定 `zone` 与 `longSide`），或输出绘有裁切、折痕、安全区与条码参考线的 300 DPI 校样图（`format: "proof"`，`guides` 支持 `trim`、`folds`、`safe`、`barcode`，以及仅在显式指定时才绘制的 `bleed` 出血线）。文件默认由浏览器下载，加上 `deliver: "data"` 则以 base64 字符串返回。
+- `sandbox_cover_sheet_design`：为精装书的某张版面指定绘制设计，与界面上的“本版面的设计”一致：`design: "book"`（沿用全书封面设计）、`"own"`（为当前封壳、护封或单张环衬创建独立设计）或 `"endpapers"`（前后环衬共用一套设计）。新创建的独立设计会从全书当前封面设计复制一份起点，之后可通过 `patch` 局部修改该设计的字段（`background`、`image`、`elements`、`textBoxes` 等；传 `null` 删除字段）。计入撤销历史。
+- `sandbox_cover_set_collection`：设置本书所属丛书信息，包括 `name`、`isbn`、`catalogue`（按顺序排列的丛书书目数组，每项为 `{ id, title, resource? }`，传入时整体替换）与 `volume`（书目中代表本书的 `id`，`null` 表示不关联），未传入的字段保持不变。封面文字中的 `::catalogue` 会把书目排成文字列表，类型为 `catalogue` 的封面元素则会排出各册封面图。计入撤销历史。
+- `sandbox_cover_text_box`：按 `name` 在当前版面所用的设计中添加或调整文本框，支持设置 `rect`、锚定到某区域或另一文本框的 `anchor`（`to`、`edge`、`x`、`y`）、文字溢出续排目标（`next`）、最大可扩展高度（`maxHeight`）、缩字适配策略（`fit`）、`rotate` 与 `verticalAlign`；传 `null` 可清除某个字段，传 `remove: true` 则删除该文本框。返回更新后的框信息、版面坐标与检查结果，计入撤销历史。
 
 ```json
 { "slot": "back", "text": "一座把书藏在地下的城市。\n\n和一个为人朗读这些书的女孩。" }
 ```
 
-见[印刷封面](/zh/docs/print-covers)。
+关于封面布局与装帧工艺的完整说明，请参考[印刷封面](/zh/docs/print-covers)。
 
 ### 询问与提示
 
-通过链接打开一本你已经有自己版本的书时，沙盒会询问是否替换你的副本，`sandbox_get_state`把这件事报告为`question`，同时给出`ready: false`。`sandbox_answer`回答这个询问：`replaceCopy: false`保留你的副本，`true`用发布的书替换它，并删除你的副本。`dismissNotice: true`清除书库面板中的消息。
+当你通过分享链接打开一本书、且本地浏览器里正好已有自己的修改版本时，沙盒会弹出确认询问是否覆盖本地副本。此时 `sandbox_get_state` 会返回 `ready: false` 并通过 `question` 告知等待状态。智能体可以代你调用 `sandbox_answer` 做出回应：`replaceCopy: false` 保留你原有的副本，`true` 则用链接发布的新版替换并删除本地副本；此外，传入 `dismissNotice: true` 可以关闭书库面板里的消息提示。
 
 ## 三个完整的例子
 
-“**把字稍微放大一点，但书要控制在220页以内**”：`sandbox_get_state`（212页）→ `sandbox_set_config`把`bodyText.fontSize`设为`"10.5pt"`（219页）→ 对一个排得很密的页面运行`sandbox_render_page`，看看效果 → `sandbox_get_warnings`加上`category: "typesetting"`，查有没有新出现的段首孤行 → 如果哪里不对，再调用一次`sandbox_set_config`，用第一次回答中的`from`值。
-
-“**把检查在第4章发现的问题改掉**”：`sandbox_get_warnings`加上`chapter: 4` → 对每条警告，围绕它的`line`运行`sandbox_read_text`，对它的`page`运行`sandbox_render_page` → `sandbox_edit_text`或`sandbox_set_config` → 再次运行`sandbox_get_warnings`，直到返回空列表。模板页上放不下的框会附带修正办法（`proposals`）：用`sandbox_apply_proposal`加上它的`frame`和某个办法的编号即可执行，章节会重新排版，回答中的`fits`说明是否已经放下。
-
-“**用这个Word文件做一本书，把PDF给我**”：`sandbox_save_book`加上`action: "new_blank"` → `sandbox_import_word`加上`dryRun: true` → 修正`mapping`，再用`destination: "book"`正式导入 → `sandbox_get_warnings`加上`scope: "book"` → `sandbox_export`加上`format: "pdf"`和`scope: "book"`。
+- “**把字稍微放大一点，但书要控制在 220 页以内**”：先调 `sandbox_get_state` 确认当前总页数（212 页）→ 用 `sandbox_set_config` 将 `bodyText.fontSize` 改为 `"10.5pt"`（观察返回页数变为 219 页）→ 挑一个排得比较满的页面跑 `sandbox_render_page` 看一眼视觉效果 → 再运行 `sandbox_get_warnings` 并过滤 `category: "typesetting"`，确认没有新增段首孤行 → 如果效果不理想，只需拿第一次返回中的 `from` 值再调一次 `sandbox_set_config` 即可还原。
+- “**把检查在第 4 章发现的问题改掉**”：调 `sandbox_get_warnings` 加上 `chapter: 4` → 逐条针对警告的 `line` 调用 `sandbox_read_text`，并对所在 `page` 调用 `sandbox_render_page` 核对现场 → 通过 `sandbox_edit_text` 或 `sandbox_set_config` 修正 → 再次运行 `sandbox_get_warnings` 复查，直到返回空列表。如果模板页上出现溢出的框，检查结果会直接给出修复方案（`proposals`）：只要调 `sandbox_apply_proposal` 传入 `frame` 与选定方案编号，这一章就会立即重排，返回值的 `fits` 字段会告诉你是否已经稳稳放下。
+- “**用这个 Word 文件做一本书，把 PDF 给我**”：先用 `sandbox_save_book` 传 `action: "new_blank"` 新建空白书 → 调 `sandbox_import_word` 加上 `dryRun: true` 预览样式映射报告 → 调整 `mapping` 后以 `destination: "book"` 正式导入 → 用 `sandbox_get_warnings`（`scope: "book"`）跑一遍全书检查 → 最后调用 `sandbox_export`（`format: "pdf"`、`scope: "book"`）导出成品。
 
 ## 哪些操作要先征得你的同意
 
-有七个工具做的事无法撤回，它们标记为有后果的操作（`consequentialHint`），浏览器可以在运行前先问你：`sandbox_remove_chapter`、`sandbox_delete_resource`、`sandbox_delete_book`、`sandbox_reset_to_original`、`sandbox_import_chapters`、`sandbox_import_word`（它可能替换整本书）和`sandbox_answer`（它可能删除你手里的一本书的副本）。拿不准的时候，先让智能体导出一份`.postext`副本。
+在 71 个工具中，有七个操作无法撤销，因此标记了“有后果提示”（`consequentialHint`），浏览器可以在实际执行前先弹窗向你确认：
 
-只读的工具标记为`readOnlyHint`；回答中带有并非页面自己写出的文字（书本身的文字、获取来的文件）的工具标记为`untrustedContentHint`，浏览器据此可以避免把这些文字当成指令。
+- `sandbox_remove_chapter`（删除章节）
+- `sandbox_delete_resource`（删除资源）
+- `sandbox_delete_book`（删除项目）
+- `sandbox_reset_to_original`（重置回初始状态）
+- `sandbox_import_chapters`（合并导入章节）
+- `sandbox_import_word`（可能覆盖替换整本书）
+- `sandbox_answer`（可能删除你本地的图书副本）
+
+拿不准的时候，不妨先让智能体帮你导出一份 `.postext` 工程备份。
+
+其余只读工具均带有 `readOnlyHint` 标记；而在返回值中包含非网站自身产出文本的工具（例如书稿正文或外部拉取的文件内容），还会标记为 `untrustedContentHint`，帮助浏览器隔离提示词注入风险，避免把书稿文字误当成指令执行。
 
 ## 限制
 
-- **一切都留在你的浏览器里**。沙盒本身触及不到的东西，工具也触及不到：你的书保存在这个浏览器的存储里，通过`url`提供的文件由页面去获取，所以文件所在的服务器必须允许这样做（CORS）。`data:` URL或`base64`总是可用。
-- **耗时的工作要等**。工具会等排版完成再回答；加上`wait: false`则立即回答。一本长书的PDF或EPUB要花几分钟。
-- **撤销**：`sandbox_undo`按修改的先后撤回最近一次修改，无论改的是文字还是设计，和沙盒里的Cmd/Ctrl+Z一样：在正文面板里输入的文字、工具做的修改和在预览上做的编辑、用`sandbox_set_config`或在版面设计面板里改动的设置、拖动的框。`redo: true`重做。`sandbox_undo_text`只撤回文字修改；最近一次修改是设计时，它会说明。新增、删除或移动的章节、资源和字体不在历史中；打开另一本书会清空历史，重新加载页面也会。`sandbox_get_state`会说明两者各自会撤回什么（`history`）。
-- **屏幕上的书**。工具作用于打开的那本书。只有导出`.postext`文件的`sandbox_export`、带`duplicate`、`rename`或封面操作的`sandbox_save_book`、`sandbox_delete_book`和带`sample`的`sandbox_reset_to_original`，可以不打开另一本书就对它操作。
+- **一切都留在你的浏览器本地**：沙盒本身触及不到的资源，工具同样触及不到。你的书稿保存在当前浏览器的本地存储中；通过 `url` 传入外部文件时由网页直接发起请求，因此目标服务器必须允许跨域访问（CORS）。如果不便配置 CORS，改用 `data:` URL 或 `base64` 总是可行。
+- **耗时操作需等待排版完成**：修改类工具默认会等到排版引擎算完新页数再返回；若希望立刻拿到响应而不等待，可以加上 `wait: false`。注意一本长篇书稿导出完整 PDF 或 EPUB 时，可能需要几分钟时间。
+- **撤销栈的边界**：`sandbox_undo` 按时间顺序撤回最近一次变动——不论改的是正文还是设计，行为与你在沙盒界面按 Cmd/Ctrl+Z 完全一致（包括正文面板输入的文字、工具或预览视图做的修改、通过 `sandbox_set_config` 或设计面板改动的参数以及拖动的框），传入 `redo: true` 可重做。`sandbox_undo_text` 则只撤回文字变动（如果最近一步改的是设计，它会明确提示）。需要注意，新增、删除或移动章节、资源与字体不会进入撤销历史；切换打开另一本书或刷新页面也会清空当前历史。调用 `sandbox_get_state` 可查看 `history` 字段了解当前可撤回的具体内容。
+- **仅作用于当前打开的书**：绝大多数工具都围绕屏幕上正在打开的那一本书工作。唯有导出 `.postext` 文件的 `sandbox_export`、执行 `duplicate`/`rename` 或封面操作的 `sandbox_save_book`、`sandbox_delete_book` 以及带 `sample` 的 `sandbox_reset_to_original`，可以在不切走当前书籍的情况下直接操作其他项目。
 
 ## 网站的工具
 
-在postext.dev的每一页上都有，沙盒也包括在内：
+以下 8 个工具常驻在 postext.dev 的每一个页面上（沙盒页同样可用）：
 
-- `site_get_context`：屏幕上的页面、它的语言和主题、文档的各个部分和每一页。
-- `site_search`：按词语、设置名（`bodyText.avoidOrphans`）或指令（`::resource`）搜索文档和排版食谱。
-- `site_read_page`：把网站的某一页读成Markdown，不离开屏幕上的页面。
-- `site_open_page`：显示某一页，加上`#heading`可以直接跳到其中一节。
-- `site_list_recipes`和`site_open_recipe_in_sandbox`：找到一道排版食谱，在沙盒里把它作为一本可以编辑的书打开。
-- `site_lookup_term`：查术语表中的术语（段首孤行、字距调整、禁则……）。
-- `site_set_preferences`：网站的语言和主题。
+- `site_get_context`：获取当前页面路径、语言、主题以及整站文档的章节目录结构。
+- `site_search`：按关键词、配置名（如 `bodyText.avoidOrphans`）或指令（如 `::resource`）检索文档与排版食谱。
+- `site_read_page`：无需跳转离开当前页，直接把网站任意文档页读取为 Markdown。
+- `site_open_page`：打开指定页面，支持加上 `#heading` 直接锚定到对应小节。
+- `site_list_recipes` 与 `site_open_recipe_in_sandbox`：查找适用的排版食谱，并直接在沙盒里将其作为可编辑书籍打开。
+- `site_lookup_term`：查询排版术语表（如段首孤行、字距调整、禁则处理等）。
+- `site_set_preferences`：切换网站的显示语言与主题。
 
-所以，从首页开始工作的智能体可以先搜索排版食谱，在沙盒里打开一道食谱，再接着用`sandbox_*`工具在那里工作。
+因此，哪怕智能体是从网站首页开始工作的，它也能先搜到最合适的排版食谱、直接在沙盒里打开它，然后再顺畅接上 `sandbox_*` 工具继续调整。
 
 ## 全部工具
 
-按沙盒注册时的分组排列。每个工具的完整说明和模式可以通过`postextWebMcp.listTools()`获得。
+下表按沙盒注册时的功能分组列出所有工具。每个工具的完整说明与参数 Schema 均可随时通过 `postextWebMcp.listTools()` 查询。
 
 - **打开的内容**：`sandbox_get_state`。
 - **页面**：`sandbox_render_page`、`sandbox_inspect_pages`、`sandbox_inspect_point`。
@@ -536,7 +547,7 @@ await browser.close();
 
 ## 嵌入沙盒时
 
-`<PostextSandbox>`在挂载期间注册这些工具；`webmcp={false}`则不注册（见[属性](/zh/docs/sandbox-embedding#属性)）。宿主页面可以通过同一个模块添加自己的工具：
+`<PostextSandbox>` 组件在挂载期间会自动注册这些工具；如果不想向外部智能体暴露，传入 `webmcp={false}` 即可关闭（见[属性](/zh/docs/sandbox-embedding#属性)）。此外，宿主页面还可以通过同一个模块向智能体注册自己的业务工具：
 
 ```ts
 import { registerWebMcpTools } from 'postext-sandbox/webmcp';
@@ -551,14 +562,14 @@ registerWebMcpTools([
     execute: async () => ({ titles: await fetchTitles() }),
   },
 ], controller.signal);
-// controller.abort()会收回这些工具
+// 调用 controller.abort() 即可注销这些工具
 ```
 
-浏览器提供WebMCP时，这些工具注册到WebMCP；无论如何，它们都会放在`window.postextWebMcp`上，参数按`inputSchema`校验。
+当浏览器支持 WebMCP 时，这些自定义工具会同步注册到 WebMCP；无论是否支持，它们都会挂载在 `window.postextWebMcp` 上，并按 `inputSchema` 自动校验参数。
 
 ## 供人确认的建议（`postext/review`）
 
-`postext/review` 子路径提供 Sandbox 的“书写系统”和“框样式”两个分区所提出的内容，以配置（及各章 Markdown）的纯函数形式给出，不需要 DOM，也不依赖 Sandbox 的状态：中文、日文或阿拉伯文图书通常采用的设置，以及外观相近、合并到保留样式中的框样式。其他宿主（包括智能体）可以展示结果，并在用户确认后应用。自 postext 1.102 起提供。
+`postext/review` 子路径把 Sandbox 里“书写系统”与“框样式”两个检查面板背后的建议逻辑抽成了纯函数——只需传入配置（以及各章 Markdown），无需 DOM，也不依赖 Sandbox 实例状态。它能够生成中文、日文或阿拉伯文图书的推荐排版设置，或者找出外观相近、可合并归一的框样式方案；宿主应用（包括 AI 智能体）可以先向用户展示这些建议，待人确认后再实际应用。该子路径自 postext 1.102 起提供。
 
 ```ts
 import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
@@ -577,8 +588,8 @@ const merged = mergeFrameStyles(config, chapters, library.suggestions);
 // merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
 ```
 
-- **`chineseDefaults(config, options)`**、**`japaneseDefaults(config, options)`** 和 **`arabicDefaults(config, options)`** 返回 `{ changes, config }`（中文版还返回图书将使用的 `locale`）。每项改动带有 `id`、当前值（`from`）和将取的值（`to`），值带类型（`{ kind: 'text', text }`、`{ kind: 'switch', on }`、长度、对齐方式等），并标明是否 `required`（总会应用）、`customised`（作者自定的值，除非 `include` 列出，否则不应用）以及 `applied`。`include` 列出要应用的可选行；不提供时，应用作者未自定的所有行。
-- 各行带的是标识符而不是文字：由宿主在自己的界面中命名。`japaneseDefaults` 和 `arabicDefaults` 接收 `fontSubsets(family)`，即某字体家族的子集，而不自行下载；不提供时，只有引擎自带的字体被视为缺少该文字。**`undoDefaults(current, before, after)`** 撤销一次应用，之后改过的设置除外。
-- **`frameStyleLibrary(config, chapters, options)`** 给出书中的框样式（`styles`、`resolved`）、每个样式的使用位置（`usage`）、建议的合并（`suggestions`：保留的样式、要合并的样式及其不同的设置），以及仅颜色不同或继承自其他样式的样式（`kinds`）。`maxFields`（默认 2）是两个样式可以相差的设置数；`ignorePosition` 也按外观比较位置不同的框。
-- **`mergeFrameStyles(config, chapters, groups, options)`** 把每组的 `merge` 样式并入其 `keep` 样式：改写引用它们的 `:::callout` 围栏、模板框和练习设置，返回新的 `config` 以及改写过的 `chapters`（`{ id, markdown }`）。使用 `ignorePosition` 时，`keepPlaces`（默认 true）会为框的位置保留一个基于保留样式的样式，使框不移动。书中没有的样式会抛出错误。
-- 通过自身历史记录写入的宿主可以改用合并计划：**`planMerges`**、**`placesToKeep`** 和 **`rewrittenTexts`** 以 `TextChange` 区间给出每章的改动，与 Sandbox 的应用方式相同。
+- **书写系统默认设置**：**`chineseDefaults(config, options)`**、**`japaneseDefaults(config, options)`** 和 **`arabicDefaults(config, options)`** 均返回 `{ changes, config }`（中文版还会额外返回图书将采用的 `locale`）。每条改动包含 `id`、当前值 `from` 与建议值 `to`（附带类型标签，如 `{ kind: 'text', text }`、`{ kind: 'switch', on }`、长度或对齐方式等），并标明是否属于 `required`（必选且总会应用）、`customised`（作者已自定义，除非在 `include` 中点名，否则跳过不覆盖）以及 `applied`。可通过 `include` 传入想要采纳的可选条目列表；若省略，则默认应用所有作者未自定义的条目。
+- **字体子集与撤销**：上述条目只带标识符而不硬编码界面文案，方便宿主按自身界面语言自由命名。`japaneseDefaults` 与 `arabicDefaults` 接收 `fontSubsets(family)` 回调来查询字体的字符子集，不会自行下载字体；若不传入，则仅把引擎内置字体看作可能缺少目标文字。调用 **`undoDefaults(current, before, after)`** 可以撤销一次应用，同时智能保留事后用户又手动修改过的设置。
+- **框样式盘点**（`frameStyleLibrary(config, chapters, options)`）：返回书中现有的框样式（`styles`、`resolved`）、各样式的使用位置（`usage`）、建议合并分组（`suggestions`，标明保留样式、待合并样式及其差异字段），以及仅颜色不同或继承自其他样式的变体（`kinds`）。`maxFields`（默认为 `2`）限定两个样式最多允许相差多少项设置；`ignorePosition` 则允许把位置不同但外观接近的框一并纳入对比。
+- **执行框样式合并**（`mergeFrameStyles(config, chapters, groups, options)`）：把每组中的 `merge` 样式合并进 `keep` 样式——同步改写引用它们的 `:::callout` 围栏、模板框以及练习配置，返回新的 `config` 与发生改动的 `chapters`（`{ id, markdown }`）。开启 `ignorePosition` 时，`keepPlaces`（默认为 `true`）会为被合并样式保留一个仅覆盖位置信息的继承样式，使页面上的框保持原位不动。如果传入了书中不存在的样式名，函数会抛出错误。
+- **生成增量变更区间**：如果宿主需要接入自身的撤销历史系统，可以改用底层规划函数 **`planMerges`**、**`placesToKeep`** 与 **`rewrittenTexts`**——它们会以 `TextChange` 区间形式输出每一章的文本改写细节，实现方式与 Sandbox 内部完全一致。

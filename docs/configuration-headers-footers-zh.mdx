@@ -3,13 +3,13 @@
 export const metadata = {
   title: '配置：页眉与页脚',
   sidebarTitle: '页眉与页脚',
-  description: '页眉和页脚里印什么、放在哪里：带占位符的文字、线条、方框、图像和矢量路径，可以按奇偶页分别设置，每个元素的位置也可以单独指定',
+  description: '通过 Postext 统一的定位模型，为奇数页、偶数页与章首页配置书眉、页码、线条、方框、图像与矢量路径',
   lang: 'zh',
   lastUpdated: '2026-11-10',
   readingTime: '21分钟',
   order: 6,
   parent: 'configuration',
-  plainSummary: "本页讲每页顶部和底部印出的内容。页眉或页脚里可以放页码、书名或章名、一条线、一个方框或一张小图。左页和右页可以显示不同的内容。每个元素可以放在左边、中间或右边，也可以放在正文旁边的页边空白里。页眉和页脚都在页边空白之内，所以不会挤占正文的位置。",
+  plainSummary: "本页介绍如何配置书籍每页顶部、底部及外侧页边距中的书眉、页脚与版面装饰。你可以将页码、书名、章节标题等动态占位符，与线条、背景框、图像及自定义矢量路径自由组合。通过奇偶页与页面角色筛选，左右两页和章首页都能各自呈现恰当的版面信息。所有页眉与页脚均排布在既有页边距之内，绝不会挤占正文版心空间。",
 };
 
 # 配置：页眉与页脚
@@ -17,20 +17,27 @@ export const metadata = {
 
 ## 页眉与页脚
 
-`header`和`footer`属性控制每页的页眉槽位和页脚槽位。页眉和页脚排在**现有的页边距之内**：不另占空间，也不会缩小版心。
+`header` 与 `footer` 属性分别控制每页顶部与底部的天头地脚区域。它们都排布在**既有的页边距之内**——不会额外占用纵向空间，也不会缩小正文版心。
 
-**容器框。** 锚定到`'container'`的元素放在正文与裁切边之间的那条页边里，宽度与版心相同。页眉容器从**裁切上边**一直延伸到正文顶部；页脚容器从正文底部一直延伸到**裁切下边**。因此，页眉的`top-*`锚点和页脚的`bottom-*`锚点从裁切边量起，而页眉的`bottom-*`锚点和页脚的`top-*`锚点从正文边缘量起。容器从不包括出血区和裁切线所在的边带，所以无论`page.cutLines`是否开启，页眉或页脚在裁切后的页面上都落在同一位置。要超出版心宽度或伸进出血区，就锚定到`'page'`（裁切框）或`'bleed'`。
+<Illustration name="HeadersFootersZones" data='{"title":"偶数页与奇数页的页眉、页脚区域","desc":"偶数页常在左侧放页码、右侧放书名；奇数页放章名并将页码置于外侧边缘。","caption":"页眉与页脚自动适配偶数页、奇数页以及章首页。","evenPage":"偶数页（左页）","oddPage":"奇数页（右页）","headerZone":"页脚 · {section}","footerZone":"页脚 · {date}","bookTitle":"书名","chapterTitle":"{chapter}","leftFolio":"{page}","rightFolio":"{page}","bodyArea":"正文版心区域"}' />
 
-槽位使用统一的**设计槽位**模型：每个元素都有`placement`，其中有`anchor`（锚定到容器，或用`#id`锚定到另一个元素），还可以有`offset`和`size`。旧版的平铺字段`align`、`marginFromBody`、`marginFromEdge`和`width: 'full'`在输入时仍然可用，会自动转换成新结构；与之等价的新结构写法见下文。
+**容器框**（`'container'`）：当元素锚定到 `'container'` 时，它会被放置在正文与裁切边之间的页边区域内，宽度与版心等宽：
 
-每个槽位包含一组**文本**、**线条**、**方框**、**图像**和**路径**元素（模板页的装饰还接受**连接线**，见[配置 › 模板页](/zh/docs/configuration-composed-pages#连接线)）。数组顺序就是绘制顺序（第一个元素最先绘制，最后一个元素画在最上层）。无论锚点怎么写，这一点都成立：元素可以锚定到排在它后面的元素（`anchor.to: '#ttl'`），所以背景方框可以排在最前面，同时仍以压在它上面的那段文本为基准定位。
+- **页眉容器**从**裁切上边**向下延伸至正文顶边；
+- **页脚容器**从正文底边向下延伸至**裁切下边**。
 
-**内置默认值。** 当`header`或`footer`为`undefined`时，postext会使用一套合理的内置默认设置，而不是留一个空槽位：
+因此，页眉中的 `top-*` 锚点与页脚中的 `bottom-*` 锚点均从裁切边起算，而页眉的 `bottom-*` 与页脚的 `top-*` 则从正文边缘起算。容器框从不包含出血区与裁切线区域，无论是否开启 `page.cutLines`，裁切后的成品页面上页眉和页脚的位置都保持一致。如果需要跨出版心宽度或延伸至出血区，只需改用 `'page'`（裁切框）或 `'bleed'` 作为锚点目标即可。
 
-- **默认页眉：** 奇数页右对齐显示`{title}`，偶数页左对齐显示`{chapterTitle}`，另加一条通宽线条；全部使用调色板的主色，Open Sans 8pt/600，`marginFromBody`为`16pt`（文本）/`13pt`（线条）。
-- **默认页脚：** 每页居中显示`{pageNumber}`，使用调色板的主色，Open Sans 8pt/600，`marginFromBody`为`16pt`。
+每个页眉和页脚槽位都采用 Postext 统一的**设计槽位**（design slot）模型：每个元素都通过 `placement` 指定 `anchor`（锚定到某个容器框，或通过 `#id` 锚定到另一个元素），并可按需设置 `offset` 偏移和 `size` 尺寸。旧版的平铺字段（`align`、`marginFromBody`、`marginFromEdge` 和 `width: 'full'`）在输入时仍完全兼容，引擎会自动将其转换为新的定位结构。
 
-不想用内置默认值，就设`header: { elements: [] }`（或`footer: { elements: [] }`）。明确写出的空`elements`数组表示“没有元素”；只有`undefined`才会启用默认值。
+每个槽位均可容纳五类元素：**文本**、**线条**、**方框**、**图像**和**路径**（模板页装饰还额外支持**连接线**，见[配置 › 模板页](/zh/docs/configuration-composed-pages#连接线)）。数组中的先后顺序直接决定了绘制层级：排在前面的元素先画在底层，排在后面的元素叠在最上层。这一层级与锚定关系相互独立——排在前面的元素完全可以锚定到后面的元素（例如 `anchor.to: '#ttl'`），这样就能让背景方框稳稳垫在标题下方，同时依然紧贴标题的尺寸与位置。
+
+**内置默认值**：如果将 `header` 或 `footer` 留空（`undefined`），Postext 会自动套用一套符合出版惯例的默认书眉与页脚，而非留下空白：
+
+- **默认页眉**：奇数页右对齐显示 `{title}`，偶数页左对齐显示 `{chapterTitle}`，下方配一条通栏横线；均采用调色板主色、Open Sans 8pt/600，`marginFromBody` 分别为 `16pt`（文本）和 `13pt`（线条）。
+- **默认页脚**：每页居中显示 `{pageNumber}`，同样采用调色板主色、Open Sans 8pt/600，`marginFromBody` 为 `16pt`。
+
+若希望完全禁用页眉或页脚，请显式传入空数组 `header: { elements: [] }`（或 `footer: { elements: [] }`）。只有值为 `undefined` 时才会启用内置默认值。
 
 <table>
   <thead>
@@ -53,9 +60,9 @@ export const metadata = {
 
 ### 文本元素
 
-文本元素输出一个模板字符串，其中的占位符会换成实际的值。占位符写作`{name}`；`{{`和`}}`输出花括号本身。
+文本元素用于输出模板字符串，并在排版时将其中的 `{name}` 占位符替换为实际内容。若需要输出花括号本身，请使用双花括号 `{{` 和 `}}`。
 
-下表列出的是你自己添加文本元素时的默认值。上文**内置默认值**中介绍的内置页眉和页脚是现成的元素，有各自的取值（调色板主色的Open Sans 8pt/600），不是这里的元素默认值。
+下表列出的是你手动创建文本元素时的默认属性。前文**内置默认值**中提到的内置页眉和页脚属于预制组合，自带独立样式（调色板主色、Open Sans 8pt/600），并非取自这里的默认参数。
 
 <table>
   <thead>
@@ -77,43 +84,43 @@ export const metadata = {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>稳定的id，在槽位内唯一。其他元素通过<code>anchor.to: '#id'</code>锚定到它。沙盒在创建元素时会自动分配一个。</td>
+      <td>槽位内唯一的稳定标识符，供同级元素通过 <code>anchor.to: '#id'</code> 锚定引用。在沙盒中新建元素时会自动分配。</td>
     </tr>
     <tr>
       <td><code>content</code></td>
       <td><code>string</code></td>
       <td><code>''</code></td>
-      <td>模板字符串。支持下面列出的占位符，另外还支持<code>{'{attr.<key>}'}</code>：写在当前章H1行上的属性（<code># Title {'{author="I. Zango"}'}</code>）。缺失的属性解析为空字符串，不发出警告。换行符，或者写在模板或属性值中的两个字符<code>\n</code>，无论<code>overflow</code>取什么值，都会另起一行。占位符从文档复制来的文本（标题、前置元数据字段）按原样输出：在那里只有真正的换行（例如标题中的换行）才会另起一行。</td>
+      <td>模板字符串。支持下文列出的所有占位符，以及读取当前章 H1 行自定义属性的 <code>{'{attr.<key>}'}</code>（如 <code># Title {'{author="I. Zango"}'}</code>）；缺失的属性会静默解析为空字符串。无论 <code>overflow</code> 如何设置，换行符或模板、属性值中字面出现的 <code>\n</code> 都会强制换行。而从文档正文提取的文本（如标题、前置元数据）按字面输出，仅在真正的换行（例如标题内换行）处断行。</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'left' | 'center' | 'right' | 'justify' | 'start' | 'end'</code></td>
       <td><code>'center'</code></td>
-      <td>各行在元素方框内的水平对齐方式。<code>'justify'</code>会拉宽每一段中除最后一行以外所有折行的词间距，让行填满方框；首字下沉旁的各行则填满首字旁边的空间。开启<code>hyphenate</code>时，放不进两端对齐行剩余空间的词还会在音节处断开来填满这一行。段落的最后一行、没有可拉伸空格的行，以及不折行的文本都齐左排。两端对齐的文本按段落逐段排版，所以段落之间的多个空行算作一个。Canvas和PDF把每个词放在版面给定的位置；HTML则用<code>word-spacing</code>加宽空格。<code>'start'</code>和<code>'end'</code>跟随文本的<code>direction</code>：对从右到左的文本即右边和左边。<code>'left'</code>和<code>'right'</code>是方框自身的两侧；在从右到左页面的文字流中排出的设计（章首色带、标题设计）里，文字流是镜像的，所以它们相当于起始侧和结束侧，与正文相同。</td>
+      <td>各行在元素框内的水平对齐方式。<code>'justify'</code>（两端对齐）会拉伸每段除末行外所有折行的词间距以填满行宽，首字下沉旁的行也会铺满可用宽度；开启 <code>hyphenate</code> 时，过长单词会在音节处自动断字以使排面更均匀。段落末行、单字行及未折行文本保持左对齐，多个连续空行视为一次分段。Canvas 与 PDF 会将每个词精确定位到排版坐标，HTML 则通过 <code>word-spacing</code> 实现。<code>'start'</code> 与 <code>'end'</code> 跟随文本 <code>direction</code>（RTL 文本中分别对应右与左）；<code>'left'</code> 与 <code>'right'</code> 默认指元素框的物理左右侧，但在流向镜像的 RTL 槽位（如章首色带、标题设计）中则与正文一致，等效于起始侧和结束侧。</td>
     </tr>
     <tr>
       <td><code>direction</code></td>
       <td><code>'ltr' | 'rtl' | 'auto'</code></td>
-      <td>文档的方向</td>
-      <td>文本的基本方向：决定中性字符的归属、一行中各段的顺序，以及<code>'start'</code>和<code>'end'</code>指哪一侧。<code>'auto'</code>读取解析后文本的第一个强方向字母，没有时取文档的<a href="/zh/docs/configuration-language#文本方向"><code>direction</code></a>。阿拉伯文和希伯来文的片段无论基本方向如何都从右到左读。含阿拉伯字母的文本从不加字距（整段文本的<code>letterSpacing</code>都被忽略），折行或截断时也从不切开其中的词；比方框还宽的词会超出方框，并报告<code>unbreakableWordOverflow</code>。</td>
+      <td>沿用文档设置</td>
+      <td>文本的基本排版方向，决定中性字符的归属、行内片段的排列顺序以及 <code>'start'</code> / <code>'end'</code> 的指向。<code>'auto'</code> 会检测解析后文本的第一个强方向字母，若无则回退至文档的 <a href="/zh/docs/configuration-language#文本方向"><code>direction</code></a>。无论基本方向如何，阿拉伯文与希伯来文片段始终从右向左排。凡包含阿拉伯字母的文本均会禁用整段元素的 <code>letterSpacing</code>，且折行或截断时绝不切分单词；若单词宽度超出元素框，将直接溢出并报告 <code>unbreakableWordOverflow</code> 警告。</td>
     </tr>
     <tr>
       <td><code>parity</code></td>
       <td><code>'all' | 'odd' | 'even'</code></td>
       <td><code>'all'</code></td>
-      <td>元素出现在哪些页上（按页码奇偶：第1页为奇数页）。</td>
+      <td>按页码奇偶性筛选元素出现的页面（第 1 页为奇数页）。</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td><code>'all' | 'body' | 'opener' | 'part' | 'blank' | 'comic' | 'composed' | 'plate'</code></td>
       <td><code>'all'</code></td>
-      <td>元素出现在哪类页面（页面<em>角色</em>）上，与<code>parity</code>组合使用。排版完成后，每一页都归入以下一类：<code>'blank'</code>（为奇偶补的页、分隔用的空白页，或没有内容的页）、<code>'part'</code>（篇名页）、<code>'opener'</code>（第一个块是标题，且这一级标题通栏排或在前面强制分页，也就是一章的第一页）、<code>'comic'</code>（漫画页，<code>:::page</code>）、<code>'composed'</code>（模板页，或其模板<code>role</code>指定的角色）或<code>'body'</code>（其余所有页）。<code>pages: 'body'</code>在章首页上隐藏书眉；<code>pages: 'opener'</code>只在章首页显示页码。整页插图铺到裁切线或出血的页面（<code>placement.plate: 'trim' | 'bleed'</code>）为 <code>'plate'</code>：只绘制 <code>pages</code> 指定此角色的元素，<code>'all'</code> 的元素也不绘制。</td>
+      <td>按页面<em>角色</em>筛选显示范围，可与 <code>parity</code> 组合使用。排版完成后，每一页都会归入以下类别之一：<code>'blank'</code>（奇偶补白页、分隔空白页或空页）、<code>'part'</code>（篇名页）、<code>'opener'</code>（首块为通栏或强制分页标题的章首页）、<code>'comic'</code>（<code>:::page</code> 漫画页）、<code>'composed'</code>（模板页，或模板自定义的 <code>role</code>）以及 <code>'body'</code>（其余常规正文页）。例如，设置 <code>pages: 'body'</code> 可在章首页隐藏书眉，<code>pages: 'opener'</code> 则只在章首页显示页脚。满版贴边或出血插图页（<code>placement.plate: 'trim' | 'bleed'</code>）归为 <code>'plate'</code>，此时仅绘制 <code>pages</code> 明确包含 <code>'plate'</code> 的元素（连 <code>'all'</code> 也会忽略）。</td>
     </tr>
     <tr>
       <td><code>when</code>, <code>unless</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>页眉页脚和页面模板的装饰：只在页面块设有该属性的模板页上绘制元素（<code>when</code>），或在那里不绘制（<code>unless</code>）。各类元素都可使用。见<a href="/zh/docs/configuration-composed-pages#页面标明时才绘制">页面标明时才绘制</a>。自postext 1.50起。</td>
+      <td>用于页眉页脚与模板页装饰的条件过滤：仅当模板页围栏设有指定属性时绘制（<code>when</code>），或设有该属性时隐藏（<code>unless</code>）。所有元素类型均支持。见<a href="/zh/docs/configuration-composed-pages#页面标明时才绘制">页面标明时才绘制</a>。自 postext 1.50 起支持。</td>
     </tr>
     <tr>
       <td><code>fontFamily</code></td>
@@ -124,8 +131,8 @@ export const metadata = {
     <tr>
       <td><code>figureStyle</code></td>
       <td><code>FigureStyle</code></td>
-      <td>字体自身的数字</td>
-      <td>元素的数字：与旧式数字的正文相配的页码用<code>'oldstyle'</code>。元素指定自己的字体族，所以正文的数字不会作用到它。见[数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)。</td>
+      <td>字体默认数字</td>
+      <td>元素的数字造型——例如选用 <code>'oldstyle'</code> 旧式数字页码，与采用旧式数字的正文相呼应。由于设计元素各自独立指定字体族，正文的数字样式不会继承到此。见[数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -154,134 +161,134 @@ export const metadata = {
     <tr>
       <td><code>overflow</code></td>
       <td><code>'wrap' | 'ellipsis-start' | 'ellipsis-middle' | 'ellipsis-end' | 'clip'</code></td>
-      <td>标题设计、篇的设计和框的设计中为<code>'wrap'</code>，其余为<code>'ellipsis-end'</code></td>
-      <td>文本超出元素可用宽度时引擎如何处理。<code>'wrap'</code>把一行折成多行；几种省略号模式让每行保持为一行，并在开头、中间或末尾用<code>…</code>截断；<code>'clip'</code>在元素的外框处硬性裁掉，不插入任何字符。内容中的换行在所有模式下都有效：省略号模式和裁切模式各自截断或裁切每一行。不写<code>overflow</code>的元素取所在槽位的默认值：在标题设计（<code>advancedDesign.slot</code>）、篇名页（<code>parts.design</code>、<code>parts.versoDesign</code>）或<a href="/zh/docs/configuration-callouts#框的设计">框的设计</a>（<code>calloutStyles[].design</code>）中折行，在书眉、页码或目录的篇行（<code>toc.parts.design</code>，行高固定）中以<code>…</code>结尾。可能排成多行的书眉（如地址）要设为<code>'wrap'</code>，章首页上必须保持一行的引题则设一种省略号模式。被省略号截断的行，或被裁切且有笔画超出方框的行，会报告为<code>designTextTruncated</code>内容警告，每个元素每页报告一次（书眉和页码每个元素每章一次）。postext 1.24之前保存的配置（<code>configVersion</code>为9或更早）读取时，标题和篇名页中未设置此项的文字一律按<code>'ellipsis-end'</code>处理，因此页面不会变动。带<code>dropCap</code>的文本无论这里怎么设都会折行；设为<code>'clip'</code>时，它的行仍会在固定高度方框的边缘被裁掉。<code>'ellipsis-end'</code>和<code>'ellipsis-start'</code>在词的边界处截断，得到<em>The history of…</em>，而不是<em>The history of th…</em>；省略号旁边不会紧挨空格或连接性标点（逗号、冒号、破折号、斜杠、左括号）。只有当在词边界截断（去掉这些标点后）保留的内容不到可容纳内容的一半时，才会在词中间截断：一个很长的词，或一个URL（<em>http://exampl…</em>，而不是<em>http…</em>）。不换行空格或不换行连字符（U+2011，如<em>MS‑DOS</em>）不算词边界；<code>'ellipsis-middle'</code>可以在任意位置截断，但会去掉两侧的空格。postext 1.4及更早版本中，所有模式都在最后一个放得下的字符处截断，空格也算在内。</td>
+      <td>标题、篇名与框设计中为 <code>'wrap'</code>，其余为 <code>'ellipsis-end'</code></td>
+      <td>文本超出可用宽度时的处理方式：<code>'wrap'</code> 自动折行；三种省略号模式将单行文本在开头、中间或末尾用 <code>…</code> 截断；<code>'clip'</code> 在框边界处直接裁切，不添加任何字符。内容中的显式换行在所有模式下均优先断行，省略号与裁切再分别作用于每一行。未指定 <code>overflow</code> 时沿用所在槽位默认值：标题设计（<code>advancedDesign.slot</code>）、篇名页（<code>parts.design</code>、<code>parts.versoDesign</code>）和<a href="/zh/docs/configuration-callouts#框的设计">框的设计</a>（<code>calloutStyles[].design</code>）默认为 <code>'wrap'</code>；书眉、页码与固定高度的目录篇行（<code>toc.parts.design</code>）默认为 <code>'ellipsis-end'</code>。因此，可能排成多行的书眉（如地址）建议设为 <code>'wrap'</code>，而章首页必须保持单行的引题则适合选用省略号模式。任何触发省略号截断或可视笔画被裁切的行，都会报告 <code>designTextTruncated</code> 警告（每页每元素一次，书眉页脚则每章每元素一次）。读取 postext 1.24 之前保存的配置（<code>configVersion</code> 9 及更早）时，所有位置均默认 <code>'ellipsis-end'</code>，以确保旧版分页不变。带有 <code>dropCap</code> 的文本始终自动折行（但设为 <code>'clip'</code> 时仍会在固定高度框底边裁切）。<code>'ellipsis-end'</code> 与 <code>'ellipsis-start'</code> 优先在词边界处完整截断（呈现 <em>The history of…</em> 而非 <em>The history of th…</em>），并自动去掉紧邻省略号的空格及连接标点（逗号、冒号、破折号、斜杠、左括号）；仅当词边界截断后保留的内容不足可用宽度的一半时（如超长单词或 URL），才会在词中截断（如 <em>http://exampl…</em> 而非 <em>http…</em>）。不换行空格与不换行连字符（U+2011，如 <em>MS‑DOS</em>）不视为词边界；<code>'ellipsis-middle'</code> 可在任意位置截断，但会剔除两侧空格。（postext 1.4 及更早版本中，所有模式均严格在最后一个容得下的字符处截断，包括空格。）</td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
       <td><code>'top' | 'middle' | 'bottom'</code></td>
       <td><code>'middle'</code></td>
-      <td>方框比文字各行高时，文字在方框中的位置；方框变高可能是因为设了固定的<code>placement.size.height</code>，也可能是被锚定的相邻元素撑高。各行比方框高时（固定高度方框里的大号数字、较紧的<code>lineHeight</code>），它们会从对齐方式留空的一侧超出，与CSS flex对齐的做法相同：<code>'bottom'</code>让最后一个行框的底边与方框底边对齐，从顶部超出；<code>'middle'</code>在两端均匀超出；<code>'top'</code>从底部超出。postext 1.4及更早版本中，这样的行无论对齐方式如何都从顶部往下排。<code>dropCap</code>会随所在的行一起移动（postext 1.4及更早版本中，<code>'middle'</code>或<code>'bottom'</code>把行往下移时，首字仍留在方框顶部）。</td>
+      <td>当元素框高于文本实际高度时（例如设置了固定 <code>placement.size.height</code>，或被相邻锚定元素撑高），控制文本在框内的垂直对齐位置。若文本反过来超出固定高度框（如特大号展示数字或紧凑的 <code>lineHeight</code>），则仿照 CSS flex 对齐逻辑从留空的一侧向外溢出：<code>'bottom'</code> 将末行对齐底边、向上溢出；<code>'middle'</code> 上下对称溢出；<code>'top'</code> 将首行对齐顶边、向下溢出。<code>dropCap</code> 会随文本行一同移动。（postext 1.4 及更早版本中，溢出行与首字下沉一律紧贴框顶向下排布。）</td>
     </tr>
     <tr>
       <td><code>lineHeight</code></td>
       <td><code>number | Dimension</code></td>
       <td><code>1.2</code></td>
-      <td>元素各行的行距。数字表示<code>fontSize</code>的倍数。也接受<code>Dimension</code>，与配置中其他所有行距的写法一致：<code>em</code> / <code>rem</code>同样表示倍数，绝对长度（<code>pt</code>、<code>mm</code>、<code>px</code>…）表示基线之间的距离，<code>{"{ value: 15.5, unit: 'pt' }"}</code>无论字号多大都设为15.5 pt行距。其他取值（零、负数、格式错误的尺寸）一律使用默认值。postext 1.4及更早版本中，在这里写<code>Dimension</code>会让设计的高度无法测量：章首页于是完全不预留空间，连<code>minHeight</code>也不预留，正文会排进标题底下，与标题叠在一起。</td>
+      <td>元素内部的行距。传入纯数字代表 <code>fontSize</code> 的倍数；也支持与其他配置一致的 <code>Dimension</code> 格式：<code>em</code> / <code>rem</code> 同样表示倍数，绝对长度单位（<code>pt</code>、<code>mm</code>、<code>px</code>…）则固定基线到基线的距离，如 <code>{"{ value: 15.5, unit: 'pt' }"}</code> 表示无论字号如何均设为 15.5 pt 行距。零、负数或非法尺寸将回退为默认值。（postext 1.4 及更早版本中，传入 <code>Dimension</code> 会导致设计高度无法测量，使章首页预留零高度并与正文重叠。）</td>
     </tr>
     <tr>
       <td><code>letterSpacing</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>字距：每个字符（包括空格）之后额外加上的距离，与CSS的<code>letter-spacing</code>完全相同。测得的宽度随之增大，所以自动宽度的方框仍然紧贴文本。字距从不改变字形：字体的连字在Canvas、HTML、EPUB和PDF中都保留（postext 1.27及更早版本中，Canvas和HTML会去掉加了字距的设计文本中的连字，排出的文字因此比测得的宽）。希伯来文与拉丁文一样加字距；只有含阿拉伯字母的文本不加。一行最后一个字符之后的字距不计入对齐，也不计入自动宽度方框，因此加了字距的居中标题按字母居中，右对齐的标题恰好止于边缘，两端对齐行的最后一个字母也抵到边缘（postext 1.4及更早版本中，它们会向左偏半个或一个字距单位，锚定在加字距元素右侧的元素也会多隔开一个字距单位）。负值会收紧字母，36 pt的大标题常用<code>&#123; value: -0.3, unit: 'pt' &#125;</code>，宽度也同样缩小；Canvas、HTML和PDF的绘制结果一致（postext 1.4及更早版本中，负值会被当作<code>0</code>，且不发出警告）。</td>
+      <td>字距（tracking）：在每个字符（含空格）后附加的水平间距，行为与 CSS <code>letter-spacing</code> 完全一致。测算的文本宽度会相应增减，因此自动宽度框仍能紧贴文字，且 OpenType 连字在 Canvas、HTML、EPUB 与 PDF 中均会保留（postext 1.27 及更早版本中，Canvas 和 HTML 会在加字距时丢弃连字导致测宽偏差）。希伯来文同拉丁文一样应用字距；仅含阿拉伯字母的元素会忽略字距。每行末字符之后的字距不计入对齐与自动宽度计算，确保加字距后的居中标题视觉居中、右对齐和两端对齐行紧贴边缘（postext 1.4 及更早版本中，尾字距会导致视觉偏左并推开右侧锚定元素）。负值可用于收紧大号展示标题，例如 36 pt 标题常配 <code>&#123; value: -0.3, unit: 'pt' &#125;</code>，在 Canvas、HTML 和 PDF 中渲染完全一致（postext 1.4 及更早版本会静默将负值归零）。</td>
     </tr>
     <tr>
       <td><code>textTransform</code></td>
       <td><code>'none' | 'uppercase'</code></td>
       <td><code>'none'</code></td>
-      <td>对解析后的文本（包括占位符的值）应用的大小写转换，例如目录中以大写字母排的篇名。</td>
+      <td>对解析后的完整文本（含占位符）应用大小写转换，常用于全大写的书眉或目录篇名。</td>
     </tr>
     <tr>
       <td><code>box</code></td>
       <td><code>ElementBoxStyle</code></td>
       <td>—</td>
-      <td>可选的背景和边框，画在文本后面：<code>backgroundColor</code>、<code>borderColor</code>、<code>borderWidth</code>、<code>borderRadius</code>，以及按边设置、让方框超出文本范围的<code>padding</code>（字段说明见<a href="#方框元素">方框元素</a>）。</td>
+      <td>可选的背景填充与边框，绘制在文本下方。支持 <code>backgroundColor</code>、<code>borderColor</code>、<code>borderWidth</code>、<code>borderRadius</code> 以及按边扩展方框范围的 <code>padding</code>（详细字段见<a href="#方框元素">方框元素</a>）。</td>
     </tr>
     <tr>
       <td><code>dropCap</code></td>
       <td><code>&#123; lines, fontFamily, fontWeight, fontSize, color, gap &#125;</code></td>
       <td>—</td>
-      <td>首字下沉：第一个字母放大，排在前<code>lines</code>行（默认2行）旁边，使用自己的字体、字重和颜色，与文本相隔<code>gap</code>。这个字母立在它所跨最后一行的基线上，<code>fontSize</code>默认取让它的顶部与第一行大写字母顶部齐平的字号：文本字号加上<code>lines</code> − 1个行距，大写字母高度按字号的0.72计算（大写字母明显高于或低于这个比例的字体，应单独设置<code>fontSize</code>）。带首字下沉的文本无论<code>overflow</code>怎么设都会折行；设为<code>'clip'</code>时，它的行仍会在固定高度方框的边缘被裁掉。与调色板关联的<code>color</code>像设计的其他部分一样随篇和节的调色板变化。在标题设计中，这个字母不在文本下方预留空间：它的行框中位于基线以下的部分不会把正文往下推。基线以下还有笔画的字母（许多字体中的Q或J）因此可能伸进设计下方的空间：给标题设一个<code>marginBottom</code>来容纳它。postext 1.4及更早版本中，默认字号让这个字母与它所跨的所有行框一样高，所以它的顶部高出第一行；<code>overflow</code>不是<code>'wrap'</code>时，这个字母会被丢掉且不发出警告；节或篇的调色板不改变它的颜色；与旁边文本一样深的字母还可能把正文推低一条网格线。早先保存的配置保留1.4的字号，并以<code>fontSize</code>的形式写明（见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>）。正文中的首字下沉改由段落样式和标题样式设置（见<a href="/zh/docs/configuration-text#首字下沉">首字下沉</a>），大写字母高度从字体实际测得。</td>
+      <td>首字下沉：将首字母放大，置于前 <code>lines</code> 行（默认 2 行）左侧，可独立指定字体、字重、字号、颜色与间距 <code>gap</code>。该字母坐落在其跨越末行的基线上；未设 <code>fontSize</code> 时，Postext 默认使其顶部与第一行大写字母顶部齐平（正文字号加上 <code>lines</code> − 1 个行距，按 0.72 的大写字母高度比例估算——对于大写字母显著偏高或偏矮的字体，建议手动指定 <code>fontSize</code>）。带首字下沉的文本无视 <code>overflow</code> 设置始终折行（但 <code>'clip'</code> 仍会在固定高度底边裁切），关联调色板的颜色也会随篇、节调色板切换而变化。在标题设计中，首字下沉位于基线以下的部分不会增加预留高度，因此像 Q 或 J 这类有下伸笔画的字母若伸出框外，可适当增大标题的 <code>marginBottom</code>。（postext 1.4 及更早版本中，默认字号撑满整行框而高出首行，非 <code>'wrap'</code> 模式会静默丢弃首字，调色板不生效且深首字可能压低正文网格线；旧版文件包会将其显式固化为 <code>fontSize</code>——见<a href="/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包">postext 1.4及更早版本写出的文件包</a>。）正文段落中的首字下沉请改用段落与标题样式配置（见<a href="/zh/docs/configuration-text#首字下沉">首字下沉</a>），该处会直接实测字体的精确大写高度。</td>
     </tr>
     <tr>
       <td><code>paragraphIndent</code></td>
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
-      <td>除第一段外每一段的首行缩进。内容中的换行符，或者来自属性值的文本中的两个字符<code>\n</code>，用来分隔段落；连续的换行符算作一个。</td>
+      <td>除首段外每一段的首行缩进。内容中的换行符或属性值里的字面 <code>\n</code> 用作分段标志，连续换行视为一次分段。</td>
     </tr>
     <tr>
       <td><code>hyphenate</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>为<code>true</code>且文本折行（<code>overflow: 'wrap'</code>，或带<code>dropCap</code>，后者总是折行）时，经过常规断行后仍然放不下的长词会在音节边界处拆开（使用文档当前的断词语言），并在断开处加软连字符。在两端对齐的文本（<code>align: 'justify'</code>）中，放不进一行剩余空间的词还会在最后一个放得下的音节断点处断开，以填满这一行。</td>
+      <td>当值为 <code>true</code> 且文本折行时（<code>overflow: 'wrap'</code> 或带 <code>dropCap</code>），常规断行后仍放不下的长词会按文档当前断词语言在音节边界切分并插入软连字符；在 <code>align: 'justify'</code> 下，也会通过断字收紧过松的行间距。</td>
     </tr>
     <tr>
       <td><code>inlineMarks</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>把解析后的文本（包括占位符的值）当作行内Markdown读取：<code>**bold**</code>、<code>*italic*</code>、<code>^superscript^</code>、<code>~subscript~</code>。关闭时，这些标记按原样输出。在标题设计中，<code>{'{titleText}'}</code>此时保留标题自身的粗体、斜体、上标和下标片段（<code>*Pneumocystis*</code>、<code>CO~2~</code>），其余字符经过转义，按原样输出（postext 1.19起）。见<a href="#行内标记与描边">行内标记与描边</a>。</td>
+      <td>将解析后的文本（含占位符内容）作为行内 Markdown 解析，支持 <code>**bold**</code>、<code>*italic*</code>、<code>^superscript^</code> 和 <code>~subscript~</code>；关闭时这些标记按字面输出。自 postext 1.19 起，在标题设计中开启此项后，<code>{'{titleText}'}</code> 可保留标题原有的粗体、斜体及上下标（如 <code>*Pneumocystis*</code>、<code>CO~2~</code>），其他字面字符则安全转义输出。见<a href="#行内标记与描边">行内标记与描边</a>。</td>
     </tr>
     <tr>
       <td><code>stroke</code></td>
       <td><code>&#123; width, color?, hollow? &#125;</code></td>
       <td>—</td>
-      <td>围绕字母绘制的描边：<code>width</code>（一个<code>Dimension</code>，以字形边缘为中心）、<code>color</code>（默认取文本颜色；首字下沉取它自己的颜色）和<code>hollow</code>（<code>true</code>表示只画描边）。见<a href="#行内标记与描边">行内标记与描边</a>。</td>
+      <td>围绕字形轮廓绘制描边：<code>width</code> 为沿字形边缘居中分布的线宽（<code>Dimension</code>），<code>color</code> 默认继承文本色（首字下沉继承自身颜色），<code>hollow</code> 为 <code>true</code> 时仅画空心描边而不填充。见<a href="#行内标记与描边">行内标记与描边</a>。</td>
     </tr>
     <tr>
       <td><code>dotted</code></td>
       <td><code>&#123; spacing?, size? &#125;</code></td>
       <td>—</td>
-      <td>把字母画成沿笔画中线排列的一串串圆点，供儿童描写：<code>spacing</code>是两点的间距（默认<code>0.1em</code>），<code>size</code>是圆点的大小（默认<code>0.05em</code>），都相对于文本字号。版面不变。不适用于竖排文本。见<a href="#行内标记与描边">行内标记与描边</a>。</td>
+      <td>将字母转为沿笔画中线排列的圆点序列，专为儿童习字描写设计：点间距 <code>spacing</code> 默认 <code>0.1em</code>，点直径 <code>size</code> 默认 <code>0.05em</code>，均相对于文本字号。不改变排版度量，不支持竖排文本。见<a href="#行内标记与描边">行内标记与描边</a>。</td>
     </tr>
     <tr>
       <td><code>repeat</code></td>
       <td><code>&#123; gap?, count? &#125;</code></td>
       <td>—</td>
-      <td>把单行文本接在自身后面再排，间隔<code>gap</code>（默认<code>1em</code>），在可用空间内排满尽可能多的完整份数，或最多排<code>count</code>份：同一个词的一行副本，供描写练习。这些副本合为一行，整体对齐，从文本方向开始的一侧排起。会换行的文本、竖排文本或带首字下沉的文本只排一次。</td>
+      <td>将单行文本沿可用宽度横向重复排列，副本间距由 <code>gap</code> 控制（默认 <code>1em</code>），最多排满可用空间或达到 <code>count</code> 份——适合制作同行练字格。所有副本作为整行从文本起始侧排起。自动折行、竖排文本及带首字下沉的文本仅绘制一次。</td>
     </tr>
     <tr>
       <td><code>writingMode</code></td>
       <td><code>'horizontal-tb' | 'vertical-rl'</code></td>
       <td><code>'horizontal-tb'</code></td>
-      <td><code>'vertical-rl'</code>把文本从上到下排，行从右到左，字符直立：沿切口竖排的书眉，横排章节旁边的竖排标题。见<a href="#竖排文本元素">竖排文本元素</a>。</td>
+      <td>设为 <code>'vertical-rl'</code> 时文本自上而下直排、列由右向左推进，汉字保持直立，适合制作沿切口排布的竖排书眉或横排章节旁的竖排标题。见<a href="#竖排文本元素">竖排文本元素</a>。</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>仅用于标题设计和框的设计：该元素是否计入标题在文字流中预留的高度，或框的设计（<code>calloutStyles[].design</code>）中带的高度。可以压在文本下面的装饰（页面底部的印章、边框、侧边色带）应设为<code>false</code>。见<a href="/zh/docs/configuration-headings#保留高度">保留高度</a>。页眉、页脚和篇的设计忽略此项。</td>
+      <td>仅用于标题设计与框的设计：决定该元素是否计入标题在文字流中预留的高度，或框设计（<code>calloutStyles[].design</code>）的纵向占用空间。若为压在文字底层或外围的装饰（角落印章、边框、边栏色带），请设为 <code>false</code>。见<a href="/zh/docs/configuration-headings#保留高度">保留高度</a>。页眉、页脚与篇名页会忽略此属性。</td>
     </tr>
     <tr>
       <td><code>marginFromBody</code></td>
       <td><code>Dimension</code></td>
       <td><code>6 pt</code></td>
-      <td>元素朝向正文的边与正文边缘之间的绝对距离。与其他元素无关。会转换为<code>placement.offset.y</code>。</td>
+      <td>旧版平铺字段：元素朝向正文的一侧与版心边缘之间的绝对距离，与其他元素无关。引擎会自动转换为 <code>placement.offset.y</code>。</td>
     </tr>
     <tr>
       <td><code>marginFromEdge</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 pt</code></td>
-      <td>相对于对齐一侧版心边缘的水平缩进。只在<code>align</code>为<code>'left'</code>或<code>'right'</code>时生效。会转换为<code>placement.offset.x</code>。</td>
+      <td>旧版平铺字段：当 <code>align</code> 为 <code>'left'</code> 或 <code>'right'</code> 时，相对于所对齐版心边缘的水平缩进。引擎会自动转换为 <code>placement.offset.x</code>。</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
-      <td>由<code>align</code> + <code>marginFromBody</code> + <code>marginFromEdge</code>推导</td>
-      <td>高级定位（见下文）。设置后优先于旧版平铺字段。</td>
+      <td>由 <code>align</code> + <code>marginFromBody</code> + <code>marginFromEdge</code> 推导</td>
+      <td>统一定位配置（见下文）。一旦设置，优先级高于旧版平铺字段。</td>
     </tr>
   </tbody>
 </table>
 
-可用的占位符：
+可用占位符一览：
 
-- `{pageNumber}`：当前页的页码，从1开始计数。
-- `{totalPages}`：文档的总页数。在逐章排版的书中（沙盒、`buildBundle`），每一章都是一个文档，所以这是该章自己的页数。
-- `{bookTotalPages}`：整本书的总页数，计入所有章，包括空白页。对单独排版的文档，它等于`{totalPages}`。见下文[全书页数](#全书页数)。
-- `{title}`、`{subtitle}`、`{author}`、`{publishDate}`：从`content.metadata`读取的值。未知或为空的元数据输出为空字符串（并在沙盒中发出警告）。
-- `{chapterTitle}`：当前页或此前最近一个H1的文本。[标题样式](/zh/docs/configuration-styles#标题样式)设了`runningChapter: false`的H1（插图页、地图）会被跳过。
-- `{chapterNumber}`：该章的编号。该级或其标题样式设了`numberingTemplate`时为H1的编号，否则为章的序数（`1`、`2`…）；不编号的章为空。
-- `{chapterTitleAtTop}`、`{chapterNumberAtTop}`：页面顶部所属那一章的标题和编号；如果新章在页面中间、接在其他文字之后开始，它们就与`{chapterTitle}`和`{chapterNumber}`不同。见下文[页面顶部所属的章](#页面顶部所属的章)。
-- `{partTitle}`、`{partNumber}`：当前篇的标题和编号（当前页或此前最近的`:::part`页；紧挨在篇名页之前、为奇偶补的空白页已经算作该篇）。第一篇之前为空。
-- `{firstMark.<key>}`、`{lastMark.<key>}`：页面的第一个和最后一个检索词：某一级标题（`h1`–`h6`），或某个段落样式的词条。见下文[检索词：首标记与尾标记](#检索词首标记与尾标记)。
+- `{pageNumber}`：当前页码，从 1 开始计数。
+- `{totalPages}`：当前文档的总页数。在逐章编译的出版物中（如沙盒或 `buildBundle`），每章是一个独立文档，因此该值表示当前这一章的页数。
+- `{bookTotalPages}`：整本书的物理总页数（包含所有空白页）。对于单文档排版的作品，它等于 `{totalPages}`。见下文[全书页数](#全书页数)。
+- `{title}`、`{subtitle}`、`{author}`、`{publishDate}`：读取自 `content.metadata` 的书籍元数据。未知或为空的字段解析为空字符串（并在沙盒中提示警告）。
+- `{chapterTitle}`：当前页或此前最近出现的 H1 标题文本。[标题样式](/zh/docs/configuration-styles#标题样式)中设置了 `runningChapter: false` 的 H1（例如整页插图或地图）会被跳过。
+- `{chapterNumber}`：当前有效章的编号。当该级标题或标题样式设有 `numberingTemplate` 时取格式化后的 H1 编号，否则取章序数（`1`、`2`…）；不编号的章为空。
+- `{chapterTitleAtTop}`、`{chapterNumberAtTop}`：页面最顶部所属章的标题与编号。当新章接在前一章末尾、从页面中间开始时，它们与 `{chapterTitle}` / `{chapterNumber}` 会有所不同。见下文[页面顶部所属的章](#页面顶部所属的章)。
+- `{partTitle}`、`{partNumber}`：当前所在篇的标题与编号（即当前页或此前最近的 `:::part` 页；紧邻篇名页之前为奇偶页补齐的空白页已归入该篇）。第一篇之前为空。
+- `{firstMark.<key>}`、`{lastMark.<key>}`：当前页的首尾检索词，可取自某一级标题（`h1`–`h6`）或特定段落样式的词目。见下文[检索词：首标记与尾标记](#检索词首标记与尾标记)。
 
 #### 全书页数
 
-`{bookTotalPages}`输出整本书的页数，也就是读者在“第12页，共348页”里看到的那个数。它和`{totalPages}`一样统计实际页数，包括空白页，但覆盖所有章：
+`{bookTotalPages}` 用于输出全书总页数——也就是读者常见的“第 12 页，共 348 页”里的那个总数。它与 `{totalPages}` 一样统计包含空白页在内的实际页数，但涵盖全书所有章节：
 
-- **单独排版的文档**（不带`continuation`的`buildDocument`）就是整本书：`{bookTotalPages}`等于`{totalPages}`。
-- <strong>`buildBundle`</strong>先排整本书，把所有章的页数加起来，再用这个总数重新排一遍，所以每一章输出的数字都相同。这个数从不改变分页位置，所以多排一轮就能定下来；不输出`{bookTotalPages}`的配置没有任何额外开销。
-- **沙盒**在所有章的页数都已知之后，把总数交给每一章。在此之前，一章输出的是到它自己结尾为止的页数。PDF标签页的整书导出统计它排出的页数：如果某一章因为当时页数尚未确定而输出了别的数字，它会用各章最终合计的页数把书再排一遍。
-- **自行逐章排版的宿主程序**把总数作为`continuation.bookPageCount`传入（第一章也要传）。不传时，`{bookTotalPages}`统计到文档结尾为止的页数（`continuation.pageIndexOffset`加上自身的页数），这只对最后一章是正确的。
+- **单独排版的文档**（不带 `continuation` 的 `buildDocument`）：单文档即全书，因此 `{bookTotalPages}` 与 `{totalPages}` 相等。
+- <strong><code>buildBundle</code></strong>：先对全书所有章节试排一轮并汇总页数，随后携带最终总页数快速重排一遍，确保每一章印出的总数完全一致。由于页数本身不会改变分页位置，多排一轮即可准确锁定；未引用 `{bookTotalPages}` 的配置不会产生任何额外开销。
+- **沙盒**：待全书所有章节分页计算完毕后，将总页数同步给每一章（在此之前，各章暂显示截止至本章末尾的累计页数）。PDF 标签页执行整书导出时，若发现某章因当时总数未定而印出旧值，会自动以最终总页数重新生成该章。
+- **自定义逐章排版宿主**：需在传入每一章（包括第一章）时通过 `continuation.bookPageCount` 提供全书总页数。未提供时，`{bookTotalPages}` 只能累加 `continuation.pageIndexOffset` 与当前章页数，这仅对最后一章准确。
 
 ```ts
 footer: {
@@ -293,16 +300,16 @@ footer: {
 }
 ```
 
-`configUsesPlaceholder(config, 'bookTotalPages')`告诉宿主程序是否值得计算这个总数。
+宿主程序可调用 `configUsesPlaceholder(config, 'bookTotalPages')` 提前检测配置是否用到了该占位符，从而决定是否需要执行两轮计数。
 
 #### 检索词：首标记与尾标记
 
-词典在书眉里印出每页的第一个和最后一个词目（“Aback – Anchor”）；参考书印出第一个和最后一个小节。`{firstMark.<key>}`和`{lastMark.<key>}`用来输出它们。键名决定以什么作为页面的标记：
+词典常在书眉标注每页的起止词目（如“Aback – Anchor”），参考书也常以对页的首尾小节作为检索指引。`{firstMark.<key>}` 和 `{lastMark.<key>}` 正是为此而设的自动检索词占位符。点号后的 `<key>` 指定标记来源：
 
-- **`h1`到`h6`**：该级的标题。标记是标题的文本，不含编号。
-- **段落样式id**（`entry`）：`:::paragraphs{style="entry"}`容器中的段落。标记是段落开头的粗体部分，即词目，去掉末尾的标点：`**Aback.** Said of…`的标记是`Aback`。不以粗体文本开头的段落不产生标记。
+- **`h1` 到 `h6`**：对应级别的标题文本（不含自动生成的标题编号）。
+- **段落样式 ID**（例如 `entry`）：匹配 `:::paragraphs{style="entry"}` 容器内的段落。Postext 会提取段落开头的粗体部分作为词目，并自动剔除末尾标点（例如 `**Aback.** Said of…` 提取为 `Aback`）；不以粗体开头的段落不生成标记。
 
-`{firstMark.<key>}`是在本页开始的第一个标记，`{lastMark.<key>}`是最后一个。如果一页上没有新的标记开始（例如一个很长的词条从上一页延续下来），两者都输出当时有效的标记，即这一页之前的最后一个。第一个标记之前的页不输出任何内容；在逐章排版的书中，这指的是该章的第一个标记，因为标记不会从一章带到下一章。跨页拆开的标题或段落只标记它开始的那一页。键名写在点号之后，由字母、数字、`_`和`-`组成，以字母或`_`开头；未知的键名不输出任何内容。
+`{firstMark.<key>}` 返回本页**新开始**的第一个标记，`{lastMark.<key>}` 返回本页最后一个标记。如果某页没有任何新标记开始（例如一个长词条跨满整页），两者都会沿用前面页面延续过来的当前标记。首个标记出现之前的页面输出为空（逐章排版时标记按章重置，不跨章延续）。跨页断开的标题或词条只标记其起始所在页。`<key>` 须以字母或 `_` 开头，由字母、数字、`_` 和 `-` 组成；未知的键名不输出任何内容。
 
 ```md
 :::paragraphs{style="entry"}
@@ -322,16 +329,18 @@ header: {
 }
 ```
 
-检索词是书眉用的：只在页眉和页脚槽位中解析（包括标题样式的`header`和`footer`），在标题、篇和目录的设计中什么也不输出；在标题和篇的设计中，“检查”面板会把它们标为未知占位符。要在偶数页（左页）显示第一个词目、奇数页（右页）显示最后一个，就用两个元素，分别设`parity: 'even'`和`parity: 'odd'`。标题样式设了`runningChapter: false`的H1不产生`h1`标记。
+检索词专为书眉与页脚打造：仅在页眉和页脚槽位中解析（包括标题样式覆盖的 `header` 和 `footer`），在标题、篇名页或目录设计中不会输出内容，且在标题和篇名页设计中会被“检查”面板标记为未知占位符。如果想在偶数页（左页）印出第一个词目、在奇数页（右页）印出最后一个词目，只需创建两个元素并分别设置 `parity: 'even'` 与 `parity: 'odd'` 即可。标题样式设为 `runningChapter: false` 的 H1 不会生成 `h1` 标记。
 
 #### 页面顶部所属的章
 
-`{chapterTitle}`和`{chapterNumber}`指本页或此前最后开始的那一章。在各章接排、章与章之间不分页的书中，如果一页结束了一章，又在靠近页面底部处开始下一章，这一页就会在仍属于旧章的文本上方印出新章的标题。`{chapterTitleAtTop}`和`{chapterNumberAtTop}`则指页面顶部所属的那一章，章节接排的小说和许多参考书都是这样做的：
+`{chapterTitle}` 与 `{chapterNumber}` 始终指向当前页或此前**最近开始**的那一章。然而在章节接排、章间不另起新页的书籍中，如果一页上方还在收束前一章、下方才开启新章，书眉若印出新章标题，就会与页面顶部的旧章内容产生错位。
 
-- 第一个块是某章H1的页，指向该章；
-- 其他页指向从上一页接排过来的章，即使有新章在页面下方开始；
-- 为奇偶补的空白页归属于它后面的页，`always-*`模式的分隔页归属于它前面的页（见[空白页的归属](/zh/docs/configuration-headings#空白页的归属)）；如果奇偶补页后面那一页以一章的结尾开头，而不是以它的H1开头，这张空白页也归属于那一章；
-- 带`runningChapter: false`的H1会被跳过。
+`{chapterTitleAtTop}` 与 `{chapterNumberAtTop}` 正是为了解决这一问题，它们严格遵循小说与参考书的经典版式规范，返回**页面顶部**所属的章：
+
+- 若页面首个块便是某章的 H1 标题，则指向该新章；
+- 其余所有页面均指向从上一页延续下来的那一章，即便本页下方新开了另一章；
+- 空白页遵循[空白页的归属](/zh/docs/configuration-headings#空白页的归属)规则：奇偶补白页归属其后一页（若后一页顶部仍承接旧章末尾而非新章 H1，则空白页也归属该旧章），而 `always-*` 分隔空白页归属其前一页；
+- 带有 `runningChapter: false` 的 H1 会被跳过。
 
 ```ts
 header: {
@@ -343,26 +352,26 @@ header: {
 }
 ```
 
-和检索词一样，这两个占位符也是书眉用的：只在页眉和页脚槽位中解析，在标题、篇和目录的设计中什么也不输出。`{attr.<key>}`始终读取最后开始的一章。
+与检索词相同，这两个占位符也仅在页眉和页脚槽位中解析，在标题、篇名页或目录设计中输出为空。而 `{attr.<key>}` 始终读取页面中最后开始的那一章的属性。
 
 #### 由锚点边决定的对齐方式
 
-当文本元素的`placement.anchor.to`通过`#id`引用另一个元素时，锚点边会决定折行后各行的默认对齐方式：
+当文本元素的 `placement.anchor.to` 通过 `#id` 锚定到另一个元素时，所选的锚点边会自动决定折行文本的默认对齐方向：
 
-- `right-of`和`align-left`相当于文本设了`align: 'left'`：折出的行从锚点向右排。
-- `left-of`和`align-right`相当于`align: 'right'`：折出的行贴向离锚定目标最近的一侧。
+- `right-of` 和 `align-left` 隐含 `align: 'left'`，使折行从锚点向右自然展开；
+- `left-of` 和 `align-right` 隐含 `align: 'right'`，使折行紧贴着锚定目标的一侧收齐。
 
-沙盒的标题编辑器在你更改锚点边或目标时会自动应用这些隐含的对齐方式。这样，折成多行的文本在视觉上始终贴着与它相关的元素（例如折行后“Postext”的“P”与“Introduction”的“I”上下对齐）。
+在沙盒的标题编辑器中更改锚点边或目标时，系统会自动应用这些隐含对齐。这样一来，即便标题折成多行，也能在视觉上稳稳贴合关联元素（例如折行后，“Postext”的首字母“P”依然与“Introduction”的“I”上下对齐）。
 
 #### 行内标记与描边
 
-文本元素默认用一种字体排出全部文本：`**`、`^`及其他Markdown标记按原样输出。设`inlineMarks: true`后，解析后的文本会被当作行内Markdown读取，支持与正文相同的标记（见**文档格式 › 行内格式**）：
+默认情况下，文本元素会以统一字样渲染整个字符串，`*`、`^` 等 Markdown 符号会按字面印出。设置 `inlineMarks: true` 后，引擎会在占位符替换完成后解析行内 Markdown，语法规则与正文完全一致（见**文档格式 › 行内格式**）：
 
-- `**bold**`设为字重700（元素自身的`fontWeight`更重时取后者）；`*italic*`翻转元素的倾斜状态，所以斜体元素中的强调会变成正体；`***both***`两者兼有。下划线形式（`__bold__`、`_italic_`）也可以用。
-- `^superscript^`和`~subscript~`以58%的字号排出，上标升高字号的三分之一，下标降低字号的0.15；紧挨在一起的下标和上标（`T~0~^2^`）会上下叠排，与正文相同。
-- 反斜杠让标记字符按字面输出（`\*`、`\_`、`\^`、`\~`）。链接保留其文本；代码的反引号会被去掉。
+- `**bold**`（或 `__bold__`）设为 700 字重（若元素自身 `fontWeight` 更重则保留更重字重）；`*italic*`（或 `_italic_`）翻转倾斜状态（斜体元素中的强调字词会转为正体）；`***both***` 同时加粗并翻转倾斜；
+- `^superscript^` 与 `~subscript~` 缩放至字号的 58%，上标上移字号的 1/3，下标下沉字号的 0.15 倍；紧邻的上下标（如 `T~0~^2^`）会与正文一样上下叠排；
+- 反斜杠转义（`\*`、`\_`、`\^`、`\~`）保留字面符号；链接保留其显示文字，行内代码的反引号会被剥离。
 
-标记在占位符填入之后读取，所以值本身可以带标记：标题属性中的作者行可以把单位编号排成上标。折行、两端对齐、省略号模式、`dropCap`和`paragraphIndent`都适用于带标记的文本；每一段文字都保持元素的颜色。
+由于行内标记在占位符展开**之后**才解析，章节属性等动态内容也能顺畅携带排版标记——例如作者署名中的单位上标。折行、两端对齐、省略号截断、`dropCap` 及 `paragraphIndent` 均可完美配合行内标记使用，且所有片段保持元素设定的文字颜色。
 
 ```json
 { "kind": "text", "id": "authors", "content": "{attr.authors}", "inlineMarks": true, "overflow": "wrap",
@@ -374,7 +383,7 @@ header: {
 # Snow cover and river flow {authors="Ana Ruiz^1^, Luis Gil^2^ and Marta Sanz^1,3^"}
 ```
 
-`stroke`围绕字母绘制描边：`width`是线宽，以字形边缘为中心（一半落在字母内侧，一半在外侧；测得的文本宽度不变），`color`默认取文本颜色，`hollow: true`让字母不填充，只显示描边，适合空心的展示数字，或需要从照片上突显出来的标题。描边画在填充之上，在Canvas、HTML（`-webkit-text-stroke`）和PDF（文本渲染模式2，空心时为1）中的做法相同。
+**文字描边**（`stroke`）：沿字形边缘居中绘制轮廓线——`width` 为线宽（内外各占一半，不改变测得的文本总宽），`color` 默认沿用文本色。将 `hollow` 设为 `true` 可只保留描边而取消内部填充，非常适合制作镂空大号展示数字，或叠加在摄影图片上的透明标题。描边始终叠印在填充之上，在 Canvas、HTML（`-webkit-text-stroke`）和 PDF（文本渲染模式 2，镂空时为模式 1）中效果一致。
 
 ```json
 { "kind": "text", "id": "year", "content": "1863", "fontFamily": "Bitter", "fontSize": { "value": 120, "unit": "pt" }, "fontWeight": 700,
@@ -383,9 +392,9 @@ header: {
   "placement": { "anchor": { "to": "page", "edge": "bottom-right" }, "offset": { "x": { "value": -15, "unit": "mm" }, "y": { "value": -20, "unit": "mm" } } } }
 ```
 
-`dotted`把字母画成一串串圆点，供儿童描写，也就是习字册里的练习。文本按有填充时的样子测量和定位；浏览器把它画在一块小Canvas上，再沿每一笔的中线按`spacing`的间距排布圆点，因此连写的学校手写体保留连笔，阿拉伯文单词保留字形变化。小到排不成一串的符号（i上的点、重音符号、元音符号）变成一个圆点。任何字重都可以用，字族中最细的字重排出的点列最均匀。圆点取文本颜色，取代填充和`stroke`。Canvas、HTML（文本上覆盖一层SVG，文本本身设为透明）和PDF画出相同的圆点；PDF在圆点下面保留不可见的文本（文本渲染模式3），因此仍可搜索、复制和加标签。
+**虚点描红**（`dotted`）：将字形转化为沿笔画中线均匀排列的圆点，专为儿童习字帖与描红练习打造。版面测量与正常填充文字完全一致；渲染时由浏览器将字形光栅化到离屏画布，再按 `spacing` 间距沿笔画中心排布圆点——因此连笔手写体可保留连写笔势，阿拉伯文仍保持上下文变形，而像字母 `i` 上的点、重音符或元音符等细微符号则会化为单个圆点。所有字重均可使用，但最细的字重通常能生成最匀称的点阵。圆点取用文本颜色并替代填充与 `stroke`，在 Canvas、HTML（在透明可选文字上叠加 SVG）和 PDF 中呈现完全一致；PDF 底层还会保留不可见文本（渲染模式 3），确保文档依然可以检索、复制与添加无障碍标签。
 
-`repeat`把单行文本接在自身后面反复排，直到排满可用空间：以`{boxText}`为内容、宽度设为`fill`时，标注框样式印出一行副本，内容是该框在Markdown中所写的那个词；改动这个词，所有副本和它们的圆点都随之改变。
+**整行重复练字**（`repeat`）：将单行文本在可用宽度内反复接排。在标注框样式中将内容设为 `"{boxText}"` 并配合 `width: "fill"`，即可依据作者在 Markdown 中写下的单词自动铺满一整行描红副本——修改一次原词，整行副本及其圆点都会同步更新。
 
 ```json
 { "kind": "text", "id": "copies", "content": "{boxText}", "fontFamily": "Playwrite ES", "fontWeight": 100,
@@ -395,49 +404,50 @@ header: {
   "placement": { "anchor": { "to": "container", "edge": "top-left" }, "size": { "width": "fill" } } }
 ```
 
-在PDF中，粗体和斜体部分会嵌入元素字体族中相应的粗体和斜体字体，所以字体提供程序必须提供它们。
+导出 PDF 时，含粗体或斜体片段的元素会分别嵌入字体族对应的粗体与斜体字体文件，请确保字体提供方包含这些字面。
 
 #### 文本默认值与锚定陷阱
 
-你自己写的文本元素以下面这些值为起点，有些可能出乎你的意料：
+手写配置文本元素时，有几项默认行为容易让人措手不及：
 
-- **`overflow`取决于所在槽位。** 在标题设计、篇名页或框的设计中，长标题会折成多行；在书眉、页码或目录的篇行中，对所在空间来说太宽的文本会被截成一行并加上`…`。可能较长的书眉（地址、署名）要设`overflow: 'wrap'`，并查看被截断文字的`designTextTruncated`警告。内容中的换行（换行符，或模板、属性值中的`\n`）在所有模式下都会另起一行；省略号模式各自截断每一行。
-- **`align`为`'center'`，`verticalAlign`为`'middle'`。** 自动宽度的元素收缩到最长的一行，所以各行彼此居中；要排成齐左的一块，设`align: 'left'`（锚定到另一个元素的自动宽度元素会自行向锚点一侧对齐各行，见上文）。
-- **字体为EB Garamond 8 pt、黑色、`lineHeight` 1.2**，与正文用什么字体无关。与配置中的其他行距不同，设计文本的`lineHeight`通常写成一个简单的倍数（`1.2`）；`Dimension`也可以（见上文）。
+- **`overflow` 随槽位而定**。在标题设计、篇名页和框的设计中，超长文本会自动折行；而在书眉、页码与目录篇行中，过宽的文本会被截断成单行并加上 `…`。如果你的书眉可能较长（如地址、长署名），请记得显式设置 `overflow: 'wrap'`，并留意检查面板中的 `designTextTruncated` 警告。内容中的换行（换行符或模板/属性值里的 `\n`）在所有模式下都会优先换行，随后省略号再分别截断每一行。
+- **`align` 默认 `'center'`，`verticalAlign` 默认 `'middle'`**。自动宽度元素会收缩到最宽那一行的宽度，短行则相对于它居中对齐；如需齐左排布，请设置 `align: 'left'`（锚定到其他 `#id` 的元素会自动按锚点边推断对齐，见上文）。
+- **默认字体独立于正文**。未另行指定时，新建文本元素均采用 EB Garamond 8 pt、黑色、`lineHeight: 1.2`（支持纯数字倍数或 `Dimension`），与正文样式无关。
 
-没有`placement.size.width`（或为`'auto'`）的元素按文本确定自身大小，但只能在锚点与它延伸方向上的容器边缘之间的空间内伸展；对`top`或`bottom`锚点，这个空间是到较近边缘距离的两倍。`offset`也计算在内。背离那条边的偏移不会减少空间：锚定在`top-left`、`x`为负值（悬挂到左侧页边距中）的书眉不损失空间，因为它向右延伸。朝向那条边的偏移会让空间缩小同样的量（对`top`或`bottom`锚点缩小两倍），而把锚点推过边缘的偏移则让空间归零：`x`小于负的容器宽度的`top-right`锚点，或横向移动超过容器宽度一半的`top`锚点。空间归零时，省略号模式什么也不输出，`'wrap'`则每行只排一个字符。有三种解决办法：
+**留心自动宽度受限**（auto-width clamping）：当 `placement.size.width` 省略或设为 `'auto'` 时，元素宽度会贴合文本本身，但其最大伸展范围受限于**锚点（计入 `offset` 后）到延伸方向容器边缘之间的距离**（居中锚点 `top` / `bottom` 则取到较近边缘距离的两倍）。向背离延伸边方向偏移不会损失空间（例如 `top-left` 锚定的书眉设负 `x` 偏移悬挂进左侧页边距，向右伸展的空间依然充裕）；但向延伸方向移动则会等量压缩可用宽度，一旦越过边界，可用宽度便归零——此时省略号模式会彻底消失，`'wrap'` 模式则会每行只挤出一个字（例如 `top-right` 锚点左移超过容器宽，或居中 `top` 锚点横向偏移超过容器半宽）。
 
-- 给元素一个固定的`size.width`：固定宽度从不会被压缩；
-- 把它锚定到`'page'`或`'bleed'`，让页面（或出血区）框定它的空间；
-- 把它锚定到容器的另一侧边缘。
+遇到自动宽度被挤压时，有三种干脆的解法：
 
-页眉的容器从裁切上边一直延伸到正文，页脚的容器从正文一直延伸到裁切下边：在页眉中，`top-*`锚点从裁切边量起，`bottom-*`锚点从正文量起，页脚中则相反（见上文**容器框**）。页眉或页脚从不移动正文，并且画在正文之上，所以被推进正文区域的元素会盖住文本。相比之下，章首页的色带画在正文之下；它在文字流中占多少空间见[保留高度](/zh/docs/configuration-headings#保留高度)。
+- 指定固定的 `size.width`（固定宽度永不被压缩）；
+- 改锚定到 `'page'` 或 `'bleed'`，将参照边界扩大到整页或出血区；
+- 改锚定到容器对侧的边缘。
+
+最后别忘了容器框的垂直坐标系：页眉容器从裁切上边延伸到正文顶边（`top-*` 从裁切边算起，`bottom-*` 从正文算起），页脚容器则正好相反。页眉和页脚绘制在正文**之上**且不会推开正文，因此过大的偏移会直接压在正文文字上；相比之下，章首页的装饰色带绘制在正文**之下**，其占位高度规则见[保留高度](/zh/docs/configuration-headings#保留高度)。
 
 ### 竖排文本元素
 
-设了`writingMode: 'vertical-rl'`的文本元素在文本为横排的槽位中竖排：任何书的书眉和页码（它们始终按纸面排），以及横排页面的所有设计，都是如此。它的排法是：在自身的框里按横排文本排好（这个框顺时针转了四分之一圈），再转回到页面上：
+当槽位本身处于横排环境时（例如所有书籍按纸面固定的页眉和页脚，或横排书中的局部竖排装饰标题），为文本元素设置 `writingMode: 'vertical-rl'` 即可将其排成直排。从几何逻辑上看，引擎会先在一个顺时针旋转 90° 的框中按横排方式完成排版，再把整个矩形转回页面坐标：
 
-- 它的方框留在定位所给的位置。方框的高度就是一行的长度：由`size.height`设定（或`'auto'`，即文本的长度；`'fill'`，一直延伸到容器边缘），`size.width`决定横向能排几行，`size.maxWidth`限制一行的最大长度。
-- `align`沿方框方向放置各行（`'left'`在顶部），`verticalAlign`在横向放置（`'top'`在右侧，即第一行所在的位置），方框的内边距留在它所写明的那一侧。
-- 字符的测量和绘制与竖排页面相同：汉字直立，每字占一个全角，标点用竖排字形，拉丁词侧转，短数字排在一格内（`cjk.uprightDigits`）。Canvas、PDF和HTML把它放在同一个矩形中。
-- 设`inlineMarks: true`时，方向标记像在正文中一样把一段文字单独处理：`第:tcy[3.0]回`把3.0排在一格内，`:upright[GDP]`把字母逐个直立上下排列，`:sideways[…]`把一段文字侧转；这些片段内部从不断行。横排元素忽略这些标记。
-- 竖排元素不排首字下沉。
-- 在竖排页面的文字流中（章首页、篇页、方框标题），文本本来就是竖排的，`writingMode`在那里不起作用。
+- **尺寸**：元素框落在定位指定的位置。其中 `size.height` 决定行长（`'auto'` 贴合文本长度，`'fill'` 延伸至容器边缘），`size.width` 决定横向可排的列数，`size.maxWidth` 则限制单行最大长度。
+- **对齐与内边距**：`align` 控制字行沿竖直方向的位置（`'left'` 对应顶端），`verticalAlign` 控制各列沿横向的位置（`'top'` 对应首行所在的右侧），`box.padding` 保持在所声明的物理侧。
+- **竖排字形规则**：字符度量与渲染和整页竖排完全一致——汉字直立占全角方格、采用竖排标点字形、拉丁字母侧转、短数字合排一格（`cjk.uprightDigits`），且 Canvas、PDF 与 HTML 落点完全重合。
+- **方向行内标记**：开启 `inlineMarks: true` 时，竖排方向标记可对片段进行精细控制，如 `第:tcy[3.0]回` 将 3.0 纵中横排入一格，`:upright[GDP]` 令字母逐个直立叠排，`:sideways[…]` 令片段整体侧转；这些片段内部绝不断行。横排元素会忽略这些标记。
+- **限制**：竖排文本不支持首字下沉（`dropCap`）。若当前槽位本身已在竖排文字流中（如竖排书的章首页、篇名页或框标题），文字天然竖排，无需且不会受 `writingMode` 影响。
 
-竖排中文书把书眉和页码放在以下三种位置之一（[clreq §7.2](https://www.w3.org/TR/clreq/#x7-2-page-headers-footers-etc)；日文见[JLREQ §2.6](https://www.w3.org/TR/jlreq/#running_heads_and_page_numbers)）：
+传统竖排中文和日文书籍的书眉与页码通常置于以下三种位置之一（参考 [clreq §7.2](https://www.w3.org/TR/clreq/#x7-2-page-headers-footers-etc) 与 [JLREQ §2.6](https://www.w3.org/TR/jlreq/#running_heads_and_page_numbers)）：
 
 <table>
   <thead>
-    <tr><th>惯例</th><th>位置</th><th>设置方法</th></tr>
+    <tr><th>排版惯例</th><th>位置</th><th>设置方式</th></tr>
   </thead>
   <tbody>
-    <tr><td>横排页眉和页脚</td><td>版心上方和下方，与横排书相同；最常见。</td><td>保持页眉和页脚原样。</td></tr>
-    <tr><td>切口（中缝式，台湾称邊峰）</td><td>沿外侧页边距竖排：章名或书名从版心顶端往下约四个字处开始，页码止于版心底端往上约五个字处，用中文数字，字号约为正文的80%。</td><td>两个锚定到<code>'outer'</code>的竖排元素，见下文。</td></tr>
-    <tr><td>外侧下角</td><td>页码在页面底部的外侧角上（台湾的中式书规范）。</td><td>在右翻书中，页脚里放一个<code>'bottom-left'</code>、设<code>parity: 'odd'</code>的横排元素，和一个<code>'bottom-right'</code>、设<code>parity: 'even'</code>的横排元素（左翻书则相反）。</td></tr>
+    <tr><td>横排页眉与页脚</td><td>置于版心上方与下方，与横排书一致，现代出版物中最常见。</td><td>使用常规横排页眉与页脚元素即可。</td></tr>
+    <tr><td>切口（中缝式，台湾称“邊峰”）</td><td>沿外侧页边距竖排：书名或章名自版心顶端下移约四字起排，页码止于版心底端上移约五字处，多用汉字数字，字号约为正文的 80%。</td><td>使用两个锚定到 <code>'outer'</code> 的竖排元素（见下方示例）。</td></tr>
+    <tr><td>外侧下角</td><td>页码横排于页面底部外侧角（传统中式版式常见）。</td><td>右翻书中，在页脚分别放置设 <code>parity: 'odd'</code> 的 <code>'bottom-left'</code> 元素与设 <code>parity: 'even'</code> 的 <code>'bottom-right'</code> 元素（左翻书对调）。</td></tr>
   </tbody>
 </table>
 
-下面是沙盒添加的切口书眉（**页眉 › 切口书眉（竖排）**），这里按10 pt正文设置（沙盒把它们设为正文字号的80%）：
+以下是沙盒中预设的切口书眉模板（<strong>页眉 › 切口书眉（竖排）</strong>），按 10 pt 正文配 80% 字号配置：
 
 ```json
 {
@@ -453,13 +463,13 @@ header: {
 }
 ```
 
-`anchor.to: 'outer'`（见[元素定位](#元素定位)）是每一页的外侧页边距，所以在右翻书（`page.binding`）中，这两个元素沿奇数页的左边缘和偶数页的右边缘竖排。`{pageNumber}`按页码格式输出：`trad-chinese-informal`在第103页给出一百零三，`cjk-decimal`给出一〇三。各槽位的规则照样适用：`pages: 'body'`让书眉不出现在章首页上。书眉和页码之间的短装饰（鱼尾︻、一条线）是锚定到同一框的普通元素。
+`anchor.to: 'outer'`（见[元素定位](#元素定位)）始终指向每一页的外侧切口页边距：在右翻书（`page.binding`）中，这两个元素会自动落到奇数页左侧与偶数页右侧，一套定义即可兼顾对页。`{pageNumber}` 忠实遵循页码格式设置，例如第 103 页在 `trad-chinese-informal` 下输出“一百零三”，在 `cjk-decimal` 下输出“一〇三”。常规显示过滤依然生效（如 `pages: 'body'` 隐藏章首页书眉），书眉与页码间的鱼尾（︻）或细线等装饰也可直接锚定在同一槽位框上。
 
-在VDT中，竖排块带有`vertical`（`VDTDesignTextBlock.vertical`：区域、直立数字和每个字体族的中轴）；它的各行位于块自身旋转后的框中，`xOffset`从方框顶部向下量，`baselineY`从方框右边缘向左量。带标记的行中的一段文字带有`tcy`或`orientation`，与正文的片段相同。
+在 VDT 数据结构中，竖排文本块会携带 `vertical` 描述对象（`VDTDesignTextBlock.vertical`，包含区域、直立数字与各字体族中轴信息），行坐标则位于旋转后的自身坐标系内（`xOffset` 自顶边向下，`baselineY` 自右边向左），行内方向片段同样带有 `tcy` 或 `orientation` 标记，与竖排正文保持一致。
 
 ### 线条元素
 
-线条元素画一条线：横着贯穿槽位，或竖着贯穿槽位。
+线条元素用于在槽位内绘制一条横向或纵向的直线（隔栏线、栏间线）。
 
 <table>
   <thead>
@@ -481,13 +491,13 @@ header: {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>稳定的id，在槽位内唯一，供<code>anchor.to: '#id'</code>引用。</td>
+      <td>槽位内唯一的稳定标识符，供 <code>anchor.to: '#id'</code> 引用。</td>
     </tr>
     <tr>
       <td><code>direction</code></td>
       <td><code>'horizontal' | 'vertical'</code></td>
       <td><code>'horizontal'</code></td>
-      <td>横线沿<code>placement.size.width</code>延伸（<code>'fill'</code> = 到容器边缘），高度为<code>thickness</code>。竖线沿<code>placement.size.height</code>延伸（<code>'fill'</code>或未设置 = 到容器边缘），宽度为<code>thickness</code>，例如书眉与页码之间的分隔线。</td>
+      <td>横线沿 <code>placement.size.width</code> 伸展（<code>'fill'</code> 直抵容器边缘），线高取 <code>thickness</code>；竖线沿 <code>placement.size.height</code> 伸展（<code>'fill'</code> 或省略则抵至容器边缘），线宽取 <code>thickness</code>，适合作为书眉与页码间的竖向分隔线。</td>
     </tr>
     <tr>
       <td><code>color</code></td>
@@ -499,62 +509,62 @@ header: {
       <td><code>thickness</code></td>
       <td><code>Dimension</code></td>
       <td><code>0.5 pt</code></td>
-      <td>线条粗细。省略时按默认值绘制（postext 1.4及更早版本中什么也不画）。</td>
+      <td>线条粗细。省略时按默认 0.5 pt 绘制（postext 1.4 及更早版本中省略该字段则不绘制）。</td>
     </tr>
     <tr>
       <td><code>width</code></td>
       <td><code>Dimension | 'full'</code></td>
       <td><code>'full'</code></td>
-      <td><code>'full'</code>横跨版心；设为Dimension时，线条为固定长度，位置由<code>align</code>决定。</td>
+      <td>旧版平铺字段：<code>'full'</code> 表示通栏横跨版心；传入 <code>Dimension</code> 时为固定长度，位置由 <code>align</code> 控制。</td>
     </tr>
     <tr>
       <td><code>align</code></td>
       <td><code>'left' | 'center' | 'right'</code></td>
       <td><code>'center'</code></td>
-      <td><code>width</code>不为<code>'full'</code>时的对齐方式。</td>
+      <td>旧版平铺字段：<code>width</code> 不为 <code>'full'</code> 时的水平对齐方式。</td>
     </tr>
     <tr>
       <td><code>marginFromBody</code></td>
       <td><code>Dimension</code></td>
       <td><code>6 pt</code></td>
-      <td>线条朝向正文的边与正文边缘之间的绝对距离。与其他元素无关。</td>
+      <td>旧版平铺字段：线条朝向正文的一侧与版心边缘之间的绝对距离，与其他元素无关。</td>
     </tr>
     <tr>
       <td><code>marginFromEdge</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 pt</code></td>
-      <td>相对于对齐一侧版心边缘的水平缩进。只在<code>width</code>为固定<code>Dimension</code>且<code>align</code>为<code>'left'</code>或<code>'right'</code>时生效。</td>
+      <td>旧版平铺字段：当 <code>width</code> 为固定 <code>Dimension</code> 且 <code>align</code> 为 <code>'left'</code> 或 <code>'right'</code> 时，相对于所对齐版心边缘的水平缩进。</td>
     </tr>
     <tr>
       <td><code>parity</code></td>
       <td><code>'all' | 'odd' | 'even'</code></td>
       <td><code>'all'</code></td>
-      <td>线条出现在哪些页上。</td>
+      <td>按页码奇偶性筛选线条出现的页面。</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td><code>'all' | 'body' | 'opener' | 'part' | 'blank' | 'comic' | 'composed' | 'plate'</code></td>
       <td><code>'all'</code></td>
-      <td>线条出现在哪些页面角色上（见文本元素的<code>pages</code>字段）。</td>
+      <td>按页面角色筛选显示范围（详见上文文本元素的 <code>pages</code> 说明）。</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>仅用于标题设计：该线条是否计入标题在文字流中预留的高度（见<a href="/zh/docs/configuration-headings#保留高度">保留高度</a>）。</td>
+      <td>仅用于标题设计：决定该线条是否计入标题在文字流中预留的纵向高度（见<a href="/zh/docs/configuration-headings#保留高度">保留高度</a>）。</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
-      <td>由<code>align</code> + <code>marginFromBody</code> + <code>marginFromEdge</code>推导</td>
-      <td>高级定位（见<a href="#元素定位">元素定位</a>）。<code>size.width</code> / <code>size.height</code>设定线条长度；<code>width: 'fill'</code>即旧版的<code>'full'</code>。</td>
+      <td>由 <code>align</code> + <code>marginFromBody</code> + <code>marginFromEdge</code> 推导</td>
+      <td>统一定位配置（见<a href="#元素定位">元素定位</a>）。可通过 <code>size.width</code> / <code>size.height</code> 指定线长；<code>width: 'fill'</code> 等效于旧版 <code>'full'</code>。</td>
     </tr>
   </tbody>
 </table>
 
 ### 方框元素
 
-方框元素在槽位内绘制一个圆角矩形，可用作章首页、侧栏或页脚中文本的背景。方框元素只通过`placement`字段定位，没有旧版的平铺简写。填充、描边和圆角半径放在嵌套的`style`对象（`ElementBoxStyle`）中，如“元素定位”下的JSON示例所示。
+方框元素用于在槽位内绘制矩形或圆角色块，常见于章首页色带、重点提示卡或底色页脚。方框元素仅支持通过 `placement` 进行统一定位（无旧版平铺简写），填充、描边与圆角属性统一收纳在 `style` 对象（`ElementBoxStyle`）中，写法可参考下文[元素定位](#元素定位)中的 JSON 示例。
 
 <table>
   <thead>
@@ -576,68 +586,68 @@ header: {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>稳定的id，在槽位内唯一。同级元素通过<code>anchor.to: '#id'</code>锚定到它。沙盒在创建元素时会自动分配一个。</td>
+      <td>槽位内唯一的稳定标识符，供同级元素通过 <code>anchor.to: '#id'</code> 引用。沙盒新建时会自动分配。</td>
     </tr>
     <tr>
       <td><code>style.backgroundColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>transparent</code></td>
-      <td>填充颜色。设为<code>transparent</code>得到只有轮廓的方框。</td>
+      <td>填充色。保持 <code>transparent</code> 可得到仅含边框的空心方框。</td>
     </tr>
     <tr>
       <td><code>style.borderColor</code></td>
       <td><code>ColorValue</code></td>
       <td><code>transparent</code></td>
-      <td>描边颜色。</td>
+      <td>边框描边颜色。</td>
     </tr>
     <tr>
       <td><code>style.borderWidth</code></td>
       <td><code>Dimension</code></td>
       <td><code>0 pt</code></td>
-      <td>描边宽度。描边画在方框外接矩形的内侧，所以外部尺寸保持不变：描边的外缘沿方框边缘走，圆角方框保持其外圆角半径。与方框一样宽的描边会把方框填满。Canvas、HTML和PDF的画法一致（postext 1.4及更早版本中，Canvas和PDF把描边以边缘为中心绘制，有一半落在方框外）。</td>
+      <td>边框线宽。描边严格绘制在方框外接矩形的<strong>内侧</strong>，从而保证外轮廓尺寸与外圆角半径精确不变（线宽等于方框宽度时则会完全填满）。Canvas、HTML 与 PDF 渲染完全一致（postext 1.4 及更早版本中，Canvas 和 PDF 将描边居中在边界上，有一半落在框外）。</td>
     </tr>
     <tr>
       <td><code>style.borderRadius</code></td>
       <td><code>Dimension | &#123; topLeft?, topRight?, bottomRight?, bottomLeft? &#125;</code></td>
       <td><code>0 pt</code></td>
-      <td>圆角半径。渲染时最多取较短边的一半。自postext 1.48起，可以用一个对象给每个角各自的半径，对象中没写的角是直角：例如只有上面两个角是圆角的色带。</td>
+      <td>圆角半径，渲染时上限为较短边的一半。自 postext 1.48 起，可传入对象单独指定四个角的圆角，未声明的角保持直角——例如制作仅顶部带圆角的页签或色带。</td>
     </tr>
     <tr>
       <td><code>style.borderSides</code></td>
       <td><code>&#123; top?, right?, bottom?, left? &#125;</code></td>
-      <td>每条边</td>
-      <td>逐条边设定描边，每条边是<code>&#123; enabled?, color?, width? &#125;</code>，覆盖<code>borderColor</code>和<code>borderWidth</code>。一条边有颜色和宽度就会画出，除非它写了<code>enabled: false</code>：只在底边有一条线的色带写成<code>borderSides: &#123; top: &#123; enabled: false &#125;, right: &#123; enabled: false &#125;, left: &#123; enabled: false &#125; &#125;</code>。自postext 1.48起。</td>
+      <td>全部四边</td>
+      <td>逐边自定义边框，每条边支持 <code>&#123; enabled?, color?, width? &#125;</code>，覆盖全局 <code>borderColor</code> 与 <code>borderWidth</code>。只要某条边具备颜色和线宽即会绘制，除非显式设 <code>enabled: false</code>——例如只在底边加细线的色带可写作 <code>borderSides: &#123; top: &#123; enabled: false &#125;, right: &#123; enabled: false &#125;, left: &#123; enabled: false &#125; &#125;</code>。自 postext 1.48 起支持。</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>—</td>
-      <td>必填。见下文“元素定位”。</td>
+      <td>必填。见下文<a href="#元素定位">元素定位</a>。</td>
     </tr>
     <tr>
       <td><code>parity</code></td>
       <td><code>'all' | 'odd' | 'even'</code></td>
       <td><code>'all'</code></td>
-      <td>方框出现在哪些页上。</td>
+      <td>按页码奇偶性筛选方框出现的页面。</td>
     </tr>
     <tr>
       <td><code>pages</code></td>
       <td><code>'all' | 'body' | 'opener' | 'part' | 'blank' | 'comic' | 'composed' | 'plate'</code></td>
       <td><code>'all'</code></td>
-      <td>方框出现在哪些页面角色上（见文本元素的<code>pages</code>字段）。</td>
+      <td>按页面角色筛选显示范围（详见文本元素的 <code>pages</code> 说明）。</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>仅用于标题设计：该方框是否计入标题在文字流中预留的高度（见<a href="/zh/docs/configuration-headings#保留高度">保留高度</a>）。</td>
+      <td>仅用于标题设计：决定该方框是否计入标题在文字流中预留的高度（见<a href="/zh/docs/configuration-headings#保留高度">保留高度</a>）。</td>
     </tr>
   </tbody>
 </table>
 
 ### 图像元素
 
-`image`元素绘制文档中的一个位图或SVG资源，例如扉页上的出版社标志，或书眉中的一个标记。它的大小由`placement.size`决定：`width` / `height`中有一边保留为`'auto'`（默认值）时，另一边按图像的宽高比确定；两边都设定时，图像在方框内等比缩放并居中。缺失的资源或非图像资源不绘制任何内容。
+`image` 元素将文档中的位图或 SVG 资源放入设计槽位——例如扉页上的出版社徽标、书眉小图标或章首页背景图。尺寸由 `placement.size` 控制：只要 `width` 或 `height` 有一边保持 `'auto'`（默认值），另一边就会按原图宽高比自动缩放；若两边同时指定，图像会在框内按 `fit` 模式缩放或裁切。找不到资源或非图像类型的资源不会绘制任何内容。
 
 ```ts
 {
@@ -646,7 +656,7 @@ header: {
 }
 ```
 
-`resourceId`接受文本元素`content`所接受的占位符，所以同一个设计可以为每个标题绘制不同的图片。在标题样式中设`resourceId: '{attr.vignette}'`后，`# Chapter I {style="opener" vignette="log"}`绘制资源`log`，`# Chapter II {style="opener" vignette="wig"}`绘制`wig`：各章共用同一个样式，不必每张图片克隆一个。页眉或页脚读取本页所属章的属性，与书眉中的`{attr.<key>}`相同；其他占位符同样可用（`'map-{chapterNumber}'`）。结果为空的id，例如没有该属性的标题，不绘制任何内容。自postext 1.8起提供。
+自 postext 1.8 起，`resourceId` 支持与文本元素 `content` 相同的动态占位符，只需一套设计就能按章或按页自动切换配图。例如在标题样式中设置 `resourceId: '{attr.vignette}'`，那么 `# Chapter I {style="opener" vignette="log"}` 会渲染 `log`，而 `# Chapter II {style="opener" vignette="wig"}` 会渲染 `wig`——各章共享同一套设计，无需为每张图克隆样式。页眉与页脚中的图像同样可读取当前章的属性，也支持 `'map-{chapterNumber}'` 这类编号占位符。若占位符解析结果为空（比如某章未附带该属性），则不绘制任何内容。
 
 <table>
   <thead>
@@ -662,60 +672,60 @@ header: {
       <td><code>id</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>稳定的标识符；其他元素可以通过<code>#id</code>锚定到它。</td>
+      <td>唯一标识符，供同级元素通过 <code>#id</code> 锚定引用。</td>
     </tr>
     <tr>
       <td><code>resourceId</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>文档中某个位图或SVG <code>Resource</code>的id。可以包含占位符，其中包括<code>&#123;attr.&lt;key&gt;&#125;</code>，按每个标题、篇、框或页面填入。</td>
+      <td>文档中某个位图或 SVG <code>Resource</code> 的 id。支持占位符（含 <code>&#123;attr.&lt;key&gt;&#125;</code>），按每个标题、篇、框或页面动态解析。</td>
     </tr>
     <tr>
       <td><code>decorative</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>图片只起装饰作用（花饰、色带）：即使它的资源带有替代文字，也不向输出提供替代文字（见下文）。</td>
+      <td>将图像标记为纯装饰元素（如花饰、分隔条），即使底层资源自带替代文字，导出时也会省略替代文本（详见下文）。</td>
     </tr>
     <tr>
       <td><code>fit</code></td>
       <td><code>'contain' | 'cover'</code></td>
       <td><code>'contain'</code></td>
-      <td><code>width</code>和<code>height</code>都设定时：<code>'contain'</code>把整张图居中放进框内；<code>'cover'</code>填满框，裁去多出的部分，就像出血的照片。<code>'cover'</code>的裁切会完整保留资源的安全区（见<a href="/zh/docs/document-format-resources">资源</a>）；框的形状放不下安全区时，显示能放下它的最小窗口，框有一侧留空。有一边为<code>'auto'</code>时不起作用。自postext 1.38起提供。竖排页面的文字流中保持直立的图片（竖排书里标题的设计）按纸面上看到的样子裁切，自postext 1.39起；1.38及以前会整张缩放放入。</td>
+      <td>当 <code>width</code> 与 <code>height</code> 均非 <code>'auto'</code> 时生效：<code>'contain'</code> 将整张图片居中放入框内；<code>'cover'</code> 铺满整个方框并裁去多余边缘，适合满版出血摄影图。<code>'cover'</code> 裁切始终完整保护资源的安全区（见<a href="/zh/docs/document-format-resources">资源</a>）；若方框比例容不下安全区，引擎会以能囊括安全区的最小窗口显示并在单侧留空。任一边为 <code>'auto'</code> 时忽略此项。自 postext 1.38 起支持。（自 postext 1.39 起，竖排书标题设计中保持直立的图像按纸面方向正常裁切，不再退回整张缩放。）</td>
     </tr>
     <tr>
       <td><code>focus</code></td>
       <td><code>&#123; x: number; y: number &#125;</code></td>
       <td>—</td>
-      <td><code>'cover'</code>裁切时居中的那一点，用占图片宽高的比例表示：<code>&#123; x: 0.5, y: 0.3 &#125;</code>表示人脸在上方三分之一处。裁切仍会让安全区留在画面内。不设时，安全区周围的边距按各自大小成比例裁去；没有安全区时图片居中。在沙盒中，图片编辑器的<strong>焦点</strong>会显示图片，并框出裁切保留的部分；点击图片或用方向键即可设定这一点（自postext 1.39起）。</td>
+      <td><code>'cover'</code> 裁切时的归一化焦点坐标（0–1），如 <code>&#123; x: 0.5, y: 0.3 &#125;</code> 可将人像眼部稳稳留在画面上方三分之一处，同时仍兼顾安全区。省略时按安全区四周留白比例裁切，无安全区则居中裁切。自 postext 1.39 起，在沙盒图像编辑器的<strong>焦点</strong>面板中可直接预览裁切框，点击画面或用方向键即可微调位置。</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>—</td>
-      <td>锚点、偏移和尺寸（见<a href="#元素定位">元素定位</a>）。设为<code>'fill'</code>的一边延伸到容器边缘。</td>
+      <td>锚点、偏移与尺寸配置（见<a href="#元素定位">元素定位</a>）。设为 <code>'fill'</code> 的边会延伸至容器边缘。</td>
     </tr>
     <tr>
       <td><code>parity</code>、<code>pages</code></td>
       <td>同上</td>
       <td><code>'all'</code></td>
-      <td>图像出现在哪些页上。</td>
+      <td>页码奇偶性与页面角色过滤。</td>
     </tr>
     <tr>
       <td><code>reserve</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>仅用于标题设计：该图像是否计入标题在文字流中预留的高度（见<a href="/zh/docs/configuration-headings#保留高度">保留高度</a>）。</td>
+      <td>仅用于标题设计：决定该图像是否计入标题在文字流中预留的高度（见<a href="/zh/docs/configuration-headings#保留高度">保留高度</a>）。</td>
     </tr>
   </tbody>
 </table>
 
-PDF后端像嵌入图一样嵌入该资源（带印刷母版的SVG会使用母版）；HTML阅读器通过<code>resourceImageUrl</code>解析它。
+PDF 后端会像普通插图一样嵌入该资源（带有印刷母版的 SVG 优先采用印刷母版）；HTML 阅读器则通过 `resourceImageUrl` 解析路径。
 
-设计中画出的图片，如果资源里有对它的描述，就算作内容。描述取资源的`altText`，没有时取题注的纯文本（行内标签按其标签文字读，`:ref`有`text`时按`text`读），写入VDT（`VDTDesignImageBlock.altText`）。在HTML中，它成为`<img>`的`alt`；在带标签的PDF中，它成为带`/Alt`的`Figure`，紧接在所属设计的文本之后读出（例如章的插图页紧接在该章标题之后）。资源两者都没有的图片，以及标为`decorative`的图片，属于装饰：HTML中为`alt=""`加`role="presentation"`，PDF中为artifact。书眉或页脚中的图片每页重复出现，所以无论资源怎么描述，都只是版面附属物：VDT中没有`altText`，HTML中为`alt=""`加`role="presentation"`，PDF中为页面的artifact。
+**无障碍与标签化**。当设计图像对应的资源带有描述信息时，Postext 会将其视为有语义的内容：优先读取 `altText`，若无则回退为题注纯文本（行内标签读作其标签文字，设置了 `text` 的 `:ref` 读作 `text`），并写入 `VDTDesignImageBlock.altText`。导出 HTML 时生成 `<img alt="...">`；导出带标签的 PDF 时生成带 `/Alt` 的 `Figure` 节点，紧接在所属槽位文本之后朗读（例如章首插图紧随章标题之后）。既无描述又或设了 `decorative: true` 的图像一律视为装饰元素：HTML 中输出 `alt=""` 与 `role="presentation"`，PDF 中标记为页面 artifact。由于页眉与页脚图像会在每页重复出现，无论资源本身是否附带描述，均统一作为版面附属物处理（VDT 不写 `altText`，HTML 设为 `alt=""` 加 `role="presentation"`，PDF 标为 artifact）。
 
 ### 路径元素
 
-`path`元素绘制方框画不出的矢量形状：一端斜切、伸进书脊的色条，带缺口的飘带，书眉旁边的人字形，卡片上对话气泡的尾巴。轮廓用SVG路径数据写成，默认以元素自身方框的比例表示，所以形状随方框伸缩，方框移动时也跟着走：尺寸设为`{ to: '#title', edge: 'right' }`的飘带，在每种语言里都与标题一样长。每种设计槽位都接受它：书眉、标题和篇的设计、目录中的篇名行、方框设计，以及模板页的装饰。自postext 1.48起。
+自 postext 1.48 起，`path` 元素让你能绘制矩形和直线无法胜任的自定义矢量图形——如斜切入书脊的色条、燕尾飘带、书眉旁的人字箭头或对话气泡尾标。轮廓采用标准 SVG 路径语法，默认在归一化坐标空间（`viewBox: [1, 1]`）中定义，因此图形会随锚定目标的尺寸自动伸缩，即使跨语种翻译改变了标题长度，设为 `{ to: '#title', edge: 'right' }` 的飘带也始终与标题严丝合缝。所有设计槽位均支持路径元素：页眉页脚、标题与篇名页设计、目录篇行、框的设计及模板页装饰。
 
 ```ts
 {
@@ -740,58 +750,58 @@ PDF后端像嵌入图一样嵌入该资源（带印刷母版的SVG会使用母�
       <td><code>kind</code>、<code>id</code></td>
       <td><code>'path'</code>、<code>string</code></td>
       <td>—</td>
-      <td>类型标识，以及供其他元素锚定的稳定id。</td>
+      <td>类型标识，以及供同级元素锚定的唯一 id。</td>
     </tr>
     <tr>
       <td><code>d</code></td>
       <td><code>string</code></td>
       <td>—</td>
-      <td>SVG路径数据：<code>M L H V C S Q T A Z</code>，绝对和相对坐标都可以，单位是<code>viewBox</code>的单位。读不了的数据（开头没有移动命令、某个字母不是命令、某个命令缺少数字）什么也不画，并报告为<code>unknownConfigValue</code>；元素的方框仍然存在，供锚定在它上面的元素使用。</td>
+      <td>SVG 路径命令（<code>M L H V C S Q T A Z</code>，支持绝对与相对坐标），以 <code>viewBox</code> 为坐标单位。遇到无法解析的数据（如缺少起始移动命令、未知字母或参数不足）时不会绘制图形，并报告 <code>unknownConfigValue</code> 警告，但元素外框仍会保留以维持其他元素的锚定关系。</td>
     </tr>
     <tr>
       <td><code>viewBox</code></td>
       <td><code>[number, number]</code></td>
       <td><code>[1, 1]</code></td>
-      <td>书写<code>d</code>所用空间的宽和高。取默认值时，<code>1</code>就是方框的整个宽度或高度。从图稿里复制来的路径在这里保留图稿的尺寸（<code>[24, 24]</code>）。</td>
+      <td>定义 <code>d</code> 所使用的画布宽高。默认 <code>[1, 1]</code> 下，<code>1</code> 代表元素框的完整宽度或高度；若从矢量设计软件复制现成图标，可在此保留原图画板尺寸（如 <code>[24, 24]</code>）。</td>
     </tr>
     <tr>
       <td><code>preserveAspectRatio</code></td>
       <td><code>'none' | 'meet'</code></td>
       <td><code>'none'</code></td>
-      <td><code>'none'</code>在两个方向上分别把<code>viewBox</code>拉伸到方框大小；<code>'meet'</code>等比缩放，放进方框并居中，用于不能被压扁的图标。</td>
+      <td><code>'none'</code> 沿横纵轴独立拉伸以填满元素框；<code>'meet'</code> 保持原比例居中缩放，适合不能被压扁变形的图标。</td>
     </tr>
     <tr>
       <td><code>fill</code>、<code>stroke</code></td>
       <td><code>ColorValue</code></td>
       <td>黑色填充</td>
-      <td>填充和轮廓线。两者都不设时，形状填成黑色，与SVG路径相同；只设<code>stroke</code>时没有填充。与调色板关联的颜色跟随页面和篇的调色板。</td>
+      <td>填充色与轮廓描边色。两者皆不设时按 SVG 默认行为填为纯黑；仅设 <code>stroke</code> 时内部镂空。关联调色板的颜色会随页面及篇调色板自动切换。</td>
     </tr>
     <tr>
       <td><code>width</code>、<code>dash</code></td>
       <td><code>Dimension</code>、<code>Dimension[]</code></td>
       <td><code>0.5pt</code>，实线</td>
-      <td>轮廓线的粗细和虚线样式。它们是页面上的长度，不随方框伸缩，所以拉伸后的形状线条粗细仍然均匀。</td>
+      <td>轮廓线宽与虚线样式。两者均以页面真实长度计量，不随方框缩放而变形，确保拉伸图形后线宽依然均匀锐利。</td>
     </tr>
     <tr>
       <td><code>placement</code></td>
       <td><code>ElementPlacement</code></td>
       <td>—</td>
-      <td>定位和尺寸与方框元素相同（见<a href="#元素定位">元素定位</a>）：没写或设为<code>'fill'</code>的一边延伸到容器边缘。</td>
+      <td>定位与尺寸规则同方框元素（见<a href="#元素定位">元素定位</a>）：省略或设为 <code>'fill'</code> 的边会延伸至容器边缘。</td>
     </tr>
     <tr>
       <td><code>parity</code>、<code>pages</code>、<code>pin</code>、<code>reserve</code></td>
       <td>同方框元素</td>
       <td><code>'all'</code>、<code>false</code>、<code>true</code></td>
-      <td>它出现在哪些页上，是否留在模板画出其框的地方（模板页的装饰），以及是否计入标题预留的高度。</td>
+      <td>页面筛选条件、模板框固定（用于模板页装饰），以及是否计入标题的预留高度。</td>
     </tr>
   </tbody>
 </table>
 
-路径在画布、PDF、HTML阅读器和固定版式EPUB中都画成矢量形状，在带标签的PDF中是版面工件，在流式EPUB中与其他版面附属物一起略去。点击时，响应的是它着墨的部分，而不是它的空方框。元素没有的键报告为`unknownConfigKey`。这一版本中路径不能旋转。
+路径在画布、PDF、HTML 阅读器与固定版式 EPUB 中均作为真矢量图形输出；在带标签 PDF 中标为版面工件（artifact），在流式 EPUB 中与其他版面装饰一并略去。交互点击检测仅响应实际着墨的图形区域，而非空白外框。遇到未定义的属性键时报告 `unknownConfigKey`。当前版本暂不支持路径旋转。
 
 ### 元素定位
 
-`ElementPlacement`是统一的定位模型，任何设计槽位（页眉、页脚或标题级的高级设计槽位）中的每种元素类型（文本、线条、方框、图像、路径）都使用它。定位由三部分组成：
+`ElementPlacement` 是 Postext 统一的布局定位模型，所有设计槽位（页眉、页脚、标题高级设计、篇名页、框的设计与模板页装饰）中的五类元素（文本、线条、方框、图像、路径）均遵循同一套定位逻辑。它由三个直观的部分组成：
 
 ```ts
 interface ElementPlacement {
@@ -812,53 +822,53 @@ interface ElementPlacement {
 }
 ```
 
-`AnchorEdge`接受：
+`AnchorEdge` 支持两组锚点边：
 
-- **容器边**（`anchor.to`为`'container'`、`'page'`、`'bleed'`或`'outer'`时）：`top`、`top-left`、`top-right`、`bottom`、`bottom-left`、`bottom-right`、`left`、`right`，以及框的中心`center`。
-- **相对元素的边**（`anchor.to === '#someId'`时）：`right-of`、`left-of`、`below`、`above`、`align-top`、`align-bottom`、`align-left`、`align-right`。
+- **容器边**（当 `anchor.to` 为 `'container'`、`'page'`、`'bleed'` 或 `'outer'` 时）：`top`、`top-left`、`top-right`、`bottom`、`bottom-left`、`bottom-right`、`left`、`right`，以及正中心 `center`。
+- **相对元素边**（当 `anchor.to` 为 `'#someId'` 时）：`right-of`、`left-of`、`below`、`above`、`align-top`、`align-bottom`、`align-left`、`align-right`。
 
-每种相对元素的边都把本元素的一个角放在所锚定元素的一个角上，再由`offset`从那里移动：
+每条相对元素边都会在应用 `offset` 之前，将当前元素的某个角精准贴靠到目标元素的对应角上：
 
-- `right-of`：本元素左上角放在目标右上角（在目标旁边，顶部齐平）；`left-of`：本元素右上角放在目标左上角；
-- `below`：本元素左上角放在目标左下角（在目标下方，左边齐平）；`above`：本元素左下角放在目标左上角；
-- `align-top`和`align-left`：本元素左上角放在目标左上角。这两个名字给出相同的定位：顶边和左边都对齐；
-- `align-bottom`：本元素左下角放在目标左下角；
-- `align-right`：本元素右上角放在目标右上角。
+- `right-of` / `left-of`：顶边齐平并排（`right-of` 将本元素左上角贴靠目标右上角；`left-of` 将本元素右上角贴靠目标左上角）；
+- `below` / `above`：左边齐平上下叠放（`below` 将本元素左上角贴靠目标左下角；`above` 将本元素左下角贴靠目标左上角）；
+- `align-top` 与 `align-left`：两者均将本元素左上角重合到目标左上角（顶边与左边同时对齐）；
+- `align-bottom`：将本元素左下角重合到目标左下角；
+- `align-right`：将本元素右上角重合到目标右上角。
 
-相对元素的边与`'container'`、`'page'`或`'bleed'`一起使用，或容器边与`'#id'`一起使用时，都按左上角处理。
+若将相对元素边误用于 `'container'`、`'page'` 或 `'bleed'`，或将容器边用于 `'#id'`，都会回退按左上角处理。
 
-**边上的一点。** 锚定到`'#id'`（另一个元素，在模板页上也可以是框或组）时，`at`在边所指的那条边上选一个点：`'start'`、`'center'`、`'end'`，或者从这条边的起点量起的比例，`0`到`1`。沿着这条边，元素以这个点为中心；在与边垂直的方向上，边保持原来的位置，所以`below`配`at: 'center'`会在框的正中下方挂一个刻度，`right-of`配`at: 0.5`会在框侧边的一半高度处放一个标记。横边（`top`、`bottom`、`below`、`above`、`align-top`、`align-bottom`，以及按所在边处理的各个角）从页面上各行起始的地方开始：在从右到左的页面上是右端。竖边（`left`、`right`、`right-of`、`left-of`、`align-left`、`align-right`、`start`、`end`）从顶端开始。0到1以外的数取较近的一端；这三个词以外的词报告为`unknownConfigValue`并被忽略，写在`'container'`、`'page'`、`'bleed'`、`'outer'`上和`center`边上的`at`也一样。自postext 1.48起；不写`at`时，边保持自己的点，与以前相同。
+**沿边定位**（`at`）：自 postext 1.48 起，锚定到 `'#id'`（另一个元素，或模板页上的框/组）时可通过 `at` 沿目标边指定具体落点：`'start'`、`'center'`、`'end'`，或从该边起点算起的 `0` 到 `1` 比例值。元素会沿该边以此点居中，同时在垂直于该边的方向上保持原有贴边——例如 `below` 配合 `at: 'center'` 可在卡片正下方居中挂一根刻度线，`right-of` 配合 `at: 0.5` 可在右侧半高处放置标记。横边（`top`、`bottom`、`below`、`above`、`align-top`、`align-bottom` 及按所在边解读的角）以页面行起始侧为起点（RTL 页面为右端）；竖边（`left`、`right`、`right-of`、`left-of`、`align-left`、`align-right`、`start`、`end`）以顶端为起点。超出 `0`–`1` 范围的数字会收敛至最近端点；传入未识别关键词，或将 `at` 用于 `'container'`、`'page'`、`'bleed'`、`'outer'` 及 `center` 边时，会报告 `unknownConfigValue` 并被忽略。省略 `at` 时保持原有的角对齐行为。
 
 ```json
 { "kind": "rule", "id": "tick", "direction": "vertical", "placement": { "anchor": { "to": "#card", "edge": "below", "at": "center" }, "size": { "height": { "value": 4, "unit": "mm" } } } }
 ```
 
-**起始边与结束边。** `top-start`、`start`、`bottom-start`、`top-end`、`end`和`bottom-end`（配合`'container'`、`'page'`、`'bleed'`或`'outer'`），以及`align-start`和`align-end`（配合`'#id'`），指页面上各行起始的那一侧，而不是固定的某一侧。在从左到右的页面上，`top-start`就是`top-left`；在从右到左的页面上，以及行从右侧依次排开的竖排页面上，它是`top-right`。用这些边时，偏移的`x`从起始侧量向结束侧，所以在从右到左的页面上，正的`x`把元素往左移：元素正好是从左到右版本的镜像。模板的装饰和书眉排在纸面上，因此写成`top-start`的引题，在阿拉伯文版和西班牙文版里都会落在标题框上方。框则排在页面的文字流里，这个文字流已经镜像或转过方向，所以框的`start`始终是它的左侧，等同于`left`。标题的设计也排在文字流里，那里的`start`同样是`left`。在沙盒中，槽位编辑器的**对齐**列表有**起始**和**末尾**，各个边的列表也有起始侧和结束侧。自postext 1.39起；1.38及以前，这些词都按`top-left`处理。
+**逻辑起始边与结束边**：自 postext 1.39 起，`top-start`、`start`、`bottom-start`、`top-end`、`end`、`bottom-end`（用于容器锚点）以及 `align-start`、`align-end`（用于 `'#id'` 锚点）会依据阅读流向自动指向起始侧与结束侧，而非物理左右的死位置。在从左到右的页面上，`top-start` 等同 `top-left`；在从右到左或行自右向左推进的竖排页面上，它则等同 `top-right`。使用逻辑边时，`offset.x` 也会沿起始侧向结束侧推进——即 RTL 页面上的正 `x` 会向左移动，使整套设计自然镜像。由于模板页装饰和书眉按纸面固定，写成 `top-start` 的引题在西班牙文版和阿拉伯文版中都会稳稳落在标题框上方；而模板页的框与标题设计本身处于已经镜像的文字流中，因此那里的 `start` 始终等同于 `left`。在沙盒槽位编辑器的**对齐**下拉列表和边缘选择器中，均可直接选用**起始**与**末尾**。（postext 1.38 及更早版本将这些关键词一律按 `top-left` 处理。）
 
-`anchor.to: 'page'`把元素锚定到**裁切框**（裁切后的实际页面），`'bleed'`则锚定到四边各扩出`cutLines.bleed`的裁切框（关闭裁切线时与裁切框相同）。这两个框也成为`size: 'fill'`和自动宽度限制的参照，所以色带可以不受页边距影响，从一边延伸到另一边：
+**裁切框与出血框**：`anchor.to: 'page'` 将元素锚定到裁切后的物理**裁切框**，而 `'bleed'` 则锚定到四边外扩 `cutLines.bleed` 后的出血框（关闭裁切线时两者相同）。这两个框同时作为 `size: 'fill'` 与自动宽度限制的参照范围，使全出血色带可以无视页边距横贯整张页面：
 
 ```json
 { "kind": "box", "id": "band", "placement": { "anchor": { "to": "bleed", "edge": "top-left" }, "size": { "width": "fill", "height": { "value": 6, "unit": "cm" } } }, "style": { "backgroundColor": { "hex": "#1d3557", "model": "hex" } } }
 ```
 
-尺寸也可以一直延伸到另一个方框的某条边：`{ to, edge }`。`to`像锚点那样指明方框（`'container'`、`'page'`、`'bleed'`、`'outer'`，或另一个元素的`'#id'`；在模板页的装饰中，还可以是框或组），`edge`指明哪条边：高度用`'top'`或`'bottom'`，宽度用`'left'`或`'right'`，两个方向都可以用`'center'`表示它的中线（自postext 1.48起）：例如从一个框的左边到旁边那个框中线的色带，或者从一张卡片下方一直到下一行中线的竖线。长度从元素的锚点量到那条边，方向就是元素伸展的方向；边在锚点背后时为0，边不在这个尺寸的轴上或方框不存在时，按`'fill'`处理。这样，从一条色带底边一直铺到出血位的底色就留在模板里，色带移动时也会跟着走。自postext 1.38起：
+**延伸至目标边**（`{ to, edge }`）：自 postext 1.38 起，任意 `size` 尺寸均可动态延伸至另一个框或元素的指定边缘：`to` 填写参照对象（`'container'`、`'page'`、`'bleed'`、`'outer'` 或 `'#id'`，模板页装饰中还支持框或组），`edge` 指定高度参照 `'top'` / `'bottom'`、宽度参照 `'left'` / `'right'`，或自 postext 1.48 起在任一轴向使用 `'center'` 中线。借助这一特性，你可以拉出一条从某个框左边通向相邻框中线的横幅、一条向下延伸至下一行中线的竖线，或者一块从色带底边一直铺到底部出血线的底色——即便色带位置变动，底色也会自动跟随伸缩。长度从当前元素锚点沿其生长方向量至目标边（若目标边位于锚点反方向则长度为 `0`；若边不在同一轴向或目标不存在，则退回 `'fill'`）：
 
 ```json
 { "kind": "box", "id": "ground", "placement": { "anchor": { "to": "#band", "edge": "below" }, "size": { "width": "fill", "height": { "to": "bleed", "edge": "bottom" } } }, "style": { "backgroundColor": { "hex": "#f6efe0", "model": "hex" } } }
 ```
 
-`minHeight`(自 postext 1.64 起)是固定高度或延伸到某条边的高度的下限:元素不会比它更矮,所延伸到的边下移时随之变高。延伸到导语下方几毫米处(导语下方挂一个空盒 `leadPad`)的章首色带,在标题较短时保持设计的高度,标题占更多行时随之变高;挂在色带下方的元素跟着它移动。对 `'auto'` 和 `'fill'` 高度不起作用。
+**最小高度下限**（`minHeight`）：自 postext 1.64 起，`size.minHeight` 可为固定高度或延伸至某条边的高度设定兜底值——元素绝不会矮于该值，当所延伸的目标边下移时仍会顺势拉高。例如，将章首色带下沿延伸到导语下方几毫米处的空占位盒 `#leadPad`，短标题时色带稳守设计的经典高度，多行长标题时则随 `#leadPad` 同步撑开，挂在色带下方的元素也会随之优雅下移。该属性对 `'auto'` 与 `'fill'` 高度无效。
 
 ```json
 { "kind": "box", "id": "band", "placement": { "anchor": { "to": "bleed", "edge": "top-left" }, "size": { "width": "fill", "height": { "to": "#leadPad", "edge": "bottom" }, "minHeight": { "value": 101, "unit": "mm" } } }, "style": { "backgroundColor": { "hex": "#2b4acb", "model": "hex" } } }
 ```
 
-开启裁切线时，元素画出出血框之外的部分都会被裁掉（见[裁切线](/zh/docs/configuration-page-layout#裁切线)）。
+开启裁切线时，元素绘制超出出血边界的部分会被自动裁除（见[裁切线](/zh/docs/configuration-page-layout#裁切线)）。
 
-`anchor.to: 'outer'`（页眉和页脚槽位）把元素锚定到页面的**外侧页边距**：横向从版心边缘到远离书脊一侧的裁切边，纵向从版心顶端到底端。在左翻书中，它位于奇数页的右侧和偶数页的左侧，右翻书则相反（`page.binding`），所以一个元素就能同时用于跨页的左右两页：例如沿切口竖排的书眉（见[竖排文本元素](#竖排文本元素)）。在其他槽位中，它按`'container'`处理。文本元素的`offset`可以用`em`表示，即它自身`fontSize`的em：版心顶端往下四个字就是`{ "y": { "value": 4, "unit": "em" } }`。
+**外侧页边距**（`'outer'`）：在页眉与页脚槽位中，`anchor.to: 'outer'` 指向每页的**外侧切口页边距**——横向自版心外沿延伸至切口裁切边，纵向自版心顶边延伸至版心底边。在左翻书中它对应奇数页右侧与偶数页左侧，在右翻书中则刚好相反（由 `page.binding` 决定），因此只需写一个元素即可自动适配对开左右两页，非常适合沿切口排布的竖排书眉（见[竖排文本元素](#竖排文本元素)）。在其他槽位中，它按 `'container'` 处理。此处的文本 `offset` 支持以自身 `fontSize` 为基准的 `em` 单位——例如从版心顶端下移四个字写作 `{ "y": { "value": 4, "unit": "em" } }`。
 
-在标题的高级设计槽位中，锚定到页面和出血区的元素不会增加为标题预留的高度，除非它们延伸到标题顶边以下（横跨页面顶部的色带衬在章首页后面；延伸到标题以下的色带会把正文往下推）。用`advancedDesign.minHeight`可以无论如何都预留一个固定的章首页高度，对不应推动文本的元素则设`reserve: false`。完整规则见[保留高度](/zh/docs/configuration-headings#保留高度)。
+**与标题预留高度的交互**：在标题的高级设计槽位中，锚定到 `'page'` 或 `'bleed'` 的元素只有延伸到标题顶边之下时，才会增加标题在文字流中预留的高度（因此页面顶部的横幅只会衬在章首页背后，而向下超过标题底边的色带会把正文往下推）。如需固定章首页的最小高度，可设置 `advancedDesign.minHeight`；对于不应推动正文的装饰，只需设置 `reserve: false`。完整规则见[保留高度](/zh/docs/configuration-headings#保留高度)。
 
-每个元素都有一个稳定的`id`（由沙盒自动分配；你也可以手动设置）。锚定到其他元素的元素构成一个小型依赖图，引擎在测量前解析它，所以一个元素可以接在另一个元素后面定位，无须手动指定坐标。
+每个元素都有一个稳定的 `id`（由沙盒自动生成或手动编写）。引擎在排版测量前会先将元素间的锚定关系解析为依赖图，让你能干净利落地串联标签、线条与背景，彻底告别硬编码坐标。
 
-旧版的`align` + `marginFromBody` + `marginFromEdge`结构在输入时解析，并在解析配置时改写为定位，所以已有的配置无须改动即可继续使用。
+旧版的 `align`、`marginFromBody` 与 `marginFromEdge` 平铺字段依然受支持，并在配置解析阶段自动规范化为 `placement` 结构，确保已有配置无需改动即可继续使用。

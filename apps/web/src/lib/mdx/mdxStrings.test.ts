@@ -4,7 +4,9 @@ import { compileDocsMdx } from "@/lib/mdx/mdx";
 import { literalStringExpressions } from "./mdxStrings";
 
 async function html(source: string) {
-  const { content } = await compileDocsMdx(literalStringExpressions(source), {});
+  const { content } = await compileDocsMdx(literalStringExpressions(source), {
+    Illustration: () => null,
+  });
   return renderToStaticMarkup(content);
 }
 

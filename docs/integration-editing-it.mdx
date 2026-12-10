@@ -3,18 +3,18 @@
 export const metadata = {
   title: 'Integrazione: modifica sulla pagina',
   sidebarTitle: 'Modifica sulla pagina',
-  description: 'Scrivere sulla pagina impaginata con postext-viewer: l’impaginazione per la modifica (PostextContent.editing) e gli spazi che conserva, il cursore e i suoi tasti, dove sta il cursore, la superficie di input e l’evento edit, le composizioni, gli appunti, setPendingSelection, applyEdit con i suoi escape, i chip e le banche di parole, un modello proprio dell’applicazione ospite, e che cosa fa ogni browser',
+  description: 'Come abilitare la scrittura diretta sulla pagina impaginata con postext-viewer: modalità editing su PostextContent, gestione degli spazi e dei ritorni a capo, posizionamento del cursore, superficie di input, eventi edit, composizioni IME, appunti, selezione in attesa, applyEdit con escape automatici, chip e banche di parole, integrazione con modelli personalizzati e compatibilità tra browser',
   lang: 'it',
   lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
-  plainSummary: "Questa pagina è per gli sviluppatori. Spiega come le persone possono scrivere direttamente sulle pagine di un libro mostrato dentro un altro programma, come farebbero in un programma di videoscrittura. Fanno clic su una pagina, una linea che lampeggia mostra dove si trovano e ciò che digitano compare lì. Il visualizzatore dice al programma che cosa ha fatto la persona, e il programma cambia la propria copia del testo. La pagina dice anche come si trattano gli spazi, gli accenti e gli appunti, e che cosa fa di diverso ogni browser.",
+  plainSummary: "Questa guida è rivolta a chi sviluppa e vuole permettere di scrivere direttamente sulle pagine di un libro mostrato dentro un’applicazione web, proprio come in un elaboratore di testi. Chi scrive fa clic sulla pagina, vede il cursore lampeggiare nel punto esatto e digita lì. Il visualizzatore cattura le battute e segnala alla tua applicazione la modifica richiesta sul Markdown, lasciando poi che sia l’app ad aggiornare il testo e a restituire la nuova impaginazione. Trovi spiegati in dettaglio la gestione di spazi, accenti, composizioni IME e appunti, oltre alle differenze di comportamento tra i principali browser.",
 };
 
 # Modifica sulla pagina
 
-**Una persona fa clic su una pagina del libro e scrive lì. Il visualizzatore riceve i tasti e dice che cosa si voleva fare, come modifica del Markdown; l’applicazione ospite cambia il suo testo e dà al visualizzatore l’impaginazione successiva.**
+**Chi scrive fa clic su una pagina del libro e inizia a digitare direttamente lì. Il visualizzatore intercetta i tasti premuti e segnala l’intenzione di modifica come intervento sul Markdown; l’applicazione ospite aggiorna il proprio testo e consegna al visualizzatore l’impaginazione successiva.**
 
 ```sh
 npm install postext postext-viewer
@@ -25,7 +25,7 @@ import { buildDocument } from 'postext';
 import { createViewer } from 'postext-viewer';
 import { applyEdit } from 'postext-viewer/markdown';
 
-let markdown = chapter; // il testo proprio dell’applicazione ospite
+let markdown = chapter; // il sorgente gestito dall’applicazione ospite
 const layOut = (md) => buildDocument({ markdown: md, editing: true }, config);
 
 const viewer = createViewer(document.getElementById('pages'), {
@@ -36,114 +36,75 @@ const viewer = createViewer(document.getElementById('pages'), {
 
 viewer.on('edit', (e) => {
   const done = applyEdit(markdown, e);
-  if (!done) return; // niente da cambiare, o un annullamento a cui l’applicazione ospite risponde da sé
+  if (!done) return; // nessuna variazione, oppure annullamento gestito in autonomia dall’app
   markdown = done.markdown;
   viewer.setDocument(layOut(markdown), { markdown, caret: done.selection, reveal: 'caret' });
 });
 ```
 
-Quel ciclo è tutto il meccanismo: il visualizzatore riporta una modifica
-come intervallo del Markdown, `applyEdit` la scrive nel testo, e
-l’impaginazione successiva torna al visualizzatore con il cursore dove la
-modifica l’ha lasciato. Il visualizzatore non cambia mai il testo da sé.
+Tutto il meccanismo ruota attorno a questo ciclo essenziale: il visualizzatore notifica ogni modifica come intervallo del Markdown, `applyEdit` la trascrive nel sorgente e la nuova impaginazione torna al visualizzatore riposizionando il cursore nel punto esatto in cui l’operazione si è conclusa. Il visualizzatore non altera mai il testo in autonomia.
 
-Un’applicazione ospite che tiene il suo documento come Markdown e vuole che
-il ciclo sia fatto per lei, con un worker di impaginazione, una cronologia
-di annullamento e i tasti impaginati in anticipo, prende [l’editor di
-pagina](/it/docs/integration-page-editor). Questa pagina descrive i pezzi
-che stanno sotto.
+Se la tua applicazione conserva il documento in Markdown e preferisce avere questo ciclo già pronto — completo di worker per l’impaginazione, cronologia di annullamento e calcolo anticipato dei tasti — può affidarsi direttamente a [L’editor di pagina](/it/docs/integration-page-editor). Questa pagina illustra invece i mattoni su cui quel meccanismo si regge.
 
 ## Tre vie d’ingresso
 
-Un’applicazione ospite prende quanto il suo modello le consente.
+Ogni applicazione ospite può integrarsi al livello più adatto alla propria architettura.
 
 <table>
   <thead>
     <tr>
-      <th>L’applicazione ospite tiene</th>
-      <th>Usa</th>
-      <th>Scrive da sé</th>
+      <th>Cosa gestisce l’applicazione ospite</th>
+      <th>Strumento consigliato</th>
+      <th>Cosa scrive in autonomia</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Markdown, e vuole un editor</td>
+      <td>Un documento Markdown, e vuole un editor pronto all’uso</td>
       <td><a href="/it/docs/integration-page-editor"><code>createPageEditor</code></a> o <code>&lt;PageEditor&gt;</code></td>
-      <td>Il salvataggio, e ciò che mostra attorno alle pagine</td>
+      <td>Il salvataggio e l’interfaccia attorno alle pagine</td>
     </tr>
     <tr>
-      <td>Markdown, con un ciclo proprio (il suo worker, la sua cronologia)</td>
-      <td>Il visualizzatore con <code>editable</code>, e <a href="#le-modifiche-nel-markdown-applyedit"><code>applyEdit</code></a></td>
-      <td>L’impaginazione dopo ogni modifica e la cronologia di annullamento (per questa c’è <a href="/it/docs/integration-page-editor#cronologia"><code>createHistory</code></a>)</td>
+      <td>Un documento Markdown, ma con un proprio ciclo (proprio worker o propria cronologia)</td>
+      <td>Il visualizzatore con <code>editable</code> e <a href="#le-modifiche-nel-markdown-applyedit"><code>applyEdit</code></a></td>
+      <td>L’impaginazione dopo ogni modifica e la cronologia di annullamento (per quest’ultima esiste <a href="/it/docs/integration-page-editor#cronologia"><code>createHistory</code></a>)</td>
     </tr>
     <tr>
-      <td>Un albero, righe di un database, un documento condiviso</td>
+      <td>Un albero di nodi, righe di un database o un documento collaborativo</td>
       <td>Il visualizzatore con <code>editable</code> e i suoi <a href="#la-superficie-di-input-e-levento-edit">eventi <code>edit</code></a></td>
-      <td>Ogni modifica come operazione sul suo modello, e il Markdown a partire dal modello</td>
+      <td>La traduzione di ogni evento in operazioni sul proprio modello e la serializzazione in Markdown</td>
     </tr>
   </tbody>
 </table>
 
-Le tre usano la stessa impaginazione del testo, descritta qui di seguito.
+Tutte e tre le soluzioni si appoggiano alla medesima impaginazione dedicata alla scrittura, descritta qui di seguito.
 
 ## Ciò che si digita ha un posto: l’impaginazione per la modifica
 
-L’impaginazione di un libro scarta ciò che la stampa non mostra: lo spazio
-alla fine di un paragrafo, il secondo di due spazi, un paragrafo vuoto. Chi
-li digita si aspetta che il cursore si muova. Un documento impaginato per la
-modifica li conserva:
+In un’impaginazione destinata alla stampa, il motore elimina tutto ciò che sulla carta non lascia traccia: uno spazio in fondo a un paragrafo, il secondo di due spazi consecutivi, un paragrafo vuoto. Chi sta scrivendo, però, si aspetta che premere la barra spaziatrice o Invio faccia avanzare il cursore. Per questo esiste una modalità di composizione pensata apposta per la scrittura:
 
 ```js
 const doc = buildDocument({ markdown, editing: true }, config);
-// oppure, in un worker
+// oppure, dentro un worker
 const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
 ```
 
-`editing` è un campo del contenuto (`PostextContent.editing`), accanto a
-`markdown`. Il documento costruito dice che era attivo
-(`doc.editing === true`). Il worker tiene le due impaginazioni di un testo
-sotto due chiavi, quindi un’applicazione ospite non aggiunge l’opzione alla
-propria `cacheKey`, e l’opzione può cambiare tra due build con la stessa
-`tapesKey`.
+`editing` è una proprietà del contenuto (`PostextContent.editing`), affiancata a `markdown`. Il documento restituito conserva traccia che la modalità era attiva (`doc.editing === true`). Il worker memorizza le due versioni di uno stesso testo sotto chiavi distinte, quindi non occorre includere questa opzione nella propria `cacheKey`, ed è possibile alternarla liberamente tra due build che condividono la stessa `tapesKey`.
 
 Con `editing: true`:
 
-- Ogni spazio di un paragrafo, di un titolo, di una voce di elenco e di una
-  citazione conserva il suo offset e la sua larghezza. Una serie di spazi
-  dentro una riga occupa il posto di ciascuno spazio.
-- Gli spazi dopo l’ultimo carattere di una riga (alla fine del paragrafo,
-  prima di un’interruzione forzata, dove il testo va a capo) sporgono oltre
-  la giustezza. La riga viene spezzata e giustificata come se non ci
-  fossero, così uno spazio digitato alla fine di un paragrafo non sposta
-  nessuna delle sue righe. `VDTLine.hangingSpaces` dice quanti sporgono e di
-  quanto.
-- Il blocco di attributi di un titolo (`# Title {lead="…"}`) prende come
-  separatore l’unico spazio subito prima della sua `{`. Gli spazi prima di
-  quello sono stati digitati alla fine del titolo e appartengono al titolo,
-  quindi sporgono come in un titolo senza attributi. La stampa li elimina.
-- Uno spazio digitato alla fine di una nota a piè di pagina, di un verso
-  (`:::verse`), della consegna o di un’opzione di un esercizio, di una coppia
-  da collegare o dell’ultima parola di una banca di parole sporge anch’esso,
-  e il cursore si ferma dopo di esso. Una banca dispone le sue parole in un
-  ordine tutto suo, quindi i suoi spazi sporgono alla fine della sua riga. La
-  stampa li elimina.
-- Un paragrafo vuoto è una riga su cui il cursore può stare, e lo sono anche
-  la riga dopo un’interruzione forzata alla fine di un paragrafo e una riga
-  vuota di una poesia. Una parte vuota di un esercizio (un paragrafo della
-  sua consegna, un’opzione, una coppia, una parola della sua banca) ha
-  anch’essa un posto e un cursore.
-- `caretRect`, `caretAt`, `rangeRects` e `blockAt` rispondono per tutti
-  questi casi.
+- Ogni spazio all’interno di un paragrafo, un titolo, una voce di elenco o una citazione conserva il proprio offset e la propria larghezza. Una sequenza di più spazi consecutivi occupa il posto reale di ciascuno spazio.
+- Gli spazi dopo l’ultimo carattere di una riga — in coda a un paragrafo, prima di un’interruzione forzata o nel punto di a capo — sporgono oltre la giustezza. La riga viene spezzata e giustificata come se non ci fossero, così premere spazio in fondo a un paragrafo non fa saltare nessuna delle righe già composte (`VDTLine.hangingSpaces` indica quanti spazi sporgono e di quanto).
+- Il blocco di attributi di un titolo (`# Title {lead="…"}`) usa come separatore soltanto l’unico spazio che precede immediatamente `{`. Tutti gli spazi precedenti appartengono al titolo digitato e sporgono come in qualsiasi titolo privo di attributi, mentre in stampa vengono scartati.
+- Anche uno spazio digitato alla fine di una nota a piè di pagina, di un verso (`:::verse`), della consegna o di un’opzione di un esercizio, di una coppia da collegare o dell’ultima parola di una banca di parole sporge allo stesso modo, offrendo al cursore una fermata dopo di sé. Poiché la banca dispone le proprie parole in un ordine autonomo, i suoi spazi sporgono al termine della sua riga; la stampa li elimina comunque tutti.
+- Un paragrafo vuoto genera una riga su cui il cursore può posarsi, esattamente come la riga che segue un’interruzione forzata a fine paragrafo o una riga vuota dentro una poesia. Lo stesso vale per qualsiasi parte vuota di un esercizio (un paragrafo della consegna, un’opzione, una coppia, una voce della banca).
+- `caretRect`, `caretAt`, `rangeRects` e `blockAt` restituiscono coordinate coerenti in tutti questi scenari.
 
-Nient’altro si sposta. Un testo senza quegli spazi e quei paragrafi vuoti si
-impagina esattamente come si stampa, e l’uscita per la stampa, il PDF e
-l’EPUB si costruisce senza l’opzione.
+Nulla cambia altrove. Un sorgente privo di questi spazi extra e paragrafi vuoti produce la stessa identica gabbia della stampa; per l’output definitivo su carta, PDF o EPUB si costruisce poi il documento senza questa opzione.
 
 ### Paragrafi vuoti
 
-I paragrafi sono uniti da una riga vuota (due ritorni a capo), e ciò che sta
-tra due giunture può essere vuoto. Invio alla fine di un paragrafo scrive due
-ritorni a capo, e l’offset tra le due giunture è quello del paragrafo vuoto.
+Nel Markdown i paragrafi sono separati da una riga bianca (due ritorni a capo), quindi tutto ciò che sta fra due giunture può anche essere vuoto. Premere Invio alla fine di un paragrafo inserisce due ritorni a capo, e l’offset compreso tra le due giunture corrisponde al nuovo paragrafo vuoto.
 
 <table>
   <thead>
@@ -176,61 +137,24 @@ ritorni a capo, e l’offset tra le due giunture è quello del paragrafo vuoto.
   </tbody>
 </table>
 
-Una voce di elenco senza testo (`- ` e nient’altro dopo) viene impaginata con
-il suo marcatore e una riga vuota. Le righe vuote tra le voci restano
-separatori di voci: un elenco non contiene paragrafi vuoti. Una riga di
-citazione senza testo (`>`) è una riga vuota della citazione.
+Una voce di elenco priva di contenuto (`- ` senza altro testo dopo) viene impaginata con il proprio marcatore e una riga vuota. Le righe bianche tra le voci restano semplici separatori di voci: un elenco non può contenere paragrafi vuoti al suo interno. Una riga di citazione senza testo (`>`) genera invece una riga vuota dentro la citazione.
 
 ### Parti vuote di un esercizio
 
-Invio dentro un esercizio lascia una parte vuota dove si digitano le parole
-seguenti. Con `editing: true` ognuna è impaginata al suo posto, e il suo
-offset (dove vanno le sue parole) ha un cursore suo, su una riga o un chip
-successivo alla fine della parte che la precede:
+Premere Invio dentro un esercizio apre uno spazio vuoto pronto ad accogliere le parole successive. Con `editing: true`, ciascuna di queste parti vuote viene collocata al proprio posto e l’offset in cui andrà il testo ottiene un cursore dedicato, su una riga o un chip subito dopo l’elemento precedente:
 
-- **Un paragrafo della consegna.** Un paragrafo vuoto dopo la consegna (2N + 1
-  righe vuote, come nel testo corrente) è una riga della consegna, nello stile
-  di paragrafo della consegna.
-- **Un’opzione** senza testo (`- [ ] `) conserva la sua riga, e il suo cursore
-  sta dove comincia il suo testo, dopo la casella e la lettera. Lo stesso vale
-  per un’affermazione vuota di un esercizio vero o falso e per un elemento
-  vuoto da ordinare.
-- **Una coppia da collegare.** Un elemento ancora senza freccia, vuoto (`- `)
-  o con parole (`- PDF`), è una coppia che si sta scrivendo, e le sue parole
-  sono il suo lato sinistro. È impaginato su una riga tutta sua dopo tutte le
-  righe delle coppie, disegnate o in righe, e il suo cursore sta dove
-  cominciano le sue parole. La colonna di destra è mescolata, così il lato
-  destro della coppia precedente può stare su qualsiasi riga: la nuova riga
-  sta sotto tutte, e la colonna conserva il suo ordine finché non si digita la
-  freccia. Un lato senza parole (`- -> `, `- PDF ->`, `- -> The printer`)
-  conserva il suo posto nella colonna, con il cursore dove cominciano le sue
-  parole. Una coppia il cui lato sinistro è vuoto conserva anche la sua riga,
-  che la stampa non dà a nessuna: lì il lato destro è un distrattore.
-- **Una parola della banca** senza nulla di scritto
-  (`::bank[margin |  | column]`, `::bank[margin | column | ]`) è un chip vuoto
-  dopo la parola scritta prima di essa, o il primo chip quando prima non è
-  scritta nessuna parola, con il cursore dentro. Il suo offset sta dopo lo
-  spazio che segue la barra precedente, o subito dopo quella barra quando non
-  la segue nessuno spazio.
+- **Un paragrafo della consegna:** un paragrafo vuoto dopo la consegna (2N + 1 righe vuote, come nel testo ordinario) diventa una riga della consegna, con lo stile tipografico proprio della consegna.
+- **Un’opzione** ancora senza testo (`- [ ] `) conserva la propria riga, con il cursore posizionato dove inizierà il testo, subito dopo la casella e la lettera. Lo stesso vale per un’affermazione vuota in un esercizio vero/falso o per un elemento vuoto da riordinare.
+- **Una coppia da collegare:** un elemento non ancora completato dalla freccia — vuoto (`- `) o con del testo (`- PDF`) — rappresenta una coppia in costruzione il cui testo costituisce il lato sinistro. Viene impaginato su una riga dedicata in coda a tutte le altre coppie (sia nei riquadri disegnati sia nelle righe di testo), con il cursore all’inizio delle sue parole. Poiché la colonna di destra è mescolata e il lato destro della coppia precedente può trovarsi a qualsiasi altezza, la nuova riga compare sotto tutte le altre lasciando intatto l’ordine della colonna finché non viene digitata la freccia. Anche un lato privo di parole (`- -> `, `- PDF ->`, `- -> The printer`) mantiene il proprio posto in colonna con il cursore sul punto di inserimento; inoltre, una coppia con il lato sinistro vuoto conserva comunque la propria riga, che la stampa lascia senza corrispondenza trasformando il lato destro in un distrattore.
+- **Una parola della banca** ancora vuota (`::bank[margin |  | column]`, `::bank[margin | column | ]`) diventa un chip vuoto collocato dopo la parola precedente, oppure come primo chip se non ve ne sono altri prima, con il cursore al suo interno. Il relativo offset cade dopo lo spazio che segue la barra precedente, oppure subito a ridosso della barra se non c’è alcuno spazio.
 
-La stampa resta com’era e non dà posto a nessuna di esse: una parola vuota di
-una banca e un elemento senza testo tra le coppie vengono tralasciati. Un
-tasto che ne scrive o ne toglie una viene impaginato con una build del
-capitolo intero, come ogni tasto in un esercizio.
+La stampa rimane invariata e non riserva spazio a nessuna di queste parti vuote: una parola mancante nella banca o una voce vuota tra le coppie vengono semplicemente ignorate. Qualsiasi battuta che aggiunge o rimuove una parte vuota in un esercizio richiede la ricomposizione dell’intero capitolo, esattamente come ogni altra modifica dentro un esercizio.
 
 ### Spazi dove comincia un blocco
 
-Anche gli spazi con cui comincia un paragrafo, un titolo, una voce di elenco
-o una citazione si conservano, con una fermata del cursore per ogni
-carattere del Markdown. Uno spazio digitato dove comincia un paragrafo, o in
-un paragrafo vuoto, sposta il testo e il cursore di uno spazio. Gli spazi
-sono composti come una serie a sé, ciascuno largo quanto uno spazio del
-carattere del blocco, così il cursore dopo l’ultimo sta prima della prima
-lettera. In un paragrafo da destra a sinistra la serie sta a destra.
+Anche gli spazi iniziali di un paragrafo, di un titolo, di una voce di elenco o di una citazione vengono preservati, offrendo una fermata del cursore per ogni carattere del Markdown. Uno spazio digitato all’inizio di un paragrafo, o dentro un paragrafo vuoto, fa avanzare testo e cursore della misura di uno spazio. Gli spazi iniziali sono composti come una sequenza dedicata, ciascuno con la larghezza naturale dello spazio del font del blocco, così il cursore subito dopo l’ultimo spazio si trova esattamente davanti alla prima lettera. Nei paragrafi con direzione da destra a sinistra, la sequenza si posiziona sul lato destro.
 
-La stampa legge quegli spazi come rientro e li scarta. Solo lo spazio, la
-tabulazione e lo spazio ideografico (U+3000) sono rientro; ogni altro spazio
-è testo ovunque si trovi, con l’opzione e senza.
+In stampa, invece, quegli spazi vengono interpretati come rientro tipografico e scartati. Solo lo spazio ordinario, la tabulazione e lo spazio ideografico (`U+3000`) valgono come rientro; qualsiasi altro tipo di spazio è considerato testo effettivo ovunque si trovi, con o senza l’opzione `editing`.
 
 <table>
   <thead>
@@ -244,51 +168,42 @@ tabulazione e lo spazio ideografico (U+3000) sono rientro; ogni altro spazio
     <tr>
       <td>Un paragrafo scritto <code>␠two</code></td>
       <td><code>two</code></td>
-      <td><code>␠two</code>, lo spazio con il suo offset</td>
+      <td><code>␠two</code>, lo spazio con il proprio offset</td>
     </tr>
     <tr>
       <td>Un paragrafo di tre spazi tra altri due</td>
       <td>Niente</td>
-      <td>Un paragrafo di tre spazi</td>
+      <td>Un paragrafo composto da tre spazi</td>
     </tr>
     <tr>
       <td><code>#␠␠Title</code>, <code>-␠␠item</code>, <code>&gt;␠␠quoted</code></td>
       <td><code>Title</code>, <code>item</code>, <code>quoted</code></td>
-      <td><code>␠Title</code>, <code>␠item</code>, <code>␠quoted</code> (il marcatore prende uno spazio)</td>
+      <td><code>␠Title</code>, <code>␠item</code>, <code>␠quoted</code> (il marcatore assorbe il primo spazio)</td>
     </tr>
     <tr>
-      <td>Uno spazio non separabile (U+00A0), uno spazio em (U+2003), uno spazio fine (U+2009) dove un blocco comincia o finisce</td>
+      <td>Uno spazio non separabile (U+00A0), uno spazio em (U+2003) o uno spazio fine (U+2009) all’inizio o alla fine di un blocco</td>
       <td>Stampato</td>
       <td>Stampato</td>
     </tr>
     <tr>
-      <td>Uno spazio ideografico (U+3000) dove comincia un paragrafo</td>
-      <td>Scartato: lo compone il rientro di paragrafo del progetto grafico</td>
+      <td>Uno spazio ideografico (U+3000) all’inizio di un paragrafo</td>
+      <td>Scartato: lo applica il rientro di paragrafo definito dal progetto grafico</td>
       <td>Testo digitato, con la sua larghezza e la sua fermata</td>
     </tr>
   </tbody>
 </table>
 
-Così uno spazio digitato dove comincia un paragrafo si scrive come spazio
-normale, e uno spazio che lì deve essere stampato si scrive come spazio non
-separabile. Una tabulazione tra gli spazi iniziali chiude il rientro: ciò
-che sta fino all’ultima tabulazione è rientro, e gli spazi dopo di essa sono
-testo digitato. (Fino a postext 1.107 l’impaginazione per la modifica
-scartava gli spazi con cui comincia un blocco, e uno spazio non separabile a
-una delle due estremità di un blocco veniva scartato con l’opzione e senza.)
+In questo modo, uno spazio premuto dall’utente all’inizio di un paragrafo si scrive come normale carattere spazio, mentre uno spazio che deve risultare visibile anche in stampa va inserito come spazio non separabile. Se tra gli spazi iniziali compare una tabulazione, questa chiude il rientro: tutto ciò che la precede fino all’ultima tabulazione è trattato come rientro, mentre gli spazi successivi contano come testo digitato. (Fino a postext 1.107 l’impaginazione per la modifica scartava gli spazi iniziali di un blocco, e uno spazio non separabile ai bordi di un blocco veniva eliminato sia con l’opzione attiva sia senza.)
 
 ### Spazi dopo un’interruzione forzata
 
-Anche gli spazi digitati dove comincia la riga che segue un’interruzione
-forzata sono testo digitato, ciascuno con il suo offset, la sua larghezza e
-la sua fermata del cursore. La stampa li legge come parte
-dell’interruzione.
+Anche gli spazi digitati all’inizio della riga che segue un’interruzione forzata sono trattati come testo effettivo, ciascuno dotato di offset, larghezza e fermata per il cursore. La stampa li assorbe invece come parte dell’interruzione stessa.
 
 <table>
   <thead>
     <tr>
       <th>Sorgente</th>
-      <th>Letta con <code>editing</code></th>
+      <th>Lettura con <code>editing</code></th>
     </tr>
   </thead>
   <tbody>
@@ -307,55 +222,22 @@ dell’interruzione.
   </tbody>
 </table>
 
-Dopo una barra rovesciata che chiude una riga, ogni spazio con cui comincia
-la riga successiva è testo. Dopo `\\` il primo spazio chiude
-l’interruzione, come in stampa, e sono testo solo gli spazi che lo seguono.
-Così un testo senza spazi digitati dopo le sue interruzioni si impagina allo
-stesso modo con l’opzione e senza. Una riga tra due interruzioni che
-contiene solo spazi li mostra uno per uno. (Fino a postext 1.108
-l’impaginazione per la modifica scartava questi spazi.)
+Dopo una barra rovesciata isolata a fine riga, ogni spazio con cui si apre la riga successiva è testo. Dopo `\\`, invece, il primo spazio completa la sintassi dell’interruzione come in stampa, e diventano testo soltanto gli spazi successivi. Così un sorgente privo di spazi extra dopo le interruzioni si impagina in modo identico con `editing` attivo o disattivo, mentre una riga compresa fra due interruzioni che contiene solo spazi li rende visibili uno per uno. (Fino a postext 1.108 l’impaginazione per la modifica scartava questi spazi.)
 
 ### Righe che apre un’interruzione forzata
 
-Con l’opzione, ogni interruzione forzata ha la sua riga: in un paragrafo,
-una citazione, una voce di elenco, un titolo composto nel testo, un titolo
-dipinto da un design (compresa la fascia con cui si apre un capitolo) e, in
-un esercizio, la sua consegna, le sue opzioni, le sue affermazioni vero o
-falso e i due lati di una coppia da collegare. In mezzo a un testo, le
-parole dopo l’interruzione cominciano la riga seguente. Alla fine,
-l’interruzione apre una riga vuota e il cursore che la segue sta lì. Ciò che
-l’impaginazione scrive dopo il testo (le caselle di un’affermazione, le
-opzioni seguenti di una fila) passa con essa su quella riga.
+Con l’opzione `editing` attiva, ogni interruzione forzata apre una propria riga: in un paragrafo, in una citazione, in una voce di elenco, in un titolo composto nel testo, in un titolo disegnato da un progetto grafico (compresa la fascia d’apertura di capitolo) e, negli esercizi, nella consegna, nelle opzioni, nelle affermazioni vero/falso e su entrambi i lati di una coppia da collegare. Nel mezzo di un testo, le parole dopo l’interruzione iniziano sulla riga seguente; alla fine del blocco, l’interruzione apre invece una riga vuota su cui si posa il cursore successivo. Qualsiasi elemento aggiunto dal motore in coda al testo — come le caselle di un’affermazione o le opzioni affiancate di una fila — si sposta insieme a quella riga.
 
-- Un titolo composto nel testo spezza la sua riga a `\\`. In stampa lì
-  resta uno spazio.
-- Un riferimento, un richiamo di nota o una citazione che chiude il testo
-  prima di un’interruzione lascia l’interruzione dopo di sé.
-- Gli spazi digitati prima di un’interruzione sporgono oltre la riga, come
-  alla fine di un paragrafo, così la riga non va a capo su di essi. In una
-  coppia disegnata da un riquadro vanno con l’interruzione, come in un
-  titolo.
-- Un’interruzione sul bordo di un lato di una coppia, accanto alla freccia o
-  all’inizio dell’elemento, resta con il suo lato: quella che apre un lato
-  lascia una riga vuota prima delle sue parole, e quella che chiude il lato
-  sinistro una riga vuota dopo di esse, ognuna con il suo cursore.
-- Nelle coppie composte in righe di testo (`match.look: 'letters'`, su una
-  pagina orizzontale), le parole dopo un’interruzione in un lato destro
-  cominciano la riga successiva nella colonna di destra. Un’interruzione alla
-  fine del lato apre la sua riga vuota all’inizio della riga della coppia.
-- Le parole di un esercizio che le mette in un ordine suo o in una griglia
-  (pezzi mescolati, parole da cercare, le soluzioni di un cruciverba) non
-  hanno una riga per un’interruzione, né ce l’ha il verso, che compone ogni
-  riga così come è scritta.
+- Un titolo composto nel flusso del testo spezza la propria riga in corrispondenza di `\\`; in stampa, lì rimane un semplice spazio.
+- Un rinvio, un richiamo di nota o una citazione che chiudono il testo prima di un’interruzione mantengono l’interruzione dopo di sé.
+- Gli spazi digitati immediatamente prima di un’interruzione sporgono oltre il margine della riga, esattamente come accade a fine paragrafo, evitando così che la riga vada a capo su di essi. In una coppia racchiusa in un riquadro, invece, restano solidali all’interruzione come in un titolo.
+- Un’interruzione collocata sul bordo di un lato di una coppia (accanto alla freccia oppure all’inizio dell’elemento) appartiene a quel lato: se apre un lato crea una riga vuota prima delle sue parole; se chiude il lato sinistro apre una riga vuota dopo di esse, ciascuna con il proprio cursore.
+- Nelle coppie composte in righe di testo (`match.look: 'letters'`, su pagina orizzontale), le parole che seguono un’interruzione sul lato destro iniziano alla riga successiva nella colonna di destra. Un’interruzione al termine del lato apre invece la propria riga vuota all’inizio della riga della coppia.
+- Gli esercizi che dispongono le parole secondo un ordine proprio o dentro una griglia (frammenti mescolati, parole da cercare, soluzioni di un cruciverba) non aprono righe per le interruzioni; lo stesso vale per `:::verse`, che compone ogni verso esattamente riga per riga come è scritto.
 
 ### Righe vuote di una poesia
 
-Una poesia composta verso per verso (`:::verse`) legge ogni riga come un
-verso e una riga bianca come la fine di una strofa, perciò una riga vuota di
-una poesia ha una forma sua: una barra rovesciata da sola sulla sua riga.
-Una sola barra rovesciata alla fine di un verso lo chiude, come
-un’interruzione forzata chiude una riga di un paragrafo, e non si stampa:
-`Uno\` è il verso `Uno`.
+Una poesia composta verso per verso (`:::verse`) interpreta ogni riga del file come un verso e ogni riga bianca come chiusura di strofa. Per questo motivo, una riga vuota all’interno di una strofa ha una sintassi dedicata: una barra rovesciata da sola sulla riga. Allo stesso modo, una singola barra rovesciata alla fine di un verso lo chiude — come fa un’interruzione forzata in un paragrafo — senza venire stampata: `Uno\` produce semplicemente il verso `Uno`.
 
 ```md
 :::verse
@@ -368,120 +250,71 @@ And grace my fears relieved
 :::
 ```
 
-Quella poesia ha due strofe: una riga vuota, un verso, una riga vuota e un
-verso; poi una strofa di una sola riga vuota.
+Questa poesia contiene due strofe: la prima è formata da una riga vuota, un verso, un’altra riga vuota e un secondo verso; la seconda da una sola riga vuota.
 
-- La riga vuota è una riga della sua strofa senza testo. Conserva il rientro
-  scritto prima della sua barra rovesciata, `+ \` è una riga a gradino
-  vuota, e non prende numero di riga.
-- Il suo cursore sta sulla sua barra rovesciata. Dopo il testo di un verso
-  che finisce con una barra rovesciata il cursore sta su quella barra, così
-  quel che vi si digita dà `x\`, il verso `x`.
-- Una strofa il cui ultimo verso finisce con una barra rovesciata ha la fine
-  del suo testo su quella barra (`breakEnd` del blocco). Il suo intervallo
-  comprende sempre tutti i suoi versi: oltrepassa la barra e, nell'ultima
-  strofa di una poesia, arriva alla fine del `:::` di chiusura, come quello
-  di una strofa il cui ultimo verso finisce con del testo. Fino a postext
-  1.114.5 una strofa così finiva sulla barra, e una riga vuota finale e la
-  riga di chiusura restavano fuori da ogni blocco.
-- Due o più barre rovesciate alla fine di un verso sono testo, e una riga
-  bianca o una riga di spazi chiude una strofa, come prima.
-- Il testo si legge allo stesso modo con `editing` e senza: la stampa
-  compone anche la riga vuota.
+- La riga vuota è una riga senza testo all’interno della propria strofa. Conserva l’eventuale rientro scritto prima della barra rovesciata (`+ \` produce una riga a gradino vuota) e non riceve numero di verso.
+- Il cursore si posiziona direttamente sulla barra rovesciata. Dopo il testo di un verso che termina con una barra rovesciata, il cursore si ferma su quella barra, così che continuare a digitare produce `x\`, ovvero il verso `x`.
+- Una strofa il cui ultimo verso termina con una barra rovesciata chiude il proprio testo su quella barra (`breakEnd` del blocco). Il suo intervallo abbraccia però sempre tutti i versi: oltrepassa la barra e, nell’ultima strofa della poesia, giunge fino al termine del `:::` di chiusura, esattamente come per una strofa che termina con del testo. (Fino a postext 1.114.5 una strofa simile terminava sulla barra, lasciando fuori da ogni blocco l’eventuale riga vuota finale e la riga di chiusura.)
+- Due o più barre rovesciate al termine di un verso valgono come testo letterale, mentre una riga bianca o composta di soli spazi chiude la strofa come di consueto.
+- Il sorgente viene letto allo stesso modo sia con `editing` sia senza: anche la stampa rispetta la riga vuota.
 
-Un sistema ospite scrive Invio in una poesia (e Maiusc + Invio, lo stesso
-tasto nei versi) come un a capo nel punto del cursore. Una barra rovesciata
-va prima dell’a capo quando nessun testo sta prima del cursore sulla sua
-riga, e un’altra dopo quando dopo il cursore, sulla sua riga, non c’è niente
-del tutto, nemmeno una barra rovesciata che la chiuda. Il cursore va dopo
-l’a capo.
+Un’applicazione ospite traduce Invio dentro una poesia (così come Maiusc + Invio, che nei versi svolge la stessa funzione) in un ritorno a capo nel punto del cursore. Aggiunge una barra rovesciata prima dell’a capo se sulla riga non c’è testo davanti al cursore, e ne aggiunge una dopo se dopo il cursore non rimane nulla sulla riga, neppure una barra rovesciata di chiusura. Il cursore si sposta subito dopo il ritorno a capo.
 
 <table>
   <thead>
     <tr>
       <th>Dove sta il cursore</th>
-      <th>Che cosa scrive l’ospite</th>
-      <th>Le righe che ne risultano</th>
+      <th>Che cosa scrive l’applicazione ospite</th>
+      <th>Righe risultanti</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Alla fine di <code>One</code></td>
-      <td>Un a capo e <code>{'\\'}</code></td>
+      <td>Un ritorno a capo seguito da <code>{'\\'}</code></td>
       <td><code>One</code>, poi una riga vuota con il cursore</td>
     </tr>
     <tr>
-      <td>Alla fine di <code>{'One\\'}</code>, prima della sua barra</td>
-      <td>Un a capo</td>
+      <td>Alla fine di <code>{'One\\'}</code>, prima della barra</td>
+      <td>Un ritorno a capo</td>
       <td><code>One</code>, poi una riga vuota con il cursore</td>
     </tr>
     <tr>
       <td>All’inizio di <code>Two</code></td>
-      <td><code>{'\\'}</code> e un a capo</td>
+      <td><code>{'\\'}</code> seguito da un ritorno a capo</td>
       <td>Una riga vuota, poi <code>Two</code> con il cursore</td>
     </tr>
     <tr>
-      <td>Su una riga vuota, prima della sua barra</td>
-      <td><code>{'\\'}</code> e un a capo</td>
-      <td>Due righe vuote, il cursore sulla seconda</td>
+      <td>Su una riga vuota, prima della barra</td>
+      <td><code>{'\\'}</code> seguito da un ritorno a capo</td>
+      <td>Due righe vuote, con il cursore sulla seconda</td>
     </tr>
     <tr>
-      <td>Dentro un verso</td>
-      <td>Un a capo</td>
-      <td>Il verso diviso in due</td>
+      <td>All’interno di un verso</td>
+      <td>Un ritorno a capo</td>
+      <td>Il verso spezzato in due</td>
     </tr>
   </tbody>
 </table>
 
-Backspace all’inizio di una riga cancella l’a capo che la precede e, quando
-la riga sopra finisce con una barra rovesciata, anche quella barra. Una
-nuova strofa di una sola riga vuota è una riga bianca e `\` dopo l’ultimo
-verso della strofa. (Fino a postext 1.114 la barra rovesciata che chiudeva
-un verso veniva stampata, e una poesia non aveva righe vuote.)
+Premere Backspace all’inizio di una riga elimina il ritorno a capo precedente e, se la riga sopra si chiudeva con una barra rovesciata, rimuove anche quest’ultima. Per aprire una nuova strofa costituita da una sola riga vuota basta inserire una riga bianca seguita da `\` dopo l’ultimo verso. (Fino a postext 1.114 la barra rovesciata finale di un verso veniva stampata e le poesie non prevedevano righe vuote.)
 
 ### Titoli dipinti da un design
 
-Un titolo dipinto da un design (la fascia con cui si apre un capitolo, la
-pagina di una parte, un titolo disegnato con il proprio design) conserva gli
-spazi digitati dove comincia e dopo la sua interruzione forzata, ciascuno
-con il suo posto, nel testo orizzontale e in quello verticale. Un testo di
-design giustificato li tiene alla loro larghezza naturale, così si allargano
-solo gli spazi tra le parole. Un titolo cinese o giapponese composto dal
-compositore CJK li conserva anch’esso. Sotto un capolettera restano fuori.
+Un titolo disegnato da un progetto grafico — come la fascia d’apertura di un capitolo, una pagina di parte o un titolo composto tramite design personalizzato — preserva gli spazi digitati all’inizio e dopo un’interruzione forzata, assegnando a ognuno il proprio posto tanto nel testo orizzontale quanto in quello verticale. Se un testo di design è giustificato, quegli spazi mantengono la propria larghezza naturale così che a dilatarsi siano soltanto gli spazi tra le parole. Anche i titoli cinesi o giapponesi affidati al compositore CJK conservano questi spazi (restano invece esclusi sotto un capolettera).
 
-Un titolo troppo lungo per la sua fascia, come quello che lascia Backspace
-all’inizio del primo paragrafo di un capitolo, viene composto intero, alla
-dimensione che gli dà il design: tutte le sue righe, con un cursore sulla
-sua riga in ogni posizione. La fascia cresce con il titolo; un titolo più
-alto della pagina prosegue oltre il suo piede. Un testo di design il cui
-`overflow` taglia il titolo a una riga in stampa (`'ellipsis-end'`,
-`'clip'`) lo distribuisce in righe alla sua larghezza durante la modifica, e
-il taglio viene ancora segnalato (`designTextTruncated`). Un riferimento
-(`:ref{…}`) o un richiamo di nota nel titolo è un solo posto: il cursore sta
-prima della sua etichetta o dopo. La stampa compone il titolo come prima.
-(Fino a postext 1.114 un titolo con un riferimento perdeva i suoi cursori,
-che stavano tutti sul bordo della fascia.)
+Se un titolo diventa troppo lungo per la propria fascia — ad esempio quando un Backspace all’inizio del primo paragrafo di un capitolo fonde il testo nel titolo — viene comunque composto per intero con le dimensioni previste dal design, mostrando tutte le righe e garantendo una fermata del cursore in ogni posizione. La fascia si espande per contenere il titolo; se supera l’altezza della pagina, prosegue oltre il piede. Anche quando in stampa il parametro `overflow` troncherebbe il titolo a una riga (`'ellipsis-end'`, `'clip'`), in modalità di modifica il motore lo manda a capo lungo la sua larghezza effettiva pur continuando a segnalare il taglio (`designTextTruncated`). Un rinvio (`:ref{…}`) o un richiamo di nota nel titolo occupa una singola posizione: il cursore si ferma prima oppure dopo l’etichetta. In stampa il titolo torna a comportarsi normalmente. (Fino a postext 1.114 un titolo contenente un rinvio perdeva le fermate del cursore, che restavano tutte raccolte sul bordo della fascia.)
 
 ### Che cosa lascia fuori l’opzione
 
-- Le celle di una tabella. Una tabella è una risorsa, non testo del Markdown
-  del capitolo, e il cursore non sta dentro le sue celle.
-- Un libro intero impaginato come un solo documento in più di uno stile di
-  capitolo (`PostextContent.chapters`) viene impaginato senza l’opzione.
-  Impagina da solo il capitolo che si sta scrivendo.
+- **Le celle di una tabella:** una tabella è una risorsa esterna, non testo del Markdown del capitolo, quindi il cursore non entra nelle sue celle.
+- **Un libro intero in più stili di capitolo (`PostextContent.chapters`):** quando l’intero volume viene impaginato in un colpo solo con stili di capitolo misti, l’opzione `editing` viene ignorata. Per la scrittura conviene impaginare singolarmente il capitolo su cui si sta lavorando.
 
 ## Il cursore e i suoi tasti
 
-`caret: true` disegna un cursore sulle pagine di qualsiasi visualizzatore;
-`editable: true` lo comprende. Entrambi richiedono `markdown` e non hanno
-effetto con `selectable: false`. Un clic posa il cursore, Maiusc + clic e un
-trascinamento estendono la selezione a partire da lì, un doppio clic prende
-una parola e un triplo clic un paragrafo; un trascinamento dopo l’uno o
-l’altro prosegue per parole o per paragrafi.
+Impostare `caret: true` disegna il cursore sulle pagine di qualsiasi visualizzatore; `editable: true` lo attiva automaticamente. Entrambe le opzioni richiedono `markdown` e non hanno effetto se `selectable: false`. Un clic posa il cursore; Maiusc + clic e il trascinamento estendono la selezione da quel punto; il doppio clic seleziona una parola e il triplo clic l’intero paragrafo (trascinando dopo l’uno o l’altro la selezione prosegue rispettivamente per parole o per paragrafi).
 
-Le frecce vogliono dire ciò a cui puntano sul foglio. In una pagina composta
-da destra a sinistra, ← va avanti nel testo; in una pagina verticale, ↑ e ↓
-percorrono la riga e ← e → cambiano riga.
+Le frecce direzionali si muovono esattamente nella direzione in cui puntano sulla pagina: in un testo composto da destra a sinistra, `←` fa avanzare nel flusso; in una pagina verticale, `↑` e `↓` scorrono lungo la riga mentre `←` e `→` cambiano riga.
 
 <table>
   <thead>
@@ -493,138 +326,70 @@ percorrono la riga e ← e → cambiano riga.
   <tbody>
     <tr>
       <td>← → ↑ ↓</td>
-      <td>Un carattere lungo la riga o una riga di traverso, come li vede l’occhio: attraverso colonne e pagine, anche nel testo da destra a sinistra e in quello verticale. Una serie di ↑ e ↓ mantiene il suo posto lungo la riga. Con una selezione, una freccia lungo la riga va all’estremo della selezione dalla sua parte.</td>
+      <td>Un carattere lungo la riga oppure una riga di traverso, seguendo l’orientamento visivo: attraverso colonne e pagine, anche in scrittura da destra a sinistra o verticale. Una serie consecutiva di ↑ e ↓ conserva la posizione orizzontale lungo la riga. In presenza di una selezione, una freccia lungo la riga porta il cursore all’estremo della selezione dal proprio lato.</td>
     </tr>
     <tr>
       <td>Opzione (macOS) o Ctrl (Windows, Linux) con ← →</td>
-      <td>Una parola. In avanti si ferma alla fine della parola su macOS e all’inizio della parola successiva altrove, come fa ciascun sistema.</td>
+      <td>Una parola. Avanzando, si ferma alla fine della parola su macOS e all’inizio della successiva sugli altri sistemi, rispettando le convenzioni della piattaforma.</td>
     </tr>
     <tr>
       <td>Opzione o Ctrl con ↑ ↓</td>
-      <td>L’inizio o la fine del paragrafo; premuto di nuovo lì, quelli del paragrafo precedente o successivo</td>
+      <td>All’inizio o alla fine del paragrafo; premuto nuovamente da lì, salta al paragrafo precedente o successivo.</td>
     </tr>
     <tr>
       <td>⌘ con ← → (macOS), Home, Fine</td>
-      <td>I due estremi della riga, come la spezza la pagina</td>
+      <td>I due estremi della riga così come viene spezzata in pagina.</td>
     </tr>
     <tr>
       <td>⌘ con ↑ ↓ (macOS), Ctrl con Home o Fine (Windows, Linux)</td>
-      <td>L’inizio o la fine del testo</td>
+      <td>L’inizio o la fine dell’intero testo.</td>
     </tr>
     <tr>
       <td>Pag su, Pag giù</td>
-      <td>Una schermata; un’apertura con le pagine affiancate</td>
+      <td>Una schermata; in vista affiancata, un’intera apertura di due pagine.</td>
     </tr>
     <tr>
-      <td>Maiusc con uno qualsiasi di questi</td>
-      <td>Estende la selezione</td>
+      <td>Maiusc combinato con uno qualsiasi di questi tasti</td>
+      <td>Estende la selezione corrente.</td>
     </tr>
     <tr>
       <td>⌘ A o Ctrl A</td>
-      <td>Tutto il testo</td>
+      <td>Seleziona tutto il testo.</td>
     </tr>
     <tr>
       <td>Esc</td>
-      <td>La selezione si riduce al suo fuoco</td>
+      <td>Riduce la selezione al solo punto focale (<code>focus</code>).</td>
     </tr>
   </tbody>
 </table>
 
-Il primo tasto che muove il cursore, prima di qualsiasi clic, lo posa nel
-primo posto della pagina in vista. I tasti che il sistema tiene per sé (Ctrl
-con una freccia su macOS, Alt o il tasto Windows altrove) sono lasciati al
-sistema.
+Il primo tasto di navigazione premuto prima di qualunque clic posiziona il cursore nella prima fermata visibile sulla pagina corrente. Le scorciatoie riservate al sistema operativo (come Ctrl con le frecce su macOS, oppure Alt o il tasto Windows sugli altri sistemi) vengono lasciate al sistema.
 
-`viewer.caret` è `{ anchor, focus, affinity }`, offset nel Markdown.
-`affinity` dice con quale riga resta il cursore quando una riga va a capo
-proprio al suo offset (`'upstream'` la fine della riga, `'downstream'`
-l’inizio della successiva). `setCaret(offset)` o `setCaret({ anchor, focus })`
-lo posa da codice, e `caretchange` riporta ogni spostamento con `caret`,
-`source` e `rect` (dove è disegnato il cursore, come risponde `caretRect`).
-Il visualizzatore scorre del minimo che serve a tenere in vista la riga del
-cursore. Quando il cursore arriva su un’altra riga, un lettore di schermo
-sente quella riga (`labels.caretLine`).
+`viewer.caret` espone `{ anchor, focus, affinity }` come offset nel Markdown. `affinity` indica a quale riga resta ancorato il cursore quando una riga va a capo esattamente su quell’offset (`'upstream'` per la fine della riga precedente, `'downstream'` per l’inizio della successiva). Puoi spostarlo da codice con `setCaret(offset)` o `setCaret({ anchor, focus })`, mentre l’evento `caretchange` notifica ogni spostamento riportando `caret`, `source` e `rect` (le coordinate del cursore disegnato, nel formato di `caretRect`). Il visualizzatore scorre quanto basta per mantenere visibile la riga del cursore e, quando il cursore passa a una nuova riga, ne legge il contenuto agli screen reader (`labels.caretLine`).
 
-Il cursore è disegnato solo mentre il visualizzatore ha il focus e non c’è
-niente di selezionato. Lampeggia con un timer, non con un’animazione CSS, e
-porta la classe `pv-off` finché non è disegnato; una persona che ha chiesto
-meno movimento lo vede fisso. `--pv-caret` e `--pv-caret-width` ne
-definiscono l’aspetto.
+Il cursore appare soltanto quando il visualizzatore ha il focus e la selezione è vuota. Il lampeggio è gestito tramite timer anziché con animazione CSS, aggiungendo la classe `pv-off` durante gli intervalli spenti; se l’utente ha richiesto animazioni ridotte (`prefers-reduced-motion`), il cursore rimane fisso. Le variabili CSS `--pv-caret` e `--pv-caret-width` ne regolano l’aspetto.
 
 ### Dove sta il cursore
 
-Ogni offset del Markdown ha un cursore, e percorrere gli offset in ordine
-non lo riporta mai indietro lungo una riga. Gli offset dentro una sintassi
-che non dipinge nulla (`**`, l’indirizzo di un link) condividono il posto
-del carattere dipinto più vicino. Queste regole valgono in stampa e
-nell’impaginazione per la modifica:
+Ogni offset nel Markdown corrisponde a una posizione del cursore, e scorrere gli offset in sequenza non fa mai arretrare il cursore lungo la riga. Gli offset racchiusi dentro sintassi invisibile sulla pagina (`**`, l’URL di un link) condividono la posizione del carattere visibile più vicino. Queste regole valgono tanto in stampa quanto nell’impaginazione per la modifica:
 
-- **Dentro una parola** il cursore sta al bordo di ogni lettera, misurato nel
-  carattere, nel corpo, nella spaziatura e nelle maiuscole con cui la parola
-  è dipinta. `caretAt` sulla prima metà di una lettera risponde con l’offset
-  che la precede, sulla seconda metà con quello che la segue. Un trattino
-  morbido o uno spazio a larghezza zero che non stampa nulla non occupa
-  posto: gli offset prima e dopo condividono lo stesso posto.
-- **In un apice o in un pedice** il cursore prende il riquadro dell’apice o
-  del pedice, così la linea con cui risponde `caretRect` è alta quanto
-  l’apice o il pedice e sta alla sua altezza. Dove un pedice è posto sotto
-  un apice (`x~i~^2^`) i due cominciano nello stesso punto della riga e
-  ciascuno ha le sue fermate: `caretAt` li distingue dall’altezza del punto.
-- **Senza `affinity`**, `caretRect` risponde con uno dei due lati
-  dell’offset: il posto `'downstream'` ovunque tranne dove una riga va a
-  capo, e lì la fine della riga. Dove un paragrafo prosegue nella colonna o
-  nella pagina successiva, l’offset dopo l’ultimo carattere della colonna sta
-  alla fine dell’ultima riga di quella colonna.
-- **Un titolo dipinto da un design** riceve il cursore sulla propria riga, al
-  carattere, e i tasti lo percorrono come un paragrafo. Il numero e
-  l’etichetta che il design scrive accanto non hanno fermata. In una
-  scrittura che lega le sue lettere (arabo, siriaco) ogni lettera ha un posto
-  suo, misurato nella forma che prende dentro la parola, e le lettere che un
-  carattere compone come un solo glifo se ne dividono la larghezza.
-- **Un chip** (`:chip[…]`) riceve il cursore tra le sue lettere, ciascuna al
-  bordo che la pagina dipinge. Gli offset prima del chip e dopo di esso
-  stanno ai due lati del suo riquadro. Un chip composto da destra a sinistra
-  si legge a partire dal suo lato destro.
-- **Un esercizio** ha una fermata del cursore a ogni carattere che una
-  persona ha scritto: la consegna, le opzioni, i due lati di una coppia da
-  collegare, gli elementi da ordinare o da classificare e le parole della sua
-  banca, nell’ordine in cui l’esercizio li stampa. Ciò che scrive
-  l’impaginazione (il numero, le lettere delle opzioni, uno spazio da
-  completare) non ha fermata, e ciò che un esercizio disegna a partire dalle
-  sue parole (la griglia di un cruciverba o di un crucipuzzle, un’operazione
-  messa in colonna) non è un posto per un cursore. Il cursore prima della
-  prima lettera di una parola di una banca sta a quella lettera, dentro il
-  riquadro. Una parte vuota ha una fermata, dove cominciano le sue parole.
-- **Un offset dentro i segni con cui è scritto un riquadro** (la riga che
-  apre un esercizio, la freccia di una coppia, la barra di una banca, un
-  `:::` di chiusura) non ha un carattere sulla pagina. `caretRect` risponde
-  con il più vicino tra la fine del testo che lo precede e l’inizio di quello
-  che lo segue, dentro il riquadro.
-- **Un segno che non stampa nulla** (`:index{…}`) all’inizio o alla fine di
-  un paragrafo fa parte del paragrafo: i suoi offset stanno all’inizio della
-  prima riga del paragrafo, o alla fine dell’ultima.
-- **Una nota che scrive l’impaginazione** (un link stampato come nota) non
-  prende mai il cursore di un offset del paragrafo che la richiama.
-- **Un segno che sporge oltre la fine di una riga**
-  (`cjk.hangingPunctuation`) sta fuori dal riquadro del suo blocco, e un
-  punto su di esso risponde con il cursore che lo segue.
-- **In una pagina che contiene una striscia**, `caretAt` risponde con una
-  nuvoletta solo per un punto della striscia: la nuvoletta sotto il punto, o
-  il lettering della striscia più vicino a esso. Ogni altro punto della
-  pagina risponde con il testo che ha sotto, e il cursore di un offset delle
-  parole di una nuvoletta sta nella nuvoletta.
+- **Dentro una parola:** il cursore cade esattamente al bordo di ciascuna lettera, misurato nel font, nel corpo, nella spaziatura e nelle eventuali maiuscole reali con cui la parola è composta. `caretAt` interrogato sulla prima metà di un glifo restituisce l’offset che lo precede, sulla seconda metà l’offset che lo segue. Un trattino morbido o uno spazio a larghezza zero non stampati non occupano spazio: gli offset prima e dopo condividono la stessa coordinata.
+- **In un apice o in un pedice:** il cursore adotta l’altezza e la posizione verticale dell’apice o del pedice, così che il segmento restituito da `caretRect` si allinei esattamente al corpo ridotto. Quando un pedice è impilato sotto un apice (`x~i~^2^`), entrambi iniziano allo stesso punto orizzontale della riga ma conservano fermate distinte, che `caretAt` distingue tramite l’altezza verticale del clic.
+- **Senza `affinity`:** `caretRect` sceglie uno dei due lati dell’offset — `'downstream'` ovunque tranne nei punti di a capo della riga, dove sceglie la fine della riga. Se un paragrafo continua nella colonna o nella pagina successiva, l’offset dopo l’ultimo carattere della colonna rimane alla fine dell’ultima riga di quella colonna.
+- **In un titolo dipinto da un design:** il cursore si posa sulla riga stessa del titolo, carattere per carattere, e le frecce lo attraversano come un normale paragrafo (il numero e l’etichetta generati dal design non hanno fermate). Nelle scritture che legano le lettere (arabo, siriaco), ogni lettera conserva una fermata misurata nella sua forma contestuale, mentre più lettere fuse in un’unica legatura si dividono equamente la larghezza del glifo.
+- **In un chip (`:chip[…]`):** il cursore si muove tra le lettere al bordo reale di ciascun glifo disegnato in pagina. Gli offset subito prima e subito dopo il chip cadono ai due lati esterni del riquadro. Un chip composto da destra a sinistra si percorre partendo dal margine destro.
+- **In un esercizio:** esiste una fermata del cursore per ogni carattere scritto dall’autore — consegna, opzioni, lati delle coppie da collegare, elementi da ordinare o classificare e parole della banca — nell’esatto ordine di stampa. Gli elementi generati dal motore (numeri, lettere delle opzioni, spazi vuoti da riempire) non hanno fermata, e i diagrammi costruiti a partire dalle parole (la griglia di un cruciverba o di un crucipuzzle, un’operazione in colonna) non accettano il cursore. Davanti alla prima lettera di una parola della banca, il cursore si posiziona dentro il chip a ridosso di quella lettera; una parte vuota mantiene comunque una fermata nel punto in cui inizierà il testo.
+- **Dentro i marcatori strutturali di un riquadro:** la riga di apertura di un esercizio, la freccia di una coppia, la barra separatrice di una banca o un `:::` di chiusura non disegnano caratteri propri; per quegli offset `caretRect` restituisce l’estremo più vicino fra la fine del testo che precede e l’inizio del testo che segue all’interno del riquadro.
+- **Un marcatore invisibile (`:index{…}`):** se compare all’inizio o alla fine di un paragrafo, appartiene comunque a quel paragrafo: i suoi offset ricadono rispettivamente all’inizio della prima riga o al termine dell’ultima.
+- **Una nota generata automaticamente:** un link stampato come nota a piè di pagina non riceve mai il cursore per gli offset del paragrafo che lo contiene.
+- **Punteggiatura sporgente (`cjk.hangingPunctuation`):** il segno sporge oltre il bordo del proprio blocco e un clic su di esso restituisce l’offset del cursore che lo segue.
+- **Su una pagina con una striscia a fumetti:** `caretAt` riconduce a una nuvoletta solo quando il clic cade all’interno della striscia (scegliendo la nuvoletta sotto il puntatore oppure il lettering della striscia più vicino); ogni altro punto della pagina risponde con il testo sottostante, e gli offset delle parole dentro una nuvoletta posizionano il cursore all’interno della nuvoletta stessa.
 
-Queste sono le risposte della geometria del motore, che il visualizzatore
-disegna. Un’applicazione ospite che disegna il proprio cursore legge le
-stesse risposte ([Il testo sulla pagina](/it/docs/integration-geometry)).
+Tutte queste regole provengono direttamente dalle primitive geometriche del motore, che il visualizzatore si limita a disegnare. Se stai implementando un cursore personalizzato, otterrai esattamente le stesse coordinate leggendo [Il testo sulla pagina](/it/docs/integration-geometry).
 
 ### Un’applicazione ospite che acconsente a ogni spostamento
 
-Un’applicazione ospite che deve acconsentire a ogni spostamento (un capitolo
-bloccato, una selezione condivisa con altri) ascolta `selectionrequest`,
-oppure imposta `controlledSelection` e risponde a ogni richiesta con
-`setSelection`; vedi
-[il visualizzatore di pagine](/it/docs/integration-viewer#la-selezione-in-mano-allapplicazione-ospite).
+Se la tua applicazione deve approvare esplicitamente ogni movimento del cursore — ad esempio per bloccare un capitolo o sincronizzare una selezione condivisa — può ascoltare `selectionrequest`, oppure attivare `controlledSelection` e rispondere a ogni richiesta chiamando `setSelection`; trovi i dettagli in [Il visualizzatore di pagine](/it/docs/integration-viewer#la-selezione-in-mano-allapplicazione-ospite).
 
 ## La superficie di input e l’evento `edit`
 
@@ -636,69 +401,56 @@ viewer.on('edit', (e) => {
 });
 ```
 
-Con `editable` il visualizzatore tiene il focus della tastiera in una
-superficie di input che mantiene sul cursore, così la finestra dell’IME, il
-menu degli accenti e il fumetto della dettatura si aprono dove la persona
-sta scrivendo. La superficie contiene il testo del paragrafo del cursore
-così come si legge: da lì un IME riconverte, una tastiera ricava le sue
-previsioni e un lettore di schermo legge a voce. Tra le lettere di un chip
-contiene le parole del chip. `labels.input` le dà il nome (per impostazione
-predefinita `'Page text'`). Dare il focus all’elemento del visualizzatore
-(`viewer.element.focus()`) dà il focus alla superficie.
+Quando `editable` è attivo, il visualizzatore mantiene il focus della tastiera su una superficie di input sincronizzata con la posizione del cursore: in questo modo la finestra dell’IME, il menu degli accenti e il fumetto della dettatura si aprono esattamente nel punto della pagina in cui si sta scrivendo. La superficie contiene il testo leggibile del paragrafo corrente (oppure le parole del chip quando il cursore è in un chip), permettendo all’IME di riconvertire, alla tastiera di proporre suggerimenti e agli screen reader di leggere il contesto. `labels.input` ne imposta il nome accessibile (di serie `'Page text'`), e `viewer.element.focus()` sposta il focus direttamente sulla superficie.
 
-`editable` cambia su un visualizzatore attivo: `setOptions({ editable: false })`
-disattiva la scrittura e lascia le pagine come sono. `viewer.editable` dice
-se le pagine accettano testo in quel momento.
+Puoi attivare e disattivare la modifica al volo: `setOptions({ editable: false })` blocca la scrittura lasciando intatte le pagine, mentre `viewer.editable` indica in ogni istante se il visualizzatore accetta input.
 
-Il visualizzatore non cambia nulla del testo. Dice che cosa ha fatto la
-persona, e le pagine cambiano quando l’applicazione ospite consegna il
-documento successivo.
+Il visualizzatore non modifica mai il documento: si limita a segnalare l’azione dell’utente, e la pagina si aggiorna solo quando l’applicazione ospite fornisce il nuovo documento impaginato.
 
 <table>
   <thead>
     <tr>
       <th>Campo</th>
-      <th>Che cosa contiene</th>
+      <th>Contenuto</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>inputType</code></td>
-      <td>Il nome che la specifica Input Events dà alla modifica: <code>insertText</code>, <code>insertReplacementText</code> (una correzione ortografica), <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertFromDrop</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> e i loro gemelli <code>Forward</code>, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code>, e qualunque altra cosa mandi il browser</td>
+      <td>Il nome previsto dalla specifica Input Events per l’operazione: <code>insertText</code>, <code>insertReplacementText</code> (correzione ortografica), <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertFromDrop</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> e le varianti <code>Forward</code>, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code>, oltre a qualunque altro tipo inviato dal browser</td>
     </tr>
     <tr>
       <td><code>range</code></td>
-      <td>Il Markdown che la modifica sostituisce: la selezione; a partire dal cursore, l’unità che una cancellazione prende (un carattere, una parola, la riga come la spezza la pagina); oppure il testo che una composizione ha messo fin lì</td>
+      <td>L’intervallo nel Markdown interessato dalla sostituzione: la selezione attiva; a partire dal cursore, l’unità coinvolta da una cancellazione (un carattere, una parola, la riga così come è spezzata in pagina); oppure il tratto inserito fino a quel momento da una composizione</td>
     </tr>
     <tr>
       <td><code>text</code></td>
-      <td>Il testo digitato o composto. Assente quando la modifica non porta testo, e per un incolla o un rilascio.</td>
+      <td>Il testo digitato o composto. Assente quando la modifica non introduce testo, nonché in caso di operazione di incolla o rilascio</td>
     </tr>
     <tr>
       <td><code>dataTransfer</code></td>
-      <td>I dati degli appunti o del trascinamento, per un incolla o un rilascio. Leggili dentro il gestore: dopo, il browser li svuota.</td>
+      <td>I dati degli appunti o del trascinamento per un’operazione di incolla o rilascio. Vanno letti subito dentro il gestore dell’evento, perché subito dopo il browser li svuota</td>
     </tr>
     <tr>
       <td><code>composing</code></td>
-      <td>È in corso una composizione e questo ne è uno stato, che il successivo sostituirà</td>
+      <td>Indica se è in corso una composizione IME e questo evento rappresenta uno stato intermedio che verrà sostituito dal successivo</td>
     </tr>
     <tr>
       <td><code>selection</code>, <code>pending</code></td>
-      <td>La selezione da cui è stato ricavato l’intervallo, e se era quella dell’applicazione ospite (vedi <a href="#unimpaginazione-più-lenta-di-un-tasto">Un’impaginazione più lenta di un tasto</a>)</td>
+      <td>La selezione usata per calcolare l’intervallo, e un flag che segnala se proviene dall’applicazione ospite (vedi <a href="#unimpaginazione-più-lenta-di-un-tasto">Un’impaginazione più lenta di un tasto</a>)</td>
     </tr>
     <tr>
       <td><code>originalEvent</code></td>
-      <td>L’evento del browser, quando ce n’è uno</td>
+      <td>L’evento nativo del browser, quando disponibile</td>
     </tr>
     <tr>
       <td><code>preventDefault()</code>, <code>defaultPrevented</code></td>
-      <td>L’applicazione ospite rifiuta la modifica: un taglio allora non tocca gli appunti e una composizione viene chiusa</td>
+      <td>Permette all’applicazione ospite di annullare la modifica: in quel caso un taglio non altera gli appunti e una composizione viene interrotta</td>
     </tr>
   </tbody>
 </table>
 
-L’evento ha la forma che `applyEdit` accetta, quindi un’applicazione ospite
-lo passa così com’è.
+L’evento `edit` ha già la struttura esatta attesa da `applyEdit`, così puoi inoltrarlo direttamente senza trasformazioni.
 
 ### I tasti che modificano
 
@@ -737,36 +489,17 @@ lo passa così com’è.
   </tbody>
 </table>
 
-Nessun browser manda un evento di input per ciascuno tra grassetto, corsivo,
-annulla e ripeti, né per un Invio o un Backspace su cui l’elemento non ha
-nulla da fare. Il visualizzatore li ricava dai tasti, così un’applicazione
-ospite riceve lo stesso elenco di modifiche in ogni browser.
+Nessun browser genera automaticamente eventi di input per grassetto, corsivo, annulla e ripeti, né per Invio o Backspace quando non c’è nulla su cui agire nell’elemento sottostante. È il visualizzatore a sintetizzarli direttamente dai tasti, garantendo all’applicazione ospite un flusso di eventi uniforme su tutti i browser.
 
 ### Le composizioni
 
-Un IME, un tasto morto e il menu degli accenti compongono il testo per
-passi. Con `composition: 'steps'` (il valore predefinito) ogni stato arriva
-come un `edit` con `composing: true`: il primo sostituisce la selezione,
-ognuno dei successivi sostituisce ciò che ha messo il precedente, e l’ultimo
-è `insertFromComposition` con `composing: false`. La pagina mostra allora il
-testo composto impaginato dove starà, sottolineato. Con
-`composition: 'commit'` viene comunicata solo la fine, come un’unica
-modifica, e nel frattempo è il visualizzatore stesso a disegnare il testo
-composto sul cursore (l’elemento `.pv-composition`). Un’applicazione ospite
-che condivide il suo testo con altre persone che scrivono sceglie
-`'commit'`, così una parola composta a metà non arriva mai a loro.
-`composition` cambia su un visualizzatore attivo.
+Sistemi IME, tasti morti e menu degli accenti costruiscono il testo per passi successivi. Con `composition: 'steps'` (il comportamento predefinito), ogni passo genera un evento `edit` con `composing: true`: il primo sostituisce la selezione corrente, ogni passo successivo sostituisce il tratto introdotto dal precedente, e l’ultimo arriva come `insertFromComposition` con `composing: false`. In questo modo la pagina mostra il testo in corso di composizione già impaginato al suo posto e sottolineato.
+
+Con `composition: 'commit'`, invece, viene emesso un unico evento `edit` al termine della composizione, mentre nel frattempo è il visualizzatore stesso a disegnare il testo provvisorio sopra il cursore tramite l’elemento `.pv-composition`. Se stai costruendo un editor collaborativo che trasmette in rete ogni modifica agli altri partecipanti, scegli `'commit'` per evitare di inviare parole ancora incomplete. L’opzione `composition` può essere cambiata in qualunque momento su un visualizzatore attivo.
 
 ### Gli appunti
 
-Una copia e un taglio scrivono la selezione così come si legge
-(`text/plain`) e come Markdown (`text/markdown`). L’opzione `copyText` del
-visualizzatore sostituisce il testo semplice. Un taglio viene prima
-comunicato come `deleteByCut`; un’applicazione ospite che lo rifiuta lascia
-gli appunti come erano. Un incolla arriva come `insertFromPaste` con il
-`dataTransfer` degli appunti. Il testo copiato da una pagina di Postext porta
-con sé il suo Markdown, quindi un’applicazione ospite può incollarlo con i
-suoi marcatori:
+Copia e taglio scrivono negli appunti sia la versione leggibile (`text/plain`, personalizzabile tramite l’opzione `copyText`) sia il sorgente originale (`text/markdown`). Prima di modificare gli appunti, un taglio viene notificato come `deleteByCut`: se l’applicazione ospite lo rifiuta con `preventDefault()`, gli appunti restano intatti. Un’operazione di incolla emette `insertFromPaste` allegando il `dataTransfer` degli appunti. Poiché il testo copiato da Postext include già il proprio Markdown, puoi reintrodurlo preservando tutta la formattazione:
 
 ```js
 viewer.on('edit', (e) => {
@@ -780,20 +513,13 @@ viewer.on('edit', (e) => {
 
 ### Un’impaginazione più lenta di un tasto
 
-Un’applicazione ospite che impagina in un worker ha già applicato la
-modifica al suo testo prima che le pagine la mostrino. Lo dice al
-visualizzatore con `setPendingSelection(selection)`, la selezione nel
-proprio testo. Fino al `setDocument` successivo (o a
-`setPendingSelection(null)`):
+Se l’applicazione impagina in un Web Worker asincrono, il sorgente aggiornato è spesso già più avanti rispetto alle pagine ancora visibili sullo schermo. In questo scenario è fondamentale chiamare `setPendingSelection(selection)` comunicando al visualizzatore la nuova selezione nel proprio testo. Fino al `setDocument` successivo (oppure fino a `setPendingSelection(null)`):
 
-- le modifiche vengono comunicate rispetto a quella selezione, con
-  `pending: true`;
-- una cancellazione senza testo selezionato porta il solo cursore, perché
-  l’unità non si ricava da pagine rimaste indietro, e `applyEdit` la prende
-  dal testo;
-- i tasti che muovono il cursore aspettano le pagine su cui si muovono.
+- tutti gli eventi `edit` successivi vengono emessi rispetto a quella selezione in attesa, contrassegnati da `pending: true`;
+- una cancellazione priva di testo selezionato invia il solo punto del cursore (perché non può dedurre l’unità da pagine ormai superate), lasciando a `applyEdit` il compito di individuarla direttamente nel testo aggiornato;
+- i tasti di spostamento del cursore attendono l’arrivo delle pagine su cui dovranno muoversi.
 
-Così i tasti premuti a raffica mantengono il loro ordine.
+Così anche le battute digitate a raffica mantengono sempre l’ordine esatto.
 
 ```js
 import { createLayoutWorker } from 'postext/worker';
@@ -803,7 +529,7 @@ import { applyEdit } from 'postext-viewer/markdown';
 const worker = createLayoutWorker();
 const layOut = (md) => worker.build({ markdown: md, editing: true }, config, { tapesKey: 'chapter-3' });
 
-let markdown = chapter; // il testo proprio dell’applicazione ospite
+let markdown = chapter; // il sorgente gestito dall’applicazione ospite
 const viewer = createViewer(el, { document: await layOut(markdown), markdown, editable: true });
 
 let asked = 0;
@@ -811,20 +537,15 @@ viewer.on('edit', async (e) => {
   const done = applyEdit(markdown, e);
   if (!done) return;
   markdown = done.markdown;
-  viewer.setPendingSelection(done.selection); // il testo dell’applicazione ospite è avanti rispetto alle pagine
+  viewer.setPendingSelection(done.selection); // il testo dell’app ospite è più avanti rispetto alle pagine
   const mine = ++asked;
   const doc = await layOut(markdown);
-  if (mine !== asked) return; // una modifica successiva ha già la sua impaginazione in arrivo
+  if (mine !== asked) return; // una modifica successiva ha già avviato una nuova impaginazione
   viewer.setDocument(doc, { markdown, caret: done.selection, reveal: 'caret' });
 });
 ```
 
-Un’applicazione ospite la cui impaginazione risponde dentro lo stesso task
-(`buildDocument` nella pagina) non ha bisogno di `setPendingSelection`. La
-`tapesKey` permette al worker di far partire ogni build dalla precedente;
-vedi [Caricare i libri](/it/docs/integration-books#limpaginazione-in-un-worker).
-Come un nuovo documento sostituisce le pagine senza un frame vuoto è spiegato
-in [il visualizzatore di pagine](/it/docs/integration-viewer#una-nuova-impaginazione).
+Un’applicazione che impagina in modo sincrono nello stesso task (`buildDocument` sul thread principale) non ha bisogno di `setPendingSelection`. Il parametro `tapesKey` consente al worker di riusare il lavoro della build precedente (vedi [Caricare i libri](/it/docs/integration-books#limpaginazione-in-un-worker)); per evitare lampi o fotogrammi vuoti durante l’aggiornamento del documento, consulta [Il visualizzatore di pagine](/it/docs/integration-viewer#una-nuova-impaginazione).
 
 ## Le modifiche nel Markdown: `applyEdit`
 
@@ -835,315 +556,208 @@ const done = applyEdit(markdown, edit, options);
 // done: { markdown, selection, edits, map }, oppure null
 ```
 
-`applyEdit(markdown, edit, options?)` scrive una modifica nel Markdown come
-farebbe un word processor. È una funzione pura su stringhe e non ha bisogno
-né del visualizzatore né di un browser. Risponde con:
+`applyEdit(markdown, edit, options?)` trascrive una modifica nel Markdown proprio come farebbe un elaboratore di testi. È una funzione pura su stringhe e non dipende né dal visualizzatore né dal browser. Restituisce:
 
-- `markdown`, il testo dopo la modifica;
-- `selection`, `{ anchor, focus, affinity }`, dove sta il cursore dopo, nella
-  forma che accetta il `caret` di `setDocument`;
-- `edits`, il cambiamento come sostituzioni sul testo di prima, in ordine;
-- `map`, che porta qualsiasi altro offset del vecchio testo in quello nuovo
-  con `mapOffset` di `postext/annotate`
-  ([Ancore e modifiche](/it/docs/integration-anchors)).
+- `markdown`, il nuovo sorgente dopo la modifica;
+- `selection`, `{ anchor, focus, affinity }`, la posizione aggiornata del cursore pronta per l’opzione `caret` di `setDocument`;
+- `edits`, l’elenco ordinato delle sostituzioni applicate al testo precedente;
+- `map`, la mappa per proiettare qualsiasi altro offset del vecchio testo nel nuovo tramite `mapOffset` di `postext/annotate` ([Ancore e modifiche](/it/docs/integration-anchors)).
 
-Risponde null quando la modifica non cambia nulla: un Backspace all’inizio
-del testo, un input che non è un cambiamento del testo (`historyUndo`,
-`historyRedo`).
+Restituisce `null` quando l’input non produce alcuna variazione: ad esempio un Backspace all’inizio assoluto del documento o un’azione che non modifica direttamente il testo (`historyUndo`, `historyRedo`).
 
-`edit` è `{ inputType, range, text?, dataTransfer? }`, la forma dell’evento
-del visualizzatore. Un pulsante dell’applicazione ospite manda la stessa
-cosa:
+`edit` ha la forma `{ inputType, range, text?, dataTransfer? }`, identica a quella emessa dal visualizzatore. Anche un pulsante nella barra degli strumenti della tua applicazione può inviare la stessa struttura:
 `applyEdit(markdown, { inputType: 'formatBold', range: { start: 40, end: 52 } })`.
 
 <table>
   <thead>
     <tr>
       <th>Opzione</th>
-      <th>Che cosa fa</th>
+      <th>Comportamento</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>syntax</code></td>
-      <td><code>'text'</code> (il valore predefinito): il testo digitato e incollato è fatto dei caratteri che contiene, con l’escape ovunque il Markdown li leggerebbe come sintassi. <code>'markdown'</code>: scritto nel file così come arriva, per chi digita la sintassi da sé.</td>
+      <td><code>'text'</code> (valore predefinito): il testo digitato o incollato viene inserito letteralmente, aggiungendo l’escape ovunque il Markdown lo leggerebbe come sintassi. <code>'markdown'</code>: inserito nel sorgente così com’è, ideale per chi scrive direttamente marcatori Markdown.</td>
     </tr>
     <tr>
       <td><code>parse</code></td>
-      <td>Come l’impaginazione dell’applicazione ospite legge il Markdown dove differisce dai valori predefiniti (<code>fences</code>, <code>indentedCode</code>, <code>scores</code>, <code>plusUnderline</code>). L’impaginazione per la modifica è sempre presupposta.</td>
+      <td>Specifica come l’impaginazione dell’applicazione ospite interpreta il Markdown nei casi in cui si discosta dai valori predefiniti (<code>fences</code>, <code>indentedCode</code>, <code>scores</code>, <code>plusUnderline</code>). La modalità di impaginazione per la modifica è sempre presupposta.</td>
     </tr>
   </tbody>
 </table>
 
-`applyEdit` legge il testo con il parser del motore stesso e verifica ogni
-risultato rileggendolo, così i blocchi dopo una modifica sono quelli che una
-persona si aspetta.
+`applyEdit` analizza il testo usando il parser stesso del motore e rilegge ogni risultato per verificarlo, garantendo che i blocchi risultanti corrispondano sempre a ciò che chi scrive si aspetta.
 
 ### Invio e l’interruzione di riga
 
 <table>
   <thead>
     <tr>
-      <th>Dove si trova il cursore</th>
-      <th>Che cosa fa Invio</th>
+      <th>Posizione del cursore</th>
+      <th>Effetto di Invio</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Un paragrafo</td>
-      <td>Lo divide in due; alla sua fine, apre un paragrafo vuoto</td>
+      <td>In un paragrafo</td>
+      <td>Spezza il paragrafo in due; alla fine del paragrafo, apre un nuovo paragrafo vuoto</td>
     </tr>
     <tr>
-      <td>Un titolo</td>
-      <td>Il titolo tiene ciò che sta prima del cursore; un paragrafo prende il resto</td>
+      <td>In un titolo</td>
+      <td>Il titolo conserva la parte precedente al cursore; il resto diventa un paragrafo</td>
     </tr>
     <tr>
-      <td>Una voce di elenco</td>
-      <td>Apre la voce successiva, numerata; una voce vuota esce dall’elenco</td>
+      <td>In una voce di elenco</td>
+      <td>Apre la voce successiva, numerandola se necessario; su una voce vuota, esce dall’elenco</td>
     </tr>
     <tr>
-      <td>Una citazione</td>
-      <td>La divide in due; una citazione vuota diventa un paragrafo</td>
+      <td>In una citazione</td>
+      <td>Divide la citazione in due; su una citazione vuota, la trasforma in un paragrafo</td>
     </tr>
     <tr>
-      <td>L’ultimo paragrafo, vuoto, di un riquadro</td>
+      <td>Nell’ultimo paragrafo, vuoto, di un riquadro</td>
       <td>Esce dal riquadro</td>
     </tr>
     <tr>
-      <td>Un listato di codice</td>
-      <td>Aggiunge una riga</td>
+      <td>In un listato di codice</td>
+      <td>Aggiunge una nuova riga</td>
     </tr>
     <tr>
       <td>Tra le lettere di un chip</td>
-      <td>Apre un paragrafo dopo il chip</td>
+      <td>Apre un nuovo paragrafo dopo il chip</td>
     </tr>
     <tr>
       <td>In una parola della banca di un esercizio</td>
-      <td>Niente</td>
+      <td>Nessun effetto</td>
     </tr>
   </tbody>
 </table>
 
-Gli spazi che aprirebbero il nuovo blocco dopo Invio se ne vanno, come
-farebbe un rientro. Invio sulla prima lettera di un paragrafo che comincia
-con un segno d’indice mette il paragrafo vuoto prima del segno.
+Gli eventuali spazi che verrebbero a trovarsi all’inizio del nuovo blocco dopo Invio vengono rimossi, come avviene per il rientro. Premere Invio sulla prima lettera di un paragrafo che si apre con un marcatore d’indice inserisce invece il paragrafo vuoto prima del marcatore.
 
-Maiusc + Invio (`insertLineBreak`) è un’interruzione che resta nel blocco:
-una barra rovesciata alla fine della riga in un paragrafo o in una
-citazione, due barre rovesciate e uno spazio in un titolo o in una voce di
-elenco (che sono una sola riga del file), una riga in un listato. Il cursore
-sta dopo di esse, così lo Spazio successivo è il primo carattere della nuova
-riga.
+Maiusc + Invio (`insertLineBreak`) inserisce un’interruzione forzata che rimane dentro lo stesso blocco: una barra rovesciata a fine riga in un paragrafo o in una citazione, due barre rovesciate seguite da uno spazio in un titolo o in una voce di elenco (che occupano una sola riga nel sorgente), oppure una nuova riga dentro un listato di codice. Il cursore si sposta subito dopo l’interruzione, così uno spazio premuto subito dopo diventa il primo carattere della nuova riga.
 
 ### Invio in una poesia
 
-In una poesia composta riga per riga (`:::verse`), `applyEdit` scrive i
-tasti come dice [Righe vuote di una poesia](#righe-vuote-di-una-poesia):
+All’interno di una poesia composta verso per verso (`:::verse`), `applyEdit` traduce i tasti secondo le convenzioni descritte in [Righe vuote di una poesia](#righe-vuote-di-una-poesia):
 
-- Invio scrive un a capo al cursore, con una barra rovesciata prima
-  all’inizio di una riga o su una riga vuota, e dopo alla fine di una
-  riga. All’inizio di una riga, la nuova riga vuota va prima del rientro e
-  del gradino della riga, che questa conserva. Dentro una riga, gli spazi
-  dopo il cursore spariscono.
-- Un secondo Invio, sull’ultima riga vuota di una strofa, mette una riga
-  bianca prima di essa: la riga vuota apre la strofa successiva.
-- Un terzo, sulla riga vuota che da sola forma l’ultima strofa della
-  poesia, toglie quella strofa e apre un paragrafo vuoto dopo la poesia. Se
-  è l’unica riga della poesia, un paragrafo vuoto ne prende il posto.
-- Maiusc + Invio scrive solo la riga, anche su un’ultima riga vuota.
-- Backspace all’inizio di una riga toglie l’a capo, con la barra rovesciata
-  che chiudeva la riga precedente e con il rientro e il gradino della
-  riga; su una riga vuota toglie la riga. All’inizio di una strofa toglie
-  la riga bianca e unisce la strofa a quella precedente, con le righe così
-  come sono. Canc alla fine di una strofa unisce quella successiva. Nessuno
-  dei due va oltre le righe `:::` della poesia.
+- **Invio** inserisce un ritorno a capo al cursore, aggiungendo una barra rovesciata prima se il cursore si trova a inizio riga o su una riga vuota, e dopo se si trova a fine riga. A inizio riga, la nuova riga vuota viene inserita prima dell’eventuale rientro o gradino, che rimangono legati al verso originale; all’interno di un verso, gli spazi successivi al cursore vengono eliminati.
+- Un **secondo Invio** sull’ultima riga vuota di una strofa inserisce una riga bianca prima di essa: quella riga vuota inaugura così la strofa successiva.
+- Un **terzo Invio** sulla riga vuota che costituisce da sola l’ultima strofa della poesia rimuove tale strofa e apre un paragrafo vuoto dopo la poesia (se era l’unica riga dell’intera poesia, viene sostituita direttamente da un paragrafo vuoto).
+- **Maiusc + Invio** si comporta esattamente come Invio sui versi, anche sull’ultima riga vuota.
+- **Backspace** a inizio riga rimuove il ritorno a capo precedente insieme all’eventuale barra rovesciata di chiusura della riga superiore, al rientro e al gradino; su una riga vuota elimina l’intera riga. All’inizio di una strofa rimuove invece la riga bianca e fonde la strofa con la precedente mantenendone intatti i versi; **Canc** alla fine di una strofa aggancia allo stesso modo la strofa seguente. Né l’uno né l’altro oltrepassano mai i delimitatori `:::` della poesia.
 
 ### Cancellare
 
-Una cancellazione toglie il suo intervallo, lascia chiusi i marcatori
-attorno e unisce ciò che resta del suo ultimo blocco al primo. Un intervallo
-che è il solo cursore (il testo di un’applicazione ospite avanti rispetto
-alle pagine) prende dal testo l’unità che l’input indica: un carattere come
-lo conta una persona, una parola con gli spazi tra essa e il cursore, oppure
-fino a un’interruzione o al bordo del blocco.
+Una cancellazione rimuove l’intervallo selezionato, mantiene bilanciati gli eventuali marcatori attorno e fonde ciò che resta dell’ultimo blocco con il primo. Quando l’intervallo è ridotto al solo cursore (tipico quando il sorgente dell’app è più avanti rispetto alle pagine già impaginate), `applyEdit` ricava direttamente dal testo l’unità indicata dal comando: un grafema così come lo percepisce chi legge, una parola insieme agli spazi che la separano dal cursore, oppure fino all’interruzione di riga o al bordo del blocco.
 
-All’inizio di un blocco, un Backspace che non toglie testo trasforma prima
-in paragrafo una voce di elenco, un titolo o una citazione, poi unisce il
-paragrafo al blocco di testo precedente. Canc alla fine di un blocco unisce
-quello successivo. Invio e poi Backspace alla fine dell’ultimo paragrafo di
-un riquadro lasciano il `:::` di chiusura sotto il testo.
+All’inizio di un blocco, un Backspace che non elimina caratteri trasforma prima in un paragrafo ordinario una voce di elenco, un titolo o una citazione; premuto di nuovo, fonde quel paragrafo con il blocco di testo precedente. Canc alla fine di un blocco attira e fonde il blocco successivo. Premere Invio e poi Backspace alla fine dell’ultimo paragrafo di un riquadro lascia il `:::` di chiusura al proprio posto sotto il testo.
 
 ### Formati e testo incollato
 
-`formatBold` e `formatItalic` mettono il marcatore sull’intervallo, oppure lo
-tolgono quando l’intervallo lo ha tutto. Un incolla è testo semplice, a
-meno che `{ syntax: 'markdown' }` dica che il testo è Markdown; ogni fine
-riga di un testo incollato è un Invio, e un testo lungo incollato tra due
-paragrafi entra come paragrafi.
+`formatBold` e `formatItalic` applicano il relativo marcatore attorno alla selezione, oppure lo rimuovono se l’intero intervallo ne è già contrassegnato. Un’operazione di incolla viene trattata come testo semplice, a meno che `{ syntax: 'markdown' }` non indichi che il contenuto è già Markdown; ogni ritorno a capo nel testo incollato equivale a premere Invio, e un testo lungo incollato fra due paragrafi entra come sequenza di paragrafi.
 
 ### Gli escape
 
-Con `syntax: 'text'`, `applyEdit` scrive ciò che si digita in modo che si
-legga come quel testo: un asterisco digitato è un asterisco sulla pagina, e
-una riga che comincia con `#` o `1.` resta un paragrafo. Una barra
-rovesciata va prima di un carattere solo dove il motore leggerebbe lì un
-marcatore, e il risultato viene riletto per verificarlo.
+Con `syntax: 'text'`, `applyEdit` codifica ciò che viene digitato affinché appaia sulla pagina esattamente così com’è stato scritto: un asterisco digitato rimane un asterisco visibile, e una riga che comincia per `#` o `1.` resta un normale paragrafo. La barra rovesciata di escape viene anteposta soltanto dove il motore riconoscerebbe un marcatore sintattico, verificando poi il risultato tramite una seconda lettura.
 
 <table>
   <thead>
     <tr>
       <th>Digitato</th>
-      <th>Scritto</th>
-      <th>Perché</th>
+      <th>Scritto nel file</th>
+      <th>Motivo</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code>*b*</code> in una riga</td>
       <td><code>{'\\*b\\*'}</code></td>
-      <td>Sarebbe corsivo</td>
+      <td>Altrimenti verrebbe interpretato come corsivo</td>
     </tr>
     <tr>
       <td><code>[a](b)</code></td>
       <td><code>{'\\[a\\](b)'}</code></td>
-      <td>Sarebbe un link; una parentesi quadra con l’escape non apre nulla</td>
+      <td>Altrimenti aprirebbe un link; con l’escape sulla quadra non si apre alcun link</td>
     </tr>
     <tr>
-      <td><code># x</code>, <code>- x</code>, <code>&gt; x</code> dove comincia un paragrafo</td>
+      <td><code># x</code>, <code>- x</code>, <code>&gt; x</code> all’inizio di un paragrafo</td>
       <td><code>{'\\# x'}</code>, <code>{'\\- x'}</code>, <code>{'\\> x'}</code></td>
-      <td>Sarebbero un titolo, una voce di elenco, una citazione</td>
+      <td>Verrebbero letti come titolo, voce di elenco o citazione</td>
     </tr>
     <tr>
-      <td><code>1. x</code> dove comincia un paragrafo</td>
+      <td><code>1. x</code> all’inizio di un paragrafo</td>
       <td><code>{'1\\. x'}</code></td>
-      <td>Sarebbe una voce numerata</td>
+      <td>Verrebbe letto come elenco numerato</td>
     </tr>
     <tr>
       <td><code>:index[x]</code></td>
       <td><code>{'\\:index\\[x\\]'}</code></td>
-      <td>Due punti prima di una lettera aprirebbero una direttiva in linea</td>
+      <td>I due punti davanti a una lettera aprirebbero una direttiva in linea</td>
     </tr>
     <tr>
       <td><code>![x](y)</code></td>
       <td><code>{'!\\[x\\](y)'}</code></td>
-      <td>Sarebbe un’immagine</td>
+      <td>Verrebbe letto come immagine</td>
     </tr>
     <tr>
       <td>Una barra rovesciata alla fine di un paragrafo</td>
-      <td><code>{'end\\\\\\'}</code> quando segue un paragrafo</td>
-      <td>La coppia è la barra rovesciata, e la terza dice che non è un’interruzione</td>
+      <td><code>{'end\\\\\\'}</code> se seguito da un altro paragrafo</td>
+      <td>La coppia rappresenta la barra letterale, mentre la terza evita che diventi un’interruzione forzata</td>
     </tr>
   </tbody>
 </table>
 
-Le barre rovesciate accanto al cursore vengono riscritte quando cambia ciò
-che le segue: una lettera digitata dopo `end\\\` lascia `end\a`, e una
-cancellazione che porta un marcatore fino a una barra rovesciata la
-raddoppia. `escapeText(text)` scrive così un pezzo di riga ed
-`escapeLine(text)` un paragrafo a sé, per un’applicazione ospite che compone
-da sé il Markdown. Le regole che il motore legge sono in [Formato del
-documento](/it/docs/document-format#convenzioni-di-scrittura); gli escape
-delle parentesi quadre, dei due punti delle direttive, del segno
-dell’immagine e della barra rovesciata si leggono da postext 1.106.
+Le barre rovesciate vicine al cursore vengono aggiornate dinamicamente quando cambia ciò che segue: digitare una lettera dopo `end\\\` lo semplifica in `end\a`, mentre una cancellazione che accosta un marcatore a una barra rovesciata provvede a raddoppiarla. Se la tua applicazione ospite genera Markdown in proprio, può sfruttare le stesse regole tramite `escapeText(text)` per un frammento di riga ed `escapeLine(text)` per un paragrafo autonomo. Le convenzioni riconosciute dal parser sono illustrate in [Formato del documento](/it/docs/document-format#convenzioni-di-scrittura); l’escape per parentesi quadre, due punti delle direttive, prefisso immagine e barre rovesciate è supportato a partire da postext 1.106.
 
 ### I chip e le parole di una banca
 
-Tra le lettere di un chip (`:chip[…]`) e di una parola della banca di un
-esercizio (`::bank[…]`), il testo entra nelle parentesi quadre al cursore e
-ne esce lettera per lettera.
+Quando il cursore si trova tra le lettere di un chip (`:chip[…]`) o di una parola dentro la banca di un esercizio (`::bank[…]`), la scrittura entra ed esce dalle parentesi quadre carattere per carattere.
 
-- Una lettera digitata, incollata o composta entra al cursore, con l’escape
-  come in un paragrafo (anche una parentesi quadra di chiusura). Un testo
-  incollato di più righe entra come una sola riga, ogni fine riga uno
-  spazio.
-- Il testo digitato sopra lettere selezionate prende il loro posto in un solo
-  cambiamento, così un chip con tutte le lettere selezionate conserva il suo
-  riquadro e il suo stile.
-- Il bordo del riquadro di un chip non è un carattere. Un Backspace subito
-  dopo il riquadro toglie l’ultima lettera del chip, e uno sulla sua prima
-  lettera toglie ciò che sta prima del riquadro; Canc fa lo stesso nell’altro
-  senso. Un chip se ne va con la sua ultima lettera, insieme alle parentesi
-  quadre e agli attributi.
-- Le parole di una banca restano separate. Una cancellazione dove comincia
-  una parola non toglie nulla; una parola se ne va con la sua ultima lettera,
-  insieme alla barra che ha accanto. Una barra digitata in una banca è una
-  barra: la parola diventa due.
-- `formatBold` e `formatItalic` su una selezione dentro un chip non fanno
-  nulla, e su una che attraversa il riquadro prendono tutto il chip.
+- Ogni lettera digitata, incollata o composta viene inserita nel punto del cursore applicando gli stessi escape di un paragrafo (inclusa l’eventuale parentesi quadra chiusa). Incollare un testo su più righe lo appiattisce su una riga sola, convertendo i ritorni a capo in spazi.
+- Digitare su un gruppo di lettere selezionate le sostituisce in un solo passaggio: selezionando tutte le lettere di un chip e sovrascrivendole, il chip mantiene intatti riquadro e stile.
+- Il bordo del riquadro di un chip non costituisce un carattere: premere Backspace subito dopo il chip cancella la sua ultima lettera, mentre premerlo sulla sua prima lettera cancella ciò che precede il riquadro (e Canc agisce specularmente). Eliminando l’ultima lettera rimasta sparisce l’intero chip, comprese parentesi quadre e attributi.
+- Le parole della banca rimangono separate tra loro. Una cancellazione all’inizio di una parola non ha effetto; rimuovendo l’ultima lettera di una parola sparisce anche la barra separatrice adiacente. Digitare una barra verticale dentro una banca funge invece da separatore e divide la parola in due.
+- `formatBold` e `formatItalic` su una selezione interna a un chip non fanno nulla; su una selezione che attraversa il riquadro abbracciano invece l’intero chip.
 
 ### Limiti
 
-- Un Backspace non toglie un’immagine, una tabella o una formula che sta tra
-  due paragrafi. L’applicazione ospite toglie il blocco dai propri comandi.
-- Una barra rovesciata subito prima di un a capo morbido dentro un paragrafo
-  è un’interruzione forzata. In un titolo, una didascalia o una cella `\\` è
-  l’interruzione ovunque si trovi, quindi lì una barra rovesciata prima di un
-  marcatore non si può scrivere come testo.
-- I formati diversi da grassetto e corsivo li scrive l’applicazione ospite,
-  con le sue modifiche del Markdown.
+- Backspace non rimuove un’immagine, una tabella o una formula collocata tra due paragrafi: spetta all’applicazione ospite offrire un comando dedicato per eliminare il blocco.
+- Una barra rovesciata subito prima di un a capo morbido dentro un paragrafo vale come interruzione forzata; in titoli, didascalie e celle, invece, `\\` è interpretato come interruzione ovunque compaia, quindi lì non è possibile scrivere una barra rovesciata letterale subito prima di un marcatore.
+- Eventuali formattazioni diverse da grassetto e corsivo vanno gestite dall’applicazione ospite intervenendo direttamente sul Markdown.
 
 ## L’editor di pagina
 
-`createPageEditor` di `postext-viewer/editor` e `<PageEditor>` di
-`postext-viewer/editor/react` fanno girare il ciclo di questa pagina per
-un’applicazione ospite che tiene Markdown: un visualizzatore con
-`editable`, un worker di impaginazione, `applyEdit`, una cronologia di
-annullamento e i tasti impaginati in anticipo. Le loro opzioni, i loro
-eventi e metodi, il salvataggio e i tempi misurati sono in [L’editor di
-pagina](/it/docs/integration-page-editor).
+`createPageEditor` di `postext-viewer/editor` e il componente `<PageEditor>` di `postext-viewer/editor/react` racchiudono l’intero ciclo descritto in questa pagina per chi conserva il sorgente in Markdown: integrano il visualizzatore `editable`, il worker di impaginazione, `applyEdit`, la cronologia di annullamento e il calcolo anticipato delle battute. Trovi opzioni, eventi, metodi, gestione del salvataggio e tempi reali misurati in [L’editor di pagina](/it/docs/integration-page-editor).
 
 ## Che cosa resta all’applicazione ospite
 
-Come nel resto dell’[API di integrazione](/it/docs/integration), Postext dà
-la meccanica e non tiene alcun record.
+Come nel resto dell’[API di integrazione](/it/docs/integration), Postext fornisce tutta la meccanica di impaginazione ma non conserva alcuno stato applicativo.
 
-- **Il documento.** Il visualizzatore non cambia mai il testo. Anche
-  l’editor di pagina si limita a tenere il Markdown che l’applicazione
-  ospite gli ha dato e a riportare ogni cambiamento.
-- **Chi può modificare, e che cosa.** Qui non ci sono ruoli. Un’applicazione
-  ospite rifiuta una modifica con `preventDefault()` (nell’`onEdit`
-  dell’editor di pagina o sull’`edit` del visualizzatore), e disattiva la
-  scrittura per un lettore con `setOptions({ editable: false })`.
-- **Annulla.** `historyUndo` e `historyRedo` sono modifiche come le altre.
-  L’editor di pagina vi risponde dalla propria cronologia; un’applicazione
-  ospite con un modello proprio vi risponde dalla cronologia di quel
-  modello.
-- **Suggerimenti, commenti, salvataggio.** Una parola barrata, una nota a
-  margine e una revisione tracciata sono [segni](/it/docs/integration-marks)
-  che l’applicazione ospite disegna a partire dai propri record.
+- **Il documento:** il visualizzatore non modifica mai il sorgente. Persino l’editor di pagina si limita a custodire il Markdown ricevuto dall’applicazione ospite e a notificarne ogni variazione.
+- **Permessi e blocchi:** non esistono ruoli predefiniti. Puoi respingere una modifica chiamando `preventDefault()` (dentro `onEdit` dell’editor di pagina oppure su `edit` del visualizzatore) e disabilitare la scrittura in modalità lettura tramite `setOptions({ editable: false })`.
+- **Annulla e ripeti:** `historyUndo` e `historyRedo` arrivano come normali eventi di modifica. L’editor di pagina li gestisce con la propria cronologia interna; un’applicazione con un modello dati proprietario li collega al proprio storico delle operazioni.
+- **Suggerimenti, commenti e revisioni:** parole barrate, note a margine e revisioni tracciate si realizzano tramite i [segni](/it/docs/integration-marks) che la tua applicazione disegna a partire dai propri dati.
 
 ## Un albero o un documento condiviso come modello
 
-Un’applicazione ospite il cui documento è un albero di nodi o le righe di un
-database se lo tiene. Scrive il Markdown a partire dal modello, ricorda dove
-comincia lì dentro il testo di ogni nodo e rilegge ogni `edit` attraverso
-quella tabella:
+Se la tua applicazione gestisce il documento come albero di nodi o come righe di un database, può mantenerne la piena proprietà: genera il Markdown a partire dal modello, tiene una mappa dell’offset iniziale di ciascun nodo nel Markdown e traduce ogni evento `edit` attraverso quella corrispondenza:
 
 ```js
 viewer.on('edit', (e) => {
   const from = locate(e.range.start); // { node, offset } nel modello dell’applicazione ospite
   const to = locate(e.range.end);
   if (!mayEdit(from.node, to.node)) return e.preventDefault();
-  model.replace(from, to, e); // dividere, unire o cambiare nodi: le operazioni proprie dell’applicazione ospite
+  model.replace(from, to, e); // divisione, unione o modifica dei nodi: le operazioni dell’applicazione ospite
   const markdown = write(model);
   viewer.setDocument(layOut(markdown), { markdown, caret: caretOf(model), reveal: 'caret' });
 });
 ```
 
-Dentro un nodo il cui testo è Markdown in linea, `applyEdit` sul testo di
-quel nodo si occupa dell’escape, dei formati e dell’unità di una
-cancellazione. Scegli `composition: 'commit'`, così ogni parola composta è
-una sola operazione.
+All’interno di un nodo il cui contenuto è Markdown in linea, puoi comunque delegare ad `applyEdit` la gestione di escape, formati e unità di cancellazione sul testo del singolo nodo. Imposta inoltre `composition: 'commit'` per ricevere ogni parola composta dall’IME come un’unica operazione atomica.
 
-Per un documento scritto da più persone (un CRDT, trasformazioni
-operazionali), il documento condiviso resta quello che fa fede e l’editor
-di pagina ne è la vista. Le modifiche locali escono da `change`, o da `onEdit`
-quando è l’applicazione ospite ad applicarle. Le modifiche remote entrano
-con `setMarkdown(next, { history: 'keep' })`, che porta il cursore locale
-attraverso il cambiamento. Ogni `change` ha una `map`, così i cursori delle
-altre persone seguono con `mapOffset` e un
-[livello dell’applicazione ospite](/it/docs/integration-viewer#livelli-dellapplicazione-ospite)
-li disegna con `caretRect`.
+Nei documenti collaborativi (basati su CRDT o trasformazione operazionale), il documento condiviso resta l’unica fonte di verità e l’editor di pagina funge da vista. Le modifiche locali escono dall’evento `change` (oppure da `onEdit` se è l’applicazione ad applicarle), mentre le modifiche remote entrano chiamando `setMarkdown(next, { history: 'keep' })`, che trascina automaticamente il cursore locale attraverso la variazione. Ogni evento `change` fornisce inoltre una `map` per aggiornare i cursori degli altri partecipanti tramite `mapOffset` e disegnarli in un [livello dell’applicazione ospite](/it/docs/integration-viewer#livelli-dellapplicazione-ospite) con `caretRect`.
 
 ## Browser
 
@@ -1151,44 +765,35 @@ li disegna con `caretRect`.
   <thead>
     <tr>
       <th>Browser</th>
-      <th>La superficie</th>
-      <th>Che cosa cambia</th>
+      <th>Superficie adottata</th>
+      <th>Comportamento specifico</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Chrome ed Edge, dalla 121</td>
-      <td>Un <code>EditContext</code>: nessun elemento modificabile nella pagina</td>
-      <td>Il testo arriva dal contesto senza eventi di input; il visualizzatore dice al browser dove sono il cursore e il testo composto, per la finestra dell’IME.</td>
+      <td>Chrome ed Edge, dalla versione 121</td>
+      <td><code>EditContext</code>: nessun elemento modificabile inserito nella pagina</td>
+      <td>Il testo arriva direttamente dal contesto senza eventi di input DOM; il visualizzatore comunica al browser le coordinate del cursore e del testo composto per posizionare la finestra dell’IME.</td>
     </tr>
     <tr>
       <td>Firefox</td>
-      <td>Un elemento modificabile fuori vista, sul cursore</td>
-      <td>L’elemento contiene il paragrafo del cursore, e gli eventi di input del browser vengono comunicati come modifiche invece di essergli applicati.</td>
+      <td>Un elemento modificabile fuori vista, allineato sul cursore</td>
+      <td>L’elemento contiene il testo del paragrafo corrente e gli eventi di input del browser vengono intercettati e tradotti in eventi di modifica anziché essere applicati al DOM.</td>
     </tr>
     <tr>
       <td>Safari</td>
-      <td>Lo stesso elemento</td>
-      <td>Manda gli eventi di input di una composizione dopo che la composizione è finita; il visualizzatore scarta ciò che non dice niente di nuovo.</td>
+      <td>Lo stesso elemento modificabile</td>
+      <td>Emette gli eventi di input di una composizione soltanto al termine della stessa; il visualizzatore filtra gli eventi ridondanti.</td>
     </tr>
   </tbody>
 </table>
 
-Nessun browser manda un evento di input per ciascuno tra grassetto, corsivo,
-annulla e ripeti, né per un Invio o un Backspace su cui l’elemento non ha
-nulla da fare. Il visualizzatore li ricava dai tasti, così un’applicazione
-ospite riceve lo stesso elenco di modifiche nei tre browser.
+Poiché nessun browser genera nativamente eventi di input per grassetto, corsivo, annulla e ripeti — né per Invio o Backspace quando l’elemento sottostante non ha nulla su cui operare — il visualizzatore li sintetizza dai tasti, garantendo lo stesso flusso di eventi su tutti e tre i motori.
 
-`inputSurface: 'element'` chiede l’elemento ovunque (`'auto'` è il valore
-predefinito). Chrome 158 è stato verificato su entrambe le strade con tasti,
-tasti morti, un IME giapponese e gli appunti. Firefox 158 è stato verificato
-con un puntatore e con i tasti: posare il cursore, digitare, Invio, Backspace
-e le frecce. L’ordine degli eventi di Safari è coperto dai test di
-ordinamento del pacchetto, e su Safari stesso non è stata fatta alcuna
-prova.
+Puoi forzare l’uso dell’elemento modificabile ovunque impostando `inputSurface: 'element'` (il valore predefinito è `'auto'`). Chrome 158 è stato verificato su entrambe le modalità con digitazione diretta, tasti morti, un IME giapponese e gli appunti. Firefox 158 è stato verificato con puntatore e tastiera (posizionamento del cursore, digitazione, Invio, Backspace e frecce direzionali). L’ordinamento degli eventi su Safari è coperto dai test di sequenza del pacchetto, mentre su Safari stesso non sono state eseguite prove dirette.
 
 ## Nel Ricettario
 
-- [Scrivere sulla pagina](/it/cookbook/writing-on-the-page): un editor di pagina con la barra degli strumenti di un’applicazione ospite.
-- [Le modifiche della pagina nel tuo modello](/it/cookbook/edits-into-your-own-model): le righe di un database tenute come documento.
-- [Due cursori sulla stessa pagina](/it/cookbook/two-carets-on-one-page): il cursore di un’altra persona portato attraverso ogni modifica.
+- [Scrivere sulla pagina](/it/cookbook/writing-on-the-page): un editor di pagina integrato con la barra degli strumenti di un’applicazione ospite.
+- [Le modifiche della pagina nel tuo modello](/it/cookbook/edits-into-your-own-model): un documento gestito a partire dalle righe di un database.
+- [Due cursori sulla stessa pagina](/it/cookbook/two-carets-on-one-page): come mantenere allineato il cursore di un altro utente attraverso ogni modifica.
