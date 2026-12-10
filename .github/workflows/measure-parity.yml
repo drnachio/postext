@@ -4,8 +4,9 @@ name: Measure parity
 # set the same pages (#1941). The executables are built once, on Linux, as
 # the release builds them, and each runs on its own OS: Linux x64 and arm64,
 # macOS arm64 and Windows x64. Every one checks three public books twice:
-# measuring text from the font files with HarfBuzz (#1942), and with Skia,
-# whose widths come from the OS font backend (#1937). `postext check --json`
+# measuring text from the font files with HarfBuzz (#1942, the default), and
+# with Skia (POSTEXT_MEASURE=skia), whose widths come from the OS font
+# backend (#1937). `postext check --json`
 # reports two digests of each layout: `lines` (every line's text, page and
 # hyphen) and `places` (where each block and line stands, to 0.01 px).
 #
@@ -95,11 +96,7 @@ jobs:
           for book in don-quijote paradise-lost openstax-fisica; do
             for measure in harfbuzz skia; do
               out="parity/$TARGET.$measure.$book.json"
-              if [ "$measure" = harfbuzz ]; then
-                POSTEXT_MEASURE=harfbuzz "$EXE" check "apps/web/public/presets/$book" --json --offline > "$out" || true
-              else
-                "$EXE" check "apps/web/public/presets/$book" --json --offline > "$out" || true
-              fi
+              POSTEXT_MEASURE=$measure "$EXE" check "apps/web/public/presets/$book" --json --offline > "$out" || true
               test -s "$out" || { echo "::error::$TARGET $measure $book: no report"; exit 1; }
             done
           done
