@@ -87,12 +87,59 @@ interface HbExports {
   hb_buffer_get_glyph_positions(buffer: number, length: number): number;
   hb_shape(font: number, buffer: number, features: number, numFeatures: number): void;
   hb_version_string(): number;
+  hb_font_get_nominal_glyph(font: number, unicode: number, glyph: number): number;
+  hb_font_get_glyph_extents(font: number, glyph: number, extents: number): number;
+}
+
+/** A run measured by {@link HarfBuzz.measure}, in font units (y up). The
+ *  ink fields are NaN unless ink was asked for, and for a run with no
+ *  outline (spaces only). */
+export interface HbRunMeasure {
+  /** The sum of the glyphs' advances: design advances and GPOS. */
+  advance: number;
+  /** The leftmost and rightmost ink, from the run's start. */
+  inkLeft: number;
+  inkRight: number;
+  /** The highest and lowest ink, from the baseline. */
+  inkTop: number;
+  inkBottom: number;
+}
+
+/** How {@link HarfBuzz.measure} shapes and spaces a run. */
+export interface HbMeasureOptions {
+  /** The run, as UTF-16 offsets into the text (the whole text by default). */
+  from?: number;
+  to?: number;
+  /** Handles from {@link HarfBuzz.script} and {@link HarfBuzz.language}; 0 or
+   *  absent: guessed from the text, none. */
+  script?: number;
+  language?: number;
+  features?: HbFeatureSet | null;
+  /** After every glyph cluster and after every space, font units. */
+  letterSpacing?: number;
+  wordSpacing?: number;
+  /** Per UTF-16 unit of the text: {@link HB_CLASS_INVISIBLE},
+   *  {@link HB_CLASS_SPACE}. */
+  classes?: Uint8Array;
+  /** Also the box the outlines cover. */
+  ink?: boolean;
+}
+
+/** OpenType features encoded once in the heap for {@link HarfBuzz.measure}. */
+export interface HbFeatureSet {
+  readonly ptr: number;
+  readonly count: number;
 }
 
 // hb-common.h, hb-buffer.h, hb-blob.h.
 const HB_DIRECTION_LTR = 4;
 const HB_DIRECTION_RTL = 5;
 const HB_BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES = 0;
+const HB_BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS = 1;
+/** {@link HbMeasureOptions.classes}: a character letter spacing skips. */
+export const HB_CLASS_INVISIBLE = 1;
+/** {@link HbMeasureOptions.classes}: a character word spacing follows. */
+export const HB_CLASS_SPACE = 2;
 const HB_MEMORY_MODE_READONLY = 1;
 /** `hb_feature_t`: tag, value, start, end, four `uint32`. */
 const FEATURE_BYTES = 16;
@@ -229,16 +276,181 @@ export class HarfBuzz {
     }
     return glyphs;
   }
+
+  // -------------------------------------------------------------------------
+  // Measuring (#1942): the advance and the ink of a run, with no glyph list
+  // built, for a host that measures text from the font files.
+  // -------------------------------------------------------------------------
+
+  /** A heap block reused by every measure: the run's UTF-16 text, then one
+   *  `hb_glyph_extents_t`. Grown when a longer text comes. */
+  private scratch = 0;
+  private scratchBytes = 0;
+  private readonly languages = new Map<string, number>();
+  private readonly scripts = new Map<string, number>();
+
+  private scratchFor(bytes: number): number {
+    if (bytes > this.scratchBytes) {
+      if (this.scratch) this.hb.free(this.scratch);
+      this.scratchBytes = Math.max(bytes, 2 * this.scratchBytes, 256);
+      this.scratch = this.hb.malloc(this.scratchBytes);
+    }
+    return this.scratch;
+  }
+
+  /** HarfBuzz's handle for a BCP 47 tag (interned by HarfBuzz; kept). */
+  language(tag: string): number {
+    let handle = this.languages.get(tag);
+    if (handle === undefined) {
+      const s = this.ascii(tag);
+      handle = this.hb.hb_language_from_string(s, -1);
+      this.hb.free(s);
+      this.languages.set(tag, handle);
+    }
+    return handle;
+  }
+
+  /** `features` encoded in the heap, for every {@link measure} that applies
+   *  them. Kept for the life of this instance: the caller makes one per
+   *  set it uses. */
+  featureSet(features: readonly (readonly [tag: string, value: number])[]): HbFeatureSet {
+    if (features.length === 0) return { ptr: 0, count: 0 };
+    const ptr = this.hb.malloc(features.length * FEATURE_BYTES);
+    const words = new Uint32Array(this.hb.memory.buffer, ptr, features.length * 4);
+    features.forEach(([tag, value], i) => {
+      words[i * 4] = hbTag(tag);
+      words[i * 4 + 1] = value >>> 0;
+      words[i * 4 + 2] = 0;
+      words[i * 4 + 3] = FEATURE_GLOBAL_END;
+    });
+    return { ptr, count: features.length };
+  }
+
+  /** Whether `font` maps the code point `cp` to a glyph of its own. */
+  hasGlyph(font: HbFontHandle, cp: number): boolean {
+    return this.hb.hb_font_get_nominal_glyph(font.font, cp, this.scratchFor(4)) !== 0;
+  }
+
+  /** HarfBuzz's handle for an ISO 15924 script tag (`Latn`); kept. */
+  script(tag: string): number {
+    let handle = this.scripts.get(tag);
+    if (handle === undefined) {
+      const s = this.ascii(tag);
+      handle = this.hb.hb_script_from_string(s, -1);
+      this.hb.free(s);
+      this.scripts.set(tag, handle);
+    }
+    return handle;
+  }
+
+  /**
+   * Shape `text.slice(o.from, o.to)` left to right with `font`, the rest of
+   * `text` as context, and sum its advances, with letter spacing after
+   * every glyph cluster but an invisible one and word spacing after every
+   * space, as a 2D canvas measures; with `o.ink`, also the box the run's
+   * outlines cover. Characters below U+0020 are shaped as spaces, as a
+   * canvas measures a tab. Font units throughout.
+   */
+  measure(font: HbFontHandle, text: string, o: HbMeasureOptions = {}): HbRunMeasure {
+    const hb = this.hb;
+    const buf = this.buffer;
+    const n16 = text.length;
+    const from = o.from ?? 0;
+    const to = o.to ?? n16;
+    // The text, then 16 bytes for one glyph's extents.
+    const textPtr = this.scratchFor(n16 * 2 + 20);
+    const extentsPtr = (textPtr + n16 * 2 + 3) & ~3;
+    const u16 = new Uint16Array(hb.memory.buffer, textPtr, n16);
+    for (let i = 0; i < n16; i++) {
+      const c = text.charCodeAt(i);
+      u16[i] = c < 0x20 ? 0x20 : c;
+    }
+    hb.hb_buffer_reset(buf);
+    // One cluster a character: a mark of its own takes letter spacing, as
+    // on a canvas; one that composes with its base does not.
+    hb.hb_buffer_set_cluster_level(buf, HB_BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS);
+    hb.hb_buffer_add_utf16(buf, textPtr, n16, from, to - from);
+    hb.hb_buffer_guess_segment_properties(buf);
+    hb.hb_buffer_set_direction(buf, HB_DIRECTION_LTR);
+    if (o.script) hb.hb_buffer_set_script(buf, o.script);
+    if (o.language) hb.hb_buffer_set_language(buf, o.language);
+    hb.hb_shape(font.font, buf, o.features?.ptr ?? 0, o.features?.count ?? 0);
+
+    const n = hb.hb_buffer_get_length(buf);
+    const positions = hb.hb_buffer_get_glyph_positions(buf, 0) >>> 2;
+    const infos = hb.hb_buffer_get_glyph_infos(buf, 0) >>> 2;
+    // Glyph ids and pens first: the extents calls below may grow the heap
+    // and detach these views.
+    const i32 = new Int32Array(hb.memory.buffer);
+    const u32 = new Uint32Array(hb.memory.buffer);
+    const letterSpacing = o.letterSpacing ?? 0;
+    const wordSpacing = o.wordSpacing ?? 0;
+    const classes = o.classes;
+    const ink = o.ink === true;
+    let pen = 0;
+    let spacing = 0;
+    let clusters = 0;
+    let spaces = 0;
+    let previous = -1;
+    const gids: number[] = ink ? new Array<number>(n) : [];
+    const pens: number[] = ink ? new Array<number>(n) : [];
+    const dys: number[] = ink ? new Array<number>(n) : [];
+    for (let i = 0; i < n; i++) {
+      const pos = positions + i * GLYPH_WORDS;
+      const cluster = u32[infos + i * GLYPH_WORDS + 2]!;
+      if (cluster !== previous) {
+        // Spacing after the cluster before this one.
+        spacing = clusters * letterSpacing + spaces * wordSpacing;
+        previous = cluster;
+        const cls = classes ? classes[cluster]! : 0;
+        if ((cls & HB_CLASS_INVISIBLE) === 0) clusters++;
+        if ((cls & HB_CLASS_SPACE) !== 0) spaces++;
+      }
+      if (ink) {
+        gids[i] = u32[infos + i * GLYPH_WORDS]!;
+        pens[i] = pen + spacing + i32[pos + 2]!;
+        dys[i] = i32[pos + 3]!;
+      }
+      pen += i32[pos]!;
+    }
+    const advance = pen + clusters * letterSpacing + spaces * wordSpacing;
+    const out: HbRunMeasure = { advance, inkLeft: NaN, inkRight: NaN, inkTop: NaN, inkBottom: NaN };
+    if (!ink) return out;
+    let left = Infinity;
+    let right = -Infinity;
+    let top = -Infinity;
+    let bottom = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (!hb.hb_font_get_glyph_extents(font.font, gids[i]!, extentsPtr)) continue;
+      const e = new Int32Array(hb.memory.buffer, extentsPtr, 4);
+      // x_bearing, y_bearing (top), width, height (negative: downwards).
+      const xb = e[0]!;
+      const yb = e[1]!;
+      const w = e[2]!;
+      const h = e[3]!;
+      if (w === 0 && h === 0) continue;
+      left = Math.min(left, pens[i]! + xb);
+      right = Math.max(right, pens[i]! + xb + w);
+      top = Math.max(top, dys[i]! + yb);
+      bottom = Math.min(bottom, dys[i]! + yb + h);
+    }
+    if (left !== Infinity) {
+      out.inkLeft = left;
+      out.inkRight = right;
+      out.inkTop = top;
+      out.inkBottom = bottom;
+    }
+    return out;
+  }
 }
 
-/** Instantiate HarfBuzz from its binary. */
-export async function instantiateHarfBuzz(wasm: BufferSource): Promise<HarfBuzz> {
-  // The heap is the module's own export, known once it is instantiated.
-  const heap: { memory?: WebAssembly.Memory } = {};
+/** The five imports the binary asks for; `heap.memory` is set once the
+ *  instance exists. */
+function harfBuzzImports(heap: { memory?: WebAssembly.Memory }): WebAssembly.Imports {
   const abort = (what: string) => {
     throw new WebAssembly.RuntimeError(`HarfBuzz aborted (${what})`);
   };
-  const imports = {
+  return {
     env: {
       _abort_js: () => abort('abort'),
       // Emscripten's event loop: nothing here keeps it alive or sets a
@@ -270,11 +482,30 @@ export async function instantiateHarfBuzz(wasm: BufferSource): Promise<HarfBuzz>
       proc_exit: (code: number) => abort(`exit ${code}`),
     },
   };
-  const { instance } = await WebAssembly.instantiate(wasm, imports);
+}
+
+function started(instance: WebAssembly.Instance, heap: { memory?: WebAssembly.Memory }): HarfBuzz {
   const hb = instance.exports as unknown as HbExports;
   heap.memory = hb.memory;
   hb.__wasm_call_ctors();
   return new HarfBuzz(hb);
+}
+
+/** Instantiate HarfBuzz from its binary. */
+export async function instantiateHarfBuzz(wasm: BufferSource): Promise<HarfBuzz> {
+  // The heap is the module's own export, known once it is instantiated.
+  const heap: { memory?: WebAssembly.Memory } = {};
+  const { instance } = await WebAssembly.instantiate(wasm, harfBuzzImports(heap));
+  return started(instance, heap);
+}
+
+/** Instantiate HarfBuzz at once, for a host that may compile a module of
+ *  this size on the thread that asks (Node, Bun, a worker; not a page's
+ *  main thread). The CLI's measurer starts it on its first measure. */
+export function instantiateHarfBuzzSync(wasm: BufferSource): HarfBuzz {
+  const heap: { memory?: WebAssembly.Memory } = {};
+  const instance = new WebAssembly.Instance(new WebAssembly.Module(wasm), harfBuzzImports(heap));
+  return started(instance, heap);
 }
 
 /** The literal, so a bundler emits the binary beside the chunk. */
