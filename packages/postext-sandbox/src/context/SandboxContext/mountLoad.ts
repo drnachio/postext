@@ -4,15 +4,12 @@
 import { useEffect } from 'react';
 import { listPresetCovers } from '../../storage/presetCovers.js';
 import { loadResources } from '../../storage/resources.js';
-import { listPresets, pristineGuideFollowsViewer, BUILTIN_PRESET_ID, findDefaultPrivatePreset, type PresetApplyParts, type PresetSourceSpec, type PresetProvider } from '../../presets/index.js';
+import { listPresets, pristineGuideFollowsViewer, isDocumentUntouched, BUILTIN_PRESET_ID, findDefaultPrivatePreset, type PresetApplyParts, type PresetSourceSpec, type PresetProvider } from '../../presets/index.js';
 import { listProjects, toSummary, allEditionChapters } from '../../storage/projects.js';
 import { listPresetDrafts, toDraftSummary, presetDraftKey, type PresetDraftSummary } from '../../storage/presetDrafts.js';
 import { recordSharedConfig } from '../../editions/configLayers.js';
 import { loadWorkingLayers, loadBook, loadPresetId, loadViewerLocale, saveViewerLocale, saveProjectId, loadConfig, hasPresetGeneral } from '../../storage/persistence.js';
 import { pruneChapterLayoutStore } from '../../storage/layouts.js';
-import { bookOf } from './reducer.js';
-import { isPristineBook } from '../../book/chapterOps.js';
-import { SAMPLE_DOCUMENTS } from './hooks.js';
 import { EMPTY_VIEW_HASH, type ViewHashBook, writeViewHash, type ViewHash, type HashBundleRef } from '../../storage/viewHash.js';
 import { choosePresetOpen, linkHoldsEditionOnScreen, linkNamesBookOnScreen } from '../../presets/locale.js';
 import type { HashBundleResolver } from '../../types/props.js';
@@ -24,7 +21,7 @@ import type { SandboxProviderLate } from './providerState.js';
 export interface UseMountLoadDeps {
   locale: string | undefined;
   presetSources: PresetSourceSpec[];
-  defaultMd: string;
+  hasInitialMarkdown: boolean;
   migration: { ids: () => string; untitled: (n: number) => string; };
   initialHashRef: React.RefObject<ViewHash | null>;
   initialAsksRestoreRef: React.RefObject<boolean | null>;
@@ -49,7 +46,7 @@ export interface UseMountLoadDeps {
 
 export function useMountLoad(deps: UseMountLoadDeps) {
   const {
-    locale, presetSources, defaultMd, migration, initialHashRef, initialAsksRestoreRef,
+    locale, presetSources, hasInitialMarkdown, migration, initialHashRef, initialAsksRestoreRef,
     hashBundlesRef, initialBundleRef, dispatch, prevResourcesRef, resourcesLoadedRef,
     presetProvidersRef, builtinPresetRef, projectsLoadedRef, liveDraftKeyRef, draftsRef,
     setDraftSummaries, runPresetRef, openPresetRef, restorePresetOriginalRef, askBundleReplace,
@@ -95,22 +92,27 @@ export function useMountLoad(deps: UseMountLoadDeps) {
           ...late.stateRef.current.chapters.map((c) => c.id),
         ])).catch(() => undefined);
 
-        const currentBook = bookOf(late.stateRef.current);
+        const before = late.stateRef.current;
         const savedBook = loadBook(migration);
         const savedId = loadPresetId();
-        // Pristine: the user has never edited the document (nothing saved, or
-        // exactly one of the built-in samples as a single chapter). Any
-        // markdown edit or added chapter opts out.
-        const pristine = savedBook === null || isPristineBook(savedBook, SAMPLE_DOCUMENTS);
-        // Storage is shared across locales, so a pristine default document
-        // persisted in *another* language gets swapped to this locale's
-        // default and its examples reseeded, so entering the Spanish sandbox
-        // shows Spanish resources instead of whichever language seeded first.
-        // A Chinese guide opened on purpose from an English or Spanish
-        // interface stays Chinese (see `pristineGuideFollowsViewer`).
-        const pristineOtherLocale = pristineGuideFollowsViewer(currentBook, defaultMd, loadViewerLocale());
-        saveViewerLocale(loc);
         const onBuiltin = savedId === null || savedId === BUILTIN_PRESET_ID;
+        const builtinApplied = before.presetApplied?.presetId === BUILTIN_PRESET_ID ? before.presetApplied : null;
+        // Pristine: the user has never edited the document (nothing saved, or
+        // the active built-in guide matches its applied snapshot). Use the
+        // resources just read from IndexedDB since state.resources is not set yet.
+        const pristine = savedBook === null || (
+          onBuiltin && builtinApplied !== null && isDocumentUntouched(
+            { chapters: before.chapters, config: before.config, resources: loaded, ...(before.coverMarkdown ? { coverMarkdown: before.coverMarkdown } : {}) },
+            builtinApplied,
+          )
+        );
+        // Storage is shared across locales, so a pristine built-in guide
+        // persisted in *another* language gets swapped to this locale's
+        // edition, save Chinese/Arabic/Japanese opened on purpose from another
+        // interface (see `pristineGuideFollowsViewer`).
+        const pristineOtherLocale = !hasInitialMarkdown && pristine && savedBook !== null
+          && pristineGuideFollowsViewer(builtinApplied?.locale, loc, loadViewerLocale());
+        saveViewerLocale(loc);
 
         // Summaries: every provider, plus a placeholder for a previously
         // active preset whose source is gone (content is kept; Reset falls
@@ -131,7 +133,6 @@ export function useMountLoad(deps: UseMountLoadDeps) {
         // the book back empty. A branch that opens another book sets its own.
         if (late.stateRef.current.activeProjectId === null) dispatch({ type: 'SET_RESOURCES', payload: loaded });
 
-        const before = late.stateRef.current;
         // The stored book is a preset with a draft: it was opened from (or
         // saved to) that draft, so undoing every edit drops it.
         if (before.activeProjectId === null && before.presetApplied?.presetId === before.activePresetId) {
@@ -260,17 +261,15 @@ export function useMountLoad(deps: UseMountLoadDeps) {
           await openPresetRef.current(BUILTIN_PRESET_ID, loc);
           return;
         }
-        if (loaded.length === 0 && onBuiltin) {
-          // First entry (empty store): seed the built-in preset. A pristine
-          // document takes the sample markdown too (and a fresh config only
-          // when none was ever saved); an edited document with an emptied
-          // store just gets its example resources back. Another preset on
-          // screen may simply have no resources (a novel without figures):
-          // it stays what it is, not the guide's resources under its text.
+        if (onBuiltin && (savedBook === null || loaded.length === 0)) {
+          // First entry (empty book or empty store): seed the built-in guide
+          // from `postext-guide.postext`. A pristine document takes the sample
+          // markdown too (and a fresh config when none was saved); an edited
+          // document with an emptied store just gets its example resources back.
           const parts: PresetApplyParts = !pristine
             ? 'resources'
             : loadConfig() === null ? 'all' : 'document';
-          await runPresetRef.current(builtinPresetRef.current, parts);
+          await runPresetRef.current(builtinPresetRef.current, parts, savedBook === null ? loc : undefined);
           return;
         }
         dispatch({ type: 'SET_RESOURCES', payload: loaded });

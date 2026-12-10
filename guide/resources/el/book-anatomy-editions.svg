@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 240" width="680" height="240" role="img" aria-label="Ανατομία βιβλίου στο Postext και στρώματα ρυθμίσεων για πολύγλωσσες εκδόσεις">
+  <rect x="4" y="4" width="672" height="118" rx="8" fill="#f3f5fa" stroke="#dad5cb" stroke-width="1"/>
+  <text x="18" y="22" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.2" font-weight="700" fill="#5a5f6b" text-anchor="start" letter-spacing="1">ΑΝΑΤΟΜΙΑ ΕΝΟΣ ΟΛΟΚΛΗΡΟΥ ΒΙΒΛΙΟΥ</text>
+  <rect x="20" y="32" width="92" height="62" rx="4" fill="#0e1014" stroke="#15171c" stroke-width="1"/>
+  <rect x="30" y="42" width="48" height="4" rx="1.5" fill="#d8a21b"/>
+  <rect x="30" y="52" width="64" height="9" rx="2" fill="#ffffff"/>
+  <rect x="30" y="68" width="40" height="3" rx="1.5" fill="#9aa0ad"/>
+  <text x="66" y="108" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#15171c" text-anchor="middle">Εξώφυλλο</text>
+  <text x="66" y="118" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.4" font-weight="400" fill="#5a5f6b" text-anchor="middle">style=cover</text>
+  <rect x="128" y="32" width="92" height="62" rx="4" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="128" y="32" width="92" height="5" rx="2" fill="#2b4acb"/>
+  <rect x="136" y="44" width="74.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="136" y="51" width="74.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="136" y="58" width="74.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="136" y="65" width="74.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="136" y="72" width="74.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="136" y="79" width="59.2" height="2.8" rx="1.4" fill="#7f899b"/>
+  <text x="174" y="108" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#15171c" text-anchor="middle">Περιεχόμενα</text>
+  <text x="174" y="118" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.4" font-weight="400" fill="#5a5f6b" text-anchor="middle">:::toc</text>
+  <rect x="236" y="32" width="92" height="62" rx="4" fill="#8f6408" stroke="#15171c" stroke-width="1"/>
+  <rect x="236" y="78" width="92" height="16" rx="2" fill="#15171c"/>
+  <text x="248" y="60" font-family="'Noto Serif Display', Georgia, serif" font-size="20" font-weight="700" fill="#ffffff" text-anchor="start">II</text>
+  <rect x="248" y="68" width="48" height="3.5" rx="1.5" fill="#ffffff"/>
+  <text x="282" y="108" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#15171c" text-anchor="middle">Μέρος</text>
+  <text x="282" y="118" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.4" font-weight="400" fill="#5a5f6b" text-anchor="middle">:::part</text>
+  <rect x="344" y="32" width="92" height="62" rx="4" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="344" y="32" width="92" height="22" rx="2" fill="#8f6408"/>
+  <rect x="352" y="60" width="12" height="12" rx="1.5" fill="#8f6408"/>
+  <rect x="368" y="60" width="22.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="368" y="65" width="22.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="368" y="70" width="13.6" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="394" y="60.0" width="34.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="394" y="65.5" width="34.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="394" y="71.0" width="34.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="394" y="76.5" width="34.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="394" y="82.0" width="21.1" height="2" rx="1.4" fill="#7f899b"/>
+  <text x="390" y="108" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#15171c" text-anchor="middle">Άνοιγμα</text>
+  <text x="390" y="118" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.4" font-weight="400" fill="#5a5f6b" text-anchor="middle">H1 + αρχίγραμμα</text>
+  <rect x="452" y="32" width="92" height="62" rx="4" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <line x1="460" y1="41" x2="536" y2="41" stroke="#1f7a6d" stroke-width="0.8"/>
+  <rect x="460" y="47.0" width="34.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="460" y="52.8" width="34.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="460" y="58.6" width="34.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="460" y="64.4" width="34.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="460" y="70.2" width="34.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="460" y="76.0" width="34.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="460" y="81.8" width="21.1" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="500" y="47.0" width="36.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="500" y="52.8" width="36.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="500" y="58.6" width="36.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="500" y="64.4" width="36.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="500" y="70.2" width="36.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="500" y="76.0" width="36.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="500" y="81.8" width="22.3" height="2" rx="1.4" fill="#7f899b"/>
+  <text x="498" y="108" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#15171c" text-anchor="middle">Δισέλιδο</text>
+  <text x="498" y="118" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.4" font-weight="400" fill="#5a5f6b" text-anchor="middle">κεφαλίδες</text>
+  <rect x="560" y="32" width="92" height="62" rx="4" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="560" y="32" width="92" height="5" rx="2" fill="#c0452f"/>
+  <rect x="568" y="44" width="34.0" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="568" y="50" width="34.0" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="568" y="56" width="34.0" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="568" y="62" width="34.0" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="568" y="68" width="34.0" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="568" y="74" width="34.0" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="568" y="80" width="20.4" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="608" y="44" width="34.0" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="608" y="50" width="34.0" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="608" y="56" width="34.0" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="608" y="62" width="34.0" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="608" y="68" width="34.0" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="608" y="74" width="34.0" height="2" rx="1.4" fill="#cdd4e0"/>
+  <rect x="608" y="80" width="23.8" height="2" rx="1.4" fill="#cdd4e0"/>
+  <text x="606" y="108" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#15171c" text-anchor="middle">Ευρετήριο</text>
+  <text x="606" y="118" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.4" font-weight="400" fill="#5a5f6b" text-anchor="middle">:::index</text>
+  <rect x="4" y="130" width="672" height="106" rx="8" fill="#faf4e4" stroke="#e8cf91" stroke-width="1"/>
+  <text x="18" y="148" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.2" font-weight="700" fill="#8f6408" text-anchor="start" letter-spacing="1">ΕΝΑ ΜΟΝΟ ΑΡΧΕΙΟ .POSTEXT · ΡΥΘΜΙΣΕΙΣ ΣΕ ΣΤΡΩΜΑΤΑ ΓΙΑ ΠΟΛΛΕΣ ΓΛΩΣΣΕΣ</text>
+  <rect x="18" y="158" width="178" height="66" rx="5" fill="#ffffff" stroke="#8f6408" stroke-width="1.2"/>
+  <text x="30" y="176" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#15171c" text-anchor="start">config (κοινή βάση)</text>
+  <text x="30" y="190" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">Σελίδα, περιθώρια, παλέτα,</text>
+  <text x="30" y="202" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">πλαίσια, πλέγμα &amp; πρότυπα</text>
+  <text x="30" y="216" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="700" fill="#8f6408" text-anchor="start">Επεξεργασία μία φορά</text>
+  <text x="210" y="196" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#8f6408" text-anchor="middle">+</text>
+  <rect x="224" y="158" width="184" height="66" rx="5" fill="#ffffff" stroke="#2b4acb" stroke-width="1.1"/>
+  <text x="236" y="176" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#1d2f8c" text-anchor="start">localized.&lt;γλώσσα&gt;</text>
+  <text x="236" y="190" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">Μεταφρασμένα κεφάλαια (.md)</text>
+  <text x="236" y="202" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">Γραμματοσειρές &amp; κατεύθυνση</text>
+  <text x="236" y="216" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="700" fill="#2b4acb" text-anchor="start">Μόνο τα διαφορετικά πεδία</text>
+  <line x1="414" y1="191" x2="440.4" y2="191" stroke="#8f6408" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="444,191 438,187.5 438,194.5" fill="#8f6408"/>
+  <rect x="448" y="156" width="214" height="20" rx="4" fill="#ffffff" stroke="#b9b4a8" stroke-width="0.9"/>
+  <rect x="448" y="156" width="4" height="20" rx="1" fill="#2b4acb"/>
+  <text x="460" y="169.5" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#15171c" text-anchor="start">EL / EN / ES / DE</text>
+  <text x="654" y="169.5" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.6" font-weight="400" fill="#5a5f6b" text-anchor="end">Οριζόντια · Αρ. → Δεξ.</text>
+  <rect x="448" y="180" width="214" height="20" rx="4" fill="#ffffff" stroke="#b9b4a8" stroke-width="0.9"/>
+  <rect x="448" y="180" width="4" height="20" rx="1" fill="#1f7a6d"/>
+  <text x="460" y="193.5" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#15171c" text-anchor="start">Αραβικά (ar)</text>
+  <text x="654" y="193.5" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.6" font-weight="400" fill="#5a5f6b" text-anchor="end">Δεξ. → Αρ. · Δεξιά ράχη</text>
+  <rect x="448" y="204" width="214" height="20" rx="4" fill="#ffffff" stroke="#b9b4a8" stroke-width="0.9"/>
+  <rect x="448" y="204" width="4" height="20" rx="1" fill="#c0452f"/>
+  <text x="460" y="217.5" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#15171c" text-anchor="start">Κινεζικά / Ιαπωνικά</text>
+  <text x="654" y="217.5" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.6" font-weight="400" fill="#5a5f6b" text-anchor="end">Κατακόρυφα · Δεξιά ράχη</text>
+</svg>

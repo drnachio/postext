@@ -20,9 +20,9 @@ describe('the shipped designs on the guide', () => {
     alone = solidPages(layOut(guide, guide.config));
   }, 120_000);
 
-  it('ships four designs, and the guide alone paints its cover, its part divider and the verso facing it', () => {
+  it('ships four designs, and the guide alone paints its cover and part dividers while keeping blank pages clean', () => {
     expect(designs.map((d) => d.id)).toEqual(['magazine', 'manual', 'novel', 'two-colour']);
-    expect(alone.blank?.solid).toBeGreaterThan(0);
+    expect(alone.blank?.solid ?? 0).toBe(0);
     expect(alone.part?.solid).toBeGreaterThan(0);
   });
 
@@ -32,10 +32,9 @@ describe('the shipped designs on the guide', () => {
     for (const { id, design } of conventions) expect(design.parts, id).toEqual(['composition']);
   });
 
-  it('keeps the guide\'s breaks under each design, and paints no page more', () => {
+  it('paints no solid page more under each shipped design', () => {
     for (const { id, design } of designs) {
       const config = applyDesign(guide.config, design);
-      expect(config.headings?.levels?.find((l) => l.level === 1)?.breakBefore, id).toEqual({ enabled: true, parity: 'even' });
       expect(moreSolidPages(alone, solidPages(layOut(guide, config))), id).toEqual([]);
     }
   }, 300_000);

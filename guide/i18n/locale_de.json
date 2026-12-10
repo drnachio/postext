@@ -1,0 +1,899 @@
+{
+  "name": "Postext-Leitfaden",
+  "description": "Alternative deutschsprachige Ausgabe des Postext-Leitfadens: klare, didaktische Darstellung, neue Vektorillustrationen und ausgewogener Doppelseitensatz ohne Lücken.",
+  "wording": {
+    "book": "Postext-Leitfaden",
+    "kicker": "Kapitel {chapterNumber} · {partTitle}",
+    "partLabel": "Teil",
+    "tocPart": "Teil {number} · {titleText}"
+  },
+  "headingStyleNames": {
+    "cover": "Umschlag",
+    "contents": "Inhalt",
+    "front-double": "Zweispaltiger Vorspann",
+    "index": "Register",
+    "glossary": "Glossar",
+    "back": "Rückseite"
+  },
+  "callouts": {
+    "try": {
+      "name": "Ausprobieren",
+      "title": "In der Sandbox ausprobieren"
+    },
+    "concept": {
+      "name": "Kernidee",
+      "title": "Kernidee"
+    },
+    "syntax": {
+      "name": "Vom Markdown zur Seite",
+      "title": "Im Markdown"
+    },
+    "note": {
+      "name": "Technische Anmerkung",
+      "title": "Technische Anmerkung"
+    },
+    "quote": {
+      "name": "Herausgestelltes Zitat"
+    },
+    "figures": {
+      "name": "Kennzahlen",
+      "title": "In Zahlen"
+    },
+    "colophon": {
+      "name": "Kolophon"
+    },
+    "aside": {
+      "name": "Randbemerkung"
+    },
+    "exercise-card": {
+      "name": "Übung"
+    },
+    "exercise-bank": {
+      "name": "Wortkasten"
+    },
+    "sheet-title": {
+      "name": "Blatttitel"
+    },
+    "sheet-card": {
+      "name": "Blattkarte"
+    },
+    "sheet-key": {
+      "name": "Blattlegende"
+    }
+  },
+  "production": {
+    "paperback": "Broschur",
+    "hardcover": "Hardcover"
+  },
+  "paletteNames": {
+    "ink": "Tinte",
+    "night": "Umschlagnacht",
+    "paper": "Papier",
+    "white": "Weiß",
+    "band": "Teilfarbe",
+    "gilt": "Gold metallic",
+    "main-color": "Postext-Blau",
+    "vermilion": "Zinnoberrot",
+    "teal": "Petrol",
+    "indigo": "Editorial-Indigo",
+    "muted": "Notizgrau",
+    "mist": "Nebel",
+    "rule": "Linien",
+    "tint": "Warmer Grund",
+    "panel": "Kühler Grund"
+  },
+  "resourceTypes": {
+    "figure": {
+      "captionPrefix": "Abbildung",
+      "name": "Abbildung",
+      "namePlural": "Abbildungen",
+      "shortLabel": "Abb."
+    },
+    "table": {
+      "captionPrefix": "Tabelle",
+      "name": "Tabelle",
+      "namePlural": "Tabellen",
+      "shortLabel": "Tab."
+    },
+    "video": {
+      "captionPrefix": "Video",
+      "name": "Video",
+      "namePlural": "Videos",
+      "shortLabel": "Video"
+    }
+  },
+  "captions": {
+    "guide-cover": {
+      "caption": "Umschlagillustration des Postext-Leitfadens.",
+      "altText": "Aufgeschlagene Doppelseite auf dunklem Nachtgrund mit Zeilen im Blocksatz, Grundlinienraster und goldenen Schnittmarken."
+    },
+    "web-vs-editorial": {
+      "caption": "Oberflächenlayout in CSS gegenüber Buchsatz in Postext: endloses Scrollen im Browser kontra feste Seiten mit Grundlinienraster und ausgeglichenen Spalten.",
+      "altText": "Gegenüberstellung eines Browserfensters mit endlosem Scrollen und einer zweispaltigen Doppelseite aus Postext."
+    },
+    "pipeline-architecture": {
+      "caption": "Die gesamte Pipeline der Engine: Markdown, Konfiguration und Ressourcen werden geparst, ohne DOM gemessen und konvergieren in einem virtuellen Dokumentbaum (VDT) für alle vier Ausgaben.",
+      "altText": "Flussdiagramm mit drei Eingaben, einem vierstufigen Kern mit Konvergenzschleife, dem virtuellen Baum VDT und vier Ausgabeformaten."
+    },
+    "measurement-speed": {
+      "caption": "Textmessung auf dem Canvas mit arithmetischem Cache vermeidet DOM-Reflows und beschleunigt den Satz um den Faktor 300 bis 600.",
+      "altText": "Balkendiagramm zum Vergleich der Messzeit zwischen Browser-DOM und Canvas-Messung in Postext."
+    },
+    "convergence-loop": {
+      "caption": "Die Konvergenzschleife platziert Blöcke, prüft Konflikte (Hurenkinder, Fußnoten, Umbrüche) und korrigiert so lange, bis die Seitengeometrie stabil ist.",
+      "altText": "Vierstufiger Kreislauf: Platzieren, Prüfen, Konflikte lösen und Konvergieren in höchstens fünf Durchgängen."
+    },
+    "markdown-to-page": {
+      "caption": "Vom erweiterten Markdown zur gesetzten Seite: Jede semantische Auszeichnung erzeugt anhand der Konfiguration ihr typografisches Gegenstück.",
+      "altText": "Markdown-Editor links, per Pfeilen verbunden mit einer zweispaltigen Seite mit Kapitelauftakt, Zitat, Gleitabbildung und Fußnote."
+    },
+    "knuth-plass-comparison": {
+      "caption": "Oben: Gieriger Umbruch Zeile für Zeile erzeugt Gießbäche und Waisenwörter; Knuth–Plass optimiert den gesamten Absatz. Unten: Das Modell aus Boxen, Leim und Strafen.",
+      "altText": "Vergleich zwischen einem gierig umbrochenen Absatz und einem Knuth-Plass-Absatz samt Schema aus Boxen, Leim und Strafen."
+    },
+    "widow-orphan-runt": {
+      "caption": "Die drei klassischen Satzfehler, die Postext serienmäßig verhindert: Schusterjunge am Fuß, Hurenkind am Kopf und zu kurze Ausgangszeile.",
+      "altText": "Drei Spaltenminiaturen mit zinnoberroter Hervorhebung von Schusterjunge, Hurenkind und zu kurzer Ausgangszeile."
+    },
+    "cjk-composition": {
+      "caption": "Chinesischer und japanischer Satz: Zeichenraster, Kaiming-Interpunktionskompression, hängende Satzzeichen und vertikale Schreibrichtung.",
+      "altText": "Beispiele für horizontalen und vertikalen CJK-Satz mit Interpunktionsregeln und Zeichenraster."
+    },
+    "page-geometry-spread": {
+      "caption": "Anatomie einer Doppelseite in Postext: Endformat, Anschnitt, gespiegelte Stege, Spaltenabstand, lebender Kolumnentitel und gemeinsames Grundlinienraster.",
+      "altText": "Bemaßtes Schema einer Doppelseite mit Beschnittzugabe, gespiegelten Rändern, Spalten und Grundlinienraster."
+    },
+    "column-structures": {
+      "caption": "Die drei Spaltenstrukturen der Engine: einspaltig für Fließtext, zweispaltig für Handbücher und anderthalbspaltig mit Marginalspalte für Gleitobjekte.",
+      "altText": "Drei Seitenminiaturen mit einspaltigem, zweispaltigem und anderthalbspaltigem Satzspiegel."
+    },
+    "baseline-and-balance": {
+      "caption": "Das Grundlinienraster richtet beide Seiten des Spaltenabstands registerhaltig aus, und der Spaltenausgleich beseitigt ungleiche Lücken am Seitenfuß.",
+      "altText": "Vorher-Nachher-Vergleich mit aktiviertem Grundlinienraster und Spaltenausgleich."
+    },
+    "float-placement-safezone": {
+      "caption": "Links: Suchreihenfolge für den ersten freien Platz nach dem Verweis. Rechts: Wie der sichere Bereich ein Foto zuschneidet, ohne das Motiv zu beschneiden.",
+      "altText": "Diagramm zur Platzierungsreihenfolge von Gleitobjekten auf zwei Seiten und Fotobeispiel mit sicherem Rahmen."
+    },
+    "vector-rosette": {
+      "caption": "Vektorrosette mit Bézierkurven, Haarlinien und Mikrotext in 2,5 pt: wird als nativer Vektorpfad ohne Rasterung ins PDF geschrieben.",
+      "altText": "Geometrische Rosette aus geschwungenen Blütenblättern, feinen Ringen und Mikrotext an der Basis."
+    },
+    "vector-chart": {
+      "caption": "SVG-Vektordiagramm: Achsen, Kurven und Beschriftungen bleiben im fertigen PDF echter, markierbarer und durchsuchbarer Text.",
+      "altText": "Flächendiagramm mit gestrichelter Kurve und nativen Textbeschriftungen."
+    },
+    "vector-clip": {
+      "caption": "Vektor-Beschneidungspfad, drei halbtransparente Kreise und ein fünffach wiederverwendeter Stern: native Transparenz und Masken im PDF.",
+      "altText": "Drei halbtransparente Farbkreise in einer Schnittmaske mit fünf Sternen."
+    },
+    "book-anatomy-editions": {
+      "caption": "Oben: Die sechs Seitenrollen eines vollständigen Buches. Unten: Wie eine einzige .postext-Datei eine gemeinsame Basis mit schlanken Sprachschichten verbindet.",
+      "altText": "Abfolge von sechs Seitentypen und geschichtetes Konfigurationsmodell für Ausgaben in Latein, Arabisch und CJK."
+    },
+    "composed-template-flow": {
+      "caption": "So entsteht eine zusammengesetzte Seite: Eine wortfreie Vorlage definiert die Rahmen, und das Markdown füllt jeden Slot mit Inhalt.",
+      "altText": "Drei Spalten: Seitenvorlage mit leeren Rahmen, Markdown-Block page/frame und fertige zusammengesetzte Seite."
+    },
+    "overflow-cascade": {
+      "caption": "Vierstufige Überlaufkaskade von Postext, wenn der Inhalt die Ausgangshöhe eines Rahmens auf einer zusammengesetzten Seite überschreitet.",
+      "altText": "Vier nummerierte Schritte: Wachsen und Verschieben, Nachgeben, Feinjustierung und Fortsetzung im verketteten Rahmen."
+    },
+    "sandbox-ui": {
+      "caption": "Arbeitsbereich der Sandbox: Leiste mit sieben Bedienfeldern, synchronisierter Markdown-Editor, sechs Live-Ansichten und Prüfungs-Bedienfeld.",
+      "altText": "Oberfläche der Sandbox mit Seitenleiste, Code-Editor, Doppelseiten-Vorschau und Prüfliste."
+    },
+    "epub-renditions": {
+      "caption": "Ein Buch, zwei EPUB-3-Varianten: festes Layout für bildstarke Werke und fließendes E-Book für E-Ink-Lesegeräte.",
+      "altText": "Vergleich zwischen einem Tablet mit festem EPUB-Layout und zwei Geräten mit fließendem EPUB."
+    },
+    "die-cut": {
+      "caption": "Stanzung auf der Seite: Text umfließt das Fenster, die Rückseite spiegelt den Ausschnitt, und Folio 3D zeigt den Durchbruch über mehrere Blätter.",
+      "altText": "Drei Ansichten einer gestanzten Seite: Vorderseite mit Fenster, gespiegelte Rückseite und gestanzter Blattstapel."
+    },
+    "print-cover-imposition": {
+      "caption": "Vollständiger Umschlagdruckbogen für die Druckerei: Klappen, Rückseite, automatisch berechneter Buchrücken aus der Papierstärke sowie Titel mit Lack und Golddruck.",
+      "altText": "Flaches Ausschießschema eines Buchumschlags mit Falzmarken, Anschnitt, automatischem Rücken und Lackaussparung."
+    },
+    "bundle-ecosystem": {
+      "caption": "Das offene .postext-Paket bündelt Konfiguration, Kapitel, Ressourcen und Schriften für Sandbox, CLI, Word/InDesign und KI-Agenten.",
+      "altText": "Innerer Aufbau einer .postext-Datei, verbunden mit den vier zentralen Arbeitsabläufen."
+    },
+    "dev-integration-arch": {
+      "caption": "Klare Zuständigkeitsgrenze: Ihre Anwendung behält Nutzer, Rechte und Datenbank; der Postext-Kern berechnet Seiten, Geometrie, Marken und Ausgaben.",
+      "altText": "Architekturdiagramm zwischen Ihrer Anwendung, dem Postext-Kern sowie den drei Schichten Viewer, Seiteneditor und Serverausgaben."
+    },
+    "dev-geometry-anchors": {
+      "caption": "Bidirektionale Zuordnung zwischen UTF-16-Indizes im Markdown und exakten Boxen auf der Seite samt den vier Zuständen von resolveAnchor.",
+      "altText": "Linkes Feld mit UTF-16-Indizes und Ankerkontext, bidirektionale Geometriepfeile, gesetzte Seite rechts und vier Auflösungszustände unten."
+    },
+    "dev-annotation-marks": {
+      "caption": "Visuelles Schriftmuster der sieben Markentypen von layoutAnnotations auf einer gesetzten Seite – inklusive automatischer Kollisionslösung und Randfähnchen.",
+      "altText": "Seitenminiatur mit Hervorhebung, Unterstreichung, Durchstreichung, Ersetzung, Einfügung, Rahmen und zwei gestapelten Randnotizen samt Farblegende."
+    },
+    "dev-editing-loop": {
+      "caption": "Vollständiger Kreislauf der Seitenbearbeitung: applyEdit aktualisiert Markdown und Verlauf, während Voraus-Layout und Web Worker flimmerfrei zeichnen.",
+      "altText": "Ablauf vom edit-Ereignis über applyEdit, verzweigt in lokales Voraus-Layout (8,3 ms) und Web Worker mit tapesKey bis setDocument."
+    },
+    "dev-server-prod": {
+      "caption": "Links: Serverausführung in Node mit Skia und CLI in CI/CD. Rechts: Gleitendes Speicherfenster im Viewer bei overscan = 2.",
+      "altText": "Zwei Tafeln: Server-Pipeline mit Node und CLI links sowie Schema des sechsseitigen Zeichenfensters rechts."
+    },
+    "strip-proof": {
+      "caption": "",
+      "altText": "Eine Lektorin mit Brille hält einen Korrekturabzug und zeigt auf den Seitenfuß; ein Gestalter beugt sich herüber."
+    },
+    "strip-screen": {
+      "caption": "",
+      "altText": "Der Gestalter zeigt auf einen Bildschirm mit zwei ausgeglichenen Spalten, während die Lektorin dahinter lächelt."
+    },
+    "strip-book": {
+      "caption": "",
+      "altText": "Nahaufnahme der Hände der Lektorin, die ein frisch gedrucktes Buch auf dem Tisch aufschlägt."
+    },
+    "postext-showreel": {
+      "caption": "Postext in zwei Minuten: visueller Rundgang durch Seitenaufbau, Sandbox und Ausgaben. In Folio 3D startet es per Klick; im Druck öffnet es der QR-Code.",
+      "altText": "Schlussbild des Postext-Vorstellungsvideos mit dem Leitmotiv „Ein programmierbares Satzsystem für das Web“."
+    },
+    "skill-tutorial": {
+      "caption": "Der Skill postext-port in Aktion: Ein Agent überträgt ein bestehendes Buch Kapitel für Kapitel nach Postext und prüft jede gerenderte Seite.",
+      "altText": "Standbild aus dem Tutorial zum Skill postext-port neben dem Projektordner."
+    }
+  },
+  "tables": {
+    "feature-comparison": {
+      "caption": "Was anspruchsvoller Buchsatz verlangt und was die jeweilige Technik bietet.",
+      "headers": [
+        "Editoriale Anforderung",
+        "CSS",
+        "Postext"
+      ],
+      "rows": [
+        [
+          "Ausgeglichene Spalten mit Inhaltskenntnis",
+          "Teilweise",
+          "**Ja**"
+        ],
+        [
+          "Schutz vor Schusterjungen, Hurenkindern und Waisenwörtern",
+          "Uneinheitlich",
+          "**Ja**"
+        ],
+        [
+          "Optimaler Absatzumbruch (Knuth–Plass)",
+          "Nein",
+          "**Ja**"
+        ],
+        [
+          "Gleitobjekte nie vor ihrem Verweis",
+          "Nein",
+          "**Ja**"
+        ],
+        [
+          "Spaltenübergreifendes Grundlinienraster",
+          "Nein",
+          "**Ja**"
+        ],
+        [
+          "Lebende Kolumnentitel, Folios und automatisches Inhaltsverzeichnis",
+          "Nein",
+          "**Ja**"
+        ],
+        [
+          "Druck-PDF/X und EPUB 3 aus derselben Quelle",
+          "Nein",
+          "**Ja**"
+        ]
+      ]
+    },
+    "tools-comparison": {
+      "caption": "Wie sich Postext im Vergleich zu klassischen Satzwerkzeugen einordnet.",
+      "headers": [
+        "Werkzeug",
+        "Satzkontrolle",
+        "Im Web",
+        "Einbettbar",
+        "Open Source"
+      ],
+      "rows": [
+        [
+          "Textverarbeitung",
+          "Einfach",
+          "Teilweise",
+          "Nein",
+          "Teilweise"
+        ],
+        [
+          "Adobe InDesign",
+          "Vollständig",
+          "Nein",
+          "Nein",
+          "Nein"
+        ],
+        [
+          "LaTeX",
+          "Vollständig",
+          "Nein",
+          "Nein",
+          "Ja"
+        ],
+        [
+          "Paginiertes CSS",
+          "Teilweise",
+          "Ja",
+          "Teilweise",
+          "Ja"
+        ],
+        [
+          "**Postext**",
+          "**Vollständig**",
+          "**Ja**",
+          "**Ja**",
+          "**Ja (MIT)**"
+        ]
+      ]
+    },
+    "document-format": {
+      "caption": "Kurzreferenz der wichtigsten Markdown-Erweiterungen in Postext.",
+      "headers": [
+        "Syntax",
+        "Zweck"
+      ],
+      "rows": [
+        [
+          "`# Titel {lead=\"…\"}`",
+          "Überschriften-Attribute: Vorspann, Verzeichnistext oder Stil"
+        ],
+        [
+          "`:ref{id=\"fig-1\"}`",
+          "Verweist auf Abbildung, Tabelle oder Kapitel; platziert Gleitobjekt"
+        ],
+        [
+          "`::resource{id=\"…\"}`",
+          "Fügt eine Abbildung, Tabelle oder Zierleiste exakt an Ort und Stelle ein"
+        ],
+        [
+          "`:::callout{type=\"…\"}`",
+          "Gestalteter Kasten; unterstützt Verschachtelung und `:::columns`"
+        ],
+        [
+          "`:::part{number palette}`",
+          "Öffnet ein Teiltitelblatt und wechselt die Teilfarbe des Buches"
+        ],
+        [
+          "`::::page{template}`",
+          "Zusammengesetzte Seite mit Rahmen `:::frame{slot=\"…\"}` und Karten"
+        ],
+        [
+          "`:::exercise` / `:::strip`",
+          "Auswertbare Übungen (12 Typen) sowie beschriftete Comic-Streifen"
+        ],
+        [
+          "`:::toc` / `:::index`",
+          "Automatisch erzeugtes Inhaltsverzeichnis und Register mit echten Folios"
+        ],
+        [
+          "`[^notiz]` und `[^notiz]:`",
+          "Spaltenfußnoten oder Kapitelendnoten mit automatischer Zählung"
+        ],
+        [
+          "`:chip[…]` / `:mark[…]`",
+          "Tastenkappen, Zustände, Hervorhebungen und Farbfelder `:swatch{color}`"
+        ],
+        [
+          "`$…$` / `$$…$$` / ` ```abc `",
+          "Vektorielle Mathematikformeln und gesetzte Musikpartituren"
+        ],
+        [
+          "`:::pagebreak` / `:::space`",
+          "Umbrüche mit optionaler Seitenparität und Vertikalabstand im Raster"
+        ]
+      ]
+    },
+    "preset-sizes": {
+      "caption": "Vordefinierte Seitenformate in Postext und ihr typischer Einsatz.",
+      "headers": [
+        "Format",
+        "Abmessungen",
+        "Typischer Einsatz"
+      ],
+      "rows": [
+        [
+          "Taschenbuch",
+          "110 × 170 mm",
+          "Taschenführer und kompakte Belletristik"
+        ],
+        [
+          "Roman",
+          "150 × 230 mm",
+          "Romane, Essays und allgemeines Sachbuch"
+        ],
+        [
+          "Handbuch",
+          "170 × 240 mm",
+          "Fach-, Studien- und Lehrbücher"
+        ],
+        [
+          "Magazin / Leitfaden",
+          "210 × 280 mm",
+          "Zeitschriften, Kataloge und dieser Leitfaden"
+        ],
+        [
+          "DIN A4 / Letter",
+          "210 × 297 mm",
+          "Geschäftsberichte und technische Dokumentation"
+        ]
+      ]
+    },
+    "placement-options": {
+      "caption": "Platzierungsfelder für jede Abbildung, Tabelle und jedes Video.",
+      "headers": [
+        "Feld",
+        "Wichtigste Werte",
+        "Wirkung auf der Seite"
+      ],
+      "rows": [
+        [
+          "`position`",
+          "`auto` · `top` · `bottom` · `here`",
+          "Gleitet an die beste Stelle oder bleibt fest im Fluss"
+        ],
+        [
+          "`span`",
+          "`column` · `page` · `side`",
+          "Eine Spalte, gesamte Satzbreite oder Marginalspalte"
+        ],
+        [
+          "`width`",
+          "`0–1` oder Maß (`80 mm`)",
+          "Anteil des Bereichs oder feste Breite"
+        ],
+        [
+          "`plate`",
+          "`true` · `bleed` · `false`",
+          "Eigene Bildtafel oder randabfallend im Anschnitt"
+        ],
+        [
+          "`wrap`",
+          "`left` · `right` · `contour`",
+          "Textumfluss am Rahmen oder entlang der Freistellerkontur"
+        ],
+        [
+          "`safeArea`",
+          "`{x, y, width, height}`",
+          "Geschütztes Motivfeld beim Anpassen der Spaltenhöhe"
+        ]
+      ]
+    },
+    "edition-layers": {
+      "caption": "Wie ein einziges Buch seine Satzregeln an fünf Schriftsysteme anpasst.",
+      "headers": [
+        "Ausgaben",
+        "Schrift und Richtung",
+        "Anpassungen in localized.<Sprache>"
+      ],
+      "rows": [
+        [
+          "ES, EN, FR, DE, IT, PT, CA",
+          "Latein · links nach rechts",
+          "Sprache, Silbentrennung und Gestaltungstexte (42 Felder)"
+        ],
+        [
+          "Griechisch und Russisch",
+          "Griechisch / Kyrillisch · LTR",
+          "Schriftfamilien mit griechischen und kyrillischen Glyphen (~115 Felder)"
+        ],
+        [
+          "Arabisch (`ar`)",
+          "Arabisch · rechts nach links · Rechtsbindung",
+          "RTL-Satz, Kaschida, arabische Schriften und Verzicht auf Kursiv"
+        ],
+        [
+          "Chinesisch (`zh-Hans`)",
+          "Han · vertikal oder horizontal",
+          "Zeichenraster, Kaiming-Interpunktion und CJK-Schriften"
+        ],
+        [
+          "Japanisch (`ja`)",
+          "Kana und Kanji · vertikal · Rechtsbindung",
+          "JLReq-Regeln, Furigana, Boten und Gojuon-Sortierung"
+        ]
+      ]
+    },
+    "exercise-types": {
+      "caption": "Die zwölf Übungstypen, die Postext für den Druck setzt und am Bildschirm auswertet.",
+      "headers": [
+        "Gruppe",
+        "Enthaltene Typen",
+        "Was die Engine erzeugt"
+      ],
+      "rows": [
+        [
+          "Auswahl",
+          "Multiple Choice · Richtig/Falsch",
+          "Kreise oder Kästchen, Buchstaben und Sofortkorrektur"
+        ],
+        [
+          "Ergänzen",
+          "Lückentext · Wortkasten · Inline",
+          "Einheitliche Schreiblinien und gemischter Wortkasten"
+        ],
+        [
+          "Zuordnung",
+          "Verbinden · Kategorisieren · Ordnen",
+          "Verbindungspunkte, Spalten und sortierbare Karten"
+        ],
+        [
+          "Freitext",
+          "Wörter markieren · Offene Antwort",
+          "Schreibzeilen und Musterlösung für Lehrende"
+        ],
+        [
+          "Rätsel und Rechnen",
+          "Suchsel · Kreuzworträtsel · Schriftliches Rechnen",
+          "Automatisch erzeugte Gitter samt Lösungsschlüssel"
+        ]
+      ]
+    },
+    "output-targets": {
+      "caption": "Was jede der fünf Ausgaben aus demselben virtuellen Dokumentbaum (VDT) bewahrt.",
+      "headers": [
+        "Ausgabe",
+        "Haupteinsatz",
+        "Serienmäßige Leistung"
+      ],
+      "rows": [
+        [
+          "Canvas",
+          "Live-Bearbeitung in der Sandbox",
+          "Zoom 400 %, Doppelseiten, Raster und Sprung ins Markdown"
+        ],
+        [
+          "HTML",
+          "Web-Lektüre und Onlinekurse",
+          "Markierbarer Text, Links, Videos und aktive Übungen"
+        ],
+        [
+          "PDF / PDF-UA",
+          "Druckerei und barrierefreies Dokument",
+          "Vektoren, Struktur-Tags, Formulare und PDF/X"
+        ],
+        [
+          "EPUB 3",
+          "Tablets und E-Ink-Lesegeräte",
+          "Festes Druck-Abbild oder fließendes, anpassbares E-Book"
+        ],
+        [
+          "SCORM",
+          "Lernplattformen wie Moodle",
+          "Seitenfortschritt, Punktewertung und Versuchszählung"
+        ]
+      ]
+    },
+    "paper-stocks": {
+      "caption": "Die sieben physischen Papiersorten in Folio 3D und ihr Einfluss auf die reale Buchstärke.",
+      "headers": [
+        "Papier",
+        "Flächengewicht",
+        "Dicke",
+        "Oberfläche",
+        "Typischer Einsatz"
+      ],
+      "rows": [
+        [
+          "Ungestrichenes Offsetpapier",
+          "90 g/m²",
+          "113 µm",
+          "Naturmatt",
+          "Bücher, Berichte und Handbücher"
+        ],
+        [
+          "Werkdruckpapier chamois",
+          "80 g/m²",
+          "128 µm",
+          "Warm mit Volumen",
+          "Romane und literarische Essays"
+        ],
+        [
+          "Matt gestrichenes Papier",
+          "115 g/m²",
+          "115 µm",
+          "Seidenmatt",
+          "Lehrbücher und Fotografie"
+        ],
+        [
+          "Bilderdruck seidenmatt",
+          "135 g/m²",
+          "104 µm",
+          "Satiniert",
+          "Kataloge und Zeitschriften"
+        ],
+        [
+          "Bilderdruck glänzend",
+          "170 g/m²",
+          "125 µm",
+          "Hochglanz",
+          "Umschläge und dieser Leitfaden"
+        ],
+        [
+          "Dünndruckpapier",
+          "40 g/m²",
+          "44 µm",
+          "Dünn, opak",
+          "Wörterbücher und Klassikerausgaben"
+        ],
+        [
+          "Pappbilderbuchkarton",
+          "1250 g/m²",
+          "2000 µm",
+          "Steif",
+          "Pappbilderbücher und Stanzungen"
+        ]
+      ]
+    },
+    "cli-commands": {
+      "caption": "Die wichtigsten Befehle der Kommandozeile von Postext (`postext`).",
+      "headers": [
+        "Befehl",
+        "Wirkung"
+      ],
+      "rows": [
+        [
+          "`postext build buch/ --watch`",
+          "Setzt live neu und schreibt JPEGs bei jedem Speichern eines Kapitels"
+        ],
+        [
+          "`postext pdf buch/ --pdfx`",
+          "Erzeugt ein Druck-PDF mit CMYK-Profil, Sonderfarben und Anschnitt"
+        ],
+        [
+          "`postext epub buch/ --reflow`",
+          "Exportiert fließendes oder festes EPUB 3 bereit für den Vertrieb"
+        ],
+        [
+          "`postext check buch/ --json`",
+          "Führt alle Prüfungsregeln aus und liefert Meldungen pro Zeile"
+        ],
+        [
+          "`postext cover buch/`",
+          "Erstellt den flachen Umschlagbogen samt berechnetem Buchrücken"
+        ],
+        [
+          "`postext docx` / `postext idml`",
+          "Tauscht das Buch verlustfrei mit Word oder InDesign aus"
+        ]
+      ]
+    },
+    "development-phases": {
+      "caption": "Stand des Projekts Postext: was bereits produktiv läuft und was als Nächstes kommt.",
+      "headers": [
+        "Phase",
+        "Heute verfügbar",
+        "In Arbeit"
+      ],
+      "rows": [
+        [
+          "1 · Fundament",
+          "Datenmodell, Parser, DOM-freie Messung und Plugin-Architektur",
+          "Feinschliff der stabilen öffentlichen API"
+        ],
+        [
+          "2 · Umbruch",
+          "Spalten, Gleitobjekte, geteilte Tabellen, Vorlagenseiten, Comics und Noten",
+          "Textfluss beiderseits einer zentralen Abbildung"
+        ],
+        [
+          "3 · Welttypografie",
+          "Knuth–Plass in WASM, 9 Sprachen, vertikales CJK, RTL-Arabisch, Mathe und Fußnoten",
+          "Synchronisierte Marginalnoten"
+        ],
+        [
+          "4 · Produktion",
+          "Canvas, HTML, PDF/UA, PDF/X, Sonderfarben, Stanzen, Folio 3D, EPUB 3 und SCORM",
+          "Echtzeit-Kollaboration und weitere Vorlagen"
+        ]
+      ]
+    },
+    "dev-entrypoints": {
+      "caption": "Einstiegspunkte der Pakete `postext` und `postext-viewer` samt Schlüsselfunktionen.",
+      "headers": [
+        "Einstiegspunkt",
+        "Aufgabe",
+        "Wichtigste Symbole"
+      ],
+      "rows": [
+        [
+          "`postext`",
+          "Satz, Laden von Schriften und Bildern sowie Geometrie",
+          "`buildDocument`, `prepareFonts`, `rangeRects`, `wordAt`"
+        ],
+        [
+          "`postext/geometry`",
+          "Geometrie-Grundfunktionen und eigener Cursor",
+          "`caretRect`, `moveCaret`, `blockFrameMatrix`"
+        ],
+        [
+          "`postext/annotate`",
+          "Anker, Änderungen und Marken (Browser, Worker und Node)",
+          "`textAnchor`, `resolveAnchor`, `applyEdits`, `layoutAnnotations`"
+        ],
+        [
+          "`postext/worker`",
+          "Satz im Web Worker ohne Blockieren der Oberfläche",
+          "`createLayoutWorker`, `prepareFonts`, `registerFonts`"
+        ],
+        [
+          "`postext/bundle`",
+          "Lesen und Schreiben von `.postext` samt Migrationen",
+          "`openBundle`, `createBundle`, `buildBundle`, `migrateConfig`"
+        ],
+        [
+          "`postext-viewer`",
+          "Scrollbarer Viewer, Auswahl, Marken und Ebenen",
+          "`createViewer`, `DEFAULT_LABELS`, `viewerStyles`"
+        ],
+        [
+          "`postext-viewer/react`",
+          "React-Komponente des Seiten-Viewers",
+          "`<PostextViewer>`"
+        ],
+        [
+          "`postext-viewer/markdown`",
+          "Zurückschreiben von Änderungen ins Markdown mit Maskierung",
+          "`applyEdit`, `escapeText`, `escapeLine`"
+        ],
+        [
+          "`postext-viewer/editor`",
+          "Schlüsselfertiger Editor mit Worker und Verlauf",
+          "`createPageEditor`, `createHistory`, `groupOf`"
+        ],
+        [
+          "`postext-viewer/editor/react`",
+          "React-Komponente des Seiteneditors",
+          "`<PageEditor>`"
+        ],
+        [
+          "`postext-viewer/styles.css`",
+          "Eigenständiges statisches CSS für strikte CSP",
+          "Kombiniert mit `injectStyles: false`"
+        ]
+      ]
+    },
+    "dev-anchor-states": {
+      "caption": "Die vier Rückgabestatus von `resolveAnchor()` und das empfohlene Vorgehen.",
+      "headers": [
+        "Status",
+        "Bedeutung und Reaktion in Ihrem System"
+      ],
+      "rows": [
+        [
+          "`exact`",
+          "Gleiche Indizes und Wörter: Marke unverändert zeichnen"
+        ],
+        [
+          "`moved`",
+          "Verschoben, aber über Kontext eindeutig: gespeicherten Anker aktualisieren"
+        ],
+        [
+          "`ambiguous`",
+          "Mehrere Treffer (`candidates`): Auswahl durch Nutzer anfordern"
+        ],
+        [
+          "`orphaned`",
+          "Stelle gelöscht: Gesprächsfaden mit `anchor.text` bewahren"
+        ]
+      ]
+    },
+    "dev-mark-kinds": {
+      "caption": "Die sieben Markentypen von `layoutAnnotations()` (`ANNOTATION_KINDS`).",
+      "headers": [
+        "Typ",
+        "Visuelle Darstellung auf der Seite",
+        "Hauptfelder"
+      ],
+      "rows": [
+        [
+          "`highlight`",
+          "Halbtransparente Fläche (Deckkraft 0,35 voreingestellt)",
+          "`range`, `color`"
+        ],
+        [
+          "`underline`",
+          "Linie unter der Grundlinie (oder rechts bei Vertikalsatz)",
+          "`range`, `color`"
+        ],
+        [
+          "`strike`",
+          "Durchstreichung auf optischer Kleinbuchstaben-Mitte",
+          "`range`, `color`"
+        ],
+        [
+          "`replace`",
+          "Durchstreichung mit neuem Text in einer Kapsel darüber",
+          "`range`, `text`, `color`"
+        ],
+        [
+          "`insert`",
+          "Einfügekeil an `range.start` mit `text` darüber",
+          "`range.start`, `text`, `color`"
+        ],
+        [
+          "`note`",
+          "Sanfte Tönung und gestapeltes Fähnchen am Außenrand",
+          "`range`, `label`, `color`"
+        ],
+        [
+          "`box`",
+          "Rechteckiger Rahmen mit etwas Innenabstand",
+          "`range`, `color`"
+        ]
+      ]
+    },
+    "dev-perf-budgets": {
+      "caption": "Referenzwerte in Chrome auf Apple M4 (Kapitel mit 27 Seiten).",
+      "headers": [
+        "Vorgang",
+        "Messwert"
+      ],
+      "rows": [
+        [
+          "1 geänderte Seite neu zeichnen",
+          "1,1 ms"
+        ],
+        [
+          "`setDocument()` (ohne Zeichnen)",
+          "0,7 ms"
+        ],
+        [
+          "Alle 27 Seiten vergleichen",
+          "3,0 ms"
+        ],
+        [
+          "Taste mit Voraus-Layout (194/200)",
+          "8,3 ms Med."
+        ],
+        [
+          "Taste mit Warten auf Worker (6/200)",
+          "32,4 ms Med."
+        ],
+        [
+          "Kompletter Worker (5 / 39 Seiten)",
+          "20 / 83–110 ms"
+        ],
+        [
+          "Knuth–Plass WASM gegen TS",
+          "~15 % schneller"
+        ]
+      ]
+    },
+    "dev-csp-rules": {
+      "caption": "Empfohlene Content-Security-Policy-Direktiven (CSP) im Produktivbetrieb.",
+      "headers": [
+        "CSP-Direktive",
+        "Wann und wofür sie benötigt wird"
+      ],
+      "rows": [
+        [
+          "`style-src 'nonce-…'`",
+          "Wenn der Viewer sein `<style>` einfügt; vermeidbar mit `injectStyles: false` + statischem CSS"
+        ],
+        [
+          "`script-src 'wasm-unsafe-eval'`",
+          "Aktiviert Knuth–Plass WASM (30 KB), HarfBuzz (PDF) und Verovio (Notensatz)"
+        ],
+        [
+          "`worker-src 'self' blob:`",
+          "Erforderlich für die `blob:`-Brücke beim CDN-Laden von `createLayoutWorker`"
+        ],
+        [
+          "`img-src 'self' blob:`",
+          "SVG-Dekodierung per Objekt-URL und Pfade von `bundleImageUrl()`"
+        ],
+        [
+          "`font-src` / `connect-src`",
+          "Quelle Ihrer Schriften sowie Abruf von CMYK-Profilen oder `harfbuzz.wasm` im Browser"
+        ]
+      ]
+    }
+  }
+}

@@ -7,6 +7,8 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { strFromU8 } from 'fflate';
+import { openBundleZip } from '../../bundle/index.js';
 import type { Resource } from '../../types.js';
 import type { MapFragment } from '../anchors/types.js';
 import { exportDocx, exportProblems, looseMarkup } from './fixtures/harness.js';
@@ -17,8 +19,9 @@ const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 describe('semantic docx corpus', () => {
   it('exports the built-in guide', async () => {
-    const path = join(ROOT, 'packages/postext-sandbox/src/defaultMarkdown/en.ts');
-    const { DEFAULT_MARKDOWN_EN: md } = (await import(/* @vite-ignore */ path)) as { DEFAULT_MARKDOWN_EN: string };
+    const archive = openBundleZip(new Uint8Array(readFileSync(join(ROOT, 'apps/web/public/bundles/postext-guide.postext'))));
+    const manifest = archive.manifest as { chapters: Record<string, { file: string }[]> };
+    const md = manifest.chapters.en!.map((c) => strFromU8(archive.files.get(c.file)!)).join('\n\n');
     const e = await exportDocx(md);
     expect(exportProblems(e, [md])).toEqual([]);
     expect(looseMarkup(e.doc)).toEqual([]);

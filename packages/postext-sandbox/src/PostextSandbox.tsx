@@ -396,6 +396,7 @@ export function PostextSandbox({
   labels,
   locale,
   presetSources,
+  guideBundleUrl,
   outputProfileBaseUrl,
   designUrls,
   hashBundles,
@@ -428,6 +429,7 @@ export function PostextSandbox({
         labels={labels}
         locale={locale}
         presetSources={presetSources}
+        guideBundleUrl={guideBundleUrl}
         hashBundles={hashBundles}
         hashBundleEditions={hashBundleEditions}
         onConfigChange={onConfigChange}

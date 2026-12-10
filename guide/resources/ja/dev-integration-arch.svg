@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 216" width="680" height="216" role="img" aria-label="ホストアプリ、postextコア、ビューアー・編集・サーバー各層の構成図">
+  <rect x="0" y="0" width="680" height="216" rx="8" fill="#ffffff" stroke="#dad5cb" stroke-width="1"/>
+  <text x="18" y="22" font-family="'Noto Sans JP', sans-serif" font-size="8.4" font-weight="700" fill="#4a3b7c" text-anchor="start" letter-spacing="1.0">組み込みアーキテクチャ：アプリ側の責務とPostextの担当範囲</text>
+  <rect x="18" y="34" width="178" height="166" rx="6" fill="#f3f5fa" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="28" y="44" width="158" height="20" rx="10.0" fill="#4a3b7c"/>
+  <text x="107.0" y="56.87" font-family="'Noto Sans JP', sans-serif" font-size="8.2" font-weight="700" fill="#ffffff" text-anchor="middle">ホストアプリケーション</text>
+  <text x="107" y="79" font-family="'Noto Sans JP', sans-serif" font-size="8.2" font-weight="600" fill="#15171c" text-anchor="middle">CMS・リーダー・React / Vue</text>
+  <rect x="28" y="90" width="158" height="28" rx="4" fill="#ffffff" stroke="#dad5cb" stroke-width="0.8"/>
+  <text x="36" y="102" font-family="'Noto Sans JP', sans-serif" font-size="8.1" font-weight="700" fill="#15171c" text-anchor="start">Markdown＋config</text>
+  <text x="36" y="112.5" font-family="'Noto Sans JP', sans-serif" font-size="7.2" font-weight="400" fill="#5a5f6b" text-anchor="start">DB上の唯一の情報源</text>
+  <rect x="28" y="123" width="158" height="28" rx="4" fill="#ffffff" stroke="#dad5cb" stroke-width="0.8"/>
+  <text x="36" y="135" font-family="'Noto Sans JP', sans-serif" font-size="8.1" font-weight="700" fill="#15171c" text-anchor="start">ユーザーと権限</text>
+  <text x="36" y="145.5" font-family="'Noto Sans JP', sans-serif" font-size="7.2" font-weight="400" fill="#5a5f6b" text-anchor="start">執筆・承認・業務フロー</text>
+  <rect x="28" y="156" width="158" height="28" rx="4" fill="#ffffff" stroke="#dad5cb" stroke-width="0.8"/>
+  <text x="36" y="168" font-family="'Noto Sans JP', sans-serif" font-size="8.1" font-weight="700" fill="#15171c" text-anchor="start">永続アンカー</text>
+  <text x="36" y="178.5" font-family="'Noto Sans JP', sans-serif" font-size="7.2" font-weight="400" fill="#5a5f6b" text-anchor="start">章・版ごとのJSON保存</text>
+  <line x1="198" y1="117" x2="228.4" y2="117" stroke="#4a3b7c" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="232,117 226,113.5 226,120.5" fill="#4a3b7c"/>
+  <rect x="236" y="46" width="170" height="142" rx="6" fill="#f1eef9" stroke="#c4b8e6" stroke-width="1.2"/>
+  <text x="321" y="68" font-family="'Noto Sans JP', sans-serif" font-size="10.5" font-weight="700" fill="#4a3b7c" text-anchor="middle">postextコア</text>
+  <text x="321" y="82" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="7.6" font-weight="400" fill="#5a5f6b" text-anchor="middle">postext · postext/worker</text>
+  <rect x="246" y="92" width="150" height="25" rx="4" fill="#ffffff" stroke="#c4b8e6" stroke-width="0.8"/>
+  <text x="254" y="103.2" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="7.8" font-weight="700" fill="#4a3b7c" text-anchor="start">buildDocument()</text>
+  <text x="254" y="113" font-family="'Noto Sans JP', sans-serif" font-size="7.1" font-weight="400" fill="#5a5f6b" text-anchor="start">Markdown＋config -&gt; VDT</text>
+  <rect x="246" y="122" width="150" height="25" rx="4" fill="#ffffff" stroke="#c4b8e6" stroke-width="0.8"/>
+  <text x="254" y="133.2" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="7.8" font-weight="700" fill="#4a3b7c" text-anchor="start">postext/geometry</text>
+  <text x="254" y="143" font-family="'Noto Sans JP', sans-serif" font-size="7.1" font-weight="400" fill="#5a5f6b" text-anchor="start">UTF-16範囲 &lt;-&gt; ピクセル座標</text>
+  <rect x="246" y="152" width="150" height="25" rx="4" fill="#ffffff" stroke="#c4b8e6" stroke-width="0.8"/>
+  <text x="254" y="163.2" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="7.8" font-weight="700" fill="#4a3b7c" text-anchor="start">postext/annotate</text>
+  <text x="254" y="173" font-family="'Noto Sans JP', sans-serif" font-size="7.1" font-weight="400" fill="#5a5f6b" text-anchor="start">アンカー・編集・校正マーク</text>
+  <path d="M406 117 C424 117 422 60 440 60" fill="none" stroke="#2b4acb" stroke-width="1.6"/>
+  <polygon points="444,60 437,56.5 437,63.5" fill="#2b4acb"/>
+  <rect x="446" y="36" width="216" height="48" rx="5" fill="#edf1fc" stroke="#b9c7f2" stroke-width="1"/>
+  <text x="456" y="53" font-family="'Noto Sans JP', sans-serif" font-size="9.2" font-weight="700" fill="#2b4acb" text-anchor="start">対話ビューアー</text>
+  <text x="652" y="52.5" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="7.2" font-weight="600" fill="#5a5f6b" text-anchor="end">postext-viewer</text>
+  <text x="456" y="70" font-family="'Noto Sans JP', sans-serif" font-size="7.6" font-weight="400" fill="#15171c" text-anchor="start">仮想Canvas・拡大・見開き・選択</text>
+  <path d="M406 117 C424 117 422 117 440 117" fill="none" stroke="#1f7a6d" stroke-width="1.6"/>
+  <polygon points="444,117 437,113.5 437,120.5" fill="#1f7a6d"/>
+  <rect x="446" y="93" width="216" height="48" rx="5" fill="#e8f5f2" stroke="#9fd3c9" stroke-width="1"/>
+  <text x="456" y="110" font-family="'Noto Sans JP', sans-serif" font-size="9.2" font-weight="700" fill="#1f7a6d" text-anchor="start">ページ上エディター</text>
+  <text x="652" y="109.5" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="7.2" font-weight="600" fill="#5a5f6b" text-anchor="end">postext-viewer/editor</text>
+  <text x="456" y="127" font-family="'Noto Sans JP', sans-serif" font-size="7.6" font-weight="400" fill="#15171c" text-anchor="start">カーソル・IME・履歴・8.3 ms/打鍵</text>
+  <path d="M406 117 C424 117 422 174 440 174" fill="none" stroke="#c0452f" stroke-width="1.6"/>
+  <polygon points="444,174 437,170.5 437,177.5" fill="#c0452f"/>
+  <rect x="446" y="150" width="216" height="48" rx="5" fill="#fceee9" stroke="#ebb5aa" stroke-width="1"/>
+  <text x="456" y="167" font-family="'Noto Sans JP', sans-serif" font-size="9.2" font-weight="700" fill="#c0452f" text-anchor="start">サーバー・出力</text>
+  <text x="652" y="166.5" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="7.2" font-weight="600" fill="#5a5f6b" text-anchor="end">postext-pdf・CLI</text>
+  <text x="456" y="184" font-family="'Noto Sans JP', sans-serif" font-size="7.6" font-weight="400" fill="#15171c" text-anchor="start">Node/Skia・注釈PNG・PDF/X・EPUB</text>
+</svg>

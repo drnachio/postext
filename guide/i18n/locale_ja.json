@@ -1,0 +1,899 @@
+{
+  "name": "Postext入門",
+  "description": "日本語縦組み・右綴じ（JLReq準拠）で再構成したPostext入門の改訂案。明快な解説、日本語版ベクター図解、段末まで均整のとれた見開き組版を備えています。",
+  "wording": {
+    "book": "Postext入門",
+    "kicker": "{chapterNumber}　{partTitle}",
+    "partLabel": "第{numberHan}部",
+    "tocPart": "第{numberHan}部　{titleText}"
+  },
+  "headingStyleNames": {
+    "cover": "表紙",
+    "contents": "目次",
+    "front-double": "二段組まえがき",
+    "index": "索引",
+    "glossary": "用語集",
+    "back": "裏表紙"
+  },
+  "callouts": {
+    "try": {
+      "name": "やってみよう",
+      "title": "Sandboxでやってみよう"
+    },
+    "concept": {
+      "name": "要点",
+      "title": "要点"
+    },
+    "syntax": {
+      "name": "Markdownでの記述",
+      "title": "Markdownでの記述"
+    },
+    "note": {
+      "name": "技術メモ",
+      "title": "技術メモ"
+    },
+    "quote": {
+      "name": "引用"
+    },
+    "figures": {
+      "name": "数字で見る",
+      "title": "数字で見る"
+    },
+    "colophon": {
+      "name": "奥付"
+    },
+    "aside": {
+      "name": "補足"
+    },
+    "exercise-card": {
+      "name": "練習問題"
+    },
+    "exercise-bank": {
+      "name": "語群"
+    },
+    "sheet-title": {
+      "name": "シート見出し"
+    },
+    "sheet-card": {
+      "name": "シートカード"
+    },
+    "sheet-key": {
+      "name": "シート要点"
+    }
+  },
+  "production": {
+    "paperback": "並製本",
+    "hardcover": "上製本"
+  },
+  "paletteNames": {
+    "ink": "墨",
+    "night": "表紙の濃紺",
+    "paper": "紙白",
+    "white": "白",
+    "band": "部の色",
+    "gilt": "メタリック金",
+    "main-color": "Postextブルー",
+    "vermilion": "朱",
+    "teal": "青緑",
+    "indigo": "藍",
+    "muted": "注釈グレー",
+    "mist": "霧グレー",
+    "rule": "罫線",
+    "tint": "暖色地紋",
+    "panel": "寒色地紋"
+  },
+  "resourceTypes": {
+    "figure": {
+      "captionPrefix": "図",
+      "name": "図",
+      "namePlural": "図",
+      "shortLabel": "図"
+    },
+    "table": {
+      "captionPrefix": "表",
+      "name": "表",
+      "namePlural": "表",
+      "shortLabel": "表"
+    },
+    "video": {
+      "captionPrefix": "動画",
+      "name": "動画",
+      "namePlural": "動画",
+      "shortLabel": "動画"
+    }
+  },
+  "captions": {
+    "guide-cover": {
+      "caption": "『Postext入門』の表紙イラスト。",
+      "altText": "濃紺の背景に開いた見開きページ、均等に組まれた行、ベースライングリッド、金色のトンボを描いた表紙図版。"
+    },
+    "web-vs-editorial": {
+      "caption": "CSSによる画面レイアウトとPostextによる書籍組版の対比。自由なスクロールと、共通グリッド・均等段組をもつ固定ページの違いを示す。",
+      "altText": "連続スクロールのブラウザー画面と、Postextで組んだ見開き二ページの書籍レイアウトを並べた比較図。"
+    },
+    "pipeline-architecture": {
+      "caption": "エンジンの全パイプライン。Markdown、設定、リソースが解析・DOMレス計測・収束ループを経て仮想文書ツリー（VDT）になり、四つの出力へ渡る。",
+      "altText": "三つの入力から四段階のコアエンジンと収束ループを経てVDTを生成し、四つの出力へ分岐する流れ図。"
+    },
+    "measurement-speed": {
+      "caption": "Canvasメトリクスと算術キャッシュによる計測はDOMリフローを完全に回避し、組版計測を300〜600倍高速化する。",
+      "altText": "ブラウザーDOM計測とPostextのCanvasキャッシュ計測の所要時間を比較した棒グラフ。"
+    },
+    "convergence-loop": {
+      "caption": "収束ループは配置・検証・競合調整を最大5回繰り返し、ウィドウや注釈、改ページを含めた書籍全体の幾何形状を安定させる。",
+      "altText": "配置、検証、競合調整、収束の四段階で構成される最大5回の循環図。"
+    },
+    "markdown-to-page": {
+      "caption": "拡張Markdownから組版済みページへの変換。本文に書いた意味マークアップが、設定の規則に従ってページ要素へ自動展開される。",
+      "altText": "左側のMarkdownエディターと、右側の見出し・囲み・フロート図・脚注を備えた組版ページを矢印で結んだ図。"
+    },
+    "knuth-plass-comparison": {
+      "caption": "上段：行ごとの貪欲分割では白い川や孤立語が生じやすいが、Knuth–Plass法は段落全体で最適化する。下段：ボックス・グルー・ペナルティの内部モデル。",
+      "altText": "貪欲分割とKnuth–Plass法の段落比較、およびボックス・グルー・ペナルティの構造図。"
+    },
+    "widow-orphan-runt": {
+      "caption": "Postextが標準で防ぐ三つの組版欠陥。段末のオーファン、段頭のウィドウ、段落末の極端に短い行（ラント）。",
+      "altText": "段末オーファン、段頭ウィドウ、段落末の一語残りを朱色で強調した三つの段組ミニチュア。"
+    },
+    "cjk-composition": {
+      "caption": "中国語・日本語の組版規則。字詰めグリッド、開明式約物詰め、ぶら下げ組、縦組み・右綴じの実装例。",
+      "altText": "CJKの横組み・縦組みにおける約物処理と字詰めグリッドを示した組版見本。"
+    },
+    "page-geometry-spread": {
+      "caption": "見開きページの構造。仕上がり線、塗り足し、見開き対称余白、段間、柱、共通ベースライングリッドを示す。",
+      "altText": "偶数ページと奇数ページの見開きにおける塗り足し、余白、段組、グリッドの寸法図。"
+    },
+    "column-structures": {
+      "caption": "エンジンが備える三種の段組構造。通読向けの一段組、マニュアル向けの二段組、側注・図版欄をもつ一段半組。",
+      "altText": "一段組、二段組、一段半組の三種類のページ構成を示すミニチュア図。"
+    },
+    "baseline-and-balance": {
+      "caption": "ベースライングリッドが段間の行位置をそろえ、段末そろえ機能が段の下端の不ぞろいな空きを解消する。",
+      "altText": "グリッドと段末そろえの適用前と適用後を比較した見開き図。"
+    },
+    "float-placement-safezone": {
+      "caption": "左：参照のあとにフロートを配置する探索順序。右：写真のセーフエリアにより主被写体を切らずにトリミング調整する仕組み。",
+      "altText": "二ページにわたるフロート探索順序の図と、セーフエリア枠を重ねた写真の例。"
+    },
+    "vector-rosette": {
+      "caption": "ベジェ曲線、極細線、2.5ptの微小文字からなるベクターのロゼット図形。ラスタライズせずPDFのネイティブパスとして描画される。",
+      "altText": "曲線花弁と細い同心円、下部の極小文字で構成された幾何学ロゼット図。"
+    },
+    "vector-chart": {
+      "caption": "SVGベクターグラフ。軸、曲線、ラベルはすべて最終PDF内でも選択・検索可能な実テキストのまま保持される。",
+      "altText": "破線カーブと実テキストのラベルをもつ面グラフ。"
+    },
+    "vector-clip": {
+      "caption": "ベクタークリッピングパス、半透明の三円、五回再利用される星図形。PDFネイティブの透過とマスク処理の実証。",
+      "altText": "クリッピング領域内に重なる三つの半透明円と五つの星。"
+    },
+    "book-anatomy-editions": {
+      "caption": "上段：一冊の本を構成する六種のページ役割。下段：単一の.postextファイルが共通設定と各言語・文字体系の差分層を組み合わせる構造。",
+      "altText": "六種のページ役割の並びと、共通設定からラテン・アラビア・CJK版へ分岐する多層構成図。"
+    },
+    "composed-template-flow": {
+      "caption": "構成ページの仕組み。文字をもたないテンプレートが枠を定義し、Markdown側のframeブロックが各スロットに内容を流し込む。",
+      "altText": "空の枠テンプレート、Markdownのpage/frame記述、完成した構成ページの三段階図。"
+    },
+    "overflow-cascade": {
+      "caption": "構成ページの枠から内容があふれたときにPostextが実行する四段階カスケード。",
+      "altText": "伸長・押し出し、柔軟枠の圧縮、微調整フィット、連結枠への継続を示す四段階図。"
+    },
+    "sandbox-ui": {
+      "caption": "Sandboxの作業画面。七つの機能パネル、同期Markdownエディター、六種のライブビュー、検査パネルを一画面に統合する。",
+      "altText": "左のアクティビティバー、中央のMarkdownエディター、右のライブ見開きプレビューと検査一覧の画面図。"
+    },
+    "epub-renditions": {
+      "caption": "一冊の原稿から二種のEPUB3を生成。紙面再現の固定レイアウトと、電子書籍端末に適応するリフロー版。",
+      "altText": "タブレット上の固定レイアウトEPUBと、二台の端末上のリフロー型EPUBの対比図。"
+    },
+    "die-cut": {
+      "caption": "ページの型抜き（ダイカット）。本文が窓を避けて回り込み、裏面は鏡像で一致し、Folio3Dでは複数枚を貫く穴として表示される。",
+      "altText": "窓抜きのある表面、表裏の鏡像対応、複数ページを貫く立体表示の三視点図。"
+    },
+    "print-cover-imposition": {
+      "caption": "印刷用表紙の面付け展開図。折り返し、裏表紙、紙厚から自動算出した背幅、ニス引きとメタリック金インキを含む表表紙。",
+      "altText": "折り線、塗り足し、自動背幅、ニス領域を示した表紙展開図。"
+    },
+    "bundle-ecosystem": {
+      "caption": "オープンな.postextパッケージは設定・章・リソース・フォントを一括管理し、Sandbox、CLI、Word/InDesign、AIエージェントの起点となる。",
+      "altText": ".postextの内部構造と四つの主要ワークフローを結ぶ構成図。"
+    },
+    "dev-integration-arch": {
+      "caption": "責務の境界。アプリケーション側がユーザー・権限・DBを管理し、postextコアがページ計算・幾何情報・注釈描画・各種出力を担う。",
+      "altText": "ホストアプリ、postextコア、ビューアー・ページ上編集・サーバー出力の三層を結ぶ構成図。"
+    },
+    "dev-geometry-anchors": {
+      "caption": "MarkdownのUTF-16位置とページ上の正確な矩形との双方向対応、およびresolveAnchor()が返す四つの解決状態。",
+      "altText": "左のUTF-16位置とアンカー文脈、双方向の幾何API矢印、右の組版ページ、下部の四つの解決状態を示した図。"
+    },
+    "dev-annotation-marks": {
+      "caption": "layoutAnnotations()が描く七種の校正マーク見本。同一行の衝突回避と余白の注釈フラグ配置を自動で解決する。",
+      "altText": "ハイライト、下線、取り消し線、置換、挿入、枠囲み、外余白に積まれた二つの注釈フラグと凡例の見本図。"
+    },
+    "dev-editing-loop": {
+      "caption": "ページ上編集の全サイクル。applyEdit()がMarkdownと履歴を更新し、先行レイアウトとWeb Workerがちらつきなく再描画する。",
+      "altText": "editイベントからapplyEditを経て8.3ms先行予測とtapesKey付きWorkerへ分岐し、setDocumentで合流する流れ図。"
+    },
+    "dev-server-prod": {
+      "caption": "左：Skiaを用いたNode実行とCI/CDのCLI検証。右：overscan=2によるビューアーの描画メモリウィンドウ管理。",
+      "altText": "左にNode・CLIのサーバーパイプライン、右に6ページ分のみCanvasを保持するウィンドウ図。"
+    },
+    "strip-proof": {
+      "caption": "",
+      "altText": "眼鏡をかけた編集者が校正刷りを持ちながらページ下端を指さし、デザイナーが覗き込んでいる。"
+    },
+    "strip-screen": {
+      "caption": "",
+      "altText": "均等にそろった二段組の画面をデザイナーが指さし、後ろで編集者が微笑んでいる。"
+    },
+    "strip-book": {
+      "caption": "",
+      "altText": "刷り上がったばかりの本を机の上で開く編集者の手元のクローズアップ。"
+    },
+    "postext-showreel": {
+      "caption": "2分でわかるPostext。ページ組版、Sandbox、各種出力の流れを紹介。Folio3Dでは紙面上で直接再生され、印刷版ではQRコードから視聴できる。",
+      "altText": "「ウェブで動くプログラム可能な組版エンジン」の標語を掲げたPostext紹介動画のサムネイル。"
+    },
+    "skill-tutorial": {
+      "caption": "postext-portスキルの実演。AIエージェントが既存書籍を章ごとにPostextへ移植し、各ページのレンダリング結果を自動検査する様子。",
+      "altText": "postext-portチュートリアル動画の静止画とプロジェクトフォルダー構成。"
+    }
+  },
+  "tables": {
+    "feature-comparison": {
+      "caption": "書籍組版が求める機能と、CSSおよびPostextの対応状況。",
+      "headers": [
+        "組版機能",
+        "CSS",
+        "Postext"
+      ],
+      "rows": [
+        [
+          "内容に応じた均等な段末そろえ",
+          "部分的",
+          "**対応**"
+        ],
+        [
+          "オーファン・ウィドウ・短最終行の抑制",
+          "不均一",
+          "**対応**"
+        ],
+        [
+          "段落全体の最適行分割（Knuth–Plass）",
+          "非対応",
+          "**対応**"
+        ],
+        [
+          "参照より前に出ないフロート配置",
+          "非対応",
+          "**対応**"
+        ],
+        [
+          "段をまたぐ共通ベースライングリッド",
+          "非対応",
+          "**対応**"
+        ],
+        [
+          "柱・ノンブル・自動ページ番号目次",
+          "非対応",
+          "**対応**"
+        ],
+        [
+          "単一原稿からの入稿PDF/XとEPUB3",
+          "非対応",
+          "**対応**"
+        ]
+      ]
+    },
+    "tools-comparison": {
+      "caption": "従来の組版ツールとPostextの位置づけ比較。",
+      "headers": [
+        "ツール",
+        "組版制御",
+        "Web対応",
+        "組込可能",
+        "OSS"
+      ],
+      "rows": [
+        [
+          "ワープロソフト",
+          "基本的",
+          "部分的",
+          "不可",
+          "一部"
+        ],
+        [
+          "Adobe InDesign",
+          "完全",
+          "不可",
+          "不可",
+          "不可"
+        ],
+        [
+          "LaTeX",
+          "完全",
+          "不可",
+          "不可",
+          "可"
+        ],
+        [
+          "Paged CSS",
+          "部分的",
+          "可",
+          "部分的",
+          "可"
+        ],
+        [
+          "**Postext**",
+          "**完全**",
+          "**可**",
+          "**可**",
+          "**可（MIT）**"
+        ]
+      ]
+    },
+    "document-format": {
+      "caption": "Postext拡張Markdownの主要記法一覧。",
+      "headers": [
+        "記法",
+        "用途"
+      ],
+      "rows": [
+        [
+          "`# 見出し {lead=\"…\"}`",
+          "見出し属性。リード文、目次用要約、専用スタイルを指定"
+        ],
+        [
+          "`:ref{id=\"fig-1\"}`",
+          "図・表・節を参照。初出時にフロート配置も予約"
+        ],
+        [
+          "`::resource{id=\"…\"}`",
+          "図・表・飾りを本文の指定位置に固定挿入"
+        ],
+        [
+          "`:::callout{type=\"…\"}`",
+          "囲み記事。入れ子や内部の`:::columns`にも対応"
+        ],
+        [
+          "`:::part{number palette}`",
+          "部扉を開き、以降の部のアクセント色を切り替え"
+        ],
+        [
+          "`::::page{template}`",
+          "`:::frame{slot=\"…\"}`枠やラベル付き図で構成ページを作成"
+        ],
+        [
+          "`:::exercise` / `:::strip`",
+          "自動採点できる12種の練習問題と漫画の吹き出し組版"
+        ],
+        [
+          "`:::toc` / `:::index`",
+          "実ページ番号付きの目次と索引を自動生成"
+        ],
+        [
+          "`[^注]`と`[^注]:`",
+          "段末または章末に自動連番で配置される脚注"
+        ],
+        [
+          "`:chip[…]` / `:mark[…]`",
+          "キー表記、状態チップ、蛍光マーク、色見本`:swatch{color}`"
+        ],
+        [
+          "`$…$` / `$$…$$` / ` ```abc `",
+          "ベクター数式（MathJax）と楽譜彫刻（Verovio）"
+        ],
+        [
+          "`:::pagebreak` / `:::space`",
+          "左右指定の改ページと、グリッド行数単位の空き挿入"
+        ]
+      ]
+    },
+    "preset-sizes": {
+      "caption": "Postext標準の判型プリセットと主な用途。",
+      "headers": [
+        "判型",
+        "寸法",
+        "主な用途"
+      ],
+      "rows": [
+        [
+          "ポケット判",
+          "110 × 170 mm",
+          "ハンディガイドや文庫サイズの読み物"
+        ],
+        [
+          "単行本判",
+          "150 × 230 mm",
+          "小説、エッセイ、一般向けノンフィクション"
+        ],
+        [
+          "マニュアル判",
+          "170 × 240 mm",
+          "技術書、学術書、教科書"
+        ],
+        [
+          "雑誌・ガイド判",
+          "210 × 280 mm",
+          "雑誌、カタログ、本書『Postext入門』"
+        ],
+        [
+          "A4・レター判",
+          "210 × 297 mm",
+          "企業レポートや仕様書"
+        ]
+      ]
+    },
+    "placement-options": {
+      "caption": "図・表・動画の配置を制御する主要フィールド。",
+      "headers": [
+        "フィールド",
+        "主な値",
+        "ページ上の効果"
+      ],
+      "rows": [
+        [
+          "`position`",
+          "`auto`・`top`・`bottom`・`here`",
+          "最適な空きへフロート、または記述位置に固定"
+        ],
+        [
+          "`span`",
+          "`column`・`page`・`side`",
+          "一段幅、版面全幅、または側注欄の幅で配置"
+        ],
+        [
+          "`width`",
+          "`0–1`または実寸法（`80 mm`）",
+          "枠に対する比率、または絶対幅の指定"
+        ],
+        [
+          "`plate`",
+          "`true`・`bleed`・`false`",
+          "独立した図版ページ、または裁ち落とし全面図版"
+        ],
+        [
+          "`wrap`",
+          "`left`・`right`・`contour`",
+          "矩形の回り込み、または切り抜き輪郭に沿う回り込み"
+        ],
+        [
+          "`safeArea`",
+          "`{x, y, width, height}`",
+          "段の高さ調整時にトリミングから保護する領域"
+        ]
+      ]
+    },
+    "edition-layers": {
+      "caption": "一冊の本が五つの文字体系に合わせて規則を切り替える仕組み。",
+      "headers": [
+        "言語版",
+        "文字体系と組み方向",
+        "`localized.<言語>`の主な差分"
+      ],
+      "rows": [
+        [
+          "ES, EN, FR, DE, IT, PT, CA",
+          "ラテン文字・左から右",
+          "ロケール、ハイフネーション、定型語句（42項目）"
+        ],
+        [
+          "ギリシャ語・ロシア語",
+          "ギリシャ／キリル文字・左→右",
+          "対応グリフをもつ専用書体への切替（約115項目）"
+        ],
+        [
+          "アラビア語（`ar`）",
+          "アラビア文字・右→左・右綴じ",
+          "RTL方向、カシーダ伸縮、アラビア書体、斜体廃止"
+        ],
+        [
+          "中国語（`zh-Hans`）",
+          "漢字・縦組みまたは横組み",
+          "字詰めグリッド、開明式約物、簡体字書体"
+        ],
+        [
+          "日本語（`ja`）",
+          "仮名・漢字・縦組み・右綴じ",
+          "JLReq規則、ルビ、圏点、五十音順索引"
+        ]
+      ]
+    },
+    "exercise-types": {
+      "caption": "紙面への組版と画面での自動採点を両立する12種の練習問題。",
+      "headers": [
+        "系統",
+        "対応する形式",
+        "エンジンが自動生成する要素"
+      ],
+      "rows": [
+        [
+          "選択",
+          "多肢選択・正誤問題",
+          "丸印・チェック枠・記号と即時正誤判定"
+        ],
+        [
+          "穴埋め",
+          "空欄補充・語群付き・行内入力",
+          "均等幅の記入線とシャッフル済み語群"
+        ],
+        [
+          "関連付け",
+          "組み合わせ・分類・並べ替え",
+          "結び点、分類欄、並べ替え可能カード"
+        ],
+        [
+          "記述",
+          "語句マーク・自由記述",
+          "記入用罫線と指導者向け解答例"
+        ],
+        [
+          "パズル・計算",
+          "シークワーズ・クロスワード・筆算",
+          "自動生成された盤面グリッドと解答図"
+        ]
+      ]
+    },
+    "output-targets": {
+      "caption": "同一の仮想文書ツリー（VDT）から生成される五つの出力先。",
+      "headers": [
+        "出力先",
+        "主な用途",
+        "標準で備える機能"
+      ],
+      "rows": [
+        [
+          "Canvas",
+          "Sandboxでのライブ編集",
+          "400%拡大、見開き、グリッド表示、原稿ジャンプ"
+        ],
+        [
+          "HTML",
+          "Web閲覧とオンライン教材",
+          "文字選択、リンク、動画再生、対話型練習問題"
+        ],
+        [
+          "PDF / PDF-UA",
+          "商業印刷とアクセシブル文書",
+          "ベクター描画、構造タグ、入力フォーム、PDF/X"
+        ],
+        [
+          "EPUB 3",
+          "タブレットと電子ペーパー端末",
+          "紙面忠実な固定型と可変のリフロー型"
+        ],
+        [
+          "SCORM",
+          "Moodleなどの学習管理システム",
+          "閲覧履歴、自動採点スコア、再挑戦制御"
+        ]
+      ]
+    },
+    "paper-stocks": {
+      "caption": "Folio3Dが物理再現する七種の用紙と、背幅を左右する実紙厚。",
+      "headers": [
+        "用紙",
+        "坪量",
+        "紙厚",
+        "質感",
+        "主な用途"
+      ],
+      "rows": [
+        [
+          "上質紙（非塗工）",
+          "90 g/m²",
+          "113 µm",
+          "自然なマット",
+          "一般書籍、報告書、マニュアル"
+        ],
+        [
+          "クリーム書籍用紙",
+          "80 g/m²",
+          "128 µm",
+          "温かみ・嵩高",
+          "小説や文芸エッセイ"
+        ],
+        [
+          "マットコート紙",
+          "115 g/m²",
+          "115 µm",
+          "しっとり艶消し",
+          "教科書や写真集"
+        ],
+        [
+          "ダルアート紙",
+          "135 g/m²",
+          "104 µm",
+          "微光沢",
+          "カタログや雑誌"
+        ],
+        [
+          "グロスコート紙",
+          "170 g/m²",
+          "125 µm",
+          "高光沢",
+          "表紙や本書のカラー図版"
+        ],
+        [
+          "インディア紙",
+          "40 g/m²",
+          "44 µm",
+          "極薄・高不透明",
+          "辞典や長編全集"
+        ],
+        [
+          "合紙ボード",
+          "1250 g/m²",
+          "2000 µm",
+          "硬質",
+          "ボードブックや型抜き絵本"
+        ]
+      ]
+    },
+    "cli-commands": {
+      "caption": "Postextコマンドライン（`postext`）の基本コマンド。",
+      "headers": [
+        "コマンド",
+        "動作"
+      ],
+      "rows": [
+        [
+          "`postext build book/ --watch`",
+          "章の保存ごとにライブ組版し、ページ画像を即時出力"
+        ],
+        [
+          "`postext pdf book/ --pdfx`",
+          "CMYKプロファイル・特色・塗り足し付きの入稿PDFを生成"
+        ],
+        [
+          "`postext epub book/ --reflow`",
+          "配信可能なリフロー型または固定型のEPUB3を出力"
+        ],
+        [
+          "`postext check book/ --json`",
+          "全検査ルールを実行し、行番号付きで警告をJSON出力"
+        ],
+        [
+          "`postext cover book/`",
+          "自動計算した背幅付きの印刷用表紙展開図を生成"
+        ],
+        [
+          "`postext docx` / `postext idml`",
+          "スタイルを保ったままWordやInDesignと相互変換"
+        ]
+      ]
+    },
+    "development-phases": {
+      "caption": "Postextの開発ロードマップ。本番利用可能な機能と進行中の計画。",
+      "headers": [
+        "フェーズ",
+        "現在利用可能",
+        "開発中"
+      ],
+      "rows": [
+        [
+          "1・基盤",
+          "データモデル、パーサー、DOMレス計測、プラグイン設計",
+          "公開APIのさらなる安定化"
+        ],
+        [
+          "2・組版",
+          "段組、フロート、跨ぎ表、構成ページ、漫画、楽譜",
+          "中央図版の両側への回り込み"
+        ],
+        [
+          "3・多言語組版",
+          "WASM版Knuth–Plass、9言語、CJK縦組み、アラビアRTL、数式・脚注",
+          "本文と同期する側注（傍注）"
+        ],
+        [
+          "4・制作と出力",
+          "Canvas、HTML、PDF/UA、PDF/X、特色、型抜き、Folio3D、EPUB3、SCORM",
+          "リアルタイム共同編集とプリセット拡充"
+        ]
+      ]
+    },
+    "dev-entrypoints": {
+      "caption": "`postext`と`postext-viewer`のエントリーポイントと主要シンボル。",
+      "headers": [
+        "エントリーポイント",
+        "役割",
+        "主なシンボル"
+      ],
+      "rows": [
+        [
+          "`postext`",
+          "組版、フォント・画像読み込み、基本幾何API",
+          "`buildDocument`, `prepareFonts`, `rangeRects`, `wordAt`"
+        ],
+        [
+          "`postext/geometry`",
+          "詳細幾何プリミティブと独自カーソル制御",
+          "`caretRect`, `moveCaret`, `blockFrameMatrix`"
+        ],
+        [
+          "`postext/annotate`",
+          "アンカー、差分編集、注釈レイアウト（ブラウザ／Node共通）",
+          "`textAnchor`, `resolveAnchor`, `applyEdits`, `layoutAnnotations`"
+        ],
+        [
+          "`postext/worker`",
+          "UIを止めないWeb Workerバックグラウンド組版",
+          "`createLayoutWorker`, `prepareFonts`, `registerFonts`"
+        ],
+        [
+          "`postext/bundle`",
+          "`.postext`パッケージの読み書きと設定マイグレーション",
+          "`openBundle`, `createBundle`, `buildBundle`, `migrateConfig`"
+        ],
+        [
+          "`postext-viewer`",
+          "仮想スクロールビューアー、選択、注釈、カスタムレイヤー",
+          "`createViewer`, `DEFAULT_LABELS`, `viewerStyles`"
+        ],
+        [
+          "`postext-viewer/react`",
+          "React向けページビューアーコンポーネント",
+          "`<PostextViewer>`"
+        ],
+        [
+          "`postext-viewer/markdown`",
+          "エスケープを保ったMarkdownへの編集反映",
+          "`applyEdit`, `escapeText`, `escapeLine`"
+        ],
+        [
+          "`postext-viewer/editor`",
+          "Workerと履歴を備えた完成版ページエディター",
+          "`createPageEditor`, `createHistory`, `groupOf`"
+        ],
+        [
+          "`postext-viewer/editor/react`",
+          "React向けページエディターコンポーネント",
+          "`<PageEditor>`"
+        ],
+        [
+          "`postext-viewer/styles.css`",
+          "厳格なCSP環境向けの独立した静的CSS",
+          "`injectStyles: false`と併用"
+        ]
+      ]
+    },
+    "dev-anchor-states": {
+      "caption": "`resolveAnchor()`が返す四つの状態と推奨される処理方針。",
+      "headers": [
+        "状態",
+        "意味とアプリケーション側の推奨対応"
+      ],
+      "rows": [
+        [
+          "`exact`",
+          "位置も語句も一致。そのまま変更せずマークを描画"
+        ],
+        [
+          "`moved`",
+          "位置は移動したが文脈で一意に特定。保存済みアンカーを更新"
+        ],
+        [
+          "`ambiguous`",
+          "複数候補（`candidates`）が一致。ユーザーに選択を促す"
+        ],
+        [
+          "`orphaned`",
+          "該当箇所が削除済み。`anchor.text`を表示してスレッドを保持"
+        ]
+      ]
+    },
+    "dev-mark-kinds": {
+      "caption": "`layoutAnnotations()`が扱う七種のマーク（`ANNOTATION_KINDS`）。",
+      "headers": [
+        "種別",
+        "ページ上の視覚表現",
+        "主要フィールド"
+      ],
+      "rows": [
+        [
+          "`highlight`",
+          "半透明の蛍光ベール（既定不透明度0.35）",
+          "`range`, `color`"
+        ],
+        [
+          "`underline`",
+          "ベースライン下（縦組みでは右側）の罫線",
+          "`range`, `color`"
+        ],
+        [
+          "`strike`",
+          "文字の視覚中央を貫く取り消し線",
+          "`range`, `color`"
+        ],
+        [
+          "`replace`",
+          "取り消し線と上部の置換テキストチップ",
+          "`range`, `text`, `color`"
+        ],
+        [
+          "`insert`",
+          "`range.start`の挿入記号と上部の追加語句",
+          "`range.start`, `text`, `color`"
+        ],
+        [
+          "`note`",
+          "淡い着色と外余白に整列する注釈フラグ",
+          "`range`, `label`, `color`"
+        ],
+        [
+          "`box`",
+          "内側余白をもつ矩形の囲み枠",
+          "`range`, `color`"
+        ]
+      ]
+    },
+    "dev-perf-budgets": {
+      "caption": "Apple M4上のChromeで計測した参考ベンチマーク（27ページの章）。",
+      "headers": [
+        "処理内容",
+        "実測値"
+      ],
+      "rows": [
+        [
+          "変更された1ページの再描画",
+          "1.1 ms"
+        ],
+        [
+          "`setDocument()`（描画を除く差分反映）",
+          "0.7 ms"
+        ],
+        [
+          "27ページ全体の差分比較",
+          "3.0 ms"
+        ],
+        [
+          "先行レイアウト有効時のキー入力（194/200）",
+          "中央値 8.3 ms"
+        ],
+        [
+          "Worker完了待ちのキー入力（6/200）",
+          "中央値 32.4 ms"
+        ],
+        [
+          "Worker全体の再組版（5／39ページ）",
+          "20／83–110 ms"
+        ],
+        [
+          "Knuth–PlassのWASM版とTS版の比較",
+          "約15%高速"
+        ]
+      ]
+    },
+    "dev-csp-rules": {
+      "caption": "本番環境で推奨されるコンテンツセキュリティポリシー（CSP）設定。",
+      "headers": [
+        "CSPディレクティブ",
+        "必要となる条件と用途"
+      ],
+      "rows": [
+        [
+          "`style-src 'nonce-…'`",
+          "ビューアーが`<style>`を注入する場合。`injectStyles: false`＋静的CSSで回避可"
+        ],
+        [
+          "`script-src 'wasm-unsafe-eval'`",
+          "WASM版Knuth–Plass（30KB）、HarfBuzz（PDF）、Verovio（楽譜）を有効化"
+        ],
+        [
+          "`worker-src 'self' blob:`",
+          "`createLayoutWorker`をCDN経由で起動する際の`blob:`ブリッジに必要"
+        ],
+        [
+          "`img-src 'self' blob:`",
+          "オブジェクトURL経由のSVGデコードと`bundleImageUrl()`の描画に必要"
+        ],
+        [
+          "`font-src` / `connect-src`",
+          "書体ファイルの配信元、CMYKプロファイルや`harfbuzz.wasm`の取得先"
+        ]
+      ]
+    }
+  }
+}

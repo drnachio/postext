@@ -1,0 +1,899 @@
+{
+  "name": "Postext指南",
+  "description": "简体中文竖排提案版《Postext指南》：以更清晰易读的中文重构全文，配套全新矢量示意图与严谨平衡的竖排双栏版式。",
+  "wording": {
+    "book": "Postext指南",
+    "kicker": "{chapterNumber} · {partTitle}",
+    "partLabel": "第{numberHan}篇",
+    "tocPart": "第{numberHan}篇 · {titleText}"
+  },
+  "headingStyleNames": {
+    "cover": "封面",
+    "contents": "目录",
+    "front-double": "双栏卷首语",
+    "index": "主题索引",
+    "glossary": "术语表",
+    "back": "封底"
+  },
+  "callouts": {
+    "try": {
+      "name": "试一试",
+      "title": "在Sandbox中试一试"
+    },
+    "concept": {
+      "name": "核心要点",
+      "title": "核心要点"
+    },
+    "syntax": {
+      "name": "在Markdown中",
+      "title": "在Markdown中"
+    },
+    "note": {
+      "name": "技术说明",
+      "title": "技术说明"
+    },
+    "quote": {
+      "name": "醒目引文"
+    },
+    "figures": {
+      "name": "数字一览",
+      "title": "数字一览"
+    },
+    "colophon": {
+      "name": "版权页"
+    },
+    "aside": {
+      "name": "旁注"
+    },
+    "exercise-card": {
+      "name": "练习"
+    },
+    "exercise-bank": {
+      "name": "词库"
+    },
+    "sheet-title": {
+      "name": "卡片标题"
+    },
+    "sheet-card": {
+      "name": "知识卡片"
+    },
+    "sheet-key": {
+      "name": "要点栏"
+    }
+  },
+  "production": {
+    "paperback": "平装",
+    "hardcover": "精装"
+  },
+  "paletteNames": {
+    "ink": "墨色",
+    "night": "封面夜色",
+    "paper": "纸白",
+    "white": "纯白",
+    "band": "篇色",
+    "gilt": "金属金",
+    "main-color": "Postext蓝",
+    "vermilion": "朱红",
+    "teal": "青绿",
+    "indigo": "靛蓝",
+    "muted": "注释灰",
+    "mist": "雾灰",
+    "rule": "细线",
+    "tint": "暖底色",
+    "panel": "冷底色"
+  },
+  "resourceTypes": {
+    "figure": {
+      "captionPrefix": "图",
+      "name": "图",
+      "namePlural": "图",
+      "shortLabel": "图"
+    },
+    "table": {
+      "captionPrefix": "表",
+      "name": "表",
+      "namePlural": "表",
+      "shortLabel": "表"
+    },
+    "video": {
+      "captionPrefix": "视频",
+      "name": "视频",
+      "namePlural": "视频",
+      "shortLabel": "视频"
+    }
+  },
+  "captions": {
+    "guide-cover": {
+      "caption": "《Postext指南》封面插图。",
+      "altText": "深色背景上的翻开跨页，展示两端对齐的文字行、基线网格与金色裁切线。"
+    },
+    "web-vs-editorial": {
+      "caption": "CSS界面布局与Postext出版排版的对比：自由滚动流对比共用基线网格与齐底平衡栏的固定书页。",
+      "altText": "左侧为连续滚动的浏览器窗口，右侧为Postext排出的双页跨页书版。"
+    },
+    "pipeline-architecture": {
+      "caption": "引擎完整流水线：Markdown、配置与资源经解析、无DOM测量与收敛循环生成虚拟文档树（VDT），驱动四种输出。",
+      "altText": "三项输入进入含收敛循环的四阶段核心引擎，产出虚拟文档树VDT并驱动四种输出。"
+    },
+    "measurement-speed": {
+      "caption": "借助Canvas字体度量与算术缓存测量文本，避免DOM回流，排版速度提升300～600倍。",
+      "altText": "浏览器DOM测量与Postext Canvas缓存测量的耗时对比柱状图。"
+    },
+    "convergence-loop": {
+      "caption": "收敛循环反复执行排布、检查冲突（寡行、脚注、分页）与微调，直至全书几何稳定。",
+      "altText": "四步循环图：排布、检查、调整冲突与最多五轮收敛。"
+    },
+    "markdown-to-page": {
+      "caption": "从扩展Markdown到成品书页：文中的每处语义标记均按配置规则自动转化为对应的版面元素。",
+      "altText": "左侧Markdown源码通过箭头对应右侧双栏书页中的章首、引文、浮动图与脚注。"
+    },
+    "knuth-plass-comparison": {
+      "caption": "上：逐行贪心断行易产生空白河道与孤字；Knuth–Plass通盘优化整段。下：盒子、粘连与惩罚值模型。",
+      "altText": "贪心断行与Knuth-Plass断行段落效果对比，以及盒子、粘连和惩罚值的结构示意图。"
+    },
+    "widow-orphan-runt": {
+      "caption": "Postext默认消除的三类典型版面缺陷：栏底段首孤行、栏顶段末寡行与段尾孤字短行。",
+      "altText": "三幅缩略栏面以朱红色标出孤行、寡行与短行。"
+    },
+    "cjk-composition": {
+      "caption": "中文与日文排版特性：全角字格、开明式标点压缩、行尾标点悬挂以及传统竖排。",
+      "altText": "展示中日文横排与竖排的字格、标点压缩与悬挂规则的示意图。"
+    },
+    "page-geometry-spread": {
+      "caption": "Postext书刊跨页解剖：成品裁切线、出血、镜像页边距、栏间距、活书眉与共用基线网格。",
+      "altText": "标注了出血、镜像页边距、分栏与基线网格的双页跨页几何示意图。"
+    },
+    "column-structures": {
+      "caption": "引擎内置的三种分栏结构：单栏适合连续阅读，双栏适合手册杂志，一栏半带侧边栏放置浮动图表。",
+      "altText": "分别展示单栏、双栏与一栏半版式的三幅缩略页面。"
+    },
+    "baseline-and-balance": {
+      "caption": "基线网格让跨栏文字齐平对齐，分栏平衡则消除栏尾参差不齐的留白。",
+      "altText": "启用基线网格与分栏平衡前后的效果对比图。"
+    },
+    "float-placement-safezone": {
+      "caption": "左：Postext在引用之后依序寻找浮动空位的顺序。右：安全区让引擎裁剪照片边缘而不伤主体。",
+      "altText": "浮动体在两页间按序落位的流程图，以及标有安全区矩形的照片示例。"
+    },
+    "vector-rosette": {
+      "caption": "含贝塞尔曲线、极细线条与2.5pt微字的矢量玫瑰花结：在PDF中以原生路径绘制，永不栅格化。",
+      "altText": "由曲线花瓣、细环与底部微字组成的几何玫瑰矢量图。"
+    },
+    "vector-chart": {
+      "caption": "SVG矢量图表：坐标轴、曲线与标签文字在最终PDF中均保持可选择、可检索的真实矢量文本。",
+      "altText": "带虚线曲线与原生文本标签的面积统计图。"
+    },
+    "vector-clip": {
+      "caption": "矢量裁剪路径、三个半透明圆与五次复用的星形：在PDF中保留原生透明度与遮罩。",
+      "altText": "裁剪框内包含三个半透明彩色圆与五颗星形的矢量图。"
+    },
+    "book-anatomy-editions": {
+      "caption": "上：一本书的六类页面角色。下：单个`.postext`文件以公共基础配置叠加多语言轻量覆盖层。",
+      "altText": "六类页面序列图与分层配置映射到拉丁语、阿拉伯语及中日文版本的架构图。"
+    },
+    "composed-template-flow": {
+      "caption": "模板拼版页的诞生：无文字模板定义框架槽位，Markdown按槽位填入内容，自动合成成品页。",
+      "altText": "三栏流程：空白模板框架、Markdown的page/frame代码与合成后的成品页面。"
+    },
+    "overflow-cascade": {
+      "caption": "当模板页框架内文字超出初始高度时，Postext依次执行的四级溢出处理级联。",
+      "altText": "四个编号步骤：自动伸展并下推、压缩弹性框、微调排版与跳转至续接框。"
+    },
+    "sandbox-ui": {
+      "caption": "Sandbox工作区：七大功能面板侧栏、同步Markdown编辑器、六种实时视图与检查面板。",
+      "altText": "Sandbox界面示意图，包含左侧面板栏、代码编辑器、跨页预览与检查列表。"
+    },
+    "epub-renditions": {
+      "caption": "同一本书导出两种EPUB 3：忠实还原纸书的固定版式，以及适应各类电纸书的流式版式。",
+      "altText": "平板上的固定版式EPUB与两台设备上的流式EPUB对比示意图。"
+    },
+    "die-cut": {
+      "caption": "书页模切镂空：正文自动绕排窗口，背面镜像映射切口，Folio 3D中可透视多层书页。",
+      "altText": "模切页的三视图：正面开窗绕排、正反面镜像对照以及多层透视效果。"
+    },
+    "print-cover-imposition": {
+      "caption": "印厂专用整张封面拼版：勒口、封底、按纸张实测厚度计算的书脊，以及局部上光与金属金专色。",
+      "altText": "含压痕线、出血、自动书脊与局部上光标注的封面平铺拼版图。"
+    },
+    "bundle-ecosystem": {
+      "caption": "开放的`.postext`包汇集配置、章节、资源与字体，连通Sandbox、命令行、Word/InDesign与AI智能体。",
+      "altText": "`.postext`压缩包内部结构连接四大工作流的生态图。"
+    },
+    "dev-integration-arch": {
+      "caption": "清晰的职责边界：你的应用掌控用户、权限与数据库；Postext内核负责分页、几何、标注与导出。",
+      "altText": "连接宿主应用、Postext内核以及阅读器、页内编辑和服务端输出三层的架构图。"
+    },
+    "dev-geometry-anchors": {
+      "caption": "Markdown的UTF-16偏移量与书页精确边界框的双向映射，以及`resolveAnchor`的四种解析状态。",
+      "altText": "左侧UTF-16索引与锚点上下文、中间双向几何查询、右侧成品书页及底部四种状态说明。"
+    },
+    "dev-annotation-marks": {
+      "caption": "`layoutAnnotations`七种批注标记在真实书页上的视觉样本，自动处理重叠避让与页边标签堆叠。",
+      "altText": "展示高亮、下划线、删除线、替换、插入、方框与两枚外页边批注标签的样页及图例。"
+    },
+    "dev-editing-loop": {
+      "caption": "页内直接编辑完整闭环：`applyEdit`更新源码与历史记录，先行排版快通道与Web Worker协同无闪烁渲染。",
+      "altText": "从edit事件经applyEdit分流至8.3ms局部先行排版与带tapesKey的Web Worker并汇合于setDocument的流程图。"
+    },
+    "dev-server-prod": {
+      "caption": "左：基于Skia的Node服务端与CI/CD命令行流水线。右：阅读器采用`overscan=2`的滑动内存窗口。",
+      "altText": "左栏为Node与CLI服务端流水线，右栏为仅维持六页活跃画布的内存窗口示意图。"
+    },
+    "strip-proof": {
+      "caption": "",
+      "altText": "戴眼镜的女编辑手持纸质校样指向页底，一旁的设计师俯身查看。"
+    },
+    "strip-screen": {
+      "caption": "",
+      "altText": "设计师指向屏幕上双栏齐平的页面，身后的编辑露出微笑。"
+    },
+    "strip-book": {
+      "caption": "",
+      "altText": "特写镜头：编辑双手在桌上翻开一本刚印好的新书。"
+    },
+    "postext-showreel": {
+      "caption": "两分钟速览Postext：直观体验书页排版、Sandbox环境与多格式输出。在Folio中点击即播，纸书扫描二维码观看。",
+      "altText": "Postext宣传视频封帧，配文“面向网页的可编程排版引擎”。"
+    },
+    "skill-tutorial": {
+      "caption": "`postext-port`技能实战：AI智能体逐章将既有版面迁移为Postext项目，并逐页核验渲染效果。",
+      "altText": "`postext-port`技能教程画面与项目文件夹结构。"
+    }
+  },
+  "tables": {
+    "feature-comparison": {
+      "caption": "出版排版的核心要求与两类技术的支持对比。",
+      "headers": [
+        "出版排版能力",
+        "CSS",
+        "Postext"
+      ],
+      "rows": [
+        [
+          "感知内容的齐底分栏平衡",
+          "部分支持",
+          "**完整支持**"
+        ],
+        [
+          "消除孤行、寡行与段尾孤字",
+          "参差不齐",
+          "**完整支持**"
+        ],
+        [
+          "整段最优断行（Knuth–Plass）",
+          "不支持",
+          "**完整支持**"
+        ],
+        [
+          "浮动图表绝不出现在引用之前",
+          "不支持",
+          "**完整支持**"
+        ],
+        [
+          "跨栏共用基线网格对齐",
+          "不支持",
+          "**完整支持**"
+        ],
+        [
+          "活书眉、页码序列与自动目录",
+          "不支持",
+          "**完整支持**"
+        ],
+        [
+          "同源输出印刷级PDF/X与EPUB 3",
+          "不支持",
+          "**完整支持**"
+        ]
+      ]
+    },
+    "tools-comparison": {
+      "caption": "Postext与传统出版排版工具的定位对比。",
+      "headers": [
+        "工具类型",
+        "排版控制",
+        "网页运行",
+        "可嵌入",
+        "开源"
+      ],
+      "rows": [
+        [
+          "文字处理软件",
+          "基础",
+          "部分",
+          "否",
+          "部分"
+        ],
+        [
+          "Adobe InDesign",
+          "完整",
+          "否",
+          "否",
+          "否"
+        ],
+        [
+          "LaTeX",
+          "完整",
+          "否",
+          "否",
+          "是"
+        ],
+        [
+          "CSS分页媒体",
+          "部分",
+          "是",
+          "部分",
+          "是"
+        ],
+        [
+          "**Postext**",
+          "**完整**",
+          "**是**",
+          "**是**",
+          "**是（MIT）**"
+        ]
+      ]
+    },
+    "document-format": {
+      "caption": "Postext扩展Markdown语法速查表。",
+      "headers": [
+        "语法形式",
+        "主要用途"
+      ],
+      "rows": [
+        [
+          "`# 标题 {lead=\"…\"}`",
+          "标题属性：导语、目录摘要或专用样式"
+        ],
+        [
+          "`:ref{id=\"fig-1\"}`",
+          "引用图、表或章节；首次引用时自动排入浮动体"
+        ],
+        [
+          "`::resource{id=\"…\"}`",
+          "在正文当前位置精准嵌入图、表或装饰元素"
+        ],
+        [
+          "`:::callout{type=\"…\"}`",
+          "自定义样式标注框；支持嵌套与内置`:::columns`"
+        ],
+        [
+          "`:::part{number palette}`",
+          "开启篇章页并动态切换此后全书的篇色"
+        ],
+        [
+          "`::::page{template}`",
+          "含`:::frame{slot=\"…\"}`槽位与标注地图的模板拼版页"
+        ],
+        [
+          "`:::exercise` / `:::strip`",
+          "十二类可批改练习题，以及自动嵌字的漫画条与漫画页"
+        ],
+        [
+          "`:::toc` / `:::index`",
+          "自动生成带真实页码的目录与主题索引"
+        ],
+        [
+          "`[^注]`与`[^注]:`",
+          "自动编号的栏底脚注或章末尾注"
+        ],
+        [
+          "`:chip[…]` / `:mark[…]`",
+          "按键徽章、行内状态、荧光高亮与`:swatch{color}`色块"
+        ],
+        [
+          "`$…$` / `$$…$$` / ```` ```abc ````",
+          "矢量数学公式与高质量雕刻乐谱"
+        ],
+        [
+          "`:::pagebreak` / `:::space`",
+          "支持指定单双页的分页符，以及按基线网格计数的留白"
+        ]
+      ]
+    },
+    "preset-sizes": {
+      "caption": "Postext内置常用开本及其典型出版用途。",
+      "headers": [
+        "开本名称",
+        "成品尺寸",
+        "常见用途"
+      ],
+      "rows": [
+        [
+          "袖珍本",
+          "110×170mm",
+          "口袋指南与轻便随身读物"
+        ],
+        [
+          "小说开本",
+          "150×230mm",
+          "文学小说、随笔与大众社科图书"
+        ],
+        [
+          "手册开本",
+          "170×240mm",
+          "技术图书、学术专著与高校教材"
+        ],
+        [
+          "杂志 / 指南",
+          "210×280mm",
+          "期刊杂志、产品图录与本指南"
+        ],
+        [
+          "A4 / 信纸",
+          "210×297mm",
+          "企业报告、白皮书与规范文档"
+        ]
+      ]
+    },
+    "placement-options": {
+      "caption": "控制图、表与视频版面落位的核心参数。",
+      "headers": [
+        "字段",
+        "常用取值",
+        "版面效果"
+      ],
+      "rows": [
+        [
+          "`position`",
+          "`auto` · `top` · `bottom` · `here`",
+          "自动浮动至最佳空位或固定于当前位置"
+        ],
+        [
+          "`span`",
+          "`column` · `page` · `side`",
+          "占单栏宽度、通栏跨页或置入侧边栏"
+        ],
+        [
+          "`width`",
+          "`0–1`或绝对尺寸（`80mm`）",
+          "按容器比例或绝对宽度设定"
+        ],
+        [
+          "`plate`",
+          "`true` · `bleed` · `false`",
+          "独立成页图版或全出血无书眉图版"
+        ],
+        [
+          "`wrap`",
+          "`left` · `right` · `contour`",
+          "正文绕排矩形外框或沿抠图轮廓绕排"
+        ],
+        [
+          "`safeArea`",
+          "`{x, y, width, height}`",
+          "调整栏高时受保护的画面主体安全区"
+        ]
+      ]
+    },
+    "edition-layers": {
+      "caption": "同一本书如何在五类文字体系下按层适配排版规则。",
+      "headers": [
+        "语言版本",
+        "文字与行文方向",
+        "`localized.<语言>`中的专属覆盖"
+      ],
+      "rows": [
+        [
+          "西/英/法/德/意/葡/加",
+          "拉丁文 · 自左向右",
+          "语言代码、断词词典与界面文案（42项）"
+        ],
+        [
+          "希腊语、俄语",
+          "希腊/西里尔文 · 自左向右",
+          "完整覆盖希腊与西里尔字形的字族（约115项）"
+        ],
+        [
+          "阿拉伯语（`ar`）",
+          "阿拉伯文 · 自右向左 · 右装订",
+          "RTL方向、拉长连笔、阿文字体且禁用斜体"
+        ],
+        [
+          "简体中文（`zh-Hans`）",
+          "汉字 · 竖排或横排",
+          "全角字格、开明式标点压缩与思源中日文字体"
+        ],
+        [
+          "日语（`ja`）",
+          "假名与汉字 · 竖排 · 右装订",
+          "JLReq规范、振假名、着重号与五十音排序"
+        ]
+      ]
+    },
+    "exercise-types": {
+      "caption": "Postext支持纸面排版与屏幕自动批改的十二类练习题。",
+      "headers": [
+        "题型大类",
+        "包含子类型",
+        "引擎自动生成内容"
+      ],
+      "rows": [
+        [
+          "选择题",
+          "单项/多项选择 · 判断正误",
+          "圆圈或复选框、选项编号与即时判分"
+        ],
+        [
+          "填空题",
+          "普通填空 · 词库选词 · 行内填空",
+          "等宽书写横线与自动打乱的词库框"
+        ],
+        [
+          "关联题",
+          "连线配对 · 归类分组 · 排序题",
+          "连线锚点、分组栏与可拖拽排序卡片"
+        ],
+        [
+          "开放题",
+          "圈画词语 · 简答与论述题",
+          "书写行线与教师版参考答案范例"
+        ],
+        [
+          "趣味与计算",
+          "找词谜题 · 填字游戏 · 竖式计算",
+          "自动生成的网格盘面与完整解答"
+        ]
+      ]
+    },
+    "output-targets": {
+      "caption": "源自同一棵虚拟文档树（VDT）的五种输出及其内置特性。",
+      "headers": [
+        "输出格式",
+        "主要场景",
+        "开箱即得特性"
+      ],
+      "rows": [
+        [
+          "Canvas",
+          "Sandbox实时编辑",
+          "400%缩放、跨页视图、网格叠加与点击跳回源码"
+        ],
+        [
+          "HTML",
+          "网页阅读与在线课程",
+          "可选中文本、真实超链接、内嵌视频与实时练习"
+        ],
+        [
+          "PDF / PDF-UA",
+          "印厂制版与无障碍文档",
+          "纯矢量图形、结构化标签、可填表单与PDF/X"
+        ],
+        [
+          "EPUB 3",
+          "平板电脑与墨水屏阅读器",
+          "还原纸书的固定版式或自适应字号的流式电子书"
+        ],
+        [
+          "SCORM",
+          "Moodle等教学平台",
+          "页面阅读进度追踪、自动计分与答题次数记录"
+        ]
+      ]
+    },
+    "paper-stocks": {
+      "caption": "Folio 3D模拟的七种真实纸张及其对成书厚度的影响。",
+      "headers": [
+        "纸张类型",
+        "克重",
+        "厚度",
+        "表面质感",
+        "常见书类"
+      ],
+      "rows": [
+        [
+          "双胶纸",
+          "90g/m²",
+          "113µm",
+          "自然哑光",
+          "普通图书、报告与手册"
+        ],
+        [
+          "轻型本白纸",
+          "80g/m²",
+          "128µm",
+          "温润蓬松",
+          "文学小说与人文随笔"
+        ],
+        [
+          "哑粉纸",
+          "115g/m²",
+          "115µm",
+          "丝滑哑面",
+          "教材与摄影画册"
+        ],
+        [
+          "丝光铜版纸",
+          "135g/m²",
+          "104µm",
+          "柔和微光",
+          "产品画册与期刊杂志"
+        ],
+        [
+          "光面铜版纸",
+          "170g/m²",
+          "125µm",
+          "高光泽度",
+          "封面与本指南内页"
+        ],
+        [
+          "字典纸",
+          "40g/m²",
+          "44µm",
+          "轻薄不透",
+          "工具词典与大部头经典"
+        ],
+        [
+          "儿童卡纸",
+          "1250g/m²",
+          "2000µm",
+          "硬挺厚实",
+          "低幼纸板书与模切书"
+        ]
+      ]
+    },
+    "cli-commands": {
+      "caption": "Postext命令行工具（`postext`）核心指令速查。",
+      "headers": [
+        "命令",
+        "功能说明"
+      ],
+      "rows": [
+        [
+          "`postext build book/ --watch`",
+          "实时监听保存，毫秒级重新排版并输出页面样图"
+        ],
+        [
+          "`postext pdf book/ --pdfx`",
+          "导出带CMYK色彩配置、专色与出血的印厂PDF"
+        ],
+        [
+          "`postext epub book/ --reflow`",
+          "导出可供发行的流式或固定版式EPUB 3电子书"
+        ],
+        [
+          "`postext check book/ --json`",
+          "运行全套检查规则并按行号输出结构化告警"
+        ],
+        [
+          "`postext cover book/`",
+          "结合自动计算的书脊宽度生成整张封面拼版"
+        ],
+        [
+          "`postext docx` / `postext idml`",
+          "与Word或InDesign双向互通并保留语义样式"
+        ]
+      ]
+    },
+    "development-phases": {
+      "caption": "Postext项目演进路线：现已投产的能力与后续规划。",
+      "headers": [
+        "阶段",
+        "现已可用",
+        "持续推进"
+      ],
+      "rows": [
+        [
+          "1 · 核心底座",
+          "数据模型、解析器、无DOM测量与插件化架构",
+          "进一步打磨长期稳定的公共API"
+        ],
+        [
+          "2 · 版面引擎",
+          "分栏、浮动体、跨页表、模板页、漫画与乐谱",
+          "居中图左右双侧文字绕排"
+        ],
+        [
+          "3 · 全球排版",
+          "WASM断行、多语种断词、CJK竖排、阿文RTL、数学与脚注",
+          "与正文行同步的边栏旁注"
+        ],
+        [
+          "4 · 出版生产",
+          "Canvas、HTML、PDF/UA、PDF/X、专色、模切、Folio 3D、EPUB 3与SCORM",
+          "多人实时协作与更多内置预设"
+        ]
+      ]
+    },
+    "dev-entrypoints": {
+      "caption": "`postext`与`postext-viewer`包的主要入口及核心导出符号。",
+      "headers": [
+        "入口路径",
+        "主要职责",
+        "核心符号"
+      ],
+      "rows": [
+        [
+          "`postext`",
+          "文档排版、字体与图像加载、基础几何查询",
+          "`buildDocument`、`prepareFonts`、`rangeRects`、`wordAt`"
+        ],
+        [
+          "`postext/geometry`",
+          "底层几何原语与自定义光标导航",
+          "`caretRect`、`moveCaret`、`blockFrameMatrix`"
+        ],
+        [
+          "`postext/annotate`",
+          "锚点、批量编辑与批注绘制（支持浏览器/Worker/Node）",
+          "`textAnchor`、`resolveAnchor`、`applyEdits`、`layoutAnnotations`"
+        ],
+        [
+          "`postext/worker`",
+          "在Web Worker中异步排版，不阻塞界面线程",
+          "`createLayoutWorker`、`prepareFonts`、`registerFonts`"
+        ],
+        [
+          "`postext/bundle`",
+          "读写`.postext`包与配置版本迁移",
+          "`openBundle`、`createBundle`、`buildBundle`、`migrateConfig`"
+        ],
+        [
+          "`postext-viewer`",
+          "可滚动书页阅读器、文本选区、批注与自定义图层",
+          "`createViewer`、`DEFAULT_LABELS`、`viewerStyles`"
+        ],
+        [
+          "`postext-viewer/react`",
+          "书页阅读器的React封装组件",
+          "`<PostextViewer>`"
+        ],
+        [
+          "`postext-viewer/markdown`",
+          "带语法安全转义的Markdown编辑落盘函数",
+          "`applyEdit`、`escapeText`、`escapeLine`"
+        ],
+        [
+          "`postext-viewer/editor`",
+          "自带Worker与撤销历史的开箱即用页内编辑器",
+          "`createPageEditor`、`createHistory`、`groupOf`"
+        ],
+        [
+          "`postext-viewer/editor/react`",
+          "页内编辑器的React封装组件",
+          "`<PageEditor>`"
+        ],
+        [
+          "`postext-viewer/styles.css`",
+          "适配严格CSP策略的独立静态样式表",
+          "配合`injectStyles: false`使用"
+        ]
+      ]
+    },
+    "dev-anchor-states": {
+      "caption": "`resolveAnchor()`返回的四种状态及系统推荐处理方式。",
+      "headers": [
+        "状态",
+        "含义与宿主系统应对策略"
+      ],
+      "rows": [
+        [
+          "`exact`",
+          "位置与原文完全一致：直接原样绘制批注"
+        ],
+        [
+          "`moved`",
+          "偏移已移动但凭上下文唯一命中：更新持久化的锚点"
+        ],
+        [
+          "`ambiguous`",
+          "匹配到多个候选（`candidates`）：提示用户择一确认"
+        ],
+        [
+          "`orphaned`",
+          "对应段落已被删除：保留讨论串并展示`anchor.text`"
+        ]
+      ]
+    },
+    "dev-mark-kinds": {
+      "caption": "`layoutAnnotations()`支持的七种批注标记（`ANNOTATION_KINDS`）。",
+      "headers": [
+        "类型",
+        "书页视觉表现",
+        "核心字段"
+      ],
+      "rows": [
+        [
+          "`highlight`",
+          "半透明色带底纹（默认透明度0.35）",
+          "`range`、`color`"
+        ],
+        [
+          "`underline`",
+          "紧贴基线下方（竖排时位于右侧）的细线",
+          "`range`、`color`"
+        ],
+        [
+          "`strike`",
+          "穿过字符视觉中线的删除线",
+          "`range`、`color`"
+        ],
+        [
+          "`replace`",
+          "删除线配上方胶囊标签显示替换新词",
+          "`range`、`text`、`color`"
+        ],
+        [
+          "`insert`",
+          "在`range.start`处绘制下方插入符与上方新词",
+          "`range.start`、`text`、`color`"
+        ],
+        [
+          "`note`",
+          "柔和底色配合外页边自动堆叠的批注旗标",
+          "`range`、`label`、`color`"
+        ],
+        [
+          "`box`",
+          "带内边距留白的矩形外框",
+          "`range`、`color`"
+        ]
+      ]
+    },
+    "dev-perf-budgets": {
+      "caption": "Apple M4设备上Chrome实测性能基准（27页长章）。",
+      "headers": [
+        "操作项",
+        "实测耗时"
+      ],
+      "rows": [
+        [
+          "重绘单个变动页",
+          "1.1ms"
+        ],
+        [
+          "`setDocument()`（不含绘制）",
+          "0.7ms"
+        ],
+        [
+          "全章27页逐页比对",
+          "3.0ms"
+        ],
+        [
+          "命中先行排版的按键（194/200）",
+          "中位8.3ms"
+        ],
+        [
+          "等待Worker完成的按键（6/200）",
+          "中位32.4ms"
+        ],
+        [
+          "Worker整章排版（5页 / 39页）",
+          "20 / 83–110ms"
+        ],
+        [
+          "Knuth–Plass WASM相对TS提速",
+          "约快15%"
+        ]
+      ]
+    },
+    "dev-csp-rules": {
+      "caption": "生产环境部署推荐的内容安全策略（CSP）指令。",
+      "headers": [
+        "CSP指令",
+        "适用场景与必要性"
+      ],
+      "rows": [
+        [
+          "`style-src 'nonce-…'`",
+          "阅读器内联注入`<style>`时需要；改用`injectStyles: false`加静态CSS可免除"
+        ],
+        [
+          "`script-src 'wasm-unsafe-eval'`",
+          "启用Knuth–Plass WASM（30KB）、HarfBuzz（PDF）与Verovio（乐谱）"
+        ],
+        [
+          "`worker-src 'self' blob:`",
+          "从CDN加载`createLayoutWorker`时桥接`blob:`脚本必需"
+        ],
+        [
+          "`img-src 'self' blob:`",
+          "通过对象URL解码SVG及`bundleImageUrl()`图像路径必需"
+        ],
+        [
+          "`font-src` / `connect-src`",
+          "允许加载自有字体，以及浏览器端获取CMYK配置或`harfbuzz.wasm`"
+        ]
+      ]
+    }
+  }
+}

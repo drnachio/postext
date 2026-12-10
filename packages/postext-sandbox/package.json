@@ -10,7 +10,8 @@
     "directory": "packages/postext-sandbox"
   },
   "files": [
-    "dist"
+    "dist",
+    "assets"
   ],
   "exports": {
     ".": {
@@ -21,6 +22,7 @@
       "types": "./dist/webmcp/modelContext.d.ts",
       "default": "./dist/webmcp/modelContext.js"
     },
+    "./guide.postext": "./assets/postext-guide.postext",
     "./package.json": "./package.json"
   },
   "scripts": {

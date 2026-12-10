@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 216" width="680" height="216" role="img" aria-label="Folha de capa para gráfica com orelhas, contracapa, lombada automática, capa e verniz">
+  <rect x="4" y="4" width="672" height="208" rx="8" fill="#f3f5fa" stroke="#dad5cb" stroke-width="1"/>
+  <text x="20" y="24" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.2" font-weight="700" fill="#5a5f6b" text-anchor="start" letter-spacing="1">FOLHA DE CAPA PARA GRÁFICA (PRODUCTION + COVER.MD)</text>
+  <rect x="34" y="38" width="612" height="136" fill="none" stroke="#c0452f" stroke-width="1" stroke-dasharray="4 3"/>
+  <rect x="44" y="46" width="592" height="120" fill="#0e1014" stroke="#15171c" stroke-width="1"/>
+  <line x1="118" y1="38" x2="118" y2="174" stroke="#d8a21b" stroke-width="1.1" stroke-dasharray="3 2"/>
+  <line x1="318" y1="38" x2="318" y2="174" stroke="#d8a21b" stroke-width="1.1" stroke-dasharray="3 2"/>
+  <line x1="362" y1="38" x2="362" y2="174" stroke="#d8a21b" stroke-width="1.1" stroke-dasharray="3 2"/>
+  <line x1="562" y1="38" x2="562" y2="174" stroke="#d8a21b" stroke-width="1.1" stroke-dasharray="3 2"/>
+  <text x="81.0" y="72" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="700" fill="#d8a21b" text-anchor="middle">ORELHA</text>
+  <rect x="56" y="84" width="50.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="56" y="91" width="50.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="56" y="98" width="50.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="56" y="105" width="50.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="56" y="112" width="50.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="56" y="119" width="50.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="56" y="126" width="32.5" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="136" y="66" width="10" height="3" fill="#2b4acb"/>
+  <rect x="150" y="66" width="10" height="3" fill="#d8a21b"/>
+  <rect x="164" y="66" width="10" height="3" fill="#1f7a6d"/>
+  <rect x="178" y="66" width="10" height="3" fill="#c0452f"/>
+  <text x="136" y="86" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="700" fill="#9aa0ad" text-anchor="start" letter-spacing="0.8">CONTRACAPA</text>
+  <rect x="136" y="96.0" width="146.0" height="2.5" rx="1.4" fill="#7c8496"/>
+  <rect x="136" y="103.5" width="146.0" height="2.5" rx="1.4" fill="#7c8496"/>
+  <rect x="136" y="111.0" width="146.0" height="2.5" rx="1.4" fill="#7c8496"/>
+  <rect x="136" y="118.5" width="146.0" height="2.5" rx="1.4" fill="#7c8496"/>
+  <rect x="136" y="126.0" width="105.1" height="2.5" rx="1.4" fill="#7c8496"/>
+  <rect x="258" y="138" width="42" height="18" rx="1.5" fill="#ffffff"/>
+  <line x1="262" y1="141" x2="262" y2="152" stroke="#15171c" stroke-width="1"/>
+  <line x1="265" y1="141" x2="265" y2="152" stroke="#15171c" stroke-width="1"/>
+  <line x1="268" y1="141" x2="268" y2="152" stroke="#15171c" stroke-width="1"/>
+  <line x1="271" y1="141" x2="271" y2="152" stroke="#15171c" stroke-width="1"/>
+  <line x1="274" y1="141" x2="274" y2="152" stroke="#15171c" stroke-width="1"/>
+  <line x1="277" y1="141" x2="277" y2="152" stroke="#15171c" stroke-width="1"/>
+  <line x1="280" y1="141" x2="280" y2="152" stroke="#15171c" stroke-width="1"/>
+  <line x1="283" y1="141" x2="283" y2="152" stroke="#15171c" stroke-width="1"/>
+  <line x1="286" y1="141" x2="286" y2="152" stroke="#15171c" stroke-width="1"/>
+  <line x1="289" y1="141" x2="289" y2="152" stroke="#15171c" stroke-width="1"/>
+  <line x1="292" y1="141" x2="292" y2="152" stroke="#15171c" stroke-width="1"/>
+  <line x1="295" y1="141" x2="295" y2="152" stroke="#15171c" stroke-width="1"/>
+  <rect x="320" y="46" width="40" height="120" fill="#191d26"/>
+  <text x="340.0" y="106.0" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="700" fill="#d8a21b" text-anchor="middle" transform="rotate(90 340.0 106.0)">POSTEXT · LOMO AUTO</text>
+  <rect x="372" y="54" width="180" height="54" rx="2" fill="#1b202c" stroke="#d8a21b" stroke-width="0.8"/>
+  <text x="462.0" y="84" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#d8a21b" text-anchor="middle" font-style="italic">Verniz brilho + Arte</text>
+  <text x="380" y="130" font-family="Fraunces, Georgia, serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="start">Postext</text>
+  <rect x="380" y="137" width="28" height="2" fill="#d8a21b"/>
+  <text x="380" y="151" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7" font-weight="600" fill="#9aa0ad" text-anchor="start">CAPA (tinta ouro PANTONE 871 C)</text>
+  <text x="599.0" y="72" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="700" fill="#d8a21b" text-anchor="middle">ORELHA</text>
+  <rect x="574" y="84" width="50.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="574" y="91" width="50.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="574" y="98" width="50.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="574" y="105" width="50.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="574" y="112" width="50.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="574" y="119" width="50.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <rect x="574" y="126" width="36.0" height="2.2" rx="1.4" fill="#4c5363"/>
+  <text x="340" y="196" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="600" fill="#15171c" text-anchor="middle">A espessura da lombada é calculada automaticamente pelo número de páginas e pela espessura do papel em folio.paper.</text>
+</svg>

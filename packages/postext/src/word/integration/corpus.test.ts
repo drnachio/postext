@@ -17,6 +17,7 @@ import { build, config as formattedConfig } from '../formatted/formatted.test-he
 import { ONE_LINE_DIRECTIVES } from '../../parse/blockParser.js';
 import type { DirectiveName } from '../../parse/types.js';
 import type { PostextConfig } from '../../index.js';
+import { openBundleZip } from '../../bundle/index.js';
 import { initTexToOmml } from '../ommlWrite/index.js';
 import { applyDocxEdits } from '../roundtrip/index.js';
 import type { WordChapterInput } from '../semantic/types.js';
@@ -43,46 +44,16 @@ const isDir = (p: string): boolean => {
   }
 };
 
-/** Cut a guide edition at its level-1 headings outside code fences, the
- *  fallback when the Sandbox's own `sampleChapterTexts` cannot be loaded. */
-function cutAtH1(markdown: string): string[] {
-  const lines = markdown.split('\n');
-  const out: string[] = [];
-  let start = 0;
-  let fence = false;
-  let front = lines[0] === '---';
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i]!;
-    if (front) {
-      if (i > 0 && l === '---') front = false;
-      continue;
-    }
-    if (/^(```|~~~)/.test(l)) fence = !fence;
-    if (!fence && /^# /.test(l) && i > start && lines.slice(start, i).some((x) => /^# /.test(x))) {
-      out.push(lines.slice(start, i).join('\n'));
-      start = i;
-    }
-  }
-  out.push(lines.slice(start).join('\n'));
-  return out;
-}
-
 async function guideBooks(): Promise<CorpusBook[]> {
-  const dir = join(ROOT, 'packages/postext-sandbox/src/defaultMarkdown');
-  let split: (md: string) => string[] = cutAtH1;
-  try {
-    const ops = (await import(/* @vite-ignore */ join(ROOT, 'packages/postext-sandbox/src/book/chapterOps.ts'))) as { sampleChapterTexts: (md: string) => string[] };
-    split = ops.sampleChapterTexts;
-  } catch {
-    // keep the fallback
-  }
+  const archive = openBundleZip(new Uint8Array(readFileSync(join(ROOT, 'apps/web/public/bundles/postext-guide.postext'))));
+  const manifest = archive.manifest as { chapters: Record<string, { file: string }[]> };
   const books: CorpusBook[] = [];
-  for (const f of (readdirSync(dir) as string[]).filter((f) => /^[a-zA-Z-]+\.ts$/.test(f) && f !== 'index.ts').sort()) {
-    const mod = (await import(/* @vite-ignore */ join(dir, f))) as Record<string, unknown>;
-    const md = Object.entries(mod).find(([k, v]) => k.startsWith('DEFAULT_MARKDOWN') && typeof v === 'string')?.[1] as string | undefined;
-    if (!md) continue;
-    const texts = split(md);
-    books.push({ name: `guide/${f.replace(/\.ts$/, '')}`, chapters: texts.map((markdown, i) => ({ id: `c${i}`, markdown })) });
+  for (const [locale, list] of Object.entries(manifest.chapters).sort(([a], [b]) => a.localeCompare(b))) {
+    const chapters = list.map((c, i) => ({
+      id: `c${i}`,
+      markdown: strFromU8(archive.files.get(c.file)!),
+    }));
+    books.push({ name: `guide/${locale}`, chapters });
   }
   return books;
 }

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 216" width="680" height="216" role="img" aria-label="Execució de Postext en servidor amb Node, Skia i CLI, i gestió de memòria per finestra pintada al visor">
+  <rect x="0" y="0" width="680" height="216" rx="8" fill="#ffffff" stroke="#dad5cb" stroke-width="1"/>
+  <text x="18" y="22" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#4a3b7c" text-anchor="start" letter-spacing="1.0">POSTEXT EN SERVIDOR (NODE / CLI) I FINESTRA DE MEMÒRIA EN PRODUCCIÓ</text>
+  <rect x="18" y="34" width="316" height="166" rx="6" fill="#f3f5fa" stroke="#b9b4a8" stroke-width="0.9"/>
+  <text x="30" y="52" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.0" font-weight="700" fill="#4a3b7c" text-anchor="start">1 · Execució en servidor i CI/CD</text>
+  <rect x="30" y="62" width="138" height="54" rx="5" fill="#ffffff" stroke="#c4b8e6" stroke-width="0.9"/>
+  <text x="39" y="77" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.1" font-weight="700" fill="#4a3b7c" text-anchor="start">Node · Bun · Deno</text>
+  <text x="39" y="90" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.3" font-weight="400" fill="#15171c" text-anchor="start">@napi-rs/canvas (Skia)</text>
+  <text x="39" y="104" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="6.9" font-weight="400" fill="#5a5f6b" text-anchor="start">DISABLE_SYSTEM_FONTS</text>
+  <rect x="30" y="126" width="138" height="62" rx="5" fill="#ffffff" stroke="#dad5cb" stroke-width="0.9"/>
+  <text x="39" y="141" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.1" font-weight="700" fill="#15171c" text-anchor="start">CLI + SDKs oficials</text>
+  <text x="39" y="155" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.2" font-weight="600" fill="#c0452f" text-anchor="start">postext check --strict</text>
+  <text x="39" y="169" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#5a5f6b" text-anchor="start">Python (pip) · Rust</text>
+  <text x="39" y="181" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.2" font-weight="400" fill="#5a5f6b" text-anchor="start">postext join (unió)</text>
+  <line x1="170" y1="89" x2="194.4" y2="89" stroke="#4a3b7c" stroke-width="1.5" stroke-linecap="round"/>
+  <polygon points="198,89 192,85.5 192,92.5" fill="#4a3b7c"/>
+  <line x1="170" y1="156" x2="194.4" y2="156" stroke="#1f7a6d" stroke-width="1.5" stroke-linecap="round"/>
+  <polygon points="198,156 192,152.5 192,159.5" fill="#1f7a6d"/>
+  <rect x="202" y="62.0" width="120" height="27.5" rx="4" fill="#faf4e4"/>
+  <text x="210" y="74.0" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.7" font-weight="700" fill="#8f6408" text-anchor="start">PNG amb marques</text>
+  <text x="210" y="84.5" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="6.9" font-weight="400" fill="#5a5f6b" text-anchor="start">paintAnnotations()</text>
+  <rect x="202" y="94.5" width="120" height="27.5" rx="4" fill="#e8f5f2"/>
+  <text x="210" y="106.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.7" font-weight="700" fill="#1f7a6d" text-anchor="start">Informe HTML/SVG</text>
+  <text x="210" y="117.0" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="6.9" font-weight="400" fill="#5a5f6b" text-anchor="start">annotationsSvg()</text>
+  <rect x="202" y="127.0" width="120" height="27.5" rx="4" fill="#edf1fc"/>
+  <text x="210" y="139.0" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.7" font-weight="700" fill="#2b4acb" text-anchor="start">PDF/X · EPUB · IDML</text>
+  <text x="210" y="149.5" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="6.9" font-weight="400" fill="#5a5f6b" text-anchor="start">postext-pdf / build</text>
+  <rect x="202" y="159.5" width="120" height="27.5" rx="4" fill="#fceee9"/>
+  <text x="210" y="171.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.7" font-weight="700" fill="#c0452f" text-anchor="start">Bloqueig CI (JSON)</text>
+  <text x="210" y="182.0" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="6.9" font-weight="400" fill="#5a5f6b" text-anchor="start">Codi sortida != 0</text>
+  <rect x="348" y="34" width="314" height="166" rx="6" fill="#faf7f0" stroke="#b9b4a8" stroke-width="0.9"/>
+  <text x="360" y="52" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.0" font-weight="700" fill="#15171c" text-anchor="start">2 · Finestra pintada al visor (overscan = 2)</text>
+  <text x="360" y="66" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.6" font-weight="400" fill="#5a5f6b" text-anchor="start">Un llibre de 600 pàgines només manté 6 pàgines amb canvas:</text>
+  <rect x="360.0" y="78" width="32" height="46" rx="3" fill="#ffffff" stroke="#dad5cb" stroke-width="1.1"/>
+  <text x="376.0" y="98" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="700" fill="#5a5f6b" text-anchor="middle">p. 12</text>
+  <text x="376.0" y="112" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="6.6" font-weight="400" fill="#5a5f6b" text-anchor="middle">lliure</text>
+  <rect x="396.5" y="78" width="32" height="46" rx="3" fill="#edf1fc" stroke="#b9c7f2" stroke-width="1.1"/>
+  <text x="412.5" y="98" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="700" fill="#2b4acb" text-anchor="middle">p. 13</text>
+  <text x="412.5" y="112" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="6.6" font-weight="400" fill="#2b4acb" text-anchor="middle">marg.</text>
+  <rect x="433.0" y="78" width="32" height="46" rx="3" fill="#edf1fc" stroke="#b9c7f2" stroke-width="1.1"/>
+  <text x="449.0" y="98" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="700" fill="#2b4acb" text-anchor="middle">p. 14</text>
+  <text x="449.0" y="112" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="6.6" font-weight="400" fill="#2b4acb" text-anchor="middle">marg.</text>
+  <rect x="469.5" y="78" width="32" height="46" rx="3" fill="#4a3b7c" stroke="#4a3b7c" stroke-width="1.1"/>
+  <text x="485.5" y="98" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="700" fill="#ffffff" text-anchor="middle">p. 15</text>
+  <text x="485.5" y="112" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="6.6" font-weight="400" fill="#ffffff" text-anchor="middle">vista</text>
+  <rect x="506.0" y="78" width="32" height="46" rx="3" fill="#4a3b7c" stroke="#4a3b7c" stroke-width="1.1"/>
+  <text x="522.0" y="98" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="700" fill="#ffffff" text-anchor="middle">p. 16</text>
+  <text x="522.0" y="112" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="6.6" font-weight="400" fill="#ffffff" text-anchor="middle">vista</text>
+  <rect x="542.5" y="78" width="32" height="46" rx="3" fill="#edf1fc" stroke="#b9c7f2" stroke-width="1.1"/>
+  <text x="558.5" y="98" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="700" fill="#2b4acb" text-anchor="middle">p. 17</text>
+  <text x="558.5" y="112" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="6.6" font-weight="400" fill="#2b4acb" text-anchor="middle">marg.</text>
+  <rect x="579.0" y="78" width="32" height="46" rx="3" fill="#edf1fc" stroke="#b9c7f2" stroke-width="1.1"/>
+  <text x="595.0" y="98" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="700" fill="#2b4acb" text-anchor="middle">p. 18</text>
+  <text x="595.0" y="112" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="6.6" font-weight="400" fill="#2b4acb" text-anchor="middle">marg.</text>
+  <rect x="615.5" y="78" width="32" height="46" rx="3" fill="#ffffff" stroke="#dad5cb" stroke-width="1.1"/>
+  <text x="631.5" y="98" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="700" fill="#5a5f6b" text-anchor="middle">p. 19</text>
+  <text x="631.5" y="112" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="6.6" font-weight="400" fill="#5a5f6b" text-anchor="middle">lliure</text>
+  <rect x="360" y="134" width="290" height="54" rx="4" fill="#ffffff" stroke="#dad5cb" stroke-width="0.8"/>
+  <text x="370" y="149" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="600" fill="#15171c" text-anchor="start">2 canvas / pàgina (contingut + marques) · 4 bytes/px físic</text>
+  <text x="370" y="163" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#5a5f6b" text-anchor="start">En sortir de la finestra: canvas -&gt; 0x0 i desmuntatge de capes</text>
+  <text x="370" y="177" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.2" font-weight="400" fill="#4a3b7c" text-anchor="start">Memòria cau d'imatges: 256 MB · clearResourceImages()</text>
+</svg>

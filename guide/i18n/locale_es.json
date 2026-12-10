@@ -1,0 +1,899 @@
+{
+  "name": "Guía de Postext",
+  "description": "La guía oficial de Postext: tipografía editorial, páginas compuestas, cómics, partituras, ejercicios, preimpresión PDF/X, Folio 3D e integración para desarrolladores.",
+  "wording": {
+    "book": "Guía de Postext",
+    "kicker": "Capítulo {chapterNumber} · {partTitle}",
+    "partLabel": "Parte",
+    "tocPart": "Parte {number} · {titleText}"
+  },
+  "headingStyleNames": {
+    "cover": "Cubierta",
+    "contents": "Índice",
+    "front-double": "Preliminar a dos columnas",
+    "index": "Índice analítico",
+    "glossary": "Glosario",
+    "back": "Contraportada"
+  },
+  "callouts": {
+    "try": {
+      "name": "Pruébalo",
+      "title": "Pruébalo en el Sandbox"
+    },
+    "concept": {
+      "name": "Idea clave",
+      "title": "Idea clave"
+    },
+    "syntax": {
+      "name": "Del Markdown a la página",
+      "title": "En el Markdown"
+    },
+    "note": {
+      "name": "Nota técnica",
+      "title": "Nota técnica"
+    },
+    "quote": {
+      "name": "Cita destacada"
+    },
+    "figures": {
+      "name": "Cifras",
+      "title": "En cifras"
+    },
+    "colophon": {
+      "name": "Colofón"
+    },
+    "aside": {
+      "name": "Aparte"
+    },
+    "exercise-card": {
+      "name": "Ejercicio"
+    },
+    "exercise-bank": {
+      "name": "Banco de palabras"
+    },
+    "sheet-title": {
+      "name": "Título de ficha"
+    },
+    "sheet-card": {
+      "name": "Tarjeta de ficha"
+    },
+    "sheet-key": {
+      "name": "Clave de ficha"
+    }
+  },
+  "production": {
+    "paperback": "Rústica",
+    "hardcover": "Cartoné"
+  },
+  "paletteNames": {
+    "ink": "Tinta",
+    "night": "Noche de cubierta",
+    "paper": "Papel",
+    "white": "Blanco",
+    "band": "Color de parte",
+    "gilt": "Oro metálico",
+    "main-color": "Azul Postext",
+    "vermilion": "Bermellón",
+    "teal": "Verde azulado",
+    "indigo": "Índigo editorial",
+    "muted": "Gris de notas",
+    "mist": "Bruma",
+    "rule": "Filetes",
+    "tint": "Fondo cálido",
+    "panel": "Fondo frío"
+  },
+  "resourceTypes": {
+    "figure": {
+      "captionPrefix": "Figura",
+      "name": "Figura",
+      "namePlural": "Figuras",
+      "shortLabel": "Fig."
+    },
+    "table": {
+      "captionPrefix": "Tabla",
+      "name": "Tabla",
+      "namePlural": "Tablas",
+      "shortLabel": "Tabla"
+    },
+    "video": {
+      "captionPrefix": "Vídeo",
+      "name": "Vídeo",
+      "namePlural": "Vídeos",
+      "shortLabel": "Vídeo"
+    }
+  },
+  "captions": {
+    "guide-cover": {
+      "caption": "Ilustración de cubierta de la Guía de Postext.",
+      "altText": "Pliego abierto sobre fondo nocturno con líneas de palabras justificadas, rejilla de línea base y marcas de corte doradas."
+    },
+    "web-vs-editorial": {
+      "caption": "Maquetación de interfaz en CSS frente a maquetación editorial en Postext: desplazamiento libre frente a páginas con rejilla compartida y columnas equilibradas.",
+      "altText": "Comparación lado a lado entre una ventana de navegador con scroll continuo y un pliego editorial de dos páginas compuesto por Postext."
+    },
+    "pipeline-architecture": {
+      "caption": "Tubería completa del motor: Markdown, configuración y recursos se analizan, miden sin DOM y convergen en un árbol virtual (VDT) que alimenta las cuatro salidas.",
+      "altText": "Diagrama de flujo con tres entradas, un núcleo de cuatro fases con bucle de convergencia, el árbol virtual VDT y cuatro salidas."
+    },
+    "measurement-speed": {
+      "caption": "Medir texto sobre canvas con caché aritmética evita los reflows del DOM y acelera la composición entre 300 y 600 veces.",
+      "altText": "Gráfico comparativo de tiempos de medición entre el DOM del navegador y el medidor sobre canvas de Postext."
+    },
+    "convergence-loop": {
+      "caption": "El bucle de convergencia coloca, comprueba conflictos (viudas, pies, saltos) y ajusta hasta estabilizar la geometría del libro.",
+      "altText": "Ciclo de cuatro pasos: colocar, comprobar, ajustar conflictos y converger en un máximo de cinco vueltas."
+    },
+    "markdown-to-page": {
+      "caption": "Del Markdown enriquecido a la página compuesta: cada marca semántica del texto origina su equivalente visual según la configuración.",
+      "altText": "Editor de Markdown a la izquierda conectado mediante flechas a una página de dos columnas con apertura, cita, figura flotante y nota al pie."
+    },
+    "knuth-plass-comparison": {
+      "caption": "Arriba: el corte voraz línea a línea crea ríos blancos y palabras sueltas; Knuth–Plass optimiza el párrafo entero. Abajo: el modelo de cajas, gomas y penalizaciones.",
+      "altText": "Comparación visual entre un párrafo con corte voraz y otro optimizado con Knuth-Plass, junto a la anatomía de cajas, gomas y penalizaciones."
+    },
+    "widow-orphan-runt": {
+      "caption": "Los tres defectos clásicos que Postext controla de serie: línea huérfana al pie, línea viuda en cabeza y palabra suelta al final de párrafo.",
+      "altText": "Tres miniaturas de columna señalando en bermellón una línea huérfana, una viuda y una línea corta."
+    },
+    "cjk-composition": {
+      "caption": "Composición en chino y japonés: cuadrícula por carácter, compresión de puntuación Kaiming, márgenes de puntuación colgante y composición vertical.",
+      "altText": "Ejemplos de composición horizontal y vertical en escritura CJK con marcas de puntuación y cuadrícula."
+    },
+    "page-geometry-spread": {
+      "caption": "Anatomía de un pliego editorial en Postext: corte, sangrado, márgenes en espejo, medianil, cabecera viva y rejilla de línea base compartida.",
+      "altText": "Esquema acotado de una doble página par e impar con sangrado, márgenes espejo, columnas y rejilla."
+    },
+    "column-structures": {
+      "caption": "Las tres estructuras de columna del motor: una columna para lectura continua, dos columnas para manuales y columna y media con lateral de flotantes.",
+      "altText": "Tres miniaturas de página mostrando maquetación de una columna, dos columnas y columna y media."
+    },
+    "baseline-and-balance": {
+      "caption": "La rejilla de línea base alinea ambos lados del medianil y el equilibrado de columnas elimina los huecos desiguales al pie.",
+      "altText": "Comparación antes y después de activar la rejilla de línea base y el equilibrado de columnas."
+    },
+    "float-placement-safezone": {
+      "caption": "Izquierda: orden en que Postext busca hueco para un flotante tras su cita. Derecha: cómo la zona segura permite recortar una foto sin dañar el motivo.",
+      "altText": "Diagrama de colocación ordenada de flotantes en dos páginas y ejemplo de fotografía con rectángulo de zona segura."
+    },
+    "vector-rosette": {
+      "caption": "Roseta vectorial con curvas de Bézier, trazos finos y microtexto de 2,5 pt: se dibuja como trazado nativo en el PDF sin pasar por mapa de bits.",
+      "altText": "Roseta geométrica de pétalos curvos y anillos finos con microtexto en su base."
+    },
+    "vector-chart": {
+      "caption": "Gráfico vectorial SVG: sus ejes, trazos y etiquetas siguen siendo texto real seleccionable y buscable dentro del PDF final.",
+      "altText": "Gráfico de área con curva discontinua y etiquetas de texto nativo."
+    },
+    "vector-clip": {
+      "caption": "Trazado de recorte vectorial, tres círculos translúcidos y una estrella reutilizada cinco veces: transparencia y máscaras nativas en PDF.",
+      "altText": "Tres círculos de color semitransparentes dentro de un recorte con cinco estrellas."
+    },
+    "book-anatomy-editions": {
+      "caption": "Arriba: las seis funciones de página de un libro. Abajo: cómo un solo archivo .postext combina una base común con capas ligeras por idioma y escritura.",
+      "altText": "Secuencia de seis tipos de página y esquema de configuración por capas hacia ediciones en latín, árabe y CJK."
+    },
+    "composed-template-flow": {
+      "caption": "Cómo nace una página compuesta: una plantilla sin palabras define los marcos y el Markdown rellena cada ranura con su contenido.",
+      "altText": "Tres columnas: plantilla con marcos vacíos, bloque page/frame en Markdown y página compuesta final."
+    },
+    "overflow-cascade": {
+      "caption": "Cascada de cuatro pasos que ejecuta Postext cuando el contenido supera la altura inicial de un marco en una página compuesta.",
+      "altText": "Cuatro pasos numerados: crecer y empujar, ceder espacio, ajuste fino y continuación en marco enlazado."
+    },
+    "sandbox-ui": {
+      "caption": "El espacio de trabajo del Sandbox: barra de siete paneles, editor de Markdown sincronizado, seis vistas en vivo y panel de Revisión.",
+      "altText": "Interfaz del Sandbox con barra lateral, editor de código, vista previa en pliego y lista de comprobaciones."
+    },
+    "epub-renditions": {
+      "caption": "Un mismo libro, dos EPUB 3: maquetación fija para obras visuales y libro fluido adaptable para lectores electrónicos.",
+      "altText": "Comparación entre una tableta con EPUB de maquetación fija y dos dispositivos con EPUB fluido."
+    },
+    "die-cut": {
+      "caption": "Troquelado en página: el texto rodea la ventana, el reverso refleja el recorte en espejo y Folio muestra el hueco atravesando varias hojas.",
+      "altText": "Tres vistas de una página troquelada: anverso con ventana, las dos caras en espejo y pila de hojas perforadas."
+    },
+    "print-cover-imposition": {
+      "caption": "Pliego completo de cubierta para imprenta: solapas, contracubierta, lomo calculado según el calibre real del papel y cubierta con barniz y tinta oro.",
+      "altText": "Esquema plano de imposición de cubierta con marcas de plegado, sangrado, lomo automático y reserva de barniz."
+    },
+    "bundle-ecosystem": {
+      "caption": "El archivo abierto .postext reúne configuración, capítulos, recursos y fuentes para alimentar el Sandbox, la CLI, Word/InDesign y agentes IA.",
+      "altText": "Estructura interna de un paquete .postext conectada a los cuatro flujos de trabajo principales."
+    },
+    "dev-integration-arch": {
+      "caption": "Frontera de responsabilidad: tu aplicación conserva usuarios, permisos y base de datos; el núcleo postext calcula páginas, geometría, marcas y salidas.",
+      "altText": "Diagrama de arquitectura conectando tu aplicación, el núcleo postext y las tres capas de visor, edición en página y salidas de servidor."
+    },
+    "dev-geometry-anchors": {
+      "caption": "Correspondencia bidireccional entre los índices UTF-16 del Markdown y las cajas exactas en página, junto con los cuatro estados de resolveAnchor.",
+      "altText": "Panel izquierdo con índices UTF-16 y contexto de ancla, flechas bidireccionales de geometría, página maquetada a la derecha y cuatro estados de resolución abajo."
+    },
+    "dev-annotation-marks": {
+      "caption": "Espécimen visual de los siete tipos de marca de layoutAnnotations sobre una página maquetada, con colisiones y banderines de margen resueltos solos.",
+      "altText": "Miniatura de página con resaltado, subrayado, tachado, sustitución, inserción, recuadro y dos notas apiladas en el margen exterior junto a su leyenda de colores."
+    },
+    "dev-editing-loop": {
+      "caption": "Ciclo completo de edición en página: applyEdit actualiza el Markdown y el historial mientras la vía rápida por adelantado y el Web Worker pintan sin parpadeos.",
+      "altText": "Flujo desde el evento edit hasta applyEdit, dividido en previsión local de 8,3 ms y Web Worker con tapesKey, convergiendo en setDocument."
+    },
+    "dev-server-prod": {
+      "caption": "Izquierda: ejecución en Node con Skia y la CLI en CI/CD. Derecha: ventana deslizante de memoria en el visor con overscan = 2.",
+      "altText": "Dos paneles: tubería de servidor con Node y CLI a la izquierda y diagrama de ventana pintada de seis páginas activas a la derecha."
+    },
+    "strip-proof": {
+      "caption": "",
+      "altText": "Una editora con gafas sostiene una prueba impresa y señala al pie de la página; un diseñador se inclina a mirar."
+    },
+    "strip-screen": {
+      "caption": "",
+      "altText": "El diseñador señala una pantalla con dos columnas equilibradas mientras la editora sonríe detrás."
+    },
+    "strip-book": {
+      "caption": "",
+      "altText": "Primer plano de las manos de la editora abriendo un libro recién impreso sobre la mesa."
+    },
+    "postext-showreel": {
+      "caption": "Postext en dos minutos: recorrido visual por la composición de una página, el Sandbox y las salidas. En Folio se reproduce al pulsar; en papel lo abre el código QR.",
+      "altText": "Tarjeta final del vídeo de presentación de Postext con el lema «El tipógrafo programable para la web»."
+    },
+    "skill-tutorial": {
+      "caption": "El skill postext-port en acción: un agente migra un libro ya maquetado a Postext capítulo a capítulo y revisa cada página renderizada.",
+      "altText": "Fotograma del tutorial del skill postext-port junto a la carpeta del proyecto."
+    }
+  },
+  "tables": {
+    "feature-comparison": {
+      "caption": "Qué exige la maquetación editorial y qué ofrece cada tecnología.",
+      "headers": [
+        "Capacidad editorial",
+        "CSS",
+        "Postext"
+      ],
+      "rows": [
+        [
+          "Columnas equilibradas con su contenido",
+          "Parcial",
+          "**Sí**"
+        ],
+        [
+          "Control de huérfanas, viudas y líneas cortas",
+          "Desigual",
+          "**Sí**"
+        ],
+        [
+          "Corte óptimo de párrafo (Knuth–Plass)",
+          "No",
+          "**Sí**"
+        ],
+        [
+          "Flotantes que nunca anteceden a su cita",
+          "No",
+          "**Sí**"
+        ],
+        [
+          "Rejilla de línea base entre columnas",
+          "No",
+          "**Sí**"
+        ],
+        [
+          "Cabeceras vivas, folios e índice automático",
+          "No",
+          "**Sí**"
+        ],
+        [
+          "PDF/X de imprenta y EPUB 3 desde la misma fuente",
+          "No",
+          "**Sí**"
+        ]
+      ]
+    },
+    "tools-comparison": {
+      "caption": "Cómo encaja Postext frente a las herramientas editoriales clásicas.",
+      "headers": [
+        "Herramienta",
+        "Control editorial",
+        "En la web",
+        "Incrustable",
+        "Código abierto"
+      ],
+      "rows": [
+        [
+          "Procesador de texto",
+          "Básico",
+          "Parcial",
+          "No",
+          "Parcial"
+        ],
+        [
+          "Adobe InDesign",
+          "Completo",
+          "No",
+          "No",
+          "No"
+        ],
+        [
+          "LaTeX",
+          "Completo",
+          "No",
+          "No",
+          "Sí"
+        ],
+        [
+          "CSS paginado",
+          "Parcial",
+          "Sí",
+          "Parcial",
+          "Sí"
+        ],
+        [
+          "**Postext**",
+          "**Completo**",
+          "**Sí**",
+          "**Sí**",
+          "**Sí (MIT)**"
+        ]
+      ]
+    },
+    "document-format": {
+      "caption": "Guía rápida de las extensiones de Markdown enriquecido de Postext.",
+      "headers": [
+        "Sintaxis",
+        "Para qué sirve"
+      ],
+      "rows": [
+        [
+          "`# Título {lead=\"…\"}`",
+          "Atributos en títulos: entradilla, resumen de índice o estilo propio"
+        ],
+        [
+          "`:ref{id=\"fig-1\"}`",
+          "Cita una figura, tabla o sección; incorpora el flotante la primera vez"
+        ],
+        [
+          "`::resource{id=\"…\"}`",
+          "Inserta una figura, tabla u ornamento en el punto exacto del flujo"
+        ],
+        [
+          "`:::callout{type=\"…\"}`",
+          "Recuadro con estilo propio; admite anidamiento y `:::columns` dentro"
+        ],
+        [
+          "`:::part{number palette}`",
+          "Abre una portadilla de parte y cambia el color de parte del libro"
+        ],
+        [
+          "`::::page{template}`",
+          "Página compuesta con marcos `:::frame{slot=\"…\"}` y mapas rotulados"
+        ],
+        [
+          "`:::exercise` / `:::strip`",
+          "Ejercicios corregibles (12 clases) y tiras o páginas de cómic rotuladas"
+        ],
+        [
+          "`:::toc` / `:::index`",
+          "Índice general e índice analítico autogenerados con folios reales"
+        ],
+        [
+          "`[^nota]` y `[^nota]:`",
+          "Notas al pie de columna o al final del capítulo, numeradas solas"
+        ],
+        [
+          "`:chip[…]` / `:mark[…]`",
+          "Teclas, estados en línea, resaltados y muestras `:swatch{color}`"
+        ],
+        [
+          "`$…$` / `$$…$$` / ` ```abc `",
+          "Fórmulas matemáticas vectoriales y partituras musicales grabadas"
+        ],
+        [
+          "`:::pagebreak` / `:::space`",
+          "Saltos con paridad opcional y espacio vertical en líneas de rejilla"
+        ]
+      ]
+    },
+    "preset-sizes": {
+      "caption": "Formatos de página predefinidos en Postext y su uso editorial habitual.",
+      "headers": [
+        "Formato",
+        "Dimensiones",
+        "Uso habitual"
+      ],
+      "rows": [
+        [
+          "Bolsillo",
+          "110 × 170 mm",
+          "Guías de bolsillo y narrativa compacta"
+        ],
+        [
+          "Novela",
+          "150 × 230 mm",
+          "Novelas, ensayos y no ficción general"
+        ],
+        [
+          "Manual",
+          "170 × 240 mm",
+          "Libros técnicos, académicos y de texto"
+        ],
+        [
+          "Revista / Guía",
+          "210 × 280 mm",
+          "Revistas, catálogos y esta misma guía"
+        ],
+        [
+          "A4 / Carta",
+          "210 × 297 mm",
+          "Informes corporativos y documentación"
+        ]
+      ]
+    },
+    "placement-options": {
+      "caption": "Campos de colocación que gobiernan cada figura, tabla o vídeo.",
+      "headers": [
+        "Campo",
+        "Valores principales",
+        "Efecto en la página"
+      ],
+      "rows": [
+        [
+          "`position`",
+          "`auto` · `top` · `bottom` · `here`",
+          "Flota al mejor hueco o fija en el punto exacto"
+        ],
+        [
+          "`span`",
+          "`column` · `page` · `side`",
+          "Ancho de una columna, toda la página o lateral"
+        ],
+        [
+          "`width`",
+          "`0–1` o medida (`80 mm`)",
+          "Fracción del hueco o ancho absoluto"
+        ],
+        [
+          "`plate`",
+          "`true` · `bleed` · `false`",
+          "Lámina en página propia o a sangre completa"
+        ],
+        [
+          "`wrap`",
+          "`left` · `right` · `contour`",
+          "Texto rodeando la caja o la silueta recortada"
+        ],
+        [
+          "`safeArea`",
+          "`{x, y, width, height}`",
+          "Rectángulo protegido al adaptar altura de columna"
+        ]
+      ]
+    },
+    "edition-layers": {
+      "caption": "Cómo adapta un mismo libro sus reglas a cinco escrituras distintas.",
+      "headers": [
+        "Ediciones",
+        "Escritura y sentido",
+        "Ajustes propios en localized.<idioma>"
+      ],
+      "rows": [
+        [
+          "ES, EN, FR, DE, IT, PT, CA",
+          "Latina · izquierda a derecha",
+          "Idioma, guionado y textos de diseño (42 campos)"
+        ],
+        [
+          "Griego y ruso",
+          "Griega / Cirílica · izq. a der.",
+          "Familias con glifos griegos y cirílicos (~115 campos)"
+        ],
+        [
+          "Árabe (`ar`)",
+          "Árabe · derecha a izq. · lomo der.",
+          "Dirección RTL, kashida, fuentes árabes y sin cursiva"
+        ],
+        [
+          "Chino (`zh-Hans`)",
+          "Han · vertical u horizontal",
+          "Cuadrícula por carácter, puntuación Kaiming y fuentes CJK"
+        ],
+        [
+          "Japonés (`ja`)",
+          "Kana y kanji · vertical · lomo der.",
+          "Reglas JLReq, furigana, boten y ordenación gojuon"
+        ]
+      ]
+    },
+    "exercise-types": {
+      "caption": "Las doce clases de ejercicio que Postext compone en papel y corrige en pantalla.",
+      "headers": [
+        "Familia",
+        "Clases incluidas",
+        "Qué construye el motor"
+      ],
+      "rows": [
+        [
+          "Selección",
+          "Opción múltiple · Verdadero/falso",
+          "Círculos o casillas, letras y corrección inmediata"
+        ],
+        [
+          "Completar",
+          "Huecos · Banco de palabras · En línea",
+          "Renglones de ancho uniforme y banco barajado"
+        ],
+        [
+          "Relación",
+          "Emparejar · Clasificar · Ordenar",
+          "Puntos de unión, columnas y fichas reordenables"
+        ],
+        [
+          "Texto libre",
+          "Marcar palabras · Respuesta abierta",
+          "Pautas de escritura y modelo para el profesor"
+        ],
+        [
+          "Pasatiempo y cálculo",
+          "Sopa de letras · Crucigrama · Operaciones",
+          "Cuadrículas generadas automáticamente y solución"
+        ]
+      ]
+    },
+    "output-targets": {
+      "caption": "Qué conserva cada una de las cinco salidas que nacen del mismo árbol virtual (VDT).",
+      "headers": [
+        "Salida",
+        "Uso principal",
+        "Qué aporta de serie"
+      ],
+      "rows": [
+        [
+          "Canvas",
+          "Edición viva en el Sandbox",
+          "Zoom 400 %, pliegos, rejilla y salto al Markdown"
+        ],
+        [
+          "HTML",
+          "Lectura web y cursos",
+          "Texto seleccionable, enlaces, vídeos y ejercicios vivos"
+        ],
+        [
+          "PDF / PDF-UA",
+          "Imprenta y documento accesible",
+          "Vectores, etiquetas accesibles, formularios y PDF/X"
+        ],
+        [
+          "EPUB 3",
+          "Tabletas y lectores e-ink",
+          "Modo fijo idéntico al impreso o libro fluido adaptable"
+        ],
+        [
+          "SCORM",
+          "Plataformas como Moodle",
+          "Seguimiento de páginas, calificación e intentos"
+        ]
+      ]
+    },
+    "paper-stocks": {
+      "caption": "Los papeles físicos que simula Folio 3D y cómo determinan el grosor real del libro.",
+      "headers": [
+        "Papel",
+        "Gramaje",
+        "Calibre",
+        "Acabado",
+        "Uso editorial"
+      ],
+      "rows": [
+        [
+          "Offset sin estucar",
+          "90 g/m²",
+          "113 µm",
+          "Mate natural",
+          "Libros, informes y manuales"
+        ],
+        [
+          "Ahuesado de volumen",
+          "80 g/m²",
+          "128 µm",
+          "Cálido con mano",
+          "Novela y ensayo literario"
+        ],
+        [
+          "Estucado mate",
+          "115 g/m²",
+          "115 µm",
+          "Mate sedoso",
+          "Libros de texto y fotografía"
+        ],
+        [
+          "Estucado seda",
+          "135 g/m²",
+          "104 µm",
+          "Satinado",
+          "Catálogos y revistas"
+        ],
+        [
+          "Estucado brillo",
+          "170 g/m²",
+          "125 µm",
+          "Brillo alto",
+          "Cubiertas y esta misma guía"
+        ],
+        [
+          "Biblia",
+          "40 g/m²",
+          "44 µm",
+          "Fino opaco",
+          "Diccionarios y clásicos extensos"
+        ],
+        [
+          "Cartón infantil",
+          "1250 g/m²",
+          "2000 µm",
+          "Rígido",
+          "Libros de cartón y troquelados"
+        ]
+      ]
+    },
+    "cli-commands": {
+      "caption": "Órdenes esenciales de la línea de comandos de Postext (`postext`).",
+      "headers": [
+        "Orden",
+        "Qué hace"
+      ],
+      "rows": [
+        [
+          "`postext build libro/ --watch`",
+          "Compone en vivo y guarda JPEGs cada vez que guardas un capítulo"
+        ],
+        [
+          "`postext pdf libro/ --pdfx`",
+          "Genera PDF listo para imprenta con perfil CMYK, tintas y sangrado"
+        ],
+        [
+          "`postext epub libro/ --reflow`",
+          "Exporta EPUB 3 fluido o de maquetación fija listo para distribución"
+        ],
+        [
+          "`postext check libro/ --json`",
+          "Ejecuta todas las reglas de Revisión y devuelve avisos por línea"
+        ],
+        [
+          "`postext cover libro/`",
+          "Genera el pliego plano de cubierta con el lomo calculado"
+        ],
+        [
+          "`postext docx` / `postext idml`",
+          "Intercambia el libro con Word o InDesign conservando estilos"
+        ]
+      ]
+    },
+    "development-phases": {
+      "caption": "Estado del proyecto Postext: qué ya está en producción y qué viene a continuación.",
+      "headers": [
+        "Fase",
+        "Disponible hoy",
+        "En curso"
+      ],
+      "rows": [
+        [
+          "1 · Fundamentos",
+          "Modelo de datos, analizador, medición sin DOM y arquitectura de plugins",
+          "Refinamiento de API pública estable"
+        ],
+        [
+          "2 · Maquetación",
+          "Columnas, flotantes, tablas partidas, páginas compuestas, cómics y música",
+          "Texto a ambos lados de una figura central"
+        ],
+        [
+          "3 · Tipografía global",
+          "Knuth–Plass WASM, 9 idiomas, CJK vertical, árabe RTL, matemáticas y notas",
+          "Notas marginales sincronizadas"
+        ],
+        [
+          "4 · Producción",
+          "Canvas, HTML, PDF/UA, PDF/X, tintas, troqueles, Folio 3D, EPUB 3 y SCORM",
+          "Colaboración en tiempo real y más presets"
+        ]
+      ]
+    },
+    "dev-entrypoints": {
+      "caption": "Puntos de entrada de los paquetes `postext` y `postext-viewer` y sus funciones clave.",
+      "headers": [
+        "Entrada",
+        "Para qué sirve",
+        "Símbolos principales"
+      ],
+      "rows": [
+        [
+          "`postext`",
+          "Composición, carga de fuentes e imágenes y geometría",
+          "`buildDocument`, `prepareFonts`, `rangeRects`, `wordAt`"
+        ],
+        [
+          "`postext/geometry`",
+          "Primitivas de geometría y cursor personalizado",
+          "`caretRect`, `moveCaret`, `blockFrameMatrix`"
+        ],
+        [
+          "`postext/annotate`",
+          "Anclas, ediciones y marcas (navegador, worker y Node)",
+          "`textAnchor`, `resolveAnchor`, `applyEdits`, `layoutAnnotations`"
+        ],
+        [
+          "`postext/worker`",
+          "Composición en Web Worker sin bloquear la interfaz",
+          "`createLayoutWorker`, `prepareFonts`, `registerFonts`"
+        ],
+        [
+          "`postext/bundle`",
+          "Lectura y escritura de `.postext` y migraciones",
+          "`openBundle`, `createBundle`, `buildBundle`, `migrateConfig`"
+        ],
+        [
+          "`postext-viewer`",
+          "Visor desplazable, selección, marcas y capas",
+          "`createViewer`, `DEFAULT_LABELS`, `viewerStyles`"
+        ],
+        [
+          "`postext-viewer/react`",
+          "Componente React del visor de páginas",
+          "`<PostextViewer>`"
+        ],
+        [
+          "`postext-viewer/markdown`",
+          "Escritura de ediciones sobre Markdown con escapes",
+          "`applyEdit`, `escapeText`, `escapeLine`"
+        ],
+        [
+          "`postext-viewer/editor`",
+          "Editor llave en mano con worker e historial",
+          "`createPageEditor`, `createHistory`, `groupOf`"
+        ],
+        [
+          "`postext-viewer/editor/react`",
+          "Componente React del editor de páginas",
+          "`<PageEditor>`"
+        ],
+        [
+          "`postext-viewer/styles.css`",
+          "CSS estático independiente para CSP estricta",
+          "Se combina con `injectStyles: false`"
+        ]
+      ]
+    },
+    "dev-anchor-states": {
+      "caption": "Los cuatro estados que devuelve `resolveAnchor()` y la respuesta recomendada.",
+      "headers": [
+        "Estado",
+        "Significado y acción en tu sistema"
+      ],
+      "rows": [
+        [
+          "`exact`",
+          "Mismas posiciones y palabras: dibuja la marca sin cambios"
+        ],
+        [
+          "`moved`",
+          "Desplazada pero única por contexto: actualiza el ancla guardada"
+        ],
+        [
+          "`ambiguous`",
+          "Varias coincidencias (`candidates`): pide elegir al usuario"
+        ],
+        [
+          "`orphaned`",
+          "Pasaje eliminado: conserva el hilo mostrando `anchor.text`"
+        ]
+      ]
+    },
+    "dev-mark-kinds": {
+      "caption": "Los siete tipos de marca de `layoutAnnotations()` (`ANNOTATION_KINDS`).",
+      "headers": [
+        "Tipo",
+        "Aspecto visual en la página",
+        "Campos principales"
+      ],
+      "rows": [
+        [
+          "`highlight`",
+          "Velo translúcido (opacidad 0,35 por defecto)",
+          "`range`, `color`"
+        ],
+        [
+          "`underline`",
+          "Trazo bajo la línea de base (o derecha en vertical)",
+          "`range`, `color`"
+        ],
+        [
+          "`strike`",
+          "Tachado que cruza el centro óptico de minúsculas",
+          "`range`, `color`"
+        ],
+        [
+          "`replace`",
+          "Tachado con el texto nuevo encima en una pastilla",
+          "`range`, `text`, `color`"
+        ],
+        [
+          "`insert`",
+          "Cuña inferior en `range.start` con `text` encima",
+          "`range.start`, `text`, `color`"
+        ],
+        [
+          "`note`",
+          "Tinte suave y banderín apilado en el margen",
+          "`range`, `label`, `color`"
+        ],
+        [
+          "`box`",
+          "Contorno rectangular con respiro interior",
+          "`range`, `color`"
+        ]
+      ]
+    },
+    "dev-perf-budgets": {
+      "caption": "Tiempos de referencia medidos en Chrome sobre Apple M4 (capítulo de 27 páginas).",
+      "headers": [
+        "Operación",
+        "Medición"
+      ],
+      "rows": [
+        [
+          "Repintar 1 página cambiada",
+          "1,1 ms"
+        ],
+        [
+          "`setDocument()` (sin pintar)",
+          "0,7 ms"
+        ],
+        [
+          "Comparar 27 páginas enteras",
+          "3,0 ms"
+        ],
+        [
+          "Tecla con Layout Ahead (194/200)",
+          "8,3 ms med."
+        ],
+        [
+          "Tecla esperando al worker (6/200)",
+          "32,4 ms med."
+        ],
+        [
+          "Worker completo (5 / 39 páginas)",
+          "20 / 83–110 ms"
+        ],
+        [
+          "Knuth–Plass WASM frente a TS",
+          "~15 % más rápido"
+        ]
+      ]
+    },
+    "dev-csp-rules": {
+      "caption": "Directivas de Política de Seguridad de Contenidos (CSP) recomendadas en producción.",
+      "headers": [
+        "Directiva CSP",
+        "Cuándo y para qué hace falta"
+      ],
+      "rows": [
+        [
+          "`style-src 'nonce-…'`",
+          "Si el visor inyecta su `<style>`; evítala con `injectStyles: false` + CSS estático"
+        ],
+        [
+          "`script-src 'wasm-unsafe-eval'`",
+          "Activa Knuth–Plass WASM (30 KB), HarfBuzz (PDF) y Verovio (música)"
+        ],
+        [
+          "`worker-src 'self' blob:`",
+          "Necesaria para el puente `blob:` cuando `createLayoutWorker` carga desde CDN"
+        ],
+        [
+          "`img-src 'self' blob:`",
+          "Decodificación de SVG mediante URL de objeto y rutas de `bundleImageUrl()`"
+        ],
+        [
+          "`font-src` / `connect-src`",
+          "Origen de tus fuentes y descarga de perfiles CMYK o `harfbuzz.wasm` en navegador"
+        ]
+      ]
+    }
+  }
+}

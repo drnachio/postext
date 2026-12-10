@@ -33,19 +33,14 @@ let config: PostextConfig = {
   headings: { balancing: { enabled: false } },
 };
 if (q.get('doc') === 'guide') {
-  const [{ DEFAULT_MARKDOWN_EN }, { sampleChapterTexts }, { createPostextGuideConfig }, { buildDefaultResources }] = await Promise.all([
-    import('../../postext-sandbox/src/defaultMarkdown/en.js'),
-    import('../../postext-sandbox/src/book/chapterOps.js'),
-    import('../../postext-sandbox/src/context/guideConfig.js'),
-    import('../../postext-sandbox/src/defaultResources/index.js'),
-  ]);
-  // The first chapter of running text: past the cover and the contents.
-  const chapters = sampleChapterTexts(DEFAULT_MARKDOWN_EN);
-  // Or the chapter that holds the words `?holds=` asks for.
+  const { loadPostextGuide } = await import('../../postext-sandbox/src/presets/builtin.js');
+  const guide = await loadPostextGuide('en', { bundleUrl: '/bundles/postext-guide.postext' });
+  const chapters = guide.chapters.map((c) => c.markdown);
+  // The first chapter of running text (or the chapter holding `?holds=`).
   const holds = q.get('holds');
   markdown = chapters.find((c) => (holds ? c.includes(holds) : c.split(/\s+/).length > 600))!;
-  config = createPostextGuideConfig('en');
-  resources = await buildDefaultResources('en');
+  config = guide.config;
+  resources = guide.resources;
 }
 
 const layouts: number[] = [];

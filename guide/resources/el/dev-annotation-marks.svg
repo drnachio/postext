@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 214" width="680" height="214" role="img" aria-label="Οπτικό δείγμα των επτά τύπων σήμανσης της layoutAnnotations σε σελίδα">
+  <rect x="0" y="0" width="680" height="214" rx="8" fill="#ffffff" stroke="#dad5cb" stroke-width="1"/>
+  <text x="18" y="22" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#4a3b7c" text-anchor="start" letter-spacing="1.0">ΟΠΤΙΚΟ ΔΕΙΓΜΑ: ΟΙ ΕΠΤΑ ΣΗΜΑΝΣΕΙΣ ΤΗΣ LAYOUTANNOTATIONS ΣΕ ΣΕΛΙΔΑ</text>
+  <rect x="18" y="34" width="426" height="166" rx="6" fill="#faf7f0" stroke="#b9b4a8" stroke-width="0.9"/>
+  <rect x="28" y="42" width="340" height="150" rx="3" fill="#ffffff" stroke="#dad5cb" stroke-width="0.7"/>
+  <rect x="40" y="56" width="86" height="15" rx="2" fill="#c08300" opacity="0.28"/>
+  <line x1="184" y1="70" x2="258" y2="70" stroke="#2f6fd6" stroke-width="1.5"/>
+  <text x="42" y="67" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">Ο στοιχειοθέτης ελέγχει κάθε γραμμή με ακρίβεια</text>
+  <text x="42" y="99" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">και διορθώνει κάθε </text>
+  <text x="129" y="99" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">αβλεψία</text>
+  <line x1="128" y1="95.5" x2="171" y2="95.5" stroke="#d6322b" stroke-width="1.4"/>
+  <text x="175" y="99" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">πριν </text>
+  <text x="219" y="99" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">στείλει</text>
+  <line x1="218" y1="95.5" x2="256" y2="95.5" stroke="#d6322b" stroke-width="1.4"/>
+  <rect x="214" y="77" width="46" height="13" rx="2.5" fill="#ffffff" stroke="#d6322b" stroke-width="0.9"/>
+  <text x="237" y="86.2" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="700" fill="#d6322b" text-anchor="middle">δώσει</text>
+  <text x="260" y="99" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">στο τυπ.</text>
+  <text x="42" y="133" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">Κάθε </text>
+  <polygon points="100,134 95.5,141 104.5,141" fill="#1f8a4c"/>
+  <rect x="80" y="111" width="44" height="13" rx="2.5" fill="#ffffff" stroke="#1f8a4c" stroke-width="0.9"/>
+  <text x="102" y="120.2" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="700" fill="#1f8a4c" text-anchor="middle">φύλλο</text>
+  <text x="105" y="133" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">κρατά </text>
+  <rect x="152" y="122" width="102" height="15" rx="2" fill="#8a55d6" opacity="0.18"/>
+  <text x="154" y="133" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">ζωντανές σημάνσεις</text>
+  <line x1="254" y1="129.5" x2="382" y2="129.5" stroke="#8a55d6" stroke-width="1.1" stroke-dasharray="3 2.5"/>
+  <text x="42" y="166" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">και μετά από </text>
+  <rect x="103" y="154" width="88" height="16" rx="2" fill="none" stroke="#2f6fd6" stroke-width="1.2"/>
+  <text x="107" y="166" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">νέες αλλαγές</text>
+  <text x="196" y="166" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">του </text>
+  <rect x="215" y="155" width="62" height="15" rx="2" fill="#8a55d6" opacity="0.18"/>
+  <text x="217" y="166" font-family="Literata, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start">κειμένου.</text>
+  <line x1="277" y1="162.5" x2="382" y2="162.5" stroke="#8a55d6" stroke-width="1.1" stroke-dasharray="3 2.5"/>
+  <rect x="384" y="119" width="48" height="20" rx="4" fill="#8a55d6"/>
+  <text x="408" y="132.2" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="700" fill="#ffffff" text-anchor="middle">Σημ. 1</text>
+  <rect x="384" y="152" width="48" height="20" rx="4" fill="#8a55d6"/>
+  <text x="408" y="165.2" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="700" fill="#ffffff" text-anchor="middle">Σημ. 2</text>
+  <text x="408" y="60" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="600" fill="#5a5f6b" text-anchor="middle">Έξω</text>
+  <text x="408" y="70" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#5a5f6b" text-anchor="middle">περιθ.</text>
+  <rect x="456" y="34" width="206" height="166" rx="6" fill="#f3f5fa" stroke="#dad5cb" stroke-width="0.9"/>
+  <text x="468" y="51" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="700" fill="#4a3b7c" text-anchor="start">Προεπιλεγμένα χρώματα (αντίθεση &gt;= 3:1)</text>
+  <rect x="468" y="61.0" width="9" height="9" rx="2" fill="#c08300"/>
+  <text x="483" y="68.8" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.8" font-weight="700" fill="#15171c" text-anchor="start">highlight</text>
+  <text x="652" y="68.8" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="400" fill="#5a5f6b" text-anchor="end">Διαφανής επιφ. (0,35)</text>
+  <rect x="468" y="80.5" width="9" height="9" rx="2" fill="#2f6fd6"/>
+  <text x="483" y="88.3" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.8" font-weight="700" fill="#15171c" text-anchor="start">underline</text>
+  <text x="652" y="88.3" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="400" fill="#5a5f6b" text-anchor="end">Γραμμή υπό τη βάση</text>
+  <rect x="468" y="100.0" width="9" height="9" rx="2" fill="#d6322b"/>
+  <text x="483" y="107.8" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.8" font-weight="700" fill="#15171c" text-anchor="start">strike</text>
+  <text x="652" y="107.8" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="400" fill="#5a5f6b" text-anchor="end">Διαγραφή στο κέντρο</text>
+  <rect x="468" y="119.5" width="9" height="9" rx="2" fill="#d6322b"/>
+  <text x="483" y="127.3" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.8" font-weight="700" fill="#15171c" text-anchor="start">replace</text>
+  <text x="652" y="127.3" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="400" fill="#5a5f6b" text-anchor="end">Διαγραφή + ετικέτα άνω</text>
+  <rect x="468" y="139.0" width="9" height="9" rx="2" fill="#1f8a4c"/>
+  <text x="483" y="146.8" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.8" font-weight="700" fill="#15171c" text-anchor="start">insert</text>
+  <text x="652" y="146.8" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="400" fill="#5a5f6b" text-anchor="end">Κάτω σφήνα + κείμενο</text>
+  <rect x="468" y="158.5" width="9" height="9" rx="2" fill="#8a55d6"/>
+  <text x="483" y="166.3" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.8" font-weight="700" fill="#15171c" text-anchor="start">note</text>
+  <text x="652" y="166.3" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="400" fill="#5a5f6b" text-anchor="end">Χρώση + σημαιάκι άκρου</text>
+  <rect x="468" y="178.0" width="9" height="9" rx="2" fill="#2f6fd6"/>
+  <text x="483" y="185.8" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="7.8" font-weight="700" fill="#15171c" text-anchor="start">box</text>
+  <text x="652" y="185.8" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="400" fill="#5a5f6b" text-anchor="end">Ορθογώνιο περίγραμμα</text>
+</svg>
