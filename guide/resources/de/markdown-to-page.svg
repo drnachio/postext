@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 258" width="680" height="258" role="img" aria-label="Umwandlung von erweitertem Markdown in eine gesetzte Postext-Seite">
+  <rect x="6" y="6" width="314" height="246" rx="8" fill="#0e1014" stroke="#15171c" stroke-width="1"/>
+  <text x="20" y="26" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.2" font-weight="700" fill="#d8a21b" text-anchor="start" letter-spacing="1.2">KAPITEL IN MARKDOWN (.md)</text>
+  <line x1="18" y1="34" x2="308" y2="34" stroke="#252932" stroke-width="1"/>
+  <text x="20" y="54" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" font-weight="400" fill="#93b4ff" text-anchor="start"># Solarenergie {lead="Wie..."}</text>
+  <text x="20" y="74" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" font-weight="400" fill="#eef1f8" text-anchor="start">Die :ref{id="fig-zelle"} zeigt, wie</text>
+  <text x="20" y="89" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" font-weight="400" fill="#eef1f8" text-anchor="start">Licht Strom erzeugt[^1]. Drücke</text>
+  <text x="20" y="104" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" font-weight="400" fill="#9ee0d4" text-anchor="start">:chip[F5] für eine neue Berechnung.</text>
+  <text x="20" y="128" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" font-weight="400" fill="#e8c05a" text-anchor="start">:::callout{type="concept"}</text>
+  <text x="20" y="143" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" font-weight="400" fill="#f7ecd0" text-anchor="start">Die Energie folgt aus $E = h\nu$.</text>
+  <text x="20" y="158" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" font-weight="400" fill="#e8c05a" text-anchor="start">:::</text>
+  <text x="20" y="184" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" font-weight="400" fill="#b9bcc4" text-anchor="start">[^1]: Daten des Observatoriums 2026.</text>
+  <text x="20" y="204" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" font-weight="400" fill="#f29c8e" text-anchor="start">:index{term="Solarenergie"}</text>
+  <text x="20" y="236" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="400" fill="#9aa0ad" text-anchor="start" font-style="italic">Nur Bedeutung: kein einziger Millimeter von Hand.</text>
+  <path d="M 322 50 C 344 50 342 56 364 56" fill="none" stroke="#2b4acb" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <polygon points="366,56 359,52.8 359,59.2" fill="#2b4acb"/>
+  <path d="M 322 72 C 344 72 342 108 364 108" fill="none" stroke="#1f7a6d" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <polygon points="366,108 359,104.8 359,111.2" fill="#1f7a6d"/>
+  <path d="M 322 140 C 344 140 342 146 364 146" fill="none" stroke="#d8a21b" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <polygon points="366,146 359,142.8 359,149.2" fill="#d8a21b"/>
+  <path d="M 322 182 C 344 182 342 212 364 212" fill="none" stroke="#5a5f6b" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <polygon points="366,212 359,208.8 359,215.2" fill="#5a5f6b"/>
+  <rect x="368" y="6" width="306" height="246" rx="6" fill="#ffffff" stroke="#b9b4a8" stroke-width="1.2"/>
+  <rect x="368" y="6" width="306" height="58" rx="5" fill="#2b4acb"/>
+  <rect x="368" y="50" width="306" height="14" fill="#2b4acb"/>
+  <text x="384" y="24" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="700" fill="#c9d5fb" text-anchor="start" letter-spacing="1.3">KAPITEL 4 · ENERGIE</text>
+  <text x="384" y="44" font-family="Fraunces, Georgia, serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">Solarenergie</text>
+  <text x="384" y="57" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.3" font-weight="400" fill="#e4eafd" text-anchor="start" font-style="italic">Wie Licht zu elektrischem Strom wird...</text>
+  <text x="656" y="52" font-family="Fraunces, Georgia, serif" font-size="34" font-weight="700" fill="#4b68db" text-anchor="end">4</text>
+  <text x="384" y="82" font-family="Lora, Georgia, serif" font-size="8.6" font-weight="400" fill="#15171c" text-anchor="start">Die </text>
+  <text x="398" y="82" font-family="Lora, Georgia, serif" font-size="8.6" font-weight="700" fill="#2b4acb" text-anchor="start">Abb. 4.1</text>
+  <text x="444" y="82" font-family="Lora, Georgia, serif" font-size="8.6" font-weight="400" fill="#15171c" text-anchor="start"> zeigt, wie</text>
+  <text x="384" y="94" font-family="Lora, Georgia, serif" font-size="8.6" font-weight="400" fill="#15171c" text-anchor="start">Licht Strom erzeugt¹. Drücke</text>
+  <rect x="384" y="100" width="22" height="13" rx="6.5" fill="#f3f5fa" stroke="#b9b4a8" stroke-width="1"/>
+  <text x="395.0" y="109.23" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="700" fill="#15171c" text-anchor="middle">F5</text>
+  <text x="411" y="109.5" font-family="Lora, Georgia, serif" font-size="8.6" font-weight="400" fill="#15171c" text-anchor="start">zum Aktualisieren.</text>
+  <rect x="384" y="124" width="132" height="46" rx="3" fill="#faf4e4" stroke="#e8cf91" stroke-width="0.9"/>
+  <rect x="384" y="124" width="3" height="46" fill="#d8a21b"/>
+  <text x="394" y="137" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="700" fill="#8f6408" text-anchor="start" letter-spacing="1">KERNIDEE</text>
+  <text x="394" y="151" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#15171c" text-anchor="start">Die Energie folgt aus</text>
+  <text x="394" y="162" font-family="Lora, Georgia, serif" font-size="9.2" font-weight="400" fill="#15171c" text-anchor="start" font-style="italic">E = hν</text>
+  <line x1="384" y1="200" x2="444" y2="200" stroke="#b9b4a8" stroke-width="0.7"/>
+  <text x="384" y="212" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="400" fill="#5a5f6b" text-anchor="start">1. Daten des Observatoriums 2026.</text>
+  <text x="384" y="226" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#c0452f" text-anchor="start" font-style="italic">&gt; Eintrag im Register erfasst</text>
+  <rect x="528" y="76" width="130" height="56" rx="3" fill="#e8f5f2" stroke="#1f7a6d" stroke-width="1"/>
+  <text x="593" y="100" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1f7a6d" text-anchor="middle">Abb. 4.1</text>
+  <text x="593" y="114" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="400" fill="#5a5f6b" text-anchor="middle">Gleitobjekt auto.</text>
+  <rect x="528" y="144.0" width="130.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="528" y="152.5" width="130.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="528" y="161.0" width="130.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="528" y="169.5" width="130.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="528" y="178.0" width="130.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="528" y="186.5" width="130.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="528" y="195.0" width="130.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="528" y="203.5" width="130.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="528" y="212.0" width="101.4" height="2.8" rx="1.4" fill="#cdd4e0"/>
+</svg>

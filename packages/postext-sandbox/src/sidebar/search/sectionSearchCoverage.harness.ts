@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
 import { mergeConfigLayers, type ConfigOverride, type PostextConfig, type Resource } from 'postext';
 import { SandboxStoreContext } from '../../context/SandboxContext.js';
 import { createDefaultConfig } from '../../context/defaultConfig.js';
-import { createPostextGuideConfig } from '../../context/guideConfig.js';
+import { loadPostextGuide } from '../../presets/index.js';
 import { DEFAULT_LABELS } from '../../types/defaultLabels.js';
 import type { SandboxLabels } from '../../types/labels.js';
 import { SECTION_COMPONENTS } from '../sections/components.js';
@@ -33,6 +33,7 @@ const PRESETS = '../../../../../apps/web/public/presets/';
 export const generator = (await import(/* @vite-ignore */ new URL('../../../scripts/build-settings-search-index.mjs', import.meta.url).href)) as {
   isIndexCurrent(): boolean;
 };
+const guideEn = await loadPostextGuide('en');
 const spanishMessages = await load<{ Sandbox: Record<string, string> }>('../../../../../apps/web/messages/es.json');
 const presetIndex = await load<{ presets: Array<{ dir: string }> }>(`${PRESETS}index.json`);
 const presets = await Promise.all(
@@ -60,7 +61,7 @@ export interface Book { name: string; config: PostextConfig; resources: Resource
 export function books(): Book[] {
   const out: Book[] = [
     { name: 'default', config: createDefaultConfig('en'), resources: [] },
-    { name: 'guide', config: createPostextGuideConfig('en'), resources: [] },
+    { name: 'guide', config: guideEn.config, resources: [] },
   ];
   // Label styles (#969) are not built in: a book that stores some, with
   // every field written, shows every row of their cards.

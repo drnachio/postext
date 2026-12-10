@@ -5,8 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { buildDocument, type PostextConfig, type VDTDocument } from 'postext';
-import { createPostextGuideConfig } from '../context/guideConfig.js';
-import { DEFAULT_MARKDOWN_EN } from '../defaultMarkdown/index.js';
+import { loadPostextGuide } from '../presets/index.js';
 import { configKeyOf, pagesConfigKeyOf } from './layoutKeys.js';
 
 class StubCtx {
@@ -52,8 +51,11 @@ const showcase = new URL('../../../../apps/web/public/presets/alf-layla/', impor
 const preset = (await import(/* @vite-ignore */ `${showcase}preset.json`)) as { default: { config: PostextConfig } };
 const tale = ((await import(/* @vite-ignore */ `${showcase}chapters/ar/102-merchant-jinni.md?raw`)) as { default: string }).default;
 
+const guideEn = await loadPostextGuide('en');
+const guideMarkdown = guideEn.chapters.map((c) => c.markdown).join('\n\n');
+
 const BOOKS: [string, string, PostextConfig][] = [
-  ['the guide', DEFAULT_MARKDOWN_EN, createPostextGuideConfig('en')],
+  ['the guide', guideMarkdown, guideEn.config],
   ['a tale of the Nights', tale, preset.default.config],
 ];
 
@@ -72,7 +74,7 @@ describe.each(BOOKS)('colours move no line: %s', (_name, markdown, config) => {
 
 describe('pagesConfigKeyOf', () => {
   it('tells a setting that shapes pages apart', () => {
-    const base = createPostextGuideConfig('en');
+    const base = guideEn.config;
     const larger: PostextConfig = { ...base, bodyText: { ...base.bodyText, fontSize: { value: 12.5, unit: 'pt' } } as never };
     expect(pagesConfigKeyOf(larger)).not.toBe(pagesConfigKeyOf(base));
   });

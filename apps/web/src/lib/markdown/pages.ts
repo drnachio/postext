@@ -335,6 +335,7 @@ export function legalMarkdown(page: LegalPage, locale: string): string {
     `- **${t.categoryMarketingLabel}:** ${t.categoryMarketingDesc}`,
     "",
     `## ${t.manageCookiesTitle}`, "", t.manageCookiesText, "",
+    `## ${t.embeddedTitle}`, "", t.embeddedText, "",
     `## ${t.moreInfoTitle}`, "", linkify(t.moreInfoText, "privacyLink", markdownUrl(locale, "/privacy-policy")), "",
   ].join("\n");
 }

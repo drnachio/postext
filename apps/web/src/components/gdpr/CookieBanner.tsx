@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { isEmbedded } from "@/lib/embed";
 import { useCookieConsent } from "./CookieConsentProvider";
 
 export function CookieBanner() {
@@ -18,6 +19,9 @@ export function CookieBanner() {
 
   // Already consented — don't show
   if (consent !== null) return null;
+
+  // Embedded in another site with ?embed=1 (#1938): no banner, nothing stored
+  if (isEmbedded()) return null;
 
   const acceptAll = () => {
     updateConsent({ necessary: true, analytics: true, marketing: true });

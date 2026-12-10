@@ -4,11 +4,8 @@
 // offsets in order never go back on their line.
 
 import { beforeAll, describe, expect, it } from 'vitest';
-import { buildDocument, caretRect, createMeasurementCache, initMathEngine, type Resource, type VDTDocument } from 'postext';
-import { DEFAULT_MARKDOWN_EN } from './index.js';
-import { sampleChapterTexts } from '../book/chapterOps.js';
-import { createPostextGuideConfig } from '../context/guideConfig.js';
-import { buildDefaultResources } from '../defaultResources/index.js';
+import { buildDocument, caretRect, createMeasurementCache, initMathEngine, type PostextConfig, type Resource, type VDTDocument } from 'postext';
+import { loadPostextGuide } from '../presets/index.js';
 
 class StubCtx {
   font = '';
@@ -22,23 +19,25 @@ class StubCtx {
   }
 };
 
-/** The first chapter of running text: past the cover and the contents. */
-const chapters = sampleChapterTexts(DEFAULT_MARKDOWN_EN);
-const first = chapters.findIndex((c) => c.split(/\s+/).length > 600);
-const markdown = chapters[first]!;
-const config = createPostextGuideConfig('en');
-
 /** `text` without what the option keeps: spaces in a row or at a line's
  *  end, blank lines in a row or at its ends. */
 const cleaned = (text: string): string => text.split('\n').map((l) => l.replace(/[ \t]+$/, '').replace(/(\S) {2,}/g, '$1 ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 
 describe('the guide\'s first chapter in the editing layout', () => {
+  let first = -1;
+  let markdown = '';
+  let config: PostextConfig = {};
   let resources: Resource[] = [];
   const build = (text: string, editing: boolean): VDTDocument =>
     buildDocument({ markdown: text, resources, ...(editing ? { editing: true } : {}) }, config, createMeasurementCache());
   beforeAll(async () => {
     await initMathEngine();
-    resources = await buildDefaultResources('en');
+    const guide = await loadPostextGuide('en');
+    const chapters = guide.chapters.map((c) => c.markdown);
+    first = chapters.findIndex((c) => c.split(/\s+/).length > 600);
+    markdown = chapters[first]!;
+    config = guide.config;
+    resources = guide.resources;
   }, 120_000);
 
   it('is a chapter of running text', () => {

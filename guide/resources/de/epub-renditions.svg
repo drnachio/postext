@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 186" width="680" height="186" role="img" aria-label="Zwei EPUB-3-Ausgaben aus einem Buch: festes Layout und fließendes E-Book">
+  <rect x="4" y="4" width="672" height="178" rx="8" fill="#f3f5fa" stroke="#dad5cb" stroke-width="1"/>
+  <rect x="18" y="16" width="314" height="154" rx="6" fill="#ffffff" stroke="#ebb5aa" stroke-width="1.1"/>
+  <rect x="30" y="26" width="134" height="18" rx="9.0" fill="#c0452f"/>
+  <text x="97.0" y="37.59" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.4" font-weight="700" fill="#ffffff" text-anchor="middle">EPUB 3 · FESTES LAYOUT</text>
+  <rect x="36" y="54" width="164" height="98" rx="7" fill="#15171c"/>
+  <rect x="44" y="62" width="74" height="82" rx="1" fill="#ffffff"/>
+  <rect x="118" y="62" width="74" height="82" rx="1" fill="#ffffff"/>
+  <rect x="44" y="62" width="74" height="18" fill="#c0452f"/>
+  <rect x="49" y="86" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="49" y="92" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="49" y="98" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="49" y="104" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="49" y="110" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="49" y="116" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="49" y="122" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="49" y="128" width="18.6" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="83" y="86" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="83" y="92" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="83" y="98" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="83" y="104" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="83" y="110" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="83" y="116" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="83" y="122" width="30.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="83" y="128" width="18.6" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="124" y="68" width="62" height="30" rx="2" fill="#faf4e4" stroke="#d8a21b" stroke-width="0.8"/>
+  <rect x="124" y="104" width="62.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="124" y="110" width="62.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="124" y="116" width="62.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="124" y="122" width="62.0" height="2" rx="1.4" fill="#7f899b"/>
+  <rect x="124" y="128" width="38.4" height="2" rx="1.4" fill="#7f899b"/>
+  <text x="212" y="72" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#15171c" text-anchor="start">Druckgetreu</text>
+  <text x="212" y="87" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">Bewahrt jede</text>
+  <text x="212" y="99" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">Spalte, jedes</text>
+  <text x="212" y="111" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">Bild und Folio.</text>
+  <text x="212" y="132" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="600" fill="#c0452f" text-anchor="start">Handbücher, Comics</text>
+  <text x="212" y="144" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="600" fill="#c0452f" text-anchor="start">und Bildbände</text>
+  <rect x="348" y="16" width="314" height="154" rx="6" fill="#ffffff" stroke="#9fd3c9" stroke-width="1.1"/>
+  <rect x="360" y="26" width="122" height="18" rx="9.0" fill="#1f7a6d"/>
+  <text x="421.0" y="37.59" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.4" font-weight="700" fill="#ffffff" text-anchor="middle">EPUB 3 · FLIESSENDES E-BOOK</text>
+  <rect x="372" y="52" width="82" height="102" rx="7" fill="#15171c"/>
+  <rect x="379" y="60" width="68" height="84" rx="2" fill="#f7f4ec"/>
+  <text x="385" y="74" font-family="Fraunces, Georgia, serif" font-size="8.5" font-weight="700" fill="#15171c" text-anchor="start">Kapitel 3</text>
+  <rect x="385" y="82.0" width="56.0" height="2.4" rx="1.4" fill="#15171c"/>
+  <rect x="385" y="88.8" width="56.0" height="2.4" rx="1.4" fill="#15171c"/>
+  <rect x="385" y="95.6" width="56.0" height="2.4" rx="1.4" fill="#15171c"/>
+  <rect x="385" y="102.4" width="56.0" height="2.4" rx="1.4" fill="#15171c"/>
+  <rect x="385" y="109.2" width="56.0" height="2.4" rx="1.4" fill="#15171c"/>
+  <rect x="385" y="116.0" width="56.0" height="2.4" rx="1.4" fill="#15171c"/>
+  <rect x="385" y="122.8" width="56.0" height="2.4" rx="1.4" fill="#15171c"/>
+  <rect x="385" y="129.6" width="39.2" height="2.4" rx="1.4" fill="#15171c"/>
+  <rect x="466" y="66" width="52" height="88" rx="6" fill="#15171c"/>
+  <rect x="471" y="74" width="42" height="72" rx="2" fill="#f7f4ec"/>
+  <rect x="475" y="82.0" width="34.0" height="2.2" rx="1.4" fill="#15171c"/>
+  <rect x="475" y="88.5" width="34.0" height="2.2" rx="1.4" fill="#15171c"/>
+  <rect x="475" y="95.0" width="34.0" height="2.2" rx="1.4" fill="#15171c"/>
+  <rect x="475" y="101.5" width="34.0" height="2.2" rx="1.4" fill="#15171c"/>
+  <rect x="475" y="108.0" width="34.0" height="2.2" rx="1.4" fill="#15171c"/>
+  <rect x="475" y="114.5" width="34.0" height="2.2" rx="1.4" fill="#15171c"/>
+  <rect x="475" y="121.0" width="34.0" height="2.2" rx="1.4" fill="#15171c"/>
+  <rect x="475" y="127.5" width="20.4" height="2.2" rx="1.4" fill="#15171c"/>
+  <text x="532" y="72" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#15171c" text-anchor="start">Anpassbar</text>
+  <text x="532" y="87" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">Leser wählen</text>
+  <text x="532" y="99" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">Schrift, Größe</text>
+  <text x="532" y="111" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">und Nachtmodus.</text>
+  <text x="532" y="132" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="600" fill="#1f7a6d" text-anchor="start">Romane, Essays</text>
+  <text x="532" y="144" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="600" fill="#1f7a6d" text-anchor="start">und E-Ink-Reader</text>
+</svg>

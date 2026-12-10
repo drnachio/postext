@@ -13,6 +13,7 @@ import { sourceBase } from '../harfbuzz.js';
 import { rasterizeSvgWithDom, type SvgRasterizer } from '../pdf-backend/blocks/renderResourceBlock.js';
 import type { PdfRequestMessage, PdfResponseMessage } from './protocol.js';
 import type { PrintPdfReport } from '../print/inspectPdf.js';
+import { cdnWorkerEntryUrl } from './entryUrl.js';
 
 export type { PrintPdfReport, PrintPdfFont, PrintPdfRgbUse } from '../print/inspectPdf.js';
 
@@ -61,6 +62,42 @@ export interface CreatePdfWorkerOptions {
   /** A Worker of the caller's own, for build tooling that controls the
    *  worker URL. */
   worker?: Worker;
+  /**
+   * URL of the worker entry module (`postext-pdf/worker/entry`) to start,
+   * when it is not the file next to this module: a copy on your server, or
+   * a CDN build such as `https://esm.sh/postext-pdf@1.117.1/worker/entry`.
+   * A URL on another origin is started through a same-origin blob module
+   * that imports it (a worker script must be same-origin; the CDN must
+   * allow CORS). Ignored when `worker` is given.
+   */
+  url?: string | URL;
+}
+
+function pageLocation(): { origin?: string; href?: string } | undefined {
+  return (globalThis as { location?: { origin?: string; href?: string } }).location;
+}
+
+/** Start a module worker at `url`, wrapped in a same-origin blob module when
+ *  the page is on another origin. */
+function startModuleWorker(url: string, pageOrigin: string | undefined): { worker: Worker; objectUrl?: string } {
+  if (pageOrigin === undefined || new URL(url).origin === pageOrigin) {
+    return { worker: new Worker(url, { type: 'module' }) };
+  }
+  const objectUrl = URL.createObjectURL(new Blob([`import ${JSON.stringify(url)};\n`], { type: 'text/javascript' }));
+  return { worker: new Worker(objectUrl, { type: 'module' }), objectUrl };
+}
+
+function spawnPdfWorker(url: string | URL | undefined): { worker: Worker; objectUrl?: string } {
+  const location = pageLocation();
+  const pageOrigin = location?.origin && location.origin !== 'null' ? location.origin : undefined;
+  if (url !== undefined) return startModuleWorker(new URL(String(url), location?.href).href, pageOrigin);
+  // Loaded from a CDN (esm.sh): the file next to this module is not served
+  // there, and would be cross-origin anyway; start the CDN's worker entry.
+  const cdnEntry = cdnWorkerEntryUrl(import.meta.url, pageOrigin);
+  if (cdnEntry) return startModuleWorker(cdnEntry, pageOrigin);
+  // Bundlers (Vite, webpack, Next.js) recognise this exact expression and
+  // emit the worker as a chunk of its own: keep it inline.
+  return { worker: new Worker(new URL('./pdf.worker.js', import.meta.url), { type: 'module' }) };
 }
 
 interface Pending {
@@ -72,8 +109,15 @@ interface Pending {
 /** Start a worker that writes PDFs, so that the page stays free while a book
  *  renders. */
 export function createPdfWorker(options?: CreatePdfWorkerOptions): PdfWorkerHandle {
-  const worker = options?.worker
-    ?? new Worker(new URL('./pdf.worker.js', import.meta.url), { type: 'module' });
+  const spawned = options?.worker ? { worker: options.worker } : spawnPdfWorker(options?.url);
+  const worker = spawned.worker;
+  /** The blob wrapper's URL, revoked once the worker has answered (it has
+   *  loaded the module by then) or is disposed. */
+  let objectUrl = spawned.objectUrl;
+  const releaseObjectUrl = (): void => {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = undefined;
+  };
   let nextId = 1;
   let disposed = false;
   const pending = new Map<number, Pending>();
@@ -106,6 +150,7 @@ export function createPdfWorker(options?: CreatePdfWorkerOptions): PdfWorkerHand
   };
 
   worker.addEventListener('message', (event: MessageEvent<PdfResponseMessage>) => {
+    releaseObjectUrl();
     const msg = event.data;
     switch (msg.kind) {
       case 'font': {
@@ -219,6 +264,7 @@ export function createPdfWorker(options?: CreatePdfWorkerOptions): PdfWorkerHand
     dispose() {
       if (disposed) return;
       disposed = true;
+      releaseObjectUrl();
       try { worker.postMessage({ kind: 'dispose' } satisfies PdfRequestMessage); } catch { /* ignore */ }
       worker.terminate();
       for (const entry of [...pending.values(), ...inspections.values()]) entry.reject(new DOMException('Worker disposed', 'AbortError'));

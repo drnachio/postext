@@ -11,9 +11,7 @@ import { generateChapterId } from '../storage/projects.js';
 import { effectiveCanvasScope } from '../book/scope.js';
 import type { ChapterLayout } from '../book/types.js';
 import { sampleBook, activeChapter } from '../book/chapterOps.js';
-import { DEFAULT_MARKDOWN_EN } from '../defaultMarkdown/index.js';
-import { withDefaultResourceTypes } from './defaultConfig.js';
-import { createPostextGuideConfig } from './guideConfig.js';
+import { createDefaultConfig, withDefaultResourceTypes } from './defaultConfig.js';
 import { type ProjectActions, createProjectActions } from './projectActions.js';
 import { type SandboxHistory, createSandboxHistory, setActiveHistory } from '../history/sandboxHistory.js';
 import { installHistoryKeys } from '../history/historyKeys.js';
@@ -43,8 +41,6 @@ export type { ProjectSummary } from '../storage/projects.js';
 export type { BookContent, Chapter, LayoutScope } from '../book/types.js';
 export type { DuplicateSource } from './projectActions.js';
 
-export const DEFAULT_MARKDOWN = DEFAULT_MARKDOWN_EN;
-
 interface SandboxProviderProps {
   children: ReactNode;
   initialMarkdown?: string;
@@ -54,6 +50,8 @@ interface SandboxProviderProps {
   /** Remote preset sources (index.json base URLs), tried in order after the
    *  built-in preset. Defaults to none. */
   presetSources?: PresetSourceSpec[];
+  /** Same-origin URL of the built-in Postext guide `.postext` bundle. */
+  guideBundleUrl?: string;
   /** Books linked by a host fragment key (see `PostextSandboxProps`). */
   hashBundles?: Record<string, HashBundleResolver>;
   /** The languages of those books (see `PostextSandboxProps`). */
@@ -71,6 +69,7 @@ export function SandboxProvider({
   labels,
   locale,
   presetSources = NO_SOURCES,
+  guideBundleUrl,
   hashBundles,
   hashBundleEditions,
   onConfigChange,
@@ -90,19 +89,18 @@ export function SandboxProvider({
     return merged;
   }, [labels]);
 
-  const defaultMd = initialMarkdown ?? DEFAULT_MARKDOWN;
-
-  // The built-in preset wraps the host's initial markdown/config so Reset
-  // restores exactly what the host handed us. Built once per prop change;
-  // the provider list below is refreshed on mount only.
+  // The built-in preset loads the 12-language guide from the single
+  // `postext-guide.postext` bundle, wrapping any host markdown/config override
+  // so Reset restores what the host handed us.
   const builtinPreset = useMemo(
     () => createPostextGuidePreset({
+      bundleUrl: guideBundleUrl,
       markdownOverride: initialMarkdown,
       configOverride: initialConfig,
       name: mergedLabels.presetPostextGuideName,
       description: mergedLabels.presetPostextGuideDescription,
     }),
-    [initialMarkdown, initialConfig, mergedLabels.presetPostextGuideName, mergedLabels.presetPostextGuideDescription],
+    [guideBundleUrl, initialMarkdown, initialConfig, mergedLabels.presetPostextGuideName, mergedLabels.presetPostextGuideDescription],
   );
 
   const migration = { ids: generateChapterId, untitled: (n: number) => mergedLabels.chapterUntitled.replace('__n__', String(n)) };
@@ -131,7 +129,7 @@ export function SandboxProvider({
   }
   const [state, reducerDispatch] = useReducer(sandboxReducer, undefined, () => {
     const savedBook = loadBook(migration);
-    const loadedBook = savedBook ?? sampleBook(defaultMd, generateChapterId, mergedLabels.presetPostextGuideName);
+    const loadedBook = savedBook ?? sampleBook(initialMarkdown ?? '', generateChapterId, mergedLabels.presetPostextGuideName);
     // A `#chapter=C` fragment (a reload, a shared link) names the chapter to
     // open; the viewers restore its page (see `useChapterHashSync`). The
     // `view=` part picks the viewer tab over the one last used.
@@ -146,7 +144,7 @@ export function SandboxProvider({
     const panel = savedPanel !== undefined ? savedPanel : ('markdown' as PanelId);
     const restoredPanel = panel === 'cover' && initialHash.view != null && usableViewport(initialHash.view) !== 'canvas' ? null : panel;
     const config = withDefaultResourceTypes(
-      storedConfig?.config ?? initialConfig ?? createPostextGuideConfig(locale ?? 'en'),
+      storedConfig?.config ?? initialConfig ?? createDefaultConfig(locale ?? 'en'),
       locale ?? 'en',
     );
     // A working copy saved under older rules comes back migrated (its heading
@@ -164,11 +162,13 @@ export function SandboxProvider({
       );
       if (presetApplied !== savedSnapshot) savePresetApplied(presetApplied);
     }
-    // A link to another book than the stored one: the stored book is not
-    // shown, not even for a moment (see `booting`).
+    // A first visit without saved storage or a link to another book than the
+    // stored one: wait behind the boot screen until the bundle seeds cleanly.
     const storedPresetId = loadPresetId() ?? BUILTIN_PRESET_ID;
-    const booting = hashNamesOtherBook(initialHash, {
-      projectId: loadProjectId(),
+    const storedProjectId = loadProjectId();
+    const needsInitialGuideSeed = savedBook === null && initialMarkdown === undefined && storedProjectId === null && storedPresetId === BUILTIN_PRESET_ID;
+    const booting = needsInitialGuideSeed || hashNamesOtherBook(initialHash, {
+      projectId: storedProjectId,
       presetId: storedPresetId,
       presetLocale: presetApplied?.presetId === storedPresetId ? presetApplied.locale ?? null : null,
     }, initialBundleRef.current ?? null);
@@ -280,7 +280,7 @@ export function SandboxProvider({
   });
 
   useMountLoad({
-    locale, presetSources, defaultMd, migration, initialHashRef, initialAsksRestoreRef,
+    locale, presetSources, hasInitialMarkdown: initialMarkdown !== undefined, migration, initialHashRef, initialAsksRestoreRef,
     hashBundlesRef, initialBundleRef, dispatch, prevResourcesRef, resourcesLoadedRef,
     presetProvidersRef, builtinPresetRef, projectsLoadedRef, liveDraftKeyRef, draftsRef,
     setDraftSummaries, runPresetRef, openPresetRef, restorePresetOriginalRef, askBundleReplace,

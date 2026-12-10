@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { PostextSandbox, DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_ZH_HANS, DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_EL, DEFAULT_MARKDOWN_RU } from "postext-sandbox";
+import { PostextSandbox, DEFAULT_GUIDE_BUNDLE_URL } from "postext-sandbox";
 import { useTranslations, useLocale } from "next-intl";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CompactLanguageSwitcher } from "@/components/sandbox/CompactLanguageSwitcher";
 import { LogoMark } from "@/components/brand/Logo";
-import { htmlLang, siteLocale, type SiteLocale } from "@/i18n/locales";
+import { htmlLang, siteLocale } from "@/i18n/locales";
 import { recipeBundleCandidates, recipeBundleEditions } from "@/lib/cookbook/sandboxBundles";
 import { buildSandboxLabels } from "./labels";
 
@@ -27,26 +27,6 @@ const SHIPPED_DESIGNS = [
   "composition-es", "composition-en-us", "composition-en-gb", "composition-fr", "composition-de",
 ].map((id) => `/designs/${id}.postext`);
 
-/** The guide's text for each interface language: the Chinese interface
- *  opens its Simplified Chinese edition, the Japanese one its Japanese
- *  edition (set vertically), the Portuguese one its Brazilian edition, and
- *  the French, German, Italian, Greek and Russian ones the edition in
- *  their own language. */
-const GUIDE_MARKDOWN: Record<SiteLocale, string> = {
-  en: DEFAULT_MARKDOWN_EN,
-  es: DEFAULT_MARKDOWN_ES,
-  ca: DEFAULT_MARKDOWN_CA,
-  zh: DEFAULT_MARKDOWN_ZH_HANS,
-  ja: DEFAULT_MARKDOWN_JA,
-  ar: DEFAULT_MARKDOWN_AR,
-  pt: DEFAULT_MARKDOWN_PT_BR,
-  fr: DEFAULT_MARKDOWN_FR,
-  de: DEFAULT_MARKDOWN_DE,
-  it: DEFAULT_MARKDOWN_IT,
-  el: DEFAULT_MARKDOWN_EL,
-  ru: DEFAULT_MARKDOWN_RU,
-};
-
 /** `#recipe=<slug>&lang=<tag>` opens a Cookbook recipe's bundle: the edition
  *  the link names, then the ones most recipes have (lib/cookbook/sandboxBundles). */
 const HASH_BUNDLES = { recipe: recipeBundleCandidates };
@@ -61,12 +41,11 @@ export function SandboxPage() {
   // all read it.
   const site = siteLocale(useLocale());
   const locale = htmlLang(site);
-  const initialMarkdown = GUIDE_MARKDOWN[site];
   const labels = buildSandboxLabels(t);
 
   return (
     <PostextSandbox
-      initialMarkdown={initialMarkdown}
+      guideBundleUrl={DEFAULT_GUIDE_BUNDLE_URL}
       labels={labels}
       locale={locale}
       presetSources={PRESET_SOURCES}

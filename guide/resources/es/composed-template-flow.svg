@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 244" width="680" height="244" role="img" aria-label="Cómo se combinan una plantilla de página y los bloques frame del Markdown para formar una página compuesta">
+  <rect x="4" y="4" width="672" height="236" rx="8" fill="#e8f5f2" stroke="#9fd3c9" stroke-width="1"/>
+  <text x="20" y="24" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="700" fill="#1f7a6d" text-anchor="start" letter-spacing="0.8">SEPARACIÓN ESTRICTA EN PÁGINAS COMPUESTAS: FORMA EN LA PLANTILLA, PALABRAS EN EL MARKDOWN</text>
+  <rect x="18" y="36" width="188" height="174" rx="6" fill="#ffffff" stroke="#1f7a6d" stroke-width="1.2"/>
+  <rect x="28" y="44" width="122" height="17" rx="8.5" fill="#1f7a6d"/>
+  <text x="89.0" y="55.125" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">1. PLANTILLA (config)</text>
+  <rect x="30" y="70" width="164" height="22" rx="3" fill="#f3f5fa" stroke="#1f7a6d" stroke-width="0.9" stroke-dasharray="3 2"/>
+  <text x="112" y="84" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.8" font-weight="400" fill="#1f7a6d" text-anchor="middle">slot: title  (takes: h2)</text>
+  <rect x="30" y="100" width="52" height="62" rx="3" fill="#f3f5fa" stroke="#1f7a6d" stroke-width="0.9" stroke-dasharray="3 2"/>
+  <text x="56" y="134" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" font-weight="400" fill="#1f7a6d" text-anchor="middle">card 1</text>
+  <rect x="86" y="100" width="52" height="62" rx="3" fill="#f3f5fa" stroke="#1f7a6d" stroke-width="0.9" stroke-dasharray="3 2"/>
+  <text x="112" y="134" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" font-weight="400" fill="#1f7a6d" text-anchor="middle">card 2</text>
+  <rect x="142" y="100" width="52" height="62" rx="3" fill="#f3f5fa" stroke="#1f7a6d" stroke-width="0.9" stroke-dasharray="3 2"/>
+  <text x="168" y="134" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" font-weight="400" fill="#1f7a6d" text-anchor="middle">card 3</text>
+  <rect x="30" y="170" width="164" height="26" rx="3" fill="#faf4e4" stroke="#d8a21b" stroke-width="0.9" stroke-dasharray="3 2"/>
+  <text x="112" y="186" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.8" font-weight="400" fill="#8f6408" text-anchor="middle">slot: key  (bottom-left)</text>
+  <text x="219" y="126" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#1f7a6d" text-anchor="middle">+</text>
+  <rect x="232" y="36" width="200" height="174" rx="6" fill="#0e1014" stroke="#15171c" stroke-width="1"/>
+  <rect x="242" y="44" width="126" height="17" rx="8.5" fill="#d8a21b"/>
+  <text x="305.0" y="55.125" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="700" fill="#0e1014" text-anchor="middle">2. MARKDOWN (.md)</text>
+  <text x="242" y="76.0" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.1" font-weight="400" fill="#9ee0d4" text-anchor="start">::::page{template="sheet"}</text>
+  <text x="242" y="87.5" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.1" font-weight="400" fill="#ffffff" text-anchor="start">## Postext en una página</text>
+  <text x="242" y="99.0" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.1" font-weight="400" fill="#c2c6cf" text-anchor="start">Texto introductorio...</text>
+  <text x="242" y="122.0" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.1" font-weight="400" fill="#e8c05a" text-anchor="start">:::frame{slot="card"</text>
+  <text x="242" y="133.5" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.1" font-weight="400" fill="#e8c05a" text-anchor="start">         label="Escribir"}</text>
+  <text x="242" y="145.0" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.1" font-weight="400" fill="#eef1f8" text-anchor="start">Markdown y directivas.</text>
+  <text x="242" y="156.5" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.1" font-weight="400" fill="#e8c05a" text-anchor="start">:::</text>
+  <text x="242" y="168.0" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.1" font-weight="400" fill="#93b4ff" text-anchor="start">:::frame{slot="key"}</text>
+  <text x="242" y="179.5" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.1" font-weight="400" fill="#eef1f8" text-anchor="start">:chip[Cmd+K] buscar</text>
+  <text x="242" y="191.0" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.1" font-weight="400" fill="#9ee0d4" text-anchor="start">::::</text>
+  <line x1="436" y1="122" x2="460.4" y2="122" stroke="#1f7a6d" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="464,122 458,118.5 458,125.5" fill="#1f7a6d"/>
+  <rect x="468" y="36" width="194" height="174" rx="5" fill="#ffffff" stroke="#15171c" stroke-width="1.2"/>
+  <rect x="468" y="36" width="194" height="6" rx="2" fill="#1f7a6d"/>
+  <text x="480" y="58" font-family="Fraunces, Georgia, serif" font-size="11" font-weight="700" fill="#15171c" text-anchor="start">Postext en una página</text>
+  <rect x="480" y="63" width="28" height="2" fill="#1f7a6d"/>
+  <rect x="480" y="71" width="170.0" height="2.4" rx="1.4" fill="#7f899b"/>
+  <rect x="480" y="77" width="127.5" height="2.4" rx="1.4" fill="#7f899b"/>
+  <rect x="480" y="92" width="54" height="68" rx="3" fill="#f3f5fa" stroke="#dad5cb" stroke-width="0.8"/>
+  <rect x="484" y="96" width="44" height="10" rx="2" fill="#1f7a6d"/>
+  <text x="506" y="103.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="5.8" font-weight="700" fill="#ffffff" text-anchor="middle">ESCRIBIR</text>
+  <rect x="485" y="114.0" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="485" y="120.5" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="485" y="127.0" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="485" y="133.5" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="485" y="140.0" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="485" y="146.5" width="30.8" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="538" y="92" width="54" height="68" rx="3" fill="#f3f5fa" stroke="#dad5cb" stroke-width="0.8"/>
+  <rect x="542" y="96" width="44" height="10" rx="2" fill="#1f7a6d"/>
+  <text x="564" y="103.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="5.8" font-weight="700" fill="#ffffff" text-anchor="middle">DISEÑAR</text>
+  <rect x="543" y="114.0" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="543" y="120.5" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="543" y="127.0" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="543" y="133.5" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="543" y="140.0" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="543" y="146.5" width="30.8" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="596" y="92" width="54" height="68" rx="3" fill="#f3f5fa" stroke="#dad5cb" stroke-width="0.8"/>
+  <rect x="600" y="96" width="44" height="10" rx="2" fill="#1f7a6d"/>
+  <text x="622" y="103.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="5.8" font-weight="700" fill="#ffffff" text-anchor="middle">PUBLICAR</text>
+  <rect x="601" y="114.0" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="601" y="120.5" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="601" y="127.0" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="601" y="133.5" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="601" y="140.0" width="44.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="601" y="146.5" width="30.8" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="480" y="168" width="170" height="30" rx="3" fill="#faf4e4" stroke="#e8cf91" stroke-width="0.8"/>
+  <rect x="480" y="168" width="3" height="30" fill="#1f7a6d"/>
+  <text x="490" y="180" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="6.5" font-weight="700" fill="#1f7a6d" text-anchor="start">ATAJOS Y CLAVES</text>
+  <rect x="490" y="186" width="146.0" height="2" rx="1.4" fill="#5a5f6b"/>
+  <rect x="490" y="191" width="116.8" height="2" rx="1.4" fill="#5a5f6b"/>
+  <text x="340" y="228" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="600" fill="#1f7a6d" text-anchor="middle">Sin texto en la configuración: traducir la ficha solo toca el Markdown; rediseñarla solo toca la plantilla.</text>
+</svg>

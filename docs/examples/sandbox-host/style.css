@@ -1,0 +1,40 @@
+html,
+body {
+  margin: 0;
+}
+/* The Sandbox reads its colours from CSS custom properties: set any of them
+   on :root to match your site. Dark mode follows a `dark` class on <html>. */
+:root {
+  --brand: #0a7d5a;
+  --brand-hover: #086a4c;
+}
+:root.dark {
+  --brand: #5fd3a8;
+  --brand-hover: #82e0bd;
+}
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  font: 14px/1.4 system-ui, sans-serif;
+  border-bottom: 1px solid #d8d6cf;
+}
+.bar output {
+  margin-inline-start: auto;
+}
+.dark .bar {
+  color: #e8e6df;
+  background: #15171c;
+  border-color: #33363d;
+}
+/* The Sandbox fills its container: give it the rest of the page. */
+.sandbox {
+  flex: 1;
+  min-height: 0;
+}

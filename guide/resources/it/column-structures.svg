@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 178" width="680" height="178" role="img" aria-label="Le tre strutture di colonne in Postext: una colonna, due colonne e colonna e mezza">
+  <rect x="4" y="4" width="672" height="170" rx="8" fill="#f3f5fa" stroke="#dad5cb" stroke-width="1"/>
+  <rect x="24" y="16" width="188" height="146" rx="6" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="62" y="26" width="112" height="92" rx="2" fill="#fcfcfd" stroke="#dad5cb" stroke-width="0.9"/>
+  <rect x="82" y="38" width="80.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="74" y="45" width="88.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="74" y="52" width="88.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="74" y="59" width="88.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="74" y="66" width="88.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="74" y="73" width="88.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="74" y="80" width="88.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="74" y="87" width="88.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="74" y="94" width="88.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="74" y="101" width="59.8" height="2.8" rx="1.4" fill="#7f899b"/>
+  <text x="118" y="136" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#15171c" text-anchor="middle">Una colonna</text>
+  <text x="118" y="150" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="400" fill="#5a5f6b" text-anchor="middle">single · romanzi, saggi e tesi</text>
+  <rect x="246" y="16" width="188" height="146" rx="6" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="284" y="26" width="112" height="92" rx="2" fill="#fcfcfd" stroke="#dad5cb" stroke-width="0.9"/>
+  <rect x="292" y="38" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="292" y="45" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="292" y="52" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="292" y="59" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="292" y="66" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="292" y="73" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="292" y="80" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="292" y="87" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="292" y="94" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="292" y="101" width="31.7" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="350" y="38" width="38.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="344" y="45" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="344" y="52" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="344" y="59" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="344" y="66" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="344" y="73" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="344" y="80" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="344" y="87" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="344" y="94" width="44.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="344" y="101" width="27.3" height="2.8" rx="1.4" fill="#7f899b"/>
+  <line x1="340" y1="36" x2="340" y2="110" stroke="#e8cf91" stroke-width="0.8" stroke-dasharray="2 2"/>
+  <text x="340" y="136" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#15171c" text-anchor="middle">Due colonne</text>
+  <text x="340" y="150" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="400" fill="#5a5f6b" text-anchor="middle">double · manuali, riviste e guide</text>
+  <rect x="468" y="16" width="188" height="146" rx="6" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="506" y="26" width="112" height="92" rx="2" fill="#fcfcfd" stroke="#dad5cb" stroke-width="0.9"/>
+  <rect x="514" y="38" width="62.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="514" y="45" width="62.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="514" y="52" width="62.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="514" y="59" width="62.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="514" y="66" width="62.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="514" y="73" width="62.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="514" y="80" width="62.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="514" y="87" width="62.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="514" y="94" width="62.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="514" y="101" width="46.5" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="581" y="38" width="29" height="24" rx="2" fill="#faf4e4" stroke="#d8a21b" stroke-width="0.9"/>
+  <rect x="581" y="70" width="29" height="18" rx="2" fill="#edf1fc" stroke="#2b4acb" stroke-width="0.8"/>
+  <rect x="581" y="94.0" width="29.0" height="2" rx="1.4" fill="#5a5f6b"/>
+  <rect x="581" y="99.5" width="29.0" height="2" rx="1.4" fill="#5a5f6b"/>
+  <rect x="581" y="105.0" width="23.2" height="2" rx="1.4" fill="#5a5f6b"/>
+  <text x="562" y="136" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#15171c" text-anchor="middle">Colonna e mezza</text>
+  <text x="562" y="150" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="400" fill="#5a5f6b" text-anchor="middle">one-and-a-half · libri di testo e note</text>
+</svg>

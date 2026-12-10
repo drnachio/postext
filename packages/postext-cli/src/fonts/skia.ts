@@ -5,6 +5,7 @@ import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { cssWeightOrder, type FontVariantUse, parseFontString, registerFontCoverage, featureFamilyParts, freezeFontFeatures } from 'postext';
 import { noteSvgFont } from '../svgImage';
 import type { Face } from '../fonts';
+import { noteMeasuredFace } from './harfbuzzMeasure';
 
 /**
  * The face of `faces` (one family's) that answers a weight and a style: of
@@ -105,6 +106,7 @@ export function register(face: Face): void {
   // and slant (#940); the alias is the family the book names.
   const bytes = declaredFace(face);
   GlobalFonts.register(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), face.family);
+  noteMeasuredFace(face.family, face.weight, face.style, bytes);
   noteSvgFont(bytes, face.family);
   // What the face's `cmap` covers, for the characters it lacks that Skia
   // draws from another face (`glyphFallback`, #1105).
@@ -207,6 +209,7 @@ export function registerFeatureFamily(family: string, faces: readonly Face[]): F
     installSkiaShorthand();
     noteSkiaFace(family, face.weight, face.style);
     GlobalFonts.register(Buffer.from(frozen.buffer, frozen.byteOffset, frozen.byteLength), family);
+    noteMeasuredFace(family, face.weight, face.style, frozen);
     registerFontCoverage(family, face.weight, face.style, frozen);
   }
   return out;
@@ -228,6 +231,7 @@ export function registerStandIns(family: string, faces: readonly Face[], variant
     registered.add(key);
     noteSkiaFace(family, v.weight, v.style);
     GlobalFonts.register(Buffer.from(copy.buffer, copy.byteOffset, copy.byteLength), family);
+    noteMeasuredFace(family, v.weight, v.style, copy);
     noteSvgFont(copy, family);
   }
 }

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 208" width="680" height="208" role="img" aria-label="Cicle complet d'edició en pàgina amb previsió local per endavant i composició en Web Worker">
+  <rect x="0" y="0" width="680" height="208" rx="8" fill="#ffffff" stroke="#dad5cb" stroke-width="1"/>
+  <text x="18" y="22" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#4a3b7c" text-anchor="start" letter-spacing="1.0">EDICIÓ EN PÀGINA: VIA RÀPIDA PER ENDAVANT I COMPOSICIÓ EN WORKER</text>
+  <rect x="18" y="68" width="122" height="74" rx="6" fill="#f1eef9" stroke="#c4b8e6" stroke-width="1.1"/>
+  <text x="79" y="89" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#4a3b7c" text-anchor="middle">1 · Pulsació</text>
+  <text x="79" y="104" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="400" fill="#15171c" text-anchor="middle">Esdeveniment edit del visor</text>
+  <text x="79" y="118" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.3" font-weight="400" fill="#5a5f6b" text-anchor="middle">rang + text / IME</text>
+  <text x="79" y="132" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.3" font-weight="600" fill="#4a3b7c" text-anchor="middle">editing: true</text>
+  <line x1="142" y1="105" x2="166.4" y2="105" stroke="#4a3b7c" stroke-width="1.7" stroke-linecap="round"/>
+  <polygon points="170,105 164,101.5 164,108.5" fill="#4a3b7c"/>
+  <rect x="174" y="68" width="134" height="74" rx="6" fill="#f3f5fa" stroke="#b9b4a8" stroke-width="1"/>
+  <text x="241" y="89" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.8" font-weight="700" fill="#15171c" text-anchor="middle">2 · applyEdit()</text>
+  <text x="241" y="104" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="400" fill="#15171c" text-anchor="middle">Actualitza Markdown</text>
+  <text x="241" y="117" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#5a5f6b" text-anchor="middle">Escapa sintaxi +</text>
+  <text x="241" y="130" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.3" font-weight="600" fill="#4a3b7c" text-anchor="middle">createHistory() + map</text>
+  <path d="M308 90 C328 90 328 62 346 62" fill="none" stroke="#1f7a6d" stroke-width="1.7"/>
+  <polygon points="350,62 343,58.5 343,65.5" fill="#1f7a6d"/>
+  <rect x="352" y="36" width="168" height="54" rx="6" fill="#e8f5f2" stroke="#9fd3c9" stroke-width="1.1"/>
+  <text x="364" y="53" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#1f7a6d" text-anchor="start">Via ràpida · Layout Ahead</text>
+  <text x="364" y="67" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="400" fill="#15171c" text-anchor="start">Previsió local del paràgraf</text>
+  <rect x="364" y="72" width="114" height="13" rx="6.5" fill="#1f7a6d"/>
+  <text x="421.0" y="80.915" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="6.9" font-weight="700" fill="#ffffff" text-anchor="middle">8,3 ms mediana (194/200)</text>
+  <path d="M308 120 C328 120 328 148 346 148" fill="none" stroke="#2b4acb" stroke-width="1.7"/>
+  <polygon points="350,148 343,144.5 343,151.5" fill="#2b4acb"/>
+  <rect x="352" y="120" width="168" height="56" rx="6" fill="#edf1fc" stroke="#b9c7f2" stroke-width="1.1"/>
+  <text x="364" y="137" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#2b4acb" text-anchor="start">Web Worker · tapesKey</text>
+  <text x="364" y="151" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="400" fill="#15171c" text-anchor="start">Compon el capítol complet</text>
+  <text x="364" y="165" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="600" fill="#2b4acb" text-anchor="start">Reutilitza pàgines intactes</text>
+  <path d="M520 62 C536 62 536 92 548 92" fill="none" stroke="#1f7a6d" stroke-width="1.5"/>
+  <path d="M520 148 C536 148 536 118 548 118" fill="none" stroke="#2b4acb" stroke-width="1.5"/>
+  <line x1="538" y1="105" x2="550.4" y2="105" stroke="#15171c" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="554,105 548,101.5 548,108.5" fill="#15171c"/>
+  <rect x="556" y="62" width="108" height="86" rx="6" fill="#faf4e4" stroke="#e8cf91" stroke-width="1.1"/>
+  <text x="610" y="82" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.6" font-weight="700" fill="#8f6408" text-anchor="middle">3 · Pantalla</text>
+  <text x="610" y="97" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.8" font-weight="700" fill="#15171c" text-anchor="middle">setDocument()</text>
+  <text x="610" y="111" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.4" font-weight="400" fill="#15171c" text-anchor="middle">Repintat parcial</text>
+  <text x="610" y="124" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.4" font-weight="400" fill="#5a5f6b" text-anchor="middle">o intercanvi sense</text>
+  <text x="610" y="136" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.4" font-weight="700" fill="#8f6408" text-anchor="middle">parpelleigs (1,1 ms)</text>
+  <text x="18" y="194" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.6" font-weight="400" fill="#5a5f6b" text-anchor="start" font-style="italic">Regla d'or: desa dades a l'esdeveniment change, però actualitza la interfície DOM només a l'esdeveniment layout.</text>
+</svg>

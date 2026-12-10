@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 232" width="680" height="232" role="img" aria-label="Arquitectura del motor de Postext desde el Markdown hasta Canvas, HTML, PDF y EPUB">
+  <rect x="4" y="4" width="672" height="224" rx="8" fill="#f3f5fa" stroke="#dad5cb" stroke-width="1"/>
+  <text x="66" y="26" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#5a5f6b" text-anchor="middle" letter-spacing="1.2">1. ENTRADAS</text>
+  <rect x="16" y="38" width="104" height="44" rx="5" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="16" y="38" width="4" height="44" rx="1" fill="#2b4acb"/>
+  <text x="28" y="56" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#15171c" text-anchor="start">Markdown</text>
+  <text x="28" y="70" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">Capítulos y estructura</text>
+  <line x1="122" y1="60" x2="142.4" y2="60" stroke="#5a5f6b" stroke-width="1.3" stroke-linecap="round"/>
+  <polygon points="146,60 140,56.5 140,63.5" fill="#5a5f6b"/>
+  <rect x="16" y="94" width="104" height="44" rx="5" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="16" y="94" width="4" height="44" rx="1" fill="#8f6408"/>
+  <text x="28" y="112" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#15171c" text-anchor="start">Configuración</text>
+  <text x="28" y="126" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">Tipografía, grid y reglas</text>
+  <line x1="122" y1="116" x2="142.4" y2="116" stroke="#5a5f6b" stroke-width="1.3" stroke-linecap="round"/>
+  <polygon points="146,116 140,112.5 140,119.5" fill="#5a5f6b"/>
+  <rect x="16" y="150" width="104" height="44" rx="5" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="16" y="150" width="4" height="44" rx="1" fill="#1f7a6d"/>
+  <text x="28" y="168" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#15171c" text-anchor="start">Recursos</text>
+  <text x="28" y="182" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">Figuras, tablas y fuentes</text>
+  <line x1="122" y1="172" x2="142.4" y2="172" stroke="#5a5f6b" stroke-width="1.3" stroke-linecap="round"/>
+  <polygon points="146,172 140,168.5 140,175.5" fill="#5a5f6b"/>
+  <rect x="148" y="22" width="294" height="192" rx="8" fill="#ffffff" stroke="#2b4acb" stroke-width="1.4"/>
+  <rect x="148" y="22" width="294" height="24" rx="7" fill="#2b4acb"/>
+  <rect x="148" y="38" width="294" height="8" fill="#2b4acb"/>
+  <text x="295" y="38" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="1.1">MOTOR DE MAQUETACIÓN POSTEXT</text>
+  <rect x="162" y="54" width="224" height="30" rx="5" fill="#f3f5fa" stroke="#dad5cb" stroke-width="1"/>
+  <text x="172" y="67" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#15171c" text-anchor="start">Análisis (AST)</text>
+  <text x="172" y="78.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="400" fill="#5a5f6b" text-anchor="start">Lee bloques, directivas, referencias e índice</text>
+  <line x1="274" y1="84" x2="274" y2="88.4" stroke="#b9c7f2" stroke-width="1.3" stroke-linecap="round"/>
+  <polygon points="274,92 270.5,86 277.5,86" fill="#b9c7f2"/>
+  <rect x="162" y="92" width="224" height="30" rx="5" fill="#f3f5fa" stroke="#dad5cb" stroke-width="1"/>
+  <text x="172" y="105" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#15171c" text-anchor="start">Medición sin DOM</text>
+  <text x="172" y="116.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="400" fill="#5a5f6b" text-anchor="start">Métricas de canvas + caché (300–600×)</text>
+  <line x1="274" y1="122" x2="274" y2="126.4" stroke="#b9c7f2" stroke-width="1.3" stroke-linecap="round"/>
+  <polygon points="274,130 270.5,124 277.5,124" fill="#b9c7f2"/>
+  <rect x="162" y="130" width="224" height="30" rx="5" fill="#f3f5fa" stroke="#dad5cb" stroke-width="1"/>
+  <text x="172" y="143" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#15171c" text-anchor="start">Corte óptimo WASM</text>
+  <text x="172" y="154.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="400" fill="#5a5f6b" text-anchor="start">Algoritmo Knuth–Plass por párrafo entero</text>
+  <line x1="274" y1="160" x2="274" y2="164.4" stroke="#b9c7f2" stroke-width="1.3" stroke-linecap="round"/>
+  <polygon points="274,168 270.5,162 277.5,162" fill="#b9c7f2"/>
+  <rect x="162" y="168" width="224" height="30" rx="5" fill="#edf1fc" stroke="#2b4acb" stroke-width="1"/>
+  <text x="172" y="181" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d2f8c" text-anchor="start">7 pasadas + bucle</text>
+  <text x="172" y="192.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="400" fill="#5a5f6b" text-anchor="start">Columnas, flotantes, notas y convergencia</text>
+  <path d="M 388 182 C 424 182 424 128 388 128" fill="none" stroke="#d8a21b" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="386,128 394,124 394,132" fill="#d8a21b"/>
+  <text x="412" y="152" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#8f6408" text-anchor="middle">≤ 5</text>
+  <text x="412" y="163" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="400" fill="#8f6408" text-anchor="middle">vueltas</text>
+  <line x1="444" y1="118" x2="464.4" y2="118" stroke="#2b4acb" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="468,118 462,114.5 462,121.5" fill="#2b4acb"/>
+  <rect x="470" y="62" width="66" height="112" rx="7" fill="#15171c" stroke="#15171c" stroke-width="1"/>
+  <text x="503" y="98" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="700" fill="#d8a21b" text-anchor="middle">VDT</text>
+  <text x="503" y="116" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="400" fill="#ffffff" text-anchor="middle">Árbol</text>
+  <text x="503" y="128" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="400" fill="#ffffff" text-anchor="middle">virtual</text>
+  <text x="503" y="144" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" font-weight="400" fill="#9aa0ad" text-anchor="middle">x, y reales</text>
+  <text x="503" y="156" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" font-weight="400" fill="#9aa0ad" text-anchor="middle">en pt / mm</text>
+  <text x="612" y="26" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#5a5f6b" text-anchor="middle" letter-spacing="1.2">4 SALIDAS</text>
+  <line x1="538" y1="88" x2="554.4" y2="88" stroke="#5a5f6b" stroke-width="1.2" stroke-linecap="round"/>
+  <polygon points="558,88 552,84.5 552,91.5" fill="#5a5f6b"/>
+  <rect x="560" y="38" width="106" height="36" rx="5" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <circle cx="572" cy="52" r="3.5" fill="#2b4acb"/>
+  <text x="581" y="55" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#15171c" text-anchor="start">Canvas</text>
+  <text x="570" y="67" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#5a5f6b" text-anchor="start">Vista previa viva y Folio 3D</text>
+  <line x1="538" y1="118" x2="554.4" y2="118" stroke="#5a5f6b" stroke-width="1.2" stroke-linecap="round"/>
+  <polygon points="558,118 552,114.5 552,121.5" fill="#5a5f6b"/>
+  <rect x="560" y="82" width="106" height="36" rx="5" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <circle cx="572" cy="96" r="3.5" fill="#1f7a6d"/>
+  <text x="581" y="99" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#15171c" text-anchor="start">HTML</text>
+  <text x="570" y="111" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#5a5f6b" text-anchor="start">Lectura web e interactividad</text>
+  <line x1="538" y1="118" x2="554.4" y2="118" stroke="#5a5f6b" stroke-width="1.2" stroke-linecap="round"/>
+  <polygon points="558,118 552,114.5 552,121.5" fill="#5a5f6b"/>
+  <rect x="560" y="126" width="106" height="36" rx="5" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <circle cx="572" cy="140" r="3.5" fill="#8f6408"/>
+  <text x="581" y="143" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#15171c" text-anchor="start">PDF / PDF-X</text>
+  <text x="570" y="155" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#5a5f6b" text-anchor="start">Imprenta y PDF/UA accesible</text>
+  <line x1="538" y1="148" x2="554.4" y2="148" stroke="#5a5f6b" stroke-width="1.2" stroke-linecap="round"/>
+  <polygon points="558,148 552,144.5 552,151.5" fill="#5a5f6b"/>
+  <rect x="560" y="170" width="106" height="36" rx="5" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <circle cx="572" cy="184" r="3.5" fill="#c0452f"/>
+  <text x="581" y="187" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#15171c" text-anchor="start">EPUB 3</text>
+  <text x="570" y="199" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#5a5f6b" text-anchor="start">Maquetación fija y fluida</text>
+</svg>

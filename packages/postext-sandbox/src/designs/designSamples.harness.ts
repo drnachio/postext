@@ -18,10 +18,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { buildBundle, type PostextConfig, type Resource, type VDTDocument, type VDTPage } from 'postext';
 import { openDesignBundle, readBundle } from 'postext/bundle';
 import type { Design } from 'postext';
-import { createPostextGuideConfig } from '../context/guideConfig.js';
-import { sampleChapterTexts } from '../book/chapterOps.js';
-import { DEFAULT_MARKDOWN_EN } from '../defaultMarkdown/index.js';
-import { buildDefaultResources } from '../defaultResources/index.js';
+import { loadPostextGuide } from '../presets/index.js';
 import { generalSettingsWithWording } from '../editions/configLayers.js';
 import { fontPx } from '../__tests__/fontPx.js';
 
@@ -68,11 +65,12 @@ export interface SampleBook {
 
 /** The guide in English: cover, contents, the first part and its chapters. */
 export async function guideBook(count = 5): Promise<SampleBook> {
+  const guide = await loadPostextGuide('en');
   return {
     id: 'postext-guide',
-    config: createPostextGuideConfig('en'),
-    chapters: sampleChapterTexts(DEFAULT_MARKDOWN_EN).slice(0, count),
-    resources: await buildDefaultResources('en'),
+    config: guide.config,
+    chapters: guide.chapters.slice(0, count).map((c) => c.markdown),
+    resources: guide.resources,
   };
 }
 

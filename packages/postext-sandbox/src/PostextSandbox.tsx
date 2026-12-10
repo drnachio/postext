@@ -38,6 +38,9 @@ import { setOutputProfileBaseUrl } from './print/printSetup.js';
 import { setDesignUrls } from './designs/designSources.js';
 import { watchDesignTrial } from './designs/designTrial.js';
 import { SandboxWebMcp } from './webmcp/SandboxWebMcp.js';
+import { loadedSandboxLabels, loadSandboxLabels, sandboxLabelLocale } from './i18n/index.js';
+import { DEFAULT_LABELS } from './types/defaultLabels.js';
+import type { SandboxLabels } from './types/labels.js';
 
 // three.js loads with the Folio tab, not with the sandbox.
 const FolioViewport = lazy(() => import('./viewport/folio/FolioViewport.js').then((m) => ({ default: m.FolioViewport })));
@@ -389,13 +392,14 @@ function Spinner() {
   );
 }
 
-export function PostextSandbox({
+function SandboxWithLabels({
   initialMarkdown,
   initialConfig,
   className,
   labels,
   locale,
   presetSources,
+  guideBundleUrl,
   outputProfileBaseUrl,
   designUrls,
   hashBundles,
@@ -428,6 +432,7 @@ export function PostextSandbox({
         labels={labels}
         locale={locale}
         presetSources={presetSources}
+        guideBundleUrl={guideBundleUrl}
         hashBundles={hashBundles}
         hashBundleEditions={hashBundleEditions}
         onConfigChange={onConfigChange}
@@ -464,4 +469,32 @@ function SandboxRoot({ className, direction, children }: { className?: string; d
       {children}
     </div>
   );
+}
+
+/**
+ * The Sandbox. Without `labels` its interface follows `locale`: the pack of
+ * that language loads first (#1938), English needs none. With `labels`,
+ * those are used as given, over the English defaults.
+ */
+export function PostextSandbox(props: PostextSandboxProps) {
+  const pack = props.labels ? null : sandboxLabelLocale(props.locale);
+  // The pack a load answered with (English when it failed).
+  const [fetched, setFetched] = useState<{ pack: string; labels: SandboxLabels } | null>(null);
+  const packLabels = pack ? (loadedSandboxLabels(pack) ?? (fetched?.pack === pack ? fetched.labels : undefined)) : undefined;
+
+  useEffect(() => {
+    if (!pack || loadedSandboxLabels(pack)) return;
+    let live = true;
+    loadSandboxLabels(pack).then(
+      (labels) => { if (live) setFetched({ pack, labels }); },
+      () => { if (live) setFetched({ pack, labels: DEFAULT_LABELS }); },
+    );
+    return () => { live = false; };
+  }, [pack]);
+
+  if (pack && !packLabels) {
+    // The pack is on its way: the Sandbox's box, empty, for a moment.
+    return <div className={props.className ?? 'h-full w-full'} data-postext-sandbox="" aria-busy="true" />;
+  }
+  return <SandboxWithLabels {...props} labels={props.labels ?? packLabels} />;
 }

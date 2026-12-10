@@ -346,12 +346,13 @@ describe('working configuration', () => {
   // (the built-in guide, saved by 1.4 without a stamp, has maths).
   it('re-keys the applied preset\'s snapshot to a copy migrated on load', async () => {
     const { stripConfigDefaults } = await import('postext');
-    const { createPostextGuideConfig } = await import('../context/guideConfig.js');
+    const { loadPostextGuide } = await import('../presets/builtin.js');
     const { withDefaultResourceTypes } = await import('../context/defaultConfig.js');
-    const { DEFAULT_MARKDOWN_EN } = await import('../defaultMarkdown/en.js');
     const { hashChapters, hashConfig, hashResources, isDocumentUntouched, rekeyMigratedConfig } = await import('../presets/hash.js');
     const { loadStoredConfig } = await import('./persistence.js');
-    const guide = createPostextGuideConfig('en');
+    const loadedGuide = await loadPostextGuide('en');
+    const guide = loadedGuide.config;
+    const guideMarkdown = loadedGuide.chapters.map((c) => c.markdown).join('\n\n');
     const bookOf = (markdown: string) => [{ id: 'a', title: 'A', markdown, createdAt: 1, updatedAt: 1 }];
     const open = (saved: object, markdown: string, stamp?: number) => {
       installStorage({
@@ -366,8 +367,8 @@ describe('working configuration', () => {
     };
     // Untouched, with maths: the copy is pinned, and only the re-keyed
     // snapshot still recognises it.
-    const withMaths = open(stripConfigDefaults(guide), DEFAULT_MARKDOWN_EN);
-    expect(DEFAULT_MARKDOWN_EN).toContain('$');
+    const withMaths = open(stripConfigDefaults(guide), guideMarkdown);
+    expect(guideMarkdown).toContain('$');
     expect(withMaths.config).not.toBe(withMaths.stored);
     expect(isDocumentUntouched(withMaths.state, withMaths.snapshot)).toBe(false);
     expect(withMaths.rekeyed).toEqual({ ...withMaths.snapshot, configHash: hashConfig(withMaths.state.config) });
@@ -375,7 +376,7 @@ describe('working configuration', () => {
     // Re-keying twice (a reload before the copy is saved again) is stable.
     expect(rekeyMigratedConfig(withMaths.rekeyed, withDefaultResourceTypes(withMaths.stored), withMaths.state.config)).toBe(withMaths.rekeyed);
     // Edited before the upgrade: still edited.
-    const edited = open({ ...stripConfigDefaults(guide), math: { fontSizeScale: 1.2 } }, DEFAULT_MARKDOWN_EN);
+    const edited = open({ ...stripConfigDefaults(guide), math: { fontSizeScale: 1.2 } }, guideMarkdown);
     expect(edited.rekeyed).toBe(edited.snapshot);
     expect(isDocumentUntouched(edited.state, edited.rekeyed)).toBe(false);
     // No maths: the guide's ragged styles still get the 1.4 line-by-line

@@ -1,0 +1,1 @@
+# 封底 {style="back" toc="false" book="Postext" blurb="Postext将扩展Markdown排成具备真正出版排版水准的书籍、杂志、技术手册与互动教材：整段最优断行、共用基线网格、齐底平衡分栏、模板拼版页、漫画嵌字、矢量乐谱与可批改练习。一份开放的.postext文件同步驱动实时预览、HTML、印厂级PDF/X与EPUB 3。" licence="开源项目 · MIT许可证 · 全书由Postext亲自排版"}

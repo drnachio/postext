@@ -19,7 +19,7 @@ import type { SandboxHistory } from '../../history/sandboxHistory.js';
 import type { CoverTarget } from '../../covers/autoCover.js';
 import { StateViewContext, ScopedDispatchContext } from '../configScope.js';
 import { designDispatch } from '../../editions/designWrite.js';
-import { type PresetProvider, type PresetApplyParts, type PresetSummary, isDocumentUntouched, GUIDE_SAMPLE_DOCUMENTS } from '../../presets/index.js';
+import { type PresetProvider, type PresetApplyParts, type PresetSummary, isDocumentUntouched } from '../../presets/index.js';
 import type { SandboxState, SandboxAction } from './state.js';
 
 export interface SandboxStore {
@@ -420,9 +420,6 @@ export function useSandboxWarnings(): Warning[] {
   const read = () => store.warningsRef.current;
   return useSyncExternalStore(store.subscribe, read, read);
 }
-
-/** The guide in every edition (English, Spanish, Simplified Chinese). */
-export const SAMPLE_DOCUMENTS = GUIDE_SAMPLE_DOCUMENTS;
 
 /** The book slice (chapters, active chapter). */
 export function useBookContent(): BookContent {

@@ -1,0 +1,899 @@
+{
+  "name": "Guia de Postext",
+  "description": "Proposta alternativa en català de la Guia de Postext: redacció més clara i didàctica, noves il·lustracions vectorials i maquetació equilibrada per plecs sense buits.",
+  "wording": {
+    "book": "Guia de Postext",
+    "kicker": "Capítol {chapterNumber} · {partTitle}",
+    "partLabel": "Part",
+    "tocPart": "Part {number} · {titleText}"
+  },
+  "headingStyleNames": {
+    "cover": "Coberta",
+    "contents": "Índex",
+    "front-double": "Preliminar a dues columnes",
+    "index": "Índex analític",
+    "glossary": "Glossari",
+    "back": "Contracoberta"
+  },
+  "callouts": {
+    "try": {
+      "name": "Prova-ho",
+      "title": "Prova-ho al Sandbox"
+    },
+    "concept": {
+      "name": "Idea clau",
+      "title": "Idea clau"
+    },
+    "syntax": {
+      "name": "Del Markdown a la pàgina",
+      "title": "Al Markdown"
+    },
+    "note": {
+      "name": "Nota tècnica",
+      "title": "Nota tècnica"
+    },
+    "quote": {
+      "name": "Cita destacada"
+    },
+    "figures": {
+      "name": "Xifres",
+      "title": "En xifres"
+    },
+    "colophon": {
+      "name": "Colofó"
+    },
+    "aside": {
+      "name": "Apart"
+    },
+    "exercise-card": {
+      "name": "Exercici"
+    },
+    "exercise-bank": {
+      "name": "Banc de paraules"
+    },
+    "sheet-title": {
+      "name": "Títol de fitxa"
+    },
+    "sheet-card": {
+      "name": "Targeta de fitxa"
+    },
+    "sheet-key": {
+      "name": "Clau de fitxa"
+    }
+  },
+  "production": {
+    "paperback": "Rústica",
+    "hardcover": "Cartoné"
+  },
+  "paletteNames": {
+    "ink": "Tinta",
+    "night": "Nit de coberta",
+    "paper": "Paper",
+    "white": "Blanc",
+    "band": "Color de part",
+    "gilt": "Or metàl·lic",
+    "main-color": "Blau Postext",
+    "vermilion": "Vermelló",
+    "teal": "Verd blavós",
+    "indigo": "Indi editorial",
+    "muted": "Gris de notes",
+    "mist": "Boira",
+    "rule": "Filets",
+    "tint": "Fons càlid",
+    "panel": "Fons fred"
+  },
+  "resourceTypes": {
+    "figure": {
+      "captionPrefix": "Figura",
+      "name": "Figura",
+      "namePlural": "Figures",
+      "shortLabel": "Fig."
+    },
+    "table": {
+      "captionPrefix": "Taula",
+      "name": "Taula",
+      "namePlural": "Taules",
+      "shortLabel": "Taula"
+    },
+    "video": {
+      "captionPrefix": "Vídeo",
+      "name": "Vídeo",
+      "namePlural": "Vídeos",
+      "shortLabel": "Vídeo"
+    }
+  },
+  "captions": {
+    "guide-cover": {
+      "caption": "Il·lustració de coberta de la Guia de Postext.",
+      "altText": "Plec obert sobre fons nocturn amb línies de paraules justificades, retícula de línia de base i marques de tall daurades."
+    },
+    "web-vs-editorial": {
+      "caption": "Maquetació d'interfície en CSS enfront de maquetació editorial en Postext: desplaçament lliure davant pàgines amb retícula compartida i columnes equilibrades.",
+      "altText": "Comparació cara a cara entre una finestra de navegador amb desplaçament continu i un plec editorial de dues pàgines compost per Postext."
+    },
+    "pipeline-architecture": {
+      "caption": "Canonada completa del motor: Markdown, configuració i recursos s'analitzen, es mesuren sense DOM i convergeixen en un arbre virtual (VDT) que alimenta les quatre sortides.",
+      "altText": "Diagrama de flux amb tres entrades, un nucli de quatre fases amb bucle de convergència, l'arbre virtual VDT i quatre sortides."
+    },
+    "measurement-speed": {
+      "caption": "Mesurar text sobre canvas amb memòria cau aritmètica evita els refluxos del DOM i accelera la composició entre 300 i 600 vegades.",
+      "altText": "Gràfic comparatiu de temps de mesura entre el DOM del navegador i el mesurador sobre canvas de Postext."
+    },
+    "convergence-loop": {
+      "caption": "El bucle de convergència col·loca, comprova conflictes (vídues, peus, salts) i ajusta fins a estabilitzar la geometria del llibre.",
+      "altText": "Cicle de quatre passos: col·locar, comprovar, ajustar conflictes i convergir en un màxim de cinc voltes."
+    },
+    "markdown-to-page": {
+      "caption": "Del Markdown enriquit a la pàgina composta: cada marca semàntica del text origina el seu equivalent visual segons la configuració.",
+      "altText": "Editor de Markdown a l'esquerra connectat amb fletxes a una pàgina de dues columnes amb obertura, cita, figura flotant i nota al peu."
+    },
+    "knuth-plass-comparison": {
+      "caption": "A dalt: el tall voraç línia a línia crea rius blancs i paraules soltes; Knuth–Plass optimitza el paràgraf sencer. A baix: el model de caixes, gomes i penalitzacions.",
+      "altText": "Comparació visual entre un paràgraf amb tall voraç i un altre optimitzat amb Knuth–Plass, junt amb l'anatomia de caixes, gomes i penalitzacions."
+    },
+    "widow-orphan-runt": {
+      "caption": "Els tres defectes clàssics que Postext controla de sèrie: línia òrfena al peu, línia vídua al capdamunt i paraula solta al final de paràgraf.",
+      "altText": "Tres miniatures de columna que assenyalen en vermelló una línia òrfena, una vídua i una línia curta."
+    },
+    "cjk-composition": {
+      "caption": "Composició en xinès i japonès: quadrícula per caràcter, compressió de puntuació Kaiming, marges de puntuació penjant i composició vertical.",
+      "altText": "Exemples de composició horitzontal i vertical en escriptura CJK amb marques de puntuació i quadrícula."
+    },
+    "page-geometry-spread": {
+      "caption": "Anatomia d'un plec editorial en Postext: tall, sang, marges en mirall, espai entre columnes, capçalera viva i retícula de línia de base compartida.",
+      "altText": "Esquema acotat d'una doble pàgina parell i senar amb sang, marges en mirall, columnes i retícula."
+    },
+    "column-structures": {
+      "caption": "Les tres estructures de columna del motor: una columna per a lectura contínua, dues columnes per a manuals i columna i mitja amb lateral de flotants.",
+      "altText": "Tres miniatures de pàgina que mostren maquetació d'una columna, dues columnes i columna i mitja."
+    },
+    "baseline-and-balance": {
+      "caption": "La retícula de línia de base alinea tots dos costats del carrer i l'equilibrat de columnes elimina els buits desiguals al peu.",
+      "altText": "Comparació abans i després d'activar la retícula de línia de base i l'equilibrat de columnes."
+    },
+    "float-placement-safezone": {
+      "caption": "Esquerra: ordre en què Postext cerca buit per a un flotant després de la seva cita. Dreta: com la zona segura permet retallar una foto sense malmetre'n el motiu.",
+      "altText": "Diagrama de col·locació ordenada de flotants en dues pàgines i exemple de fotografia amb rectangle de zona segura."
+    },
+    "vector-rosette": {
+      "caption": "Roseta vectorial amb corbes de Bézier, traços fins i microtext de 2,5 pt: es dibuixa com a traçat natiu al PDF sense passar per mapa de bits.",
+      "altText": "Roseta geomètrica de pètals corbs i anells fins amb microtext a la base."
+    },
+    "vector-chart": {
+      "caption": "Gràfic vectorial SVG: els seus eixos, traços i etiquetes continuen sent text real seleccionable i cercable dins del PDF final.",
+      "altText": "Gràfic d'àrea amb corba discontínua i etiquetes de text natiu."
+    },
+    "vector-clip": {
+      "caption": "Traçat de retall vectorial, tres cercles translúcids i una estrella reutilitzada cinc vegades: transparència i màscares natives en PDF.",
+      "altText": "Tres cercles de color semitransparents dins d'un retall amb cinc estrelles."
+    },
+    "book-anatomy-editions": {
+      "caption": "A dalt: les sis funcions de pàgina d'un llibre. A baix: com un sol fitxer .postext combina una base comuna amb capes lleugeres per idioma i escriptura.",
+      "altText": "Seqüència de sis tipus de pàgina i esquema de configuració per capes cap a edicions en llatí, àrab i CJK."
+    },
+    "composed-template-flow": {
+      "caption": "Com neix una pàgina composta: una plantilla sense paraules defineix els marcs i el Markdown omple cada ranura amb el seu contingut.",
+      "altText": "Tres columnes: plantilla amb marcs buits, bloc page/frame en Markdown i pàgina composta final."
+    },
+    "overflow-cascade": {
+      "caption": "Cascada de quatre passos que executa Postext quan el contingut supera l'alçada inicial d'un marc en una pàgina composta.",
+      "altText": "Quatre passos numerats: créixer i empènyer, cedir espai, ajust fi i continuació en marc enllaçat."
+    },
+    "sandbox-ui": {
+      "caption": "L'espai de treball del Sandbox: barra de set taulers, editor de Markdown sincronitzat, sis vistes en viu i tauler de Revisió.",
+      "altText": "Interfície del Sandbox amb barra lateral, editor de codi, vista prèvia en plec i llista de comprovacions."
+    },
+    "epub-renditions": {
+      "caption": "Un mateix llibre, dos EPUB 3: maquetació fixa per a obres visuals i llibre fluid adaptable per a lectors electrònics.",
+      "altText": "Comparació entre una tauleta amb EPUB de maquetació fixa i dos dispositius amb EPUB fluid."
+    },
+    "die-cut": {
+      "caption": "Encunyat en pàgina: el text envolta la finestra, el revers reflecteix el retall en mirall i Folio mostra el forat travessant diversos fulls.",
+      "altText": "Tres vistes d'una pàgina encunyada: anvers amb finestra, les dues cares en mirall i pila de fulls perforats."
+    },
+    "print-cover-imposition": {
+      "caption": "Plec complet de coberta per a impremta: solapes, contracoberta, llom calculat segons el gruix real del paper i coberta amb vernís i tinta or.",
+      "altText": "Esquema pla d'imposició de coberta amb marques de plegat, sang, llom automàtic i reserva de vernís."
+    },
+    "bundle-ecosystem": {
+      "caption": "El fitxer obert .postext reuneix configuració, capítols, recursos i fonts per alimentar el Sandbox, la CLI, Word/InDesign i agents IA.",
+      "altText": "Estructura interna d'un paquet .postext connectada als quatre fluxos de treball principals."
+    },
+    "dev-integration-arch": {
+      "caption": "Frontera de responsabilitat: la teva aplicació conserva usuaris, permisos i base de dades; el nucli postext calcula pàgines, geometria, marques i sortides.",
+      "altText": "Diagrama d'arquitectura que connecta la teva aplicació, el nucli postext i les tres capes de visor, edició en pàgina i sortides de servidor."
+    },
+    "dev-geometry-anchors": {
+      "caption": "Correspondència bidireccional entre els índexs UTF-16 del Markdown i les caixes exactes en pàgina, junt amb els quatre estats de resolveAnchor.",
+      "altText": "Tauler esquerre amb índexs UTF-16 i context d'àncora, fletxes bidireccionals de geometria, pàgina maquetada a la dreta i quatre estats de resolució a baix."
+    },
+    "dev-annotation-marks": {
+      "caption": "Espècimen visual dels set tipus de marca de layoutAnnotations sobre una pàgina maquetada, amb col·lisions i banderoles de marge resoltes soles.",
+      "altText": "Miniatura de pàgina amb ressaltat, subratllat, ratllat, substitució, inserció, requadre i dues notes apilades al marge exterior amb la seva llegenda de colors."
+    },
+    "dev-editing-loop": {
+      "caption": "Cicle complet d'edició en pàgina: applyEdit actualitza el Markdown i l'historial mentre la via ràpida per endavant i el Web Worker pinten sense parpelleigs.",
+      "altText": "Flux des de l'esdeveniment edit fins a applyEdit, dividit en previsió local de 8,3 ms i Web Worker amb tapesKey, convergint a setDocument."
+    },
+    "dev-server-prod": {
+      "caption": "Esquerra: execució en Node amb Skia i la CLI en CI/CD. Dreta: finestra lliscant de memòria al visor amb overscan = 2.",
+      "altText": "Dos taulers: canonada de servidor amb Node i CLI a l'esquerra i diagrama de finestra pintada de sis pàgines actives a la dreta."
+    },
+    "strip-proof": {
+      "caption": "",
+      "altText": "Una editora amb ulleres sosté una prova impresa i assenyala al peu de la pàgina; un dissenyador s'inclina a mirar."
+    },
+    "strip-screen": {
+      "caption": "",
+      "altText": "El dissenyador assenyala una pantalla amb dues columnes equilibrades mentre l'editora somriu al darrere."
+    },
+    "strip-book": {
+      "caption": "",
+      "altText": "Primer pla de les mans de l'editora obrint un llibre acabat d'imprimir sobre la taula."
+    },
+    "postext-showreel": {
+      "caption": "Postext en dos minuts: recorregut visual per la composició d'una pàgina, el Sandbox i les sortides. A Folio es reprodueix en prémer; en paper l'obre el codi QR.",
+      "altText": "Targeta final del vídeo de presentació de Postext amb el lema «El tipògraf programable per al web»."
+    },
+    "skill-tutorial": {
+      "caption": "El skill postext-port en acció: un agent migra un llibre ja maquetat a Postext capítol a capítol i revisa cada pàgina renderitzada.",
+      "altText": "Fotograma del tutorial del skill postext-port al costat de la carpeta del projecte."
+    }
+  },
+  "tables": {
+    "feature-comparison": {
+      "caption": "Què exigeix la maquetació editorial i què ofereix cada tecnologia.",
+      "headers": [
+        "Capacitat editorial",
+        "CSS",
+        "Postext"
+      ],
+      "rows": [
+        [
+          "Columnes equilibrades amb el seu contingut",
+          "Parcial",
+          "**Sí**"
+        ],
+        [
+          "Control d'òrfenes, vídues i línies curtes",
+          "Desigual",
+          "**Sí**"
+        ],
+        [
+          "Tall òptim de paràgraf (Knuth–Plass)",
+          "No",
+          "**Sí**"
+        ],
+        [
+          "Flotants que mai no antecedeixen la seva cita",
+          "No",
+          "**Sí**"
+        ],
+        [
+          "Retícula de línia de base entre columnes",
+          "No",
+          "**Sí**"
+        ],
+        [
+          "Capçaleres vives, folis i índex automàtic",
+          "No",
+          "**Sí**"
+        ],
+        [
+          "PDF/X d'impremta i EPUB 3 des de la mateixa font",
+          "No",
+          "**Sí**"
+        ]
+      ]
+    },
+    "tools-comparison": {
+      "caption": "Com encaixa Postext enfront de les eines editorials clàssiques.",
+      "headers": [
+        "Eina",
+        "Control editorial",
+        "Al web",
+        "Incrustable",
+        "Codi obert"
+      ],
+      "rows": [
+        [
+          "Processador de text",
+          "Bàsic",
+          "Parcial",
+          "No",
+          "Parcial"
+        ],
+        [
+          "Adobe InDesign",
+          "Complet",
+          "No",
+          "No",
+          "No"
+        ],
+        [
+          "LaTeX",
+          "Complet",
+          "No",
+          "No",
+          "Sí"
+        ],
+        [
+          "CSS paginat",
+          "Parcial",
+          "Sí",
+          "Parcial",
+          "Sí"
+        ],
+        [
+          "**Postext**",
+          "**Complet**",
+          "**Sí**",
+          "**Sí**",
+          "**Sí (MIT)**"
+        ]
+      ]
+    },
+    "document-format": {
+      "caption": "Guia ràpida de les extensions de Markdown enriquit de Postext.",
+      "headers": [
+        "Sintaxi",
+        "Per a què serveix"
+      ],
+      "rows": [
+        [
+          "`# Títol {lead=\"…\"}`",
+          "Atributs en títols: entradeta, resum d'índex o estil propi"
+        ],
+        [
+          "`:ref{id=\"fig-1\"}`",
+          "Cita una figura, taula o secció; incorpora el flotant el primer cop"
+        ],
+        [
+          "`::resource{id=\"…\"}`",
+          "Insereix una figura, taula o ornament en el punt exacte del flux"
+        ],
+        [
+          "`:::callout{type=\"…\"}`",
+          "Requadre amb estil propi; admet imbricació i `:::columns` dins"
+        ],
+        [
+          "`:::part{number palette}`",
+          "Obre una portadella de part i canvia el color de part del llibre"
+        ],
+        [
+          "`::::page{template}`",
+          "Pàgina composta amb marcs `:::frame{slot=\"…\"}` i mapes retolats"
+        ],
+        [
+          "`:::exercise` / `:::strip`",
+          "Exercicis corregibles (12 classes) i tires o pàgines de còmic retolades"
+        ],
+        [
+          "`:::toc` / `:::index`",
+          "Índex general i índex analític autogenerats amb folis reals"
+        ],
+        [
+          "`[^nota]` i `[^nota]:`",
+          "Notes al peu de columna o al final del capítol, numerades soles"
+        ],
+        [
+          "`:chip[…]` / `:mark[…]`",
+          "Tecles, estats en línia, ressaltats i mostres `:swatch{color}`"
+        ],
+        [
+          "`$…$` / `$$…$$` / ` ```abc `",
+          "Fórmules matemàtiques vectorials i partitures musicals gravades"
+        ],
+        [
+          "`:::pagebreak` / `:::space`",
+          "Salts amb paritat opcional i espai vertical en línies de retícula"
+        ]
+      ]
+    },
+    "preset-sizes": {
+      "caption": "Formats de pàgina predefinits en Postext i el seu ús editorial habitual.",
+      "headers": [
+        "Format",
+        "Dimensions",
+        "Ús habitual"
+      ],
+      "rows": [
+        [
+          "Butxaca",
+          "110 × 170 mm",
+          "Guies de butxaca i narrativa compacta"
+        ],
+        [
+          "Novel·la",
+          "150 × 230 mm",
+          "Novel·les, assajos i no-ficció general"
+        ],
+        [
+          "Manual",
+          "170 × 240 mm",
+          "Llibres tècnics, acadèmics i de text"
+        ],
+        [
+          "Revista / Guia",
+          "210 × 280 mm",
+          "Revistes, catàlegs i aquesta mateixa guia"
+        ],
+        [
+          "A4 / Carta",
+          "210 × 297 mm",
+          "Informes corporatius i documentació"
+        ]
+      ]
+    },
+    "placement-options": {
+      "caption": "Camps de col·locació que governen cada figura, taula o vídeo.",
+      "headers": [
+        "Camp",
+        "Valors principals",
+        "Efecte a la pàgina"
+      ],
+      "rows": [
+        [
+          "`position`",
+          "`auto` · `top` · `bottom` · `here`",
+          "Flota al millor buit o fixa en el punt exacte"
+        ],
+        [
+          "`span`",
+          "`column` · `page` · `side`",
+          "Amplada d'una columna, tota la pàgina o lateral"
+        ],
+        [
+          "`width`",
+          "`0–1` o mesura (`80 mm`)",
+          "Fracció del buit o amplada absoluta"
+        ],
+        [
+          "`plate`",
+          "`true` · `bleed` · `false`",
+          "Làmina en pàgina pròpia o a sang completa"
+        ],
+        [
+          "`wrap`",
+          "`left` · `right` · `contour`",
+          "Text envoltant la caixa o la silueta retallada"
+        ],
+        [
+          "`safeArea`",
+          "`{x, y, width, height}`",
+          "Rectangle protegit en adaptar l'alçada de columna"
+        ]
+      ]
+    },
+    "edition-layers": {
+      "caption": "Com adapta un mateix llibre les seves regles a cinc escriptures diferents.",
+      "headers": [
+        "Edicions",
+        "Escriptura i sentit",
+        "Ajustos propis a localized.<idioma>"
+      ],
+      "rows": [
+        [
+          "ES, EN, FR, DE, IT, PT, CA",
+          "Llatina · esquerra a dreta",
+          "Idioma, partició de mots i textos de disseny (42 camps)"
+        ],
+        [
+          "Grec i rus",
+          "Grega / Ciríl·lica · esq. a dreta",
+          "Famílies amb glifs grecs i ciríl·lics (~115 camps)"
+        ],
+        [
+          "Àrab (`ar`)",
+          "Àrab · dreta a esq. · llom dret",
+          "Direcció RTL, kashida, fonts àrabs i sense cursiva"
+        ],
+        [
+          "Xinès (`zh-Hans`)",
+          "Han · vertical o horitzontal",
+          "Quadrícula per caràcter, puntuació Kaiming i fonts CJK"
+        ],
+        [
+          "Japonès (`ja`)",
+          "Kana i kanji · vertical · llom dret",
+          "Regles JLReq, furigana, boten i ordenació gojuon"
+        ]
+      ]
+    },
+    "exercise-types": {
+      "caption": "Les dotze classes d'exercici que Postext compon en paper i corregeix en pantalla.",
+      "headers": [
+        "Família",
+        "Classes incloses",
+        "Què construeix el motor"
+      ],
+      "rows": [
+        [
+          "Selecció",
+          "Opció múltiple · Vertader/fals",
+          "Cercles o caselles, lletres i correcció immediata"
+        ],
+        [
+          "Completar",
+          "Buits · Banc de paraules · En línia",
+          "Ratlles d'amplada uniforme i banc barrejat"
+        ],
+        [
+          "Relació",
+          "Emparellar · Classificar · Ordenar",
+          "Punts d'unió, columnes i fitxes reordenables"
+        ],
+        [
+          "Text lliure",
+          "Marcar paraules · Resposta oberta",
+          "Pautes d'escriptura i model per al professorat"
+        ],
+        [
+          "Passatemps i càlcul",
+          "Sopa de lletres · Mots encreuats · Operacions",
+          "Quadrícules generades automàticament i solució"
+        ]
+      ]
+    },
+    "output-targets": {
+      "caption": "Què conserva cadascuna de les cinc sortides que neixen del mateix arbre virtual (VDT).",
+      "headers": [
+        "Sortida",
+        "Ús principal",
+        "Què aporta de sèrie"
+      ],
+      "rows": [
+        [
+          "Canvas",
+          "Edició viva al Sandbox",
+          "Zoom 400 %, plecs, retícula i salt al Markdown"
+        ],
+        [
+          "HTML",
+          "Lectura web i cursos",
+          "Text seleccionable, enllaços, vídeos i exercicis vius"
+        ],
+        [
+          "PDF / PDF-UA",
+          "Impremta i document accessible",
+          "Vectors, etiquetes accessibles, formularis i PDF/X"
+        ],
+        [
+          "EPUB 3",
+          "Tauletes i lectors e-ink",
+          "Mode fix idèntic a l'imprès o llibre fluid adaptable"
+        ],
+        [
+          "SCORM",
+          "Plataformes com Moodle",
+          "Seguiment de pàgines, qualificació i intents"
+        ]
+      ]
+    },
+    "paper-stocks": {
+      "caption": "Els papers físics que simula Folio 3D i com determinen el gruix real del llibre.",
+      "headers": [
+        "Paper",
+        "Gramatge",
+        "Gruix",
+        "Acabat",
+        "Ús editorial"
+      ],
+      "rows": [
+        [
+          "Offset sense estucar",
+          "90 g/m²",
+          "113 µm",
+          "Mat natural",
+          "Llibres, informes i manuals"
+        ],
+        [
+          "Ivori de volum",
+          "80 g/m²",
+          "128 µm",
+          "Càlid amb cos",
+          "Novel·la i assaig literari"
+        ],
+        [
+          "Estucat mat",
+          "115 g/m²",
+          "115 µm",
+          "Mat sedós",
+          "Llibres de text i fotografia"
+        ],
+        [
+          "Estucat seda",
+          "135 g/m²",
+          "104 µm",
+          "Setinat",
+          "Catàlegs i revistes"
+        ],
+        [
+          "Estucat brillant",
+          "170 g/m²",
+          "125 µm",
+          "Brillantor alta",
+          "Cobertes i aquesta mateixa guia"
+        ],
+        [
+          "Bíblia",
+          "40 g/m²",
+          "44 µm",
+          "Fi opac",
+          "Diccionaris i clàssics extensos"
+        ],
+        [
+          "Cartró infantil",
+          "1250 g/m²",
+          "2000 µm",
+          "Rígid",
+          "Llibres de cartró i encunyats"
+        ]
+      ]
+    },
+    "cli-commands": {
+      "caption": "Ordres essencials de la línia d'ordres de Postext (`postext`).",
+      "headers": [
+        "Ordre",
+        "Què fa"
+      ],
+      "rows": [
+        [
+          "`postext build llibre/ --watch`",
+          "Compon en viu i desa JPEG cada cop que deses un capítol"
+        ],
+        [
+          "`postext pdf llibre/ --pdfx`",
+          "Genera PDF a punt per a impremta amb perfil CMYK, tintes i sang"
+        ],
+        [
+          "`postext epub llibre/ --reflow`",
+          "Exporta EPUB 3 fluid o de maquetació fixa a punt per distribuir"
+        ],
+        [
+          "`postext check llibre/ --json`",
+          "Executa totes les regles de Revisió i retorna avisos per línia"
+        ],
+        [
+          "`postext cover llibre/`",
+          "Genera el plec pla de coberta amb el llom calculat"
+        ],
+        [
+          "`postext docx` / `postext idml`",
+          "Intercanvia el llibre amb Word o InDesign conservant estils"
+        ]
+      ]
+    },
+    "development-phases": {
+      "caption": "Estat del projecte Postext: què ja és en producció i què ve a continuació.",
+      "headers": [
+        "Fase",
+        "Disponible avui",
+        "En curs"
+      ],
+      "rows": [
+        [
+          "1 · Fonaments",
+          "Model de dades, analitzador, mesura sense DOM i arquitectura de connectors",
+          "Refinament d'API pública estable"
+        ],
+        [
+          "2 · Maquetació",
+          "Columnes, flotants, taules partides, pàgines compostes, còmics i música",
+          "Text a banda i banda d'una figura central"
+        ],
+        [
+          "3 · Tipografia global",
+          "Knuth–Plass WASM, 9 idiomes, CJK vertical, àrab RTL, matemàtiques i notes",
+          "Notes marginals sincronitzades"
+        ],
+        [
+          "4 · Producció",
+          "Canvas, HTML, PDF/UA, PDF/X, tintes, encunys, Folio 3D, EPUB 3 i SCORM",
+          "Col·laboració en temps real i més presets"
+        ]
+      ]
+    },
+    "dev-entrypoints": {
+      "caption": "Punts d'entrada dels paquets `postext` i `postext-viewer` i les seves funcions clau.",
+      "headers": [
+        "Entrada",
+        "Per a què serveix",
+        "Símbols principals"
+      ],
+      "rows": [
+        [
+          "`postext`",
+          "Composició, càrrega de fonts i imatges i geometria",
+          "`buildDocument`, `prepareFonts`, `rangeRects`, `wordAt`"
+        ],
+        [
+          "`postext/geometry`",
+          "Primitives de geometria i cursor personalitzat",
+          "`caretRect`, `moveCaret`, `blockFrameMatrix`"
+        ],
+        [
+          "`postext/annotate`",
+          "Àncores, edicions i marques (navegador, worker i Node)",
+          "`textAnchor`, `resolveAnchor`, `applyEdits`, `layoutAnnotations`"
+        ],
+        [
+          "`postext/worker`",
+          "Composició en Web Worker sense blocar la interfície",
+          "`createLayoutWorker`, `prepareFonts`, `registerFonts`"
+        ],
+        [
+          "`postext/bundle`",
+          "Lectura i escriptura de `.postext` i migracions",
+          "`openBundle`, `createBundle`, `buildBundle`, `migrateConfig`"
+        ],
+        [
+          "`postext-viewer`",
+          "Visor desplaçable, selecció, marques i capes",
+          "`createViewer`, `DEFAULT_LABELS`, `viewerStyles`"
+        ],
+        [
+          "`postext-viewer/react`",
+          "Component React del visor de pàgines",
+          "`<PostextViewer>`"
+        ],
+        [
+          "`postext-viewer/markdown`",
+          "Escriptura d'edicions sobre Markdown amb escapaments",
+          "`applyEdit`, `escapeText`, `escapeLine`"
+        ],
+        [
+          "`postext-viewer/editor`",
+          "Editor clau en mà amb worker i historial",
+          "`createPageEditor`, `createHistory`, `groupOf`"
+        ],
+        [
+          "`postext-viewer/editor/react`",
+          "Component React de l'editor de pàgines",
+          "`<PageEditor>`"
+        ],
+        [
+          "`postext-viewer/styles.css`",
+          "CSS estàtic independent per a CSP estricta",
+          "Es combina amb `injectStyles: false`"
+        ]
+      ]
+    },
+    "dev-anchor-states": {
+      "caption": "Els quatre estats que retorna `resolveAnchor()` i la resposta recomanada.",
+      "headers": [
+        "Estat",
+        "Significat i acció al teu sistema"
+      ],
+      "rows": [
+        [
+          "`exact`",
+          "Mateixes posicions i paraules: dibuixa la marca sense canvis"
+        ],
+        [
+          "`moved`",
+          "Desplaçada però única per context: actualitza l'àncora desada"
+        ],
+        [
+          "`ambiguous`",
+          "Diverses coincidències (`candidates`): demana triar a l'usuari"
+        ],
+        [
+          "`orphaned`",
+          "Passatge eliminat: conserva el fil mostrant `anchor.text`"
+        ]
+      ]
+    },
+    "dev-mark-kinds": {
+      "caption": "Els set tipus de marca de `layoutAnnotations()` (`ANNOTATION_KINDS`).",
+      "headers": [
+        "Tipus",
+        "Aspecte visual a la pàgina",
+        "Camps principals"
+      ],
+      "rows": [
+        [
+          "`highlight`",
+          "Vel translúcid (opacitat 0,35 per defecte)",
+          "`range`, `color`"
+        ],
+        [
+          "`underline`",
+          "Traç sota la línia de base (o dreta en vertical)",
+          "`range`, `color`"
+        ],
+        [
+          "`strike`",
+          "Ratllat que creua el centre òptic de minúscules",
+          "`range`, `color`"
+        ],
+        [
+          "`replace`",
+          "Ratllat amb el text nou al damunt en una pastilla",
+          "`range`, `text`, `color`"
+        ],
+        [
+          "`insert`",
+          "Cunya inferior a `range.start` amb `text` al damunt",
+          "`range.start`, `text`, `color`"
+        ],
+        [
+          "`note`",
+          "Tint suau i banderola apilada al marge",
+          "`range`, `label`, `color`"
+        ],
+        [
+          "`box`",
+          "Contorn rectangular amb respir interior",
+          "`range`, `color`"
+        ]
+      ]
+    },
+    "dev-perf-budgets": {
+      "caption": "Temps de referència mesurats en Chrome sobre Apple M4 (capítol de 27 pàgines).",
+      "headers": [
+        "Operació",
+        "Mesura"
+      ],
+      "rows": [
+        [
+          "Repintar 1 pàgina canviada",
+          "1,1 ms"
+        ],
+        [
+          "`setDocument()` (sense pintar)",
+          "0,7 ms"
+        ],
+        [
+          "Comparar 27 pàgines senceres",
+          "3,0 ms"
+        ],
+        [
+          "Tecla amb Layout Ahead (194/200)",
+          "8,3 ms med."
+        ],
+        [
+          "Tecla esperant el worker (6/200)",
+          "32,4 ms med."
+        ],
+        [
+          "Worker complet (5 / 39 pàgines)",
+          "20 / 83–110 ms"
+        ],
+        [
+          "Knuth–Plass WASM enfront de TS",
+          "~15 % més ràpid"
+        ]
+      ]
+    },
+    "dev-csp-rules": {
+      "caption": "Directives de Política de Seguretat de Continguts (CSP) recomanades en producció.",
+      "headers": [
+        "Directiva CSP",
+        "Quan i per a què cal"
+      ],
+      "rows": [
+        [
+          "`style-src 'nonce-…'`",
+          "Si el visor injecta el seu `<style>`; evita-la amb `injectStyles: false` + CSS estàtic"
+        ],
+        [
+          "`script-src 'wasm-unsafe-eval'`",
+          "Activa Knuth–Plass WASM (30 KB), HarfBuzz (PDF) i Verovio (música)"
+        ],
+        [
+          "`worker-src 'self' blob:`",
+          "Necessària per al pont `blob:` quan `createLayoutWorker` carrega des de CDN"
+        ],
+        [
+          "`img-src 'self' blob:`",
+          "Descodificació d'SVG mitjançant URL d'objecte i rutes de `bundleImageUrl()`"
+        ],
+        [
+          "`font-src` / `connect-src`",
+          "Origen de les teves fonts i descàrrega de perfils CMYK o `harfbuzz.wasm` al navegador"
+        ]
+      ]
+    }
+  }
+}

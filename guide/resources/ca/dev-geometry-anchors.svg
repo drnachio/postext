@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 222" width="680" height="222" role="img" aria-label="Correspondència entre índexs UTF-16 del Markdown, caixes de geometria en pàgina i estats de resolveAnchor">
+  <rect x="0" y="0" width="680" height="222" rx="8" fill="#ffffff" stroke="#dad5cb" stroke-width="1"/>
+  <text x="18" y="22" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#4a3b7c" text-anchor="start" letter-spacing="1.0">DEL RANG UTF-16 A LES CAIXES DE PÀGINA I SUPERVIVÈNCIA D'ÀNCORES</text>
+  <rect x="18" y="34" width="248" height="128" rx="6" fill="#f3f5fa" stroke="#b9b4a8" stroke-width="0.9"/>
+  <text x="30" y="51" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#4a3b7c" text-anchor="start">Markdown del capítol (índexs UTF-16)</text>
+  <rect x="28" y="59" width="228" height="92" rx="4" fill="#ffffff" stroke="#dad5cb" stroke-width="0.8"/>
+  <text x="36" y="75" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.9" font-weight="400" fill="#5a5f6b" text-anchor="start">00: # L'abellar</text>
+  <text x="36" y="91" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.9" font-weight="400" fill="#5a5f6b" text-anchor="start">19: A l'alba revisà </text>
+  <rect x="134" y="80" width="114" height="15" rx="3" fill="#faf4e4" stroke="#e8cf91" stroke-width="0.9"/>
+  <text x="139" y="91" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.9" font-weight="700" fill="#8f6408" text-anchor="start">els ruscos</text>
+  <text x="36" y="108" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.9" font-weight="400" fill="#5a5f6b" text-anchor="start">52: amb calma abans del sol.</text>
+  <rect x="36" y="120" width="212" height="23" rx="4" fill="#f1eef9"/>
+  <text x="43" y="134.5" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.4" font-weight="600" fill="#4a3b7c" text-anchor="start">before (32) | text: 39..49 | after (32)</text>
+  <line x1="272" y1="82" x2="382.4" y2="82" stroke="#8f6408" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="386,82 380,78.5 380,85.5" fill="#8f6408"/>
+  <text x="329" y="74" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" font-weight="700" fill="#8f6408" text-anchor="middle">rangeRects() / caretRect()</text>
+  <line x1="386" y1="120" x2="275.6" y2="120" stroke="#2b4acb" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="272,120 278,116.5 278,123.5" fill="#2b4acb"/>
+  <text x="329" y="135" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" font-weight="700" fill="#2b4acb" text-anchor="middle">caretAt() / wordAt() / blockAt()</text>
+  <rect x="392" y="34" width="270" height="128" rx="6" fill="#faf7f0" stroke="#b9b4a8" stroke-width="0.9"/>
+  <text x="404" y="51" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#15171c" text-anchor="start">Pàgina maquetada (píxels del plec)</text>
+  <rect x="404" y="59" width="246" height="92" rx="4" fill="#ffffff" stroke="#dad5cb" stroke-width="0.8"/>
+  <text x="416" y="76" font-family="Fraunces, Georgia, serif" font-size="10.5" font-weight="700" fill="#15171c" text-anchor="start">L'abellar</text>
+  <rect x="474" y="84" width="86" height="15" rx="2" fill="#faf4e4" stroke="#8f6408" stroke-width="1.1"/>
+  <line x1="474" y1="97.5" x2="560" y2="97.5" stroke="#2b4acb" stroke-width="1.5"/>
+  <text x="416" y="95" font-family="Lora, Georgia, serif" font-size="8.8" font-weight="400" fill="#15171c" text-anchor="start">A l'alba revisà els ruscos</text>
+  <line x1="560" y1="82" x2="560" y2="100" stroke="#c0452f" stroke-width="1.8"/>
+  <text x="416" y="111" font-family="Lora, Georgia, serif" font-size="8.8" font-weight="400" fill="#15171c" text-anchor="start">amb calma abans de sortir el sol.</text>
+  <text x="416" y="129" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.3" font-weight="700" fill="#8f6408" text-anchor="start">quad + baseline</text>
+  <text x="508" y="129" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.3" font-weight="700" fill="#c0452f" text-anchor="start">caret + affinity</text>
+  <text x="416" y="142" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.1" font-weight="400" fill="#5a5f6b" text-anchor="start">Funciona igual en RTL, vertical i marcs girats</text>
+  <text x="18" y="180" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.1" font-weight="700" fill="#15171c" text-anchor="start">Estats que retorna resolveAnchor(nouMarkdown, ancla):</text>
+  <rect x="18" y="188" width="154" height="24" rx="4" fill="#e8f5f2"/>
+  <text x="26" y="203.5" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.9" font-weight="700" fill="#1f7a6d" text-anchor="start">exact</text>
+  <text x="164" y="203.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#15171c" text-anchor="end">Mateixes posicions</text>
+  <rect x="182" y="188" width="154" height="24" rx="4" fill="#edf1fc"/>
+  <text x="190" y="203.5" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.9" font-weight="700" fill="#2b4acb" text-anchor="start">moved</text>
+  <text x="328" y="203.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#15171c" text-anchor="end">Desplaçada i única</text>
+  <rect x="346" y="188" width="154" height="24" rx="4" fill="#faf4e4"/>
+  <text x="354" y="203.5" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.9" font-weight="700" fill="#8f6408" text-anchor="start">ambiguous</text>
+  <text x="492" y="203.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#15171c" text-anchor="end">Diversos candidats</text>
+  <rect x="510" y="188" width="154" height="24" rx="4" fill="#fceee9"/>
+  <text x="518" y="203.5" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.9" font-weight="700" fill="#c0452f" text-anchor="start">orphaned</text>
+  <text x="656" y="203.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.3" font-weight="400" fill="#15171c" text-anchor="end">Text eliminat</text>
+</svg>

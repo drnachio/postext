@@ -1,106 +1,136 @@
-import { commonConfig, type PostextConfig } from 'postext';
-import { initialSharedConfig } from '../editions/configLayers.js';
-import { createPostextGuideConfig } from '../context/guideConfig.js';
-import { guideCoverMarkdown } from '../context/guidePrintCover.js';
-import { buildDefaultResources, defaultResourcesSignature } from '../defaultResources/index.js';
-import { coverThumbnailSvg } from '../defaultResources/cover.js';
-import { guideLang, type GuideLang } from '../defaultResources/lang.js';
-import { DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_EL, DEFAULT_MARKDOWN_RU, DEFAULT_MARKDOWN_ZH_HANS } from '../defaultMarkdown/index.js';
-import type { PresetProvider } from './types.js';
-import { isPristineBook, sampleBook } from '../book/chapterOps.js';
-import type { BookContent } from '../book/types.js';
+import type { PostextConfig } from 'postext';
+import { sampleBook } from '../book/chapterOps.js';
 import { generateId } from '../storage/ids.js';
+import { parseBundle } from './bundle.js';
+import { guideLang, type GuideLang } from './guideLang.js';
+import { coverThumbnailSvg } from './guideThumbnail.js';
+import type { LoadedPreset, PresetProvider } from './types.js';
+import { openBundleZip, type OpenedBundleZip } from './zip.js';
+import { SANDBOX_VERSION } from '../version.js';
 
 export const BUILTIN_PRESET_ID = 'postext-guide';
 
+/** Where postext.dev serves the 12-language guide bundle, a path on its own
+ *  origin: the site passes it as `guideBundleUrl`. */
+export const DEFAULT_GUIDE_BUNDLE_URL = '/bundles/postext-guide.postext';
+
+/** The guide bundle this release of the package ships
+ *  (`assets/postext-guide.postext`), on the npm CDN: what a browser fetches
+ *  when the host passes no `guideBundleUrl`, so a Sandbox in another app
+ *  opens the guide without serving the file itself. */
+export const PACKAGED_GUIDE_BUNDLE_URL = `https://cdn.jsdelivr.net/npm/postext-sandbox@${SANDBOX_VERSION}/assets/postext-guide.postext`;
+
 /** The editions of the guide, as the tags its summary lists: the library
- *  row offers ES, CA, EN, ع, 简, 日, PT, FR, DE, IT, EL and RU (see `localeShortTag`),
- *  and a permalink names one with `lang=`. The Latin-script editions first,
- *  then the three set in a script and a direction of their own; the
- *  Japanese, Brazilian Portuguese, French, German, Italian, Greek and Russian
- *  ones last, in the order they came (the buttons before them keep their places). */
+ *  row offers ES, CA, EN, ع, 简, 日, PT, FR, DE, IT, EL and RU (see
+ *  `localeShortTag`), and a permalink names one with `lang=`. */
 export const BUILTIN_PRESET_LOCALES = ['es', 'ca', 'en', 'ar', 'zh-Hans', 'ja', 'pt-BR', 'fr', 'de', 'it', 'el', 'ru'] as const;
 
-/** The guide's text in each edition. */
-export const GUIDE_MARKDOWN: Record<GuideLang, string> = {
-  en: DEFAULT_MARKDOWN_EN,
-  es: DEFAULT_MARKDOWN_ES,
-  'zh-Hans': DEFAULT_MARKDOWN_ZH_HANS,
-  ca: DEFAULT_MARKDOWN_CA,
-  ar: DEFAULT_MARKDOWN_AR,
-  ja: DEFAULT_MARKDOWN_JA,
-  'pt-BR': DEFAULT_MARKDOWN_PT_BR,
-  fr: DEFAULT_MARKDOWN_FR,
-  de: DEFAULT_MARKDOWN_DE,
-  it: DEFAULT_MARKDOWN_IT,
-  el: DEFAULT_MARKDOWN_EL,
-  ru: DEFAULT_MARKDOWN_RU,
-};
+/** Script-specific editions opened on purpose from another interface stay
+ *  put rather than swapping back to the interface's language. */
+const SCRIPT_EDITIONS = new Set<GuideLang>(['zh-Hans', 'ar', 'ja']);
 
-/** Every edition of the guide's text, for the pristine-book checks. */
-export const GUIDE_SAMPLE_DOCUMENTS: readonly string[] = [DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_ZH_HANS, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_EL, DEFAULT_MARKDOWN_RU];
-
-/** Whether `book` is the untouched Chinese guide. In an English or Spanish
- *  interface the Chinese edition is opened on purpose (the 简 button, a
- *  `lang=zh-Hans` link), so an untouched copy stays Chinese there, where an
- *  untouched English or Spanish guide follows the interface. */
-export function isPristineChineseGuide(book: BookContent): boolean {
-  return isPristineBook(book, [DEFAULT_MARKDOWN_ZH_HANS]);
+/** Whether `locale` names one of the guide's script-specific editions
+ *  (Simplified Chinese, Arabic, or Japanese). */
+export function isScriptGuideEdition(locale: string | null | undefined): boolean {
+  return Boolean(locale) && SCRIPT_EDITIONS.has(guideLang(locale!));
 }
 
-/** Whether `book` is the untouched Arabic guide: like the Chinese one, an
- *  edition in a script and a design of its own, opened on purpose (the ع
- *  button, a `lang=ar` link) from another interface. */
-export function isPristineArabicGuide(book: BookContent): boolean {
-  return isPristineBook(book, [DEFAULT_MARKDOWN_AR]);
+/** Whether an untouched copy of the built-in guide on screen gives way to
+ *  the interface's edition when the Sandbox opens: `appliedLocale` is the
+ *  edition currently loaded (from `presetApplied.locale`), `viewerLocale`
+ *  the current interface language, and `previousViewer` the interface
+ *  language of the last visit (null when unknown). Storage is shared across
+ *  interface languages, so an untouched guide in another language follows
+ *  the interface — save the Chinese, Arabic or Japanese guide opened on
+ *  purpose from another interface, which stays. The Chinese, Arabic or
+ *  Japanese interface's own guide (the last visit was in that language)
+ *  follows the next interface like the others. */
+export function pristineGuideFollowsViewer(
+  appliedLocale: string | null | undefined,
+  viewerLocale: string,
+  previousViewer: string | null,
+): boolean {
+  if (!appliedLocale) return false;
+  const edition = guideLang(appliedLocale);
+  if (edition === guideLang(viewerLocale)) return false;
+  if (SCRIPT_EDITIONS.has(edition)) {
+    return previousViewer !== null && guideLang(previousViewer) === edition;
+  }
+  return true;
 }
 
-/** Whether `book` is the untouched Japanese guide: like the Chinese one, a
- *  vertical edition opened on purpose (the 日 button, a `lang=ja` link)
- *  from another interface, or the Japanese interface's own guide. */
-export function isPristineJapaneseGuide(book: BookContent): boolean {
-  return isPristineBook(book, [DEFAULT_MARKDOWN_JA]);
+interface CachedGuideArchive {
+  bytes: Uint8Array;
+  archive: OpenedBundleZip;
+  hash: string;
 }
 
-/** The edition in a script of its own (Chinese, Arabic, Japanese) `book`
- *  is an untouched copy of, or null. */
-function pristineScriptEdition(book: BookContent): GuideLang | null {
-  if (isPristineChineseGuide(book)) return 'zh-Hans';
-  if (isPristineArabicGuide(book)) return 'ar';
-  if (isPristineJapaneseGuide(book)) return 'ja';
-  return null;
+const archiveCache = new Map<string, Promise<CachedGuideArchive>>();
+
+function isNodeRuntime(): boolean {
+  const proc = (globalThis as { process?: { versions?: { node?: string } } }).process;
+  return Boolean(proc?.versions?.node);
 }
 
-/** Whether the untouched guide on screen gives way to the interface's
- *  edition when the Sandbox opens: `viewerMarkdown` is the host's sample
- *  for its language, `previousViewer` the interface language of the last
- *  visit (null when unknown). Storage is shared across interface languages,
- *  so an untouched guide in another language follows the interface — save
- *  the Chinese, Arabic or Japanese guide opened on purpose from another
- *  interface, which stays. The Chinese, Arabic or Japanese interface's own
- *  guide (the last visit was in that language) follows the next interface
- *  like the others. */
-export function pristineGuideFollowsViewer(book: BookContent, viewerMarkdown: string, previousViewer: string | null): boolean {
-  // The viewer's own edition, whole or cut into its chapters, stays.
-  if (!isPristineBook(book, GUIDE_SAMPLE_DOCUMENTS) || isPristineBook(book, [viewerMarkdown])) return false;
-  const edition = pristineScriptEdition(book);
-  return edition === null || (previousViewer !== null && guideLang(previousViewer) === edition);
+async function readGuideBytes(bundleUrl?: string): Promise<Uint8Array> {
+  if (!bundleUrl && isNodeRuntime()) {
+    // Dynamic specifiers keep browser bundlers (Next.js / Vite) from pulling
+    // Node built-ins while allowing tests and Node callers to read the
+    // packaged `.postext` asset directly from disk.
+    const fsMod = 'node:fs/promises';
+    const urlMod = 'node:url';
+    const { readFile } = (await import(/* webpackIgnore: true */ /* @vite-ignore */ fsMod)) as {
+      readFile: (path: string) => Promise<Uint8Array>;
+    };
+    const { fileURLToPath } = (await import(/* webpackIgnore: true */ /* @vite-ignore */ urlMod)) as {
+      fileURLToPath: (url: URL) => string;
+    };
+    const assetPath = fileURLToPath(new URL('../../assets/postext-guide.postext', import.meta.url));
+    const buf = await readFile(assetPath);
+    return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+  }
+  const url = bundleUrl ?? PACKAGED_GUIDE_BUNDLE_URL;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to fetch Postext guide bundle (${res.status} ${res.statusText}): ${url}`);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+/** Load and unzip `postext-guide.postext` once per source URL, caching the
+ *  opened archive in memory so switching between all 12 editions is instant. */
+async function loadGuideArchive(bundleUrl?: string): Promise<CachedGuideArchive> {
+  const key = bundleUrl ?? '__default__';
+  let pending = archiveCache.get(key);
+  if (!pending) {
+    pending = readGuideBytes(bundleUrl)
+      .then((bytes) => ({
+        bytes,
+        archive: openBundleZip(bytes),
+        hash: hashBytes(bytes),
+      }))
+      .catch((err) => {
+        archiveCache.delete(key);
+        throw err;
+      });
+    archiveCache.set(key, pending);
+  }
+  return pending;
 }
 
 export interface BuiltinPresetOptions {
-  /** Markdown to use instead of the locale's default sample (the host app
-   *  passes its own localised copy via `initialMarkdown`). */
+  /** URL of the single-file `.postext` guide bundle to fetch in the browser
+   *  (defaults to `PACKAGED_GUIDE_BUNDLE_URL`). In Node/Vitest, omitting this
+   *  reads the packaged `assets/postext-guide.postext` directly from disk. */
+  bundleUrl?: string;
+  /** Custom Markdown passed by a host app via `initialMarkdown`. */
   markdownOverride?: string;
-  /** Config to use instead of `createPostextGuideConfig(locale)`. */
+  /** Custom configuration passed by a host app via `initialConfig`. */
   configOverride?: PostextConfig;
   name: string;
   description?: string;
 }
 
-/** The built-in preset: the Postext guide — the sample document cut into one
- *  chapter per level-1 heading (cover, contents, chapters), its example
- *  resources and the guide's own design (`guideConfig.ts`). `buildDefaultResources` already writes its
- *  SVG blobs under deterministic ids, so the loaded preset carries no blobs. */
+/** The built-in preset: the 12-language Postext guide loaded directly from
+ *  the single self-contained `postext-guide.postext` archive. */
 export function createPostextGuidePreset(opts: BuiltinPresetOptions): PresetProvider {
   const summary = {
     id: BUILTIN_PRESET_ID,
@@ -108,73 +138,70 @@ export function createPostextGuidePreset(opts: BuiltinPresetOptions): PresetProv
     description: opts.description,
     source: 'builtin' as const,
     available: true,
-    // Like the showcase presets, the row offers every edition: Spanish,
-    // Catalan, English, Arabic, Simplified Chinese, Japanese, Brazilian
-    // Portuguese, French, German, Italian, Greek and Russian.
     locales: [...BUILTIN_PRESET_LOCALES],
     license: 'MIT',
     thumbnailUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(coverThumbnailSvg())}`,
   };
-  // The guide ships with the code: its fingerprint is a hash of everything
-  // it loads (every language), so the live-preset watcher reloads an
-  // untouched copy — or offers a reload over an edited one — whenever a new
-  // version of the guide is deployed.
+
   let fingerprintValue: string | null = null;
   const fingerprint = async (): Promise<string | null> => {
     if (fingerprintValue === null) {
-      const source = JSON.stringify([
-        opts.markdownOverride ?? null, DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_ZH_HANS, DEFAULT_MARKDOWN_CA,
-        DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_EL, DEFAULT_MARKDOWN_RU,
-        opts.configOverride ?? null, createPostextGuideConfig('en'), createPostextGuideConfig('es'), createPostextGuideConfig('zh-Hans'),
-        createPostextGuideConfig('ca'), createPostextGuideConfig('ar'), createPostextGuideConfig('ja'),
-        createPostextGuideConfig('pt-BR'), createPostextGuideConfig('fr'), createPostextGuideConfig('de'), createPostextGuideConfig('it'),
-        createPostextGuideConfig('el'), createPostextGuideConfig('ru'),
-        defaultResourcesSignature(),
-        // The cover's text of each edition: the spine's line is its own.
-        BUILTIN_PRESET_LOCALES.map((l) => guideCoverMarkdown(GUIDE_MARKDOWN[l], l)),
-      ]);
-      fingerprintValue = `builtin-${hashString(source)}`;
+      const { hash } = await loadGuideArchive(opts.bundleUrl);
+      const extra = opts.markdownOverride !== undefined || opts.configOverride !== undefined
+        ? hashString(JSON.stringify([opts.markdownOverride ?? null, opts.configOverride ?? null]))
+        : '';
+      fingerprintValue = extra ? `builtin-${hashString(hash + extra)}` : `builtin-${hash}`;
     }
     return fingerprintValue;
   };
-  // A host config is the design of the host's own language: the Chinese,
-  // Arabic and Japanese editions keep their own, set for their script, and
-  // the Greek and Russian ones the faces with their letters.
-  const configOf = (lang: GuideLang): PostextConfig => {
-    const ownDesign = lang === 'zh-Hans' || lang === 'ar' || lang === 'ja' || lang === 'el' || lang === 'ru';
-    return opts.configOverride && !ownDesign ? opts.configOverride : createPostextGuideConfig(lang);
-  };
-  // The guide's general settings (#1209): the design its editions in the
-  // Latin script share. The Chinese, Japanese and Arabic editions are set
-  // for their scripts, and the Greek and Russian ones in faces of their
-  // own: what they set differently is their own.
-  let shared: PostextConfig | null = null;
-  const guideShared = (): PostextConfig => {
-    shared ??= commonConfig(BUILTIN_PRESET_LOCALES.filter((l) => l !== 'zh-Hans' && l !== 'ja' && l !== 'ar' && l !== 'el' && l !== 'ru').map((l) => initialSharedConfig(configOf(guideLang(l)))));
-    return shared;
-  };
+
   return {
     summary,
     fingerprint,
-    async load(locale: string) {
+    async load(locale: string): Promise<LoadedPreset> {
       const lang = guideLang(locale);
-      // A host override that is just one of the built-in samples (the web app
-      // passes its locale's copy) still follows the locale asked for, so the
-      // ES / CA / EN / ع / 简 / 日 / PT buttons switch the language; any other text is used as is.
-      const custom = opts.markdownOverride !== undefined && !GUIDE_SAMPLE_DOCUMENTS.includes(opts.markdownOverride);
-      const markdown = custom ? opts.markdownOverride! : GUIDE_MARKDOWN[lang];
-      const config = configOf(lang);
-      const resources = await buildDefaultResources(lang);
-      const { chapters } = sampleBook(markdown, () => generateId('chapter'), opts.name);
-      // The print cover's text (#1670, #1686): the edition's back-cover
-      // blurb and its spine's line.
-      const coverMarkdown = custom ? undefined : guideCoverMarkdown(markdown, lang);
-      return { summary, locale: lang, chapters, config, sharedConfig: guideShared(), resources, blobs: [], fonts: [], canvasScope: 'book', ...(coverMarkdown ? { coverMarkdown } : {}) };
+      const { archive } = await loadGuideArchive(opts.bundleUrl);
+      const readFile = async (path: string): Promise<ArrayBuffer> => {
+        const entry = archive.files.get(path);
+        if (!entry) throw new Error(`Missing file in Postext guide bundle: ${path}`);
+        return entry.buffer.slice(entry.byteOffset, entry.byteOffset + entry.byteLength) as ArrayBuffer;
+      };
+      const loaded = await parseBundle(archive.manifest, readFile, { locale: lang, summary });
+      // A host config overrides Latin-script editions; editions set for their
+      // own script/faces (Chinese, Arabic, Japanese, Greek, Russian) keep theirs.
+      const ownDesign = lang === 'zh-Hans' || lang === 'ar' || lang === 'ja' || lang === 'el' || lang === 'ru';
+      const config = opts.configOverride && !ownDesign ? opts.configOverride : loaded.config;
+      if (opts.markdownOverride !== undefined) {
+        const { chapters } = sampleBook(opts.markdownOverride, () => generateId('chapter'), opts.name);
+        const { coverMarkdown: _drop, ...rest } = loaded;
+        void _drop;
+        return { ...rest, locale: lang, chapters, config };
+      }
+      return { ...loaded, locale: lang, config };
     },
   };
 }
 
-/** FNV-1a over UTF-16 code units, as 8 hex digits: a cheap content hash. */
+/** Load one edition of the built-in Postext guide directly from the single
+ *  `postext-guide.postext` bundle. */
+export function loadPostextGuide(locale = 'en', opts?: { bundleUrl?: string; name?: string }): Promise<LoadedPreset> {
+  return createPostextGuidePreset({
+    name: opts?.name ?? 'The Postext guide',
+    bundleUrl: opts?.bundleUrl,
+  }).load(locale);
+}
+
+/** FNV-1a over bytes, as 8 hex digits. */
+function hashBytes(bytes: Uint8Array): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < bytes.length; i++) {
+    h ^= bytes[i]!;
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+/** FNV-1a over UTF-16 code units, as 8 hex digits. */
 function hashString(text: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {

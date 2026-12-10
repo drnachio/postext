@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 236" width="680" height="236" role="img" aria-label=".postextファイルの内部構成と四つの制作ワークフロー">
+  <rect x="4" y="4" width="672" height="228" rx="8" fill="#f3f5fa" stroke="#dad5cb" stroke-width="1"/>
+  <text x="20" y="24" font-family="'Noto Sans JP', sans-serif" font-size="8.2" font-weight="700" fill="#5a5f6b" text-anchor="start" letter-spacing="1">すべての制作工程をつなぐオープンな .POSTEXT パッケージ</text>
+  <rect x="18" y="38" width="258" height="178" rx="7" fill="#ffffff" stroke="#c0452f" stroke-width="1.4"/>
+  <rect x="18" y="38" width="258" height="26" rx="6" fill="#c0452f"/>
+  <rect x="18" y="56" width="258" height="8" fill="#c0452f"/>
+  <text x="30" y="55" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="9.2" font-weight="700" fill="#ffffff" text-anchor="start">my-book.postext  (ZIP)</text>
+  <rect x="28" y="72" width="238" height="21" rx="4" fill="#f3f5fa" stroke="#dad5cb" stroke-width="0.8"/>
+  <rect x="28" y="72" width="3.5" height="21" rx="1" fill="#2b4acb"/>
+  <text x="38" y="85.8" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="8.1" font-weight="700" fill="#15171c" text-anchor="start">preset.json</text>
+  <text x="258" y="85.8" font-family="'Noto Sans JP', sans-serif" font-size="7.6" font-weight="400" fill="#5a5f6b" text-anchor="end">マニフェストと設定</text>
+  <rect x="28" y="99" width="238" height="21" rx="4" fill="#f3f5fa" stroke="#dad5cb" stroke-width="0.8"/>
+  <rect x="28" y="99" width="3.5" height="21" rx="1" fill="#8f6408"/>
+  <text x="38" y="112.8" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="8.1" font-weight="700" fill="#15171c" text-anchor="start">chapters/&lt;id&gt;/*.md</text>
+  <text x="258" y="112.8" font-family="'Noto Sans JP', sans-serif" font-size="7.6" font-weight="400" fill="#5a5f6b" text-anchor="end">言語別の章Markdown</text>
+  <rect x="28" y="126" width="238" height="21" rx="4" fill="#f3f5fa" stroke="#dad5cb" stroke-width="0.8"/>
+  <rect x="28" y="126" width="3.5" height="21" rx="1" fill="#1f7a6d"/>
+  <text x="38" y="139.8" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="8.1" font-weight="700" fill="#15171c" text-anchor="start">resources/</text>
+  <text x="258" y="139.8" font-family="'Noto Sans JP', sans-serif" font-size="7.6" font-weight="400" fill="#5a5f6b" text-anchor="end">SVG・写真・表データ</text>
+  <rect x="28" y="153" width="238" height="21" rx="4" fill="#f3f5fa" stroke="#dad5cb" stroke-width="0.8"/>
+  <rect x="28" y="153" width="3.5" height="21" rx="1" fill="#c0452f"/>
+  <text x="38" y="166.8" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="8.1" font-weight="700" fill="#15171c" text-anchor="start">fonts/*.woff2</text>
+  <text x="258" y="166.8" font-family="'Noto Sans JP', sans-serif" font-size="7.6" font-weight="400" fill="#5a5f6b" text-anchor="end">埋め込み書体ファイル</text>
+  <rect x="28" y="180" width="238" height="21" rx="4" fill="#f3f5fa" stroke="#dad5cb" stroke-width="0.8"/>
+  <rect x="28" y="180" width="3.5" height="21" rx="1" fill="#5a5f6b"/>
+  <text x="38" y="193.8" font-family="'Geist Mono', 'Noto Sans JP', monospace" font-size="8.1" font-weight="700" fill="#15171c" text-anchor="start">cover.md</text>
+  <text x="258" y="193.8" font-family="'Noto Sans JP', sans-serif" font-size="7.6" font-weight="400" fill="#5a5f6b" text-anchor="end">裏表紙・背文字テキスト</text>
+  <line x1="280" y1="57" x2="316.4" y2="57" stroke="#2b4acb" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="320,57 314,53.5 314,60.5" fill="#2b4acb"/>
+  <rect x="324" y="38" width="336" height="38" rx="6" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="324" y="38" width="5" height="38" rx="1.5" fill="#2b4acb"/>
+  <text x="340" y="54" font-family="'Noto Sans JP', sans-serif" font-size="9.8" font-weight="700" fill="#15171c" text-anchor="start">Web版Sandbox</text>
+  <text x="340" y="67" font-family="'Noto Sans JP', sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">ブラウザー上で視覚編集・Folio 3D・検査</text>
+  <line x1="280" y1="103" x2="316.4" y2="103" stroke="#8f6408" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="320,103 314,99.5 314,106.5" fill="#8f6408"/>
+  <rect x="324" y="84" width="336" height="38" rx="6" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="324" y="84" width="5" height="38" rx="1.5" fill="#8f6408"/>
+  <text x="340" y="100" font-family="'Noto Sans JP', sans-serif" font-size="9.8" font-weight="700" fill="#15171c" text-anchor="start">CLI（postext）</text>
+  <text x="340" y="113" font-family="'Noto Sans JP', sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">端末ビルド・CI/CD・--watch監視</text>
+  <line x1="280" y1="149" x2="316.4" y2="149" stroke="#1f7a6d" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="320,149 314,145.5 314,152.5" fill="#1f7a6d"/>
+  <rect x="324" y="130" width="336" height="38" rx="6" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="324" y="130" width="5" height="38" rx="1.5" fill="#1f7a6d"/>
+  <text x="340" y="146" font-family="'Noto Sans JP', sans-serif" font-size="9.8" font-weight="700" fill="#15171c" text-anchor="start">Word・InDesign</text>
+  <text x="340" y="159" font-family="'Noto Sans JP', sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">スタイルを保つ .docx / .idml 相互変換</text>
+  <line x1="280" y1="195" x2="316.4" y2="195" stroke="#c0452f" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="320,195 314,191.5 314,198.5" fill="#c0452f"/>
+  <rect x="324" y="176" width="336" height="38" rx="6" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="324" y="176" width="5" height="38" rx="1.5" fill="#c0452f"/>
+  <text x="340" y="192" font-family="'Noto Sans JP', sans-serif" font-size="9.8" font-weight="700" fill="#15171c" text-anchor="start">AIエージェント</text>
+  <text x="340" y="205" font-family="'Noto Sans JP', sans-serif" font-size="8" font-weight="400" fill="#5a5f6b" text-anchor="start">ライブWebMCPとpostext-port移植スキル</text>
+</svg>

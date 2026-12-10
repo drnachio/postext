@@ -9,6 +9,7 @@
 
 import { createFindSession, type FindOutcome, type FindRequest } from '../../book/find/session.js';
 import type { FindOptions } from '../../book/find/compile.js';
+import { startSandboxWorker } from '../../worker/cdnWorker.js';
 
 /** How long a search may run before its worker is ended. */
 export const FIND_HARD_LIMIT_MS = 1500;
@@ -39,7 +40,7 @@ export interface FindClient {
 
 function defaultSpawn(): FindWorkerLike | null {
   if (typeof Worker === 'undefined') return null;
-  return new Worker(new URL('./find.worker.js', import.meta.url), { type: 'module' }) as unknown as FindWorkerLike;
+  return startSandboxWorker('find', () => new Worker(new URL('./find.worker.js', import.meta.url), { type: 'module' })) as unknown as FindWorkerLike;
 }
 
 interface Job {

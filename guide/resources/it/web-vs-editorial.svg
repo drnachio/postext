@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 240" width="680" height="240" role="img" aria-label="Confronto tra layout di interfaccia web in CSS e impaginazione editoriale in Postext">
+  <rect x="6" y="6" width="312" height="228" rx="8" fill="#f3f5fa" stroke="#dad5cb" stroke-width="1"/>
+  <rect x="20" y="18" width="128" height="20" rx="10.0" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <text x="84.0" y="30.87" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.2" font-weight="700" fill="#5a5f6b" text-anchor="middle">LAYOUT DI INTERFACCIA</text>
+  <text x="158" y="31.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="600" fill="#5a5f6b" text-anchor="start">CSS · Flusso continuo</text>
+  <rect x="28" y="48" width="268" height="152" rx="5" fill="#ffffff" stroke="#b9b4a8" stroke-width="1.1"/>
+  <rect x="28" y="48" width="268" height="18" rx="5" fill="#e9edf5" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="28" y="60" width="268" height="6" fill="#e9edf5"/>
+  <circle cx="40" cy="57" r="2.6" fill="#d68d82"/>
+  <circle cx="50" cy="57" r="2.6" fill="#e3c57c"/>
+  <circle cx="60" cy="57" r="2.6" fill="#85b8a7"/>
+  <rect x="76" y="53" width="140" height="8" rx="4" fill="#ffffff"/>
+  <rect x="286" y="70" width="5" height="124" rx="2.5" fill="#edf0f6"/>
+  <rect x="286" y="74" width="5" height="36" rx="2.5" fill="#a8b2c4"/>
+  <rect x="40" y="74" width="236" height="16" rx="3" fill="#edf1fc"/>
+  <rect x="48" y="79" width="95" height="5" rx="2" fill="#2b4acb"/>
+  <rect x="228" y="78" width="40" height="8" rx="4" fill="#2b4acb"/>
+  <rect x="40" y="98" width="112" height="42" rx="3" fill="#f3f5fa" stroke="#dad5cb" stroke-width="0.8"/>
+  <rect x="48" y="106" width="96.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="48" y="113" width="96.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="48" y="120" width="96.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="48" y="127" width="59.5" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="162" y="98" width="114" height="42" rx="3" fill="#f3f5fa" stroke="#dad5cb" stroke-width="0.8"/>
+  <rect x="170" y="106" width="98.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="170" y="113" width="98.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="170" y="120" width="98.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="170" y="127" width="60.8" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="40" y="150.0" width="236.0" height="2.8" rx="1.4" fill="#d7dce6"/>
+  <rect x="40" y="157.5" width="236.0" height="2.8" rx="1.4" fill="#d7dce6"/>
+  <rect x="40" y="165.0" width="236.0" height="2.8" rx="1.4" fill="#d7dce6"/>
+  <rect x="40" y="172.5" width="236.0" height="2.8" rx="1.4" fill="#d7dce6"/>
+  <rect x="40" y="180.0" width="200.6" height="2.8" rx="1.4" fill="#d7dce6"/>
+  <rect x="29" y="182" width="254" height="17" fill="#ffffff" opacity="0.72"/>
+  <text x="162" y="194" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="400" fill="#5a5f6b" text-anchor="middle" font-style="italic">↓ scorrimento continuo, senza pagine né numeri</text>
+  <text x="28" y="220" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.2" font-weight="500" fill="#5a5f6b" text-anchor="start">Ideale per schermi interattivi, pannelli e app web</text>
+  <line x1="324" y1="120" x2="352.4" y2="120" stroke="#2b4acb" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="356,120 350,116.5 350,123.5" fill="#2b4acb"/>
+  <rect x="362" y="6" width="312" height="228" rx="8" fill="#edf1fc" stroke="#b9c7f2" stroke-width="1.2"/>
+  <rect x="376" y="18" width="140" height="20" rx="10.0" fill="#2b4acb"/>
+  <text x="446.0" y="30.87" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.2" font-weight="700" fill="#ffffff" text-anchor="middle">IMPAGINAZIONE EDITORIALE</text>
+  <text x="526" y="31.5" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d2f8c" text-anchor="start">Postext · Pagine fisse</text>
+  <rect x="380" y="48" width="136" height="152" rx="2" fill="#ffffff" stroke="#b9c7f2" stroke-width="1.1"/>
+  <rect x="516" y="48" width="136" height="152" rx="2" fill="#ffffff" stroke="#b9c7f2" stroke-width="1.1"/>
+  <line x1="516" y1="48" x2="516" y2="200" stroke="#b9b4a8" stroke-width="1.2"/>
+  <line x1="388" y1="72" x2="508" y2="72" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="72" x2="644" y2="72" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="80" x2="508" y2="80" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="80" x2="644" y2="80" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="88" x2="508" y2="88" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="88" x2="644" y2="88" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="96" x2="508" y2="96" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="96" x2="644" y2="96" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="104" x2="508" y2="104" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="104" x2="644" y2="104" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="112" x2="508" y2="112" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="112" x2="644" y2="112" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="120" x2="508" y2="120" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="120" x2="644" y2="120" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="128" x2="508" y2="128" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="128" x2="644" y2="128" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="136" x2="508" y2="136" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="136" x2="644" y2="136" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="144" x2="508" y2="144" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="144" x2="644" y2="144" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="152" x2="508" y2="152" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="152" x2="644" y2="152" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="160" x2="508" y2="160" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="160" x2="644" y2="160" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="168" x2="508" y2="168" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="168" x2="644" y2="168" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="176" x2="508" y2="176" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="176" x2="644" y2="176" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="388" y1="184" x2="508" y2="184" stroke="#eef1fa" stroke-width="0.7"/>
+  <line x1="524" y1="184" x2="644" y2="184" stroke="#eef1fa" stroke-width="0.7"/>
+  <text x="388" y="60" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7" font-weight="700" fill="#2b4acb" text-anchor="start">14</text>
+  <text x="400" y="60" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="6.2" font-weight="400" fill="#5a5f6b" text-anchor="start" letter-spacing="0.8">GUIDA DI POSTEXT</text>
+  <line x1="388" y1="63" x2="508" y2="63" stroke="#dad5cb" stroke-width="0.6"/>
+  <text x="636" y="60" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7" font-weight="700" fill="#2b4acb" text-anchor="end">15</text>
+  <text x="624" y="60" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="6.2" font-weight="400" fill="#5a5f6b" text-anchor="end" letter-spacing="0.8">FONDAMENTI</text>
+  <line x1="524" y1="63" x2="644" y2="63" stroke="#dad5cb" stroke-width="0.6"/>
+  <rect x="388" y="70" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="388" y="78" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="388" y="86" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="388" y="94" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="388" y="102" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="388" y="110" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="388" y="118" width="36.4" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="395" y="134" width="49.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="388" y="142" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="388" y="150" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="388" y="158" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="388" y="166" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="388" y="174" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="388" y="182" width="44.8" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="452" y="70" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="452" y="78" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="452" y="86" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="452" y="94" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="452" y="102" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="452" y="110" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="452" y="118" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="452" y="126" width="30.8" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="452" y="140" width="56" height="46" rx="2" fill="#faf4e4" stroke="#d8a21b" stroke-width="0.9"/>
+  <rect x="452" y="140" width="3" height="46" fill="#d8a21b"/>
+  <rect x="459" y="148.0" width="44.0" height="2.8" rx="1.4" fill="#8f6408"/>
+  <rect x="459" y="155.5" width="44.0" height="2.8" rx="1.4" fill="#8f6408"/>
+  <rect x="459" y="163.0" width="44.0" height="2.8" rx="1.4" fill="#8f6408"/>
+  <rect x="459" y="170.5" width="33.0" height="2.8" rx="1.4" fill="#8f6408"/>
+  <rect x="524" y="70" width="120" height="44" rx="2" fill="#edf1fc" stroke="#2b4acb" stroke-width="0.9"/>
+  <text x="584" y="95" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.8" font-weight="700" fill="#1d2f8c" text-anchor="middle">Figura 1.1 · Flottante</text>
+  <rect x="524" y="122" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="524" y="130" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="524" y="138" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="524" y="146" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="524" y="154" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="524" y="162" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="524" y="170" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="524" y="178" width="40.3" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="595" y="122" width="49.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="588" y="130" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="588" y="138" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="588" y="146" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="588" y="154" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="588" y="162" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="588" y="170" width="56.0" height="2.8" rx="1.4" fill="#7f899b"/>
+  <rect x="588" y="178" width="47.6" height="2.8" rx="1.4" fill="#7f899b"/>
+  <line x1="508" y1="186" x2="524" y2="186" stroke="#d8a21b" stroke-width="1.2" stroke-dasharray="2 2"/>
+  <text x="516" y="220" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.2" font-weight="600" fill="#1d2f8c" text-anchor="middle">Griglia condivisa, colonne alla pari, flottanti e PDF/EPUB</text>
+</svg>

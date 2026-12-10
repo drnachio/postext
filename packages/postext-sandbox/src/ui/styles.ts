@@ -48,10 +48,15 @@ const TARGETS = [
  *    own.
  *  - 1.4.4: pinch zoom stays on, so on a touch screen (or a narrow one)
  *    every field is set at 16px, the size below which iOS zooms in on
- *    focus, and a double tap does not zoom (touch-action: manipulation). */
+ *    focus, and a double tap does not zoom (touch-action: manipulation).
+ *  The large targets outweigh a utility class on the same element (`:is`,
+ *  not `:where`): on the site Tailwind's utilities sit in a layer below
+ *  these rules, but the stylesheet the package ships for other apps
+ *  (dist/styles.css, #1938) leaves them unlayered. */
+const LARGE_OVER_UTILITIES = ':is([data-pt-targets=large])';
 const A11Y_CSS = `
 ${SCOPE} { --pt-control-border: color-mix(in srgb, var(--slate) 78%, var(--background)); --pt-field-w: 8.25rem; --pt-row-hover: color-mix(in srgb, var(--surface) 60%, var(--background)); }
-${LARGE} :where(${TARGETS}) { min-width: 44px; min-height: 44px; }
+${LARGE_OVER_UTILITIES} :where(${TARGETS}) { min-width: 44px; min-height: 44px; }
 ${SCOPE} :where(:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
 ${SCOPE} :is(p, li, dd, blockquote) { line-height: 1.5 !important; }
 ${SCOPE} :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select):not([aria-invalid=true]) { border-color: var(--pt-control-border) !important; }

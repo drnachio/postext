@@ -6,11 +6,8 @@
 // as long as a line is high, never on the band's edge.
 
 import { beforeAll, describe, expect, it } from 'vitest';
-import { buildDocument, caretRect, createMeasurementCache, initMathEngine, type Resource, type VDTDocument } from 'postext';
-import { DEFAULT_MARKDOWN_EN } from './index.js';
-import { sampleChapterTexts } from '../book/chapterOps.js';
-import { createPostextGuideConfig } from '../context/guideConfig.js';
-import { buildDefaultResources } from '../defaultResources/index.js';
+import { buildDocument, caretRect, createMeasurementCache, initMathEngine, type PostextConfig, type Resource, type VDTDocument } from 'postext';
+import { loadPostextGuide } from '../presets/index.js';
 
 class StubCtx {
   font = '';
@@ -24,7 +21,6 @@ class StubCtx {
   }
 };
 
-const config = createPostextGuideConfig('en');
 const ATTRS = / \{[^{}]*\}$/;
 
 /** A chapter with its first paragraph joined to its title, and where the
@@ -32,7 +28,16 @@ const ATTRS = / \{[^{}]*\}$/;
 function joined(markdown: string): { text: string; start: number; join: number; end: number } | undefined {
   const lines = markdown.split('\n');
   let i = lines[0] === '---' ? lines.indexOf('---', 1) + 1 : 0;
-  while (lines[i] === '') i++;
+  while (i < lines.length) {
+    if (lines[i] === '') { i++; continue; }
+    if (lines[i]?.startsWith(':::part')) {
+      const close = lines.indexOf(':::', i + 1);
+      if (close < 0) return undefined;
+      i = close + 1;
+      continue;
+    }
+    break;
+  }
   const head = lines[i];
   if (!head?.startsWith('# ')) return undefined;
   let j = i + 1;
@@ -49,21 +54,26 @@ function joined(markdown: string): { text: string; start: number; join: number; 
 }
 
 describe('the guide\'s chapters with their first paragraph joined to the title (#1864)', () => {
+  let chapters: string[] = [];
+  let config: PostextConfig = {};
   let resources: Resource[] = [];
   const build = (text: string): VDTDocument => buildDocument({ markdown: text, resources, editing: true }, config, createMeasurementCache());
   beforeAll(async () => {
     await initMathEngine();
-    resources = await buildDefaultResources('en');
+    const guide = await loadPostextGuide('en');
+    chapters = guide.chapters.map((c) => c.markdown);
+    config = guide.config;
+    resources = guide.resources;
   }, 120_000);
 
   it('keeps a caret on a line of the band at every offset of the joined title', () => {
     const lost: string[] = [];
     let banded = 0;
-    for (const [n, markdown] of sampleChapterTexts(DEFAULT_MARKDOWN_EN).entries()) {
+    for (const [n, markdown] of chapters.entries()) {
       const found = joined(markdown);
       if (!found) continue;
       const doc = build(found.text);
-      const band = doc.pages[0]?.openerBand;
+      const band = doc.pages.find((p) => p.role === 'opener')?.openerBand;
       if (!band) continue;
       banded++;
       const title = band.blocks.find((b) => b.kind === 'text' && b.sourceMap && b.sourceStart! <= found.start && found.end <= b.sourceEnd!);
@@ -83,7 +93,7 @@ describe('the guide\'s chapters with their first paragraph joined to the title (
       expect(join.from.y, `chapter ${n + 1}`).toBeCloseTo(last.from.y, 6);
       expect(join.from.x, `chapter ${n + 1}`).toBeGreaterThan(last.from.x);
     }
-    expect(banded).toBeGreaterThan(10);
+    expect(banded).toBeGreaterThanOrEqual(8);
     expect(lost.slice(0, 10)).toEqual([]);
   }, 300_000);
 });

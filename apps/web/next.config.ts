@@ -59,6 +59,14 @@ const nextConfig: NextConfig = {
   // a versioned URL never changes. Unversioned ones (JSON-LD) revalidate.
   async headers() {
     return [
+      // Public books, designs and print profiles an app that installs the
+      // Sandbox from npm may load from here (#1938): the guide bundle
+      // (`guideBundleUrl`), the showcase presets (`presetSources`), the
+      // designs (`designUrls`) and ICC profiles (`outputProfileBaseUrl`).
+      {
+        source: "/:dir(bundles|presets|designs|icc)/:path*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
       {
         source: "/cookbook/:slug/:variant/:file",
         has: [{ type: "query", key: "v" }],

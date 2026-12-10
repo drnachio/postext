@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { openBundleZip } from '../../bundle/index.js';
 import { semanticDocx } from '../semantic/index.js';
 import { applyDocxEdits } from './index.js';
 
@@ -39,8 +40,9 @@ async function problems(name: string, markdown: string): Promise<string[]> {
 
 describe('no-edit round trip over real books', () => {
   it('the built-in guide', async () => {
-    const path = join(ROOT, 'packages/postext-sandbox/src/defaultMarkdown/en.ts');
-    const { DEFAULT_MARKDOWN_EN: md } = (await import(/* @vite-ignore */ path)) as { DEFAULT_MARKDOWN_EN: string };
+    const archive = openBundleZip(new Uint8Array(readFileSync(join(ROOT, 'apps/web/public/bundles/postext-guide.postext'))));
+    const manifest = archive.manifest as { chapters: Record<string, { file: string }[]> };
+    const md = manifest.chapters.en!.map((c) => strFromU8(archive.files.get(c.file)!)).join('\n\n');
     expect(await problems('guide', md)).toEqual([]);
   }, 60_000);
 

@@ -6,7 +6,7 @@ export const metadata = {
   description: 'WebMCP-Werkzeuge für KI-Agenten im Browser, die React-Komponente PostextSandbox mit ihren Props und CSS-Tokens sowie das Paketformat der Beispielbücher',
   lang: 'de',
   lastUpdated: '2026-12-10',
-  readingTime: '12 min',
+  readingTime: '15 min',
   order: 49,
   parent: 'sandbox',
   plainSummary: "Diese Seite richtet sich an Entwicklerinnen und Entwickler sowie Teams, die KI-Assistenten an die Sandbox anbinden oder die Oberfläche in eigene Web-Anwendungen integrieren möchten. Ein Assistent im Browser kann über eingebaute WebMCP-Werkzeuge Seiten prüfen, Gestaltungseinstellungen anpassen und Manuskripte direkt bearbeiten. Ebenso lässt sich die Sandbox als einzelne React-Komponente in jede eigene App einbinden und über ein schlankes Set an CSS-Variablen an Ihr Designsystem anpassen. Der letzte Abschnitt beschreibt das Ordner- und Manifestformat für Beispielbücher und exportierte Projektpakete.",
@@ -34,28 +34,136 @@ Da WebMCP noch ein Spezifikationsentwurf ist, stellt Chrome die Schnittstelle al
 Auf der Seite [WebMCP](/de/docs/webmcp) finden Sie konkrete Aufgabenbeispiele und die vollständige Übersicht aller Werkzeugaufrufe.
 
 
+## Die gehostete Sandbox in einem Frame
+
+Um die Sandbox in Ihrer eigenen Website anzubieten, ohne sie zu bauen, zeigen Sie die gehostete Seite in einem `iframe` und hängen `embed=1` an ihre Adresse an. Die Sprache der Oberfläche kommt aus dem Pfad (`/de/sandbox`, `/pt/sandbox`…), und die unter [Speichern](/de/docs/sandbox-books-saving#speichern) beschriebenen Fragment-Schlüssel funktionieren hinter der Abfrage, zum Beispiel `?embed=1#preset=postext-guide&lang=pt-BR`:
+
+```html
+<iframe
+  src="https://postext.dev/de/sandbox?embed=1"
+  title="Postext Sandbox"
+  allow="clipboard-read; clipboard-write"
+  style="width: 100%; height: 100dvh; border: 0"
+></iframe>
+```
+
+- **`embed=1`** (auch `embed` oder `embed=true`) blendet das Cookie-Banner aus, speichert nichts zur Einwilligung und lässt den Besuch aus den Seitenaufruf-Zählungen der Website heraus: Der Hinweis ist Sache der Seite, die den Frame einbettet. Die Markierung gilt für die Sitzung des Frames, ein im Frame gefolgter Link behält sie also; `embed=0` schaltet sie ab.
+- **Ohne `embed=1`** erscheint das Banner im Frame, und seine Schaltflächen funktionieren: Die Auswahl landet in einem partitionierten Cookie, das nur für Ihre Website gilt, oder, wenn der Browser Cookies in Frames blockiert, im lokalen Speicher des Frames.
+- **Speicher.** Bücher, Schriften und Entwürfe, die im Frame gespeichert werden, liegen im Browserspeicher für postext.dev unter Ihrer Website. Browser trennen den Speicher einer eingebetteten Website für jede einbettende Website, er wird also nicht mit dem geteilt, was derselbe Leser auf postext.dev selbst ablegt.
+- **Berechtigungen.** `clipboard-read; clipboard-write` ermöglicht Kopieren und Einfügen im Editor und im Tabelleneditor. Ein `iframe` mit `sandbox`-Attribut braucht mindestens `allow-scripts allow-same-origin allow-downloads allow-popups allow-modals`: Skripte und gleicher Ursprung für die Sandbox und ihren Speicher, Downloads für Exporte, Pop-ups für Links, die einen neuen Tab öffnen, und modale Dialoge für die Rückfragen beim Einfügen im Tabelleneditor.
+
+<CodePenExample name="sandbox-frame" title="Postext · die gehostete Sandbox in einem Frame" description="Die Sandbox von postext.dev mit embed=1 in einem iframe zeigen und ihre Sprache von der Host-Seite aus wechseln." height={640} />
+
+Für eine Sandbox auf Ihrem eigenen Ursprung, mit eigenem Theme und eigenen Props, siehe [Eigenständige Verwendung](#eigenständige-verwendung).
+
+
 ## Eigenständige Verwendung
 
-Die Sandbox ist als React-Paket `postext-sandbox` direkt im Postext-Repository enthalten und wird nicht über npm veröffentlicht. Eine React-Anwendung im selben pnpm-Workspace bindet sie genauso ein wie die Website (`apps/web`), nämlich über `"postext-sandbox": "workspace:*"`. Als Peer-Abhängigkeiten benötigt das Paket React und React DOM (ab Version 18) sowie `postext`:
+Die Sandbox ist auch eine React-Komponente, `PostextSandbox`, auf npm als `postext-sandbox` und auf JSR als `@postext/sandbox` veröffentlicht (seit postext-sandbox 0.1.0). Sie läuft auf Ihrem eigenen Ursprung: Die Bücher, die ein Leser speichert, bleiben im Speicher Ihrer Website, und sie übernimmt Ihre Farben, Ihre Sprache und Ihre Props. Als Peer-Abhängigkeiten braucht sie React und React DOM ab Version 18 sowie `postext`.
+
+### Installation
 
 ```bash
-pnpm add postext-sandbox@workspace:* postext@workspace:*
+npm install postext-sandbox postext react react-dom
+pnpm add postext-sandbox postext react react-dom
+yarn add postext-sandbox postext react react-dom
+bun add postext-sandbox postext react react-dom
 ```
+
+Von JSR importieren Sie `@postext/sandbox` anstelle von `postext-sandbox`:
+
+```bash
+deno add jsr:@postext/sandbox   # Deno
+pnpm add jsr:@postext/sandbox   # pnpm 10.9 oder neuer
+npx jsr add @postext/sandbox    # npm
+bunx jsr add @postext/sandbox   # Bun
+```
+
+JSR veröffentlicht nur Module. Das Stylesheet und die unten beschriebene Leitfaden-Datei kommen deshalb aus dem npm-Paket oder seiner Kopie im CDN (`https://cdn.jsdelivr.net/npm/postext-sandbox/dist/styles.css`).
+
+### Eine erste Sandbox
 
 ```tsx
 import { PostextSandbox } from 'postext-sandbox';
+import 'postext-sandbox/styles.css';
 
-function App() {
+export function Editor() {
   return (
-    <PostextSandbox
-      initialMarkdown="# Hello World"
-      initialConfig={{ layout: { layoutType: 'double' } }}
-      onMarkdownChange={(md) => console.log(md)}
-      onConfigChange={(cfg) => console.log(cfg)}
-    />
+    <div style={{ height: '100dvh' }}>
+      <PostextSandbox locale="pt" />
+    </div>
   );
 }
 ```
+
+Die Sandbox füllt ihren Container aus, geben Sie dem Container also eine Höhe. Im App Router von Next.js gehört sie in eine Client-Komponente (`'use client'`); auf dem Server rendert sie ohne Browser-API und startet ihre Worker erst, wenn sie auf dem Bildschirm ist.
+
+<CodePenExample name="sandbox-react" title="Postext · die Sandbox in einer React-Seite" description="postext-sandbox über esm.sh von npm installieren und die Sandbox auf Portugiesisch zeigen." height={640} />
+
+### Sprache
+
+`locale` legt die Sprache der Oberfläche fest und die Ausgabe des eingebauten Leitfadens, die sich zuerst öffnet. Das Paket enthält die Oberfläche in den zwölf Sprachen dieser Website: `en`, `es`, `ca`, `zh-Hans`, `ja`, `ar`, `pt-BR`, `fr`, `de`, `it`, `el` und `ru`. Eine Locale wird zuerst über ihr vollständiges Tag und dann über ihre Sprache zugeordnet, `pt` öffnet also `pt-BR`, `zh` öffnet `zh-Hans` und `es-MX` öffnet `es`; eine Sprache, die die Sandbox nicht hat, fällt auf Englisch zurück. Jede Übersetzung ist ein eigener Chunk, der geladen wird, wenn er zum ersten Mal gebraucht wird; für diesen Moment bleibt der Container leer (`aria-busy="true"`). Für Arabisch setzen Sie `dir="rtl"` auf das `<html>`-Element der Seite.
+
+`labels` ersetzt die eingebaute Übersetzung. Um einige Texte zu ändern und die übrigen zu behalten, übernehmen Sie die Beschriftungen einer Sprache mit dem Spread-Operator und überschreiben, was Sie brauchen:
+
+```tsx
+import labels from 'postext-sandbox/labels/pt-BR';
+
+<PostextSandbox locale="pt" labels={{ ...labels, presetPostextGuideName: 'Guia do Postext' }} />;
+```
+
+Das Paket exportiert außerdem `loadSandboxLabels(locale)`, ein Promise mit allen Beschriftungen einer Sprache, `sandboxLabelLocale(locale)`, die Sprache, die eine Locale öffnet, und `SANDBOX_LABEL_LOCALES`, die Liste oben.
+
+<CodePenExample name="sandbox-host" title="Postext · eine Host-Seite rund um die Sandbox" description="Eine eigene Sprachauswahl und ein eigener Theme-Schalter des Hosts, ein Startbuch, die Markenfarbe der Website und die Wörter des Buchs, gezählt während der Eingabe." height={680} />
+
+### Stile
+
+Die Sandbox wird mit Klassen von Tailwind CSS gestaltet, die eine Reihe von CSS-Custom-Properties lesen. Es gibt zwei Wege, sie bereitzustellen.
+
+- **Das fertige Stylesheet.** `import 'postext-sandbox/styles.css'` (oder ein `<link>` auf die CDN-Kopie) bringt alles mit, was die Sandbox verwendet: die Klassen, ein Reset, das auf die Elemente der Sandbox beschränkt ist, und die Standardfarben für hell und dunkel. Nichts davon wirkt auf Ihre Seite außerhalb der Sandbox, und die Stile Ihrer Seite für einfache Elemente (`button`, `input`, Schriften von `body`) erreichen die Bedienelemente der Sandbox nicht.
+- **Ihr eigener Tailwind-4-Build.** Wenn Ihre Anwendung bereits Tailwind 4 verwendet, importieren Sie das Theme des Pakets und lassen Tailwind das Paket nach den Klassen durchsuchen, die es verwendet:
+
+```css
+@import "tailwindcss";
+@import "postext-sandbox/theme.css";
+@source "../node_modules/postext-sandbox/dist";
+```
+
+Passen Sie den Pfad bei `@source` daran an, wo `node_modules` von Ihrem Stylesheet aus liegt. Auf diesem Weg teilt die Sandbox Ihr Tailwind-Reset und Ihr Theme, und die Klassen von Tailwind liegen in Kaskadenebenen: Eine eigene Regel für ein einfaches Element außerhalb jeder Ebene (`button { … }`) setzt sich gegen sie durch, halten Sie solche Regeln also in `@layer base`.
+
+In beiden Fällen sind die Farben Custom Properties, die Sie auf `:root` setzen können, damit sie zu Ihrer Website passen; die Werte des Stylesheets haben keine Spezifität, eine einfache `:root`-Regel gewinnt also. Der dunkle Modus folgt einer Klasse `dark` auf `<html>` (oder einem beliebigen Vorfahren der Sandbox), mit eigenen Werten unter `:root.dark`:
+
+```css
+:root {
+  --brand: #0a7d5a;
+  --brand-hover: #086a4c;
+}
+:root.dark {
+  --brand: #5fd3a8;
+  --brand-hover: #82e0bd;
+}
+```
+
+- `--background`, `--foreground`: Seitenhintergrund und Haupttext.
+- `--surface`: erhöhte Bedienflächen; `--surface-2`: Zeilen unter dem Mauszeiger und hervorgehobene Optionen.
+- `--slate`: sekundärer und gedämpfter Text.
+- `--rule`: feine Linien und Trennlinien; `--rule-strong`: kräftigere Trennlinien an Bedienelementen unter dem Mauszeiger.
+- `--brand`: der Akzent aktiver Bedienfeld-Markierungen, von Fokusringen, Schaltern und gewählten Optionen; `--brand-hover`: der Akzent unter dem Mauszeiger; `--brand-soft`: die halbtransparente Füllung hinter gewählten Optionen; `--brand-contrast`: der Knopf eines eingeschalteten Schalters.
+- `--destructive`: destruktive Aktionen und Fehler.
+- `--accent-blue`: Links und sekundäre Akzente.
+- `--font-sans`: die Schrift der Oberfläche; `--font-mono`: die Schrift des Markdown-Editors.
+- `--font-display`, `--brand-blue`, `--brand-gilt`: Schrift und Farben des Logos in der Aktivitätsleiste.
+
+Auf dieser Website ist `--brand` im hellen Modus blau und im dunklen golden. Frühere Versionen lasen `--gilt` und `--gilt-hover`; diese werden nicht mehr verwendet.
+
+### Was die Sandbox lädt
+
+- **Der Leitfaden.** Der eingebaute Leitfaden ist eine einzige `.postext`-Datei mit seinen zwölf Ausgaben. Standardmäßig holt die Sandbox die Kopie ihres eigenen Release von jsDelivr. Um sie selbst auszuliefern, übergeben Sie `guideBundleUrl`: mit Vite `import guideBundleUrl from 'postext-sandbox/guide.postext?url'`; mit webpack oder Next.js kopieren Sie `node_modules/postext-sandbox/assets/postext-guide.postext` in Ihren Public-Ordner und übergeben seinen Pfad. Eine Datei auf einem anderen Ursprung braucht CORS.
+- **Schriften.** Die Schnitte, die ein Buch nennt, kommen von Google Fonts oder, wo Google Fonts sie nicht hat, von Fontsource auf jsDelivr.
+- **Druckprofile.** ICC-Ausgabeprofile kommen von `outputProfileBaseUrl`, standardmäßig von der Kopie von `postext/icc/` im npm-CDN.
+- **Gestaltungen.** Die Galerie Gestaltungen listet die Dateien, die Sie in `designUrls` übergeben, neben denen des Lesers.
+- **Worker.** Layout, PDF, EPUB, Export, Suche und das Lesen von PDFs laufen jeweils in einem Modul-Worker. Vite, webpack 5 und Next.js finden sie im Paket und geben sie mit Ihrem Build aus, ohne Konfiguration. Von esm.sh geladen, startet die Sandbox dieselben Worker aus dem CDN.
+- **Speicher.** Bücher, Entwürfe, Schriften und Einstellungen liegen in IndexedDB und im lokalen Speicher unter Ihrem Ursprung.
 
 ### Props
 
@@ -81,17 +189,22 @@ function App() {
     <tr>
       <td><code>className</code></td>
       <td><code>string</code></td>
-      <td>CSS-Klasse für den Wurzelcontainer der Komponente.</td>
-    </tr>
-    <tr>
-      <td><code>labels</code></td>
-      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
-      <td>Eigene Beschriftungen für die Oberfläche, die über die eingebauten englischen Standardwerte gelegt werden. Übergeben Sie übersetzte Beschriftungen zusammen mit <code>locale</code>, wenn Sie die Sandbox in einer anderen Sprache einbetten.</td>
+      <td>CSS-Klasse für den Wurzelcontainer der Komponente, anstelle des Standards <code>h-full w-full</code>.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
-      <td>Sprache der Oberfläche (Standard <code>'en'</code>). Bestimmt die lokalisierten Standard-Ressourcentypen sowie Beispielressourcen (ein Beispielbuch oder eine Datei mit eigener Sprache behält jedoch die Ressourcentypen seiner Sprache) und liefert die Sprache für die Silbentrennung in Vorschauen, solange keine andere konfiguriert ist.</td>
+      <td>Sprache der Oberfläche (Standard <code>'en'</code>), zugeordnet wie unter <a href="#sprache">Sprache</a> beschrieben. Bestimmt außerdem die Ausgabe des Leitfadens, die sich zuerst öffnet, die lokalisierten Standard-Ressourcentypen sowie Beispielressourcen (ein Beispielbuch oder eine Datei mit eigener Sprache behält jedoch die Ressourcentypen seiner Sprache) und liefert die Sprache für die Silbentrennung in Vorschauen, solange keine andere konfiguriert ist.</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
+      <td>Texte der Oberfläche, die über die englischen Standardwerte gelegt werden. Ist diese Angabe gesetzt, wird die eingebaute Übersetzung für <code>locale</code> nicht geladen: Übernehmen Sie die Beschriftungen einer Sprache (<code>postext-sandbox/labels/&lt;tag&gt;</code>) mit dem Spread-Operator, um nur einige Texte zu überschreiben.</td>
+    </tr>
+    <tr>
+      <td><code>guideBundleUrl</code></td>
+      <td><code>string</code></td>
+      <td>URL der <code>.postext</code>-Datei mit dem eingebauten Leitfaden. Standardmäßig die Kopie dieses Release auf jsDelivr; siehe <a href="#was-die-sandbox-lädt">Was die Sandbox lädt</a>.</td>
     </tr>
     <tr>
       <td><code>presetSources</code></td>
@@ -155,28 +268,6 @@ function App() {
     </tr>
   </tbody>
 </table>
-
-### CSS-Anforderungen
-
-Die Sandbox nutzt Utility-Klassen von Tailwind CSS, die auf semantische CSS-Custom-Properties aufbauen, damit sich die Oberfläche nahtlos in das Design Ihrer Host-Anwendung einfügt. Definieren Sie dazu folgende Tokens in Ihrem CSS:
-
-- `--background`, `--foreground` – Grundfarbe des Seitenhintergrunds und primäre Textfarbe.
-- `--surface` – Hintergrundfarbe erhöhter Bedienflächen; `--surface-2` – Zeilen unter dem Mauszeiger sowie hervorgehobene Optionen (fällt auf `--background` zurück).
-- `--slate` – Farbe für gedämpften und sekundären Text.
-- `--rule` – Farbe für feine Konturen und Trennlinien; `--rule-strong` – kräftigere Linien für Bedienelemente unter dem Mauszeiger (fällt auf `--slate` zurück).
-- `--brand` – primäre Akzentfarbe für aktive Bedienfeld-Markierungen, Fokusringe, Schalter und gewählte Optionen.
-- `--brand-hover` – Akzentfarbe bei Zeigerkontakt.
-- `--brand-soft` – halbtransparente Akzentfüllung hinter gewählten Optionen (fällt auf `--surface` zurück).
-- `--brand-contrast` – Knopffarbe eines eingeschalteten Schalters (fällt auf `--background` zurück).
-- `--destructive` – Signalfarbe für destruktive Aktionen und Fehlermeldungen.
-- `--accent-blue` – Farbe für Links und sekundäre Akzente.
-- `--font-sans` – Schriftfamilie der Benutzeroberfläche.
-- `--font-mono` – Monospace-Schriftfamilie für den Markdown-Editor.
-- `--font-display`, `--brand-blue`, `--brand-gilt` – optionale Auszeichnungsschrift und Farben für das Standard-Logo in der Aktivitätsleiste (fallen auf Georgia, `#2b4acb` und `#d8a21a` zurück).
-
-Auf der Postext-Website steht `--brand` im dunklen Farbschema auf Gold und im hellen auf Blau. Frühere Versionen lasen noch `--gilt` und `--gilt-hover`; diese Variablen werden nicht mehr verwendet.
-
-Da Popover, Menüs und Tooltips über ein Portal direkt in `document.body` eingehängt werden, müssen Sie diese Variablen auf `:root` (oder `body`) definieren – nicht bloß auf einem umschließenden Container um die Sandbox. Zudem muss der Tailwind-Build Ihres Hosts die Quelldateien des Pakets einscannen (etwa per `@source "…/postext-sandbox/src/**/*.tsx"` in Tailwind 4), damit sämtliche verwendeten Utility-Klassen erzeugt werden.
 
 
 ## Paketformat der Beispielbücher

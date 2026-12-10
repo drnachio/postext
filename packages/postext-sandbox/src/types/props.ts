@@ -34,6 +34,12 @@ export interface PostextSandboxProps {
   /** Remote preset sources (base URLs serving `index.json`), tried in order
    *  after the built-in preset. */
   presetSources?: PresetSourceSpec[];
+  /** URL of the single-file `.postext` bundle that holds the built-in
+   *  Postext guide in all twelve languages. Defaults to this release's copy
+   *  on the npm CDN (`PACKAGED_GUIDE_BUNDLE_URL`); pass your own URL to
+   *  serve the file yourself (the package ships it as
+   *  `postext-sandbox/guide.postext`). Another origin must allow CORS. */
+  guideBundleUrl?: string;
   /** Where the print output profiles are fetched from (`<base>/<id>.icc`,
    *  the files of postext's `icc/` folder). Defaults to the npm CDN copy. */
   outputProfileBaseUrl?: string;

@@ -1,0 +1,126 @@
+name: Measure parity
+
+# The same books, laid out by the release executable of each platform, must
+# set the same pages (#1941). The executables are built once, on Linux, as
+# the release builds them, and each runs on its own OS: Linux x64 and arm64,
+# macOS arm64 and Windows x64. Every one checks five public books (Latin,
+# Greek and Cyrillic; Arabic right to left; Japanese, #1943) twice:
+# measuring text from the font files with HarfBuzz (#1942, the default), and
+# with Skia (POSTEXT_MEASURE=skia), whose widths come from the OS font
+# backend (#1937). `postext check --json` reports two digests of each
+# layout: `lines` (every line's text, page and hyphen) and `places` (where
+# each block and line stands, to 0.01 px).
+#
+# HarfBuzz's digests must agree on every platform: a difference fails the
+# run. Skia's are reported only: they differ by platform, which is the
+# reason for the HarfBuzz measurer.
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - .github/workflows/measure-parity.yml
+      - .github/scripts/measure-parity.mjs
+      - packages/postext-cli/src/**
+      - packages/postext-cli/scripts/vdtHash.ts
+      - packages/postext-cli/scripts/build-bin.ts
+      - packages/postext-pdf/src/harfbuzz.ts
+      - packages/postext/src/measure/**
+      - pnpm-lock.yaml
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - .github/workflows/measure-parity.yml
+      - .github/scripts/measure-parity.mjs
+      - packages/postext-cli/src/**
+      - packages/postext-cli/scripts/vdtHash.ts
+      - packages/postext-cli/scripts/build-bin.ts
+      - packages/postext-pdf/src/harfbuzz.ts
+      - packages/postext/src/measure/**
+      - pnpm-lock.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: measure-parity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the executables
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm turbo run build --filter='postext-cli...'
+      - run: pnpm --filter postext-cli build:bin linux-x64 linux-arm64 macos-arm64 windows-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: measure-parity-executables
+          path: packages/postext-cli/bin/postext-*
+          retention-days: 3
+
+  check:
+    name: Check on ${{ matrix.target }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: linux-x64, exe: postext-linux-x64 }
+          - { os: ubuntu-24.04-arm, target: linux-arm64, exe: postext-linux-arm64 }
+          - { os: macos-latest, target: macos-arm64, exe: postext-macos-arm64 }
+          - { os: windows-latest, target: windows-x64, exe: postext-windows-x64.exe }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            apps/web/public/presets/don-quijote
+            apps/web/public/presets/paradise-lost
+            apps/web/public/presets/openstax-fisica
+            apps/web/public/presets/alf-layla
+            apps/web/public/presets/kokoro
+      - uses: actions/download-artifact@v4
+        with:
+          name: measure-parity-executables
+          path: bin
+      - name: Check the books with each measurer
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          EXE: bin/${{ matrix.exe }}
+        run: |
+          chmod +x "$EXE"
+          mkdir -p parity
+          for book in don-quijote paradise-lost openstax-fisica alf-layla kokoro; do
+            for measure in harfbuzz skia; do
+              out="parity/$TARGET.$measure.$book.json"
+              POSTEXT_MEASURE=$measure "$EXE" check "apps/web/public/presets/$book" --json --offline > "$out" || true
+              test -s "$out" || { echo "::error::$TARGET $measure $book: no report"; exit 1; }
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: measure-parity-${{ matrix.target }}
+          path: parity/
+          retention-days: 7
+
+  compare:
+    name: Compare the platforms
+    needs: check
+    if: always() && needs.check.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: measure-parity-*-*
+          path: parity
+          merge-multiple: true
+      - run: node .github/scripts/measure-parity.mjs parity >> "$GITHUB_STEP_SUMMARY"

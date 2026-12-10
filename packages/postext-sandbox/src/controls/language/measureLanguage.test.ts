@@ -5,8 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PostextConfig, VDTDocument } from 'postext';
 import { createBlankBookConfig } from '../../context/defaultConfig.js';
-import { createPostextGuideConfig } from '../../context/guideConfig.js';
-import { BUILTIN_PRESET_LOCALES } from '../../presets/builtin.js';
+import { BUILTIN_PRESET_LOCALES, loadPostextGuide } from '../../presets/builtin.js';
 import { installLanguageCanvas, LanguageContext } from './languageCanvasStub.js';
 import { configShapingLanguage, documentShapingLanguage, measureInLanguage } from './measureLanguage.js';
 
@@ -60,11 +59,11 @@ describe('a new book and the built-in guide (#770)', () => {
     }
   });
 
-  it('every edition of the guide is shaped in its own language, whatever the interface', () => {
+  it('every edition of the guide is shaped in its own language, whatever the interface', async () => {
     const tags: Record<string, string> = { es: 'es', ca: 'ca', en: 'en-US', ar: 'ar', 'zh-Hans': 'zh-Hans', ja: 'ja', 'pt-BR': 'pt-BR', fr: 'fr', de: 'de', it: 'it', el: 'el', ru: 'ru' };
     expect([...BUILTIN_PRESET_LOCALES].sort()).toEqual(Object.keys(tags).sort());
     for (const edition of BUILTIN_PRESET_LOCALES) {
-      const config = createPostextGuideConfig(edition);
+      const { config } = await loadPostextGuide(edition);
       expect(config.bodyText?.shapingLanguage, edition).toBeUndefined();
       for (const interfaceLocale of ['en', 'es', 'ja']) expect(configShapingLanguage(config, interfaceLocale), edition).toBe(tags[edition]);
       expect(documentShapingLanguage(docOf(config)), edition).toBe(tags[edition]);

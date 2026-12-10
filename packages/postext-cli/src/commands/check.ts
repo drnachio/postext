@@ -2,6 +2,8 @@ import { attrPlaceholdersNeverSet, bitmapInfo, composedReflowLog, fenceAttribute
 import { iccProfile } from '../assets';
 import type { CommandContext } from '../context';
 import { pageLabelOf, sourceAt } from '../layout';
+import { measuringWith } from '../fonts/harfbuzzMeasure';
+import { layoutDigests } from '../layoutDigest';
 import { style } from '../log';
 import { openAndLayOut } from '../session';
 
@@ -114,6 +116,9 @@ export default async function check(ctx: CommandContext): Promise<void> {
   }));
   for (const r of reflow) reporter.info(`${style.dim('reflow')} p. ${r.pageLabel} (${r.template}): ${r.lines.join('; ')}`);
   reporter.data.reflow = reflow;
+  // What the pages hold, as digests another build can be compared with
+  // (#1941), and how the text was measured.
+  reporter.data.layout = { measure: measuringWith(), ...layoutDigests(layout.docs) };
   // Decoration drawn when the page fence says so (#1087): a `when` or
   // `unless` on an attribute no page of the book sets is a note (the
   // element is never drawn, or always). Read over the whole book only: a

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 634 170" role="img" aria-label="composición vectorial con recortes, elementos reutilizados y transparencias">
+  <defs>
+    <clipPath id="vcDisc"><circle cx="162" cy="80" r="56" /></clipPath>
+    <path id="star" d="M0,-9 L2.6,-2.8 L9,-2.8 L3.8,1.2 L5.6,7.6 L0,3.8 L-5.6,7.6 L-3.8,1.2 L-9,-2.8 L-2.6,-2.8 Z" fill="#d8a21a" />
+  </defs>
+  <g clip-path="url(#vcDisc)"><rect x="80" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="87" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="94" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="101" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="108" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="115" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="122" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="129" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="136" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="143" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="150" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="157" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="164" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="171" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="178" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="185" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="192" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="199" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="206" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="213" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="220" y="0" width="3.5" height="150" fill="#2b4acb" /><rect x="227" y="0" width="3.5" height="150" fill="#2b4acb" /></g>
+  <circle cx="162" cy="80" r="56" fill="none" stroke="#1d2f8c" stroke-width="1.2" />
+  <g opacity="0.6">
+    <circle cx="320" cy="68" r="30" fill="#c0452f" />
+    <circle cx="342" cy="96" r="30" fill="#2b4acb" />
+    <circle cx="306" cy="104" r="30" fill="#d8a21a" />
+  </g>
+  <use href="#star" xlink:href="#star" x="460" y="40" /><use href="#star" xlink:href="#star" x="496" y="64" /><use href="#star" xlink:href="#star" x="476" y="100" /><use href="#star" xlink:href="#star" x="512" y="118" /><use href="#star" xlink:href="#star" x="450" y="132" />
+  <text x="162" y="158" text-anchor="middle" font-family="Geist, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#7b8da0">recorte</text>
+  <text x="323" y="158" text-anchor="middle" font-family="Geist, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#7b8da0">opacidad</text>
+  <text x="481" y="158" text-anchor="middle" font-family="Geist, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#7b8da0">use</text>
+</svg>

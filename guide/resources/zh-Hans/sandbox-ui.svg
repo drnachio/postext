@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 242" width="680" height="242" role="img" aria-label="Postext Sandbox界面：侧边面板栏、Markdown编辑器、同步预览与检查面板">
+  <rect x="4" y="4" width="672" height="234" rx="8" fill="#0e1014" stroke="#15171c" stroke-width="1"/>
+  <rect x="4" y="4" width="672" height="28" rx="7" fill="#191d26"/>
+  <rect x="4" y="24" width="672" height="8" fill="#191d26"/>
+  <text x="20" y="22" font-family="'Noto Sans SC', sans-serif" font-size="8.8" font-weight="700" fill="#d8a21b" text-anchor="start" letter-spacing="1.4">POSTEXT SANDBOX</text>
+  <rect x="292" y="9" width="55" height="18" rx="4" fill="#c0452f"/>
+  <text x="319.5" y="21" font-family="'Noto Sans SC', sans-serif" font-size="7.6" font-weight="700" fill="#ffffff" text-anchor="middle">Canvas</text>
+  <rect x="352" y="9" width="55" height="18" rx="4" fill="#262b38"/>
+  <text x="379.5" y="21" font-family="'Noto Sans SC', sans-serif" font-size="7.6" font-weight="500" fill="#9aa0ad" text-anchor="middle">PDF</text>
+  <rect x="412" y="9" width="55" height="18" rx="4" fill="#262b38"/>
+  <text x="439.5" y="21" font-family="'Noto Sans SC', sans-serif" font-size="7.6" font-weight="500" fill="#9aa0ad" text-anchor="middle">Folio 3D</text>
+  <rect x="472" y="9" width="55" height="18" rx="4" fill="#262b38"/>
+  <text x="499.5" y="21" font-family="'Noto Sans SC', sans-serif" font-size="7.6" font-weight="500" fill="#9aa0ad" text-anchor="middle">HTML</text>
+  <rect x="532" y="9" width="55" height="18" rx="4" fill="#262b38"/>
+  <text x="559.5" y="21" font-family="'Noto Sans SC', sans-serif" font-size="7.6" font-weight="500" fill="#9aa0ad" text-anchor="middle">EPUB 3</text>
+  <rect x="592" y="9" width="55" height="18" rx="4" fill="#262b38"/>
+  <text x="619.5" y="21" font-family="'Noto Sans SC', sans-serif" font-size="7.6" font-weight="500" fill="#9aa0ad" text-anchor="middle">SCORM</text>
+  <rect x="10" y="38" width="48" height="192" rx="4" fill="#151922" stroke="#293040" stroke-width="0.8"/>
+  <rect x="14" y="48" width="40" height="20" rx="3" fill="#1f2430"/>
+  <text x="34" y="61" font-family="'Noto Sans SC', sans-serif" font-size="6.6" font-weight="600" fill="#9aa0ad" text-anchor="middle">书籍</text>
+  <rect x="14" y="73" width="40" height="20" rx="3" fill="#c0452f"/>
+  <text x="34" y="86" font-family="'Noto Sans SC', sans-serif" font-size="6.6" font-weight="600" fill="#ffffff" text-anchor="middle">正文</text>
+  <rect x="14" y="98" width="40" height="20" rx="3" fill="#1f2430"/>
+  <text x="34" y="111" font-family="'Noto Sans SC', sans-serif" font-size="6.6" font-weight="600" fill="#9aa0ad" text-anchor="middle">设计</text>
+  <rect x="14" y="123" width="40" height="20" rx="3" fill="#1f2430"/>
+  <text x="34" y="136" font-family="'Noto Sans SC', sans-serif" font-size="6.6" font-weight="600" fill="#9aa0ad" text-anchor="middle">资源</text>
+  <rect x="14" y="148" width="40" height="20" rx="3" fill="#1f2430"/>
+  <text x="34" y="161" font-family="'Noto Sans SC', sans-serif" font-size="6.6" font-weight="600" fill="#9aa0ad" text-anchor="middle">检查</text>
+  <rect x="14" y="173" width="40" height="20" rx="3" fill="#1f2430"/>
+  <text x="34" y="186" font-family="'Noto Sans SC', sans-serif" font-size="6.6" font-weight="600" fill="#9aa0ad" text-anchor="middle">导出</text>
+  <rect x="14" y="198" width="40" height="20" rx="3" fill="#1f2430"/>
+  <text x="34" y="211" font-family="'Noto Sans SC', sans-serif" font-size="6.6" font-weight="600" fill="#9aa0ad" text-anchor="middle">章节</text>
+  <rect x="64" y="38" width="222" height="192" rx="4" fill="#12151d" stroke="#293040" stroke-width="0.8"/>
+  <text x="74" y="54" font-family="'Geist Mono', 'Noto Sans SC', monospace" font-size="8" font-weight="600" fill="#d8a21b" text-anchor="start">10-sandbox.md</text>
+  <line x1="72" y1="60" x2="278" y2="60" stroke="#252b38" stroke-width="0.8"/>
+  <text x="74" y="75" font-family="'Geist Mono', 'Noto Sans SC', monospace" font-size="8.2" font-weight="400" fill="#93b4ff" text-anchor="start"># Sandbox {lead="..."}</text>
+  <text x="74" y="101" font-family="'Geist Mono', 'Noto Sans SC', monospace" font-size="8.2" font-weight="400" fill="#e5e9f2" text-anchor="start">The editor sits beside the</text>
+  <text x="74" y="114" font-family="'Geist Mono', 'Noto Sans SC', monospace" font-size="8.2" font-weight="400" fill="#e5e9f2" text-anchor="start">live page: every keystroke</text>
+  <text x="74" y="127" font-family="'Geist Mono', 'Noto Sans SC', monospace" font-size="8.2" font-weight="400" fill="#e5e9f2" text-anchor="start">reflows the chapter in</text>
+  <text x="74" y="140" font-family="'Geist Mono', 'Noto Sans SC', monospace" font-size="8.2" font-weight="400" fill="#e5e9f2" text-anchor="start">milliseconds, zero reload.</text>
+  <text x="74" y="166" font-family="'Geist Mono', 'Noto Sans SC', monospace" font-size="8.2" font-weight="400" fill="#e8c05a" text-anchor="start">:::callout{type="try"}</text>
+  <text x="74" y="179" font-family="'Geist Mono', 'Noto Sans SC', monospace" font-size="8.2" font-weight="400" fill="#f5e8c2" text-anchor="start">Change the body font size</text>
+  <text x="74" y="192" font-family="'Geist Mono', 'Noto Sans SC', monospace" font-size="8.2" font-weight="400" fill="#f5e8c2" text-anchor="start">in Design &gt; Typography.</text>
+  <text x="74" y="205" font-family="'Geist Mono', 'Noto Sans SC', monospace" font-size="8.2" font-weight="400" fill="#e8c05a" text-anchor="start">:::</text>
+  <rect x="256" y="206" width="62" height="16" rx="8.0" fill="#c0452f"/>
+  <text x="287.0" y="216.52" font-family="'Noto Sans SC', sans-serif" font-size="7.2" font-weight="700" fill="#ffffff" text-anchor="middle">⇄ 实时联动</text>
+  <rect x="292" y="38" width="248" height="192" rx="4" fill="#222733" stroke="#32394a" stroke-width="0.8"/>
+  <rect x="310" y="52" width="104" height="148" rx="2" fill="#ffffff"/>
+  <rect x="416" y="52" width="104" height="148" rx="2" fill="#ffffff"/>
+  <rect x="310" y="52" width="104" height="34" rx="1" fill="#c0452f"/>
+  <text x="318" y="72" font-family="'Noto Serif SC', serif" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="start">Sandbox环境</text>
+  <rect x="318" y="96" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="318" y="103" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="318" y="110" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="318" y="117" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="318" y="124" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="318" y="131" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="318" y="138" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="318" y="145" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="318" y="152" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="318" y="159" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="318" y="166" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="318" y="173" width="30.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="364" y="96" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="364" y="103" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="364" y="110" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="364" y="117" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="364" y="124" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="364" y="131" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="364" y="138" width="33.6" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="364" y="150" width="42" height="34" rx="2" fill="#faf4e4" stroke="#c0452f" stroke-width="0.8"/>
+  <rect x="424" y="64" width="88" height="42" rx="2" fill="#edf1fc" stroke="#2b4acb" stroke-width="0.8"/>
+  <rect x="424" y="116" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="424" y="123" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="424" y="130" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="424" y="137" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="424" y="144" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="424" y="151" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="424" y="158" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="424" y="165" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="424" y="172" width="40.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="424" y="179" width="28.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="470" y="116" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="470" y="123" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="470" y="130" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="470" y="137" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="470" y="144" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="470" y="151" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="470" y="158" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="470" y="165" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="470" y="172" width="42.0" height="2.2" rx="1.4" fill="#7f899b"/>
+  <rect x="470" y="179" width="35.7" height="2.2" rx="1.4" fill="#7f899b"/>
+  <text x="416" y="218" font-family="'Noto Sans SC', sans-serif" font-size="7.8" font-weight="400" fill="#9aa0ad" text-anchor="middle">点击书页任意一行 → 精准跳回对应源码</text>
+  <rect x="546" y="38" width="124" height="192" rx="4" fill="#151922" stroke="#293040" stroke-width="0.8"/>
+  <text x="556" y="54" font-family="'Noto Sans SC', sans-serif" font-size="7.4" font-weight="700" fill="#9fd3c9" text-anchor="start" letter-spacing="0.6">检查面板（0条告警）</text>
+  <line x1="554" y1="60" x2="662" y2="60" stroke="#252b38" stroke-width="0.8"/>
+  <rect x="554" y="68" width="108" height="18" rx="3" fill="#1e2432"/>
+  <text x="562" y="80" font-family="'Noto Sans SC', sans-serif" font-size="7.8" font-weight="600" fill="#9fd3c9" text-anchor="start">✓ 字体完备</text>
+  <rect x="554" y="92" width="108" height="18" rx="3" fill="#1e2432"/>
+  <text x="562" y="104" font-family="'Noto Sans SC', sans-serif" font-size="7.8" font-weight="600" fill="#9fd3c9" text-anchor="start">✓ 对比度AA</text>
+  <rect x="554" y="116" width="108" height="18" rx="3" fill="#1e2432"/>
+  <text x="562" y="128" font-family="'Noto Sans SC', sans-serif" font-size="7.8" font-weight="600" fill="#9fd3c9" text-anchor="start">✓ 0孤行寡行</text>
+  <rect x="554" y="140" width="108" height="18" rx="3" fill="#1e2432"/>
+  <text x="562" y="152" font-family="'Noto Sans SC', sans-serif" font-size="7.8" font-weight="600" fill="#9fd3c9" text-anchor="start">✓ 0框架溢出</text>
+  <rect x="554" y="164" width="108" height="18" rx="3" fill="#1e2432"/>
+  <text x="562" y="176" font-family="'Noto Sans SC', sans-serif" font-size="7.8" font-weight="600" fill="#9fd3c9" text-anchor="start">✓ PDF/UA就绪</text>
+  <rect x="554" y="188" width="108" height="18" rx="3" fill="#1e2432"/>
+  <text x="562" y="200" font-family="'Noto Sans SC', sans-serif" font-size="7.8" font-weight="600" fill="#d8a21b" text-anchor="start">✓ 印前预检通过</text>
+</svg>

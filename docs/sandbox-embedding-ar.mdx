@@ -6,7 +6,7 @@ export const metadata = {
   description: 'أدوات WebMCP لتشغيل وكلاء الذكاء الاصطناعي داخل Sandbox، وتضمين المكوّن PostextSandbox في تطبيقات React بخصائصه ومتطلبات CSS الخاصة به، وبنية حزم الإعدادات المسبقة',
   lang: 'ar',
   lastUpdated: '2026-12-10',
-  readingTime: '12 دقيقة',
+  readingTime: '15 دقيقة',
   order: 49,
   parent: 'sandbox',
   plainSummary: "صُمّمت هذه الصفحة للمطوّرين وبناة التطبيقات ومستخدمي وكلاء الذكاء الاصطناعي. تشرح كيف يتفاعل المساعد العامل داخل المتصفح مع كتابك في Sandbox قراءةً وتعديلًا عبر مجموعة أدوات مدمجة. كما توضح خطوات تضمين Sandbox داخل موقعك بوصفه مكوّن React مستقلًا، مع استعراض خصائصه ومتطلبات أنماط CSS اللازمة له. ويستعرض القسم الأخير بنية ملفات حزمة الإعداد المسبق التي يستطيع Sandbox فتحها وتشغيلها.",
@@ -34,28 +34,136 @@ export const metadata = {
 وللاطلاع على أمثلة عملية لما يمكنك طلبه من الوكيل وكيفية استدعاء كل أداة، راجع صفحة [WebMCP](/ar/docs/webmcp).
 
 
+## Sandbox المستضاف داخل إطار
+
+لتقديم Sandbox داخل موقعك من دون بنائه، اعرض الصفحة المستضافة في `iframe` وأضف `embed=1` إلى عنوانها. تأتي لغة الواجهة من المسار (`/ar/sandbox`، `/pt/sandbox`…)، وتعمل مفاتيح المقطع الموصوفة في [حفظ العمل](/ar/docs/sandbox-books-saving#حفظ-العمل) بعد الاستعلام، مثل `?embed=1#preset=postext-guide&lang=pt-BR`:
+
+```html
+<iframe
+  src="https://postext.dev/ar/sandbox?embed=1"
+  title="Postext Sandbox"
+  allow="clipboard-read; clipboard-write"
+  style="width: 100%; height: 100dvh; border: 0"
+></iframe>
+```
+
+- **`embed=1`** (أو `embed` أو `embed=true`) يخفي شريط ملفات تعريف الارتباط، ولا يحفظ شيئًا عن الموافقة، ويُخرج الزيارة من إحصاءات مشاهدات صفحات الموقع: فالإشعار من شأن الصفحة التي تستضيف الإطار. تدوم العلامة طوال جلسة الإطار، فيحتفظ بها رابط يُتَّبع داخل الإطار؛ و`embed=0` يوقفها.
+- **من دون `embed=1`** يظهر الشريط في الإطار وتعمل أزراره: يُحفظ الاختيار في ملف تعريف ارتباط مقسَّم خاص بموقعك وحده، أو في التخزين المحلي للإطار حين يحظر المتصفح ملفات تعريف الارتباط داخل الإطارات.
+- **التخزين.** الكتب والخطوط والمسودات المحفوظة في الإطار تقيم في تخزين المتصفح الخاص بـ postext.dev تحت موقعك. تفصل المتصفحات تخزين الموقع المؤطَّر لكل موقع يضمّنه، فلا يُشارَك مع ما يحفظه القارئ نفسه في postext.dev مباشرة.
+- **الأذونات.** `clipboard-read; clipboard-write` يتيح النسخ واللصق في المحرر ومحرر الجداول. ويحتاج `iframe` ذو السمة `sandbox` على الأقل إلى `allow-scripts allow-same-origin allow-downloads allow-popups allow-modals`: السكربتات والأصل نفسه لـ Sandbox وتخزينه، والتنزيلات للتصدير، والنوافذ المنبثقة للروابط التي تفتح علامة تبويب جديدة، والنوافذ الحوارية لأسئلة اللصق في محرر الجداول.
+
+<CodePenExample name="sandbox-frame" title="Postext · Sandbox المستضاف داخل إطار" description="اعرض Sandbox من postext.dev في iframe مع embed=1 وبدّل لغته من الصفحة المضيفة." height={640} />
+
+لتشغيل Sandbox على أصلك الخاص، بسمتك وخصائصك، راجع [الاستخدام المستقل](#الاستخدام-المستقل).
+
+
 ## الاستخدام المستقل
 
-يتوافر Sandbox في حزمة React باسم `postext-sandbox` داخل مستودع postext (ليست منشورة على npm). يمكن لأي تطبيق React في مساحة عمل pnpm نفسها الاعتماد عليها كما يفعل الموقع الرسمي (`apps/web`) عبر الإدخال `"postext-sandbox": "workspace:*"`، وتحتاج إلى الاعتماديات النظيرة React وReact DOM (الإصدار 18 فأحدث) وحزمة `postext`:
+Sandbox هو أيضًا مكوّن React باسم `PostextSandbox`، منشور على npm باسم `postext-sandbox` وعلى JSR باسم `@postext/sandbox` (منذ postext-sandbox 0.1.0). يعمل على أصلك الخاص: تبقى الكتب التي يحفظها القارئ في تخزين موقعك، ويأخذ ألوانك ولغتك وخصائصك. اعتمادياته النظيرة هي React وReact DOM بالإصدار 18 فأحدث، و`postext`.
+
+### التثبيت
 
 ```bash
-pnpm add postext-sandbox@workspace:* postext@workspace:*
+npm install postext-sandbox postext react react-dom
+pnpm add postext-sandbox postext react react-dom
+yarn add postext-sandbox postext react react-dom
+bun add postext-sandbox postext react react-dom
 ```
+
+من JSR، استورد `@postext/sandbox` بدلًا من `postext-sandbox`:
+
+```bash
+deno add jsr:@postext/sandbox   # Deno
+pnpm add jsr:@postext/sandbox   # pnpm 10.9 فأحدث
+npx jsr add @postext/sandbox    # npm
+bunx jsr add @postext/sandbox   # Bun
+```
+
+لا ينشر JSR إلا الوحدات البرمجية، لذا تأتي ورقة الأنماط وملف الدليل الموصوف أدناه من حزمة npm أو من نسختها على CDN (`https://cdn.jsdelivr.net/npm/postext-sandbox/dist/styles.css`).
+
+### أول Sandbox
 
 ```tsx
 import { PostextSandbox } from 'postext-sandbox';
+import 'postext-sandbox/styles.css';
 
-function App() {
+export function Editor() {
   return (
-    <PostextSandbox
-      initialMarkdown="# Hello World"
-      initialConfig={{ layout: { layoutType: 'double' } }}
-      onMarkdownChange={(md) => console.log(md)}
-      onConfigChange={(cfg) => console.log(cfg)}
-    />
+    <div style={{ height: '100dvh' }}>
+      <PostextSandbox locale="pt" />
+    </div>
   );
 }
 ```
+
+يملأ Sandbox حاويته، فأعطِ الحاوية ارتفاعًا. وفي App Router من Next.js، ضعه في مكوّن عميل (`'use client'`)؛ فهو يُعرض على الخادم دون أي واجهة برمجية خاصة بالمتصفح، ولا يشغّل عمّاله (workers) إلا بعد ظهوره على الشاشة.
+
+<CodePenExample name="sandbox-react" title="Postext · Sandbox في صفحة React" description="ثبّت postext-sandbox من npm عبر esm.sh واعرض Sandbox باللغة البرتغالية." height={640} />
+
+### اللغة
+
+تحدّد `locale` لغة الواجهة وطبعة الدليل المدمج التي تُفتح أولًا. تحمل الحزمة الواجهة بلغات هذا الموقع الاثنتي عشرة: `en` و`es` و`ca` و`zh-Hans` و`ja` و`ar` و`pt-BR` و`fr` و`de` و`it` و`el` و`ru`. تُطابَق القيمة بوسمها الكامل أولًا ثم بلغتها، فتؤدي `pt` إلى `pt-BR`، و`zh` إلى `zh-Hans`، و`es-MX` إلى `es`؛ وأي لغة لا يملكها Sandbox تعود إلى الإنجليزية. كل ترجمة جزء (chunk) مستقل يُحمَّل عند الحاجة إليه أول مرة، وتبقى الحاوية فارغة (`aria-busy="true"`) في تلك اللحظة. وللعربية، اضبط `dir="rtl"` على عنصر `<html>` في الصفحة.
+
+تحلّ `labels` محلّ الترجمة المدمجة. لتغيير بضعة نصوص مع إبقاء الباقي، انشر تسميات لغة ما بعامل النشر ثم استبدل ما تحتاج إليه:
+
+```tsx
+import labels from 'postext-sandbox/labels/pt-BR';
+
+<PostextSandbox locale="pt" labels={{ ...labels, presetPostextGuideName: 'Guia do Postext' }} />;
+```
+
+وتصدّر الحزمة أيضًا `loadSandboxLabels(locale)`، وهي وعد (Promise) بتسميات لغة كاملة، و`sandboxLabelLocale(locale)`، أي اللغة التي تفتحها قيمة ما، و`SANDBOX_LABEL_LOCALES`، أي القائمة السابقة.
+
+<CodePenExample name="sandbox-host" title="Postext · صفحة مضيفة حول Sandbox" description="منتقي لغة ومبدّل مظهر خاصّان بالمضيف، وكتاب يُفتح في البداية، ولون العلامة التجارية للموقع، وعدد كلمات الكتاب يُحسب أثناء الكتابة." height={680} />
+
+### الأنماط
+
+يُنسَّق Sandbox بأصناف Tailwind CSS تقرأ مجموعة من خصائص CSS المخصّصة. وهناك طريقتان لتوفيرها.
+
+- **ورقة الأنماط الجاهزة.** `import 'postext-sandbox/styles.css'` (أو `<link>` إلى نسخة CDN) يجلب كل ما يستعمله Sandbox: الأصناف، وإعادة ضبط (reset) مقصورة على عناصر Sandbox نفسه، والألوان الافتراضية في الوضعين الفاتح والداكن. لا يصل شيء منها إلى صفحتك خارج Sandbox، ولا تصل أنماط صفحتك للعناصر المجرّدة (`button` و`input` وخطوط `body`) إلى عناصر التحكم في Sandbox.
+- **بناء Tailwind 4 خاص بك.** إن كان تطبيقك يستخدم Tailwind 4 أصلًا، فاستورد سمة الحزمة ودع Tailwind يمسح الحزمة بحثًا عن الأصناف التي تستعملها:
+
+```css
+@import "tailwindcss";
+@import "postext-sandbox/theme.css";
+@source "../node_modules/postext-sandbox/dist";
+```
+
+عدّل مسار `@source` بحسب موقع `node_modules` من ورقة أنماطك. في هذا الطريق يشارك Sandbox إعادة ضبط Tailwind وسمتك، وتقع أصناف Tailwind في طبقات التتالي (cascade layers): فأي قاعدة لك لعنصر مجرّد خارج كل طبقة (`button { … }`) تتقدّم عليها، لذا ضع مثل هذه القواعد في `@layer base`.
+
+وفي الحالتين، الألوان خصائص مخصّصة يمكنك ضبطها على `:root` لتوافق موقعك؛ وقيم ورقة الأنماط نفسها بلا أولوية (specificity)، فتتقدّم عليها قاعدة `:root` عادية. يتبع الوضع الداكن الصنف `dark` على `<html>` (أو على أي سلف لـSandbox)، بقيم خاصة به تحت `:root.dark`:
+
+```css
+:root {
+  --brand: #0a7d5a;
+  --brand-hover: #086a4c;
+}
+:root.dark {
+  --brand: #5fd3a8;
+  --brand-hover: #82e0bd;
+}
+```
+
+- `--background` و`--foreground` — خلفية الصفحة والنص الرئيسي.
+- `--surface` — اللوحات المرتفعة؛ و`--surface-2` — الصفوف تحت المؤشر والخيارات المبرزة.
+- `--slate` — النص الثانوي والخافت.
+- `--rule` — الخطوط الرفيعة والفواصل؛ و`--rule-strong` — فواصل أوضح لعناصر التحكم تحت المؤشر.
+- `--brand` — لون التمييز لمؤشر اللوحة النشطة وحلقات التركيز والمفاتيح والخيارات المحددة؛ و`--brand-hover` — لون التمييز عند مرور المؤشر؛ و`--brand-soft` — التعبئة الشفافة خلف الخيارات المحددة؛ و`--brand-contrast` — مقبض المفتاح المفعّل.
+- `--destructive` — الإجراءات الخطرة والأخطاء.
+- `--accent-blue` — الروابط والتمييز الإضافي.
+- `--font-sans` — خط الواجهة؛ و`--font-mono` — خط محرّر Markdown.
+- `--font-display` و`--brand-blue` و`--brand-gilt` — خط الشعار وألوانه في شريط النشاط.
+
+في هذا الموقع يكون `--brand` أزرق في الوضع الفاتح وذهبيًا في الوضع الداكن. وكانت الإصدارات السابقة تقرأ `--gilt` و`--gilt-hover`، ولم يعودا مستعملين.
+
+### ما يحمّله Sandbox
+
+- **الدليل.** الدليل المدمج ملف `.postext` واحد يضم طبعاته الاثنتي عشرة. يجلب Sandbox افتراضيًا نسخة إصداره نفسه من jsDelivr. ولتقديمه بنفسك، مرّر `guideBundleUrl`: مع Vite، `import guideBundleUrl from 'postext-sandbox/guide.postext?url'`؛ ومع webpack أو Next.js، انسخ `node_modules/postext-sandbox/assets/postext-guide.postext` إلى مجلدك العام ومرّر مساره. ويحتاج الملف الموجود على أصل آخر إلى CORS.
+- **الخطوط.** تأتي الخطوط التي يسمّيها الكتاب من Google Fonts، أو من Fontsource على jsDelivr حين لا تتوفر في Google Fonts.
+- **ملفات تعريف الطباعة.** تأتي ملفات تعريف الإخراج ICC من `outputProfileBaseUrl`، وافتراضيًا من نسخة `postext/icc/` على شبكة npm (CDN).
+- **التصاميم.** يعرض معرض التصاميم الملفات التي تمرّرها في `designUrls`، إلى جانب تصاميم القارئ نفسه.
+- **العمّال.** يعمل كلٌّ من التنضيد وPDF وEPUB والتصدير والبحث وقراءة PDF في عامل وحدة (module worker) خاص به. تعثر عليها Vite وwebpack 5 وNext.js داخل الحزمة وتُخرجها مع بنائك دون أي إعداد. وعند التحميل من esm.sh، يشغّل Sandbox العمّال أنفسهم من CDN.
+- **التخزين.** تُحفظ الكتب والمسودات والخطوط والإعدادات في IndexedDB والتخزين المحلي تحت أصلك.
 
 ### الخصائص (Props)
 
@@ -81,17 +189,22 @@ function App() {
     <tr>
       <td><code>className</code></td>
       <td><code>string</code></td>
-      <td>صنف CSS يُطبَّق على الحاوية الجذرية</td>
-    </tr>
-    <tr>
-      <td><code>labels</code></td>
-      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
-      <td>تسميات مخصّصة للواجهة تُدمج فوق النصوص الإنجليزية الافتراضية؛ مرّرها إلى جانب <code>locale</code> عند تضمين Sandbox بلغة أخرى</td>
+      <td>صنف CSS يُطبَّق على الحاوية الجذرية بدلًا من القيمة الافتراضية <code>h-full w-full</code></td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
-      <td>لغة الواجهة (الافتراضية <code>'en'</code>). تحدّد أنواع الموارد الافتراضية المترجمة وموارد الأمثلة — مع احتفاظ كل إعداد مسبق أو ملف أحادي اللغة بأنواع الموارد بلغته — وتضبط لغة تقسيم الكلمات في المعاينات حين لا يُحدَّد المستند لغةً صريحة</td>
+      <td>لغة الواجهة (الافتراضية <code>'en'</code>)، وتُطابَق كما في <a href="#اللغة">اللغة</a>. تحدّد أيضًا طبعة الدليل التي تُفتح أولًا، وأنواع الموارد الافتراضية المترجمة وموارد الأمثلة — مع احتفاظ كل إعداد مسبق أو ملف أحادي اللغة بأنواع الموارد بلغته — وتضبط لغة تقسيم الكلمات في المعاينات حين لا يُحدَّد المستند لغةً صريحة</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
+      <td>نصوص الواجهة، تُدمج فوق النصوص الإنجليزية الافتراضية. عند تمريرها لا تُحمَّل الترجمة المدمجة الخاصة بـ<code>locale</code>: انشر تسميات لغة ما (<code>postext-sandbox/labels/&lt;tag&gt;</code>) لتستبدل بعض النصوص فقط</td>
+    </tr>
+    <tr>
+      <td><code>guideBundleUrl</code></td>
+      <td><code>string</code></td>
+      <td>عنوان URL لملف <code>.postext</code> الذي يضم الدليل المدمج. القيمة الافتراضية نسخة هذا الإصدار على jsDelivr؛ انظر <a href="#ما-يحمّله-sandbox">ما يحمّله Sandbox</a></td>
     </tr>
     <tr>
       <td><code>presetSources</code></td>
@@ -155,28 +268,6 @@ function App() {
     </tr>
   </tbody>
 </table>
-
-### متطلبات CSS
-
-تعتمد حزمة `postext-sandbox` على أصناف أدوات Tailwind CSS المربوطة بخصائص CSS مخصّصة؛ لذا ينبغي أن يعرّف تطبيقك المضيف المتغيّرات الآتية:
-
-- `--background` و`--foreground` — لونا الخلفية والنص الأساسيان.
-- `--surface` — لون السطوح المرتفعة؛ و`--surface-2` — للصفوف تحت المؤشر والخيارات المبرزة (يرجع إلى `--background` عند غيابه).
-- `--slate` — لون النص الثانوي الخافت.
-- `--rule` — لون الحدود والفواصل؛ و`--rule-strong` — حدّ أوضح لعناصر التحكم عند مرور المؤشر (يرجع إلى `--slate` عند غيابه).
-- `--brand` — لون التمييز الأساسي لمؤشر اللوحة النشطة وحلقات التركيز والمفاتيح والخيارات المحددة.
-- `--brand-hover` — لون التمييز عند مرور المؤشر.
-- `--brand-soft` — تعبئة شفافة بلون التمييز خلف الخيارات المحددة (يرجع إلى `--surface` عند غيابه).
-- `--brand-contrast` — لون مقبض المفتاح المفعّل (يرجع إلى `--background` عند غيابه).
-- `--destructive` — لون الإجراءات الخطرة ورسائل الأخطاء.
-- `--accent-blue` — لون الروابط والتمييز الإضافي.
-- `--font-sans` — عائلة خط الواجهة.
-- `--font-mono` — عائلة الخط أحادي العرض لمحرّر الشيفرة.
-- `--font-display` و`--brand-blue` و`--brand-gilt` — متغيّرات اختيارية لخط علامة الشعار الافتراضية وألوانها في شريط النشاط (ترجع افتراضيًا إلى Georgia و`#2b4acb` و`#d8a21a`).
-
-يضبط الموقع الرسمي `--brand` على اللون الذهبي في الوضع الداكن والأزرق في الوضع الفاتح؛ ولم يعد Sandbox يقرأ المتغيّرين القديمين `--gilt` و`--gilt-hover`.
-
-نظرًا لأن النوافذ المنبثقة والقوائم والتلميحات تُرسم عبر بوابة (portal) داخل `document.body`، احرص على تعريف هذه المتغيّرات على `:root` (أو `body`) لا على العنصر الحاوي لـSandbox وحده. كما يجب أن يشمل مسح Tailwind في التطبيق المضيف ملفات مصدر الحزمة (`@source "…/postext-sandbox/src/**/*.tsx"` في Tailwind 4) حتى تُولَّد جميع أصناف الأدوات التي تستعملها.
 
 
 ## صيغة حزمة الإعداد المسبق

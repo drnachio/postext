@@ -621,7 +621,7 @@
     "metaTitle": "Política de galetes — Postext",
     "metaDescription": "Detall de les galetes que fa servir postext.dev.",
     "title": "Política de galetes",
-    "lastUpdated": "Última actualització: abril de 2026",
+    "lastUpdated": "Última actualització: desembre de 2026",
     "whatAreCookiesTitle": "Què és una galeta",
     "whatAreCookiesText": "Una galeta és un petit fitxer de text que un lloc web desa al teu navegador per recordar preferències bàsiques d'una visita a una altra.",
     "cookiesWeUseTitle": "Quines galetes fem servir",
@@ -642,6 +642,8 @@
     "categoryMarketingDesc": "S'utilitzen per mostrar anuncis rellevants. Actualment no estan actives.",
     "manageCookiesTitle": "Com gestionar o esborrar galetes",
     "manageCookiesText": "Pots canviar la teva tria en qualsevol moment des del bàner de galetes o esborrar les galetes directament des dels ajustos del navegador.",
+    "embeddedTitle": "Postext dins d'un altre lloc web",
+    "embeddedText": "Quan un altre lloc web mostra el Sandbox en un marc, la teva elecció a l'avís es desa només per a aquell lloc: en una galeta particionada o, si el navegador bloqueja les galetes en marcs, en el seu emmagatzematge local. Un lloc que afegeix embed=1 a l'adreça no mostra l'avís: no es desa res sobre la teva elecció i la visita no es compta.",
     "moreInfoTitle": "Més informació",
     "moreInfoText": "Si vols saber més sobre com protegim les teves dades, consulta la nostra <privacyLink>Política de privadesa</privacyLink>."
   },

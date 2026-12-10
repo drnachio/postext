@@ -7,16 +7,15 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { getCookie, setCookie } from "@/lib/cookies";
+import {
+  clearConsent,
+  parseConsent,
+  readConsentRaw,
+  writeConsent,
+  type ConsentState,
+} from "./consentStore";
 
-const CONSENT_COOKIE = "postext_consent";
-const CONSENT_EXPIRY_DAYS = 365;
-
-export interface ConsentState {
-  necessary: true;
-  analytics: boolean;
-  marketing: boolean;
-}
+export type { ConsentState };
 
 interface CookieConsentContextValue {
   consent: ConsentState | null;
@@ -43,18 +42,10 @@ let cachedRaw: string | null | undefined = undefined;
 let cachedResult: ConsentState | null = null;
 
 function getSnapshot(): ConsentState | null {
-  const raw = getCookie(CONSENT_COOKIE);
+  const raw = readConsentRaw();
   if (raw !== cachedRaw) {
     cachedRaw = raw;
-    if (raw) {
-      try {
-        cachedResult = JSON.parse(raw) as ConsentState;
-      } catch {
-        cachedResult = null;
-      }
-    } else {
-      cachedResult = null;
-    }
+    cachedResult = parseConsent(raw);
   }
   return cachedResult;
 }
@@ -84,18 +75,14 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
   const hasLoaded = useSyncExternalStore(subscribeMounted, getMounted, getServerMounted);
 
   const updateConsent = useCallback((newConsent: ConsentState) => {
-    const value = JSON.stringify({
-      ...newConsent,
-      timestamp: new Date().toISOString(),
-    });
-    setCookie(CONSENT_COOKIE, value, CONSENT_EXPIRY_DAYS);
+    writeConsent(newConsent);
     // Invalidate cache and notify subscribers
     cachedRaw = undefined;
     emitChange();
   }, []);
 
   const resetConsent = useCallback(() => {
-    setCookie(CONSENT_COOKIE, "", 0);
+    clearConsent();
     cachedRaw = undefined;
     emitChange();
   }, []);

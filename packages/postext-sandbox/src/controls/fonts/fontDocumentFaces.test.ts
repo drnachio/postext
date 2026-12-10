@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { FontFaceLike, PostextConfig } from 'postext';
 import { fontsourceCssUrl } from '../../viewport/pdf/fontsourceSlices.js';
-import { createPostextGuideConfig } from '../../context/guideConfig.js';
+import { loadPostextGuide } from '../../presets/index.js';
 
 // #770: the contents page of the Arabic guide sets the summary of each
 // chapter in Amiri italic (the default slant of `toc.subtitle`), and
@@ -155,12 +155,13 @@ const key = (uses: Map<string, { weight: number; style: string }[]>, family: str
 describe('the summaries of a contents page (#770)', () => {
   const SUMMARY = 'الفجوة بين الويب والصفحة المطبوعة، وما يسدّها';
 
-  it('are set in a face the configuration asks for: the Arabic guide asks Amiri for its italic', () => {
-    const uses = loader.configFontUses(createPostextGuideConfig('ar'));
-    // Nothing else of the edition is set in an italic of the text face.
-    expect(key(uses, 'Amiri')).toEqual(['400', '400i', '700']);
-    // The Latin editions say it in so many words (`italic: true`).
-    expect(key(loader.configFontUses(createPostextGuideConfig('en')), 'Lora')).toContain('400i');
+  it('are set in a face the configuration asks for: the Arabic and English guides declare their TOC subtitle faces', async () => {
+    const ar = await loadPostextGuide('ar');
+    const en = await loadPostextGuide('en');
+    // Arabic TOC subtitles stay upright (no synthetic italic); regular + bold are declared.
+    expect(key(loader.configFontUses(ar.config), 'Amiri')).toEqual(['400', '400i', '700']);
+    // The Latin editions set TOC subtitles in italic Lora (`italic: true`).
+    expect(key(loader.configFontUses(en.config), 'Lora')).toContain('400i');
   });
 
   it('have their italic declared and its Arabic file loaded before the first build of an Arabic book', async () => {

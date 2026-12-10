@@ -1,0 +1,899 @@
+{
+  "name": "The Postext Guide",
+  "description": "The official Postext Guide: editorial typography, composed pages, comics, music scores, interactive exercises, PDF/X prepress, Folio 3D and developer integration.",
+  "wording": {
+    "book": "The Postext Guide",
+    "kicker": "Chapter {chapterNumber} · {partTitle}",
+    "partLabel": "Part",
+    "tocPart": "Part {number} · {titleText}"
+  },
+  "headingStyleNames": {
+    "cover": "Cover",
+    "contents": "Contents",
+    "front-double": "Two-column front matter",
+    "index": "Index",
+    "glossary": "Glossary",
+    "back": "Back cover"
+  },
+  "callouts": {
+    "try": {
+      "name": "Try it",
+      "title": "Try it in the Sandbox"
+    },
+    "concept": {
+      "name": "Key idea",
+      "title": "Key idea"
+    },
+    "syntax": {
+      "name": "From Markdown to page",
+      "title": "In the Markdown"
+    },
+    "note": {
+      "name": "Technical note",
+      "title": "Technical note"
+    },
+    "quote": {
+      "name": "Pull quote"
+    },
+    "figures": {
+      "name": "In figures",
+      "title": "In figures"
+    },
+    "colophon": {
+      "name": "Colophon"
+    },
+    "aside": {
+      "name": "Aside"
+    },
+    "exercise-card": {
+      "name": "Exercise"
+    },
+    "exercise-bank": {
+      "name": "Word bank"
+    },
+    "sheet-title": {
+      "name": "Sheet title"
+    },
+    "sheet-card": {
+      "name": "Sheet card"
+    },
+    "sheet-key": {
+      "name": "Sheet key"
+    }
+  },
+  "production": {
+    "paperback": "Paperback",
+    "hardcover": "Hardcover"
+  },
+  "paletteNames": {
+    "ink": "Ink",
+    "night": "Cover night",
+    "paper": "Paper",
+    "white": "White",
+    "band": "Part colour",
+    "gilt": "Metallic gold",
+    "main-color": "Postext Blue",
+    "vermilion": "Vermilion",
+    "teal": "Teal",
+    "indigo": "Editorial Indigo",
+    "muted": "Note grey",
+    "mist": "Mist",
+    "rule": "Rules",
+    "tint": "Warm tint",
+    "panel": "Cool tint"
+  },
+  "resourceTypes": {
+    "figure": {
+      "captionPrefix": "Figure",
+      "name": "Figure",
+      "namePlural": "Figures",
+      "shortLabel": "Fig."
+    },
+    "table": {
+      "captionPrefix": "Table",
+      "name": "Table",
+      "namePlural": "Tables",
+      "shortLabel": "Tab."
+    },
+    "video": {
+      "captionPrefix": "Video",
+      "name": "Video",
+      "namePlural": "Videos",
+      "shortLabel": "Video"
+    }
+  },
+  "captions": {
+    "guide-cover": {
+      "caption": "Cover artwork of The Postext Guide.",
+      "altText": "Open book spread on a dark background with justified lines of type, a baseline grid, and gold crop marks."
+    },
+    "web-vs-editorial": {
+      "caption": "CSS application layout versus Postext editorial layout: unbounded scrolling versus fixed pages with a shared grid and balanced columns.",
+      "altText": "Side-by-side comparison of a continuously scrolling browser window and a two-page editorial spread typeset by Postext."
+    },
+    "pipeline-architecture": {
+      "caption": "End-to-end engine pipeline: Markdown, configuration, and resources are parsed, measured without the DOM, and converged into a virtual document tree (VDT) feeding all four outputs.",
+      "altText": "Flow diagram showing three inputs, a four-stage core with a convergence loop, the virtual document tree (VDT), and four outputs."
+    },
+    "measurement-speed": {
+      "caption": "Measuring text on a canvas with cached arithmetic avoids DOM reflows and accelerates layout by 300 to 600 times.",
+      "altText": "Bar chart comparing text measurement time in the browser DOM against Postext's canvas-based measurer."
+    },
+    "convergence-loop": {
+      "caption": "The convergence loop places blocks, checks for conflicts (widows, footnotes, breaks), and resolves them until the book's geometry settles.",
+      "altText": "Four-step cycle: place, check, adjust conflicts, and converge within at most five passes."
+    },
+    "markdown-to-page": {
+      "caption": "From enriched Markdown to the typeset page: every semantic mark in the source triggers its visual counterpart according to the configuration.",
+      "altText": "Markdown editor on the left linked by arrows to a two-column page with an opener band, callout, floated figure, and footnote."
+    },
+    "knuth-plass-comparison": {
+      "caption": "Top: greedy line-by-line breaking creates rivers and stray short words; Knuth–Plass optimises the whole paragraph at once. Bottom: boxes, glue, and penalties.",
+      "altText": "Visual comparison of a greedily broken paragraph and a Knuth-Plass optimised paragraph, plus the anatomy of boxes, glue, and penalties."
+    },
+    "widow-orphan-runt": {
+      "caption": "The three classic defects Postext prevents by default: an orphan at the foot of a column, a widow at the head, and a runt word closing a paragraph.",
+      "altText": "Three column thumbnails highlighting an orphan line, a widow line, and a runt word in vermilion."
+    },
+    "cjk-composition": {
+      "caption": "Chinese and Japanese composition: character grid, Kaiming punctuation compression, hanging punctuation margins, and vertical writing mode.",
+      "altText": "Examples of horizontal and vertical CJK composition showing punctuation handling and character grid alignment."
+    },
+    "page-geometry-spread": {
+      "caption": "Anatomy of an editorial spread in Postext: trim, bleed, mirrored margins, gutter, running head, and shared baseline grid.",
+      "altText": "Dimensioned diagram of a facing verso and recto spread showing bleed, mirrored margins, columns, and baseline grid."
+    },
+    "column-structures": {
+      "caption": "The engine's three column structures: single column for continuous prose, two columns for manuals, and one-and-a-half with a side column for floats.",
+      "altText": "Three page thumbnails illustrating single-column, two-column, and one-and-a-half-column layouts."
+    },
+    "baseline-and-balance": {
+      "caption": "The baseline grid aligns type across the gutter, and column balancing removes uneven gaps at the foot of the page.",
+      "altText": "Before-and-after comparison showing the effect of enabling the baseline grid and automatic column balancing."
+    },
+    "float-placement-safezone": {
+      "caption": "Left: the order in which Postext searches for a float slot after its citation. Right: how a safe area lets a photograph crop cleanly without cutting the subject.",
+      "altText": "Diagram of sequential float placement across two pages alongside a photograph marked with a safe-area rectangle."
+    },
+    "vector-rosette": {
+      "caption": "Vector rosette with Bézier curves, hairline strokes, and 2.5 pt microtext: drawn as native vector paths in PDF without rasterisation.",
+      "altText": "Geometric rosette of curved petals and fine rings with microtext along its base."
+    },
+    "vector-chart": {
+      "caption": "SVG vector chart: its axes, strokes, and labels remain real, selectable, searchable text inside the final PDF.",
+      "altText": "Area chart with a dashed curve and native text labels."
+    },
+    "vector-clip": {
+      "caption": "Vector clipping path, three translucent circles, and a five-times reused star: native transparency and masking in PDF.",
+      "altText": "Three semi-transparent coloured circles inside a clipping path overlaid with five stars."
+    },
+    "book-anatomy-editions": {
+      "caption": "Top: the six page roles of a complete book. Bottom: how a single .postext bundle combines a shared base with thin per-language and per-script layers.",
+      "altText": "Sequence of six page roles and a layered configuration schematic targeting Latin, Arabic, and CJK editions."
+    },
+    "composed-template-flow": {
+      "caption": "How a composed page comes together: a wordless template defines the frames, and the chapter's Markdown fills each named slot.",
+      "altText": "Three-stage flow: a template with empty frames, a Markdown page/frame block, and the finished composed page."
+    },
+    "overflow-cascade": {
+      "caption": "The four-step cascade Postext runs whenever content exceeds a frame's initial height on a composed page.",
+      "altText": "Four numbered steps: grow and push, yield flexible space, fine-tune fit, and flow into a linked frame."
+    },
+    "sandbox-ui": {
+      "caption": "The Sandbox workspace: seven-panel activity bar, synced Markdown editor, six live preview tabs, and the Check panel.",
+      "altText": "Sandbox interface showing the sidebar, code editor, spread preview, and validation checklist."
+    },
+    "epub-renditions": {
+      "caption": "One book, two EPUB 3 renditions: fixed layout for visual works and reflowable e-books for e-readers.",
+      "altText": "Comparison of a tablet displaying a fixed-layout EPUB and two devices displaying a reflowable EPUB."
+    },
+    "die-cut": {
+      "caption": "Page die-cutting: prose wraps around the window, the reverse mirrors the cutout, and Folio shows the opening running through multiple leaves.",
+      "altText": "Three views of a die-cut page: front face with window, mirrored front and back faces, and a stack of perforated sheets."
+    },
+    "print-cover-imposition": {
+      "caption": "Complete press-ready cover flat: flaps, back cover, spine calculated from actual paper caliper, and front cover with spot varnish and metallic gold ink.",
+      "altText": "Flat cover imposition diagram with fold marks, bleed, automatic spine width, and spot varnish reserve."
+    },
+    "bundle-ecosystem": {
+      "caption": "The open .postext archive brings together config, chapters, resources, and fonts to feed the Sandbox, CLI, Word/InDesign, and AI agents.",
+      "altText": "Internal layout of a .postext bundle connected to four core publishing workflows."
+    },
+    "dev-integration-arch": {
+      "caption": "Clear boundary of ownership: your app keeps users, permissions, and storage; the postext core computes pages, geometry, marks, and outputs.",
+      "altText": "Architecture diagram connecting your application, the postext core, and the viewer, page-editor, and server output layers."
+    },
+    "dev-geometry-anchors": {
+      "caption": "Bidirectional mapping between UTF-16 Markdown offsets and exact page boxes, alongside the four states returned by resolveAnchor.",
+      "altText": "Left panel with UTF-16 offsets and anchor context, bidirectional geometry arrows, typeset page on the right, and four anchor states below."
+    },
+    "dev-annotation-marks": {
+      "caption": "Visual specimen of all seven layoutAnnotations mark kinds on a typeset page, with pill collisions and margin flags resolved automatically.",
+      "altText": "Mini page specimen displaying highlight, underline, strike, replace, insert, box, and two stacked margin notes next to a colour key."
+    },
+    "dev-editing-loop": {
+      "caption": "Complete on-page editing loop: applyEdit updates Markdown and history while Layout Ahead and the Web Worker paint without flicker.",
+      "altText": "Flow from the edit event to applyEdit, splitting into an 8.3 ms local Layout Ahead path and a Web Worker using tapesKey, converging on setDocument."
+    },
+    "dev-server-prod": {
+      "caption": "Left: server execution in Node with Skia and the CLI in CI/CD. Right: sliding painted window in the viewer with overscan = 2.",
+      "altText": "Two panels: Node and CLI server pipeline on the left, and a six-page sliding canvas window diagram on the right."
+    },
+    "strip-proof": {
+      "caption": "",
+      "altText": "An editor wearing glasses holds up a printed proof and points to the foot of the page while a designer leans in to look."
+    },
+    "strip-screen": {
+      "caption": "",
+      "altText": "The designer points to a screen showing two balanced columns while the editor smiles behind him."
+    },
+    "strip-book": {
+      "caption": "",
+      "altText": "Close-up of the editor's hands opening a freshly printed book on a table."
+    },
+    "postext-showreel": {
+      "caption": "Postext in two minutes: a visual tour of page composition, the Sandbox, and all outputs. In Folio it plays directly on the page; in print the QR code opens it.",
+      "altText": "End card of the Postext introduction video reading 'A programmable typesetter for the web'."
+    },
+    "skill-tutorial": {
+      "caption": "The postext-port skill in action: an agent migrates a typeset book to Postext chapter by chapter and audits every rendered page.",
+      "altText": "Frame from the postext-port skill tutorial alongside the project folder."
+    }
+  },
+  "tables": {
+    "feature-comparison": {
+      "caption": "What editorial layout demands and what each technology provides.",
+      "headers": [
+        "Editorial capability",
+        "CSS",
+        "Postext"
+      ],
+      "rows": [
+        [
+          "Content-aware balanced columns",
+          "Partial",
+          "**Yes**"
+        ],
+        [
+          "Orphan, widow, and runt control",
+          "Uneven",
+          "**Yes**"
+        ],
+        [
+          "Whole-paragraph line breaking (Knuth–Plass)",
+          "No",
+          "**Yes**"
+        ],
+        [
+          "Floats that never precede their citation",
+          "No",
+          "**Yes**"
+        ],
+        [
+          "Shared baseline grid across columns",
+          "No",
+          "**Yes**"
+        ],
+        [
+          "Running heads, folios, and live contents",
+          "No",
+          "**Yes**"
+        ],
+        [
+          "Press PDF/X and EPUB 3 from one source",
+          "No",
+          "**Yes**"
+        ]
+      ]
+    },
+    "tools-comparison": {
+      "caption": "How Postext compares with traditional publishing tools.",
+      "headers": [
+        "Tool",
+        "Editorial control",
+        "Web-native",
+        "Embeddable",
+        "Open source"
+      ],
+      "rows": [
+        [
+          "Word processor",
+          "Basic",
+          "Partial",
+          "No",
+          "Partial"
+        ],
+        [
+          "Adobe InDesign",
+          "Complete",
+          "No",
+          "No",
+          "No"
+        ],
+        [
+          "LaTeX",
+          "Complete",
+          "No",
+          "No",
+          "Yes"
+        ],
+        [
+          "Paged CSS",
+          "Partial",
+          "Yes",
+          "Partial",
+          "Yes"
+        ],
+        [
+          "**Postext**",
+          "**Complete**",
+          "**Yes**",
+          "**Yes**",
+          "**Yes (MIT)**"
+        ]
+      ]
+    },
+    "document-format": {
+      "caption": "Quick reference to Postext's enriched Markdown extensions.",
+      "headers": [
+        "Syntax",
+        "Purpose"
+      ],
+      "rows": [
+        [
+          "`# Title {lead=\"…\"}`",
+          "Heading attributes: lead text, TOC summary, or custom style"
+        ],
+        [
+          "`:ref{id=\"fig-1\"}`",
+          "Cites a figure, table, or section; floats the resource on first mention"
+        ],
+        [
+          "`::resource{id=\"…\"}`",
+          "Places a figure, table, or ornament at the exact point in the flow"
+        ],
+        [
+          "`:::callout{type=\"…\"}`",
+          "Styled box; supports nesting and `:::columns` inside"
+        ],
+        [
+          "`:::part{number palette}`",
+          "Opens a part divider and switches the book's part colour"
+        ],
+        [
+          "`::::page{template}`",
+          "Composed page with `:::frame{slot=\"…\"}` and labelled maps"
+        ],
+        [
+          "`:::exercise` / `:::strip`",
+          "Auto-gradable exercises (12 kinds) and lettered comic strips or pages"
+        ],
+        [
+          "`:::toc` / `:::index`",
+          "Self-numbering table of contents and analytical index"
+        ],
+        [
+          "`[^note]` and `[^note]:`",
+          "Column footnotes or chapter endnotes, numbered automatically"
+        ],
+        [
+          "`:chip[…]` / `:mark[…]`",
+          "Inline keycaps, status pills, highlights, and `:swatch{color}` chips"
+        ],
+        [
+          "`$…$` / `$$…$$` / ` ```abc `",
+          "Vector mathematical notation and engraved musical scores"
+        ],
+        [
+          "`:::pagebreak` / `:::space`",
+          "Parity-aware page breaks and vertical space in baseline-grid lines"
+        ]
+      ]
+    },
+    "preset-sizes": {
+      "caption": "Built-in page presets in Postext and their typical publishing roles.",
+      "headers": [
+        "Preset",
+        "Dimensions",
+        "Typical use"
+      ],
+      "rows": [
+        [
+          "Pocket",
+          "110 × 170 mm",
+          "Pocket guides and compact fiction"
+        ],
+        [
+          "Novel",
+          "150 × 230 mm",
+          "Novels, essays, and general non-fiction"
+        ],
+        [
+          "Manual",
+          "170 × 240 mm",
+          "Technical books, academic texts, and textbooks"
+        ],
+        [
+          "Magazine / Guide",
+          "210 × 280 mm",
+          "Magazines, catalogues, and this guide"
+        ],
+        [
+          "A4 / Letter",
+          "210 × 297 mm",
+          "Corporate reports and documentation"
+        ]
+      ]
+    },
+    "placement-options": {
+      "caption": "Placement fields governing every figure, table, or video resource.",
+      "headers": [
+        "Field",
+        "Main values",
+        "Effect on the page"
+      ],
+      "rows": [
+        [
+          "`position`",
+          "`auto` · `top` · `bottom` · `here`",
+          "Floats to the best slot or pins in place"
+        ],
+        [
+          "`span`",
+          "`column` · `page` · `side`",
+          "Single column, full page width, or side column"
+        ],
+        [
+          "`width`",
+          "`0–1` or length (`80 mm`)",
+          "Fraction of the slot or fixed physical width"
+        ],
+        [
+          "`plate`",
+          "`true` · `bleed` · `false`",
+          "Dedicated full-page or full-bleed plate"
+        ],
+        [
+          "`wrap`",
+          "`left` · `right` · `contour`",
+          "Wraps prose around the box or cutout silhouette"
+        ],
+        [
+          "`safeArea`",
+          "`{x, y, width, height}`",
+          "Protected crop box when matching column height"
+        ]
+      ]
+    },
+    "edition-layers": {
+      "caption": "How a single book adapts its rules across five writing systems.",
+      "headers": [
+        "Editions",
+        "Script and direction",
+        "Per-locale overrides in localized.<locale>"
+      ],
+      "rows": [
+        [
+          "ES, EN, FR, DE, IT, PT, CA",
+          "Latin · left to right",
+          "Locale, hyphenation, and design strings (42 fields)"
+        ],
+        [
+          "Greek and Russian",
+          "Greek / Cyrillic · left to right",
+          "Typefaces with Greek and Cyrillic glyphs (~115 fields)"
+        ],
+        [
+          "Arabic (`ar`)",
+          "Arabic · right to left · right-bound",
+          "RTL direction, kashida, Arabic faces, no italic"
+        ],
+        [
+          "Chinese (`zh-Hans`)",
+          "Han · vertical or horizontal",
+          "Character grid, Kaiming punctuation, and CJK faces"
+        ],
+        [
+          "Japanese (`ja`)",
+          "Kana & kanji · vertical · right-bound",
+          "JLReq rules, furigana, boten, and gojuon sorting"
+        ]
+      ]
+    },
+    "exercise-types": {
+      "caption": "The twelve exercise kinds Postext sets for print and grades on screen.",
+      "headers": [
+        "Family",
+        "Included kinds",
+        "What the engine builds"
+      ],
+      "rows": [
+        [
+          "Selection",
+          "Multiple choice · True/false",
+          "Circles or checkboxes, letters, and instant grading"
+        ],
+        [
+          "Completion",
+          "Fill-in-blank · Word bank · Inline",
+          "Uniform answer lines and shuffled word bank"
+        ],
+        [
+          "Relation",
+          "Matching · Categorise · Ordering",
+          "Connector dots, columns, and reorderable chips"
+        ],
+        [
+          "Free text",
+          "Mark words · Open response",
+          "Writing rules and teacher model answers"
+        ],
+        [
+          "Puzzles & maths",
+          "Word search · Crossword · Column ops",
+          "Auto-generated grids and solution keys"
+        ]
+      ]
+    },
+    "output-targets": {
+      "caption": "What each of the five outputs preserves from the same virtual document tree (VDT).",
+      "headers": [
+        "Output",
+        "Primary role",
+        "Included out of the box"
+      ],
+      "rows": [
+        [
+          "Canvas",
+          "Live editing in the Sandbox",
+          "400% zoom, spreads, grid overlay, jump to Markdown"
+        ],
+        [
+          "HTML",
+          "Web reading and courses",
+          "Selectable text, links, video, and live exercises"
+        ],
+        [
+          "PDF / PDF-UA",
+          "Print press and accessible docs",
+          "Vectors, accessibility tags, forms, and PDF/X"
+        ],
+        [
+          "EPUB 3",
+          "Tablets and e-ink readers",
+          "Print-exact fixed layout or adaptable reflowable"
+        ],
+        [
+          "SCORM",
+          "LMS platforms such as Moodle",
+          "Page progress tracking, scoring, and attempts"
+        ]
+      ]
+    },
+    "paper-stocks": {
+      "caption": "The seven physical paper stocks simulated in Folio 3D and how they set actual book thickness.",
+      "headers": [
+        "Paper stock",
+        "Weight",
+        "Caliper",
+        "Finish",
+        "Publishing use"
+      ],
+      "rows": [
+        [
+          "Uncoated offset",
+          "90 g/m²",
+          "113 µm",
+          "Natural matte",
+          "Books, reports, and manuals"
+        ],
+        [
+          "Cream bulky",
+          "80 g/m²",
+          "128 µm",
+          "Warm with bulk",
+          "Novels and literary essays"
+        ],
+        [
+          "Matte coated",
+          "115 g/m²",
+          "115 µm",
+          "Silky matte",
+          "Textbooks and photography"
+        ],
+        [
+          "Silk coated",
+          "135 g/m²",
+          "104 µm",
+          "Satin sheen",
+          "Catalogues and magazines"
+        ],
+        [
+          "Gloss coated",
+          "170 g/m²",
+          "125 µm",
+          "High gloss",
+          "Covers and this guide"
+        ],
+        [
+          "Bible paper",
+          "40 g/m²",
+          "44 µm",
+          "Thin opaque",
+          "Dictionaries and long classics"
+        ],
+        [
+          "Board book",
+          "1250 g/m²",
+          "2000 µm",
+          "Rigid board",
+          "Children's board and die-cut books"
+        ]
+      ]
+    },
+    "cli-commands": {
+      "caption": "Essential commands of the Postext CLI (`postext`).",
+      "headers": [
+        "Command",
+        "What it does"
+      ],
+      "rows": [
+        [
+          "`postext build book/ --watch`",
+          "Typesets live and writes JPEGs each time you save a chapter"
+        ],
+        [
+          "`postext pdf book/ --pdfx`",
+          "Generates press-ready PDF with CMYK profile, spot inks, and bleed"
+        ],
+        [
+          "`postext epub book/ --reflow`",
+          "Exports reflowable or fixed-layout EPUB 3 ready for distribution"
+        ],
+        [
+          "`postext check book/ --json`",
+          "Runs every Check rule and reports warnings by chapter and line"
+        ],
+        [
+          "`postext cover book/`",
+          "Generates the flat cover spread with an auto-calculated spine"
+        ],
+        [
+          "`postext docx` / `postext idml`",
+          "Exchanges the book with Word or InDesign preserving styles"
+        ]
+      ]
+    },
+    "development-phases": {
+      "caption": "Status of the Postext project: what is shipping in production and what comes next.",
+      "headers": [
+        "Phase",
+        "Available today",
+        "In progress"
+      ],
+      "rows": [
+        [
+          "1 · Foundations",
+          "Data model, parser, DOM-free measurement, and plugin architecture",
+          "Stabilising public API surface"
+        ],
+        [
+          "2 · Layout",
+          "Columns, floats, split tables, composed pages, comics, and music",
+          "Text wrapping both sides of a central figure"
+        ],
+        [
+          "3 · Global typography",
+          "WASM Knuth–Plass, 9 locales, vertical CJK, Arabic RTL, maths, notes",
+          "Synchronised margin notes"
+        ],
+        [
+          "4 · Production",
+          "Canvas, HTML, PDF/UA, PDF/X, spot inks, die-cuts, Folio 3D, EPUB, SCORM",
+          "Real-time collaboration and more presets"
+        ]
+      ]
+    },
+    "dev-entrypoints": {
+      "caption": "Entry points of the `postext` and `postext-viewer` packages and their core exports.",
+      "headers": [
+        "Entry point",
+        "Role",
+        "Key exports"
+      ],
+      "rows": [
+        [
+          "`postext`",
+          "Layout, font & image loading, and geometry",
+          "`buildDocument`, `prepareFonts`, `rangeRects`, `wordAt`"
+        ],
+        [
+          "`postext/geometry`",
+          "Low-level geometry and custom caret helpers",
+          "`caretRect`, `moveCaret`, `blockFrameMatrix`"
+        ],
+        [
+          "`postext/annotate`",
+          "Anchors, edits, and marks (browser, worker, Node)",
+          "`textAnchor`, `resolveAnchor`, `applyEdits`, `layoutAnnotations`"
+        ],
+        [
+          "`postext/worker`",
+          "Off-main-thread layout in a Web Worker",
+          "`createLayoutWorker`, `prepareFonts`, `registerFonts`"
+        ],
+        [
+          "`postext/bundle`",
+          "Reading/writing `.postext` archives and migrations",
+          "`openBundle`, `createBundle`, `buildBundle`, `migrateConfig`"
+        ],
+        [
+          "`postext-viewer`",
+          "Scrollable viewer, selection, marks, and layers",
+          "`createViewer`, `DEFAULT_LABELS`, `viewerStyles`"
+        ],
+        [
+          "`postext-viewer/react`",
+          "React wrapper component for the page viewer",
+          "`<PostextViewer>`"
+        ],
+        [
+          "`postext-viewer/markdown`",
+          "Markdown edit writer with syntax escaping",
+          "`applyEdit`, `escapeText`, `escapeLine`"
+        ],
+        [
+          "`postext-viewer/editor`",
+          "Turnkey editor with worker and undo history",
+          "`createPageEditor`, `createHistory`, `groupOf`"
+        ],
+        [
+          "`postext-viewer/editor/react`",
+          "React component for the on-page editor",
+          "`<PageEditor>`"
+        ],
+        [
+          "`postext-viewer/styles.css`",
+          "Standalone static stylesheet for strict CSP",
+          "Pair with `injectStyles: false`"
+        ]
+      ]
+    },
+    "dev-anchor-states": {
+      "caption": "The four states returned by `resolveAnchor()` and the recommended response.",
+      "headers": [
+        "State",
+        "Meaning and recommended action"
+      ],
+      "rows": [
+        [
+          "`exact`",
+          "Same offsets and words: draw the mark as stored"
+        ],
+        [
+          "`moved`",
+          "Shifted but uniquely matched by context: update stored anchor"
+        ],
+        [
+          "`ambiguous`",
+          "Multiple matches (`candidates`): prompt the user to pick one"
+        ],
+        [
+          "`orphaned`",
+          "Passage deleted: keep the thread displaying `anchor.text`"
+        ]
+      ]
+    },
+    "dev-mark-kinds": {
+      "caption": "The seven mark kinds of `layoutAnnotations()` (`ANNOTATION_KINDS`).",
+      "headers": [
+        "Kind",
+        "Visual appearance on the page",
+        "Main fields"
+      ],
+      "rows": [
+        [
+          "`highlight`",
+          "Translucent wash (0.35 opacity by default)",
+          "`range`, `color`"
+        ],
+        [
+          "`underline`",
+          "Stroke beneath the baseline (or right edge in vertical)",
+          "`range`, `color`"
+        ],
+        [
+          "`strike`",
+          "Strikethrough across the optical x-height centre",
+          "`range`, `color`"
+        ],
+        [
+          "`replace`",
+          "Strikethrough with replacement text in a pill above",
+          "`range`, `text`, `color`"
+        ],
+        [
+          "`insert`",
+          "Lower caret wedge at `range.start` with `text` above",
+          "`range.start`, `text`, `color`"
+        ],
+        [
+          "`note`",
+          "Soft tint with a stacked flag in the outer margin",
+          "`range`, `label`, `color`"
+        ],
+        [
+          "`box`",
+          "Rectangular outline with breathing room inside",
+          "`range`, `color`"
+        ]
+      ]
+    },
+    "dev-perf-budgets": {
+      "caption": "Reference timings measured in Chrome on Apple M4 (27-page chapter).",
+      "headers": [
+        "Operation",
+        "Measured time"
+      ],
+      "rows": [
+        [
+          "Repaint 1 changed page",
+          "1.1 ms"
+        ],
+        [
+          "`setDocument()` (no paint)",
+          "0.7 ms"
+        ],
+        [
+          "Diff all 27 pages",
+          "3.0 ms"
+        ],
+        [
+          "Keystroke via Layout Ahead (194/200)",
+          "8.3 ms median"
+        ],
+        [
+          "Keystroke waiting on worker (6/200)",
+          "32.4 ms median"
+        ],
+        [
+          "Full worker pass (5 / 39 pages)",
+          "20 / 83–110 ms"
+        ],
+        [
+          "WASM Knuth–Plass vs TypeScript",
+          "~15% faster"
+        ]
+      ]
+    },
+    "dev-csp-rules": {
+      "caption": "Recommended Content Security Policy (CSP) directives for production.",
+      "headers": [
+        "CSP directive",
+        "When and why it is needed"
+      ],
+      "rows": [
+        [
+          "`style-src 'nonce-…'`",
+          "When the viewer injects its `<style>`; avoid via `injectStyles: false` + static CSS"
+        ],
+        [
+          "`script-src 'wasm-unsafe-eval'`",
+          "Enables WASM Knuth–Plass (30 KB), HarfBuzz (PDF), and Verovio (music)"
+        ],
+        [
+          "`worker-src 'self' blob:`",
+          "Required for the `blob:` shim when `createLayoutWorker` loads from a CDN"
+        ],
+        [
+          "`img-src 'self' blob:`",
+          "SVG decoding through object URLs and paths returned by `bundleImageUrl()`"
+        ],
+        [
+          "`font-src` / `connect-src`",
+          "Origin of your fonts plus CMYK profiles or `harfbuzz.wasm` fetched in browser"
+        ]
+      ]
+    }
+  }
+}

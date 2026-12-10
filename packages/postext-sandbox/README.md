@@ -4,22 +4,34 @@ Interactive sandbox UI for experimenting with the [Postext](https://postext.dev/
 
 ## Install
 
-The package is not published to npm. It is a package of this monorepo that the website (`apps/web`) embeds as `"postext-sandbox": "workspace:*"`. Its peer dependencies are React and React DOM (>= 18) and `postext`. See [Embedding the Sandbox](https://postext.dev/en/docs/sandbox-embedding) for its props.
+```bash
+npm install postext-sandbox postext react react-dom
+```
+
+It is also on JSR as `@postext/sandbox` (`deno add jsr:@postext/sandbox`, `npx jsr add @postext/sandbox`). Its peer dependencies are React and React DOM (>= 18) and `postext`.
 
 ## Usage
 
 ```tsx
 import { PostextSandbox } from 'postext-sandbox';
+import 'postext-sandbox/styles.css';
 
-function App() {
+export function Editor() {
   return (
-    <PostextSandbox
-      initialMarkdown="# Hello\n\nStart typing..."
-      initialConfig={{ bodyText: { fontFamily: 'EB Garamond' } }}
-    />
+    <div style={{ height: '100dvh' }}>
+      <PostextSandbox locale="pt" />
+    </div>
   );
 }
 ```
+
+- **Size.** The Sandbox fills its container: give the container a height.
+- **Language.** `locale` picks the interface language (English, Spanish, Catalan, Simplified Chinese, Japanese, Arabic, Brazilian Portuguese, French, German, Italian, Greek or Russian, loaded on demand) and the edition of the built-in guide. `labels` overrides strings; `postext-sandbox/labels/<tag>` gives a language's full set.
+- **Styles.** `postext-sandbox/styles.css` is a ready stylesheet scoped to the Sandbox. A Tailwind 4 app can instead `@import "postext-sandbox/theme.css"` and `@source` the package's `dist`. Colours are CSS custom properties (`--brand`, `--background`…) you can set on `:root`; dark mode follows a `dark` class on `<html>`.
+- **The guide** is fetched from this release's copy on jsDelivr unless you pass `guideBundleUrl` (the file ships as `postext-sandbox/guide.postext`).
+- **Workers** are found by Vite, webpack 5 and Next.js with no configuration, and started from the CDN when the package is loaded from esm.sh.
+
+See [Embedding the Sandbox](https://postext.dev/en/docs/sandbox-embedding#standalone-usage) for every prop and live CodePen examples, and the hosted Sandbox in an `iframe` with `?embed=1`.
 
 The sandbox component automatically loads all fonts referenced in the configuration before rendering content, preventing any flash of unstyled text (FOUT).
 

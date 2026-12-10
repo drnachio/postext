@@ -1,0 +1,109 @@
+/*
+ * postext-sandbox/theme.css: the Sandbox's Tailwind 4 theme (#1938), for an
+ * app that builds the Sandbox's classes with its own Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "postext-sandbox/theme.css";
+ *   @source "../node_modules/postext-sandbox/dist";
+ *
+ * An app without Tailwind imports the built stylesheet instead
+ * (`postext-sandbox/styles.css`), which carries this theme already.
+ *
+ * The colours are the CSS custom properties below. Each has a light and a
+ * dark default (dark when <html> has the class `dark`, which is also what the
+ * Sandbox reads to pick its editor and preview themes). They are declared at
+ * zero specificity: any definition of the same property in the app wins.
+ */
+
+@custom-variant dark (&:is(.dark *));
+/* "Large targets" (44×44, WCAG 2.5.5), set on the Sandbox root. */
+@custom-variant pt-large (&:where([data-pt-targets="large"] *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2, var(--background));
+  --color-elevated: var(--elevated, var(--surface));
+  --color-slate: var(--slate);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong, var(--slate));
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft, var(--surface));
+  --color-brand-contrast: var(--brand-contrast, var(--background));
+  --color-destructive: var(--destructive);
+  --color-accent-blue: var(--accent-blue);
+  --color-gilt: var(--gilt, var(--brand));
+  --color-gilt-hover: var(--gilt-hover, var(--brand-hover));
+  --color-vermilion: var(--vermilion, var(--destructive));
+  --color-paper: var(--paper, var(--surface));
+  --color-blue: var(--brand-blue);
+  --color-gold: var(--brand-gilt);
+  --color-red: var(--brand-vermilion);
+  --font-display: var(--font-display);
+}
+
+:where(:root) {
+  --background: #fdfcf9;
+  --foreground: #15171c;
+  --surface: #f4f2ec;
+  --surface-2: #ebe8df;
+  --elevated: #ffffff;
+  --slate: #484c55;
+  --rule: #e2ded4;
+  --rule-strong: #cfcabd;
+  --brand: #223cbc;
+  --brand-hover: #1a2f9a;
+  --brand-soft: rgba(43, 74, 203, 0.09);
+  --brand-contrast: #ffffff;
+  --destructive: #92210c;
+  --accent-blue: #223cbc;
+  --gilt: #694400;
+  --gilt-hover: #553700;
+  --vermilion: #92210c;
+  --paper: #ffffff;
+  --edition: var(--gilt);
+  --brand-blue: #2b4acb;
+  --brand-gilt: #d8a21a;
+  --brand-vermilion: #c0452f;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+:where(:root.dark) {
+  --background: #15171c;
+  --foreground: #f4f1ea;
+  --surface: #1c1f26;
+  --surface-2: #242832;
+  --elevated: #20232b;
+  --slate: #aeb3be;
+  --rule: #2c313c;
+  --rule-strong: #3b424f;
+  --brand: #e1ab2c;
+  --brand-hover: #edbf4a;
+  --brand-soft: rgba(216, 162, 26, 0.14);
+  --brand-contrast: #0e1014;
+  --destructive: #ff977e;
+  --accent-blue: #9bb0ff;
+  --gilt: #e1ab2c;
+  --gilt-hover: #edbf4a;
+  --vermilion: #ff977e;
+  --paper: #1c1f26;
+  --edition: var(--accent-blue);
+}
+
+/* The Sandbox fills its box and sets its own text: the app's page styles
+   (a serif body, a large line height) do not leak into the panels. */
+[data-postext-sandbox] {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  text-align: start;
+  line-height: 1.5;
+  color-scheme: light;
+}
+:where(.dark) [data-postext-sandbox] {
+  color-scheme: dark;
+}

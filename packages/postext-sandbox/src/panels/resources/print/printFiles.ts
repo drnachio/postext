@@ -12,6 +12,8 @@
  * before the next. A file, a page and a picture all have limits.
  */
 
+import { startSandboxWorker } from '../../../worker/cdnWorker.js';
+
 export type PrintFileKind = 'pdf' | 'postscript';
 
 /** The largest print file read: a PDF past this is turned away unread. */
@@ -53,7 +55,7 @@ export interface PdfPagePicture {
 /** The pages of a PDF as pictures, the first {@link MAX_PDF_PAGES}. */
 export async function readPdfPages(bytes: Uint8Array): Promise<PdfPagePicture[]> {
   const pdfjs = await import('pdfjs-dist');
-  const port = new Worker(new URL('./pdfjs.worker.js', import.meta.url), { type: 'module' });
+  const port = startSandboxWorker('pdfjs', () => new Worker(new URL('./pdfjs.worker.js', import.meta.url), { type: 'module' }));
   const worker = pdfjs.PDFWorker.create({ port: port as never });
   const task = pdfjs.getDocument({ data: bytes, worker, enableXfa: false, isOffscreenCanvasSupported: true });
   try {

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 222" width="680" height="222" role="img" aria-label="Ordre de col·locació de flotants i funcionament de la zona segura en imatges">
+  <rect x="6" y="6" width="404" height="210" rx="8" fill="#f3f5fa" stroke="#dad5cb" stroke-width="1"/>
+  <text x="20" y="26" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.2" font-weight="700" fill="#5a5f6b" text-anchor="start" letter-spacing="1">ORDRE EN QUÈ POSTEXT CERCA BUIT PER A UN FLOTANT</text>
+  <rect x="20" y="38" width="178" height="152" rx="4" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="214" y="38" width="182" height="152" rx="4" fill="#ffffff" stroke="#b9b4a8" stroke-width="1"/>
+  <rect x="28" y="48" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="28" y="55" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="28" y="62" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="28" y="69" width="68.4" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="28" y="76" width="76" height="12" rx="2" fill="#faf4e4" stroke="#d8a21b" stroke-width="1"/>
+  <text x="66" y="84.5" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.8" font-weight="700" fill="#8f6408" text-anchor="middle">:ref{id="fig"}</text>
+  <rect x="28" y="94" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="28" y="101" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="28" y="108" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="28" y="115" width="47.1" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="28" y="130" width="76" height="50" rx="3" fill="#edf1fc" stroke="#2b4acb" stroke-width="1.2"/>
+  <text x="66" y="152" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#2b4acb" text-anchor="middle">1.º</text>
+  <text x="66" y="166" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="400" fill="#1d2f8c" text-anchor="middle">Peu de columna</text>
+  <rect x="112" y="48" width="78" height="48" rx="3" fill="#e8f5f2" stroke="#1f7a6d" stroke-width="1.1"/>
+  <text x="151" y="70" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1f7a6d" text-anchor="middle">2.º</text>
+  <text x="151" y="83" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.4" font-weight="400" fill="#1f7a6d" text-anchor="middle">Cap següent</text>
+  <rect x="112" y="102" width="78.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="112" y="109" width="78.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="112" y="116" width="78.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="112" y="123" width="48.4" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="112" y="134" width="78" height="46" rx="3" fill="#f3f5fa" stroke="#5a5f6b" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="151" y="154" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#5a5f6b" text-anchor="middle">3.º</text>
+  <text x="151" y="167" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.4" font-weight="400" fill="#5a5f6b" text-anchor="middle">Peu següent</text>
+  <rect x="224" y="48" width="162" height="52" rx="3" fill="#faf4e4" stroke="#8f6408" stroke-width="1.2"/>
+  <text x="305" y="70" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9" font-weight="700" fill="#8f6408" text-anchor="middle">4t · Banda de pàgina completa</text>
+  <text x="305" y="84" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="400" fill="#5a5f6b" text-anchor="middle">Per a figures o taules amples (span="page")</text>
+  <rect x="224" y="110" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="224" y="117" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="224" y="124" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="224" y="131" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="224" y="138" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="224" y="145" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="224" y="152" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="224" y="159" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="224" y="166" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="224" y="173" width="57.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="310" y="110" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="310" y="117" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="310" y="124" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="310" y="131" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="310" y="138" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="310" y="145" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="310" y="152" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="310" y="159" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="310" y="166" width="76.0" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <rect x="310" y="173" width="62.3" height="2.8" rx="1.4" fill="#cdd4e0"/>
+  <text x="208" y="206" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="600" fill="#15171c" text-anchor="middle">Regla d'or: mai no apareix abans de la frase que el cita.</text>
+  <rect x="422" y="6" width="252" height="210" rx="8" fill="#faf4e4" stroke="#e8cf91" stroke-width="1"/>
+  <text x="436" y="26" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.2" font-weight="700" fill="#8f6408" text-anchor="start" letter-spacing="1">ZONA SEGURA EN FOTOGRAFIES</text>
+  <rect x="438" y="38" width="220" height="116" rx="4" fill="#d7e2ec" stroke="#15171c" stroke-width="1"/>
+  <polygon points="439,153 488,92 536,153" fill="#9fb5c9"/>
+  <polygon points="512,153 566,76 624,153" fill="#6f8ca8"/>
+  <circle cx="598" cy="64" r="14" fill="#e8ba4c"/>
+  <rect x="490" y="52" width="130" height="86" rx="2" fill="none" stroke="#c0452f" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <rect x="502" y="43" width="106" height="16" rx="8.0" fill="#c0452f"/>
+  <text x="555.0" y="53.52" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="7.2" font-weight="700" fill="#ffffff" text-anchor="middle">ZONA SEGURA (safeArea)</text>
+  <text x="438" y="174" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="600" fill="#15171c" text-anchor="start">El motor pot retallar les vores sobrants</text>
+  <text x="438" y="187" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="400" fill="#15171c" text-anchor="start">per equilibrar la columna sense tallar mai</text>
+  <text x="438" y="200" font-family="Geist, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="400" fill="#15171c" text-anchor="start">el motiu principal de la fotografia.</text>
+</svg>

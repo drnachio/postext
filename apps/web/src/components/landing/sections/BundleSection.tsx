@@ -4,7 +4,7 @@ import { ChapterOpener } from "@/components/brand/ChapterOpener";
 import { Kicker } from "@/components/brand/Kicker";
 import { GUIDE_BUNDLE_FILE, GUIDE_BUNDLE_PATH, guideBundleStats } from "@/lib/guideBundle";
 import { CodeBlock } from "../CodeBlock";
-import { htmlLang } from "@/i18n/locales";
+import { htmlLang, siteLocale } from "@/i18n/locales";
 
 /** What the `.postext` carries, in the order the figure lists it, with the
  *  path each part lives at inside the archive. */
@@ -24,8 +24,8 @@ export async function BundleSection() {
   const t = await getTranslations("Bundle");
   const tl = await getTranslations("Landing");
   const pageLocale = await getLocale();
-  // The edition the example opens: the bundle carries English and Spanish.
-  const locale = pageLocale.startsWith("es") ? "es" : "en";
+  // The edition the example opens: the bundle carries all twelve languages.
+  const locale = htmlLang(siteLocale(pageLocale));
   const stats = guideBundleStats();
   const families = new Intl.ListFormat(htmlLang(pageLocale), { type: "conjunction" }).format(stats.families);
 

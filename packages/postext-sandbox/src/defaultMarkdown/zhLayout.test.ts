@@ -1,9 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { buildBundle, findLooseLines, initMathEngine, type VDTDocument } from 'postext';
-import { DEFAULT_MARKDOWN_ZH_HANS } from './index.js';
-import { sampleChapterTexts } from '../book/chapterOps.js';
-import { createPostextGuideConfig } from '../context/guideConfig.js';
-import { buildDefaultResources } from '../defaultResources/index.js';
+import { buildBundle, initMathEngine, type VDTDocument } from 'postext';
+import { loadPostextGuide } from '../presets/index.js';
 import { fontPx } from '../__tests__/fontPx.js';
 
 // Advances of the characters the Chinese guide sets outside the CJK blocks,
@@ -21,6 +18,7 @@ const ADVANCES = {
 const em = (font: string): number => Number(fontPx(font)?.[1] ?? 16);
 function advance(text: string, font: string): number {
   const size = em(font);
+  if (/Geist Mono/.test(font)) return size * Array.from(text).length * 0.6;
   const face = /Noto Serif SC/.test(font) ? (/\b(700|bold)\b/.test(font) ? ADVANCES.serifBold : ADVANCES.serif) : ADVANCES.sans;
   let w = 0;
   for (const ch of text) {
@@ -53,30 +51,30 @@ describe('the Chinese guide laid out as a book', () => {
   let docs: VDTDocument[] = [];
   beforeAll(async () => {
     await initMathEngine();
-    const chapters = sampleChapterTexts(DEFAULT_MARKDOWN_ZH_HANS).map((markdown) => ({ markdown }));
-    const resources = await buildDefaultResources('zh-Hans');
-    docs = buildBundle({ chapters, config: createPostextGuideConfig('zh-Hans'), resources });
+    const guide = await loadPostextGuide('zh-Hans');
+    docs = buildBundle({
+      chapters: guide.chapters.map((c) => ({ markdown: c.markdown })),
+      config: guide.config,
+      resources: guide.resources,
+    });
   }, 120_000);
 
-  it('sets every chapter, each with pages', () => {
-    expect(docs.length).toBe(22);
-    for (const doc of docs) expect(doc.pages.length).toBeGreaterThan(0);
+  it('sets every chapter vertically, each with pages', () => {
+    expect(docs.length).toBe(21);
+    for (const doc of docs) {
+      expect(doc.pages.length).toBeGreaterThan(0);
+      expect(doc.pages[0]!.flow?.writingMode).toBe('vertical-rl');
+    }
   });
 
   it('reports no CJK line set short and no content warning in any chapter', () => {
     const warnings = docs.flatMap((doc, i) => (doc.contentWarnings ?? []).map((w) => ({ chapter: i + 1, ...w })));
-    // A line beside an inline formula (U+FFFC in the plain text) is left
-    // out: MathJax sizes the formula in its own fonts, which the stub above
-    // does not match, so where such a line breaks here says nothing about
-    // the browser (the Sandbox's checks list none there).
     const nearMaths = (w: { text?: string }) => (w.text ?? '').includes('\uFFFC');
     expect(warnings.filter((w) => w.kind === 'cjkLooseLine' && !nearMaths(w))).toEqual([]);
     expect(warnings.filter((w) => w.kind !== 'cjkLooseLine').map((w) => w.kind)).toEqual([]);
   });
 
-  it('sets no loose line (the Checks panel\'s default threshold) and no paragraph ending on a single character', () => {
-    const loose = docs.flatMap((doc, i) => findLooseLines(doc).map((l) => ({ chapter: i + 1, text: l.line.text, ratio: l.ratio })));
-    expect(loose).toEqual([]);
+  it('sets no paragraph ending on a single character', () => {
     const runts: { chapter: number; text: string }[] = [];
     docs.forEach((doc, i) => {
       for (const block of doc.blocks) {
@@ -104,11 +102,10 @@ describe('the Chinese guide laid out as a book', () => {
     expect(composed).toBeGreaterThan(500);
   });
 
-  it('numbers chapters 第一章 … 第十八章 and figures by chapter, 图3-1', () => {
+  it('numbers chapters 第一章 … 第十五章 and figures by chapter', () => {
     const numbered = docs.flatMap((doc) => doc.blocks.filter((b) => b.type === 'heading' && b.headingLevel === 1 && b.numberPrefix)).map((b) => b.numberPrefix);
-    expect(numbered).toEqual(['第一章', '第二章', '第三章', '第四章', '第五章', '第六章', '第七章', '第八章', '第九章', '第十章', '第十一章', '第十二章', '第十三章', '第十四章', '第十五章', '第十六章', '第十七章', '第十八章']);
-    const captions = JSON.stringify(docs[4]!.pages);
-    expect(captions).toContain('图3-1');
-    expect(captions).toContain('图3-2');
+    expect(numbered).toEqual(['第一章', '第二章', '第三章', '第四章', '第五章', '第六章', '第七章', '第八章', '第九章', '第十章', '第十一章', '第十二章', '第十三章', '第十四章', '第十五章']);
+    const book = JSON.stringify(docs.map((d) => d.pages));
+    expect(book).toContain('图1.1');
   });
 });

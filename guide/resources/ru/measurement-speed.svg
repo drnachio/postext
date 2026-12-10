@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 324 165" width="324" height="165" role="img" aria-label="Сравнение скорости измерения в DOM и на холсте Postext">
+  <rect x="4" y="4" width="316" height="157" rx="7" fill="#f3f5fa" stroke="#dad5cb" stroke-width="1"/>
+  <text x="18" y="26" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#5a5f6b" text-anchor="start" letter-spacing="1">ВРЕМЯ ИЗМЕРЕНИЯ (1000 СЛОВ)</text>
+  <text x="18" y="52" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="600" fill="#15171c" text-anchor="start">Измерение в DOM (reflow)</text>
+  <rect x="18" y="60" width="266" height="22" rx="4" fill="#e4e8f0" stroke="#b9b4a8" stroke-width="0.8"/>
+  <rect x="18" y="60" width="266" height="22" rx="4" fill="#fceee9" stroke="#c0452f" stroke-width="1"/>
+  <text x="276" y="74.5" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="700" fill="#c0452f" text-anchor="end">~180–350 мс</text>
+  <text x="18" y="104" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d2f8c" text-anchor="start">Postext (Canvas + арифметический кэш)</text>
+  <rect x="18" y="112" width="266" height="22" rx="4" fill="#ffffff" stroke="#dad5cb" stroke-width="0.8"/>
+  <rect x="18" y="112" width="16" height="22" rx="4" fill="#2b4acb"/>
+  <text x="42" y="126.5" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9.2" font-weight="700" fill="#2b4acb" text-anchor="start">&lt; 0,6 мс  ·  в 300–600× быстрее</text>
+  <text x="18" y="150" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="8.3" font-weight="400" fill="#5a5f6b" text-anchor="start" font-style="italic">Без блокировки главного потока и лишних пересчётов браузера.</text>
+</svg>
