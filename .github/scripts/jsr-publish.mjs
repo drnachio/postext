@@ -36,6 +36,7 @@ const PACKAGES = {
   'postext-scorm': '@postext/scorm',
   'postext-idml': '@postext/idml',
   'postext-viewer': '@postext/viewer',
+  'postext-sandbox': '@postext/sandbox',
 };
 
 const manifests = Object.fromEntries(
@@ -44,13 +45,14 @@ const manifests = Object.fromEntries(
 
 /** The modules a package exports, without the ones JSR has no use for: the
  *  manifest itself, wildcards (the ICC profiles), which JSR refuses, and
- *  stylesheets, which are files and not modules (they still ship in
- *  `dist`). */
+ *  files that are not modules, such as stylesheets and the Sandbox's guide
+ *  bundle (they still ship with the package). */
 function moduleExports(pkg) {
   const out = {};
   for (const [key, value] of Object.entries(pkg.exports)) {
-    if (key === './package.json' || key.includes('*') || key.endsWith('.css')) continue;
-    out[key] = typeof value === 'string' ? value : value.default;
+    const target = typeof value === 'string' ? value : value.default;
+    if (key === './package.json' || key.includes('*') || !target.endsWith('.js')) continue;
+    out[key] = target;
   }
   return out;
 }
@@ -72,6 +74,10 @@ function importMap(pkg, dir) {
       for (const key of Object.keys(moduleExports(manifests[name]))) {
         imports[name + key.slice(1)] = at + key.slice(1);
       }
+      // JSR serves no package.json: a package that reads the engine's
+      // version from it gets a copy holding the version it is published
+      // against (written beside its deno.json).
+      if (name === 'postext') imports['postext/package.json'] = './postext-package.json';
     } else {
       // A specifier takes no `>=`, which is how the peers state their floor,
       // and JSR refuses `*`: the major version the repository tests with.
@@ -84,10 +90,11 @@ function importMap(pkg, dir) {
 }
 
 /** Tests, benches and source maps stay out: npm's `files` carries them along
- *  with `dist`, and JSR takes 20 MB per version. */
+ *  with `dist` (unless it excludes them, a `!` entry), and JSR takes 20 MB
+ *  per version. */
 function shipped(path) {
   const name = basename(path);
-  return !['__tests__', '__bench__', '__fixtures__'].includes(name) && !name.endsWith('.map') && !name.includes('.test.');
+  return !['__tests__', '__bench__', '__fixtures__'].includes(name) && !name.endsWith('.map') && !name.includes('.test.') && !name.includes('.harness.');
 }
 
 /** Ready one file for JSR, in place. */
@@ -129,12 +136,16 @@ try {
     const to = join(stage, name);
     mkdirSync(to);
     if (!existsSync(join(from, 'dist'))) throw new Error(`Missing ${from}/dist: run the build first`);
-    for (const entry of [...pkg.files, 'README.md']) {
+    // `!` entries only take files out, which `shipped` does here.
+    for (const entry of [...pkg.files.filter((f) => !f.startsWith('!')), 'README.md']) {
       cpSync(join(from, entry), join(to, entry), { recursive: true, filter: shipped });
     }
     const bytes = prepareAll(to);
     console.log(`${jsrName}@${pkg.version}: ${(bytes / 1e6).toFixed(1)} MB`);
     if (bytes >= MAX_BYTES) throw new Error(`${jsrName} is past JSR's 20 MB: ask quotas@jsr.io for more`);
+    if (pkg.dependencies?.postext || pkg.peerDependencies?.postext) {
+      writeFileSync(join(to, 'postext-package.json'), JSON.stringify({ version: manifests.postext.version }) + '\n');
+    }
     writeFileSync(join(to, 'deno.json'), JSON.stringify({
       name: jsrName,
       version: pkg.version,

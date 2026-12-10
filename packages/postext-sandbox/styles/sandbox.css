@@ -1,0 +1,10 @@
+/* The input of dist/styles.css (scripts/styles.mjs, #1938). */
+@layer theme;
+@import "tailwindcss/theme.css" layer(theme);
+@scope ([data-postext-sandbox]) {
+  /* PREFLIGHT */
+}
+@tailwind utilities;
+@source "../src/**/*.{ts,tsx}";
+@source not "../src/**/*.test.{ts,tsx}";
+@import "../theme.css";

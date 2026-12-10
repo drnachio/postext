@@ -6,7 +6,7 @@ export const metadata = {
   description: "Com connectar agents d'IA al Sandbox mitjançant WebMCP, com incrustar el component React PostextSandbox a la teva aplicació (props i variables CSS) i l'estructura completa dels paquets de preset",
   lang: 'ca',
   lastUpdated: '2026-12-10',
-  readingTime: '13 min',
+  readingTime: '15 min',
   order: 49,
   parent: 'sandbox',
   plainSummary: "Aquesta pàgina està pensada per a qui desenvolupa aplicacions web o treballa amb assistents d'IA. Mostra com un agent al navegador pot inspeccionar i editar directament un llibre al Sandbox mitjançant eines WebMCP. També explica com incrustar el Sandbox dins de la teva pròpia aplicació React, amb totes les propietats i les variables CSS necessàries. A l'última secció trobaràs l'estructura completa dels paquets de preset que el Sandbox pot carregar i servir.",
@@ -52,31 +52,118 @@ Per oferir el Sandbox dins del teu lloc sense compilar-lo, mostra la pàgina all
 - **Emmagatzematge.** Els llibres, les fonts i els esborranys desats al marc viuen a l'emmagatzematge del navegador per a postext.dev sota el teu lloc. Els navegadors separen l'emmagatzematge d'un lloc emmarcat per cada lloc que l'incrusta, així que no es comparteix amb el que el mateix lector desa a postext.dev.
 - **Permisos.** `clipboard-read; clipboard-write` permet copiar i enganxar a l'editor i a l'editor de taules. Un `iframe` amb l'atribut `sandbox` necessita com a mínim `allow-scripts allow-same-origin allow-downloads allow-popups allow-modals`: scripts i mateix origen per al Sandbox i el seu emmagatzematge, baixades per a les exportacions, finestres emergents per als enllaços que obren una altra pestanya i diàlegs modals per a les preguntes en enganxar a l'editor de taules.
 
+<CodePenExample name="sandbox-frame" title="Postext · el Sandbox allotjat en un marc" description="Mostra el Sandbox de postext.dev en un iframe amb embed=1 i canvia'n l'idioma des de la pàgina amfitriona." height={640} />
+
 Per a un Sandbox al teu propi origen, amb el teu tema i les teves props, consulta [Ús independent](#ús-independent).
 
 
 ## Ús independent
 
-El Sandbox s'empaqueta com un component React dins el paquet `postext-sandbox`, que viu al monorepositori de Postext i no es publica a npm. Qualsevol aplicació React del mateix espai de treball de pnpm pot dependre'n igual que ho fa el web (`apps/web`), amb `"postext-sandbox": "workspace:*"`. Les seves dependències `peer` són React i React DOM (versió 18 o superior) i `postext`:
+El Sandbox també és un component React, `PostextSandbox`, publicat a npm com a `postext-sandbox` i a JSR com a `@postext/sandbox` (des de postext-sandbox 0.1.0). Funciona al teu propi origen: els llibres que desa un lector es queden a l'emmagatzematge del teu lloc, i pren els teus colors, el teu idioma i les teves props. Les seves dependències `peer` són React i React DOM 18 o posterior i `postext`.
+
+### Instal·lació
 
 ```bash
-pnpm add postext-sandbox@workspace:* postext@workspace:*
+npm install postext-sandbox postext react react-dom
+pnpm add postext-sandbox postext react react-dom
+yarn add postext-sandbox postext react react-dom
+bun add postext-sandbox postext react react-dom
 ```
+
+Des de JSR, importa `@postext/sandbox` en lloc de `postext-sandbox`:
+
+```bash
+deno add jsr:@postext/sandbox   # Deno
+pnpm add jsr:@postext/sandbox   # pnpm 10.9 o posterior
+npx jsr add @postext/sandbox    # npm
+bunx jsr add @postext/sandbox   # Bun
+```
+
+JSR només publica mòduls, de manera que el full d'estils i el fitxer de la guia que es descriuen més avall surten del paquet d'npm o de la seva còpia al CDN (`https://cdn.jsdelivr.net/npm/postext-sandbox/dist/styles.css`).
+
+### Un primer Sandbox
 
 ```tsx
 import { PostextSandbox } from 'postext-sandbox';
+import 'postext-sandbox/styles.css';
 
-function App() {
+export function Editor() {
   return (
-    <PostextSandbox
-      initialMarkdown="# Hola món"
-      initialConfig={{ layout: { layoutType: 'double' } }}
-      onMarkdownChange={(md) => console.log(md)}
-      onConfigChange={(cfg) => console.log(cfg)}
-    />
+    <div style={{ height: '100dvh' }}>
+      <PostextSandbox locale="pt" />
+    </div>
   );
 }
 ```
+
+El Sandbox omple el seu contenidor, així que dona una alçada al contenidor. Amb l'App Router de Next.js, posa'l en un component de client (`'use client'`): es renderitza al servidor sense fer servir cap API del navegador i engega els seus workers quan ja és a la pantalla.
+
+<CodePenExample name="sandbox-react" title="Postext · el Sandbox en una pàgina React" description="Instal·la postext-sandbox des d'npm a través d'esm.sh i mostra el Sandbox en portuguès." height={640} />
+
+### Idioma
+
+`locale` fixa l'idioma de la interfície i l'edició de la guia integrada que s'obre primer. El paquet porta la interfície en les dotze llengües d'aquest lloc: `en`, `es`, `ca`, `zh-Hans`, `ja`, `ar`, `pt-BR`, `fr`, `de`, `it`, `el` i `ru`. Un locale es busca primer per l'etiqueta completa i després per la llengua, de manera que `pt` obre `pt-BR`, `zh` obre `zh-Hans` i `es-MX` obre `es`; una llengua que el Sandbox no té passa a l'anglès. Cada traducció és un fragment (*chunk*) a part que es carrega la primera vegada que cal; mentrestant el contenidor queda buit (`aria-busy="true"`). Per a l'àrab, posa `dir="rtl"` a l'element `<html>` de la pàgina.
+
+`labels` substitueix la traducció integrada. Per canviar uns quants textos i conservar la resta, estén les etiquetes d'una llengua i reemplaça el que calgui:
+
+```tsx
+import labels from 'postext-sandbox/labels/pt-BR';
+
+<PostextSandbox locale="pt" labels={{ ...labels, presetPostextGuideName: 'Guia do Postext' }} />;
+```
+
+El paquet també exporta `loadSandboxLabels(locale)`, una promesa amb totes les etiquetes d'una llengua; `sandboxLabelLocale(locale)`, la llengua que obre un locale, i `SANDBOX_LABEL_LOCALES`, la llista de dalt.
+
+<CodePenExample name="sandbox-host" title="Postext · una pàgina amfitriona al voltant del Sandbox" description="Un selector d'idioma i un canvi de tema propis de l'amfitrió, un llibre inicial, el color de marca del lloc i les paraules del llibre comptades mentre el lector escriu." height={680} />
+
+### Estils
+
+El Sandbox s'estila amb classes de Tailwind CSS que llegeixen un conjunt de propietats personalitzades CSS. Hi ha dues maneres de proporcionar-les.
+
+- **El full d'estils a punt.** `import 'postext-sandbox/styles.css'` (o un `<link>` a la còpia del CDN) porta tot el que fa servir el Sandbox: les classes, un reset limitat als elements del mateix Sandbox i els colors per defecte, clars i foscos. Res no en surt cap a la teva pàgina fora del Sandbox, i els estils de la teva pàgina per a elements sense classe (`button`, `input`, les fonts de `body`) no arriben als controls del Sandbox.
+- **La teva pròpia compilació de Tailwind 4.** Si la teva aplicació ja fa servir Tailwind 4, importa el tema del paquet i deixa que Tailwind recorri el paquet per trobar les classes que fa servir:
+
+```css
+@import "tailwindcss";
+@import "postext-sandbox/theme.css";
+@source "../node_modules/postext-sandbox/dist";
+```
+
+Ajusta el camí de `@source` segons on sigui `node_modules` respecte del teu full d'estils. Per aquesta via el Sandbox comparteix el teu reset de Tailwind i el teu tema, i les classes de Tailwind viuen en capes de cascada: una regla teva per a un element sense classe fora de qualsevol capa (`button { … }`) s'hi imposa, així que posa aquestes regles dins `@layer base`.
+
+En tots dos casos, els colors són propietats personalitzades que pots definir a `:root` perquè lliguin amb el teu lloc; els valors del mateix full d'estils no tenen especificitat, de manera que guanya una regla `:root` senzilla. El mode fosc segueix una classe `dark` a `<html>` (o a qualsevol avantpassat del Sandbox), amb valors propis sota `:root.dark`:
+
+```css
+:root {
+  --brand: #0a7d5a;
+  --brand-hover: #086a4c;
+}
+:root.dark {
+  --brand: #5fd3a8;
+  --brand-hover: #82e0bd;
+}
+```
+
+- `--background`, `--foreground`: fons de la pàgina i text principal.
+- `--surface`: taulers elevats; `--surface-2`: files sota el punter i opcions ressaltades.
+- `--slate`: text secundari i atenuat.
+- `--rule`: filets i separadors; `--rule-strong`: separadors més marcats als controls sota el punter.
+- `--brand`: l'accent del tauler actiu, dels anells de focus, dels interruptors i de les opcions seleccionades; `--brand-hover`: l'accent en passar-hi el punter; `--brand-soft`: el fons translúcid darrere les opcions seleccionades; `--brand-contrast`: el tirador d'un interruptor activat.
+- `--destructive`: accions destructives i errors.
+- `--accent-blue`: enllaços i accents secundaris.
+- `--font-sans`: la font de la interfície; `--font-mono`: la font de l'editor de Markdown.
+- `--font-display`, `--brand-blue`, `--brand-gilt`: la tipografia i els colors del logotip de la barra d'activitats.
+
+En aquest lloc `--brand` és blau en tema clar i daurat en tema fosc. Les versions anteriors llegien `--gilt` i `--gilt-hover`; ja no s'utilitzen.
+
+### Què carrega el Sandbox
+
+- **La guia.** La guia integrada és un sol fitxer `.postext` amb les seves dotze edicions. Per defecte el Sandbox baixa de jsDelivr la còpia de la seva pròpia versió. Per servir-la tu mateix, passa `guideBundleUrl`: amb Vite, `import guideBundleUrl from 'postext-sandbox/guide.postext?url'`; amb webpack o Next.js, copia `node_modules/postext-sandbox/assets/postext-guide.postext` a la teva carpeta pública i passa'n el camí. Un fitxer en un altre origen necessita CORS.
+- **Fonts.** Les fonts que anomena un llibre surten de Google Fonts o, quan Google Fonts no les té, de Fontsource a jsDelivr.
+- **Perfils d'impressió.** Els perfils ICC de sortida surten d'`outputProfileBaseUrl`, que per defecte és la còpia de `postext/icc/` al CDN d'npm.
+- **Dissenys.** La galeria Dissenys del tauler Disseny mostra els fitxers que passis a `designUrls`, a més dels del mateix lector.
+- **Workers.** La maquetació, el PDF, l'EPUB, l'exportació, la cerca i la lectura de PDF s'executen cadascun en un worker de mòdul. Vite, webpack 5 i Next.js els troben al paquet i els emeten amb la teva compilació, sense configuració. Carregat des d'esm.sh, el Sandbox engega els mateixos workers des del CDN.
+- **Emmagatzematge.** Llibres, esborranys, fonts i ajustos es desen a IndexedDB i a l'emmagatzematge local sota el teu origen.
 
 ### Props
 
@@ -102,17 +189,22 @@ function App() {
     <tr>
       <td><code>className</code></td>
       <td><code>string</code></td>
-      <td>Classe CSS aplicada al contenidor arrel del component.</td>
-    </tr>
-    <tr>
-      <td><code>labels</code></td>
-      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
-      <td>Textos personalitzats de la interfície que substitueixen l'anglès per defecte. Si incrustes el Sandbox en un altre idioma, passa-hi les cadenes traduïdes juntament amb <code>locale</code>.</td>
+      <td>Classe CSS aplicada al contenidor arrel del component, en lloc de la predeterminada <code>h-full w-full</code>.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
-      <td>Idioma de la interfície (<code>'en'</code> per defecte). Selecciona els tipus de recurs i els exemples d'aquella llengua (tot i que un preset o un fitxer monolingüe conserva els tipus de recurs de la seva pròpia llengua) i fixa la llengua de partició de mots per defecte a les previsualitzacions quan el document no n'especifica cap.</td>
+      <td>Idioma de la interfície (<code>'en'</code> per defecte), resolt com s'explica a <a href="#idioma">Idioma</a>. També tria l'edició de la guia que s'obre primer i els tipus de recurs i els exemples d'aquella llengua (tot i que un preset o un fitxer monolingüe conserva els tipus de recurs de la seva pròpia llengua), i fixa la llengua de partició de mots per defecte a les previsualitzacions quan el document no n'especifica cap.</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
+      <td>Textos de la interfície, combinats sobre els predeterminats en anglès. Si es passen, no es carrega la traducció integrada de <code>locale</code>: estén les etiquetes d'una llengua (<code>postext-sandbox/labels/&lt;tag&gt;</code>) per substituir només alguns textos.</td>
+    </tr>
+    <tr>
+      <td><code>guideBundleUrl</code></td>
+      <td><code>string</code></td>
+      <td>URL del fitxer <code>.postext</code> que conté la guia integrada. Per defecte, la còpia d'aquesta versió a jsDelivr; consulta <a href="#què-carrega-el-sandbox">Què carrega el Sandbox</a>.</td>
     </tr>
     <tr>
       <td><code>presetSources</code></td>
@@ -176,28 +268,6 @@ function App() {
     </tr>
   </tbody>
 </table>
-
-### Requisits de CSS
-
-El Sandbox fa servir classes utilitàries de Tailwind CSS vinculades a propietats personalitzades CSS. Perquè la interfície s'integri bé amb el teu tema, l'aplicació amfitriona ha de definir aquestes variables:
-
-- `--background`, `--foreground`: colors base de fons i primer pla.
-- `--surface`: fons de les superfícies elevades; `--surface-2`: fons per a files sota el punter i elements ressaltats (si s'omet, recorre a `--background`).
-- `--slate`: color del text secundari o atenuat.
-- `--rule`: color de vores i separadors; `--rule-strong`: filet més marcat per a controls sota el punter (si s'omet, recorre a `--slate`).
-- `--brand`: color d'accent principal (tauler actiu, anells de focus, interruptors i opcions seleccionades).
-- `--brand-hover`: color d'accent en passar-hi el punter.
-- `--brand-soft`: fons d'accent translúcid per a opcions seleccionades (si s'omet, recorre a `--surface`).
-- `--brand-contrast`: color del tirador d'un interruptor activat (si s'omet, recorre a `--background`).
-- `--destructive`: color per a errors i accions destructives.
-- `--accent-blue`: color dels enllaços i accents secundaris.
-- `--font-sans`: família tipogràfica de la interfície.
-- `--font-mono`: família monoespaiada per a l'editor de text i codi.
-- `--font-display`, `--brand-blue`, `--brand-gilt`: variables opcionals per a la tipografia i els colors del logotip per defecte a la barra d'activitats (valors de reserva: Georgia, `#2b4acb` i `#d8a21a`).
-
-Al web de Postext, `--brand` adopta el to daurat en tema fosc i el blau en tema clar. Les antigues variables `--gilt` i `--gilt-hover` ja no s'utilitzen.
-
-Tingues present que els desplegables, els menús contextuals i els missatges emergents es renderitzen mitjançant portals directament dins `document.body`: defineix les variables a `:root` (o a `body`) i no pas únicament al contenidor que envolta el Sandbox. A més, configura Tailwind a l'aplicació amfitriona perquè escanegi els fitxers font del paquet (`@source "…/postext-sandbox/src/**/*.tsx"` a Tailwind 4) i generi totes les classes utilitàries necessàries.
 
 
 ## Format de paquet de preset

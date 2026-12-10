@@ -12,6 +12,7 @@
     "cookbook": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/cookbook/cli.ts",
     "wiki": "pnpm dlx --allow-build=esbuild tsx scripts/wiki/sync.ts",
     "designs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/designs/build.ts",
+    "sandbox:labels": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/sandbox/labels.ts",
     "fonts:cjk": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/fonts/cjk.ts",
     "seo:indexnow": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seo/indexnow.ts"
   },

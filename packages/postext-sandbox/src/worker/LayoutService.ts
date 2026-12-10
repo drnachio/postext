@@ -6,6 +6,7 @@ import { markBuiltWithoutFaces } from '../book/withoutFaces.js';
 import { perfSpan, perfSizeKb } from '../perf/marks.js';
 import { FONT_WAIT_CEILING_MS, unsettle, LATE_RELAYOUT_GRACE_MS, lateFontsListeners, FONT_RETRIES, settledWithin, documentCharacters, FONT_ROUNDS, fontsPending } from './LayoutService/fonts.js';
 import { type LayoutService, type Entry, RANK } from './LayoutService/types.js';
+import { startSandboxWorker } from './cdnWorker.js';
 
 export type { LayoutPriority, LayoutRequest, LayoutService, LayoutServiceState } from './LayoutService/types.js';
 export { FONT_WAIT_CEILING_MS, documentCharacters, fontsPending, onFontsPending, onLateFonts } from './LayoutService/fonts.js';
@@ -46,7 +47,7 @@ export function createLayoutService(options?: {
   // The Sandbox's own entry: Postext's worker with the citation engine
   // loaded on demand (see ./layout.worker.ts).
   const worker = (): LayoutWorkerHandle => (handle ??= createLayoutWorker({
-    worker: new Worker(new URL('./layout.worker.js', import.meta.url), { type: 'module' }),
+    worker: startSandboxWorker('layout', () => new Worker(new URL('./layout.worker.js', import.meta.url), { type: 'module' })),
   }));
   const queue: Entry[] = [];
   let active: Entry | null = null;

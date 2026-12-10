@@ -1,0 +1,8 @@
+html,
+body {
+  margin: 0;
+}
+/* The Sandbox fills its container: give it a height. */
+#app {
+  height: 100vh;
+}

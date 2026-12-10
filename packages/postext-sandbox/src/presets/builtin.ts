@@ -6,12 +6,19 @@ import { guideLang, type GuideLang } from './guideLang.js';
 import { coverThumbnailSvg } from './guideThumbnail.js';
 import type { LoadedPreset, PresetProvider } from './types.js';
 import { openBundleZip, type OpenedBundleZip } from './zip.js';
+import { SANDBOX_VERSION } from '../version.js';
 
 export const BUILTIN_PRESET_ID = 'postext-guide';
 
-/** Default same-origin URL from which a browser fetches the built-in
- *  12-language guide bundle when the host does not pass `guideBundleUrl`. */
+/** Where postext.dev serves the 12-language guide bundle, a path on its own
+ *  origin: the site passes it as `guideBundleUrl`. */
 export const DEFAULT_GUIDE_BUNDLE_URL = '/bundles/postext-guide.postext';
+
+/** The guide bundle this release of the package ships
+ *  (`assets/postext-guide.postext`), on the npm CDN: what a browser fetches
+ *  when the host passes no `guideBundleUrl`, so a Sandbox in another app
+ *  opens the guide without serving the file itself. */
+export const PACKAGED_GUIDE_BUNDLE_URL = `https://cdn.jsdelivr.net/npm/postext-sandbox@${SANDBOX_VERSION}/assets/postext-guide.postext`;
 
 /** The editions of the guide, as the tags its summary lists: the library
  *  row offers ES, CA, EN, ع, 简, 日, PT, FR, DE, IT, EL and RU (see
@@ -82,7 +89,7 @@ async function readGuideBytes(bundleUrl?: string): Promise<Uint8Array> {
     const buf = await readFile(assetPath);
     return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
   }
-  const url = bundleUrl ?? DEFAULT_GUIDE_BUNDLE_URL;
+  const url = bundleUrl ?? PACKAGED_GUIDE_BUNDLE_URL;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to fetch Postext guide bundle (${res.status} ${res.statusText}): ${url}`);
   return new Uint8Array(await res.arrayBuffer());
@@ -111,7 +118,7 @@ async function loadGuideArchive(bundleUrl?: string): Promise<CachedGuideArchive>
 
 export interface BuiltinPresetOptions {
   /** URL of the single-file `.postext` guide bundle to fetch in the browser
-   *  (defaults to `DEFAULT_GUIDE_BUNDLE_URL`). In Node/Vitest, omitting this
+   *  (defaults to `PACKAGED_GUIDE_BUNDLE_URL`). In Node/Vitest, omitting this
    *  reads the packaged `assets/postext-guide.postext` directly from disk. */
   bundleUrl?: string;
   /** Custom Markdown passed by a host app via `initialMarkdown`. */

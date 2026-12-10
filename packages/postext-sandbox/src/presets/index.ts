@@ -31,7 +31,7 @@ export {
   presetFontFileId,
   resourceFromSpec,
 } from './manifest.js';
-export { BUILTIN_PRESET_ID, BUILTIN_PRESET_LOCALES, DEFAULT_GUIDE_BUNDLE_URL, createPostextGuidePreset, isScriptGuideEdition, loadPostextGuide, pristineGuideFollowsViewer } from './builtin.js';
+export { BUILTIN_PRESET_ID, BUILTIN_PRESET_LOCALES, DEFAULT_GUIDE_BUNDLE_URL, PACKAGED_GUIDE_BUNDLE_URL, createPostextGuidePreset, isScriptGuideEdition, loadPostextGuide, pristineGuideFollowsViewer } from './builtin.js';
 export { GUIDE_LANGS, guideLang } from './guideLang.js';
 export type { GuideLang } from './guideLang.js';
 export { buildBundleFiles, parseBundle, planBundle, presetIdScheme, MARKDOWN_FILE } from './bundle.js';

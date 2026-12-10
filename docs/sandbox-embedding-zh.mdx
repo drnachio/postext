@@ -6,7 +6,7 @@ export const metadata = {
   description: '介绍浏览器内 AI 智能体可用的 WebMCP 工具、如何将 PostextSandbox 组件嵌入自己的 React 应用（含属性与 CSS 变量要求），以及预设文件包的目录与清单格式。',
   lang: 'zh',
   lastUpdated: '2026-12-10',
-  readingTime: '9分钟',
+  readingTime: '15分钟',
   order: 49,
   parent: 'sandbox',
   plainSummary: "本页写给希望在自己的网站中嵌入沙盒，或让浏览器里的 AI 助手直接操作排版的人。运行在浏览器中的智能体可以通过内置的 WebMCP 工具读取页面状态并修改书稿和版式。如果你打算把沙盒集成到自己的 React 应用里，本页也列出了它的组件属性和需要提供的样式变量。最后一节作为附录，说明了示例书和导出文件包的目录结构与清单格式。",
@@ -52,31 +52,118 @@ export const metadata = {
 - **存储。** 在框架中保存的书、字体和草稿存放在浏览器为你网站下的 postext.dev 分配的存储中。浏览器会按嵌入网站分别隔离被嵌入网站的存储，因此它与同一读者在 postext.dev 上保存的内容互不共享。
 - **权限。** `clipboard-read; clipboard-write` 使编辑器和表格编辑器中的复制粘贴可用。带有 `sandbox` 属性的 `iframe` 至少需要 `allow-scripts allow-same-origin allow-downloads allow-popups allow-modals`：scripts 与 same-origin 供 Sandbox 及其存储使用，downloads 用于导出，popups 用于在新标签页打开的链接，modals 用于表格编辑器粘贴时的提示。
 
+<CodePenExample name="sandbox-frame" title="Postext · 框架中的托管沙盒" description="在iframe中用embed=1显示postext.dev的沙盒，并从宿主页面切换它的语言。" height={640} />
+
 如需在你自己的源上运行 Sandbox，并使用自己的主题和属性，请参阅[独立使用](#独立使用)。
 
 
 ## 独立使用
 
-沙盒以 React 工作区包 `postext-sandbox` 的形式存放在 Postext 仓库内部，未单独发布至 npm。同一 pnpm 工作区下的 React 应用可以像官网（`apps/web`）一样，通过 `"postext-sandbox": "workspace:*"` 直接引用它；其对等依赖为 React 18+、React DOM 18+ 以及 `postext`：
+沙盒同时也是一个 React 组件 `PostextSandbox`，以 `postext-sandbox` 之名发布在 npm 上，以 `@postext/sandbox` 之名发布在 JSR 上（自 postext-sandbox 0.1.0 起）。它运行在你自己的源上：读者保存的书留在你网站的存储中，颜色、语言和属性也都由你决定。其对等依赖为 React 和 React DOM 18 或更高版本，以及 `postext`。
+
+### 安装
 
 ```bash
-pnpm add postext-sandbox@workspace:* postext@workspace:*
+npm install postext-sandbox postext react react-dom
+pnpm add postext-sandbox postext react react-dom
+yarn add postext-sandbox postext react react-dom
+bun add postext-sandbox postext react react-dom
 ```
+
+从 JSR 安装时，用 `@postext/sandbox` 代替 `postext-sandbox` 导入：
+
+```bash
+deno add jsr:@postext/sandbox   # Deno
+pnpm add jsr:@postext/sandbox   # pnpm 10.9 或更高版本
+npx jsr add @postext/sandbox    # npm
+bunx jsr add @postext/sandbox   # Bun
+```
+
+JSR 只发布模块，因此样式表和下文提到的指南文件需从 npm 包或其 CDN 副本（`https://cdn.jsdelivr.net/npm/postext-sandbox/dist/styles.css`）获取。
+
+### 第一个沙盒
 
 ```tsx
 import { PostextSandbox } from 'postext-sandbox';
+import 'postext-sandbox/styles.css';
 
-function App() {
+export function Editor() {
   return (
-    <PostextSandbox
-      initialMarkdown="# Hello World"
-      initialConfig={{ layout: { layoutType: 'double' } }}
-      onMarkdownChange={(md) => console.log(md)}
-      onConfigChange={(cfg) => console.log(cfg)}
-    />
+    <div style={{ height: '100dvh' }}>
+      <PostextSandbox locale="pt" />
+    </div>
   );
 }
 ```
+
+沙盒会填满它的容器，所以要给容器设定高度。在 Next.js App Router 中，请把它放进客户端组件（`'use client'`）：它在服务器端渲染时不调用任何浏览器 API，出现在屏幕上之后才启动各个 worker。
+
+<CodePenExample name="sandbox-react" title="Postext · React页面中的沙盒" description="通过esm.sh从npm安装postext-sandbox，以葡萄牙语显示沙盒。" height={640} />
+
+### 语言
+
+`locale` 设定界面语言，以及最先打开的内置指南版本。包中带有本站全部十二种语言的界面：`en`、`es`、`ca`、`zh-Hans`、`ja`、`ar`、`pt-BR`、`fr`、`de`、`it`、`el` 和 `ru`。locale 先按完整标签匹配，再按语言匹配，因此 `pt` 打开 `pt-BR`，`zh` 打开 `zh-Hans`，`es-MX` 打开 `es`；沙盒没有的语言会回退到英语。每种译文都是单独的代码块（chunk），首次需要时才加载，加载期间容器保持为空（`aria-busy="true"`）。使用阿拉伯语时，请在页面的 `<html>` 元素上设置 `dir="rtl"`。
+
+`labels` 会取代内置译文。如果只想改几条文案、保留其余部分，可以展开某种语言的 labels，再覆盖需要修改的条目：
+
+```tsx
+import labels from 'postext-sandbox/labels/pt-BR';
+
+<PostextSandbox locale="pt" labels={{ ...labels, presetPostextGuideName: 'Guia do Postext' }} />;
+```
+
+包中还导出了 `loadSandboxLabels(locale)`（返回某种语言完整 labels 的 Promise）、`sandboxLabelLocale(locale)`（某个 locale 实际打开的语言）以及 `SANDBOX_LABEL_LOCALES`（上面列出的语言）。
+
+<CodePenExample name="sandbox-host" title="Postext · 沙盒外的宿主页面" description="宿主自己的语言选择器和主题开关、一本起始书、网站的品牌色，以及随读者输入实时统计的全书字数。" height={680} />
+
+### 样式
+
+沙盒用 Tailwind CSS 类设置样式，这些类读取一组 CSS 自定义属性。提供它们的方式有两种。
+
+- **现成的样式表。** `import 'postext-sandbox/styles.css'`（或用 `<link>` 引用 CDN 副本）会带来沙盒用到的一切：这些类、只作用于沙盒自身元素的重置样式，以及浅色和深色两套默认颜色。其中的规则不会影响沙盒之外的页面，你的页面为普通元素（`button`、`input`、`body` 字体）写的样式也不会影响沙盒的控件。
+- **你自己的 Tailwind 4 构建。** 如果你的应用已在使用 Tailwind 4，可以导入本包的主题，并让 Tailwind 扫描本包，找出它用到的类：
+
+```css
+@import "tailwindcss";
+@import "postext-sandbox/theme.css";
+@source "../node_modules/postext-sandbox/dist";
+```
+
+请按样式表所在的位置调整 `@source` 中指向 `node_modules` 的路径。走这条路时，沙盒与你共用 Tailwind 的重置样式和主题，而 Tailwind 的类位于级联层（cascade layer）中：你为普通元素写的、不在任何层中的规则（`button { … }`）会胜过它们，所以请把这类规则放进 `@layer base`。
+
+无论哪种方式，颜色都是自定义属性，可以在 `:root` 上设置，与你的网站相配；样式表自带的值优先级（specificity）为零，所以一条普通的 `:root` 规则就能覆盖它们。深色模式跟随 `<html>`（或沙盒的任一祖先元素）上的 `dark` 类，其取值写在 `:root.dark` 下：
+
+```css
+:root {
+  --brand: #0a7d5a;
+  --brand-hover: #086a4c;
+}
+:root.dark {
+  --brand: #5fd3a8;
+  --brand-hover: #82e0bd;
+}
+```
+
+- `--background`、`--foreground`：页面背景与正文文字。
+- `--surface`：浮起的面板；`--surface-2`：悬停的行与高亮的选项。
+- `--slate`：次要和弱化的文字。
+- `--rule`：细线与分隔线；`--rule-strong`：控件悬停时更醒目的分隔线。
+- `--brand`：当前面板标记、焦点环、开关和选中项的强调色；`--brand-hover`：悬停时的强调色；`--brand-soft`：选中项背后的半透明填充；`--brand-contrast`：开启状态开关的滑块。
+- `--destructive`：破坏性操作与错误。
+- `--accent-blue`：链接与次要强调色。
+- `--font-sans`：界面字体；`--font-mono`：Markdown 编辑器的字体。
+- `--font-display`、`--brand-blue`、`--brand-gilt`：活动栏中标志的字体与颜色。
+
+在本站，`--brand` 在浅色模式下为蓝色，在深色模式下为鎏金色。早期版本读取 `--gilt` 和 `--gilt-hover`，现已不再使用。
+
+### 沙盒加载的内容
+
+- **指南。** 内置指南是一个 `.postext` 文件，包含全部十二个语言版本。沙盒默认从 jsDelivr 获取与自身版本对应的那一份。如需自行提供，请传入 `guideBundleUrl`：使用 Vite 时写 `import guideBundleUrl from 'postext-sandbox/guide.postext?url'`；使用 webpack 或 Next.js 时，把 `node_modules/postext-sandbox/assets/postext-guide.postext` 复制到公共目录，再传入它的路径。放在其他源上的文件需要 CORS。
+- **字体。** 书中指定的字体取自 Google Fonts；Google Fonts 没有的，取自 jsDelivr 上的 Fontsource。
+- **印刷特性文件。** ICC 输出特性文件取自 `outputProfileBaseUrl`，默认是 `postext/icc/` 在 npm CDN 上的副本。
+- **设计。** “设计”图库除了读者自己的设计，还会列出你通过 `designUrls` 传入的文件。
+- **Worker。** 排版、PDF、EPUB、导出、搜索和 PDF 读取各自运行在一个模块 worker 中。Vite、webpack 5 和 Next.js 会在包中找到它们，并随你的构建一起输出，无需任何配置。通过 esm.sh 加载时，沙盒从 CDN 启动同样的 worker。
+- **存储。** 书、草稿、字体和设置保存在你的源下的 IndexedDB 和本地存储中。
 
 ### 属性
 
@@ -102,17 +189,22 @@ function App() {
     <tr>
       <td><code>className</code></td>
       <td><code>string</code></td>
-      <td>挂载到根容器上的 CSS 类名</td>
-    </tr>
-    <tr>
-      <td><code>labels</code></td>
-      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
-      <td>界面文案覆盖项，会合并到内置英文默认值之上。嵌入非英文站点时，请将翻译后的文案随 <code>locale</code> 一同传入</td>
+      <td>挂载到根容器上的 CSS 类名，取代默认的 <code>h-full w-full</code></td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
-      <td>界面语言（默认为 <code>'en'</code>）。它决定本地化的默认资源类型和示例资源（单一语言的预设或文件仍保留其自身语言的资源类型），并在配置未指定断词语言时作为预览的默认断词语言</td>
+      <td>界面语言（默认为 <code>'en'</code>），匹配方式见<a href="#语言">语言</a>。它还决定最先打开的指南版本、本地化的默认资源类型和示例资源（单一语言的预设或文件仍保留其自身语言的资源类型），并在配置未指定断词语言时作为预览的默认断词语言</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
+      <td>界面文案，合并到英文默认值之上。传入后不再加载 <code>locale</code> 对应的内置译文：如只想覆盖部分文案，请展开某种语言的 labels（<code>postext-sandbox/labels/&lt;tag&gt;</code>）</td>
+    </tr>
+    <tr>
+      <td><code>guideBundleUrl</code></td>
+      <td><code>string</code></td>
+      <td>存放内置指南的 <code>.postext</code> 文件的 URL。默认为 jsDelivr 上与本版本对应的副本；见<a href="#沙盒加载的内容">沙盒加载的内容</a></td>
     </tr>
     <tr>
       <td><code>presetSources</code></td>
@@ -176,28 +268,6 @@ function App() {
     </tr>
   </tbody>
 </table>
-
-### CSS要求
-
-沙盒组件使用 Tailwind CSS 工具类，并通过语义化的 CSS 自定义属性融入宿主应用的主题风格。请在宿主应用中定义以下样式变量：
-
-- `--background`、`--foreground`——基础背景色与主要文字颜色。
-- `--surface`——浮起面板表面色；`--surface-2`——列表悬停行与高亮选项底色（缺省时回退到 `--background`）。
-- `--slate`——次要及弱化文字颜色。
-- `--rule`——细边框与分隔线颜色；`--rule-strong`——交互控件悬停时更醒目的边框线（缺省时回退到 `--slate`）。
-- `--brand`——主强调色：当前激活面板标记、焦点环、开关控件与选中项高亮。
-- `--brand-hover`——主强调色的悬停态颜色。
-- `--brand-soft`——选中项背后的半透明强调色填充（缺省时回退到 `--surface`）。
-- `--brand-contrast`——开关开启时滑块的前景色（缺省时回退到 `--background`）。
-- `--destructive`——破坏性操作与错误提示色。
-- `--accent-blue`——链接与辅助强调色。
-- `--font-sans`——界面字体族。
-- `--font-mono`——等宽字体族（用于 Markdown 代码编辑器）。
-- `--font-display`、`--brand-blue`、`--brand-gilt`——活动栏默认标志的展示字体与配色，均为可选（缺省时依次回退到 Georgia、`#2b4acb` 与 `#d8a21a`）。
-
-在 Postext 官网中，深色主题把 `--brand` 设为鎏金色，浅色主题则设为蓝色。早期版本曾读取 `--gilt` 与 `--gilt-hover`，如今沙盒已不再使用这两个变量。
-
-由于弹出层、下拉菜单和工具提示会通过 portal 渲染在 `document.body` 下，因此请务必把这些变量定义在 `:root`（或 `body`）上，而不要只套在包裹沙盒的外层容器上。此外，宿主的 Tailwind 构建配置还必须扫描本包的源码（在 Tailwind 4 中写作 `@source "…/postext-sandbox/src/**/*.tsx"`），才能确保生成所有用到的工具类。
 
 
 ## 预设文件包格式

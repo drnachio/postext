@@ -4,6 +4,7 @@
 import { rasterizeSvgWithDom } from 'postext-pdf';
 import type { CompiledBook, CompileProgress, CompileRequest } from './compileBook.js';
 import type { CompileAsk, CompileReply, CompileRequestMessage } from './compileProtocol.js';
+import { startSandboxWorker } from '../worker/cdnWorker.js';
 
 /** Thrown (as an AbortError) when a compilation is cancelled. */
 export const compileCancelled = (): DOMException => new DOMException('The compilation was cancelled', 'AbortError');
@@ -28,7 +29,7 @@ export function compileOnWorker(
       reject(compileCancelled());
       return;
     }
-    const worker = new Worker(new URL('./compile.worker.js', import.meta.url), { type: 'module' });
+    const worker = startSandboxWorker('compile', () => new Worker(new URL('./compile.worker.js', import.meta.url), { type: 'module' }));
     const post = (message: CompileRequestMessage) => worker.postMessage(message);
     const end = () => {
       worker.terminate();

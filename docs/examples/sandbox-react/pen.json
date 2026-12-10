@@ -1,0 +1,4 @@
+{
+  "stylesheets": ["https://cdn.jsdelivr.net/npm/postext-sandbox/dist/styles.css"],
+  "tags": ["postext", "sandbox", "react"]
+}

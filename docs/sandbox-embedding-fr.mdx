@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Les outils WebMCP pour les agents d’IA dans le navigateur, l’intégration du composant PostextSandbox dans votre application React (props et variables CSS) et le format des paquets de préréglage.',
   lang: 'fr',
   lastUpdated: '2026-12-10',
-  readingTime: '13 min',
+  readingTime: '15 min',
   order: 49,
   parent: 'sandbox',
   plainSummary: "Cette page s’adresse aux développeurs qui souhaitent intégrer le Sandbox dans leur application ainsi qu’aux équipes qui y connectent des assistants d’IA. Grâce aux outils WebMCP intégrés, un assistant fonctionnant dans le navigateur peut consulter les pages et modifier directement votre livre sans manipuler l’interface. Vous pouvez également embarquer le Sandbox dans n’importe quelle application React sous forme d’un composant unique, habillé par quelques variables CSS. Enfin, l’annexe détaille la structure de dossiers et de manifestes utilisée par les livres d’exemple et les paquets exportés.",
@@ -52,31 +52,118 @@ Pour proposer le Sandbox dans votre propre site sans le compiler, affichez la pa
 - **Stockage.** Les livres, polices et brouillons enregistrés dans le cadre vivent dans le stockage du navigateur pour postext.dev sous votre site. Les navigateurs séparent le stockage d'un site encadré pour chaque site qui l'intègre : il n'est donc pas partagé avec ce que le même lecteur garde sur postext.dev.
 - **Autorisations.** `clipboard-read; clipboard-write` permet le copier-coller dans l'éditeur et l'éditeur de tableaux. Un `iframe` doté d'un attribut `sandbox` demande au moins `allow-scripts allow-same-origin allow-downloads allow-popups allow-modals` : scripts et même origine pour le Sandbox et son stockage, téléchargements pour les exports, fenêtres surgissantes pour les liens qui ouvrent un nouvel onglet, et fenêtres modales pour les questions au collage dans l'éditeur de tableaux.
 
+<CodePenExample name="sandbox-frame" title="Postext · le Sandbox hébergé dans un cadre" description="Afficher le Sandbox de postext.dev dans un iframe avec embed=1 et changer sa langue depuis la page hôte." height={640} />
+
 Pour un Sandbox sur votre propre origine, avec votre thème et vos props, voir [Utilisation autonome](#utilisation-autonome).
 
 
 ## Utilisation autonome
 
-Le Sandbox est distribué comme un paquet React interne, `postext-sandbox`, au sein du dépôt de Postext et n’est pas publié sur npm. Une application React appartenant au même espace de travail pnpm peut l’importer exactement comme le fait le site (`apps/web`), via `"postext-sandbox": "workspace:*"`. Ses dépendances paires sont React 18+, React DOM 18+ et `postext` :
+Le Sandbox est aussi un composant React, `PostextSandbox`, publié sur npm sous le nom `postext-sandbox` et sur JSR sous le nom `@postext/sandbox` (depuis postext-sandbox 0.1.0). Il tourne sur votre propre origine : les livres qu’un lecteur enregistre restent dans le stockage de votre site, et il prend vos couleurs, votre langue et vos props. Ses dépendances paires sont React et React DOM 18 ou ultérieur, et `postext`.
+
+### Installation
 
 ```bash
-pnpm add postext-sandbox@workspace:* postext@workspace:*
+npm install postext-sandbox postext react react-dom
+pnpm add postext-sandbox postext react react-dom
+yarn add postext-sandbox postext react react-dom
+bun add postext-sandbox postext react react-dom
 ```
+
+Depuis JSR, importez `@postext/sandbox` à la place de `postext-sandbox` :
+
+```bash
+deno add jsr:@postext/sandbox   # Deno
+pnpm add jsr:@postext/sandbox   # pnpm 10.9 ou ultérieur
+npx jsr add @postext/sandbox    # npm
+bunx jsr add @postext/sandbox   # Bun
+```
+
+JSR ne publie que des modules : la feuille de style et le fichier du guide décrits plus bas viennent du paquet npm ou de sa copie sur le CDN (`https://cdn.jsdelivr.net/npm/postext-sandbox/dist/styles.css`).
+
+### Un premier Sandbox
 
 ```tsx
 import { PostextSandbox } from 'postext-sandbox';
+import 'postext-sandbox/styles.css';
 
-function App() {
+export function Editor() {
   return (
-    <PostextSandbox
-      initialMarkdown="# Hello World"
-      initialConfig={{ layout: { layoutType: 'double' } }}
-      onMarkdownChange={(md) => console.log(md)}
-      onConfigChange={(cfg) => console.log(cfg)}
-    />
+    <div style={{ height: '100dvh' }}>
+      <PostextSandbox locale="pt" />
+    </div>
   );
 }
 ```
+
+Le Sandbox occupe tout son conteneur : donnez donc une hauteur à ce conteneur. Avec l’App Router de Next.js, placez-le dans un composant client (`'use client'`) ; il se rend sur le serveur sans aucune API du navigateur et ne lance ses workers qu’une fois affiché à l’écran.
+
+<CodePenExample name="sandbox-react" title="Postext · le Sandbox dans une page React" description="Installer postext-sandbox depuis npm via esm.sh et afficher le Sandbox en portugais." height={640} />
+
+### Langue
+
+`locale` fixe la langue de l’interface et l’édition du guide intégré qui s’ouvre en premier. Le paquet contient l’interface dans les douze langues de ce site : `en`, `es`, `ca`, `zh-Hans`, `ja`, `ar`, `pt-BR`, `fr`, `de`, `it`, `el` et `ru`. Une locale est rapprochée d’abord par son étiquette complète, puis par sa langue : `pt` ouvre `pt-BR`, `zh` ouvre `zh-Hans` et `es-MX` ouvre `es` ; une langue que le Sandbox ne possède pas se replie sur l’anglais. Chaque traduction forme un fragment à part, chargé la première fois qu’on en a besoin ; pendant ce court instant, le conteneur reste vide (`aria-busy="true"`). Pour l’arabe, placez `dir="rtl"` sur l’élément `<html>` de la page.
+
+`labels` remplace la traduction intégrée. Pour changer quelques chaînes et garder les autres, reprenez les libellés d’une langue avec l’opérateur de décomposition et surchargez ce dont vous avez besoin :
+
+```tsx
+import labels from 'postext-sandbox/labels/pt-BR';
+
+<PostextSandbox locale="pt" labels={{ ...labels, presetPostextGuideName: 'Guia do Postext' }} />;
+```
+
+Le paquet exporte aussi `loadSandboxLabels(locale)`, une promesse des libellés complets d’une langue, `sandboxLabelLocale(locale)`, la langue qu’ouvre une locale, et `SANDBOX_LABEL_LOCALES`, la liste ci-dessus.
+
+<CodePenExample name="sandbox-host" title="Postext · une page hôte autour du Sandbox" description="Un sélecteur de langue et une bascule de thème propres à l’hôte, un livre de départ, la couleur de marque du site et les mots du livre comptés pendant la saisie." height={680} />
+
+### Styles
+
+Le Sandbox est mis en forme par des classes Tailwind CSS qui lisent un jeu de propriétés personnalisées CSS. Il y a deux façons de les fournir.
+
+- **La feuille de style prête à l’emploi.** `import 'postext-sandbox/styles.css'` (ou un `<link>` vers la copie du CDN) apporte tout ce que le Sandbox utilise : les classes, une remise à zéro limitée aux éléments du Sandbox et les couleurs par défaut, claires et sombres. Rien n’en sort vers le reste de votre page, et les styles de votre page pour les éléments simples (`button`, `input`, polices de `body`) n’atteignent pas les contrôles du Sandbox.
+- **Votre propre compilation Tailwind 4.** Si votre application utilise déjà Tailwind 4, importez le thème du paquet et laissez Tailwind analyser le paquet pour y trouver les classes qu’il emploie :
+
+```css
+@import "tailwindcss";
+@import "postext-sandbox/theme.css";
+@source "../node_modules/postext-sandbox/dist";
+```
+
+Adaptez le chemin de `@source` à l’emplacement de `node_modules` vu depuis votre feuille de style. Par cette voie, le Sandbox partage votre remise à zéro Tailwind et votre thème, et les classes de Tailwind vivent dans des couches de cascade : une règle à vous pour un élément simple, hors de toute couche (`button { … }`), l’emporte sur elles ; gardez donc ces règles dans `@layer base`.
+
+Dans les deux cas, les couleurs sont des propriétés personnalisées que vous pouvez définir sur `:root` pour les accorder à votre site ; les valeurs de la feuille de style n’ont aucune spécificité, si bien qu’une simple règle `:root` l’emporte. Le mode sombre suit une classe `dark` sur `<html>` (ou sur n’importe quel ancêtre du Sandbox), avec ses propres valeurs sous `:root.dark` :
+
+```css
+:root {
+  --brand: #0a7d5a;
+  --brand-hover: #086a4c;
+}
+:root.dark {
+  --brand: #5fd3a8;
+  --brand-hover: #82e0bd;
+}
+```
+
+- `--background`, `--foreground` : fond de la page et texte principal.
+- `--surface` : panneaux surélevés ; `--surface-2` : lignes survolées et options mises en évidence.
+- `--slate` : texte secondaire et atténué.
+- `--rule` : filets et séparateurs ; `--rule-strong` : séparateurs plus soutenus sur les contrôles survolés.
+- `--brand` : accent des repères de panneau actif, des anneaux de focus, des interrupteurs et des options sélectionnées ; `--brand-hover` : accent au survol ; `--brand-soft` : fond translucide derrière les options sélectionnées ; `--brand-contrast` : curseur d’un interrupteur activé.
+- `--destructive` : actions destructrices et erreurs.
+- `--accent-blue` : liens et accents secondaires.
+- `--font-sans` : police de l’interface ; `--font-mono` : police de l’éditeur Markdown.
+- `--font-display`, `--brand-blue`, `--brand-gilt` : caractère et couleurs du logo dans la barre d’activité.
+
+Sur ce site, `--brand` est bleu en mode clair et doré en mode sombre. Les versions antérieures lisaient `--gilt` et `--gilt-hover` ; elles ne sont plus utilisées.
+
+### Ce que charge le Sandbox
+
+- **Le guide.** Le guide intégré est un seul fichier `.postext` qui réunit ses douze éditions. Par défaut, le Sandbox récupère sur jsDelivr la copie correspondant à sa propre version. Pour le servir vous-même, passez `guideBundleUrl` : avec Vite, `import guideBundleUrl from 'postext-sandbox/guide.postext?url'` ; avec webpack ou Next.js, copiez `node_modules/postext-sandbox/assets/postext-guide.postext` dans votre dossier public et passez son chemin. Un fichier servi depuis une autre origine demande CORS.
+- **Polices.** Les fontes qu’un livre nomme viennent de Google Fonts ou, quand Google Fonts ne les a pas, de Fontsource sur jsDelivr.
+- **Profils d’impression.** Les profils de sortie ICC viennent de `outputProfileBaseUrl`, par défaut la copie de `postext/icc/` sur le CDN npm.
+- **Maquettes.** La galerie Maquettes affiche les fichiers que vous passez dans `designUrls`, en plus de ceux du lecteur.
+- **Workers.** La mise en page, le PDF, l’EPUB, l’export, la recherche et la lecture des PDF tournent chacun dans un worker de module. Vite, webpack 5 et Next.js les trouvent dans le paquet et les émettent avec votre build, sans configuration. Chargé depuis esm.sh, le Sandbox lance les mêmes workers depuis le CDN.
+- **Stockage.** Les livres, brouillons, polices et réglages sont gardés dans IndexedDB et dans le stockage local sous votre origine.
 
 ### Props
 
@@ -102,17 +189,22 @@ function App() {
     <tr>
       <td><code>className</code></td>
       <td><code>string</code></td>
-      <td>Classe CSS appliquée au conteneur racine.</td>
-    </tr>
-    <tr>
-      <td><code>labels</code></td>
-      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
-      <td>Libellés d’interface à surcharger, fusionnés par-dessus les libellés anglais intégrés. Passez des libellés traduits avec <code>locale</code> pour une intégration dans une autre langue.</td>
+      <td>Classe CSS appliquée au conteneur racine, à la place de <code>h-full w-full</code> par défaut.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
-      <td>Langue de l’interface (<code>'en'</code> par défaut). Elle détermine les types de ressource par défaut et les ressources d’exemple localisées (un préréglage ou un fichier mono-langue conserve ses propres types de ressource), et fournit la langue de césure utilisée par défaut dans les aperçus si la configuration n’en précise aucune.</td>
+      <td>Langue de l’interface (<code>'en'</code> par défaut), rapprochée comme décrit sous <a href="#langue">Langue</a>. Elle choisit aussi l’édition du guide qui s’ouvre en premier, les types de ressource par défaut et les ressources d’exemple localisés (un préréglage ou un fichier mono-langue conserve ses propres types de ressource), et fournit la langue de césure utilisée par défaut dans les aperçus si la configuration n’en précise aucune.</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
+      <td>Chaînes de l’interface, fusionnées par-dessus les valeurs anglaises par défaut. Si cette prop est fournie, la traduction intégrée de <code>locale</code> n’est pas chargée : reprenez les libellés d’une langue (<code>postext-sandbox/labels/&lt;tag&gt;</code>) avec l’opérateur de décomposition pour ne surcharger que certaines chaînes.</td>
+    </tr>
+    <tr>
+      <td><code>guideBundleUrl</code></td>
+      <td><code>string</code></td>
+      <td>URL du fichier <code>.postext</code> qui contient le guide intégré. Par défaut, la copie de cette version sur jsDelivr ; voir <a href="#ce-que-charge-le-sandbox">Ce que charge le Sandbox</a>.</td>
     </tr>
     <tr>
       <td><code>presetSources</code></td>
@@ -176,28 +268,6 @@ function App() {
     </tr>
   </tbody>
 </table>
-
-### Prérequis CSS
-
-Le Sandbox s’appuie sur des classes utilitaires Tailwind CSS reliées à des variables CSS sémantiques, afin de se fondre naturellement dans le thème de votre application hôte. Définissez les propriétés personnalisées suivantes :
-
-- `--background`, `--foreground` : couleur de fond de base et couleur principale du texte.
-- `--surface` : fond des panneaux surélevés ; `--surface-2` : lignes survolées et options mises en évidence (à défaut, `--background`).
-- `--slate` : couleur du texte secondaire et atténué.
-- `--rule` : couleur des filets et séparateurs ; `--rule-strong` : filet plus soutenu pour les contrôles survolés (à défaut, `--slate`).
-- `--brand` : couleur d’accent du repère de panneau actif, des anneaux de focus, des interrupteurs et des éléments sélectionnés.
-- `--brand-hover` : couleur d’accent au survol.
-- `--brand-soft` : fond d’accent translucide derrière les choix sélectionnés (à défaut, `--surface`).
-- `--brand-contrast` : couleur du curseur d’un interrupteur activé (à défaut, `--background`).
-- `--destructive` : couleur des actions destructrices et des états d’erreur.
-- `--accent-blue` : couleur des liens et des accents secondaires.
-- `--font-sans` : famille de caractères de l’interface.
-- `--font-mono` : famille à chasse fixe (pour l’éditeur Markdown).
-- `--font-display`, `--brand-blue`, `--brand-gilt` : caractère de titrage et couleurs facultatifs du logo par défaut dans la barre d’activité (à défaut, Georgia, `#2b4acb` et `#d8a21a`).
-
-Sur le site de Postext, `--brand` prend la teinte dorée dans le thème sombre et le bleu dans le thème clair. Les versions antérieures lisaient `--gilt` et `--gilt-hover` ; le Sandbox ne les utilise plus.
-
-Comme les fenêtres surgissantes, menus et infobulles s’affichent dans un portail monté sur `document.body`, déclarez ces variables sur `:root` (ou `body`) et non sur le seul conteneur qui enveloppe le Sandbox. Votre compilation Tailwind doit également analyser les sources du paquet — par exemple via `@source "…/postext-sandbox/src/**/*.tsx"` avec Tailwind 4 — pour générer toutes les classes utilitaires qu’il emploie.
 
 
 ## Format des paquets de préréglage

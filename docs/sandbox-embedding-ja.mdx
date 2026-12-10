@@ -6,7 +6,7 @@ export const metadata = {
   description: 'ブラウザー上で動作するAIエージェント向けのWebMCPツール、Reactアプリに組み込むPostextSandboxコンポーネント（Props・CSS変数）、およびプリセットバンドルの形式を解説します。',
   lang: 'ja',
   lastUpdated: '2026-12-10',
-  readingTime: '13分',
+  readingTime: '15分',
   order: 49,
   parent: 'sandbox',
   plainSummary: "このページは、SandboxをWebアプリに組み込みたい開発者や、AIアシスタントと連携させたいチーム向けのガイドです。ブラウザー上で動作するAIエージェントは、標準搭載のWebMCPツールを通じて本の内容を読み取り、設定や文章を直接編集できます。また、PostextSandboxは単一のReactコンポーネントとして提供されており、少数のCSS変数を定義するだけでご自身のサイトに組み込めます。巻末の付録では、見本の本や書き出したファイルで使われるプリセットバンドルのフォルダー構成とマニフェスト形式をまとめています。",
@@ -52,31 +52,118 @@ WebMCPはまだ策定中の仕様であり、Chromeではオリジントライ�
 - **ストレージ。** フレーム内で保存した本・フォント・下書きは、あなたのサイトの下にある postext.dev 用のブラウザーストレージに置かれます。ブラウザーは埋め込まれたサイトのストレージを埋め込み元のサイトごとに分けるため、同じ読者が postext.dev 本体で保存した内容とは共有されません。
 - **権限。** `clipboard-read; clipboard-write` を指定すると、エディターと表エディターでコピー＆ペーストが使えます。`sandbox` 属性を付けた `iframe` には少なくとも `allow-scripts allow-same-origin allow-downloads allow-popups allow-modals` が必要です。scripts と same-origin は Sandbox 本体とストレージ、downloads は書き出し、popups は新しいタブで開くリンク、modals は表エディターで貼り付けるときの確認のためです。
 
+<CodePenExample name="sandbox-frame" title="Postext · フレーム内のホスト版Sandbox" description="embed=1を付けたiframeでpostext.devのSandboxを表示し、ホストページから言語を切り替えます。" height={640} />
+
 自分のオリジンで、独自のテーマや props を使って Sandbox を動かす方法は、[単体での利用](#単体での利用)を参照してください。
 
 
 ## 単体での利用
 
-Sandboxは`postext-sandbox`というReactパッケージとして提供されています。npmには公開されていないため、postextリポジトリ内の同一pnpmワークスペースにあるReactアプリケーション（Webサイトの`apps/web`など）から`"postext-sandbox": "workspace:*"`として参照します。ピア依存関係はReact 18以降、React DOM 18以降、および`postext`です。
+SandboxはReactコンポーネント`PostextSandbox`としても提供されており、npmでは`postext-sandbox`、JSRでは`@postext/sandbox`として公開されています（postext-sandbox 0.1.0以降）。自分のオリジンで動くため、読者が保存した本はあなたのサイトのストレージに残り、色・言語・propsもあなたが決めたものが使われます。ピア依存関係はReactとReact DOMの18以降、および`postext`です。
+
+### インストール
 
 ```bash
-pnpm add postext-sandbox@workspace:* postext@workspace:*
+npm install postext-sandbox postext react react-dom
+pnpm add postext-sandbox postext react react-dom
+yarn add postext-sandbox postext react react-dom
+bun add postext-sandbox postext react react-dom
 ```
+
+JSRから使う場合は、`postext-sandbox`の代わりに`@postext/sandbox`をインポートします。
+
+```bash
+deno add jsr:@postext/sandbox   # Deno
+pnpm add jsr:@postext/sandbox   # pnpm 10.9以降
+npx jsr add @postext/sandbox    # npm
+bunx jsr add @postext/sandbox   # Bun
+```
+
+JSRはモジュールしか公開しないため、スタイルシートと後述のガイドファイルはnpmパッケージかそのCDN上のコピー（`https://cdn.jsdelivr.net/npm/postext-sandbox/dist/styles.css`）から取得します。
+
+### 最初のSandbox
 
 ```tsx
 import { PostextSandbox } from 'postext-sandbox';
+import 'postext-sandbox/styles.css';
 
-function App() {
+export function Editor() {
   return (
-    <PostextSandbox
-      initialMarkdown="# Hello World"
-      initialConfig={{ layout: { layoutType: 'double' } }}
-      onMarkdownChange={(md) => console.log(md)}
-      onConfigChange={(cfg) => console.log(cfg)}
-    />
+    <div style={{ height: '100dvh' }}>
+      <PostextSandbox locale="pt" />
+    </div>
   );
 }
 ```
+
+Sandboxはコンテナーいっぱいに広がるので、コンテナーには高さを指定してください。Next.jsのApp Routerでは、クライアントコンポーネント（`'use client'`）の中に置きます。サーバーではブラウザーAPIを使わずに描画され、画面に表示されてからワーカーを起動します。
+
+<CodePenExample name="sandbox-react" title="Postext · ReactページのSandbox" description="esm.sh経由でnpmのpostext-sandboxを読み込み、ポルトガル語でSandboxを表示します。" height={640} />
+
+### 言語
+
+`locale`は、インターフェースの言語と、最初に開く組み込みガイドの版を決めます。パッケージには、このサイトと同じ12言語（`en`、`es`、`ca`、`zh-Hans`、`ja`、`ar`、`pt-BR`、`fr`、`de`、`it`、`el`、`ru`）のインターフェースが入っています。ロケールはまず完全なタグで、次に言語で照合されるため、`pt`は`pt-BR`を、`zh`は`zh-Hans`を、`es-MX`は`es`を開きます。Sandboxにない言語は英語になります。各翻訳は独立したチャンクで、初めて必要になったときに読み込まれます。その間、コンテナーは空のまま（`aria-busy="true"`）です。アラビア語では、ページの`<html>`要素に`dir="rtl"`を指定してください。
+
+`labels`は組み込みの翻訳を置き換えます。一部の文字列だけを変えて残りをそのまま使うには、ある言語のラベルを展開し、必要な箇所だけを上書きします。
+
+```tsx
+import labels from 'postext-sandbox/labels/pt-BR';
+
+<PostextSandbox locale="pt" labels={{ ...labels, presetPostextGuideName: 'Guia do Postext' }} />;
+```
+
+パッケージはほかに、ある言語のラベル一式を返すPromiseの`loadSandboxLabels(locale)`、あるロケールで開く言語を返す`sandboxLabelLocale(locale)`、上記の言語の一覧である`SANDBOX_LABEL_LOCALES`もエクスポートしています。
+
+<CodePenExample name="sandbox-host" title="Postext · Sandboxを囲むホストページ" description="ホスト側の言語切り替えとテーマ切り替え、最初に開く本、サイトのブランドカラー、そして入力に合わせて数える本の単語数。" height={680} />
+
+### スタイル
+
+SandboxのスタイルはTailwind CSSのクラスで付けられており、それらのクラスは一組のCSSカスタムプロパティを参照します。これを用意する方法は二つあります。
+
+- **用意されたスタイルシート。** `import 'postext-sandbox/styles.css'`（またはCDN上のコピーへの`<link>`）で、Sandboxが使うものがすべてそろいます。クラス、Sandbox自身の要素に限ったリセット、ライトとダークの既定の色です。Sandboxの外のページには何も影響せず、ページ側で素の要素（`button`、`input`、`body`のフォント）に書いたスタイルもSandboxのコントロールには及びません。
+- **自前のTailwind 4ビルド。** アプリですでにTailwind 4を使っている場合は、パッケージのテーマをインポートし、Sandboxが使うクラスを拾えるようTailwindにパッケージを走査させます。
+
+```css
+@import "tailwindcss";
+@import "postext-sandbox/theme.css";
+@source "../node_modules/postext-sandbox/dist";
+```
+
+`@source`のパスは、スタイルシートから見た`node_modules`の位置に合わせて調整してください。この方法では、SandboxはあなたのTailwindのリセットとテーマを共有し、Tailwindのクラスはカスケードレイヤーに入ります。どのレイヤーにも属さない素の要素へのルール（`button { … }`）はそれらより優先されるため、そうしたルールは`@layer base`に入れてください。
+
+どちらの方法でも、色はカスタムプロパティなので、`:root`に設定してサイトに合わせられます。スタイルシート自体の値は詳細度を持たないため、普通の`:root`ルールで上書きできます。ダークモードは`<html>`（またはSandboxの祖先要素）の`dark`クラスに従い、その値は`:root.dark`の下に書きます。
+
+```css
+:root {
+  --brand: #0a7d5a;
+  --brand-hover: #086a4c;
+}
+:root.dark {
+  --brand: #5fd3a8;
+  --brand-hover: #82e0bd;
+}
+```
+
+- `--background`、`--foreground`：ページの背景と本文の文字
+- `--surface`：一段浮き上がったパネル。`--surface-2`：ホバー中の行と強調された選択肢
+- `--slate`：補足的な文字や控えめな文字
+- `--rule`：細線と区切り線。`--rule-strong`：ホバー中のコントロールの濃い区切り線
+- `--brand`：選択中のパネルの目印、フォーカスリング、スイッチ、選択済み項目のアクセント。`--brand-hover`：ホバー時のアクセント。`--brand-soft`：選択済み項目の背後に敷く半透明の塗り。`--brand-contrast`：オンのスイッチのつまみ
+- `--destructive`：破壊的な操作とエラー
+- `--accent-blue`：リンクと補助的なアクセント
+- `--font-sans`：インターフェースのフォント。`--font-mono`：Markdownエディターのフォント
+- `--font-display`、`--brand-blue`、`--brand-gilt`：アクティビティバーのロゴの書体と色
+
+このサイトでは、`--brand`はライトモードで青、ダークモードで金色です。旧バージョンでは`--gilt`と`--gilt-hover`を参照していましたが、現在は使われていません。
+
+### Sandboxが読み込むもの
+
+- **ガイド。** 組み込みガイドは、12の版をまとめた1つの`.postext`ファイルです。既定では、Sandboxは自身のリリースに対応するコピーをjsDelivrから取得します。自分で配信するには`guideBundleUrl`を渡します。Viteなら`import guideBundleUrl from 'postext-sandbox/guide.postext?url'`、webpackやNext.jsなら`node_modules/postext-sandbox/assets/postext-guide.postext`を公開フォルダーにコピーし、そのパスを渡します。別のオリジンにあるファイルにはCORSが必要です。
+- **フォント。** 本で指定された書体はGoogle Fontsから、Google FontsにないものはjsDelivr上のFontsourceから読み込みます。
+- **印刷プロファイル。** ICC出力プロファイルは`outputProfileBaseUrl`から取得します。既定はnpm CDN上の`postext/icc/`のコピーです。
+- **デザイン。** デザインのギャラリーには、読者自身のデザインに加えて、`designUrls`で渡したファイルが並びます。
+- **ワーカー。** 組版、PDF、EPUB、書き出し、検索、PDFの読み取りは、それぞれモジュールワーカーで動きます。Vite、webpack 5、Next.jsはパッケージ内のワーカーを見つけてビルドと一緒に出力するので、設定は要りません。esm.shから読み込んだ場合、Sandboxは同じワーカーをCDNから起動します。
+- **ストレージ。** 本、下書き、フォント、設定は、あなたのオリジンのIndexedDBとローカルストレージに保存されます。
 
 ### Props
 
@@ -102,17 +189,22 @@ function App() {
     <tr>
       <td><code>className</code></td>
       <td><code>string</code></td>
-      <td>ルートコンテナーに付与するCSSクラス</td>
-    </tr>
-    <tr>
-      <td><code>labels</code></td>
-      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
-      <td>UIラベルの上書き。組み込みの英語ラベルを基準にマージされます。別言語で組み込む場合は、翻訳済みラベルを<code>locale</code>と併せて渡してください</td>
+      <td>ルートコンテナーに付与するCSSクラス。既定の<code>h-full w-full</code>の代わりに使われます</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
       <td><code>string</code></td>
-      <td>UIの表示言語（既定値は<code>'en'</code>）。既定のリソースタイプ名や見本リソースをこの言語に合わせるほか（単一言語のプリセットやファイルはその言語のリソースタイプを保持します）、設定に指定がない場合のプレビュー用ハイフネーション言語としても使われます</td>
+      <td>UIの表示言語（既定値は<code>'en'</code>）。照合のしかたは<a href="#言語">言語</a>を参照してください。最初に開くガイドの版、既定のリソースタイプ名や見本リソースもこの言語に合わせるほか（単一言語のプリセットやファイルはその言語のリソースタイプを保持します）、設定に指定がない場合のプレビュー用ハイフネーション言語としても使われます</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
+      <td>UIの文字列。組み込みの英語の既定値を基準にマージされます。指定すると<code>locale</code>の組み込み翻訳は読み込まれません。一部の文字列だけを上書きするには、ある言語のラベル（<code>postext-sandbox/labels/&lt;tag&gt;</code>）を展開して渡してください</td>
+    </tr>
+    <tr>
+      <td><code>guideBundleUrl</code></td>
+      <td><code>string</code></td>
+      <td>組み込みガイドを収めた<code>.postext</code>ファイルのURL。既定はjsDelivr上にあるこのリリースのコピーです。<a href="#sandboxが読み込むもの">Sandboxが読み込むもの</a>を参照してください</td>
     </tr>
     <tr>
       <td><code>presetSources</code></td>
@@ -176,28 +268,6 @@ function App() {
     </tr>
   </tbody>
 </table>
-
-### CSSの要件
-
-Sandboxは、セマンティックなCSSカスタムプロパティを参照するTailwind CSSのユーティリティクラスでスタイリングされており、ホストアプリのテーマに自然になじむよう設計されています。ホスト側で次の変数を定義してください。
-
-- `--background`、`--foreground`：ページの基本背景色と主な文字色
-- `--surface`：一段浮き上がったパネルの背景色。`--surface-2`：ホバー中の行や強調された選択肢の背景色（`--background`にフォールバック）
-- `--slate`：補足テキストや控えめな文字の色
-- `--rule`：境界線や区切り線の色。`--rule-strong`：ホバー中コントロールの濃い罫線（`--slate`にフォールバック）
-- `--brand`：主なアクセントカラー（選択中のパネル目印、フォーカスリング、スイッチ、選択済み項目などに使用）
-- `--brand-hover`：ホバー時のアクセントカラー
-- `--brand-soft`：選択済み項目の背後に敷く半透明のアクセント塗り（`--surface`にフォールバック）
-- `--brand-contrast`：オン状態のスイッチつまみの色（`--background`にフォールバック）
-- `--destructive`：削除などの破壊的操作やエラー状態を示す色
-- `--accent-blue`：リンクや補助的なアクセントカラー
-- `--font-sans`：UI全体で使うフォントファミリー
-- `--font-mono`：Markdownエディターで使う等幅フォントファミリー
-- `--font-display`、`--brand-blue`、`--brand-gilt`：アクティビティバー既定ロゴの書体と色（省略可。フォールバックはGeorgia、`#2b4acb`、`#d8a21a`）
-
-このサイトでは、`--brand`をダークテーマで金色、ライトテーマで青色に設定しています。旧バージョンでは`--gilt`と`--gilt-hover`を参照していましたが、現在のSandboxでは使用しません。
-
-ポップオーバー、メニュー、ツールチップは`document.body`直下のポータルに描画されるため、上記のカスタムプロパティはSandboxを囲むラッパー要素だけでなく、`:root`（または`body`）に定義してください。また、ホスト側のTailwindビルドがSandboxの使うユーティリティクラスをすべて生成できるよう、パッケージのソースを走査対象に含める必要があります（Tailwind 4なら`@source "…/postext-sandbox/src/**/*.tsx"`）。
 
 
 ## プリセットバンドルの形式

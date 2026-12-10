@@ -18,7 +18,9 @@ import ru from "../../../../messages/ru.json";
 // English defaults, this bridge, and the English, Spanish, Catalan, Chinese,
 // Arabic, Japanese, Brazilian Portuguese, French, German, Italian, Greek and
 // Russian messages. A key missing from one of them shows the key itself (or
-// the English default) in that interface.
+// the English default) in that interface. The package's own language packs
+// (#1938) are written from those messages: `pnpm --filter web sandbox:labels`
+// (checked in src/lib/sandboxLabelPacks.test.ts).
 
 const root = path.resolve(__dirname, "../../../../../..");
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
