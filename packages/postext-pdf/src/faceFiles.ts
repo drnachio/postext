@@ -35,7 +35,7 @@ import { isDefaultIgnorable, isFallbackHandled, substituteGlyph } from './pdf-ba
 import { fontHas, symbolFaceOf, withSymbolRuns } from './symbolRuns.js';
 export { linkSymbolFace } from './symbolRuns.js';
 import { besideLetterOf, shapesAsCanvas, shapingScript, shapingScriptLetter, withBesideLetter, withinWideText } from './shapingLanguage.js';
-import { canvasWords } from './canvasWords.js';
+import { canvasWords } from 'postext/shaping';
 import { parseUnicodeRange, rangesHold, type CodePointRanges } from './unicodeRange.js';
 
 /** The fontkit face of an embedded font, as far as coverage needs it. */

@@ -70,6 +70,10 @@
       "types": "./dist/review/index.d.ts",
       "default": "./dist/review/index.js"
     },
+    "./shaping": {
+      "types": "./dist/shaping/index.d.ts",
+      "default": "./dist/shaping/index.js"
+    },
     "./word": {
       "types": "./dist/word/index.d.ts",
       "default": "./dist/word/index.js"
@@ -94,8 +98,8 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc && node scripts/bundle-mathjax.mjs",
-    "dev": "tsc --watch",
+    "build": "rm -rf dist && tsc && node scripts/bundle-mathjax.mjs && node scripts/copy-harfbuzz.mjs && node scripts/woff2-binding.mjs dist",
+    "dev": "node scripts/copy-harfbuzz.mjs && node scripts/woff2-binding.mjs dist && tsc --watch",
     "check-types": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
@@ -111,13 +115,15 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "eslint": "^10.13.0",
+    "harfbuzzjs": "1.6.3",
     "mathjax-full": "^3.2.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "rolldown": "1.2.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.0",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "wawoff2": "^2.0.1"
   },
   "dependencies": {
     "@chenglou/pretext": "^1.0.0",

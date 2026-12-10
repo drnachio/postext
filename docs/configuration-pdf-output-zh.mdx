@@ -44,7 +44,7 @@ npm install postext postext-pdf
   - `resourceBytes` 与 `previewBytes`：分别提供插图/印刷母版原始字节与低分辨率预览图字节（详见[资源字节与印刷母版](#资源字节与印刷母版)）。
   - `onWarning`：接收非致命渲染警告（见[向字体提供函数请求哪些字体](#向字体提供函数请求哪些字体)及[文档中的警告](/zh/docs/configuration-programmatic-usage#文档中的警告)）。
   - `characterGrid`：设为 `true` 时，将 `cjk.grid.show` 在屏幕上绘制的字符稿纸格线一并印入 PDF；默认不包含这层网格（见[字符网格](/zh/docs/configuration-east-asian#字格)）。
-  - `harfbuzzWasm`：为包含从右向左（RTL）或连写文字的文档指定 HarfBuzz `harfbuzz.wasm` 的加载路径（相对于页面的 URL 或原始字节）；省略时依次查找 `postext-pdf` 模块旁、jsDelivr 与 esm.sh 上同版本的 `harfbuzzjs`。
+  - `harfbuzzWasm`：为包含从右向左（RTL）或连写文字的文档指定 HarfBuzz `harfbuzz.wasm` 的加载路径（相对于页面的 URL 或原始字节）；省略时依次查找引擎 `postext/shaping` 模块旁、jsDelivr 与 esm.sh 上同版本的 `harfbuzzjs`。
   - `print`、`outputProfile` 与 `profileBaseUrl`：`print` 指定印刷标准（PDF/X）、输出特性文件、黑色处理与印前设置，省略时读取文档的 `print` 配置；当启用 PDF/X 标准或 `colorSpace: 'cmyk'` 时，所有颜色均经由 `outputProfile` 提供的 ICC 输出特性文件分色（若未提供，则从 `profileBaseUrl` 下载，默认为 npm CDN 上 `postext` 的 `icc/` 目录）。
   - `date`：写入 PDF 的创建与修改日期（支持 `Date`、毫秒时间戳或日期字符串，与 `createBundle` 的 `mtime` 一致）。在 PDF/X 文件中，它同时作为 XMP 元数据包时间戳，并参与生成文档标识——对同一份文档传入相同的 `date` 多次渲染，可得到逐字节完全一致的 PDF；省略时默认取当前时间，日期无效则抛出异常。
 - **`PdfWarning`**：通过 `onWarning` 报告的非致命警告，按 `kind` 区分（若未传入 `onWarning`，字体类警告会输出至 `console.warn`）：

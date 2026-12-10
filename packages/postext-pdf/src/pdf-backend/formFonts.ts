@@ -14,7 +14,7 @@ import type { FontCache } from '../fontCache.js';
 import { parseFontString } from '../fontString.js';
 import { isCffOpenType, coverAllGlyphWidths } from '../fontCache/glyphTables.js';
 import { declareCffProgram } from '../fontCache/cffProgram.js';
-import { decompressWoff2 } from '../woff2.js';
+import { decompressWoff2 } from 'postext/shaping';
 
 /** The face form fields use: the chip's own (the default), Helvetica, or a
  *  face of the document's fonts (`pdfGeneration.forms.font` of postext). */

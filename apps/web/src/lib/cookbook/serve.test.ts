@@ -50,17 +50,17 @@ describe("the local engine's MathJax module (#683)", () => {
   });
 });
 
-// HarfBuzz on the local engine (#742). postext-pdf fetches `harfbuzz.wasm`
-// from beside its module; `pnpm build` copies it into `dist`, plain `tsc`
+// HarfBuzz on the local engine (#742). The engine's shaping module fetches
+// `harfbuzz.wasm` from beside it (postext-pdf's until #1944); `pnpm build` copies it into `dist`, plain `tsc`
 // does not, and the next place the binding tries is a jsDelivr path the
 // capture blocks: every PDF with Arabic text failed C3 on such a dist.
 
 describe("the local engine's files (#742)", () => {
   const stand = () => {
     const packages = fs.mkdtempSync(path.join(os.tmpdir(), "cookbook-serve-"));
-    const dist = path.join(packages, "postext-pdf", "dist");
-    const installed = path.join(packages, "postext-pdf", "node_modules", "harfbuzzjs", "dist");
-    fs.mkdirSync(dist, { recursive: true });
+    const dist = path.join(packages, "postext", "dist");
+    const installed = path.join(packages, "postext", "node_modules", "harfbuzzjs", "dist");
+    fs.mkdirSync(path.join(dist, "shaping"), { recursive: true });
     fs.mkdirSync(installed, { recursive: true });
     fs.writeFileSync(path.join(dist, "index.js"), "export {};\n");
     fs.writeFileSync(path.join(installed, "harfbuzz.wasm"), "installed");
@@ -70,14 +70,14 @@ describe("the local engine's files (#742)", () => {
   it("answer harfbuzz.wasm from the installed package when dist has none", () => {
     const { packages, dist, installed } = stand();
     try {
-      expect(localModule("postext-pdf/harfbuzz.wasm", packages)).toEqual({ file: path.join(installed, "harfbuzz.wasm"), path: "postext-pdf/harfbuzz.wasm" });
+      expect(localModule("postext/shaping/harfbuzz.wasm", packages)).toEqual({ file: path.join(installed, "harfbuzz.wasm"), path: "postext/shaping/harfbuzz.wasm" });
       // The copy of `pnpm build` wins when it is there.
-      fs.writeFileSync(path.join(dist, "harfbuzz.wasm"), "built");
-      expect(localModule("postext-pdf/harfbuzz.wasm", packages)).toEqual({ file: path.join(dist, "harfbuzz.wasm"), path: "postext-pdf/harfbuzz.wasm" });
+      fs.writeFileSync(path.join(dist, "shaping", "harfbuzz.wasm"), "built");
+      expect(localModule("postext/shaping/harfbuzz.wasm", packages)).toEqual({ file: path.join(dist, "shaping", "harfbuzz.wasm"), path: "postext/shaping/harfbuzz.wasm" });
       // Only that one file: nothing else is read from node_modules.
-      expect(localModule("postext-pdf/harfbuzz-subset.wasm", packages)).toBeNull();
+      expect(localModule("postext/shaping/harfbuzz-subset.wasm", packages)).toBeNull();
       expect(localModule("harfbuzzjs/index.mjs", packages)).toBeNull();
-      expect(localModule("postext-pdf/index", packages)).toEqual({ file: path.join(dist, "index.js"), path: "postext-pdf/index.js" });
+      expect(localModule("postext/index", packages)).toEqual({ file: path.join(dist, "index.js"), path: "postext/index.js" });
     } finally {
       fs.rmSync(packages, { recursive: true, force: true });
     }

@@ -77,7 +77,7 @@ const LOWER = 'abcdefghijklmnopqrstuvwxyz';
 const same = (a, b) => a.length === b.length && a.every((t, i) => t === b[i]);
 
 // ---------------------------------------------------------------------------
-// HarfBuzz, with the host functions its binary imports (see src/harfbuzz.ts)
+// HarfBuzz, with the host functions its binary imports (see postext's src/shaping/harfbuzz.ts)
 // ---------------------------------------------------------------------------
 
 function startHarfBuzz() {

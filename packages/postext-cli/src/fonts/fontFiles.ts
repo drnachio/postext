@@ -2,7 +2,7 @@
 // font folder (#1276: split out of fonts.ts).
 import { readdirSync, statSync, readFileSync, existsSync } from 'node:fs';
 import { extname, join } from 'node:path';
-import { decompressWoff2 } from 'postext-pdf';
+import { decompressWoff2 } from 'postext/shaping';
 import type { Face } from '../fonts';
 
 // ---------------------------------------------------------------------------

@@ -42,7 +42,7 @@ import { lineRuns, resolveParagraph } from 'postext';
 import { complexShaperReady, needsComplexShaping, joinsLetters } from '../../complexShaping.js';
 import { fileRuns } from '../../faceFiles.js';
 import { withinRightToLeftText, shapesAsCanvas, withBesideLetter } from '../../shapingLanguage.js';
-import { canvasWords } from '../../canvasWords.js';
+import { canvasWords } from 'postext/shaping';
 import { type TextOutline, type TextShow, textShows, textAdvancePx, type PageCtx, pushTextObject, registerComplexPainter } from '../primitives.js';
 import { type ShapedShow, tjNumber, languageOf, shapedShow, tatweelsToHide, shapingOf } from './shapedText/shaping.js';
 

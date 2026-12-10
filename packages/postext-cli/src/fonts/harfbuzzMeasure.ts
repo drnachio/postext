@@ -29,7 +29,7 @@
 
 import { legacyPairKerning } from './legacyKern';
 import { fontStringFamilies, parseFontString } from 'postext';
-import { instantiateHarfBuzzSync, type HarfBuzz, type HbFeatureSet, type HbFontHandle, type HbRunMeasure } from 'postext-pdf';
+import { instantiateHarfBuzzSync, type HarfBuzz, type HbFeatureSet, type HbFontHandle, type HbRunMeasure } from 'postext/shaping';
 import { matchedFace } from './skia';
 import { textRuns, visualOrder, type TextRun, type TextRuns } from './textRuns';
 

@@ -389,8 +389,9 @@ describe("WOFF2 for a postext-pdf before 1.50 (#1093)", () => {
   });
 
   // The shim's module, run as postext-pdf up to 1.49 calls wawoff2, over the
-  // binding the workspace builds (the same file 1.50 published).
-  const binding = path.join(REPO_DIR, "packages", "postext-pdf", "dist", "woff2Binding.js");
+  // binding the workspace builds (the same file 1.50 published; the engine's
+  // since #1944).
+  const binding = path.join(REPO_DIR, "packages", "postext", "dist", "shaping", "woff2Binding.js");
   it.runIf(fs.existsSync(binding))("decodes a WOFF2 face as wawoff2's decompress did", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cb-wawoff2-"));
     try {

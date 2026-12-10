@@ -56,7 +56,7 @@ In the browser, load the web fonts (`document.fonts.load(...)`) before calling `
 
 ## WOFF2 decoding and bundlers
 
-`decompressWoff2` runs [`wawoff2`](https://www.npmjs.com/package/wawoff2)'s emscripten WebAssembly decoder (about 320 KB, loaded on first use), shipped inside postext-pdf as `dist/woff2Binding.js`. postext-pdf does not import wawoff2 itself: wawoff2's glue hands its decoder over only when it detects Node, so a bundler or a CDN that builds it as a web module (Vite, webpack, Turbopack, esm.sh) got a decoder that never answered. The module postext-pdf ships hides the host's globals from the glue, decodes the embedded WebAssembly itself and needs no patch, in Node, a page, a worker or from a CDN.
+`decompressWoff2` runs [`wawoff2`](https://www.npmjs.com/package/wawoff2)'s emscripten WebAssembly decoder (about 320 KB, loaded on first use), shipped inside the engine as `postext/dist/shaping/woff2Binding.js` (postext-pdf's own before #1944) and re-exported here. Neither package imports wawoff2 itself: wawoff2's glue hands its decoder over only when it detects Node, so a bundler or a CDN that builds it as a web module (Vite, webpack, Turbopack, esm.sh) got a decoder that never answered. The module postext-pdf ships hides the host's globals from the glue, decodes the embedded WebAssembly itself and needs no patch, in Node, a page, a worker or from a CDN.
 
 ## Arabic, Hebrew and other right-to-left scripts
 
@@ -65,7 +65,7 @@ Text in a right-to-left or joining script (Hebrew, Arabic, Syriac, Thaana, N'Ko 
 postext-pdf instantiates the binary itself, without the harfbuzzjs JavaScript glue, so it loads the same in Node, a page, a Worker and a bundled app, and from a CDN that rebuilds packages for the browser (esm.sh). It looks for the file, in order:
 
 1. `options.harfbuzzWasm`: a URL (a relative one resolves against the page) or the file's bytes;
-2. `harfbuzz.wasm` beside postext-pdf's own module (`dist/harfbuzz.wasm`), as `new URL('./harfbuzz.wasm', import.meta.url)`: Node reads the file, Vite, webpack and Turbopack emit it as an asset, and jsDelivr or unpkg serve it from the package;
+2. `harfbuzz.wasm` beside the engine's shaping module (`postext/dist/shaping/harfbuzz.wasm`; beside postext-pdf's own before #1944), as `new URL('./harfbuzz.wasm', import.meta.url)`: Node reads the file, Vite, webpack and Turbopack emit it as an asset, and jsDelivr or unpkg serve it from the package;
 3. the same harfbuzzjs release from jsDelivr, then from esm.sh, for a page that imports postext-pdf from esm.sh (which serves the module from a path with no `.wasm` beside it).
 
 When none loads, the PDF is still written, shaped with fontkit: Arabic keeps its joining but loses its mark positions. The render reports it as a `complexShapingUnavailable` warning (to `onWarning`, else `console.warn`), with every place tried and why it failed.
